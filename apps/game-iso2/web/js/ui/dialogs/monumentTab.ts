@@ -15,15 +15,13 @@ import type { GrowKind } from "@iso-engine/game/growTypes.ts";
 import type { BuildDef, Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
-import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
-import { picture } from "../icons.ts";
+import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { bar, button, note, plural, say, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { choiceArt, showChoice } from "./choiceArt.ts";
 import { addUnit } from "./growOrder.ts";
 import type { GrowView } from "./growView.ts";
 import { closedReason } from "./quarterModel.ts";
-
-const many = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
-const PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="#ffd9a8"/><path d="M4 22c0-6 4-8 8-8s8 2 8 8z" fill="#6aa7e8"/></svg>';
 
 /** The monuments of this quarter: each block with its build. */
 export function monumentsHere(v: Pick<GrowView, "g" | "rules">): { k: GrowKind; def: BuildDef }[] {
@@ -33,31 +31,32 @@ export function monumentsHere(v: Pick<GrowView, "g" | "rules">): { k: GrowKind; 
   });
 }
 
-function material(url: HTMLElement, name: string, have: number, need: number): HTMLElement {
-  return h("div", {}, url, h("span", {}, name), h("b", { class: have >= need ? "ok" : "no" }, `${Math.min(have, need)} / ${need}`));
-}
-
 function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
   const { s, rules } = v, stages = def.stages!, n = stages.length;
   const mon = s.placed.find((q) => q.build === def.id), ordered = v.units.some((u) => u.kind === k.id) || v.p.grow!.done.some((u) => u.kind === k.id);
   const done = stagesDone(s, rules, def.id), complete = !!mon?.built;
   const now = Math.min(done, n - 1), stage = stages[now];
   const after = def.ageUp !== undefined ? `Le monument fini ouvre l’âge ${def.ageUp}${def.choice?.length ? " et donne un bonus à choisir" : ""}.` : def.choice?.length ? "Le monument fini donne un bonus à choisir." : "";
+  const box = (...list: (HTMLElement | null)[]) => {
+    const el = stack(...list);
+    el.dataset.kind = k.id;
+    return el;
+  };
 
-  const hero = h("div", { class: "i2-q-hero" }, picture(buildPicture(def, s.age)),
-    h("div", {}, h("b", {}, def.name), h("small", {}, complete ? "Le monument est fini." : after),
-      h("span", { class: "i2-fill" }, h("i", { style: { width: `${Math.round((complete ? 1 : mon?.progress ?? 0) * 100)}%` } })),
-      h("small", {}, complete ? `${many(n, "étape")} sur ${n}` : `Étape ${now + 1} sur ${n}`)));
-  const list = h("div", { class: "i2-q-stages" }, ...stages.map((st, i) => h("div", { class: i < done || complete ? "done" : i === now ? "now" : "" },
-    h("b", {}, `${i < done || complete ? "✓ " : ""}${st.name}`),
-    h("small", {}, i < done || complete ? st.families ? `${many(st.families, "habitant")} sont venus` : "Terminée" : st.people ? `Demande ${many(st.people, "habitant")}` : "À venir"))));
-  const out: (HTMLElement | null)[] = [hero, h("h3", {}, "Les étapes"), list];
+  const hero = say([h("b", {}, def.name), h("small", {}, complete ? "Le monument est fini." : after), bar(complete ? 1 : mon?.progress ?? 0),
+    h("small", {}, complete ? `${plural(n, "étape")} sur ${n}` : `Étape ${now + 1} sur ${n}`)], "", { picture: picture(buildPicture(def, s.age)) });
+  const list = stages.map((st, i) => {
+    const over = i < done || complete;
+    return say([h("b", { class: over ? "ok" : i === now ? "gold" : "dim" }, `${over ? "✓ " : ""}${st.name}`),
+      h("small", {}, over ? st.families ? `${plural(st.families, "habitant")} sont venus` : "Terminée" : st.people ? `Demande ${plural(st.people, "habitant")}` : "À venir")]);
+  });
+  const out: (HTMLElement | null)[] = [hero, h("h3", {}, "Les étapes"), ...list];
 
   if (complete) {
     const kept = def.choice?.find((o) => o.id === s.choices?.[def.id]);
-    if (kept) out.push(h("h3", {}, "Le bonus gardé"), h("div", { class: "i2-q-kept" }, choiceArt(kept.id), h("span", {}, h("b", {}, kept.name), h("small", {}, kept.text))));
-    else if (openChoices(s, rules).some((c) => c.build === def.id)) out.push(h("button", { type: "button", class: "i2-q-go", dataset: { choose: def.id }, onclick: () => showChoice(def.id) }, "Choisir le bonus"));
-    return h("div", { class: "i2-q-monument", dataset: { kind: k.id } }, ...out);
+    if (kept) out.push(h("h3", {}, "Le bonus gardé"), say(kept.name, kept.text, { picture: choiceArt(kept.id) }));
+    else if (openChoices(s, rules).some((c) => c.build === def.id)) out.push(button({ text: "Choisir le bonus", kind: "go", data: { choose: def.id }, press: () => showChoice(def.id) }));
+    return box(...out);
   }
 
   const paying = !mon || waitingStage(def, mon);
@@ -67,39 +66,36 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
     : st ? st.materials.map((m) => ({ id: m.id, n: m.need, have: m.inBag + m.inReserves }))
     : scaleCost(stages[0].cost, priceFactor(s, rules)).map((c) => ({ ...c, have: stocks(c.id) }));
   const people = stage.people ?? 0;
-  const person = h("i", { class: "person" });
-  person.innerHTML = PERSON;
-  if (!paying) out.push(h("p", { class: "i2-q-info" }, `Tout est payé : les habitants bâtissent (${Math.round(mon!.progress * 100)} %).`));
-  else if (ordered && !mon) out.push(h("p", { class: "i2-q-info" }, "Commandé : les porteurs apportent les matériaux."));
+  if (!paying) out.push(note(`Tout est payé : les habitants bâtissent (${Math.round(mon!.progress * 100)} %).`));
+  else if (ordered && !mon) out.push(note("Commandé : les porteurs apportent les matériaux."));
   else {
-    out.push(h("h3", {}, `Pour : ${stage.name}`), h("div", { class: "i2-q-mats" },
-      ...asked.map((c) => material(h("i", { style: { "background-image": `url(${iconUrl(c.id)})` } }), nameOf(rules, c.id), c.have, c.n)),
-      people ? material(person, "Habitants", s.citizens.length, people) : null));
+    out.push(h("h3", {}, `Pour : ${stage.name}`), price(rules, asked, { have: (id) => asked.find((c) => c.id === id)!.have }),
+      people ? h("div", { class: "ui-row" }, icon("people"), h("span", {}, "Habitants"), h("b", { class: s.citizens.length >= people ? "ok" : "bad" }, `${Math.min(s.citizens.length, people)} / ${people}`)) : null);
   }
 
   // what this stage brings once finished
   const opens = rules.unlocks.filter((u) => u.stage?.build === def.id && u.stage.n === now + 1);
   const gifts: [string, string][] = [];
-  if (stage.families) gifts.push([`${many(stage.families, "habitant")} arrivent`, "s’ils ont un lit"]);
-  if (opens.length) gifts.push([`${many(opens.length, "recherche")} s’ouvrent`, `${opens.slice(0, 3).map((u) => u.name).join(", ")}${opens.length > 3 ? "…" : ""}`]);
+  if (stage.families) gifts.push([`${plural(stage.families, "habitant")} arrivent`, "s’ils ont un lit"]);
+  if (opens.length) gifts.push([`${plural(opens.length, "recherche")} s’ouvrent`, `${opens.slice(0, 3).map((u) => u.name).join(", ")}${opens.length > 3 ? "…" : ""}`]);
   if (now === n - 1 && def.ageUp !== undefined) gifts.push([`L’âge ${def.ageUp} s’ouvre`, rules.ages.find((a) => a.id === def.ageUp)?.name ?? ""]);
   if (now === n - 1 && def.choice?.length) gifts.push(["Un bonus à choisir", "gardé toute la partie"]);
-  if (gifts.length) out.push(h("h3", {}, "Quand l’étape est finie"), h("div", { class: "i2-q-gifts" }, ...gifts.map(([a, b]) => h("div", {}, a, h("small", {}, b)))));
+  if (gifts.length) out.push(h("h3", {}, "Quand l’étape est finie"), ...gifts.map(([a, b]) => say(a, b)));
 
   if (!mon && !ordered) {
     const why = closedReason(v, k), no = why?.text ?? v.blocked.get(k.id);
-    out.push(h("button", {
-      type: "button", class: "i2-q-go", disabled: !!no && !why?.study || v.starting, dataset: why?.study ? { study: why.study } : { order: k.id },
-      ...(why?.study ? {} : { onclick: () => v.on.act({ type: "growOrder", id: v.p.id, units: addUnit(v.units, k.id) }) }),
-    }, no ? `Commander : ${no}` : `Commander : ${k.name}`));
+    out.push(button({
+      text: no ? `Commander : ${no}` : `Commander : ${k.name}`, kind: "go", off: !!no && !why?.study || v.starting ? no ?? "Les premières pièces se montent" : "",
+      // a research is shown by the window (`data-study`)
+      data: why?.study ? { study: why.study } : { order: k.id }, press: why?.study ? undefined : () => v.on.act({ type: "growOrder", id: v.p.id, units: addUnit(v.units, k.id) }),
+    }));
   } else if (mon && paying && st) {
     const short = st.short.map((x) => `${nameOf(rules, x.id)} ×${x.n}`);
     const missing = peopleShort(s, def, mon);
-    if (missing) short.push(many(missing.need - missing.have, "habitant"));
-    out.push(h("button", { type: "button", class: "i2-q-go", disabled: !!short.length, dataset: { pay: String(mon.id) }, onclick: () => (v.on.act({ type: "siteBring", id: mon.id }), v.redraw()) },
-      short.length ? `Payer l’étape : il manque ${short.join(", ")}` : "Payer l’étape"));
+    if (missing) short.push(plural(missing.need - missing.have, "habitant"));
+    out.push(button({ text: short.length ? `Payer l’étape : il manque ${short.join(", ")}` : "Payer l’étape", kind: "go", off: !!short.length && "il manque des choses", data: { pay: String(mon.id) }, press: () => (v.on.act({ type: "siteBring", id: mon.id }), v.redraw()) }));
   }
-  return h("div", { class: "i2-q-monument", dataset: { kind: k.id } }, ...out);
+  return box(...out);
 }
 
 export const monumentTab = (v: GrowView): HTMLElement[] => monumentsHere(v).map(({ k, def }) => one(v, k, def));

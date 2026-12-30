@@ -18,7 +18,7 @@ try {
   for (const [w, h] of [[1280, 720], [1366, 768]]) {
     await p.page.setViewport({ width: w, height: h });
     await wait(800);
-    console.log(`${w}x${h}`, JSON.stringify(await p.ask("(() => { const e = document.querySelector('.ln-end'); return { shown: !e.hidden, needs: e.scrollHeight, has: e.clientHeight, fits: e.scrollHeight <= e.clientHeight }; })()")));
+    console.log(`${w}x${h}`, JSON.stringify(await p.ask("(() => { const e = document.querySelector('.end-screen'); return { shown: !e.hidden, needs: e.scrollHeight, has: e.clientHeight, fits: e.scrollHeight <= e.clientHeight }; })()")));
     await p.shot(`end-${w}x${h}`);
   }
 } catch (e) {

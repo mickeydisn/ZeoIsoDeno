@@ -80,7 +80,7 @@ export class Player {
     await Deno.writeTextFile(file, JSON.stringify(game));
     await this.click("Sauvegardes");
     await wait(400);
-    await (await this.page.$(".zm-save-file")).uploadFile(file);
+    await (await this.page.$("[data-do=file]")).uploadFile(file);
     await wait(800);
     await this.click("Oui, charger");
     await this.playing();
@@ -186,7 +186,7 @@ export class Player {
 
   /** Chooses a building of "Bâtir", clicks on the ground at a free place near `at`, and builds it with the button held. The placed building, or why not. */
   async build(id: string, category: string, at: At, shot = ""): Promise<any> {
-    const open = await this.ask("!!document.querySelector('.i2-tab.on[data-tab=\"build\"]')");
+    const open = await this.ask("!!document.querySelector('.tab.on[data-tab=\"build\"]')");
     if (!open) await this.click('[data-tab="build"]');
     await wait(200);
     // the tab that holds it, whatever `category` says

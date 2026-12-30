@@ -1,41 +1,29 @@
 /// <reference lib="dom" />
 /**
- * The windows of the later systems (map, book, town, trains, launch...) in the dialogs of the iso game. Same public
- * face as `Windows` of libs/web/gameUi/dock: the play controller takes one or the other. Each window is a `WindowDef`
- * of gameUi, mounted as it is under the iso skin (styles/skin.css); there is no dock, the tabs open them.
+ * The windows of the later systems (map, book, town, trains, launch...) in the dialogs of the iso game. Each
+ * is a `WindowDef` of gameUi; the tabs open them.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { WindowDef, WindowHost, Windows } from "../../../../../../libs/web/gameUi/dock/windows.ts";
+import type { WindowDef, WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
+import type { WindowsFace } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/settings.ts";
-import type { IconName } from "../icons.ts";
+import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy } from "../shell/steady.ts";
-import type { Frames } from "./frames.ts";
+import type { Frames, FrameSize } from "./frames.ts";
 
-/** What the controller calls. */
-export type WindowsFace = Pick<Windows, keyof Windows>;
-
-const LOOK: Record<string, { icon: IconName; w: number; h: number }> = {
-  map: { icon: "map", w: 1000, h: 640 },
-  book: { icon: "book", w: 760, h: 500 },
-  city: { icon: "town", w: 960, h: 640 },
-  launch: { icon: "rocket", w: 700, h: 480 },
-  travel: { icon: "rocket", w: 760, h: 480 },
+const LOOK: Record<string, { icon: IconName; size: FrameSize }> = {
+  map: { icon: "map", size: "whole" },
+  book: { icon: "book", size: "l" },
+  city: { icon: "town", size: "l" },
+  launch: { icon: "rocket", size: "m" },
+  travel: { icon: "rocket", size: "l" },
 };
-const LOOK_ELSE = { icon: "book" as IconName, w: 700, h: 460 };
+const LOOK_ELSE = { icon: "book" as IconName, size: "m" as FrameSize };
 
 interface Shown {
   def: WindowDef;
   stamp: string;
   dirty: boolean;
-}
-
-/** The shared windows still say some words with an emoji: here the words alone (the 3D page keeps its own). */
-function withoutEmoji(body: HTMLElement): void {
-  const words = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-  while (words.nextNode()) {
-    const node = words.currentNode;
-    if (/\p{Emoji_Presentation}/u.test(node.textContent!)) node.textContent = node.textContent!.replace(/\s*\p{Emoji_Presentation}\uFE0F?\s*/gu, " ").trim();
-  }
 }
 
 export class IsoWindows implements WindowsFace {
@@ -68,9 +56,7 @@ export class IsoWindows implements WindowsFace {
     if (this.open_.has(id)) return void this.frames.close(id);
     const def = this.defs.find((d) => d.id === id), look = LOOK[id] ?? LOOK_ELSE;
     if (!def || !this.host || !def.visible(this.host)) return;
-    const frame = this.frames.open(id, { title: def.label, icon: look.icon, width: look.w, height: look.h, onClose: () => this.open_.delete(id) });
-    // the classes the styles of gameUi hang on
-    frame.body.classList.add("iso-skin", "dk-panel");
+    const frame = this.frames.open(id, { title: def.label, icon: look.icon, size: look.size, onClose: () => this.open_.delete(id) });
     frame.body.dataset.window = id;
     this.open_.set(id, { def, stamp: "", dirty: true });
     this.draw();
@@ -114,7 +100,6 @@ export class IsoWindows implements WindowsFace {
       const next = w.def.body(host, again).filter((e): e is HTMLElement => !!e);
       // a body that keeps its elements is left where it is: its focus and its scroll with it
       if (!w.def.live || next.some((e, i) => body.children[i] !== e)) body.replaceChildren(...next);
-      withoutEmoji(body);
       body.scrollTop = top;
     }
   }

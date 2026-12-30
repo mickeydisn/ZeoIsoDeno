@@ -13,21 +13,23 @@
   "settings": {
     "mono": {
       "needs": "monorail",
-      "ground": [{ "id": "iron_ingot", "n": 1 }],
-      "raised": [{ "id": "iron_ingot", "n": 1 }, { "id": "plank", "n": 1 }],
+      "ground": [{ "id": "wood", "n": 1 }],
+      "raised": [{ "id": "wood", "n": 2 }],
       "signal": [{ "id": "iron_ingot", "n": 1 }],
-      "station": [{ "id": "plank", "n": 20 }, { "id": "iron_ingot", "n": 4 }],
-      "stop": [{ "id": "plank", "n": 10 }, { "id": "iron_ingot", "n": 2 }],
-      "depot": [{ "id": "plank", "n": 30 }, { "id": "iron_ingot", "n": 6 }],
-      "train": [{ "id": "iron_ingot", "n": 12 }, { "id": "plank", "n": 10 }],
-      "wagon": [{ "id": "iron_ingot", "n": 4 }, { "id": "plank", "n": 6 }],
+      "station": [{ "id": "plank", "n": 10 }, { "id": "iron_ingot", "n": 2 }],
+      "stop": [{ "id": "plank", "n": 10 }, { "id": "iron_ingot", "n": 1 }],
+      "depot": [{ "id": "plank", "n": 12 }, { "id": "iron_ingot", "n": 2 }],
+      "train": [{ "id": "iron_ingot", "n": 6 }, { "id": "plank", "n": 6 }],
+      "wagon": [{ "id": "iron_ingot", "n": 2 }, { "id": "plank", "n": 3 }],
       "maxWagons": 4,
-      "wagonCap": 20,
-      "loadRate": 4,
-      "speed": 3,
+      "wagonCap": 120,
+      "loadRate": 32,
+      "speed": 5,
       "reach": 6,
       "perQuarter": 2,
-      "depotAway": 3
+      "depotAway": 3,
+      "stopStock": 160,
+      "quayStock": 1
     },
     "pathKinds": { "flagstone": { "speed": 2.1, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
   },
@@ -214,8 +216,8 @@
       "places": 2,
       "hidden": true,
       "workshop": {
-        "in": [{ "id": "sand", "n": 3 }, { "id": "salt", "n": 1 }, { "id": "coal", "n": 1 }],
-        "out": [{ "id": "glass", "n": 1 }],
+        "in": [{ "id": "sand", "n": 2 }, { "id": "salt", "n": 1 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "glass", "n": 2 }],
         "seconds": 14,
         "inCap": 12,
         "outCap": 8
@@ -238,9 +240,9 @@
       "places": 2,
       "hidden": true,
       "workshop": {
-        "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
+        "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "steel", "n": 2 }],
-        "seconds": 18,
+        "seconds": 12,
         "inCap": 12,
         "outCap": 8
       }
@@ -284,19 +286,16 @@
         {
           "name": "Fondations",
           "cost": [{ "id": "cutstone", "n": 55 }, { "id": "brick", "n": 40 }],
-          "people": 112,
           "families": 20
         },
         {
           "name": "Coupole",
           "cost": [{ "id": "steel", "n": 26 }, { "id": "glass", "n": 24 }, { "id": "book", "n": 24 }],
-          "people": 146,
           "families": 20
         },
         {
           "name": "Lunettes",
           "cost": [{ "id": "glass", "n": 19 }, { "id": "book", "n": 12 }, { "id": "paper", "n": 24 }],
-          "people": 180,
           "families": 20
         }
       ],
@@ -1031,7 +1030,7 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 20 }]
+            "bonus": [{ "on": "carry", "n": 30 }]
           },
           {
             "id": "bench",
@@ -1261,7 +1260,7 @@
             "cost": [
               { "id": "cutstone", "n": 12 },
               { "id": "brick", "n": 8 },
-              { "id": "copper_ingot", "n": 4 }
+              { "id": "copper_ingot", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "ecritoire",
@@ -1803,7 +1802,7 @@
             "seconds": 12,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["main"] }]
+            "bonus": [{ "on": "speed", "n": 35, "for": ["main"] }]
           },
           {
             "id": "loom2",
@@ -1948,7 +1947,7 @@
             "unlock": "outils_acier",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "carry", "n": 30 }]
+            "bonus": [{ "on": "carry", "n": 60 }]
           },
           {
             "id": "seed4",
@@ -1985,7 +1984,7 @@
             "unlock": "outils_acier",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 15 }]
+            "bonus": [{ "on": "speed", "n": 25 }]
           }
         ]
       }
@@ -2225,14 +2224,7 @@
       "id": "l_glass",
       "line": "long",
       "text": "Que le verre coule : 3 verres par minute.",
-      "when": { "type": "rate", "item": "glass", "perMin": 3 },
-      "next": "l_city"
-    },
-    {
-      "id": "l_city",
-      "line": "long",
-      "text": "Une cité vivante compte 200 habitants.",
-      "when": { "type": "population", "n": 200 }
+      "when": { "type": "rate", "item": "glass", "perMin": 3 }
     },
     {
       "id": "p_observatory",
@@ -2689,14 +2681,11 @@
       "age": 4,
       "biome": "coast",
       "distance": [4, 6],
-      "wants": [{"id": "smoked_fish", "n": 6}, {"id": "cloth", "n": 2}],
-      "gives": [{"id": "salt", "n": 10}, {"id": "wood", "n": 10}],
+      "wants": [{ "id": "smoked_fish", "n": 6 }, { "id": "cloth", "n": 2 }],
+      "gives": [{ "id": "salt", "n": 10 }, { "id": "wood", "n": 10 }],
       "trust": 3,
       "text": "Ils ont le sel et le bois flotté, et rien pour se vêtir.",
-      "outpost": {
-        "seed": 7,
-        "size": "small"
-      }
+      "outpost": { "seed": 7, "size": "small" }
     },
     {
       "id": "dune_nomads",
@@ -2704,14 +2693,11 @@
       "age": 4,
       "biome": "desert",
       "distance": [5, 6],
-      "wants": [{"id": "bread", "n": 8}, {"id": "pot", "n": 2}],
-      "gives": [{"id": "sand", "n": 14}, {"id": "stone", "n": 8}],
+      "wants": [{ "id": "bread", "n": 8 }, { "id": "pot", "n": 2 }],
+      "gives": [{ "id": "sand", "n": 14 }, { "id": "stone", "n": 8 }],
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
-      "outpost": {
-        "seed": 7,
-        "size": "small"
-      }
+      "outpost": { "seed": 7, "size": "small" }
     }
   ],
   "links": [

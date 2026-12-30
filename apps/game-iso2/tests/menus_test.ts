@@ -15,7 +15,7 @@ import {
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../../../libs/web/gameUi/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
 import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
 import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
 
@@ -93,7 +93,6 @@ Deno.test("touches : une touche prise deux fois avertit les deux actions ; une t
   assert(w.courir.includes("Liste des bâtiments") && w.construire.includes("Courir"));
   const pris = keyWarnings({ ...defaultKeys(), courir: "KeyM" });
   assert(pris.courir.includes("Carte")); // M is a normal, changeable key of the map now
-  assertEquals(keyWarnings({ ...defaultKeys(), courir: "Digit3" }).courir.includes("3"), true);
 });
 
 Deno.test("touches : le nom montré suit le clavier de la personne", () => {
@@ -123,39 +122,21 @@ Deno.test("menus: the chosen key does the action, Ctrl shortcuts are read by the
 
 Deno.test("menus: no key is written by hand in the shared game controls and menus", async () => {
   const ui = "../../../libs/web/gameUi/";
-  for (const f of [...["controller", "controls", "commands", "input", "hand"].map((n) => `${ui}play/${n}.ts`), `${ui}menus.ts`, ...[...Deno.readDirSync(new URL(`${ui}menus/`, import.meta.url))].map((e) => `${ui}menus/${e.name}`), `${ui}hud.ts`, `${ui}tutorialView.ts`]) {
+  for (const f of [...["controller", "controls", "commands", "input", "hand"].map((n) => `${ui}play/${n}.ts`), `${ui}menus.ts`, ...[...Deno.readDirSync(new URL(`${ui}menus/`, import.meta.url))].map((e) => `${ui}menus/${e.name}`), `${ui}tutorialView.ts`]) {
     const text = await Deno.readTextFile(new URL(f, import.meta.url));
     const found = text.match(/["'](Key[A-Z]|Digit\d|Space|Escape|Shift(Left|Right))["']|e\.key\b[^\n]*===(?![^\n]*"Escape")|Digit\(/g);
     assertEquals(found, null, f);
   }
 });
 const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
-const CROSSINGS = 4;
 const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
-
-const SIZES = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
-/** The straight pieces of a path. */
-function segments(d: string) {
-  const out: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  let x = 0, y = 0;
-  for (const [, c, a, b] of d.matchAll(/([MVH])([\d.-]+)(?:,([\d.-]+))?/g)) {
-    const nx = c === "V" ? x : +a, ny = c === "H" ? y : c === "M" ? +b : +a;
-    if (c !== "M") out.push({ x1: Math.min(x, nx), y1: Math.min(y, ny), x2: Math.max(x, nx), y2: Math.max(y, ny) });
-    x = nx, y = ny;
-  }
-  return out;
-}
 
 Deno.test("arbre : from top to bottom, a band per age, each research drawn once (real rules)", () => {
   const lay = layoutTree(rules);
   const at = (id: string) => lay.nodes.find((n) => n.id === id)!;
   assertEquals(lay.nodes.filter((n) => !n.build).map((n) => n.id).sort(), rules.unlocks.map((u) => u.id).sort());
-  // an age is above the next; a drawn line goes down or to the right (a tie the zones turn round is a tag)
+  // an age is above the next
   for (const l of lay.links) assert(at(l.from).age <= at(l.to).age, `${l.from} avant ${l.to}`);
-  for (const l of placeTree(lay, SIZES).paths.filter((p) => !p.tag)) {
-    const a = at(l.from), b = at(l.to);
-    assert(a.row < b.row || a.col < b.col, `${l.from} avant ${l.to}`);
-  }
   for (const n of lay.nodes) {
     const b = lay.bands.find((x) => x.age === n.age)!;
     assert(n.row >= b.row && n.row < b.row + b.rows, n.id);
@@ -188,57 +169,6 @@ Deno.test("arbre : unknown, circle, implied links and empty do not break", () =>
   assertEquals(tree([]), { nodes: [], links: [], bands: [], frames: [], others: [], cols: 0, rows: 0 });
   // researches with no link stand side by side
   assertEquals(tree(Array.from({ length: 12 }, (_, i) => U(`u${i}`))).rows, 1);
-});
-
-Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules)", () => {
-  const at = placeTree(layoutTree(rules), SIZES);
-  const all = [...at.pos];
-  for (const [i, [a, p]] of all.entries()) {
-    for (const [b, q] of all.slice(i + 1)) assert(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y, `${a} / ${b}`);
-  }
-  const lines = at.paths.map((l) => ({ ...l, s: segments(l.d) }));
-  for (const l of lines) {
-    for (const s of l.s) {
-      for (const [id, p] of all) assert(!(s.x1 < p.x + p.w && s.x2 > p.x && s.y1 < p.y + p.h && s.y2 > p.y), `${l.from} > ${l.to} through ${id}`);
-    }
-  }
-  // a frame is only gone through by a link with an end in it
-  const lay = layoutTree(rules), frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
-  for (const l of lines) {
-    for (const f of at.frames.filter((f) => f.id !== frameOf.get(l.from) && f.id !== frameOf.get(l.to))) {
-      for (const s of l.s) assert(!(s.x1 < f.x + f.w && s.x2 > f.x && s.y1 < f.y + f.h && s.y2 > f.y), `${l.from} > ${l.to} in the frame of ${f.id}`);
-    }
-  }
-  assertEquals(at.paths.length, lay.links.length);
-  let crossings = 0;
-  for (const a of lines) {
-    for (const b of lines) {
-      if (a.from === b.from || a.tag || b.tag) continue;
-      for (const v of a.s.filter((s) => s.x1 === s.x2)) crossings += b.s.filter((s) => s.y1 === s.y2 && s.x1 < v.x1 && s.x2 > v.x1 && v.y1 < s.y1 && v.y2 > s.y1).length;
-    }
-  }
-  assert(crossings <= CROSSINGS, `${crossings} crossings`);
-  // no two parents on the same track
-  const drawn = lines.filter((l) => !l.tag);
-  for (const a of drawn) {
-    for (const b of drawn) {
-      if (a.from === b.from) continue;
-      for (const p of a.s) {
-        for (const q of b.s) {
-          assert(!(p.x1 === p.x2 && q.x1 === q.x2 && p.x1 === q.x1 && p.y1 < q.y2 && q.y1 < p.y2), `${a.from} / ${b.from}`);
-          assert(!(p.y1 === p.y2 && q.y1 === q.y2 && p.y1 === q.y1 && p.x1 < q.x2 && q.x1 < p.x2), `${a.from} / ${b.from}`);
-        }
-      }
-    }
-  }
-});
-
-Deno.test("arbre : no dependency is lost, each is a line, a tag or said by its frame (real rules)", () => {
-  const lay = layoutTree(rules), at = placeTree(lay, SIZES);
-  const frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
-  for (const u of rules.unlocks) {
-    for (const p of directParents(rules, u)) assert(frameOf.get(p) === u.id || at.paths.some((l) => l.from === p && l.to === u.id), `${p} > ${u.id}`);
-  }
 });
 
 Deno.test("arbre : nothing looks like it depends on what it does not (real rules)", () => {
@@ -345,7 +275,7 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
   assertEquals(runningProgress(run, rules)?.name, "La hotte");
 });
 
-Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
+Deno.test("cartes : ce qu'elle débloque", () => {
   const find = (id: string) => rules.unlocks.find((u) => u.id === id)!;
   const names = ["ironmine"].map((b) => rules.builds.find((x) => x.id === b)!.name);
   // the bloomery is now opened by its own research, inside the craft yard
@@ -354,7 +284,6 @@ Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
   // (les effets neufs « ores », « fed », « houses »... sont montrés tels quels par unlockedBy : à rédiger côté fenêtre)
   assertEquals(unlockedBy(rules, find("mines")).slice(0, names.length), names);
   assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
-  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "grands_gestes", "pont"]);
   // un effet inconnu est montré quand même
   assert(unlockedBy(rules, { ...find("hotte"), effects: { vol: 3 } as never }).includes("vol : 3"));
 });

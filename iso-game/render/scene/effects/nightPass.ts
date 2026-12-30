@@ -5,10 +5,11 @@
  * On the card the lamps light each px by what it faces, with shadows (lampLight.ts). The processor lights everything as
  * the ground, and all lamps as warm ones.
  */
-import { Program, Target, texture } from "./glKit.ts";
+import { CUBE_SIDE, cubeAt } from "./cube.ts";
+import { context, Program, Target, texture, upload } from "./glKit.ts";
 import { FACE_PX, type Faces } from "../lightFaces.ts";
 import { LAMP_POWER, LampLight, type LampScene } from "./lampLight.ts";
-import { isSoftware } from "./pass.ts";
+import { sized } from "./sizedCanvas.ts";
 import type { Glow } from "../spritePass.ts";
 import { LEVELS, PALETTE, paletteIndex } from "@iso-engine/asset/pixelPalette.ts";
 import { dayIndexes, nightTable, type Tone, TONES, TOP } from "@iso-engine/asset/pixelNight.ts";
@@ -28,8 +29,6 @@ export interface NightLight extends LampScene {
 /** Px of the scene for one of the picture of the light, by hand. */
 const LOW = 4;
 const N = LEVELS;
-/** The indexes are one square picture: the 64 tiles of a blue, 8 across (as palette.ts). */
-const SIDE = 512;
 /** Steps of the night's table between day (0) and full night. */
 const NIGHTS = 16;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16 - .5);
@@ -129,13 +128,8 @@ export class NightPass {
     if (!card) return this.byHand(ctx, light, w, h);
     const { canvas, gl, program, textures } = card;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
-    gl.activeTexture(gl.TEXTURE0);
-    const give = (to: WebGLTexture, from: OffscreenCanvas) => {
-      gl.bindTexture(gl.TEXTURE_2D, to);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
-    };
-    give(textures.scene, ctx.canvas);
-    if (again && light.glows.length) give(textures.mask, this.mask!.canvas);
+    upload(gl, textures.scene, ctx.canvas);
+    if (again && light.glows.length) upload(gl, textures.mask, this.mask!.canvas);
     program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], lead: light.faces?.lead ?? [0, 0], shines: light.glows.length ? 1 : 0 });
     ctx.drawImage(canvas, 0, 0);
   }
@@ -195,22 +189,16 @@ export class NightPass {
 
   private start(): Card {
     const canvas = new OffscreenCanvas(1, 1);
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-    if (!gl) throw new Error("no WebGL2");
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    if (info && isSoftware(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error("drawn without a card");
+    const gl = context(canvas);
     const program = new Program(gl, FRAGMENT);
     const lamp = new LampLight(gl), dark = new Target(gl, gl.NEAREST);
     program.check();
     const make = (filter: number) => texture(gl, filter, gl.CLAMP_TO_EDGE);
     const textures = { scene: make(gl.NEAREST), lamps: dark.texture, mask: make(gl.NEAREST), days: make(gl.NEAREST), steps: make(gl.NEAREST) };
     const laid = new Uint8Array(N * N * N);
-    for (let i = 0; i < laid.length; i++) {
-      const r = i % N, g = ((i / N) | 0) % N, b = (i / (N * N)) | 0;
-      laid[(g + (b >> 3) * N) * SIDE + r + (b & 7) * N] = this.days[i];
-    }
+    for (let i = 0; i < laid.length; i++) laid[cubeAt(i)] = this.days[i];
     gl.bindTexture(gl.TEXTURE_2D, textures.days);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SIDE, SIDE, 0, gl.RED, gl.UNSIGNED_BYTE, laid);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, CUBE_SIDE, CUBE_SIDE, 0, gl.RED, gl.UNSIGNED_BYTE, laid);
     return { canvas, gl, program, lamp, dark, textures };
   }
 
@@ -248,11 +236,4 @@ function blackSpot(): OffscreenCanvas {
   c.fillStyle = g;
   c.fillRect(0, 0, 64, 64);
   return s;
-}
-
-/** This canvas at this size, or a new one. */
-function sized(ctx: Ctx | null, w: number, h: number): Ctx {
-  if (!ctx) return new OffscreenCanvas(w, h).getContext("2d")! as Ctx;
-  if (ctx.canvas.width !== w || ctx.canvas.height !== h) ctx.canvas.width = w, ctx.canvas.height = h;
-  return ctx;
 }

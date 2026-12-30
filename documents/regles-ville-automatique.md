@@ -79,7 +79,7 @@ Le maire ne suit pas une liste écrite d'avance. Il pèse les besoins du moment.
 - Seul, le maire du jeu fonde une mine pour chaque matière que ses recherches permettent d'extraire et que la ville ne creuse pas encore, jusqu'à 75 cases du totem. Il trace d'abord la rue s'il le faut, ouvre une galerie par filon à portée, puis celles que les recherches suivantes permettent.
 - Quand une matière manque, les gens sans travail remplissent toutes les places de récolte ; si ça ne suffit pas, un autre camp s'ouvre (robot).
 - Pour les chantiers des quartiers, il charge toutes les matières d'un coup et sert jusqu'à trois quartiers voisins par tournée (robot ; réglages dans `mayor/habits.ts`, essayés par le conseil municipal `apps/game-rules/tools/council.ts`).
-- Il ne laisse partir un groupe vers un village que si les habitants qui restent suffisent encore pour toutes les étapes du monument (robot, `mayor/brain.ts`, `crowded`).
+- Il ne laisse partir un groupe vers un village que si les habitants qui restent suffisent encore pour toutes les étapes du monument (robot, `mayor/know/knowledge.ts`, `crowded`).
 - Les carrefours sont proches : un îlot tient d'un à trois quartiers. S'il ne reste qu'un petit terrain, le maire trace d'abord une rue de plus, si elle reste aussi près du centre.
 - Quand il n'a rien d'urgent, le maire automatique améliore le tronçon de chemin le plus fréquenté, avec le meilleur matériau que les réserves peuvent payer.
 - Il équipe aussi les porteurs des réserves (jusqu'au palier du bâtiment).

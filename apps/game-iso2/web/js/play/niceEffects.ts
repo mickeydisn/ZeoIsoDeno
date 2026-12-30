@@ -6,7 +6,7 @@
 import type { EffectsStrength, SceneEffects, SceneToPage } from "../../../../../iso-game/protocol/sceneMessages.ts";
 import type { SettingsStore } from "../../../../../libs/web/gameUi/settings.ts";
 import { h } from "../../../../../libs/web/dom.ts";
-import { onOffSwitch, setOnOff } from "../../../../../libs/web/gameUi/menus/onOffSwitch.ts";
+import { segment, setSwitch, setting, switcher } from "../../../../../libs/web/gameUi/menus/pieces.ts";
 
 export const EFFECTS_KEY = "zeoiso-effets";
 /** The key that switches them, as the keyboard says it. It gives way to an action the player put on it. */
@@ -101,39 +101,30 @@ export class NiceEffects {
 
   /** The rows of the window "Paramètres": the switch, the strength, the parts one may switch off alone. */
   rows(): HTMLElement[] {
-    const note = h("p", { class: "zs-note" });
-    const power = onOffSwitch(EFFECTS_LABEL, this.on, (on) => this.set({ on }));
-    const strength = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Force des effets" } },
-      ...STRENGTHS.map(([id, label]) => h("button", {
-        type: "button",
-        class: "zm-btn small",
-        attrs: { "aria-pressed": "false" },
-        onclick: () => this.set({ on: true, strength: id }),
-      }, label)));
+    const note = h("small");
+    const power = switcher(EFFECTS_LABEL, this.on, (on) => this.set({ on }));
+    const strength = segment("Force des effets",
+      () => STRENGTHS.map(([id, label]) => ({ id, label, off: !this.on && "Les effets sont éteints" })),
+      () => this.on ? this.wanted.strength : null,
+      (id) => this.set({ on: true, strength: id }));
     const parts = PARTS.map(([id, label, note]) => {
-      const button = onOffSwitch(label, this.wanted[id] !== false, (on) => this.set({ [id]: on }));
-      return { id, button, row: h("div", { class: "zs-row" }, h("label", {}, label), button, h("p", { class: "zs-note" }, note)) };
+      const button = switcher(label, this.wanted[id] !== false, (on) => this.set({ [id]: on }));
+      return { id, button, row: setting(label, note, button) };
     });
-    const rowStrength = h("div", { class: "zs-row" }, h("label", {}, "Force"), strength);
-    const rowPower = h("div", { class: "zs-row" }, h("label", {}, EFFECTS_LABEL), power, note);
+    const rowStrength = setting("Force", "", strength.el);
     this.paint = () => {
       const on = this.on;
       note.textContent = effectsNote(this.wanted, this.state);
-      setOnOff(power, on);
+      setSwitch(power, on);
       for (const { id, button, row } of parts) {
-        setOnOff(button, this.wanted[id] !== false);
+        setSwitch(button, this.wanted[id] !== false);
         button.disabled = !on;
         row.classList.toggle("off", !on);
       }
       rowStrength.classList.toggle("off", !on);
-      strength.querySelectorAll("button").forEach((b, i) => {
-        const picked = on && this.wanted.strength === STRENGTHS[i][0];
-        b.disabled = !on;
-        b.classList.toggle("on", picked);
-        b.setAttribute("aria-pressed", String(picked));
-      });
+      strength.draw();
     };
     this.paint();
-    return [rowPower, rowStrength, ...parts.map((p) => p.row)];
+    return [setting(EFFECTS_LABEL, note, power), rowStrength, ...parts.map((p) => p.row)];
   }
 }

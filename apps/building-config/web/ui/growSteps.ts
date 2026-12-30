@@ -19,6 +19,8 @@ export interface GrowStep {
   tiles: LayoutTile[];
   /** The tiles this unit grew, in order; none: it found no room. */
   added: { x: number; y: number }[];
+  /** The flag the unit was asked toward, from the start tile; none: none was given. */
+  at?: readonly [number, number];
 }
 
 /** Two pictures of the building, some units apart. `from` empty: nothing stands yet. */
@@ -30,13 +32,15 @@ export interface Change {
   done: number;
 }
 
-/** `cfg`: normalized. The steps `had` that begin the same order are used again. Null: the config cannot grow. */
-export function growSteps(cfg: BuildingConfig, grows: GrowsDef, seed: number, units: readonly string[], had: readonly GrowStep[] = []): GrowStep[] | null {
+const sameAt = (a?: readonly [number, number], b?: readonly [number, number]) => a?.[0] === b?.[0] && a?.[1] === b?.[1];
+
+/** `cfg`: normalized. The steps `had` that begin the same order (and flags, `at` per unit) are used again. Null: the config cannot grow. */
+export function growSteps(cfg: BuildingConfig, grows: GrowsDef, seed: number, units: readonly string[], had: readonly GrowStep[] = [], at?: (readonly [number, number] | undefined)[]): GrowStep[] | null {
   let same = had.length ? 1 : 0;
-  while (same && same < had.length && same <= units.length && had[same].kind === units[same - 1]) same++;
+  while (same && same < had.length && same <= units.length && had[same].kind === units[same - 1] && sameAt(had[same].at, at?.[same - 1])) same++;
   const steps = had.slice(0, same);
   for (let n = steps.length; n <= units.length; n++) {
-    const last = steps.at(-1), k = n ? grows.kinds.find((x) => x.id === units[n - 1]) : undefined;
+    const last = steps.at(-1), k = n ? grows.kinds.find((x) => x.id === units[n - 1]) : undefined, flag = n ? at?.[n - 1] : undefined;
     if (n && !k) return null;
     const a = grow(cfg, {
       config: cfg.id,
@@ -45,15 +49,16 @@ export function growSteps(cfg: BuildingConfig, grows: GrowsDef, seed: number, un
       units: k ? [{ target: k.target, bias: k.bias ?? "radial", targetFirst: !!k.targetFirst, steps: k.steps }] : [],
       blocked: [],
       reach: grows.reach,
+      ...(flag ? { flag: [flag[0], flag[1]] as [number, number] } : {}),
     });
     if (!a.ok) {
       if (!last) return null;
       // no room: the building stays as it was
-      steps.push({ ...last, kind: k!.id, added: [] });
+      steps.push({ ...last, kind: k!.id, added: [], at: flag });
       continue;
     }
     const added = a.grown.slice(last?.answer.grown.length ?? 0).map(([x, y]) => ({ x, y }));
-    steps.push({ kind: k?.id ?? "", answer: a, tiles: layoutOf(cfg, a.names, a.grown, a.closed), added });
+    steps.push({ kind: k?.id ?? "", answer: a, tiles: layoutOf(cfg, a.names, a.grown, a.closed), added, at: flag });
   }
   return steps;
 }
@@ -95,7 +100,7 @@ export function takeOut(cfg: BuildingConfig, grows: GrowsDef, seed: number, step
     if (i < first) continue;
     const answer = n === kept.length ? a : grow(cfg, { ...base, from: from({ names: a.names, grown: a.grown.slice(0, to) }, n) });
     if (!answer.ok) return null;
-    left.push({ kind: steps[i].kind, answer, tiles: layoutOf(cfg, answer.names, answer.grown, answer.closed), added });
+    left.push({ kind: steps[i].kind, answer, tiles: layoutOf(cfg, answer.names, answer.grown, answer.closed), added, at: steps[i].at });
   }
   return { units: left.slice(1).map((s) => s.kind), steps: left, change: { from: last.tiles, to: layoutOf(cfg, a.names, a.grown, a.closed), units: gone.size, done: kept.length } };
 }

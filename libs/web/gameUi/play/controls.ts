@@ -74,7 +74,7 @@ export class Controls {
       const site = p ?? (top || this.play.aim.plant ? null : this.play.gather.site());
       if (site) {
         this.play.gather.working = site.id;
-        if (p && !p.built && this.play.screen.hud.opensSites && this.isSite(p)) this.play.gather.pressSite(p.id);
+        if (p && !p.built && this.isSite(p)) this.play.gather.pressSite(p.id);
       } else this.play.gather.holding = true;
     }
   }

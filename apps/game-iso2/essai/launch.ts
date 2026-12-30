@@ -44,7 +44,7 @@ try {
   };
   const shot = async (name: string) => {
     await p.shot(name);
-    console.log(name, JSON.stringify(await p.ask("({ t: __jeu.session.state.launch?.t, ended: !!__jeu.session.state.ended, film: !!document.querySelector('.i2-film'), end: getComputedStyle(document.querySelector('.ln-end') ?? document.body).visibility })")));
+    console.log(name, JSON.stringify(await p.ask("({ t: __jeu.session.state.launch?.t, ended: !!__jeu.session.state.ended, film: !!document.querySelector('.launch-film'), end: getComputedStyle(document.querySelector('.end-screen') ?? document.body).visibility })")));
   };
   for (const [t, name] of [[0.3, "ready"], [5, "town"], [12, "pad"], [24, "smoke"], [27.6, "ignition"]] as const) {
     await until(t);
@@ -56,7 +56,7 @@ try {
     await at(seconds);
     await shot(name);
   }
-  console.log("after", JSON.stringify(await p.ask("({ fits: document.querySelector('.ln-end').scrollHeight <= innerHeight, film: !!document.querySelector('.i2-film'), cls: document.body.classList.contains('i2-liftoff'), end: !document.querySelector('.ln-end')?.hidden })")));
+  console.log("after", JSON.stringify(await p.ask("({ fits: document.querySelector('.end-screen').scrollHeight <= innerHeight, film: !!document.querySelector('.launch-film'), cls: document.body.classList.contains('i2-liftoff'), end: !document.querySelector('.end-screen')?.hidden })")));
   console.log("heard", JSON.stringify(await p.ask("__heard")));
   await p.click("Continuer la partie");
   await wait(2500);

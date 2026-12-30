@@ -9,7 +9,7 @@ export function flyToBag(host: HTMLElement, from: { x: number; y: number }, item
   const tab = host.querySelector?.("[data-tab=bag]")?.getBoundingClientRect(), box = tab?.width ? host.getBoundingClientRect() : null;
   const to = tab && box ? { x: tab.x + tab.width / 2 - box.x, y: tab.y + tab.height / 2 - box.y } : { x: host.clientWidth / 2, y: host.clientHeight - 50 };
   for (let i = 0; i < n; i++) {
-    const icon = h("i", { class: "jeu-fly", style: { "background-image": `url(${iconUrl(item)})` } });
+    const icon = h("i", { class: "fly", style: { "background-image": `url(${iconUrl(item)})` } });
     host.append(icon);
     const side = (i - (n - 1) / 2) * 34;
     icon.animate([

@@ -1,18 +1,18 @@
 /// <reference lib="dom" />
-/** Under the day: how many people the village has, and how many do not work. A click opens them in the town window. */
+/** Under the speeds: how many people the village has, and how many do not work. A click opens them in the town window. */
 import { h } from "../../../../../../libs/web/dom.ts";
+import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
-import { icon } from "../icons.ts";
 import { peopleLine } from "./stockModel.ts";
 
 export class PeopleCard {
   private shown = "";
-  private total = h("b", {});
-  private idle = h("span", { class: "i2-village-idle" });
+  private total = h("span", { class: "ui-grow" });
+  private idle = h("small", {});
   readonly root: HTMLButtonElement;
 
   constructor(open: () => void) {
-    this.root = h("button", { type: "button", class: "i2-village i2-panel", title: "Voir les habitants", onclick: open }, icon("people"), h("span", {}, this.total, this.idle));
+    this.root = h("button", { type: "button", class: "day-line", title: "Voir les habitants", onclick: open }, icon("people"), this.total, this.idle);
   }
 
   update(s: GameState): void {
@@ -21,6 +21,7 @@ export class PeopleCard {
     this.shown = key;
     this.total.textContent = line.total;
     this.idle.textContent = line.idle;
-    this.idle.className = `i2-village-idle${line.free ? " some" : ""}`;
+    this.idle.className = line.free ? "gold" : "";
+    this.idle.title = line.free ? "Sans travail" : "";
   }
 }

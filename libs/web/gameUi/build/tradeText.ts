@@ -3,6 +3,7 @@
 import { canTrace } from "@iso-engine/game/tradeRoutes.ts";
 import type { Action, GameState, Rules, Why, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
+import { button } from "../kit/pieces.ts";
 
 const SAID: Record<string, string> = {
   in_fog: "Pas encore trouvé",
@@ -31,6 +32,6 @@ export const duration = (seconds: number): string => {
 /** "Tracer un chemin" for a village, or what stands in its place: "Relié", or why it cannot. */
 export function traceControl(s: GameState, rules: Rules, village: string, view: WorldView | undefined, act: (a: Action) => unknown): HTMLElement {
   const no = canTrace(s, rules, village, view);
-  if (no) return h("span", { class: no.code === "trade_linked" ? "i2-trade-linked" : "dk-muted" }, no.code === "trade_linked" ? "✔ Relié" : tradeWhy(no));
-  return h("button", { type: "button", class: "i2-trade-trace", dataset: { trace: village, k: `trace:${village}` }, onclick: () => act({ type: "traceRoad", id: village }) }, "Tracer un chemin");
+  if (no) return h("span", { class: no.code === "trade_linked" ? "ok" : "dim" }, no.code === "trade_linked" ? "Relié" : tradeWhy(no));
+  return button({ text: "Tracer un chemin", mini: true, data: { trace: village, k: `trace:${village}` }, press: () => act({ type: "traceRoad", id: village }) });
 }

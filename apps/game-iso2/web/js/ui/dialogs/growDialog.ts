@@ -11,11 +11,9 @@ import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
 import type { Action, GameState, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { researchPanel } from "../../../../../../libs/web/gameUi/researchPanel.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
-import { picture } from "../icons.ts";
+import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
@@ -23,27 +21,17 @@ import type { GrowBlocks } from "../../play/growBlocks.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
 import type { StationPlace } from "../../play/stationPlace.ts";
-import { buttonClick } from "./clicks.ts";
 import { Delayed } from "./delayed.ts";
-import { filtersTab } from "./filtersTab.ts";
 import { cutLines, foot } from "./growFoot.ts";
-import { growImprove } from "./growImprove.ts";
-import { addUnit, dropUnit } from "./growOrder.ts";
-import { partRows } from "./growRows.ts";
-import { LimitPopover } from "./limitEdit.ts";
-import { explainBlock } from "./explainBlock.ts";
-import { monumentsHere, monumentTab } from "./monumentTab.ts";
+import { growClick, trainsHost } from "./growActions.ts";
+import { growTabs } from "./growTabs.ts";
+import { LimitPopover, type PopTarget } from "./limitEdit.ts";
 import { BLOCKED_TEXT, type GrowView } from "./growView.ts";
-import { homeTab } from "./homeTab.ts";
 import { waitLine } from "./improve.ts";
-import { inventoryTab } from "./inventoryTab.ts";
-import { note, title } from "./squares.ts";
-import { postAmong, TRADE_TAB, tradeTab } from "./tradeTab.ts";
-import { monoSend, monoStamp } from "./monoShared.ts";
-import type { TrainsAt } from "./monoWindow.ts";
-import { hasTrains, type TrainsHost, trainsTab } from "./trainsTab.ts";
-import { hasTransport, transportTab } from "./transportTab.ts";
-import { type Tab, Tabs } from "./tabs.ts";
+import { monoStamp } from "../trains/shared.ts";
+import type { TrainsAt } from "../trains/trainsWindow.ts";
+import { postAmong, TRADE_TAB } from "./tradeTab.ts";
+import { Tabs } from "./tabs.ts";
 import { newUi, type Ui } from "./win.ts";
 
 const ID = "grow";
@@ -96,60 +84,29 @@ export class GrowDialog {
   }
 
   private click(e: MouseEvent): void {
-    const t = e.target as HTMLElement, s = this.state, p = s?.placed.find((q) => q.id === this.id), right = e.type === "contextmenu";
+    const t = e.target as HTMLElement, s = this.state, p = s?.placed.find((q) => q.id === this.id);
     if (!t.closest("[data-dialog=grow]") || !s || !p?.grow) return;
     const b = t.closest<HTMLElement>("button");
     if (!b) {
-      const row = right || t.closest("input") ? null : t.closest<HTMLElement>(".i2-grow-row");
+      const row = e.type === "contextmenu" || t.closest("input") ? null : t.closest<HTMLElement>(".bw-row");
       if (row) {
         this.picked = this.picked === row.dataset.kind ? null : row.dataset.kind!;
         this.redraw();
       }
       return;
     }
-    if (right) e.preventDefault();
     // the buttons of the trains say their own refusals
     if (!b.dataset.mono) this.failed = "";
-    const host = { s, rules: this.rules, on: this.on, limit: (anchor: HTMLElement, id: number, item: string) => {
-      const within = this.frames.get(ID)!.body;
-      this.pop.show({ anchor, within, id, item, s, rules: this.rules, on: this.on, redraw: () => this.redraw() });
-    } };
-    const [what, arg] = b.dataset.do?.split(":") ?? [];
-    if (buttonClick(host, p, b, e)) return void (this.key = "");
-    if (!what || right) return;
-    const { choice } = this;
-    if (what === "flag") {
-      if (this.flag) this.flag.send = (a) => void this.on.act(a);
-      if (arg === "put") this.flag?.take(p.id);
-      else if (arg === "keep") this.flag?.drop();
-      else this.on.act({ type: "growFlag", id: p.id, at: null });
-    } else if (what === "minus") choice?.less(arg);
-    else if (what === "unpick") choice?.clear();
-    else if (what === "undemolish") choice?.clear(), this.on.act({ type: "growRemove", id: p.id, units: [] });
-    else {
-      const units = p.grow.order?.units ?? [];
-      // a lot: several blocks in one gesture
-      const more = Array.from({ length: Number(b.dataset.n ?? 1) }).reduce<typeof units>((list) => addUnit(list, arg), units);
-      this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? more : what === "less" ? dropUnit(units, Number(arg)) : [] });
-    }
-    this.redraw();
+    const host = { s, rules: this.rules, on: this.on, limit: (anchor: HTMLElement, id: number, item: string) => this.limit({ anchor, id, item }) };
+    const done = growClick({ host, p, on: this.on, choice: this.choice, flag: this.flag }, b, e);
+    if (done === "drawn") return this.redraw();
+    if (done === "stale") this.key = "";
   }
 
-  private trains(): TrainsHost {
-    return {
-      send: (op) => {
-        const no = monoSend(this.station, this.on, op);
-        this.failed = no, this.key = "";
-        if (no) this.redraw();
-        return !no;
-      },
-      arm: (of, kind, two) => {
-        this.close();
-        this.station?.take(of, kind, two);
-      },
-      look: (x, y) => this.look(x, y),
-      trains: (at) => this.openTrains(at),
-    };
+  /** The small panel of one limit, of a building or (`own`) of a route. */
+  private limit(of: Pick<PopTarget, "anchor" | "id" | "item" | "own">): void {
+    const within = this.frames.get(ID)!.body;
+    this.pop.show({ ...of, within, s: this.state!, rules: this.rules, on: this.on, redraw: () => this.redraw() });
   }
 
   private redraw(): void {
@@ -180,7 +137,7 @@ export class GrowDialog {
     if (!def) return;
     // already shown (its building clicked again): the tab and the place read stay
     if (this.id === id && this.frames.get(ID)) {
-      this.frames.open(ID, { title: def.name, icon: "build", width: 660, height: 640 });
+      this.frames.open(ID, { title: def.name, icon: "build", size: "m" });
       if (kind) this.picked = kind, this.reveal = true;
       this.toPost(id, kind);
       return this.redraw();
@@ -199,10 +156,7 @@ export class GrowDialog {
     this.village = null;
     this.toPost(id, kind);
     this.tabs.reset();
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 660, height: 640, aside: this.side(p!), onClose: () => this.closed() });
-    frame.body.classList.add("i2-win");
-    frame.body.classList.add("i2-grow");
-    frame.foot.classList.add("i2-grow-foot");
+    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", aside: this.side(p!), onClose: () => this.closed() });
     this.render(this.state!);
   }
   /** The tab of the monument `build`, in the quarter that has it. False: no such quarter stands. */
@@ -218,12 +172,6 @@ export class GrowDialog {
     this.redraw();
     return true;
   }
-  /** The small panel of one limit of a route. */
-  private routeLimit(anchor: HTMLElement, id: number, item: string, limit: number | null, set: (n: number | null) => void): void {
-    const within = this.frames.get(ID)!.body;
-    this.pop.show({ anchor, within, id, item, s: this.state!, rules: this.rules, on: this.on, redraw: () => this.redraw(), own: { limit, set, said: "Pour cette route. Au-delà, ça reste au village." } });
-  }
-
   close(): void {
     this.frames.close(ID);
   }
@@ -277,67 +225,30 @@ export class GrowDialog {
       redraw: () => this.redraw(),
       close: () => this.close(),
     };
-    const list = this.list(v);
+    const list = growTabs(v, {
+      choice: this.choice, flag: this.flag, wait: this.wait,
+      trains: () => trainsHost({
+        station: this.station, on: this.on, look: (x, y) => this.look(x, y), trains: (at) => this.openTrains(at), close: () => this.close(),
+        refused: (no) => {
+          this.failed = no, this.key = "";
+          if (no) this.redraw();
+        },
+      }),
+      routeLimit: (of) => this.limit(of),
+    });
     if (this.reveal) ui.tab = list.find((t) => t.body().some((e) => holds(e, this.picked!)))?.id ?? ui.tab;
     frame.root.classList.toggle("is-picking", picking);
     // the map must be in sight to choose a place on it
     frame.root.classList.toggle("is-aiming", this.flag?.waiting === p.id);
     const stuck = this.blocks?.start;
     const said = [this.failed, stuck ? `Pas encore de place pour sa cour (7 × 7 cases environ, au même niveau). ${BLOCKED_TEXT[stuck]}.` : ""];
-    const failed = said.filter(Boolean).map((text) => h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, text));
+    const failed = said.filter(Boolean).map((text) => h("p", { class: "bw-failed bad", attrs: { role: "alert" } }, text));
     this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
     this.pop.update(s);
     if (this.reveal) {
-      frame.body.querySelector<HTMLElement>(`.i2-grow-row[data-kind="${this.picked}"]`)?.scrollIntoView({ block: "nearest" });
+      frame.body.querySelector<HTMLElement>(`.bw-row[data-kind="${this.picked}"]`)?.scrollIntoView({ block: "nearest" });
       this.reveal = false;
     }
-  }
-
-  /** The tabs of this building: only those that have something. */
-  private list(v: GrowView): Tab[] {
-    const { s, p, def, g, parts, rules } = v, act = (a: Action) => v.on.act(a);
-    const schools = parts.filter((q) => rules.builds.find((b) => b.id === q.build)?.school);
-    const teaches = !!def.archive || schools.length > 0 || !!rules.builds.find((b) => b.id === p.build)?.school;
-    const depot = def.role === "depot", home = !!def.houses;
-    const work = parts.filter((q) => !schools.includes(q));
-    // the lines of the building itself: power, beasts, what is left to bring
-    const own = [...beastRows(s, rules, p, act), ...buildingExtras(s, rules, p, act).filter((e) => !e.classList.contains("bx-level") && !e.dataset.change)];
-    const mine = own.length ? [h("div", { class: "iso-skin i2-building" }, ...own)] : [];
-    const rows = (list: Placed[]) => partRows(v, list);
-    const out: Tab[] = [];
-    if (home) out.push({ id: "habitants", label: "Habitants", body: () => homeTab(v) });
-    const research: Tab[] = !teaches ? [] : [{
-        id: "recherche", label: "Recherche", body: () => [h("div", { class: "iso-skin i2-building" }, researchPanel(s, rules, (build) => {
-          v.on.build(build);
-          // what is now in hand is used on the ground: the window leaves the way
-          v.close();
-        }, act)), ...rows(schools)],
-    }];
-    // a place of research first says what is searched; a building that also teaches says it after its workshops
-    if (def.archive) out.push(...research);
-    if (depot) {
-      const porters = (): HTMLElement[] => {
-        const relays = parts.filter((q) => q.part!.porters !== undefined);
-        const places = relays.reduce((n, q) => n + q.part!.porters!, 0), at = relays.reduce((n, q) => n + s.citizens.filter((z) => z.job === q.id && !z.stuck).length, 0);
-        return [...(places ? [note(`Porteurs : ${at} / ${places}`)] : []), ...rows(work)];
-      };
-      out.push({ id: "inventaire", label: "Inventaire", body: () => [...mine, ...inventoryTab(v)] });
-      const post = rules.settings.trade && postAmong(rules, parts);
-      if (post) out.push({ id: TRADE_TAB, label: "Commerce", body: () => tradeTab(v, post, (anchor, item, limit, set) => this.routeLimit(anchor, post.id, item, limit, set)) });
-      out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v, porters()) });
-    } else if (work.length || !home && !teaches) {
-      out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(work) : [note("Aucun atelier : ajoutes-en dans l'onglet Amélioration.")])] });
-    }
-    if (hasTransport(v)) out.push({ id: "transport", label: "Transport", body: () => transportTab(v) });
-    if (!def.archive) out.push(...research);
-    if (hasTrains(s, rules, p)) out.push({ id: "trains", label: "Trains", body: () => trainsTab(v, this.trains()) });
-    if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
-    out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait, this.flag) });
-    if (v.room.quarter && monumentsHere(v).length) out.splice(1, 0, { id: "monument", label: "Monument", body: () => monumentTab(v) });
-    // the first tab says why the quarter goes faster or slower
-    const first = out[0], body = first.body;
-    out[0] = { ...first, body: () => [...explainBlock(s, rules, p.id), ...body()] };
-    return out;
   }
 }
 

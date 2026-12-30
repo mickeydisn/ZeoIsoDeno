@@ -18,6 +18,7 @@ import { stockTotal, takeFrom } from "./piles.ts";
 import { pickedAt } from "./promised.ts";
 import { partBonus } from "./quarterBonus.ts";
 import { routeSpan } from "./graph.ts";
+import { quayTimes } from "./mono/pickup.ts";
 import { trainRoom } from "./mono/waits.ts";
 import { buildOf } from "./rules.ts";
 import { made } from "./stats.ts";
@@ -57,7 +58,7 @@ export function carterLoad(s: GameState, rules: Rules, relay: Placed, depot?: Pl
 /** The pieces that may wait at `post` for a train and for its transporter; null: neither serves it. */
 export function postRoom(c: Ctx, worker: Citizen, post: Placed, item: string): number | null {
   const train = trainRoom(c.s, c.rules, post, item), carter = carterRoom(c, worker, post, item);
-  return train || carter !== null ? train + (carter ?? 0) : null;
+  return train || carter !== null ? train * quayTimes(c.s, c.rules, post.part?.of ?? post.id, item) + (carter ?? 0) : null;
 }
 
 /** Those that wait for its transporter; null: none serves it (nobody there, no way, no room). */

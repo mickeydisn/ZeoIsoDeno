@@ -7,7 +7,7 @@
  *             so all the pieces of one quarter share the same current
  *
  * The factor of a user is min(1, given / needed); 0 when it is on no grid. A generator with `fuel`
- * burns one piece of its input stock at a time (only while something of its grid needs power), a
+ * burns one piece of its input stock at a time (only while something of its grid is at work), a
  * generator with `sun` gives by day only. A grid is found again only when the paths or the buildings
  * change; the sum of gives and needs is cheap and made each time it is asked.
  */
@@ -240,13 +240,30 @@ export function powerWhy(s: GameState, rules: Rules, p: Placed): Why | null {
   return f <= 0 ? { code: "no_power" } : { code: "power_low", vars: { n: Math.round(f * 100) } };
 }
 
-/** Burns the fuel of the generators whose grid is asked for something. */
+/** Is something of the grid at work: a batch that somebody makes, a post that digs, an arm or a belt that carries, a robot on its way? A lamp is not. */
+function atWork(s: GameState, rules: Rules, g: Group, manned: ReadonlySet<number>): boolean {
+  const turns = (m: Member) => {
+    if (!m.def.power?.needs || m.p.conf?.off) return false;
+    if (m.def.workshop) return m.p.cycle !== undefined && (manned.has(m.p.id) || (m.p.helped ?? 0) > s.time);
+    if (m.def.arm) return !!m.p.arm;
+    if (m.def.robots) return !!s.robots?.some((z) => z.job === m.p.id && z.phase !== "wait");
+    return manned.has(m.p.id);
+  };
+  if (g.members.some(turns)) return true;
+  if (g.grid !== "electric") return false;
+  const ends = (tiles: string[]) => [tiles[0], tiles[tiles.length - 1]].map((k) => k.split(",").map(Number));
+  return !!s.belts?.some((b) => b.line?.length && s.paths[b.tiles[0]] !== "strap" && ends(b.tiles).some(([x, y]) => covered(g, { x, y }))) ||
+    s.placed.some((p) => p.arm && covered(g, p.cells[0]));
+}
+
+/** Burns the fuel of the generators of the grids where something is at work. */
 export function stepPower(c: Ctx, dt: number) {
   const { s, rules } = c;
   if (!hasPower(rules)) return;
   NOW.delete(s); // the fuel burnt here changes the ratios of the step
+  const manned = new Set(s.citizens.flatMap((z) => z.job !== null && z.phase === "work" ? [z.job] : []));
   for (const g of nowOf(s, rules).groups) {
-    if (!g.members.some((m) => m.def.power?.fuel) || neededBy(s, rules, g) <= 0) continue;
+    if (!g.members.some((m) => m.def.power?.fuel) || !atWork(s, rules, g, manned)) continue;
     for (const m of g.members) {
       const fuel = m.def.power?.fuel;
       if (!fuel || m.p.conf?.off) continue;

@@ -6,11 +6,13 @@ import { Application, Router, send } from "https://deno.land/x/oak/mod.ts";
 import { defineWebApp } from "../../../libs/server/webApp.ts";
 import { ASSET_CONFIG_URL } from "../../../libs/engine/config/paths.ts";
 import { readAssetConfFiles } from "../../../libs/server/asset/assetConfigFiles.ts";
+import { readBuildings } from "../../../libs/server/building/buildings.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const port = Number(Deno.args[0] ?? 8129), app = new Application(), router = new Router();
 router.get("/game-rules/api/state", async (ctx) => void (ctx.response.body = { game: await readGameText() }));
+router.get("/building-config/api/buildings", async (ctx) => void (ctx.response.body = Object.values((await readBuildings()).configs)));
 router.get("/generator-map/api/state", async (ctx) => void (ctx.response.body = { configs: await readMapConfigs() }));
 // the list of the sheets, with those of BAKED
 router.get(ASSET_CONFIG_URL, async (ctx) => {
@@ -24,6 +26,7 @@ router.get("/img/(.*)", async (ctx) => {
   if (path.includes("/voxel-single/") && Deno.env.has("BAKED") && await Deno.stat(baked).then(() => true, () => false)) return void (ctx.response.type = "png", ctx.response.body = await Deno.readFile(baked));
   await send(ctx, path, { root: Deno.cwd() });
 });
+router.get("/trial-saves/:name", (ctx) => send(ctx, `${ctx.params.name}.json`, { root: `${Deno.cwd()}/iso-saves/iso2` }));
 app.use(router.routes());
 app.use(defineWebApp(new URL("../serve.ts", import.meta.url).href, { mount: "/game-iso2", port }).router.routes());
 app.addEventListener("listen", () => console.log(`http://localhost:${port}/game-iso2/menu-trial.html`));

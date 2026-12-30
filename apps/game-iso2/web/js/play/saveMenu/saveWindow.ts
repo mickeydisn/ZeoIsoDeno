@@ -4,6 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
 import type { Land, SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import type { GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";
+import { button, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { confirm, noStorage, saveRow, whereLine } from "./parts.ts";
 import { dateWords, errorWords, factWords, NAME_MAX, proposal } from "./words.ts";
 
@@ -28,9 +29,9 @@ export async function saveWindow(win: PageWindow, saves: GameSaves, game: SaveGa
     console.warn("Saves:", e); // the list itself cannot be read: nothing can be saved here
     return noStorage(win);
   }
-  const field = h("input", { type: "text", value: wanted, maxLength: NAME_MAX, id: "sv-name", class: "sv-name", autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
-  const note = h("p", { class: `sv-status${status?.bad ? " bad" : ""}`, attrs: { role: "status" } }, status?.text ?? "");
-  const go = h("button", { type: "submit", class: "zm-btn primary" }, "Sauvegarder");
+  const field = h("input", { type: "text", value: wanted, maxLength: NAME_MAX, id: "save-name", class: "ui-field ui-grow", autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
+  const note = h("p", { class: status?.bad ? "bad" : "ok", attrs: { role: "status" } }, status?.text ?? "");
+  const go = button({ text: "Sauvegarder", kind: "go", attrs: { type: "submit" } });
   const again = (text: string, bad = false, typed = field.value) => saveWindow(win, saves, game, typed, { text, bad });
 
   async function save(typed: string, overwrite: boolean): Promise<void> {
@@ -54,24 +55,24 @@ export async function saveWindow(win: PageWindow, saves: GameSaves, game: SaveGa
     }
   }
 
-  const form = h("form", { class: "sv-form", noValidate: true },
-    h("label", { htmlFor: "sv-name" }, "Nom de la sauvegarde"), field, go);
+  const form = h("form", { class: "ui-stack", noValidate: true },
+    h("label", { htmlFor: "save-name" }, "Nom de la sauvegarde"), row(field, go));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (go.disabled) return;
     const typed = field.value.trim();
     if (typed) return void save(typed, false);
     note.textContent = "Donne un nom à la sauvegarde.";
-    note.classList.add("bad");
+    note.className = "bad";
     field.focus();
   });
   const pick = (s: SaveMeta) => saveRow(s, () => {
     field.value = s.name;
     note.textContent = `«\u00a0Sauvegarder\u00a0» remplacera «\u00a0${s.name}\u00a0», après confirmation.`;
-    note.classList.remove("bad");
+    note.className = "ok";
     field.focus();
   });
-  if (!win.fill(form, note, named.length ? h("h3", {}, "Sauvegardes existantes") : null, h("div", { class: "zs-scroll sv-list" }, ...named.map(pick)), whereLine())) return;
+  if (!win.fill(form, note, named.length ? title("Sauvegardes existantes") : null, stack(...named.map(pick)), whereLine())) return;
   field.focus({ preventScroll: true });
   field.select();
 }

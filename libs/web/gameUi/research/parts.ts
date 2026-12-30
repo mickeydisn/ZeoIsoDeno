@@ -1,48 +1,35 @@
 /// <reference lib="dom" />
-/** The small pieces the research screens are made of: pictures, squares, badges, buttons, bars. */
+/** What the kit does not have: the small pixel marks of a research (what it is, what it gives) and its state. */
 import { h } from "../../dom.ts";
 import { type Brings, type Gives, givesName, markName } from "./kinds.ts";
 import type { Kind } from "./status.ts";
 
-export const pic = (url: string, cls = ""): HTMLElement => h("i", { class: `sv-pic ${cls}`, style: { "background-image": `url("${url}")` } });
+/** 9 x 9 pixels, one line each. */
+const SHAPES: Record<Gives | Brings, string> = {
+  home: "100000000/100000000/101100000/101111110/111111111/111111111/100000001/100000001",
+  work: "011111100/111111110/111111100/000110000/000110000/000110000/000110000/000110000",
+  store: "111111111/100010001/111111111/111000111/111010111/111111111/111111111",
+  decor: "000111000/010111010/111010111/111101111/111010111/010111010/000111000",
+  global: "000010000/000111000/001111100/011111110/000111000/000111000/000111000",
+  quarter: "000010000/000111000/001101100/011000110/000010000/000111000/001101100/011000110",
+  building: "000010000/000111000/001111100/011111110/111111111/011000110/011010110/011010110",
+  path: "000010000/000101000/001000100/010010010/100111001/010010010/001000100/000101000/000010000",
+  better: "000010000/000111000/001101100/011000110/110000011",
+};
+const COLOUR: Record<Gives, string> = { home: "blue", work: "bad", store: "gold", decor: "dim", global: "ok", quarter: "ok" };
+/** The frame that says "part of a quarter" when nothing else is known. */
+const FRAME = "111111111/100000001/100000001/100000001/100000001/100000001/100000001/100000001/111111111";
 
-/** The mark of a research: the shape says building, path or improvement, a frame round it says it is part of a quarter. */
+function mark(shape: string, colour: string, cls: string, title: string): HTMLElement {
+  const d = shape.split("/").map((line, y) => [...line].map((c, x) => c === "1" ? `M${x} ${y}h1v1h-1z` : "").join("")).join("");
+  return h("i", { class: cls, title, innerHTML: `<svg class="ui-px" viewBox="-1 -1 11 11" aria-hidden="true"><path fill="var(--line)" d="M-1-1h11v11h-11z"/><path fill="var(--${colour})" d="${d}"/></svg>` });
+}
+
+/** What a research is: building, path or improvement; gold when it is part of a quarter. */
 export const sign = (k: Brings | null, quarter = false): HTMLElement =>
-  h("i", { class: `sv-sign${k ? ` sv-sign-${k}` : ""}${quarter ? " sv-inq" : ""}`, title: [k ? markName(k) : "", quarter ? markName("quarter") : ""].filter(Boolean).join(" · ") });
+  mark(k ? SHAPES[k] : quarter ? FRAME : "", quarter ? "gold" : "ink", `kn-sign${k ? ` ${k}` : ""}${quarter ? " inq" : ""}`, [k ? markName(k) : "", quarter ? markName("quarter") : ""].filter(Boolean).join(" · "));
 
-/** The second sign: what it gives, in a round of its own. */
-export const givesSign = (g: Gives): HTMLElement => h("i", { class: `sv-gives sv-gives-${g}`, title: givesName(g) });
+/** The second mark: what it gives. */
+export const givesSign = (g: Gives): HTMLElement => mark(SHAPES[g], COLOUR[g], "kn-gives", givesName(g));
 
-export type Badge = Kind | "lock";
-
-/** The corner mark of a square: known, startable, running, its place in the line, else a lock. */
-export function badge(kind: Kind, line?: number): HTMLElement {
-  const [cls, text] = kind === "known" ? ["ok", "✓"] : kind === "possible" ? ["go", "▶"] : kind === "running" ? ["run", "…"] : kind === "line" ? ["run", String(line)] : ["lock", ""];
-  return h("em", { class: `sv-badge sv-${cls}` }, text);
-}
-
-export interface Square {
-  url: string;
-  text?: string;
-  title: string;
-  cls?: string;
-  mark?: HTMLElement;
-  data?: Record<string, string>;
-  onclick?: () => void;
-}
-
-/** A square of a good, a research or a piece: a button when a click does something. */
-export function square(q: Square): HTMLElement {
-  const props = { class: `sv-sq ${q.cls ?? ""}`, title: q.title, attrs: { "aria-label": q.title }, dataset: q.data ?? {} };
-  const inside = [pic(q.url), q.text === undefined ? null : h("b", {}, q.text), q.mark ?? null];
-  return q.onclick ? h("button", { ...props, type: "button", onclick: q.onclick }, ...inside) : h("span", props, ...inside);
-}
-
-export const squares = (...list: HTMLElement[]): HTMLElement => h("div", { class: "sv-sqs" }, ...list);
-
-export function button(text: string, on: () => void, cls = "", data: Record<string, string> = {}, disabled = false): HTMLButtonElement {
-  return h("button", { type: "button", class: `sv-btn ${cls}`, dataset: data, disabled, onclick: on }, text);
-}
-
-export const bar = (share: number, cls = ""): HTMLElement =>
-  h("span", { class: `sv-bar ${cls}` }, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, share)) * 100)}%` } }));
+export const chip = (kind: Kind | "plain", text: string): HTMLElement => h("span", { class: `kn-chip st-${kind}` }, text);

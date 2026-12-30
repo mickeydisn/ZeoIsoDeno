@@ -1,13 +1,12 @@
 /// <reference lib="dom" />
 /**
  * The screen of a game in Iso game 2: head tabs, bottom strip, floating settings, cards of information, dialogs.
- * It has the public face of `Hud` of libs/web/gameUi: the play controller takes one or the other. It only shows what
- * it is given and calls back what the player asks. What only this screen can ask comes by `shell` (types.ts).
+ * The play controller speaks to it by `HudFace` (libs/web/gameUi/play). It only shows what it is given and calls back what the player asks. What only this screen can ask comes by `shell` (types.ts).
  */
 import { h } from "../../../../../libs/web/dom.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
-import type { Hud, HudHandlers, Tip } from "../../../../../libs/web/gameUi/hud.ts";
+import type { HudFace, HudHandlers, Tip } from "../../../../../libs/web/gameUi/play/hudFace.ts";
 import { PinnedGoal } from "../../../../../libs/web/gameUi/pinned.ts";
 import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { mapOpen } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
@@ -19,7 +18,7 @@ import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
 import { ChoiceWindow } from "./dialogs/choiceWindow.ts";
-import { MonoWindow, type TrainsAt } from "./dialogs/monoWindow.ts";
+import { MonoWindow, type TrainsAt } from "./trains/trainsWindow.ts";
 import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
@@ -28,11 +27,13 @@ import { QuestDialog } from "./dialogs/questDialog.ts";
 import { usePictures } from "../../../../../libs/web/gameUi/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
+import { DayWindow } from "./hud/dayView.ts";
 import { PeopleCard } from "./hud/peopleCard.ts";
 import { StockCard } from "./hud/stockCard.ts";
 import { AimCard, Messages } from "./hud/messages.ts";
 import { type ColumnSources, LeftColumn } from "./hud/leftColumn.ts";
-import { icon, type IconName, picture } from "./icons.ts";
+import { icon, type IconName, picture } from "../../../../../libs/web/gameUi/kit/icons.ts";
+import { button, facts } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { HandParams } from "./shell/params.ts";
 import { Strip, type StripDef } from "./shell/strip.ts";
 import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
@@ -40,46 +41,44 @@ import { BuildStrip } from "./strips/buildStrip.ts";
 import { viewStrip } from "./strips/otherStrips.ts";
 import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import { monoStrip } from "./strips/monoStrip.ts";
-import type { Say, ShellHost, StripView } from "./types.ts";
+import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
 import type { PerfSample } from "../play/perfSpikes.ts";
 import type { IsoWindows } from "./windows/isoWindows.ts";
 
-/** What the controller calls. */
-export type HudFace = Pick<Hud, keyof Hud>;
-
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
-const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "mp-mini": "right" };
+const COLUMN: Record<string, "left" | "right" | "top"> = { "outing": "top", "rank-banner": "top", "minimap": "right" };
 /** The alerts and the slow panels are read again this often (seconds). */
 const SLOW = 0.25;
 const CHEER_MS = 2500;
-/** Px kept for "Vue du ciel" at the right edge. */
-const SKY_WIDE = 250;
+/** Px between the bars and the windows. */
+const GAP = 12;
 
 export class IsoHud implements HudFace {
-  readonly root = h("div", { class: "i2-hud", hidden: true });
-  readonly day = new DayCard();
-  readonly frames = new Frames(() => this.room(), () => [this.left.offsetWidth + 8, this.right.offsetWidth + 8]);
+  readonly root = h("div", { class: "hud ui", hidden: true });
+  private people = new PeopleCard(() => this.openTown("habitants"));
+  readonly day = new DayCard(this.people.root);
+  readonly frames = new Frames(() => this.room());
+  private dayWindow = new DayWindow(this.frames);
   /** Set by the page: what the strips can ask besides the handlers. */
   shell: ShellHost = {};
-  private top = h("div", { class: "i2-top" });
-  private left = h("div", { class: "i2-left" });
-  private right = h("div", { class: "i2-right" });
-  private bottom = h("div", { class: "i2-bottom" });
-  private prompt_ = h("div", { class: "i2-prompt", hidden: true });
+  private top = h("div", { class: "hud-top" });
+  private left = h("div", { class: "hud-left" });
+  private right = h("div", { class: "hud-right" });
+  private bottom = h("div", { class: "hud-bottom" });
+  private prompt_ = h("div", { class: "prompt ui-box", hidden: true });
   /** The land under the town: a mine is offered only where it has its deposit. */
   set land(view: WorldView) {
     this.grow.land = view;
   }
   private tabs: Tabs;
-  private strip = new Strip();
+  private strip = new Strip(() => this.closeTab());
   private strips: Record<string, StripDef>;
   private params = new HandParams(() => this.shell);
   private messages: Messages;
   private aim = new AimCard();
   private queue: CraftQueue;
   private column: LeftColumn;
-  private people = new PeopleCard(() => this.openTown("habitants"));
   private stock = new StockCard();
   private bag: BagDialog;
   private building: BuildingDialog;
@@ -87,6 +86,8 @@ export class IsoHud implements HudFace {
   private grow: GrowDialog;
   private choices: ChoiceWindow;
   private trains: MonoWindow;
+  /** The lines stay drawn on the map with the panel of the trains shut ("Voir les trajets"). */
+  private showLines = false;
   private town: TownWindow;
   private pinned = new PinnedGoal();
   private windows: IsoWindows | null = null;
@@ -112,6 +113,7 @@ export class IsoHud implements HudFace {
     this.grow.look = (x, y) => this.shell.look?.(x, y);
     this.choices = new ChoiceWindow(this.frames, rules, (a) => on.act(a));
     this.trains = new MonoWindow(this.frames, rules, on, () => this.grow.station, (x, y) => this.shell.look?.(x, y));
+    this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.grow.openTrains = (at) => this.openTrains(at);
     globalThis.addEventListener("zeoiso-choice", (e) => this.choices.open((e as CustomEvent<string | undefined>).detail));
     globalThis.addEventListener("zeoiso-monument", (e) => this.openMonument((e as CustomEvent<string>).detail));
@@ -136,10 +138,10 @@ export class IsoHud implements HudFace {
     this.top.append(this.tabs.root, this.messages.message);
     this.bookButton.hidden = true;
     this.column.foot.append(this.journalButton, this.bookButton);
-    this.left.append(...this.column.blocks);
-    this.right.append(this.day.root, this.people.root, this.stock.root);
+    this.left.append(...this.column.blocks, this.pinned.root);
+    this.right.append(this.day.root, this.stock.root);
     this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, this.strip.root);
-    this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.pinned.root), this.aim.tip, this.aim.hold);
+    this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, this.aim.tip, this.aim.hold);
     host.append(this.root);
     // the dialogs follow the room the bars leave
     new ResizeObserver(() => (this.frames.fit(), this.tellLow())).observe(this.bottom);
@@ -158,21 +160,15 @@ export class IsoHud implements HudFace {
     this.column.take(from);
   }
 
-  /** How high the bars at the bottom reach at the right edge (the button of the page stands over them), and under each column. */
+  /** How high the bars of the bottom are: the columns that stand over them end there. */
   private tellLow(): void {
-    const shown = [...this.bottom.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
-    const high = (from: number) => Math.round(Math.max(0, ...shown.filter((r) => r.right > from).map((r) => innerHeight - r.top)));
-    document.documentElement.style.setProperty("--i2-under", `${high(this.right.getBoundingClientRect().left)}px`);
-    const edge = this.left.getBoundingClientRect().right;
-    document.documentElement.style.setProperty("--i2-beside", `${Math.round(Math.max(0, ...shown.filter((r) => r.left < edge).map((r) => innerHeight - r.top)))}px`);
-    document.documentElement.style.setProperty("--i2-bar", `${Math.round(this.bottom.getBoundingClientRect().height)}px`);
-    document.documentElement.style.setProperty("--i2-low", `${high(innerWidth - SKY_WIDE)}px`);
+    document.documentElement.style.setProperty("--bottom-h", `${Math.round(this.bottom.getBoundingClientRect().height)}px`);
   }
 
   /** The boxes of the bars and the cards shown, and of the button of the page: no mark over them. */
   cards(): { x: number; y: number; w: number; h: number }[] {
     const all = [this.top, this.left, this.right, this.bottom].flatMap((bar) => [...bar.children]);
-    return [...all, ...document.querySelectorAll(".sky-button, .i2-dlg")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
+    return [...all, ...document.querySelectorAll(".sky, .win")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
   }
 
   /** The windows of the later systems: their tabs and buttons come with them. */
@@ -180,9 +176,9 @@ export class IsoHud implements HudFace {
     this.windows = windows;
   }
 
-  /** The windows of the page, the town's own in the place of the shared one. */
+  /** The windows of the page, and the town's. */
   windowDefs(defs: WindowDef[]): WindowDef[] {
-    return defs.map((d) => (d.id === "city" ? this.town.def : d));
+    return [...defs, this.town.def];
   }
 
   /** What else the town opens: trains, travel, launch, and the orders of the capsule. */
@@ -209,15 +205,16 @@ export class IsoHud implements HudFace {
     this.toggleTown(tab);
   }
 
-  /** The room between the bars, in the window. */
+  /** The room of the windows: under the tabs, at the left of the day, over the bar when it is open. */
   private room(): { x: number; y: number; w: number; h: number } {
-    const gap = 8, tabs = this.tabs.root.getBoundingClientRect(), y = Math.round(tabs.bottom) + gap, bottom = Math.round(this.bottom.getBoundingClientRect().top) - gap;
-    return { x: gap, y, w: innerWidth - 2 * gap, h: Math.max(120, bottom - y) };
+    const right = this.right.getBoundingClientRect(), x = Math.round(this.left.getBoundingClientRect().left), y = Math.round(this.tabs.root.getBoundingClientRect().bottom) + GAP;
+    const edge = right.width && right.left > innerWidth / 2 ? right.left - GAP : innerWidth - x, low = this.bar ? this.bottom.getBoundingClientRect().top - GAP : innerHeight - GAP;
+    return { x, y, w: Math.max(0, Math.round(edge) - x), h: Math.max(120, Math.round(low) - y) };
   }
 
   show(on: boolean): void {
     this.root.hidden = !on;
-    if (!on) this.closeTop();
+    if (!on) this.trains.close(), this.closeTop();
   }
 
   // ---------- one thing at a time (the rule: shell/tabs.ts) ----------
@@ -235,9 +232,11 @@ export class IsoHud implements HudFace {
     if (id === "map") return void this.windows?.toggle("map");
     // the researches belong to the menus (menus.ts), which say when they show
     if (id === "know") return void globalThis.dispatchEvent(new Event("zeoiso-research"));
+    // the trains: the bar and the panel, no tool in hand until one is taken
+    if (id === "mono") return this.openTrains();
     this.only(id);
     this.showStrip(id);
-    if (id === "path" || id === "ground" || id === "mono") this.shell.take?.(id);
+    if (id === "path" || id === "ground") this.shell.take?.(id);
   }
 
   private closeTab(): void {
@@ -261,6 +260,7 @@ export class IsoHud implements HudFace {
 
   /** A dialog or the researches came or went: by a tab, a key, its cross, Escape, the tutorial... */
   private shown(window: string, open: boolean): void {
+    if (open && window !== "trains") this.trains.close();
     if (window === "research") this.research = open;
     const tab = TAB_DEFS.find((d) => d.window === window);
     if (tab && open) this.only(tab.id);
@@ -275,8 +275,8 @@ export class IsoHud implements HudFace {
 
   private showStrip(id: string | null): void {
     this.bar = id;
+    if (id !== "mono") this.trains.close();
     this.strip.show(id ? this.strips[id] : null);
-    this.root.classList.toggle("has-strip", !!id);
     if (this.state) this.strip.render(this.view(this.state));
     this.light();
   }
@@ -286,22 +286,30 @@ export class IsoHud implements HudFace {
     const kind = this.tool === "path" ? this.shell.pathKind?.() : null;
     const held = this.tool === "path" ? (kind === "ground" || kind === "mono" ? kind : "path") : this.tool ? "build" : null;
     if (held === this.held) return;
+    if (held === "mono") this.trains.close();
     this.held = held;
     const tooled = this.bar === "path" || this.bar === "ground" || this.bar === "mono";
     if (held === "path" || held === "ground" || held === "mono") {
       if (this.bar === held) return;
       this.only(held);
       this.showStrip(held);
-    } else if (tooled) this.showStrip(null);
+    // the bar of the trains stays without a tool: its panel is opened from it
+    } else if (tooled && !(this.bar === "mono" && !held)) this.showStrip(null);
   }
 
   /** A button of the left column, under "À faire". */
-  private side(lead: string, name: IconName, label: string, key: string, press: () => void): HTMLButtonElement {
-    return h("button", { type: "button", dataset: { lead }, attrs: { title: `${label} (${keyName(key)})` }, onclick: press }, icon(name), h("span", {}, label));
+  private side(lead: string, name: IconName, label: string, action: string, press: () => void): HTMLButtonElement {
+    return button({ text: label, icon: name, key: keyName(action), wide: true, data: { lead }, press });
   }
 
   private view(s: GameState): StripView {
-    return { s, rules: this.rules, say: this.say, on: this.on, shell: this.shell, tool: this.tool, message: (text) => this.message(text, "bad"), makeTool: () => this.bag.open("tools") };
+    return { s, rules: this.rules, say: this.say, on: this.on, shell: this.shell, tool: this.tool, trains: {
+      open: this.trains.isOpen,
+      openPanel: () => this.openTrains(),
+      fold: () => this.trains.close(),
+      show: this.showLines,
+      toggleShow: () => void (this.showLines = !this.showLines),
+    }, message: (text) => this.message(text, "bad"), makeTool: () => this.bag.open("tools") };
   }
 
   /** "Envoyer": turns the switched off posts on, as many as there are people free; else shows one. */
@@ -347,8 +355,6 @@ export class IsoHud implements HudFace {
   closeFlows(): void {
     if (this.town.tab === "production") this.frames.close("city");
   }
-  /** A click on a building site opens its window (controls.ts). */
-  readonly opensSites = true;
   openDepot(id: number): void {
     const p = this.state?.placed.find((q) => q.id === id);
     if (p?.built && this.rules.builds.find((b) => b.id === p.build)?.townHall) {
@@ -414,9 +420,24 @@ export class IsoHud implements HudFace {
     this.grow.close();
     this.trains.close();
   }
-  /** The window "Trains": the plan of the network, on a train, a depot or a line. */
+  /** The bar and the panel of the trains: on the depot, a train, a line or a station. The hand is emptied. */
   openTrains(at?: TrainsAt): void {
+    this.closePanel();
+    this.only("mono");
+    if (this.bar !== "mono") this.showStrip("mono");
+    if (this.held === "mono") this.shell.drop?.();
+    this.grow.station?.drop();
     this.trains.open(at);
+    if (this.state) this.trains.render(this.state);
+  }
+  /** What the map draws of the trains; null: nothing. */
+  trainsShown(): TrainsShown | null {
+    if (this.root.hidden) return null;
+    return this.trains.shown() ?? (this.showLines ? { line: null, train: null, from: null, to: null, picking: false } : null);
+  }
+  /** A click on a station of the map. True: a line being made took it. */
+  pickStation(id: number): boolean {
+    return this.trains.pickStation(id);
   }
   /** Escape: the dialog in front, else the bar. False when nothing was open. */
   closeTop(): boolean {
@@ -429,18 +450,17 @@ export class IsoHud implements HudFace {
 
   toggleHelp(): void {
     if (this.frames.close("help")) return;
-    const row = (key: string, what: string) => h("div", { class: "i2-stat" }, h("span", {}, what), h("kbd", {}, key));
-    const frame = this.frames.open("help", { title: "Touches", icon: "help", width: 620, height: 470 });
-    frame.body.classList.add("i2-keys");
-    frame.body.append(
-      row("Clic tenu", "Récolter, bâtir, poser"), row("Clic droit", "Retirer"), row("Molette", "Zoom"), row("Échap", "Fermer, pause"),
-      ...ACTIONS.filter((a) => !/^case/.test(a.id)).map((a) => row(keyName(a.id), a.label)),
-      ...(this.shell.keys ?? []).map(([key, what]) => row(key, what)));
+    const keys: [string, string][] = [
+      ["Récolter, bâtir, poser", "Clic tenu"], ["Retirer", "Clic droit"], ["Zoom", "Molette"], ["Fermer, pause", "Échap"],
+      ...ACTIONS.map((a): [string, string] => [a.label, keyName(a.id)]),
+      ...(this.shell.keys ?? []).map(([key, what]): [string, string] => [what, key]),
+    ];
+    this.frames.open("help", { title: "Touches", icon: "help", size: "s" }).body.append(facts(keys.map(([what, key]) => [what, h("kbd", {}, key)])));
   }
 
   /** A quest done is said two seconds in the middle of the screen. */
   celebrate(text: string, title = "Quête réussie", pictures: string[] = []): void {
-    const cheer = h("div", { class: "i2-cheer" }, icon("quest"), h("div", {}, h("small", {}, title), h("b", {}, text)), ...pictures.map((url) => picture(url)));
+    const cheer = h("div", { class: "cheer ui-box ui-row" }, icon("quest"), h("div", {}, h("small", {}, title), h("b", {}, text)), ...pictures.map((url) => picture(url)));
     this.root.append(cheer);
     setTimeout(() => cheer.remove(), CHEER_MS);
   }
@@ -462,9 +482,6 @@ export class IsoHud implements HudFace {
     this.follow();
     if (this.state) this.render(this.state);
   }
-  /** No quick bar on this screen. */
-  aimTool(): void {}
-  setHotbar(): void {}
   prompt(text: string): void {
     this.prompt_.hidden = !text;
     if (this.prompt_.textContent !== text) this.prompt_.textContent = text;
@@ -472,9 +489,6 @@ export class IsoHud implements HudFace {
 
   // ---------- what is said ----------
 
-  setClock(_text: string, day: number, season: number, sun: string): void {
-    this.day.setDay(day, season, sun);
-  }
   message(text: string, kind: "info" | "bad" | "good" = "info", item?: string): void {
     this.messages.show(text, kind, item);
   }
@@ -492,7 +506,7 @@ export class IsoHud implements HudFace {
   render(s: GameState): void {
     this.state = s;
     // the banner of a rank is put on the page by the shared code
-    for (const el of [...this.root.children, ...document.querySelectorAll("body > .jeu-rank")]) {
+    for (const el of [...this.root.children, ...document.querySelectorAll("body > .rank-banner")]) {
       const column = Object.keys(COLUMN).find((c) => el.classList.contains(c));
       if (column) this[COLUMN[column]].append(el);
     }

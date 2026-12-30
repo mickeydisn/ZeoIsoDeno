@@ -7,7 +7,6 @@ import { VISIT_EVERY, VISIT_FIRST, visitNow } from "../../../libs/engine/game/vi
 import type { Action, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/alerts.ts";
-import { oneBox } from "../../../libs/web/gameUi/oneBox.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { COLUMN_KEY } from "../web/js/ui/hud/block.ts";
 import { LeftColumn } from "../web/js/ui/hud/leftColumn.ts";
@@ -55,7 +54,7 @@ function column(store: Record<string, string> = {}, tutorial = false) {
 }
 
 const find = (root: El, what: string) => root.all().find((e) => e.dataset.do === what) as El & { onclick(): void; attrs: Record<string, string> };
-const rows = (root: El) => root.all().filter((e) => e.classList.contains("i2-col-alert"));
+const rows = (root: El) => root.all().filter((e) => e.classList.contains("ui-row") && !!e.dataset.kind);
 
 Deno.test("visit: said no to each kind, nothing is paid, the visit is saved and the next one still comes", () => {
   for (const k of [0, 1, 2]) {
@@ -99,7 +98,7 @@ Deno.test("alerts: folded to a count, never opening alone; opened, one line each
   const cause = () => find(c.alerts, "detail");
   cause().onclick();
   assertEquals(cause().attrs["aria-expanded"], "true");
-  assert(c.alerts.all().some((e) => e.classList.contains("i2-col-detail")));
+  assert(c.alerts.all().some((e) => e.classList.contains("ui-well") && !!e.dataset.kind));
   find(c.alerts, "see")?.onclick();
 });
 
@@ -153,7 +152,7 @@ Deno.test("à faire: one block, the step, then its quest once opened; the free g
   assert(!part("quest"));
   head().onclick();
   assert(part("quest") && !(c.col.foot as unknown as { hidden: boolean }).hidden);
-  (c.view.root as unknown as { hidden: boolean }).hidden = true;
+  c.view.hidden = true;
   c.col.update(s, rules);
   assert(!c.todo.hidden && c.offer.hidden);
 });
@@ -179,30 +178,6 @@ Deno.test("à faire: the line is kept between two looks, found again as soon as 
   s.inventory.slots = [{ id: "wood", n: 1 }];
   c.look(s);
   assert(c.view.todo !== first);
-});
-
-Deno.test("visitor: without a screen that takes it, the card apart and the line say it as before", () => {
-  page();
-  Object.assign(document, { head: new El("head") });
-  const store = { getItem: (k: string) => (k === "zeoiso-tuto" ? "1" : null), setItem() {}, removeItem() {} };
-  const tuto = new TutorialView(rules, say, store), line = tuto.root as unknown as El;
-  tuto.update(visitor(), null, () => null);
-  assertEquals(line.all().filter((e) => e.classList.contains("visit")).length, 1);
-  const card = tuto.apart() as unknown as El & { hidden: boolean };
-  tuto.update(visitor(), null, () => null);
-  assert(!card.hidden && card.textContent.startsWith("Un marchand propose"));
-  assert(card.all().every((e) => e.dataset.do !== "no"));
-});
-
-Deno.test("visitor apart: oneBox does not know it, so the help speaks with it", () => {
-  const help = new El("div"), seen: string[] = [];
-  help.className = "hp-card";
-  let waiting: boolean | undefined;
-  Object.defineProperty(help, "classList", { value: { contains: () => false, toggle: (_: string, on: boolean) => (waiting = on) } });
-  Object.assign(globalThis, { document: { querySelector: (sel: string) => (seen.push(sel), sel === ".hp-card" ? help : null) } });
-  oneBox(false);
-  assertEquals(waiting, false);
-  assert(seen.every((sel) => !sel.includes("jeu-visit")));
 });
 
 Deno.test("performance: the first line, always there, folded; opened, the spikes and Copier, kept open", () => {

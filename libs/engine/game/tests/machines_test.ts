@@ -60,7 +60,15 @@ Deno.test("power: a steam grid gives by the path, short is slow, far is nothing,
   assertEquals(powerFactor(s, rules, lonely), 0);
   const why = (id: number) => flows(s, rules).buildings.find((b) => b.id === id)!.why?.code;
   assertEquals(why(lonely.id), "no_power");
+  // nobody at work, or nothing to make: it burns nothing
   s = pass(s, 21);
+  assertEquals(stock(s, boiler.id, "input", "wood"), 3);
+  const running = (t: GameState) => {
+    const m = t.placed.find((p) => p.id === saw.id)!;
+    m.input = [{ id: "wood", n: 10 }], m.helped = t.time + 1000;
+    return t;
+  };
+  for (let i = 0; i < 21; i++) s = pass(running(s), 1);
   assertEquals(stock(s, boiler.id, "input", "wood"), 0); // 3 pieces, 10 s each
 });
 

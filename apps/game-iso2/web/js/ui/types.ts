@@ -1,11 +1,21 @@
 /** What the iso interface asks of the page, on top of the handlers of gameUi's `Hud`. All optional: what is not given has no button. */
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/hud.ts";
-import type { IconName } from "./icons.ts";
+import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/play/hudFace.ts";
+import type { IconName } from "../../../../../libs/web/gameUi/kit/icons.ts";
 import type { MonoLevel } from "../../../../../libs/engine/game/mono/types.ts";
 import type { MonoUse } from "../../../../../libs/web/gameUi/play/monoTool.ts";
 
 export type { Say };
+
+/** What the map shows of the trains: the line, the train and the stations the panel is about. */
+export interface TrainsShown {
+  line: number | null;
+  train: number | null;
+  from: number | null;
+  to: number | null;
+  /** A new line is being made: a click on a station chooses it. */
+  picking: boolean;
+}
 
 /** One floating setting of the tool in hand. */
 import type { GroundTool } from "../../../../../libs/engine/game/terraform.ts";
@@ -75,6 +85,16 @@ export interface StripView {
   shell: ShellHost;
   /** The tool in hand: a building, "path" or null. */
   tool: string | null;
+  /** The panel of the trains, beside the bar of the trains. */
+  trains?: {
+    open: boolean;
+    openPanel(): void;
+    /** A tool of the bar is taken: the panel folds away. */
+    fold(): void;
+    /** The lines stay drawn on the map with the panel shut. */
+    show: boolean;
+    toggleShow(): void;
+  };
   /** Says something on the screen. */
   message?(text: string): void;
   /** Opens the bag where tools are made. */

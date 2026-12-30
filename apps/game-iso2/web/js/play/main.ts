@@ -20,12 +20,13 @@ import { setLand } from "../../../../../libs/web/gameUi/map/land.ts";
 import { mountMenus } from "../../../../../libs/web/gameUi/menus.ts";
 import { landDrawer } from "../../../../../libs/web/gameUi/play/landDraw.ts";
 import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/walkKeys.ts";
-import { actionOf, FIXED_KEYS, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
+import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
-import { icon } from "../ui/icons.ts";
+import { h } from "../../../../../libs/web/dom.ts";
+import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";
 import { canvasRatio, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./fineChoice.ts";
@@ -47,7 +48,7 @@ const store = iso2Store();
 
 function showError(e: unknown): void {
   console.error(e);
-  host.append(Object.assign(document.createElement("p"), { className: "scene-error", textContent: `Le monde n'a pas pu se charger : ${(e as Error).message}` }));
+  host.append(Object.assign(document.createElement("p"), { className: "scene-error ui", textContent: `Le monde n'a pas pu se charger : ${(e as Error).message}` }));
 }
 
 /** The wheel zooms round the player, or at the mouse once the map was pulled; the middle button pulls the map. */
@@ -172,11 +173,9 @@ async function start(): Promise<void> {
 
   listenView(client);
   listenWalk(scene.walk, () => scene.mode === "player");
-  const button = Object.assign(document.createElement("button"), { className: "sky-button", type: "button", hidden: true });
-  button.append(icon("view"), "Vue du ciel");
-  button.addEventListener("click", () => (stage.sky(), button.blur()));
-  host.append(button);
-  setInterval(() => (button.hidden = scene.mode === "free"), 250);
+  const fromSky = button({ text: "Vue du ciel", icon: "view", key: keyName("ciel"), wide: true, press: () => (stage.sky(), fromSky.blur()) }), skyBox = h("div", { class: "sky ui", hidden: true }, fromSky);
+  host.append(skyBox);
+  setInterval(() => (skyBox.hidden = scene.mode === "free"), 250);
   document.addEventListener("keydown", (e) => {
     const back = scene.mode === "satellite" && e.code === FIXED_KEYS.close, sky = actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free";
     if (!back && !sky) return;

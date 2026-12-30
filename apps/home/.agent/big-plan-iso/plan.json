@@ -1230,7 +1230,7 @@
       "where": [
         "iso-game/features/terrain",
         "libs/engine/game/roads.ts",
-        "libs/engine/game/railNet.ts"
+        "libs/engine/game/mono/net.ts"
       ],
       "tasks": [
         {
@@ -1283,7 +1283,7 @@
           "effort": "M",
           "detail": "Images des wagons penchés faites. Reste : wagons penchés testés ; aucune image regardée d'un train qui monte une rampe en jeu.",
           "where": [
-            "apps/game-iso2/web/js/play/network/trains.ts"
+            "apps/game-iso2/web/js/play/network/monoTrains.ts"
           ]
         },
         {
@@ -1500,7 +1500,7 @@
           "effort": "M",
           "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails. Preuve : captures/iso2/sheets/round2-real-vehicles.png ; portes du viaduc et du dépôt à la taille de la locomotive.",
           "where": [
-            "libs/engine/generator/voxelBuilding/placeable/trainFigures.ts"
+            "libs/engine/game/mono/shape.ts"
           ]
         },
         {
@@ -1687,7 +1687,7 @@
           "effort": "M",
           "detail": "Preuve : locomotive et wagons en courbe ; tests du réseau.",
           "where": [
-            "apps/game-iso2/web/js/play/network/trains.ts",
+            "apps/game-iso2/web/js/play/network/monoTrains.ts",
             "apps/game-iso2/tests/network_test.ts"
           ]
         },
@@ -2005,7 +2005,7 @@
           "effort": "S",
           "detail": "Terrain, couleurs et objets de game-iso restent là pour créer. Reste : createMode.ts et create.html existent, mais le jeu ne propose pas « Créer » (seule la page d'essai) et la carte de create.html était grise.",
           "where": [
-            "apps/game-iso2/web/js/ui/createMode.ts",
+            "apps/game-iso2/web/create.html",
             "apps/game-iso2/web/create.html"
           ]
         }
@@ -2084,7 +2084,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/hotbar.ts",
+            "apps/game-iso2/web/js/ui/hud/stockModel.ts",
             "apps/game-iso2/web/js/ui/isoHud.ts"
           ],
           "detail": "Preuve : barre 1 à 9 à l'écran et au clavier."
@@ -2187,7 +2187,7 @@
           "effort": "S",
           "detail": "Le personnage reste au milieu, la carte tourne comme l'écran.",
           "where": [
-            "libs/web/gameUi/map/miniMap.ts"
+            "libs/web/gameUi/map/followMap.ts"
           ]
         },
         {
@@ -2197,8 +2197,8 @@
           "effort": "S",
           "detail": "3 zooms ; bâtiments à leur vraie taille, arbres, rochers, gens.",
           "where": [
-            "libs/web/gameUi/map/miniMap.ts",
-            "libs/web/gameUi/map/mapCanvas.ts"
+            "libs/web/gameUi/map/followMap.ts",
+            "libs/web/gameUi/map/basePicture.ts"
           ]
         }
       ]
@@ -2526,7 +2526,7 @@
           "effort": "S",
           "detail": "Preuve : Production ouverte (envoi-686f/fenetres/production.png).",
           "where": [
-            "libs/web/gameUi/flowsPanel.ts"
+            "apps/game-iso2/web/js/ui/town/productionTab.ts"
           ]
         }
       ]
@@ -2645,7 +2645,7 @@
           "effort": "S",
           "detail": "Preuve : voisins et « Envoyer du monde » dans la fenêtre Ville ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
           "where": [
-            "libs/web/gameUi/build/cityWindow.ts",
+            "apps/game-iso2/web/js/ui/town/townWindow.ts",
             "libs/web/gameUi/build/sendPeople.ts"
           ]
         },
@@ -2656,7 +2656,7 @@
           "effort": "M",
           "detail": "Preuve : fenêtre Ville vue dans le jeu ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
           "where": [
-            "libs/web/gameUi/build/cityWindow.ts"
+            "apps/game-iso2/web/js/ui/town/townWindow.ts"
           ]
         },
         {
@@ -2666,7 +2666,7 @@
           "effort": "S",
           "detail": "Reste : fenêtre branchée et ouverte ; ordres et horaires jamais réglés à la souris sur une vraie ligne.",
           "where": [
-            "libs/web/gameUi/build/trainsWindow.ts"
+            "apps/game-iso2/web/js/ui/trains/"
           ]
         },
         {
@@ -2676,7 +2676,7 @@
           "effort": "S",
           "detail": "Preuve : panneau Production : débits, manques.",
           "where": [
-            "libs/web/gameUi/flowsPanel.ts"
+            "apps/game-iso2/web/js/ui/town/productionTab.ts"
           ]
         }
       ]
@@ -2878,7 +2878,7 @@
           "effort": "M",
           "detail": "Reste : rails, gares et trains dessinés ; ordres et chargement jamais joués à la souris.",
           "where": [
-            "apps/game-iso2/essai/trainTrial.ts"
+            "apps/game-iso2/web/js/ui/trial/main.ts"
           ]
         },
         {
@@ -3075,7 +3075,7 @@
           "effort": "S",
           "detail": "Preuve : essai/fenetres.ts (barres, onglets, fenêtres, menu Vue, portes) en 1280x720 et 1366x768 : tout tient ; seul défaut réparé : la pastille du moment sous une fenêtre ouverte (cachée) ; écran de fin réparé et vérifié (essai/endScreen.ts).",
           "where": [
-            "apps/game-iso2/essai/fenetres.ts"
+            "apps/game-iso2/web/js/ui/trial/main.ts"
           ]
         }
       ]

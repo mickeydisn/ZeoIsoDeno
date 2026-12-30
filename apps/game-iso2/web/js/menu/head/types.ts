@@ -1,6 +1,6 @@
 /** What the head menu is made of: its tabs, tools and settings, and the callbacks of the page. */
 
-import type { IconName } from "../../ui/icons.ts";
+import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 
 export type DisplayState = "visible" | "disabled" | "hidden";
 

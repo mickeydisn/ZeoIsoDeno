@@ -14,7 +14,7 @@ import { missingInput } from "@iso-engine/game/workshops.ts";
 import { amount, lacking, peopleLine, siteMemo, stateLine } from "../build/siteWords.ts";
 import type { SiteStatus } from "@iso-engine/game/siteStatus.ts";
 import type { BuildDef, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
-import type { Tip } from "../hud.ts";
+import type { Tip } from "./hudFace.ts";
 import { keyText } from "../keyTexts.ts";
 import { plantName } from "../names.ts";
 import { touches } from "../routing.ts";
@@ -146,7 +146,7 @@ export class Tips {
       ...(p.first ? { mark: "★ Prioritaire" } : {}),
       ...(lack.length ? { goods: { label: "Il manque :", list: lack.map((g) => ({ id: g.id, text: amount(rules, g) })) } } : {}),
       more: people ? [people] : [],
-      hint: hud.opensSites ? "Clic : ouvrir · tiens le clic : bâtir" : "Tiens le clic : bâtir toi-même",
+      hint: "Clic : ouvrir · tiens le clic : bâtir",
       far: false,
       blocked: ["empty", "nobody", "busy", "far", "missing"].includes(st.state),
       item: null,

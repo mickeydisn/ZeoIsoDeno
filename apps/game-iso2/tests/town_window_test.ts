@@ -106,8 +106,8 @@ Deno.test("production keeps its lines from one look to the next; a click says wh
   draw();
   assert(line() === before);
   click(before.all().find((e) => e.dataset.item === "wood")!);
-  const side = () => find((e) => e.classList.contains("i2-town-side"))[0].textContent;
-  assert(side().includes("Fait par") && side().includes("Pris par"));
+  const side = () => find((e) => e.classList.contains("town-who"))[0].textContent;
+  assert(side().includes("Qui fait") && side().includes("Qui en prend"));
   click(find((e) => e.dataset.k === "pin")[0]);
   assertEquals(calls.at(-1), ["pin", "wood"]);
   click(find((e) => e.dataset.k === "made:gatherer")[0]);
@@ -144,6 +144,7 @@ function screen(s: GameState) {
     windows: { isShown: (id: string) => shown.has(id), toggle: (id: string) => void (shown.delete(id) || shown.add(id)) },
     frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id) },
     bag: { close() {} },
+    trains: { close() {} },
     building: { close() {}, open: (id: number) => opened.push(id) },
     grow: { close() {}, open: (id: number) => grown.push(id) },
     tabs: { select() {} },

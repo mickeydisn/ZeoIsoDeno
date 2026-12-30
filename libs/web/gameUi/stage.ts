@@ -62,8 +62,6 @@ export interface GameHost {
   readonly tutorial: TutorialView | null;
   /** The "Tout débloqué" mode. */
   readonly free: boolean;
-  /** false: this game has no quick bar, and no keys for it. */
-  readonly quickBar?: boolean;
   /** A tool (build, path) is in hand. */
   readonly hasTool: boolean;
   worldId(): string;

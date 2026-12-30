@@ -129,7 +129,7 @@ function pieceOf(s: GameState, rules: Rules, def: BuildDef, depth: number): Todo
     const first = obtain(s, rules, c.id, c.n, depth + 1);
     if (first) return first;
   }
-  return { ...parts(ordered ? "Apporte de quoi faire" : "Ajoute", ` : ${part.kind.name}`, ", ", `dans : ${part.quarter.name}`), place: home.id, marks: [] };
+  return { ...parts(`${ordered ? "Apporte de quoi faire" : "Ajoute"} : ${part.kind.name}`, ", ", `dans : ${part.quarter.name}`), place: home.id, marks: [] };
 }
 
 /** The first thing to do to have the building `id` standing. */

@@ -10,7 +10,7 @@ const [port = "8129", shots = ".", part = "start", game = ""] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "RATE", name, JSON.stringify(info)));
 const p = await openGame(port, shots);
-const map = async (name: string) => (await p.page.$(".mp-follow")).screenshot({ path: `${shots}/${name}.png` });
+const map = async (name: string) => (await p.page.$(".minimap")).screenshot({ path: `${shots}/${name}.png` });
 const FOLLOW = "__jeu.screen.follow";
 
 /** Milliseconds of the map in each picture while a key is held: middle, 95 %, worst. */
@@ -24,7 +24,7 @@ async function cost(key: string, ms: number) {
   return p.ask(`(() => { delete ${FOLLOW}.frame; const t = took.sort((a, b) => a - b), at = (k) => +t[Math.floor((t.length - 1) * k)].toFixed(2); return { frames: t.length, mean: +(t.reduce((a, b) => a + b, 0) / t.length).toFixed(3), half: at(.5), most: at(.95), worst: at(1), parts: Object.entries(parts).map(([k, v]) => k + " " + v.map((n) => +n.toFixed(1)).join("/")) }; })()`);
 }
 async function zooms(name: string) {
-  await p.ask("document.querySelector('.mp-follow').scrollIntoView()");
+  await p.ask("document.querySelector('.minimap').scrollIntoView()");
   for (const [i, zoom] of ["near", "middle", "whole"].entries()) {
     if (i) await p.click('[title="Plus loin"]'), await wait(2500);
     await map(`${name}-${zoom}`);
@@ -65,7 +65,7 @@ try {
     if (part === "village") {
       await zooms("village");
       for (const key of ["KeyW", "KeyD"]) check(`village, walking with ${key}, ms a picture`, true, await cost(key, 5000));
-      const box = await (await p.page.$(".mp-follow canvas")).boundingBox();
+      const box = await (await p.page.$(".minimap canvas")).boundingBox();
       await p.page.mouse.click(box.x + 60, box.y + 60);
       await wait(700);
       check("a click opens the big map", await p.ask("!!document.querySelector('[data-dialog=map]')"));

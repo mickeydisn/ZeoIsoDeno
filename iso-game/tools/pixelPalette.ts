@@ -14,7 +14,7 @@ import { toOklab } from "@iso-engine/asset/pixelPalette.ts";
 const ROOT = new URL("../../", import.meta.url).pathname;
 const CONFIGS = `${ROOT}iso-config/asset-manager`;
 const PICTURES = `${ROOT}img/asset-opti`;
-/** Between the greens of the ground: the grass (effects/shaders.ts) would jump from one to the other. */
+/** Between the greens of the ground: the grass (effects/shaders/) would jump from one to the other. */
 const GREENS = [0x51813a, 0x5c8a37, 0x85b74f, 0x8cbd53, 0x92c257];
 const TOTAL = 128, GROUND = 38, NIGHT = 24, PER_SHEET = 500;
 

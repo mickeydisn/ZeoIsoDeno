@@ -3,9 +3,10 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
-import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { Tip } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
-import { icon, picture } from "../icons.ts";
+import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { bar } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Say } from "../types.ts";
 
 const MESSAGE_SECONDS = 4;
@@ -14,8 +15,8 @@ const SAME_GAIN_MS = 900;
 const GAIN_MS = 1700;
 
 export class Messages {
-  readonly message = h("div", { class: "i2-msg", hidden: true, attrs: { role: "status" } });
-  readonly gains = h("div", { class: "i2-gains" });
+  readonly message = h("div", { class: "said-now ui-box", hidden: true, attrs: { role: "status" } });
+  readonly gains = h("div", { class: "gains-up" });
   private timer = 0;
   private last: { item: string; n: number; el: HTMLElement; at: number } | null = null;
 
@@ -24,7 +25,7 @@ export class Messages {
   /** One at a time: a new one takes the place of the one shown. `item`: the picture shown before the words. */
   show(text: string, kind: "info" | "bad" | "good", item?: string): void {
     if (!text) return;
-    this.message.className = `i2-msg ${kind}`;
+    this.message.className = `said-now ui-box ${kind}`;
     this.message.replaceChildren(item ? picture(iconUrl(item)) : icon(kind === "good" ? "check" : kind === "bad" ? "warn" : "info"), h("span", {}, text));
     this.message.hidden = true;
     void this.message.offsetWidth; // starts the small jump again
@@ -39,7 +40,7 @@ export class Messages {
       n += g.n;
       g.el.remove();
     }
-    const el = h("div", { class: "i2-gain" }, picture(iconUrl(item)), h("span", {}, this.say("ui_gain", { n, item: nameOf(this.rules, item) })));
+    const el = h("div", { class: "ui-box ui-row" }, picture(iconUrl(item)), h("span", {}, this.say("ui_gain", { n, item: nameOf(this.rules, item) })));
     this.gains.append(el);
     this.last = { item, n, el, at: now };
     setTimeout(() => el.remove(), GAIN_MS);
@@ -48,8 +49,8 @@ export class Messages {
 
 /** What is pointed at: its name, what it gives, the gesture; and the bar that fills while the click is held. */
 export class AimCard {
-  readonly tip = h("div", { class: "i2-aim i2-panel", hidden: true });
-  readonly hold = h("div", { class: "i2-hold", hidden: true }, h("i", {}));
+  readonly tip = h("div", { class: "aim ui-box ui-row", hidden: true });
+  readonly hold = h("div", { class: "aim-hold", hidden: true }, bar(0, "", "gold"));
   private key = "";
 
   show(t: Tip | null, x: number, y: number): void {
@@ -58,13 +59,12 @@ export class AimCard {
     const key = JSON.stringify(t);
     if (key !== this.key) {
       this.key = key;
-      this.tip.classList.toggle("far", t.far);
-      this.tip.classList.toggle("blocked", !!t.blocked);
+      const bad = t.far || t.blocked ? "bad" : "";
       this.tip.replaceChildren(...[
         t.item ? picture(iconUrl(t.item)) : null,
-        h("div", {}, h("b", {}, t.name, t.mark ? h("span", { class: "i2-mark" }, ` ${t.mark}`) : null), t.goods
-          ? h("span", { class: "i2-goods" }, t.goods.label, ...t.goods.list.map((g) => h("span", {}, h("i", { style: { "background-image": `url(${iconUrl(g.id)})` } }), g.text)))
-          : t.gives ? h("span", {}, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("em", {}, t.hint) : null),
+        h("div", {}, h("b", {}, t.name, t.mark ? h("span", { class: "gold" }, ` ${t.mark}`) : null), t.goods
+          ? h("span", { class: "ui-price" }, h("span", {}, t.goods.label), ...t.goods.list.map((g) => h("span", {}, picture(iconUrl(g.id)), g.text)))
+          : t.gives ? h("span", { class: bad || "ok" }, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("small", { class: bad }, t.hint) : null),
       ].filter((e): e is HTMLElement => !!e));
     }
     // never under the pointer, never out of the window
@@ -77,6 +77,6 @@ export class AimCard {
     this.hold.hidden = part === null;
     if (part === null) return;
     Object.assign(this.hold.style, { left: `${Math.round(x - 26)}px`, top: `${Math.round(y + 22)}px` });
-    (this.hold.firstElementChild as HTMLElement).style.width = `${Math.round(part * 100)}%`;
+    (this.hold.firstElementChild!.firstElementChild as HTMLElement).style.width = `${Math.round(part * 100)}%`;
   }
 }

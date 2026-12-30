@@ -4,7 +4,9 @@ import { foundIds } from "../livre.ts";
 import { TROUVAILLES } from "../livreDonnees.ts";
 import { gamesList } from "../start/gamesList.ts";
 import { autoKey } from "../saves.ts";
-import { type MenuCtx, btn, type Modal } from "./context.ts";
+import { type MenuCtx, type Modal } from "./context.ts";
+import { body, head } from "./pieces.ts";
+import { cols, note, plural } from "../kit/pieces.ts";
 
 export function installModal(ctx: MenuCtx): void {
 
@@ -16,17 +18,17 @@ export function installModal(ctx: MenuCtx): void {
     ctx.listening = null;
     const mine = ++ctx.shownPage;
     const alive = () => ctx.modal === "page" && ctx.shownPage === mine;
-    const close = head(entry.title);
+    const close = ctx.head(entry.title);
     const win: PageWindow = {
       alive,
-      fill(...body) {
+      fill(...nodes) {
         if (!alive()) return false;
-        ctx.modalBox.replaceChildren(close, ...body.filter((n): n is Node => !!n));
+        ctx.modalBox.replaceChildren(close, body(...nodes));
         return true;
       },
       lock(on) {
         ctx.locked = on;
-        close.querySelector("button")!.disabled = on;
+        close.querySelector<HTMLButtonElement>("[data-close]")!.disabled = on;
       },
       openSaves: () => (behind(false), openModal("saves")),
       playGame: ctx.playGame,
@@ -71,14 +73,11 @@ export function installModal(ctx: MenuCtx): void {
     ctx.listening = null;
     ctx.modalLayer.hidden = true;
     if (ctx.fromGame) return (ctx.fromGame = false), ctx.resume();
-    ctx.root.querySelector<HTMLElement>(".zm-layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
+    ctx.root.querySelector<HTMLElement>(".layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
   }
 
-  const head = (text: string) => h("header", { class: "zm-head" }, h("h2", {}, text), btn("Fermer", () => closeModal(), "small"));
-
-
   function gamesBody(): HTMLElement[] {
-    return [head("Mes parties"), gamesList({
+    return [ctx.head("Mes parties"), body(gamesList({
       lands: ctx.jeu.lands!,
       describe: ctx.describe,
       play(code) {
@@ -89,26 +88,27 @@ export function installModal(ctx: MenuCtx): void {
         ctx.play();
       },
       again: () => openModal("games"),
-    })];
+    }))];
   }
 
   function livreBody(): HTMLElement[] {
     const found = new Set(foundIds(ctx.keep(), ctx.worldId()));
     return [
-      head("Livre de la civilisation"),
-      h("p", { class: "zs-note pad" }, `${found.size} trouvaille${found.size > 1 ? "s" : ""} sur ${TROUVAILLES.length}. Chaque page se remplit quand tu trouves la chose dans le monde.`),
-      h("div", { class: "zl-grid" }, ...TROUVAILLES.map((t, i) => {
-        const on = found.has(t.id);
-        return h("article", { class: `zl-page${on ? " on" : ""}`, dataset: { id: t.id } },
-          h("span", { class: "zl-n" }, String(i + 1)),
-          h("b", {}, on ? t.nom : "???"),
-          h("span", { class: "zl-place" }, on ? t.lieu : "Page vide"),
-          h("p", {}, on ? t.phrase : "À trouver."));
-      })),
+      ctx.head("Livre de la civilisation"),
+      body(
+        note(`${plural(found.size, "trouvaille")} sur ${TROUVAILLES.length}. Chaque page se remplit quand tu trouves la chose dans le monde.`),
+        cols(3, ...TROUVAILLES.map((t, i) => {
+          const on = found.has(t.id);
+          return h("article", { class: on ? "ui-well" : "ui-well dim", dataset: { id: t.id } },
+            h("b", { class: on ? "gold" : "" }, `${i + 1}. ${on ? t.nom : "???"}`),
+            h("p", {}, h("small", {}, on ? t.lieu : "Page vide")),
+            h("p", {}, on ? t.phrase : "À trouver."));
+        })),
+      ),
     ];
   }
   ctx.closeModal = closeModal;
-  ctx.head = head;
+  ctx.head = (text) => head(text, () => closeModal());
   ctx.openModal = openModal;
   ctx.openPage = openPage;
 }

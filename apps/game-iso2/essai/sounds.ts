@@ -112,10 +112,10 @@ try {
   await p.click("Paramètres");
   await wait(800);
   await p.shot("settings");
-  await p.click("#zs-muted");
+  await p.click("[data-set=muted]");
   console.log("muted", JSON.stringify(await p.ask("__heard.volumes")));
   await reset();
-  await p.click("#zs-muted");
+  await p.click("[data-set=muted]");
   console.log("unmuted", JSON.stringify(await p.ask("__heard.volumes")));
   console.log("sliders", JSON.stringify(await p.ask(`(() => [...document.querySelectorAll("input[type=range][id^=zs-]")].filter((i) => /volume/i.test(i.id)).map((i) => { i.value = i.min; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return i.id; }))()`)));
   console.log("all sliders at their least", JSON.stringify(await p.ask("__heard.volumes")));

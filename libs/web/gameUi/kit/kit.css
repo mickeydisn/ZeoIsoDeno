@@ -1,0 +1,172 @@
+/*
+ * The shared pieces of every panel of the game (kit/*.ts makes them). `.ui` is set once on each root of the interface.
+ * A panel has almost no style of its own: look here first.
+ */
+.ui { color: var(--ink); font: 600 var(--text) / var(--lh) var(--font); text-align: left; user-select: none; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+.ui *, .ui { box-sizing: border-box; }
+.ui [hidden], .ui[hidden] { display: none !important; }
+.ui :is(button, input, select, textarea) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+.ui button { text-align: left; cursor: pointer; touch-action: manipulation; }
+.ui button:disabled, .ui button[aria-disabled=true] { cursor: not-allowed; }
+.ui :is(button, input, select, summary):focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
+.ui :is(p, ul, h2) { margin: 0; padding: 0; }
+.ui li { list-style: none; }
+.ui small { font-size: var(--small); font-weight: 500; color: var(--dim); }
+.ui em { font-style: normal; }
+.ui h3 { margin: 12px 0 5px; font: inherit; font-weight: 700; color: var(--gold); }
+.ui h3:first-child { margin-top: 0; }
+.ui kbd { padding: 0 5px; background: var(--deep); color: var(--dim); font: inherit; font-size: var(--small); }
+
+/* ---- words ---- */
+.ui .gold { color: var(--gold); }
+.ui .ok { color: var(--ok); }
+.ui .bad { color: var(--bad); }
+.ui .dim { color: var(--dim); }
+.ui-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-num { font-variant-numeric: tabular-nums; }
+
+/* ---- pictures ---- */
+.ui-ico, .ui-pic { display: inline-block; flex: none; width: var(--s, var(--ico)); height: var(--s, var(--ico)); vertical-align: middle; }
+.ui-ico svg { display: block; width: 100%; height: 100%; }
+.ui-pic { background: center / contain no-repeat; image-rendering: pixelated; }
+.ui-px { display: inline-block; flex: none; vertical-align: middle; fill: currentColor; shape-rendering: crispEdges; }
+
+/* ---- layout ---- */
+.ui-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ui-row.wrap { flex-wrap: wrap; }
+.ui-row.apart { justify-content: space-between; }
+.ui-stack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ui-grow { flex: 1; min-width: 0; }
+.ui-cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 4px; }
+.ui-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--hot) transparent; }
+
+/* ---- grounds: a box floats over the world, a well lies in a box ---- */
+.ui-box { background: var(--panel); box-shadow: var(--edge), var(--rim); }
+.ui-well { padding: 7px 9px; background: var(--well); }
+
+/* ---- buttons ---- */
+.ui .ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none; min-height: var(--btn); padding: 0 9px; background: var(--up); box-shadow: var(--raised); white-space: nowrap; }
+.ui .ui-btn:hover { background: var(--hot); }
+.ui .ui-btn:active { box-shadow: inset 0 2px var(--lo); }
+.ui .ui-btn.on { background: var(--gold); color: var(--on-gold); box-shadow: none; }
+.ui .ui-btn.go { background: var(--go); box-shadow: inset 0 2px var(--go-hi), inset 0 -2px var(--go-lo); }
+.ui .ui-btn.no { background: var(--no); box-shadow: inset 0 2px var(--no-hi), inset 0 -2px var(--no-lo); }
+.ui .ui-btn:is(.go, .no):hover { filter: brightness(1.12); }
+.ui .ui-btn:is(:disabled, [aria-disabled=true]) { opacity: .4; filter: none; }
+.ui .ui-btn.mini { min-height: var(--btn-mini); padding: 0 6px; }
+.ui .ui-btn.wide { flex: 1; width: 100%; }
+.ui .ui-btn.square { width: var(--btn); padding: 0; }
+.ui .ui-btn.link { background: none; box-shadow: none; color: var(--dim); padding: 0; }
+.ui .ui-btn.link:hover { color: var(--ink); text-decoration: underline; }
+
+/* a few choices, one lit: filters (seg), or the tabs of a window (tabs) */
+.ui-seg { display: flex; flex-wrap: wrap; gap: 2px; }
+.ui .ui-seg button { min-height: var(--btn); padding: 0 9px; background: var(--well); color: var(--dim); white-space: nowrap; }
+.ui .ui-seg button:hover { color: var(--ink); }
+.ui .ui-seg button.on { background: var(--gold); color: var(--on-gold); }
+.ui-tabs { display: flex; flex: none; gap: 2px; padding: 2px 0; background: var(--line); }
+.ui .ui-tabs button { flex: 1; min-width: 0; min-height: var(--row); padding: 0 6px; overflow: hidden; background: var(--lo); color: var(--dim); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ui .ui-tabs button:hover { color: var(--ink); }
+.ui .ui-tabs button.on { background: var(--panel); color: var(--gold); box-shadow: inset 0 2px var(--gold); }
+
+.ui .ui-toggle { flex: none; width: 26px; height: 14px; padding: 2px; background: var(--deep); }
+.ui-toggle::before { content: ""; display: block; width: 10px; height: 10px; background: var(--off); }
+.ui-toggle.on { background: var(--known-hi); }
+.ui-toggle.on::before { margin-left: 12px; background: var(--ink); }
+.ui .ui-field { min-height: var(--btn); padding: 0 8px; background: var(--deep); }
+.ui .ui-field::placeholder { color: var(--dim); }
+.ui input[type=range] { accent-color: var(--gold); }
+
+/* a line that opens what is under it */
+.ui .ui-fold { display: flex; align-items: center; gap: 7px; width: 100%; min-height: calc(var(--row) + 2px); padding: 4px 8px; }
+.ui .ui-fold:hover { background: var(--up); }
+.ui-fold::after { content: ""; flex: none; border: 4px solid transparent; border-top-color: var(--dim); border-bottom-width: 0; }
+.ui-fold[aria-expanded=true]::after { transform: rotate(180deg); }
+
+/* ---- goods: a square with its count; a price ---- */
+.ui-goods { display: grid; grid-template-columns: repeat(var(--n, auto-fill), minmax(var(--sq), 1fr)); gap: 2px; }
+.ui-goods.fixed { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.ui-goods.line { display: flex; flex-wrap: wrap; align-items: center; }
+.ui .ui-sq { position: relative; display: block; flex: none; min-width: 0; aspect-ratio: 1; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); }
+.ui-well .ui-sq, .ui-tile .ui-sq { background: var(--deep); }
+.ui-goods.line > .ui-sq, .ui-row > .ui-sq { width: var(--sq); }
+.ui-sq i { position: absolute; inset: 3px 6px 9px; background: center / contain no-repeat; image-rendering: pixelated; }
+.ui-sq b, .ui-sq em { position: absolute; font-size: calc(10 * var(--u)); font-weight: 700; line-height: 1.1; text-shadow: 1px 0 var(--line), -1px 0 var(--line), 0 1px var(--line), 0 -1px var(--line); font-variant-numeric: tabular-nums; }
+.ui-sq b { right: 2px; bottom: 1px; }
+.ui-sq em { left: 2px; top: 1px; color: var(--gold); }
+.ui button.ui-sq:hover:not(:disabled), .ui .ui-sq.on { box-shadow: var(--picked); }
+.ui-sq.off i { filter: grayscale(1); opacity: .4; }
+.ui .ui-sq.yes { box-shadow: inset 0 0 0 2px var(--known-hi); }
+.ui-sq.short b { color: var(--bad); }
+/* the stock goes down */
+.ui-sq.down::after { content: ""; position: absolute; left: 2px; top: 2px; border: 3px solid transparent; border-top: 5px solid var(--bad); border-bottom: 0; }
+.ui-price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; font-size: var(--small); }
+.ui-price > span { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+.ui-price .ui-pic { --s: calc(16 * var(--u)); }
+.ui-arrow { color: var(--dim); }
+
+/* ---- the tile: a picture, a name, what it does, its price. To build, improve, draw, paint, choose ---- */
+.ui .ui-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 6px 5px 5px; background: var(--well); text-align: center; }
+.ui .ui-tile:hover:not(:disabled) { background: var(--lo); box-shadow: var(--picked); }
+.ui .ui-tile.on { background: var(--gold-well); box-shadow: var(--picked); }
+.ui-tile b { max-width: 100%; line-height: 1.15; overflow-wrap: anywhere; }
+.ui-tile small { max-width: 100%; line-height: 1.2; }
+.ui-tile > .ui-pic, .ui-tile > .ui-ico { --s: calc(40 * var(--u)); }
+.ui-tile > .ui-price { justify-content: center; margin-top: auto; padding-top: 2px; }
+.ui-tile .mark { position: absolute; left: 4px; top: 3px; color: var(--gold); }
+.ui-tile .corner { position: absolute; right: 4px; top: 3px; color: var(--dim); font-size: var(--small); }
+.ui-tile .corner .ui-ico { --s: calc(14 * var(--u)); }
+.ui-tile.shut { color: var(--dim); }
+.ui-tile.shut > .ui-pic { filter: grayscale(1) brightness(.6); }
+.ui-tile .gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; }
+.ui-tile .gains small { display: inline-flex; align-items: center; gap: 2px; color: var(--ok); }
+.ui-tile .gains .bad { color: var(--bad); }
+.ui-tile .gains .ui-pic { --s: calc(14 * var(--u)); }
+.ui-tile.big > .ui-pic { --s: calc(56 * var(--u)); }
+/* lying: the picture on the left */
+.ui .ui-tile.line { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 7px; min-height: calc(48 * var(--u)); padding: 4px 6px; text-align: left; }
+.ui-tile.line > :is(.ui-pic, .ui-ico) { grid-row: 1 / span 4; align-self: center; }
+.ui-tile.line > .ui-price, .ui-tile.line .gains { justify-content: flex-start; margin: 0; padding: 0; }
+.ui-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w, calc(118 * var(--u))), 1fr)); gap: 4px; }
+.ui-tiles.lines { --w: calc(168 * var(--u)); }
+
+/* ---- gauges, lines, tables ---- */
+.ui-bar { display: block; flex: none; height: 6px; background: var(--deep); }
+.ui-bar i { display: block; height: 100%; background: var(--c, var(--ok)); }
+.ui-row > .ui-bar { flex: 1; min-width: 30px; }
+.ui-say { display: flex; align-items: center; gap: 10px; min-height: calc(38 * var(--u)); padding: 6px 9px; background: var(--well); }
+.ui-say > .text { flex: 1; min-width: 0; }
+.ui-say > .text > small { display: block; }
+.ui-table { display: grid; row-gap: 1px; }
+.ui .ui-table > * { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 8px; width: 100%; min-height: var(--row); padding: 0 8px; background: var(--well); }
+.ui .ui-table > .head { min-height: calc(20 * var(--u)); background: none; color: var(--dim); font-size: var(--small); font-weight: 500; }
+.ui .ui-table > button:hover, .ui .ui-table > .on { background: var(--head); }
+.ui .ui-table > .on { box-shadow: inset 2px 0 var(--gold); }
+.ui-table .end { text-align: right; justify-self: end; }
+/* a figure and its name */
+.ui-figure { display: flex; flex-direction: column; padding: 7px 9px; background: var(--well); }
+.ui .ui-pick { display: block; padding: 7px 9px; background: var(--well); }
+.ui .ui-pick:hover { background: var(--lo); }
+.ui .ui-pick.on { box-shadow: var(--picked); }
+.ui-pick > small { display: block; }
+.ui-key { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; color: var(--dim); font-size: var(--small); font-weight: 500; }
+.ui-key span { display: inline-flex; align-items: center; gap: 5px; }
+.ui-dot { flex: none; display: inline-block; width: 11px; height: 11px; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+
+/* ---- a crew: small people, one for each place ---- */
+.ui-crew { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; }
+.ui .ui-crew button { display: grid; place-items: center; width: 9px; height: 15px; color: var(--ok); }
+.ui .ui-crew .wait { color: var(--gold); }
+.ui .ui-crew .none { color: var(--off); }
+.ui .ui-crew button:hover { color: var(--ink); }
+
+/* ---- the head of a window or of a bar: picture, name in pixels, what is said, the cross ---- */
+.ui-head { display: flex; flex: none; align-items: center; gap: 9px; min-height: var(--bar); padding: 2px 5px 0 10px; background: var(--head); box-shadow: var(--rim), 0 2px var(--line); }
+.ui-head > .said { flex: 1; min-width: 0; text-align: right; }
+.ui-foot { flex: none; padding: 7px 10px; background: var(--head); box-shadow: 0 -2px var(--line); }
+.ui-foot:empty { display: none; }
+
+@media (pointer: coarse) {
+  .ui .ui-crew button { width: 20px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .ui * { animation-duration: .01s !important; transition-duration: .01s !important; } }

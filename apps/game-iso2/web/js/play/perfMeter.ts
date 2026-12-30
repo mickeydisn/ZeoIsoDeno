@@ -4,6 +4,7 @@
  * (ui/hud/perfBlock.ts) and, with `?perf=1` in the address or Ctrl + Shift + F, for a detailed box with "Copier".
  */
 import { h } from "../../../../../libs/web/dom.ts";
+import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
 import { buildingAt } from "@iso-engine/game/growing.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
@@ -54,7 +55,7 @@ export interface MeterParts {
 
 export class PerfMeter {
   private root: HTMLElement | null = null;
-  private text = h("pre", { style: { margin: "0", font: "12px/1.45 ui-monospace, Menlo, monospace", "white-space": "pre-wrap" } });
+  private text = h("pre");
   private hud = 0;
 
   constructor(private parts: MeterParts) {
@@ -80,8 +81,8 @@ export class PerfMeter {
       this.root.remove(), this.root = null;
       return;
     }
-    const copy = h("button", { type: "button", class: "i2-btn small", onclick: () => void navigator.clipboard.writeText(this.text.textContent ?? "").then(() => (copy.textContent = "Copié")) }, "Copier") as HTMLButtonElement;
-    this.root = h("div", { style: { position: "fixed", left: "8px", top: "64px", "z-index": "9999", padding: "8px 10px", background: "rgba(20, 22, 24, .88)", color: "#e8f0e8", "border-radius": "8px", "max-width": "620px" } }, this.text, copy);
+    const copy = button({ text: "Copier", mini: true, press: () => void navigator.clipboard.writeText(this.text.textContent ?? "").then(() => (copy.textContent = "Copié")) });
+    this.root = h("div", { class: "ui ui-box perf" }, this.text, copy);
     this.text.textContent = "Mesure…";
     document.body.append(this.root);
   }

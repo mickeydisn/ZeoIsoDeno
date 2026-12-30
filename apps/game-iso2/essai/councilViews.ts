@@ -60,7 +60,7 @@ try {
   await Deno.writeTextFile(file, JSON.stringify(s));
   await p.click("Sauvegardes");
   await wait(400);
-  await (await page.$<"input">(".zm-save-file" as "input"))!.uploadFile(file);
+  await (await page.$<"input">("[data-do=file]" as "input"))!.uploadFile(file);
   await wait(800);
   await p.click("Oui, charger");
   await p.playing();

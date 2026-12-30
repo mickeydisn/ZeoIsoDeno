@@ -1,6 +1,6 @@
 /** What helps the player: tiles, circles and lines on the ground (under the sprites), then signs, bars and texts over everything. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
-import type { MarkBar, MarkRadius, MarkRoute, MarkSign, MarkText, MarkTiles, SceneMark } from "@iso-game/protocol/scene.ts";
+import type { MarkBar, MarkDot, MarkLine, MarkRadius, MarkRoute, MarkSign, MarkText, MarkTiles, SceneMark } from "@iso-game/protocol/scene.ts";
 import { type SceneLand, tileKey } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
@@ -33,7 +33,13 @@ export class Marks {
   /** After the night: always readable. */
   over(ctx: Ctx, screen: SceneScreen, marks: Iterable<SceneMark>, now: number): void {
     this.moving = false;
-    for (const m of marks) {
+    const all = [...marks], lines = all.filter((m) => m.shape === "line");
+    // css px to the canvas's
+    const css = screen.zoom / screen.view.zoom;
+    // the bright ones over the faint ones, and all under the badges and the names
+    for (const m of lines.sort((a, b) => a.alpha - b.alpha)) this.line(ctx, screen, m, css, now);
+    for (const m of all) if (m.shape === "dot") dot(ctx, screen, m, css);
+    for (const m of all) {
       if (m.shape !== "sign" && m.shape !== "bar" && m.shape !== "text" && m.shape !== "flag") continue;
       // its sheet is asked for by this look, and the scene is drawn again when it is there
       if (m.shape === "sign" && m.with && !this.sheets.cell(m.with, "NE")) continue;
@@ -124,6 +130,35 @@ export class Marks {
     ctx.fill();
   }
 
+  private line(ctx: Ctx, screen: SceneScreen, m: MarkLine, css: number, now: number): void {
+    if (m.points.length < 2) return;
+    const path = new Path2D();
+    m.points.forEach(([x, y, z], i) => {
+      const [sx, sy] = screen.at(x, y, z);
+      i ? path.lineTo(sx, sy) : path.moveTo(sx, sy);
+    });
+    ctx.save();
+    ctx.lineJoin = ctx.lineCap = "round";
+    const alpha = ctx.globalAlpha * m.alpha;
+    ctx.globalAlpha = alpha * 0.8;
+    ctx.strokeStyle = "#1f1f21";
+    ctx.lineWidth = (m.width + 4) * css;
+    ctx.stroke(path);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = m.color;
+    ctx.lineWidth = m.width * css;
+    ctx.stroke(path);
+    if (m.flow) {
+      this.moving = true;
+      ctx.setLineDash([2 * css, 16 * css]);
+      ctx.lineDashOffset = -(now / 50 % 18) * css;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = m.width / 2 * css;
+      ctx.stroke(path);
+    }
+    ctx.restore();
+  }
+
   private sign(ctx: Ctx, m: MarkSign, now: number): void {
     if (m.bob) {
       this.moving = true;
@@ -147,6 +182,24 @@ export class Marks {
       ctx.drawImage(cell.image, (cell.sx + x0) * s, (cell.sy + y0) * s, (x1 - x0) * s, (y1 - y0) * s, -(x1 - x0) * k / 2, -19 - (y1 - y0) * k / 2, (x1 - x0) * k, (y1 - y0) * k);
     } else if (m.text) write(ctx, m.text, 0, -18, 15, "#fff");
   }
+}
+
+function dot(ctx: Ctx, screen: SceneScreen, m: MarkDot, css: number): void {
+  const [x, y] = screen.at(m.x, m.y, m.z);
+  if (x < -40 || y < -40 || x > screen.w + 40 || y > screen.h + 40) return;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.scale(css, css);
+  ctx.globalAlpha *= m.alpha ?? 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, m.r, 0, TAU);
+  ctx.fillStyle = m.color;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#1f1f21";
+  ctx.stroke();
+  if (m.text) write(ctx, m.text, 0, 1, Math.round(m.r * 1.15), "#fff", true);
+  ctx.restore();
 }
 
 function bar(ctx: Ctx, m: MarkBar): void {

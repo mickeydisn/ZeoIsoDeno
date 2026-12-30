@@ -10,8 +10,9 @@ import type { AgeGoal } from "@iso-engine/game/ageGoal.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";
+import { picture } from "../kit/icons.ts";
+import { apart, bar, button, note, row, say, stack, title as heading } from "../kit/pieces.ts";
 import { type Act, type AgeView, ageView, makerOf, monumentSays, researchSays } from "./ageModel.ts";
-import { button, pic } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
 import { fromText, placeText, showMonument } from "./text.ts";
 
@@ -36,7 +37,7 @@ function run(on: AgeActions, a: Act): void {
 
 const act = (on: AgeActions, a: Act): HTMLElement => {
   const b = !on.send && (a.do === "start" || a.do === "study") ? { ...a, do: "open" as const, label: "Voir" } : a;
-  return button(b.label, () => run(on, b), b.do === "open" ? "" : "sv-go", { act: b.do, id: b.id, k: `sv:act:${b.id}` });
+  return button({ text: b.label, kind: b.do === "open" ? undefined : "go", data: { act: b.do, id: b.id, k: `sv:act:${b.id}` }, press: () => run(on, b) });
 };
 
 const buildPic = (rules: Rules, id: string): string => {
@@ -45,47 +46,42 @@ const buildPic = (rules: Rules, id: string): string => {
 };
 
 /** One bar for all the steps of the age, and how many are done. */
-function progress(v: AgeView): HTMLElement[] {
+function progress(v: AgeView): HTMLElement {
   const done = v.steps.filter((c) => c === "on").length;
-  return [
-    h("span", { class: "sv-bar sv-steps" }, h("i", { style: { width: `${Math.round(done / v.steps.length * 100)}%` } })),
-    h("b", { class: "sv-count" }, `${done} / ${v.steps.length}`),
-  ];
+  return row(bar(done / v.steps.length, "Avancement de l’âge"), h("b", { class: "ui-num" }, `${done} / ${v.steps.length}`));
 }
 
 const title = (v: AgeView) => v.title.replace("→ Âge ", "→ ");
 
 function compact(v: AgeView, on: AgeActions): HTMLElement {
   const n = v.next;
-  return h("section", { class: "sv sv-age sv-strip" },
-    h("button", { type: "button", class: "sv-title", title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, h("b", {}, title(v)), ...progress(v)),
-    h("span", { class: `sv-todo ${n.bad ? "sv-bad" : ""}`, title: n.sub }, n.title),
+  return h("section", { class: "age-strip ui-row wrap" },
+    h("button", { type: "button", class: "ui-pick", title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, row(h("b", { class: "gold" }, title(v)), progress(v))),
+    h("span", { class: `ui-grow ui-cut${n.bad ? " bad" : ""}`, title: n.sub }, n.title),
     // the panel beside already has this button
     n.act && n.act.id !== on.shown ? act(on, n.act) : null);
 }
 
 /** A thing still to do: its picture, its name, a few words, and a button when it can be done from here. */
-function row(url: string, name: string, note: string, doing: HTMLElement | null, open?: () => void, cls = "", data: Record<string, string> = {}): HTMLElement {
-  const inside = [pic(url), h("span", { class: "sv-t" }, h("b", {}, name), note ? h("small", {}, note) : null)];
-  return h("div", { class: `sv-row ${cls}`, dataset: data },
-    open ? h("button", { type: "button", class: "sv-open", dataset: { k: `sv:row:${name}`, ...data }, onclick: open }, ...inside) : h("span", { class: "sv-open" }, ...inside),
-    doing);
+function line(url: string, name: string, sub: string, doing: HTMLElement | null, open?: () => void, data: Record<string, string> = {}): HTMLElement {
+  const words = [h("b", {}, name), sub ? h("small", {}, sub) : null];
+  return say(open ? [h("button", { type: "button", class: "age-open", dataset: { k: `sv:row:${name}`, ...data }, onclick: open }, ...words)] : words, "", { picture: picture(url), actions: [doing], data });
 }
 
 const stateWord = ({ monument: m }: AgeGoal): string => m.state === "done" ? "Bâti" : m.stage ? "En chantier" : m.state === "closed" ? "Fermé" : m.place.ok ? m.block ? "À commander" : "Prêt à poser" : "À préparer";
 
 function monumentRow(s: GameState, rules: Rules, g: AgeGoal, on: AgeActions): HTMLElement {
-  const m = g.monument;
+  const m = g.monument, mine = { monument: m.id, k: `sv:monument:${m.id}` };
   // a block of a quarter: its stage and what it misses, and the way there
   if (m.block && m.state !== "done" && m.state !== "closed") {
-    const see = m.block.id === undefined ? null : button("Voir", () => showMonument(m.id), "sv-go", { monument: m.id, k: `sv:monument:${m.id}` });
-    return row(buildPic(rules, m.id), m.name, monumentSays(s, rules, g), see);
+    const see = m.block.id === undefined ? null : button({ text: "Voir", kind: "go", data: mine, press: () => showMonument(m.id) });
+    return line(buildPic(rules, m.id), m.name, monumentSays(s, rules, g), see);
   }
   // nothing to press while it cannot be placed: the line says why
-  const place = m.stage || m.state === "done" || !m.place.ok ? null : button("Poser le monument", () => on.build(m.id), "sv-go", { monument: m.id, k: `sv:monument:${m.id}` });
+  const place = m.stage || m.state === "done" || !m.place.ok ? null : button({ text: "Poser le monument", kind: "go", data: mine, press: () => on.build(m.id) });
   // closed: the row leads to the research that opens it
   const gate = m.state === "closed" ? rules.unlocks.find((u) => u.effects.builds?.includes(m.id)) : undefined;
-  return row(buildPic(rules, m.id), m.name, m.state === "done" ? "Bâti." : placeText(g), place, gate ? () => on.open(gate.id) : undefined, place ? "sv-can" : "", gate ? { research: gate.id } : {});
+  return line(buildPic(rules, m.id), m.name, m.state === "done" ? "Bâti." : placeText(g), place, gate ? () => on.open(gate.id) : undefined, gate ? { research: gate.id } : {});
 }
 
 function full(s: GameState, rules: Rules, v: AgeView, on: AgeActions): HTMLElement {
@@ -95,25 +91,24 @@ function full(s: GameState, rules: Rules, v: AgeView, on: AgeActions): HTMLEleme
   const researches = now.map((r) => {
     const u = unlockOf(rules, r.id)!;
     const a: Act | null = r.state === "startable" ? (s.research ? { do: "study", id: r.id, label: "Ensuite" } : { do: "start", id: r.id, label: "Chercher" }) : null;
-    return row(unlockPicture(rules, u), r.name, r.state === "startable" ? "" : researchSays(r), a ? act(on, a) : null, () => on.open(r.id), a ? "sv-can" : "", { research: r.id });
+    return line(unlockPicture(rules, u), r.name, r.state === "startable" ? "" : researchSays(r), a ? act(on, a) : null, () => on.open(r.id), { research: r.id });
   });
   const goods = g.resources.filter((i) => i.have < i.need).map((i) => {
     const maker = makerOf(s, rules, i);
-    return row(iconUrl(i.id), `${nameOf(rules, i.id)} ${i.have} / ${i.need}`, fromText(i), maker && maker.act.id !== on.shown ? act(on, maker.act) : null, undefined, maker?.act.do === "build" ? "sv-can" : "", { from: i.id });
+    return line(iconUrl(i.id), `${nameOf(rules, i.id)} ${i.have} / ${i.need}`, fromText(i), maker && maker.act.id !== on.shown ? act(on, maker.act) : null, undefined, { from: i.id });
   });
   // an age may ask several monuments, in any order: each has its row and its state
   const monuments = [g, ...monumentsOf(rules, s.age + 1).filter((b) => b.id !== m.id).map((b) => ageGoal(s, rules, b)!)].sort((a, b) => a.monument.id.localeCompare(b.monument.id));
-  const rows = monuments.map((one) => monumentRow(s, rules, one, on));
   const states = monuments.length > 1 ? monuments.map((one) => `${one.monument.name} : ${stateWord(one).toLowerCase()}`).join(" · ") : `Monument : ${v.monument.toLowerCase()}`;
-  return h("section", { class: "sv sv-age sv-age-full" },
-    h("div", { class: "sv-top" }, h("h3", { class: "sv-h2" }, title(v)), h("small", {}, v.name)),
-    h("div", { class: "sv-top" }, ...progress(v)),
-    h("p", { class: "sv-says" }, `Recherches ${v.researches.done} / ${v.researches.all} · Ressources ${v.resources.met} / ${v.resources.all} · ${states}`),
-    h("div", { class: "sv-list" }, ...researches, later ? h("p", { class: "sv-says" }, later === 1 ? "Puis 1 autre recherche." : `Puis ${later} autres recherches.`) : null, ...goods, ...rows));
+  return h("section", { class: "age-full ui-stack" },
+    apart(heading(title(v)), h("small", {}, v.name)),
+    progress(v),
+    note(`Recherches ${v.researches.done} / ${v.researches.all} · Ressources ${v.resources.met} / ${v.resources.all} · ${states}`),
+    stack(...researches, later ? note(later === 1 ? "Puis 1 autre recherche." : `Puis ${later} autres recherches.`) : null, ...goods, ...monuments.map((one) => monumentRow(s, rules, one, on))));
 }
 
 export function ageProgress(s: GameState, rules: Rules, variant: "compact" | "full", on: AgeActions): HTMLElement {
   const v = ageView(s, rules);
-  if (!v) return h("section", { class: `sv sv-age ${variant === "compact" ? "sv-strip" : "sv-age-full"}` }, h("p", {}, "Le dernier âge est atteint."));
+  if (!v) return h("section", { class: variant === "compact" ? "age-strip" : "age-full" }, note("Le dernier âge est atteint."));
   return variant === "compact" ? compact(v, on) : full(s, rules, v, on);
 }

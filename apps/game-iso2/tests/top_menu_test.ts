@@ -83,7 +83,7 @@ function game() {
   hud.render(s);
   const play = { hand, screen: { hud }, rules, pathKey: () => hud.togglePaths() };
   const key = (action: string) => COMMANDS[action](play as never, { shift: false, alt: false });
-  const strip = () => nodes(hud.root).find((e) => e.classList.contains("i2-strip"))!;
+  const strip = () => nodes(hud.root).find((e) => e.classList.contains("strip"))!;
   return {
     s, hud, hand, trail, windows, key, iso,
     tab: (id: string) => (nodes(hud.root).find((e) => e.dataset.tab === id)!.parent as unknown as Node_).fire("click", { target: Object.assign(nodes(hud.root).find((e) => e.dataset.tab === id)!, { blur: none }) }),
@@ -91,7 +91,7 @@ function game() {
     bar: () => strip().hidden ? null : strip().dataset.strip,
     dialogs: () => ["bag", "city", "map", "book", "quests", "building"].filter((id) => hud.frames.has(id)),
     ops: () => nodes(strip()).filter((e) => e.dataset.hand).map((e) => e.dataset.hand),
-    params: () => nodes(hud.root).find((e) => e.classList.contains("i2-params"))!,
+    params: () => nodes(hud.root).find((e) => e.classList.contains("params"))!,
     cards: () => nodes(strip()).filter((e) => e.dataset.card).map((e) => e.dataset.card),
   };
 }
@@ -246,8 +246,7 @@ Deno.test("no control twice: the floating settings are for buildings only", () =
 Deno.test("no quick bar: nothing of it on the screen, and its keys do nothing", () => {
   const g = game();
   assert(!nodes(g.hud.root).some((e) => e.className.includes("hotbar")));
-  g.key("case1");
-  assertEquals(g.hand.tool, null);
+  assert(!("case1" in COMMANDS));
 });
 
 Deno.test("the book waits under the quest, with the journal, once the game has it", () => {

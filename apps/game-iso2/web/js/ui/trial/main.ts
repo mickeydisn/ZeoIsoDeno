@@ -1,11 +1,10 @@
 /// <reference lib="dom" />
 /**
  * Trial page of the interface (menu-trial.html): a real GameSession on the real rules, a small fake land, and a small
- * controller in the place of the shared one (libs/web/gameUi/play/). `?state=debut|village|ville`, `?title` for the
- * screens before the game. Its saves are in memory: it never touches the games of the player.
+ * controller in the place of the shared one (libs/web/gameUi/play/). `?state=debut|village|ville`, or `?save=<name>` for
+ * a game of iso-saves/iso2; `?title` for the screens before the game. Its saves are in memory: it never touches the games of the player.
  */
 import "../../play/saves.ts";
-import { clockOf, clockText } from "@iso-engine/game/clock.ts";
 import { checkRules, nameOf, say as sayRule, wordOf } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 import { pathBill } from "@iso-engine/game/roads.ts";
@@ -13,35 +12,27 @@ import { rowPlaces } from "@iso-engine/game/townLaying.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { sortBag } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { bookWindow } from "../../../../../../libs/web/gameUi/book/bookWindow.ts";
-import { cityWindow } from "../../../../../../libs/web/gameUi/build/cityWindow.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { dayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
-import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { Tip } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { keyText } from "../../../../../../libs/web/gameUi/keyTexts.ts";
 import { launchWindow } from "../../../../../../libs/web/gameUi/launch/launchWindow.ts";
+import { setLand } from "../../../../../../libs/web/gameUi/map/land.ts";
 import { mapWindow } from "../../../../../../libs/web/gameUi/map/mapWindow.ts";
-import { MiniMap } from "../../../../../../libs/web/gameUi/map/miniMap.ts";
-import { GameSession, type Store } from "../../../../../../libs/web/gameUi/session.ts";
+import { GameSession, saveKey, type Store } from "../../../../../../libs/web/gameUi/session.ts";
 import { actionOf, keyName, liveKeys } from "../../../../../../libs/web/gameUi/settings.ts";
 import { travelWindow } from "../../../../../../libs/web/gameUi/travel/travelWindow.ts";
 import { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
 import { initTooltips } from "../../hud/tooltip.ts";
 import { fetchJson } from "../../../../../../libs/web/http.ts";
-import { initHeadMenu } from "../../menu/headMenu.ts";
-import { assetMenuTab } from "../../menu/sections/assetMenu.ts";
-import { buildingMenuTab } from "../../menu/sections/buildingMenu.ts";
-import { inspectMenuTab } from "../../menu/sections/inspectMenu.ts";
-import { potionMenuTab } from "../../menu/sections/potionMenu.ts";
-import type { ScreenMessageHandler } from "../../screen/index.ts";
-import { colorMenuTab } from "../../menu/sections/colorMenu.ts";
-import { flyMenuTab } from "../../menu/sections/flyMenu.ts";
-import { terrainMenuTab } from "../../menu/sections/terrainMenu.ts";
-import { viewMenuTab } from "../../menu/sections/viewMenu.ts";
-import { CreateMode } from "../createMode.ts";
 import { IsoHud } from "../isoHud.ts";
 import type { HandButton } from "../types.ts";
 import { IsoWindows } from "../windows/isoWindows.ts";
+import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { landConf } from "@iso-engine/generator/map/lands.ts";
+import type { MapFiles } from "@iso-engine/generator/map/types.ts";
+import type { SceneLand } from "../../../../../../libs/web/gameUi/play/scene.ts";
 import { FakeLand, treeAt } from "./fakeLand.ts";
 import { prepare, type TrialState } from "./states.ts";
 
@@ -51,14 +42,15 @@ const memory = (): Store => {
   return { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v), removeItem: (k) => void kept.delete(k), get length() { return kept.size; }, key: (i) => [...kept.keys()][i] ?? null };
 };
 
+/** All the windows ask of a land. */
+const DRY = { wetTile: () => false, colorAt: () => [104, 138, 72] } as unknown as SceneLand;
+
 class TrialGame {
   readonly land = new FakeLand(document.getElementById("fakeLand") as HTMLCanvasElement);
   readonly store = memory();
   readonly session: GameSession;
   readonly hud: IsoHud;
   readonly windows: IsoWindows;
-  readonly create: CreateMode;
-  private mini: MiniMap;
   private tutorial: TutorialView;
   private hand: string | null = null;
   private kind: PathKind = "earth";
@@ -71,10 +63,11 @@ class TrialGame {
   private mouse: Point = { x: innerWidth / 2, y: innerHeight / 2 };
   private gone: number[] = [];
 
-  constructor(readonly rules: Rules, state: TrialState) {
+  constructor(readonly rules: Rules, state: TrialState, save?: { world: { id: string } }) {
     const say = (code: string, vars?: Record<string, string | number>) => keyText(code, sayRule(rules, code, vars), vars);
-    this.session = new GameSession(rules, "essai-V", this.store, undefined, { start: { x: 0, y: 0 } });
-    const missed = prepare(this.session, state);
+    if (save) this.store.setItem(saveKey(save.world.id), JSON.stringify(save));
+    this.session = new GameSession(rules, save?.world.id ?? "essai-V", this.store, undefined, { start: { x: 0, y: 0 } });
+    const missed = save ? [] : prepare(this.session, state);
     if (missed.length) console.warn("trial: not laid", missed.join(", "));
     this.session.onEvents = (events) => this.told(events);
     this.hud = new IsoHud(document.getElementById("game")!, rules, say, {
@@ -93,15 +86,12 @@ class TrialGame {
         const p = this.session.state.placed.find((q) => q.id === id);
         if (p) this.land.eye = { ...p.cells[0] };
       },
-      slot: () => {},
-      clearSlot: () => {},
     });
-    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, bookWindow, launchWindow, travelWindow, cityWindow]), this.hud.frames);
+    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, bookWindow, launchWindow, travelWindow]), this.hud.frames);
     this.hud.useWindows(this.windows);
-    this.mini = new MiniMap(() => this.windows.toggle("map"));
     this.tutorial = new TutorialView(rules, say, this.store, { go: () => this.hud.message("La caméra y va"), visit: () => {} });
     this.hud.takeCards({ tutorial: this.tutorial });
-    this.hud.root.append(this.tutorial.arrow, this.mini.root, this.windows.root);
+    this.hud.root.append(this.tutorial.arrow, this.windows.root);
     this.hud.shell = {
       hand: () => this.handButtons(),
       drop: () => this.take(null),
@@ -113,11 +103,8 @@ class TrialGame {
       look: (x, y) => (this.land.eye = { x, y }),
       zoom: (step) => (this.land.scale = Math.max(0.5, Math.min(2, this.land.scale * (step > 0 ? 1.25 : 0.8)))),
       menu: () => dispatchEvent(new Event("zeoiso-pause")),
-      create: () => this.create.set(true),
+      create: () => this.hud.message("L’éditeur s’ouvre dans la vraie page"),
     };
-    // the real creative menu, on a worker that hears nothing
-    const deaf = { postMessage() {}, addEventListener() {}, removeEventListener() {} } as unknown as Worker;
-    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), inspectMenuTab(), terrainMenuTab(), colorMenuTab(), assetMenuTab(deaf), buildingMenuTab(deaf, {} as ScreenMessageHandler), potionMenuTab(deaf), viewMenuTab(deaf)], defaultIndex: 2 }), changed: () => this.take(null) });
     this.hud.show(true);
     this.listen();
   }
@@ -241,12 +228,10 @@ class TrialGame {
   frame(dt: number): void {
     const { session, rules, hud } = this;
     session.update(dt * hud.day.speed);
-    const s = session.state, k = clockOf(s.time, rules.settings, s.clockStart);
-    const host: WindowHost = { rules, state: s, act: (a) => this.act(a), arm: () => {}, tool: (kind) => (this.kind = kind, this.take("path", true)), ghost: () => {}, look: (x, y) => (this.land.eye = { x, y }) };
+    const s = session.state;
+    const host: WindowHost = { land: DRY, rules, state: s, act: (a) => this.act(a), arm: () => {}, tool: (kind) => (this.kind = kind, this.take("path", true)), ghost: () => {}, look: (x, y) => (this.land.eye = { x, y }) };
     this.windows.update(host);
-    this.mini.update(host, dt);
     this.tutorial.update(s, this.hand, () => null);
-    hud.setClock(clockText(k, rules.settings), (k as { hour: number }).hour / 24, k.season, "");
     hud.day.render(dayInfo(s, rules));
     this.aimed();
     hud.render(s);
@@ -257,7 +242,10 @@ class TrialGame {
 const { game } = await fetchJson<{ game: string }>("/game-rules/api/state", { cache: "no-store" });
 const { rules, problems } = checkRules(JSON.parse(game));
 if (!rules) throw new Error(`rules: ${problems.join(", ")}`);
-const trial = new TrialGame(rules, (query.get("state") as TrialState) ?? "village");
+const save = query.get("save"), kept = save ? await fetchJson<{ land: { code: string }; content: { save: { world: { id: string } } } }>(`/trial-saves/${save}`) : null;
+const maps = await fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/generator-map/api/state", { cache: "no-store" });
+setLand(landConf(parseMapFiles(maps.configs["bois-vallee"]).conf, kept?.land.code ?? "V"));
+const trial = new TrialGame(rules, (query.get("state") as TrialState) ?? "village", kept?.content.save);
 Object.assign(globalThis, { trial, trialNames: { KIND_NAME, openKinds, keyName } });
 if (query.has("title")) {
   const { mountTitle } = await import("./title.ts");

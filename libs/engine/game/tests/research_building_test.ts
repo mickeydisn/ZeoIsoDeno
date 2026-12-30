@@ -33,21 +33,13 @@ Deno.test("each research building orders its first study, then grows to its full
     const count = () => g.at(id).grow!.done.reduce((n, u) => n + u.n, 0);
     // what found no room is not asked again: like a player, another block is chosen
     const noRoom = new Set<string>();
+    // the monument is kept for the last, once the rest has its ground
+    const monument = d.grows!.kinds.find((k) => k.role === "monument")?.id;
     for (let i = 0; count() < d.grows!.max && i < 2 * d.grows!.max; i++) {
-      const next = g.room(id).next.filter((k) => !noRoom.has(k)); // judged as the game judges it: courts, `asks`, the people a monument waits for
-      if (next.length) {
-        const kind = next[i * 5 % next.length], n = count();
-        g.order(id, kind);
-        if (count() === n) noRoom.add(kind);
-      }
-      else {
-        // only the monument is left: it is ordered once enough people live here
-        const block = g.room(id).kinds.find((k) => k.why === "people")!;
-        g.s.citizens = Array.from({ length: block.people!.need }, () => ({}) as unknown as GameState["citizens"][number]);
-        g.act({ type: "growOrder", id, units: [{ kind: block.id, n: 1 }] });
-        g.s.citizens = [];
-        g.finish(id);
-      }
+      const next = g.room(id).next.filter((k) => !noRoom.has(k) && k !== monument); // judged as the game judges it: courts, `asks`
+      const kind = next.length ? next[i * 5 % next.length] : monument!, n = count();
+      g.order(id, kind);
+      if (count() === n) noRoom.add(kind);
     }
     assertEquals(count(), d.grows!.max, `age ${age}: ${g.events.filter((e) => e === "growFailed").length} units with no room`);
     // only the widest, the theatre and the great court, may lack ground in a quarter nearly full

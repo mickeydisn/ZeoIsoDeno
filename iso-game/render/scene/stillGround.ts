@@ -37,7 +37,6 @@ export class StillGround {
     if (again) to.drawImage(this.ctx!.canvas, 0, 0);
     return more;
   }
-  /** Forgets its picture and gives the memory back. */
   drop(): void {
     this.ctx = null;
     this.of = this.seen = "";

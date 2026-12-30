@@ -232,7 +232,30 @@ export interface MarkSite {
   calm?: boolean;
 }
 
-export type MarkShape = MarkGrowth | MarkSite | MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText | MarkFlag;
+/** A way over everything, through points (x, y in tiles, z a level of the land), at a constant thickness on the screen. */
+export interface MarkLine {
+  shape: "line";
+  points: [number, number, number][];
+  color: string;
+  /** Css px. */
+  width: number;
+  alpha: number;
+  /** Light strokes run along it, the way of the points. */
+  flow?: boolean;
+}
+/** A round badge over everything, at a constant size on the screen: `r` in css px. */
+export interface MarkDot {
+  shape: "dot";
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  color: string;
+  text?: string;
+  alpha?: number;
+}
+
+export type MarkShape = MarkLine | MarkDot | MarkGrowth | MarkSite | MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText | MarkFlag;
 
 /** What helps the player and is not in the world: drawn over the ground or over everything, never in the way. */
 export type SceneMark = { kind: "mark"; id: string } & MarkShape;

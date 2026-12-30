@@ -5,6 +5,8 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Snapshot } from "@iso-engine/game/worldTypes.ts";
 import { duration, figureLines } from "./launchData.ts";
 import { gameStore } from "../packedStore.ts";
+import { button, cols, facts, figure, note, row } from "../kit/pieces.ts";
+import { pixelText } from "../kit/pixelText.ts";
 
 export const END_KEY = "zeoiso-fin-vue";
 
@@ -27,7 +29,7 @@ export function filmOf(s: GameState): Snapshot[] {
 }
 
 export class EndScreen {
-  readonly root = h("div", { class: "ln-end", hidden: true });
+  readonly root = h("div", { class: "end-screen ui", hidden: true });
   private timer = 0;
   /** A real picture of the town, shown in the place of the little map and its timelapse (Iso game 2). */
   picture: (() => HTMLCanvasElement) | null = null;
@@ -49,8 +51,7 @@ export class EndScreen {
     const shot = this.picture?.();
     const film = shot ? [] : filmOf(s);
     const canvas = h("canvas", { width: 520, height: 520 }) as HTMLCanvasElement;
-    shot?.classList.add("ln-shot");
-    const when = h("p", {});
+    const when = h("small", {});
     let at = 0;
     const step = () => {
       if (!film.length) return;
@@ -67,16 +68,16 @@ export class EndScreen {
       this.root.hidden = true;
       done();
     };
-    this.root.replaceChildren(h("section", { class: "ln-box" },
-      h("h1", {}, "La capsule est partie !"),
-      shot ?? (film.length ? h("div", { class: "ln-film" }, canvas, when) : null),
-      h("div", { class: "ln-big" }, ...big.map(([k, v]) => h("div", {}, h("b", {}, v), h("span", {}, k)))),
-      h("table", {}, ...small.map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)))),
-      h("p", { class: "ln-ages" }, line.map(([k, v]) => `${k} : ${v}`).join("  →  ")),
-      h("div", { class: "ln-buttons" },
-        h("button", { type: "button", class: "ln-continue", onclick: close }, "Continuer la partie"),
-        rules.planets?.length ? h("button", { type: "button", class: "ln-travel", onclick: () => (close(), this.travel()) }, "Partir vers...") : null,
-        shot || film.length ? h("button", { type: "button", class: "ln-keep", onclick: () => shot ? save(shot) : keepPicture(canvas, film) }, "Garder une image") : null)));
+    this.root.replaceChildren(h("section", { class: "end-box ui-box" },
+      h("h1", {}, pixelText("La capsule est partie !")),
+      shot ?? (film.length ? h("div", { class: "end-film" }, canvas, when) : null),
+      cols(big.length, ...big.map(([k, v]) => figure(k, v, "", "gold"))),
+      facts(small),
+      note(line.map(([k, v]) => `${k} : ${v}`).join("  →  ")),
+      row(
+        button({ text: "Continuer la partie", kind: "go", data: { do: "continue" }, press: close }),
+        rules.planets?.length ? button({ text: "Partir vers...", data: { do: "travel" }, press: () => (close(), this.travel()) }) : null,
+        shot || film.length ? button({ text: "Garder une image", data: { do: "picture" }, press: () => shot ? save(shot) : keepPicture(canvas, film) }) : null)));
     this.root.hidden = false;
     step();
     // reduced motion: the last image only

@@ -1,13 +1,7 @@
-/// <reference lib="dom" />
-/**
- * Les alertes : trois lignes au plus, en haut à droite, une par cause (rouges d'abord).
- * Un clic sur une ligne amène la caméra sur le bâtiment concerné (le clic suivant : le suivant).
- * `alertsOf` ne dépend pas de la page : il est testé seul.
- */
+/** The alerts of the moment, one for each cause (red ones first). The left column of the page draws them. */
 import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
 import { isFire } from "@iso-engine/game/arrivals.ts";
 import { openChoices } from "@iso-engine/game/choices.ts";
-import { h } from "../dom.ts";
 import { beltFeeds } from "@iso-engine/game/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
 import { cutHomes } from "./cutHomes.ts";
@@ -15,8 +9,7 @@ import { growthOf } from "@iso-engine/game/arrivals.ts";
 import { homesNow } from "@iso-engine/game/homes.ts";
 import { blockText, homelessLine } from "./growthText.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../itemIcons.ts";
-import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
+import { lookOf } from "./status.ts";
 
 export interface Alert {
   /** Le code de la cause (une alerte par code). */
@@ -145,47 +138,3 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
 
 /** The causes whose line already counts. */
 const ONCE = new Set(["homeless", "no_fire", "fire_building"]);
-
-export class Alerts {
-  readonly root = h("div", { class: "jeu-alerts", hidden: true });
-  private key = "";
-  private turn = new Map<string, number>();
-  private list: Alert[] = [];
-  /** The other causes are folded under the first one until asked. */
-  private open = false;
-
-  constructor(private say: (code: string, vars?: Record<string, string | number>) => string, private goTo: (id: number) => void, private send: (ids: number[]) => void = () => {}) {
-    this.root.addEventListener("click", (e) => {
-      const t = e.target as HTMLElement;
-      if (t.closest("[data-send]")) return this.send(this.list.find((x) => x.nobody)?.ids ?? []);
-      if (t.closest("[data-fold]")) return void (this.open = !this.open);
-      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-code]");
-      const a = b && this.list.find((x) => x.code === b.dataset.code);
-      if (!a) return;
-      if (a.choice) return void globalThis.dispatchEvent(new CustomEvent("zeoiso-choice", { detail: a.choice }));
-      if (!a.ids.length) return;
-      const i = (this.turn.get(a.code) ?? 0) % a.ids.length;
-      this.turn.set(a.code, i + 1);
-      this.goTo(a.ids[i]);
-    });
-  }
-
-  /** À appeler souvent : ne redessine que si une ligne a changé. */
-  update(s: GameState, rules: Rules): void {
-    this.list = alertsOf(s, rules, this.say);
-    const key = JSON.stringify([this.open, this.list.map((a) => [a.code, a.ids.length, a.text])]);
-    if (key === this.key) return;
-    this.key = key;
-    this.root.hidden = !this.list.length;
-    const rows = (this.open ? this.list : this.list.slice(0, 1)).map((a) => {
-      const mood: Mood = a.level;
-      return h("button", { type: "button", class: `alert ${a.level}`, dataset: { code: a.code }, style: { "--c": MOOD_COLOR[mood] }, title: this.say("ui_alert_go") },
-        h("u", {}), a.item ? h("i", { style: { "background-image": `url(${iconUrl(a.item)})` } }) : null,
-        h("span", {}, a.ids.length > 1 && !a.nobody && !ONCE.has(a.code) ? `${a.text} (×${a.ids.length})` : a.text));
-    });
-    const more = this.list.length - 1, nobody = (this.open ? this.list : this.list.slice(0, 1)).some((a) => a.nobody);
-    this.root.replaceChildren(...rows,
-      ...(nobody ? [h("button", { type: "button", class: "send", dataset: { send: "1" } }, "Envoyer du monde")] : []),
-      ...(more > 0 ? [h("button", { type: "button", class: "fold", dataset: { fold: "1" } }, this.open ? "Replier" : `+${more}`)] : []));
-  }
-}

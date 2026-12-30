@@ -19,6 +19,7 @@ import { amountOf, stockTotal } from "./piles.ts";
 import { takesOf } from "./effects.ts";
 import { inCapOf } from "./workshopStock.ts";
 import { distanceBetween, reachable, reachableAround } from "./links.ts";
+import { leftByTrain } from "./mono/pickup.ts";
 import { why } from "./walking.ts";
 import { release } from "./leaving.ts";
 import { feedOf, isDepot, isFeed, isHeap, isSchool, isShop, isWorkshop, loadOf, stocked, stockRatio } from "./carried.ts";
@@ -29,6 +30,8 @@ import type { Citizen, Placed, Stack, Trip } from "./types.ts";
 
 /** A walk of this many tiles counts as much as one batch more in stock: a carrier serves those around it first. */
 const BATCH = 30;
+/** Tiles of a trip beyond this count double; and within each priority, what lies and is wanted within it goes first. */
+const NEAR = 60;
 
 /** Chooses a trip from where the carrier stands, and starts it. Nothing to carry: it waits. */
 export function plan(c: Ctx, cit: Citizen) {
@@ -97,9 +100,12 @@ function startByPriority(c: Ctx, cit: Citizen, at: number): boolean {
   // their exchanges, then what is below. Nobody set: one band with everything.
   const levels = exchangeLevels(c);
   const exchange = levels.length ? exchanges(c, cit, at, loadOf(c, cit)) : null;
+  const here = (list: Placed[]) => list.filter((p) => distanceBetween(c, at, p.id) <= NEAR);
+  const nearSources = here(sources), nearWorks = here(works);
   let above = Infinity;
   for (const level of [...levels, -1]) {
     const inBand = (p: Placed) => priorityOf(p) >= level && priorityOf(p) < above;
+    if (serve(c, cit, at, carry, nearWorks.filter(inBand), order.filter(inBand), ratios, nearSources)) return true;
     if (serve(c, cit, at, carry, works.filter(inBand), order.filter(inBand), ratios, sources)) return true;
     const x = level < 0 ? null : exchange!(level);
     if (x && startExchange(c, cit, at, x)) return true;
@@ -150,7 +156,8 @@ function feedShortest(c: Ctx, cit: Citizen, at: number, carry: number, order: Pl
       if (room < Math.min(carry, need.n)) continue;
       const src = nearestSource(c, cit, at, carry, p, need, sources);
       if (!src) continue;
-      const cost = short + (distanceBetween(c, at, src.id) + distanceBetween(c, src.id, p.id)) / BATCH;
+      const walk = distanceBetween(c, at, src.id) + distanceBetween(c, src.id, p.id);
+      const cost = short + (walk + Math.max(0, walk - NEAR)) / BATCH;
       if (cost < least) best = { p, src, item: need.id }, least = cost;
       break;
     }
@@ -187,7 +194,7 @@ function nearestSource(c: Ctx, cit: Citizen, at: number, carry: number, p: Place
 function canGive(c: Ctx, cit: Citizen, carry: number, p: Placed, need: Stack, d: Placed): boolean {
   const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
   // a reserve gives only what is above its `keep` for this item
-  return (isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) || fromSchool ||
+  return (isDepot(c, d) && leftByTrain(c, d, p.id, need.id, amountOf(d.store, need.id) - keptOf(d, need.id)) > 0) || fromSchool ||
     (isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= Math.min(carry, need.n * 2));
 }
 

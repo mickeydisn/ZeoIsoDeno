@@ -52,6 +52,12 @@ export interface LandSquare {
 /** One number per tile, for maps and sets. */
 export const tileKey = (x: number, y: number): number => (x + 0x80000) * 0x100000 + (y + 0x80000);
 const squareOf = (v: number): number => Math.floor(v / LAND_SIDE);
+/** 0xRRGGBB as "#rrggbb". */
+export const cssColor = (rgb: number): string => `#${rgb.toString(16).padStart(6, "0")}`;
+/** A tile and the four that share a side with it. */
+const BESIDE = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+/** A tile, those beside it and those at its corners. */
+const AROUND = [...BESIDE, [1, 1], [-1, 1], [-1, -1], [1, -1]] as const;
 
 /** The roads laid on the land, in the turned view. */
 export interface Ways {
@@ -109,7 +115,7 @@ export class SceneLand {
     this.last = null;
   }
 
-  /** A square, or null while it is being made. */
+  /** Null while it is being made. */
   square(cx: number, cy: number): LandSquare | null {
     const last = this.last;
     if (last && last.cx === cx && last.cy === cy) return last;
@@ -161,18 +167,17 @@ export class SceneLand {
   kind(x: number, y: number): number {
     return this.square(squareOf(x), squareOf(y))?.kinds[index(x, y)] ?? 0;
   }
-  /** What the player painted this tile with, 0: nothing. */
+  /** What the player coated this tile with, 0: nothing. */
   coat(x: number, y: number): number {
     return this.coats.size ? this.coats.get(tileKey(...turnTile(-this.turn, x, y))) ?? 0 : 0;
   }
 
-  /** The colour the game gave this tile, or null: the land's own. */
+  /** Null: the land's own colour. */
   painted(x: number, y: number): string | null {
     const rgb = this.paint.size ? this.paint.get(tileKey(...turnTile(-this.turn, x, y))) : undefined;
-    return rgb === undefined ? null : `#${rgb.toString(16).padStart(6, "0")}`;
+    return rgb === undefined ? null : cssColor(rgb);
   }
 
-  /** The town ground of this tile, or null. */
   town(x: number, y: number): TownPaint | null {
     return this.towns.size ? this.towns.get(tileKey(...turnTile(-this.turn, x, y))) ?? null : null;
   }
@@ -185,37 +190,61 @@ export class SceneLand {
   apply(change: LandChange): void {
     for (const [x, y] of change.hide ?? []) this.hidden.add(tileKey(x, y)), this.forget(x, y, false);
     for (const [x, y] of change.show ?? []) this.hidden.delete(tileKey(x, y)), this.forget(x, y, false);
-    for (const { x, y, color } of change.paint ?? []) {
+    if (change.paint) this.repaint(change.paint);
+    if (change.level) this.relevel(change.level);
+    if (change.things) this.stand(change.things);
+    if (change.coat) this.recoat(change.coat);
+    if (change.town) this.pave(change.town);
+    if (change.wet) this.flood(change.wet);
+  }
+
+  private repaint(changes: NonNullable<LandChange["paint"]>): void {
+    for (const { x, y, color } of changes) {
       if (color) this.paint.set(tileKey(x, y), color[0] << 16 | color[1] << 8 | color[2]);
       else this.paint.delete(tileKey(x, y));
       this.forget(x, y, false);
     }
-    for (const { x, y, level } of change.level ?? []) {
+  }
+
+  private relevel(changes: NonNullable<LandChange["level"]>): void {
+    for (const { x, y, level } of changes) {
       const key = tileKey(x, y), own = this.made.get(tileKey(squareOf(x), squareOf(y)))?.levels[index(x, y)], was = this.raised.get(key) ?? own, now = level ?? own;
       if (level === null) this.raised.delete(key);
       else this.raised.set(key, level);
       // put at the level it has: nothing to paint again
       if (own === undefined || was !== now) this.forget(x, y, true);
     }
-    if (change.things) this.stand(change.things);
-    for (const [x, y, coat] of change.coat ?? []) {
+  }
+
+  private recoat(changes: NonNullable<LandChange["coat"]>): void {
+    for (const [x, y, coat] of changes) {
       if (coat) this.coats.set(tileKey(x, y), coat);
       else this.coats.delete(tileKey(x, y));
       // the soft joins of a tile are drawn on its neighbours
-      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+      this.forgetAll(x, y, AROUND);
     }
-    for (const { x, y, color, ground, soft } of change.town ?? []) {
+  }
+
+  private pave(changes: NonNullable<LandChange["town"]>): void {
+    for (const { x, y, color, ground, soft } of changes) {
       if (color) this.towns.set(tileKey(x, y), { color, ground: ground ?? "path", soft });
       else this.towns.delete(tileKey(x, y));
       // the edge of a tile depends on those beside it
-      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) this.forget(x + i, y + j, false);
+      this.forgetAll(x, y, BESIDE);
     }
-    for (const [x, y, wet] of change.wet ?? []) {
+  }
+
+  private flood(changes: NonNullable<LandChange["wet"]>): void {
+    for (const [x, y, wet] of changes) {
       if (wet) this.flooded.add(tileKey(x, y));
       else this.flooded.delete(tileKey(x, y));
       // the shores of the tiles around are drawn on them
-      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+      this.forgetAll(x, y, AROUND);
     }
+  }
+
+  private forgetAll(x: number, y: number, offsets: readonly (readonly [number, number])[]): void {
+    for (const [i, j] of offsets) this.forget(x + i, y + j, false);
   }
 
   /** The pictures of all the things the game stands on the land, as the view shows them. */

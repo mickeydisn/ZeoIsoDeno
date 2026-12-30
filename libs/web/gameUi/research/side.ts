@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The panel of the research chosen (or of a piece that needs none): picture, name, one sentence, its price, what it
- * opens, why it is blocked, one button. Its group and the rest are folded.
+ * The panel of the research chosen (or of a piece that needs none): picture, name, one sentence, why it is blocked,
+ * its price, what it opens, one button. Its group and the rest are folded.
  */
 import { lessonSeconds, STUDY_LINE, waitsStage } from "@iso-engine/game/research.ts";
 import { researchWait } from "@iso-engine/game/researchWait.ts";
@@ -10,17 +10,20 @@ import { count } from "@iso-engine/game/inventory.ts";
 import type { Action, BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import { h } from "../../dom.ts";
-import { iconUrl } from "../../itemIcons.ts";
+import { itemPicture, square, squares } from "../kit/goods.ts";
+import { picture } from "../kit/icons.ts";
+import { bar, button, fold, note, row, stack, title } from "../kit/pieces.ts";
+import { tile, tiles } from "../kit/tile.ts";
 import { directParents, firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
 import { type Gives, givesName, givesOf, givesOfKind, kindOf, kindOfPiece, markName } from "./kinds.ts";
-import { badge, bar, button, givesSign, pic, sign, square, squares } from "./parts.ts";
+import { shortName } from "./mapTiles.ts";
+import { chip, givesSign, sign } from "./parts.ts";
 import { homeOf, type Piece, pieceOf, researchPiece } from "./pieces.ts";
 import { buildUrl, pieceBuild, piecePicture, unlockPicture } from "./pictures.ts";
-import { shortName } from "./map.ts";
-import { quarterBuild } from "./treeLayout.ts";
 import { blockers, KIND_NAME, researchAge, statusOf } from "./status.ts";
 import { time, relayWords, showMonument, waitText } from "./text.ts";
+import { quarterBuild } from "./treeLayout.ts";
 
 export interface SideActions {
   /** Shows another research or piece. */
@@ -44,32 +47,39 @@ const known = (s: GameState, id: string) => s.unlocks.includes(id);
 /** The buildings the player may take in hand now. */
 const placeable = (s: GameState, rules: Rules): Set<string> => new Set(availableBuilds(s, rules).filter((b) => !b.hidden).map((b) => b.id));
 
-export const head = (url: string, name: string, note: HTMLElement): HTMLElement =>
-  h("div", { class: "sv-rhead" }, h("span", { class: "sv-art" }, pic(url)), h("div", {}, h("h2", { class: "sv-h2" }, name), note));
+const head = (url: string, name: string, state: HTMLElement): HTMLElement => row(picture(url, "kn-art"), stack(h("b", {}, name), row(state)));
 
-export const state = (kind: string, text: string): HTMLElement => h("small", { class: `sv-state sv-k-${kind}` }, text);
+/** The one button of the panel: green when it does something for the research. */
+const main = (text: string, press: () => void, data: Record<string, string>, go = false, off?: string | false) => button({ text, kind: go ? "go" : undefined, wide: true, data, press, off });
 
-function memberSquare(s: GameState, rules: Rules, m: Member, on: SideActions): HTMLElement {
+function member(s: GameState, rules: Rules, m: Member, on: SideActions): HTMLElement {
+  const press = () => on.pick(m.id);
   if (m.build) {
     const open = isOpened(s, m);
-    return square({ url: buildUrl(m.build), title: `${m.build.name}${open ? "" : ` · âge ${m.build.age}`}`, cls: open ? "" : "sv-k-blocked", data: { pick: m.id }, onclick: () => on.pick(m.id) });
+    return tile({ name: m.build.name, picture: picture(buildUrl(m.build)), title: `${m.build.name}${open ? "" : ` · âge ${m.build.age}`}`, cls: open ? "" : "st-blocked", data: { pick: m.id }, press });
   }
   const u = unlockOf(rules, m.id)!, st = statusOf(s, rules, u);
-  return square({ url: unlockPicture(rules, u), title: `${u.name} · ${KIND_NAME[st.kind]}`, cls: `sv-k-${st.kind}`, ...(st.kind === "blocked" ? {} : { mark: badge(st.kind, st.line) }), data: { pick: u.id }, onclick: () => on.pick(u.id) });
+  return tile({ name: u.name, picture: picture(unlockPicture(rules, u)), title: `${u.name} · ${KIND_NAME[st.kind]}`, note: KIND_NAME[st.kind], cls: `st-${st.kind}`, data: { pick: u.id }, press });
 }
 
 /** What is not needed at a glance, under one line to open. */
-function fold(title: string, on: SideActions, ...body: (HTMLElement | null)[]): HTMLElement {
-  return h("details", { class: "sv-fold", open: on.folded?.open ?? false, ontoggle: (e: Event) => on.folded && (on.folded.open = (e.target as HTMLDetailsElement).open) },
-    h("summary", {}, title), ...body);
+function folded(label: string, on: SideActions, ...body: (HTMLElement | null)[]): HTMLElement {
+  const inside = stack(...body);
+  inside.hidden = !on.folded?.open;
+  const line = fold(!inside.hidden, label, () => {
+    inside.hidden = !inside.hidden;
+    line.setAttribute("aria-expanded", String(!inside.hidden));
+    if (on.folded) on.folded.open = !inside.hidden;
+  }, h("span", { class: "ui-grow" }, label));
+  return h("div", { class: "kn-group" }, line, inside);
 }
 
 function groupFold(s: GameState, rules: Rules, g: Group, on: SideActions, extra: HTMLElement[]): HTMLElement | null {
   if (!g.members.length && !extra.length) return null;
   const open = g.members.filter((m) => isOpened(s, m)).length;
-  return fold(g.members.length ? `Le groupe · ${open} / ${g.members.length} ouvertes` : "Nouveaux morceaux", on,
-    g.members.length ? squares(...g.members.map((m) => memberSquare(s, rules, m, on))) : null,
-    g.members.length ? h("p", { class: "sv-says" }, groupRule(s, g)) : null, ...extra);
+  return folded(g.members.length ? `Le groupe · ${open} / ${g.members.length} ouvertes` : "Nouveaux morceaux", on,
+    g.members.length ? tiles(g.members.map((m) => member(s, rules, m, on))) : null,
+    g.members.length ? note(groupRule(s, g)) : null, ...extra);
 }
 
 /** For each colour, used of needed; then why it waits, or how long. */
@@ -78,53 +88,58 @@ export function runningBlock(s: GameState, rules: Rules): HTMLElement[] {
   if (!w) return [];
   const { text, bad } = waitText(w, relayWords(s, rules));
   return [
-    ...w.colours.map((c) =>
-      h("div", { class: "sv-colour", title: `sac ${c.bag} · études ${c.school} · réserves ${c.depot}` },
-        pic(iconUrl(c.id)), bar(c.need ? c.used / c.need : 1, "sv-blue"), h("b", {}, `${c.used} / ${c.need}`))),
-    h("p", { class: `sv-alert sv-wait ${bad ? "" : "sv-info"}` }, text),
+    ...w.colours.map((c) => {
+      const line = row(itemPicture(c.id), bar(c.need ? c.used / c.need : 1, nameOf(rules, c.id), "blue"), h("b", {}, `${c.used} / ${c.need}`));
+      line.title = `sac ${c.bag} · études ${c.school} · réserves ${c.depot}`;
+      return line;
+    }),
+    note(text, bad ? "bad" : "dim"),
   ];
 }
 
 /** What a research has been paid or holds of its price, as squares, and the time it takes. */
 export function costSquares(s: GameState, rules: Rules, u: UnlockDef): HTMLElement {
   const fed = (s.research?.unlock === u.id ? s.research.fed : s.kept?.[u.id]) ?? {};
-  return squares(...u.cost.map((c) => {
+  return row(squares(u.cost.map((c) => {
     const have = Math.min(c.n, count(s.inventory, c.id) + (fed[c.id] ?? 0));
-    return square({ url: iconUrl(c.id), text: `${have}/${c.n}`, title: `${nameOf(rules, c.id)} : ${have} sur ${c.n}`, cls: have >= c.n ? "sv-ok" : "sv-short" });
-  }), h("span", { class: "sv-timer", title: "Temps" }, time(Math.ceil(lessonSeconds(s, rules, u)))));
+    return square({ id: c.id, n: `${have}/${c.n}`, title: `${nameOf(rules, c.id)} : ${have} sur ${c.n}`, cls: have >= c.n ? "yes" : "short" });
+  }), { across: "line" }), h("small", { title: "Temps" }, time(Math.ceil(lessonSeconds(s, rules, u)))));
 }
 
-/** What it opens: the buildings, then the effects, as pictures with their name. */
+/** A thing opened: its picture and name, a button when it can be placed now. */
+function gain(b: BuildDef, place?: () => void): HTMLElement {
+  return place ? tile({ name: b.name, picture: picture(buildUrl(b)), shape: "line", data: { build: b.id }, press: place }) : row(picture(buildUrl(b)), h("b", {}, b.name));
+}
+
+/** What it opens: the buildings, then the effects. */
 function opens(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTMLElement | null {
   const can = placeable(s, rules), builds = (u.effects.builds ?? []).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
   const rows = [
-    ...builds.map((b) => known(s, u.id) && can.has(b.id)
-      ? h("button", { type: "button", class: "sv-gain", dataset: { build: b.id }, onclick: () => on.build(b.id) }, pic(buildUrl(b)), h("b", {}, b.name))
-      : h("div", { class: "sv-gain" }, pic(buildUrl(b)), h("b", {}, b.name))),
-    ...unlockedBy(rules, { ...u, effects: { ...u.effects, builds: [] } }).map((t) => h("div", { class: "sv-gain" }, h("b", {}, t))),
+    ...builds.map((b) => gain(b, known(s, u.id) && can.has(b.id) ? () => on.build(b.id) : undefined)),
+    ...unlockedBy(rules, { ...u, effects: { ...u.effects, builds: [] } }).map((t) => h("p", {}, t)),
   ];
-  return rows.length ? h("div", { class: "sv-gains" }, h("h3", { class: "sv-h3" }, "Débloque"), ...rows) : null;
+  return rows.length ? stack(title("Ça ouvre"), ...rows) : null;
 }
 
-const list = (names: string[], last: string) => names.length > 1 ? `${names.slice(0, -1).join(", ")} ${last} ${names.at(-1)}` : names[0];
-
-/** Why it cannot start, in one line. */
-function reason(s: GameState, rules: Rules, u: UnlockDef): HTMLElement | null {
+/** Why it cannot start, and what to search first. */
+function reason(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTMLElement | null {
   const st = statusOf(s, rules, u);
   if (st.kind === "line") {
     const before = unlockOf(rules, (st.line === 1 ? s.research?.unlock : s.studies[st.line! - 2]) ?? "")?.name;
-    return h("p", { class: "sv-alert sv-info" }, `En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`);
+    return note(`En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`, "gold");
   }
   if (st.kind !== "blocked") return null;
   const stage = st.later ? null : waitsStage(s, rules, u);
   if (stage) {
-    return h("p", { class: "sv-alert" }, `Attend la fin de l’étape ${stage.n} : `,
-      h("button", { type: "button", class: "sv-link", dataset: { monument: stage.build }, onclick: () => showMonument(stage.build) }, stage.name));
+    return row(h("span", { class: "gold" }, "Attend la fin de l’étape ", String(stage.n), " :"),
+      button({ text: stage.name, kind: "link", data: { monument: stage.build }, press: () => showMonument(stage.build) }));
   }
-  const needs = blockers(s, rules, u).flatMap((b) => "need" in b ? [b.need.name] : []);
-  const text = st.later ? `S’ouvre à l’âge ${st.later}.` : u.auto ? `Elle vient toute seule : ${st.reason}`
-    : needs.length ? `Il faut d’abord : ${list(needs, u.needsAny && !u.needs?.some((n) => !known(s, n)) ? "ou" : "et")}.` : st.reason || "Pas encore possible.";
-  return h("p", { class: "sv-alert" }, text);
+  if (st.later) return note(`S’ouvre à l’âge ${st.later}.`, "gold");
+  if (u.auto) return note(`Elle vient toute seule : ${st.reason}`, "gold");
+  const needs = blockers(s, rules, u).flatMap((b) => "need" in b ? [b.need] : []);
+  if (!needs.length) return note(st.reason || "Pas encore possible.", "gold");
+  return stack(title(u.needsAny && !u.needs?.some((n) => !known(s, n)) ? "Cherche d’abord l’une de" : "Cherche d’abord"),
+    ...needs.map((n) => main(n.name, () => on.pick(n.id), { pick: n.id })));
 }
 
 /** What it came after in an earlier age: no arrow of the tree goes that far, so it is said here. */
@@ -133,44 +148,46 @@ function before(s: GameState, rules: Rules, u: UnlockDef, age: number): HTMLElem
     const p = unlockOf(rules, id)!, from = researchAge(rules)(p);
     return from < age && known(s, id) ? [`${p.name} (âge ${from})`] : [];
   });
-  return names.length ? h("p", { class: "sv-says" }, `Vient après : ${names.join(", ")}.`) : null;
+  return names.length ? note(`Vient après : ${names.join(", ")}.`) : null;
 }
 
 function footer(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTMLElement[] {
-  const st = statusOf(s, rules, u), start = { type: "research", unlock: u.id } as const;
-  if (st.kind === "running") return [button("Arrêter (rien n’est perdu)", () => on.send({ type: "stopResearch" }), "sv-main", { stop: "1" })];
+  const st = statusOf(s, rules, u), start = () => on.send({ type: "research", unlock: u.id });
+  if (st.kind === "running") return [main("Arrêter (rien n’est perdu)", () => on.send({ type: "stopResearch" }), { stop: "1" })];
   if (st.kind === "line") {
     return [
-      button("Retirer", () => on.send({ type: "unstudy", index: st.line! - 1 }), "", { unqueue: u.id }),
-      button("Chercher maintenant", () => on.send(start), "sv-main sv-go", { start: u.id }),
+      button({ text: "Retirer", data: { unqueue: u.id }, press: () => on.send({ type: "unstudy", index: st.line! - 1 }) }),
+      main("Chercher maintenant", start, { start: u.id }, true),
     ];
   }
   if (st.kind === "possible") {
-    if (!s.research) return [button("Chercher", () => on.send(start), "sv-main sv-go", { start: u.id })];
-    const full = s.studies.length >= STUDY_LINE, next = button("Chercher ensuite", () => on.send({ type: "study", unlock: u.id }), "sv-main sv-go", { study: u.id }, full);
-    if (full) next.title = `La file est pleine (${STUDY_LINE}).`;
-    return [button("Maintenant", () => on.send(start), "", { start: u.id }), next];
+    if (!s.research) return [main("Chercher", start, { start: u.id }, true)];
+    return [
+      button({ text: "Maintenant", data: { start: u.id }, press: start }),
+      main("Chercher ensuite", () => on.send({ type: "study", unlock: u.id }), { study: u.id }, true, s.studies.length >= STUDY_LINE && `La file est pleine (${STUDY_LINE}).`),
+    ];
   }
   if (st.kind === "known") {
     const can = placeable(s, rules), id = u.effects.builds?.find((b) => can.has(b)), b = rules.builds.find((x) => x.id === id);
-    return b ? [button("Poser", () => on.build(b.id), "sv-main sv-go", { build: b.id })] : [];
+    return b ? [main("Poser", () => on.build(b.id), { build: b.id }, true)] : [];
   }
   if (st.later) {
     const goal = ageGoal(s, rules)?.researches.find((r) => r.state === "startable")?.id ?? s.research?.unlock;
-    return goal ? [button("Voir quoi faire maintenant", () => on.pick(goal), "sv-main", { pick: goal })] : [];
+    return goal ? [main("Voir quoi faire maintenant", () => on.pick(goal), { pick: goal })] : [];
   }
+  // further back than what is listed above
   const first = u.auto ? undefined : firstToDo(s, rules, u);
-  return first ? [button("Y aller", () => on.pick(first.id), "sv-main", { pick: first.id })] : [];
+  return first && !blockers(s, rules, u).some((b) => "need" in b && b.need.id === first.id) ? [main("Y aller", () => on.pick(first.id), { pick: first.id })] : [];
 }
 
 function plainSide(s: GameState, rules: Rules, group: Group, b: BuildDef, on: SideActions): Side {
   const open = b.age <= s.age, can = placeable(s, rules).has(b.id);
   return {
     body: [
-      head(buildUrl(b), b.name, state("plain", `Âge ${b.age} · sans recherche`)),
-      h("p", { class: "sv-desc" }, !open ? `Elle vient avec l’âge ${b.age}.` : can ? "Rien à chercher : tu peux la poser." : `Elle vient avec : ${group.build.name}.`),
+      head(buildUrl(b), b.name, chip("plain", `Âge ${b.age} · sans recherche`)),
+      h("p", {}, !open ? `Elle vient avec l’âge ${b.age}.` : can ? "Rien à chercher : tu peux la poser." : `Elle vient avec : ${group.build.name}.`),
     ],
-    foot: open && can ? [button("Poser", () => on.build(b.id), "sv-main sv-go", { build: b.id })] : [],
+    foot: open && can ? [main("Poser", () => on.build(b.id), { build: b.id }, true)] : [],
   };
 }
 
@@ -187,7 +204,7 @@ function gives(rules: Rules, p: Piece): string[] {
 }
 
 /** What it gives, said under what it is. */
-const givesLine = (g: Gives | undefined): HTMLElement | null => g ? h("p", { class: "sv-brings" }, givesSign(g), givesName(g)) : null;
+const givesLine = (g: Gives | undefined): HTMLElement | null => g ? row(givesSign(g), h("small", {}, givesName(g))) : null;
 
 /** A piece with no research: what it is, its price in goods, what it gives, the quarter that opens it. */
 function pieceSide(s: GameState, rules: Rules, p: Piece, on: SideActions): Side {
@@ -195,14 +212,14 @@ function pieceSide(s: GameState, rules: Rules, p: Piece, on: SideActions): Side 
   const open = known(s, p.quarter.id), told = gives(rules, p);
   return {
     body: [
-      head(piecePicture(rules, p), p.kind.name, state(open ? "known" : "blocked", open ? `Morceau de ${p.build.name}` : `S’ouvre avec ${p.build.name}`)),
-      h("p", { class: "sv-brings" }, mark && sign(mark, true), "Un morceau de quartier, sans recherche"),
+      head(piecePicture(rules, p), p.kind.name, chip(open ? "known" : "blocked", open ? `Morceau de ${p.build.name}` : `S’ouvre avec ${p.build.name}`)),
+      row(mark && sign(mark, true), h("small", {}, "Un morceau de quartier, sans recherche")),
       givesLine(givesOfKind(rules, p.kind)),
-      p.kind.text ? h("p", { class: "sv-desc", title: p.kind.text }, sentence(p.kind.text)) : null,
-      p.kind.cost.length ? squares(...p.kind.cost.map((c) => square({ url: iconUrl(c.id), text: String(c.n), title: `${nameOf(rules, c.id)} : ${c.n}` }))) : null,
-      told.length ? h("div", { class: "sv-gains" }, h("h3", { class: "sv-h3" }, "Donne"), ...told.map((t) => h("div", { class: "sv-gain" }, h("b", {}, t)))) : null,
+      p.kind.text ? h("p", { title: p.kind.text }, sentence(p.kind.text)) : null,
+      p.kind.cost.length ? squares(p.kind.cost.map((c) => square({ id: c.id, n: c.n, title: `${nameOf(rules, c.id)} : ${c.n}` })), { across: "line" }) : null,
+      told.length ? stack(title("Donne"), ...told.map((t) => h("p", {}, t))) : null,
     ].filter((x) => !!x),
-    foot: [button("Voir le quartier", () => on.pick(p.quarter.id), "sv-main", { pick: p.quarter.id })],
+    foot: [main("Voir le quartier", () => on.pick(p.quarter.id), { pick: p.quarter.id })],
   };
 }
 
@@ -220,20 +237,20 @@ export function sidePanel(s: GameState, rules: Rules, id: string, on: SideAction
   const made = researchPiece(rules, u.id)?.kind.name, other = !!made && made.toLowerCase() !== shortName(u.name).toLowerCase();
   // a thing placed alone or grown in its quarter says both
   const where = !grown ? "" : !grown.alone ? `Fait partie de : ${grown.build.name}` : grown.alone.hidden ? `Pousse dans ${grown.build.name}.` : `Se pose seul, ou pousse dans ${grown.build.name}.`;
-  const pieces = piecesOf(rules, u).map((t) => h("p", { class: "sv-says" }, `Nouveaux morceaux, ${t}`));
+  const pieces = piecesOf(rules, u).map((t) => note(`Nouveaux morceaux, ${t}`));
   return {
     body: [
-      head(unlockPicture(rules, u), other ? made! : u.name, state(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
-      other ? h("p", { class: "sv-says" }, `Recherche : ${u.name}`) : null,
-      brings ? h("p", { class: "sv-brings" }, sign(brings, quarter || !!home || !!grown), quarter ? "Un quartier" : markName(brings)) : null,
+      head(unlockPicture(rules, u), other ? made! : u.name, chip(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
+      other ? note(`Recherche : ${u.name}`) : null,
+      brings ? h("div", { class: "ui-row kn-brings" }, sign(brings, quarter || !!home || !!grown), h("small", {}, quarter ? "Un quartier" : markName(brings))) : null,
       givesLine(givesOf(rules, u)),
-      where || home && !quarter ? h("p", { class: "sv-says sv-partof" }, where || `Fait partie de : ${home!.build.name}`) : null,
-      h("p", { class: "sv-desc", title: u.text }, sentence(u.text)),
-      reason(s, rules, u),
+      where || home && !quarter ? note(where || `Fait partie de : ${home!.build.name}`) : null,
+      h("p", { title: u.text }, sentence(u.text)),
+      reason(s, rules, u, on),
       before(s, rules, u, age),
-      ...(st.kind === "running" ? runningBlock(s, rules) : st.kind === "known" ? [] : [costSquares(s, rules, u)]),
+      ...(st.kind === "running" ? runningBlock(s, rules) : st.kind === "known" ? [] : [title("Il faut"), costSquares(s, rules, u)]),
       opens(s, rules, u, on),
-      own ? groupFold(s, rules, own, on, pieces) : pieces.length ? fold("Nouveaux morceaux", on, ...pieces) : null,
+      own ? groupFold(s, rules, own, on, pieces) : pieces.length ? folded("Nouveaux morceaux", on, ...pieces) : null,
     ].filter((x) => !!x),
     foot: footer(s, rules, u, on),
   };

@@ -3,6 +3,8 @@
 import { h } from "../../dom.ts";
 import { traitsOf } from "@iso-engine/generator/map/traits.ts";
 import { LAND_TYPES, type LandType, incomplete, readCode, rich } from "@iso-engine/generator/map/lands.ts";
+import { segment } from "../menus/pieces.ts";
+import { button, row, stack } from "../kit/pieces.ts";
 
 export interface LandPicture {
   code: string;
@@ -24,9 +26,9 @@ export interface LandPickerOptions {
 export function landPicker(o: LandPickerOptions): HTMLElement {
   let type: LandType | "?" = "?";
   let asked = 0;
-  const map = h("img", { class: "ng-map", attrs: { alt: "La carte", width: "256", height: "256" } }) as HTMLImageElement;
-  const note = h("p", { class: "ng-note", attrs: { role: "status" } });
-  const code = h("input", { type: "text", class: "ng-name ng-code", attrs: { maxlength: "12", "aria-label": "Code de la carte" } }) as HTMLInputElement;
+  const map = h("img", { class: "map", attrs: { alt: "La carte", width: "256", height: "256" } }) as HTMLImageElement;
+  const note = h("p", { class: "dim", attrs: { role: "status" } });
+  const code = h("input", { type: "text", class: "ui-field code", attrs: { maxlength: "12", "aria-label": "Code de la carte" } }) as HTMLInputElement;
 
   async function show(wanted: LandWanted): Promise<void> {
     const mine = ++asked;
@@ -43,12 +45,10 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
     o.chosen(taken ? "" : land.code);
   }
 
-  const sorts = [...LAND_TYPES, { id: "?" as const, name: "Surprise" }].map((t) =>
-    h("button", { type: "button", class: `zm-btn small ng-sort${t.id === type ? " on" : ""}`, dataset: { id: t.id }, onclick: () => {
-      type = t.id;
-      for (const b of sorts) b.classList.toggle("on", b.dataset.id === t.id);
-      void show({ type });
-    } }, t.name));
+  const sorts = segment<LandType | "?">("Sorte de carte", () => [...LAND_TYPES.map((t) => ({ id: t.id, label: t.name })), { id: "?", label: "Surprise" }], () => type, (id) => {
+    type = id;
+    void show({ type });
+  }, "id");
   code.addEventListener("change", () => {
     const typed = readCode(code.value);
     // a short code is taken only for a game already there (the codes of the older saves)
@@ -59,9 +59,9 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
   });
   void show({ type });
 
-  return h("div", { class: "ng-hero ng-land" }, map, h("div", {},
-    h("div", { class: "ng-row" }, ...sorts),
-    h("div", { class: "ng-row" }, h("button", { type: "button", class: "zm-btn small ng-other", onclick: () => void show({ type }) }, "Autre carte")),
-    h("label", { class: "ng-row" }, h("span", {}, "Code"), code),
+  return h("div", { class: "hero" }, map, stack(
+    sorts.el,
+    row(button({ text: "Autre carte", mini: true, data: { do: "other" }, press: () => void show({ type }) })),
+    h("label", { class: "ui-row" }, h("span", {}, "Code"), code),
     note));
 }

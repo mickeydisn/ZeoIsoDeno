@@ -2,6 +2,8 @@
 /** A clear screen when something is wrong: what happened, reload, and keep the save in a file. */
 import { h } from "../../dom.ts";
 import { gameStore, type KeyedStore } from "../packedStore.ts";
+import { body, foot, head, sheet } from "../menus/pieces.ts";
+import { button, note } from "../kit/pieces.ts";
 
 export type ProblemKind = "webgl" | "save" | "crash" | "full" | "tabs";
 
@@ -17,14 +19,6 @@ export const PROBLEMS: Record<ProblemKind, { title: string; text: string }> = {
 export interface ProblemAction {
   label: string;
   run(): void;
-}
-
-export function hasWebGL(doc: Pick<Document, "createElement"> = document): boolean {
-  try {
-    return !!(doc.createElement("canvas") as HTMLCanvasElement).getContext("webgl2");
-  } catch {
-    return false;
-  }
 }
 
 /** The text of every save of the games kept (normal and set aside), for the export file. */
@@ -46,25 +40,17 @@ export function download(name: string, text: string): void {
 
 /** Shows the screen over everything; one at a time. "crash" and "save" can be closed to go on. */
 export function showProblem(kind: ProblemKind, detail = "", host: HTMLElement = document.body, store: KeyedStore = gameStore(), actions: ProblemAction[] = []): HTMLElement {
-  const old = host.querySelector<HTMLElement>(".er-layer");
+  const old = host.querySelector<HTMLElement>("[data-problem]");
   if (old) return old;
   const p = PROBLEMS[kind];
-  const layer = h("div", { class: "er-layer", attrs: { role: "alertdialog" } },
-    h("section", { class: "er-box" },
-      h("h2", {}, p.title),
-      h("p", {}, p.text),
-      detail ? h("pre", {}, detail.slice(0, 400)) : null,
-      h("div", { class: "er-row" },
-        ...actions.map((a) => h("button", { type: "button", onclick: () => (layer.remove(), a.run()) }, a.label)),
-        h("button", { type: "button", onclick: () => location.reload() }, "Recharger"),
-        kind === "webgl" || kind === "full" || kind === "tabs" ? null : h("button", { type: "button", onclick: () => download("zeoiso-sauvegardes.json", savesText(store)) }, "Exporter la sauvegarde"),
-        kind === "webgl" ? null : h("button", { type: "button", onclick: () => layer.remove() }, "Continuer"))));
+  const layer = h("div", { class: "ui layer veil problem", dataset: { problem: kind }, attrs: { role: "alertdialog", "aria-label": p.title } });
+  layer.append(sheet("", head(p.title),
+    body(note(p.text, ""), detail ? h("pre", {}, detail.slice(0, 400)) : null),
+    foot(
+      ...actions.map((a) => button({ text: a.label, press: () => (layer.remove(), a.run()) })),
+      button({ text: "Recharger", press: () => location.reload() }),
+      kind === "webgl" || kind === "full" || kind === "tabs" ? null : button({ text: "Exporter la sauvegarde", press: () => download("zeoiso-sauvegardes.json", savesText(store)) }),
+      kind === "webgl" ? null : button({ text: "Continuer", kind: "go", press: () => layer.remove() }))));
   host.append(layer);
   return layer;
-}
-
-/** Uncaught errors of the page show the screen (the console keeps the details). */
-export function watchCrashes(win: Window = window): void {
-  win.addEventListener("error", (e) => e.error && showProblem("crash", String(e.error?.message ?? e.message)));
-  win.addEventListener("unhandledrejection", (e) => showProblem("crash", String((e as PromiseRejectionEvent).reason?.message ?? (e as PromiseRejectionEvent).reason)));
 }

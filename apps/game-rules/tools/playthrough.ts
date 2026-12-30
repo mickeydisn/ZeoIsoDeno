@@ -17,7 +17,7 @@ import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain, type Mind } from "../../../libs/engine/game/mayor/brain.ts";
 import { clock, playerSaves } from "./robot/playerSaves.ts";
 import { colony } from "./robot/colony.ts";
-import { idlePeople } from "../../../libs/engine/game/mayor/idle.ts";
+import { idlePeople } from "../../../libs/engine/game/mayor/act/idle.ts";
 import { Player } from "./robot/player.ts";
 import { LAND, playRules } from "./robot/playRules.ts";
 import { realWorld, type RobotWorld } from "./robot/world.ts";
@@ -162,7 +162,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     rows.push(row);
     o.onRow?.(row);
     if (result) break;
-    o.onAge?.(p.s.age, checkpointOf(p));
+    o.onAge?.(p.s.age, checkpointOf(p, brain));
     if (p.s.age > (o.lastAge ?? 9)) result = `stopped after age ${o.lastAge}`;
   }
   return { rows, result, player: p, brain };

@@ -39,7 +39,7 @@ function open(p: Placed, more: Partial<GameState> = {}) {
   (d as unknown as { state: GameState }).state = s;
   const find = (test: (e: El) => boolean) => dialog.all().filter(test);
   /** The panel of a limit, outside the tab. */
-  const pop = () => root.all().find((e) => e.classList.contains("i2-limitpop"));
+  const pop = () => root.all().find((e) => e.classList.contains("bw-pop"));
   const press = (test: (e: El) => boolean) => {
     const b = find(test)[0] ?? pop()?.all().find(test);
     assert(b, "no such button");
@@ -109,8 +109,8 @@ Deno.test("each trade has its switch in « Ateliers »: one click, the row is no
   t.part.conf = { off: true };
   t.s.time += 2, t.draw();
   assertEquals(switches(t).map((e) => [e.attrs["aria-checked"], e.attrs["aria-label"].split(" : ")[1]]), [["false", "arrêté, reprendre"]]);
-  assert(!t.find((e) => e.classList.contains("i2-grow-row"))[0].classList.contains("on"));
-  assert(t.find((e) => e.classList.contains("i2-grow-part"))[0].classList.contains("off"));
+  assert(!t.find((e) => e.classList.contains("bw-row"))[0].classList.contains("on"));
+  assert(t.find((e) => e.classList.contains("bw-part"))[0].classList.contains("off"));
   assertEquals(t.body.scrollTop, 40);
   t.sent.length = 0;
   t.press((e) => e.attrs.role === "switch");
@@ -139,7 +139,7 @@ function setAll(t: ReturnType<typeof open>, id: number) {
   for (const [now, next] of [["comme", 2], ["avant", 0], ["après", 1]] as const) {
     assertEquals(c.priority().length, 1);
     assert(c.priority()[0].attrs["aria-label"].startsWith(`Passe ${now} les autres`), c.priority()[0].attrs["aria-label"]);
-    assertEquals(c.priority()[0].all().find((e) => e.classList.contains("i2-grow-prio"))!.className, `i2-grow-prio p${(next + 2) % 3}`);
+    assertEquals(c.priority()[0].textContent, ["▼", "=", "▲"][(next + 2) % 3]);
     t.press((e) => e.dataset.focus === "priority");
     seen.push(...t.sent);
     assertEquals(t.sent, [{ id, set: { priority: next } }]);
@@ -170,7 +170,7 @@ function setAll(t: ReturnType<typeof open>, id: number) {
 Deno.test("one tab holds it all: each trade is switched, ranked and limited in its row of « Ateliers »", () => {
   const t = camp();
   setAll(t, 6);
-  assert(!t.find((e) => e.classList.contains("i2-grow-row"))[0].classList.contains("on"));
+  assert(!t.find((e) => e.classList.contains("bw-row"))[0].classList.contains("on"));
 });
 
 Deno.test("a single workshop is switched, ranked and limited in « Travail », with the keys to copy it in the panel of a limit", () => {
@@ -311,7 +311,7 @@ Deno.test("inhabited: the card says so; « − » sends one away, the last one o
   const card = t.find((e) => e.dataset.down === "1")[0];
   assert(card.disabled && !!card.all().find((e) => e.classList.contains("why"))?.textContent, card.textContent);
   t.tab("habitants");
-  const minus = () => t.press((e) => e.classList.contains("i2-minus"));
+  const minus = () => t.press((e) => e.dataset.away !== undefined);
   minus();
   assertEquals(t.sent, [{ type: "sendAway", id: 5, kind: "villager", n: 1 }]);
   t.s.citizens = [person(1, 5)];

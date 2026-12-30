@@ -22,7 +22,7 @@ export function installShell(ctx: MenuCtx): void {
     ctx.pause.hidden = v !== "pause";
     ctx.root.dataset.view = v;
     if (v === "title") ctx.stage.spin = true;
-    const first = ctx.root.querySelector<HTMLElement>(`.zm-layer:not([hidden]):not(.zm-modal-layer) button:not(:disabled)`);
+    const first = ctx.root.querySelector<HTMLElement>(".layer:not([hidden]):not(.over) button:not(:disabled)");
     if (v === "pause" || v === "title") first?.focus({ preventScroll: true });
     if (v === "story") ctx.story.focus({ preventScroll: true });
   }
@@ -127,7 +127,7 @@ export function installShell(ctx: MenuCtx): void {
   for (const type of ["keydown", "keyup"]) ctx.root.addEventListener(type, (e) => e.stopPropagation());
   // un clic ailleurs annule le choix d'une touche
   ctx.root.addEventListener("pointerdown", (e) => {
-    if (ctx.listening && !(e.target as HTMLElement).closest(".zs-key button")) {
+    if (ctx.listening && !(e.target as HTMLElement).closest("[data-action]")) {
       ctx.listening = null;
       ctx.drawKeys();
     }

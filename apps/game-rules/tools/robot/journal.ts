@@ -6,7 +6,7 @@
 import { clockOf } from "../../../../libs/engine/game/clock.ts";
 import { stateOf } from "../../../../libs/engine/game/crewShown.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
-import type { Choice, Link, Outlook } from "../../../../libs/engine/game/mayor/outlook.ts";
+import type { Choice, Link, Outlook } from "../../../../libs/engine/game/mayor/know/outlook.ts";
 import { currentObjective } from "../../../../libs/engine/game/objectives.ts";
 import { bedsOf } from "../../../../libs/engine/game/effects.ts";
 import type { Citizen, GameState, Rules } from "../../../../libs/engine/game/types.ts";
@@ -30,7 +30,7 @@ interface Quest {
 }
 
 /** The choices of the same kind since the last line, and how many. */
-type Said = Pick<Choice, "why" | "what" | "done" | "lack"> & { n: number };
+type Said = Pick<Choice, "why" | "what" | "done" | "lack" | "over"> & { n: number };
 
 export interface Line {
   minute: number;
@@ -91,7 +91,7 @@ export class Journal {
       this.seen.add(c);
       const key = JSON.stringify([c.why, c.what, c.done, c.lack]), had = this.said.get(key);
       if (had) had.n++;
-      else this.said.set(key, { why: c.why, what: c.what, done: c.done, lack: c.lack, n: 1 });
+      else this.said.set(key, { why: c.why, what: c.what, done: c.done, lack: c.lack, over: c.over, n: 1 });
     }
     const quest = currentObjective(s, p.rules, "minute");
     if (quest?.id !== this.quest?.id) {

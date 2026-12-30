@@ -1,0 +1,150 @@
+/* Where things stand on the screen: the world, the tabs, the two columns, the bar at the bottom, the windows, what is said. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); }
+#game { position: fixed; inset: 0; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.hud { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; --dock: calc(var(--m) + var(--col-right) + 12px); }
+:is(.hud-left, .hud-right, .hud-bottom) > *, .tabs, .outing, .win { pointer-events: auto; }
+
+/* ---- the tabs, between the two columns; what is said and the outing under them ---- */
+.hud-top { position: absolute; top: var(--m); left: calc((100% + var(--col-left) - var(--col-right)) / 2); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
+.tabs { display: flex; height: var(--bar); }
+.ui .tab { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+.ui .tab:hover { background: var(--up); }
+.ui .tab.on { background: var(--well); color: var(--gold); box-shadow: inset 0 -3px var(--gold); }
+.tab.fresh::after { content: ""; position: absolute; top: 6px; left: 24px; width: 6px; height: 6px; background: var(--bad); box-shadow: 0 0 0 2px var(--panel); }
+
+/* ---- the columns: they end over the bar, and scroll ---- */
+.hud-left, .hud-right { position: absolute; top: var(--m); display: flex; flex-direction: column; gap: var(--gap); }
+/* 2 px: the edges of the boxes, drawn outside of them */
+.hud-left { left: calc(var(--m) - 2px); width: calc(var(--col-left) + 4px); max-height: calc(100% - var(--m) - var(--bottom-h, 0px) - var(--gap)); margin-top: -2px; padding: 2px; overflow-y: auto; scrollbar-width: none; }
+.hud-right { right: var(--m); bottom: calc(var(--m) + var(--btn) + 14px); width: var(--col-right); }
+.hud-left > *, .hud-right > * { flex: none; }
+.hud-right > .minimap { order: 1; }
+.hud-right > .stock { order: 2; }
+.block-in { padding: 2px 9px 9px; }
+.block > div > .block-in:first-child { padding-top: 9px; }
+.block-foot { padding: 0 9px 9px; }
+.block .ui-crew { justify-content: flex-start; }
+.pulse { animation: pulse .5s steps(2) 4; }
+@keyframes pulse { from { opacity: .5; } }
+
+/* the day */
+.ui .day-main { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 9px 10px 8px; }
+.ui .day-main:hover, .ui .day-line:hover { background: var(--up); }
+.day-main .said { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.dial { position: relative; display: block; width: 100%; height: 12px; overflow: hidden; background: var(--dusk); box-shadow: 0 0 0 2px var(--line); }
+.dial.big { height: 22px; }
+.dial i { position: absolute; top: 0; bottom: 0; }
+.dial .now { width: 2px; background: var(--ink); box-shadow: -2px 0 var(--line), 2px 0 var(--line); }
+.dial-key { display: grid; grid-template-columns: 14px 1fr auto; gap: 3px 8px; align-items: center; }
+.day-speed { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 2px 0; background: var(--line); }
+.ui .day-speed button { display: grid; place-items: center; min-height: var(--row); background: var(--panel); }
+.ui .day-speed button:hover { background: var(--up); }
+.ui .day-speed button.on { background: var(--gold); color: var(--on-gold); }
+.day-speed .ui-ico { --s: calc(13 * var(--u)); }
+.ui .day-line { display: flex; align-items: center; gap: 7px; width: 100%; min-height: calc(var(--row) + 2px); padding: 3px 10px; }
+.day-line + div > .day-line { border-top: 2px solid var(--line); }
+
+/* the small map (gameUi/map/followMap.ts); from the sky it stands alone at the top right */
+.minimap { position: relative; aspect-ratio: 1.12; overflow: hidden; background: var(--deep); }
+.minimap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; scale: 1 !important; cursor: pointer; }
+.minimap-zoom { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
+#game > .minimap { position: absolute; z-index: 20; right: var(--m); top: var(--m); width: var(--col-right); }
+
+/* the stocks take the room left */
+.ui.hud .stock { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.stock-in { padding: 0 8px 8px; }
+.stock-in section + section { margin-top: 6px; }
+.pinned { display: flex; align-items: center; gap: 7px; padding: 5px 9px; }
+
+/* ---- the bottom: the crafts, the tool in hand, the bar ---- */
+.hud-bottom { position: absolute; left: var(--m); right: var(--dock); bottom: var(--m); display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
+.hud-bottom, .hud-top { pointer-events: none; }
+.queue { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.params { gap: 4px; max-width: 100%; padding: 6px; overflow-x: auto; }
+.prompt { padding: 5px 12px; }
+.ui .prompt { pointer-events: none; }
+.strip { width: 100%; max-width: 1200px; }
+.gains-up { position: absolute; bottom: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ui .gains-up { pointer-events: none; }
+.gains-up > * { padding: 3px 10px 3px 6px; animation: rise 1.7s ease-out forwards; }
+@keyframes rise { 0% { transform: translateY(12px); opacity: 0; } 15%, 75% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+
+/* ---- the windows ---- */
+.wins { position: absolute; inset: 0; z-index: 2; }
+.win { position: absolute; display: flex; flex-direction: column; width: var(--win-s); max-width: 100%; }
+.win.m { width: var(--win-m); }
+.win.l { width: var(--win-l); }
+.win > .ui-head { cursor: move; touch-action: none; }
+.win.whole > .ui-head { cursor: default; }
+.win-body { flex: 1 1 auto; padding: 10px; }
+.win-note { flex: none; padding: 6px 10px; background: var(--no); }
+.win-note:empty { display: none; }
+
+/* ---- what is said ---- */
+.said-now { display: flex; align-items: center; gap: 8px; max-width: min(560px, 60vw); padding: 5px 12px 5px 8px; animation: drop .15s steps(3); }
+.ui .said-now.bad { color: var(--ink); box-shadow: var(--edge), inset 3px 0 var(--bad); }
+.said-now.good { box-shadow: var(--edge), inset 3px 0 var(--ok); }
+@keyframes drop { from { transform: translateY(-9px); opacity: 0; } }
+.outing { display: flex; align-items: center; gap: 8px; min-height: var(--row); padding: 3px 12px 3px 8px; }
+.ui .outing { padding: 3px 12px 3px 8px; }
+.ui .outing:hover { background: var(--up); }
+.waiting { display: none !important; }
+.hud:has(.win) .outing { visibility: hidden; }
+.aim { position: fixed; z-index: 40; max-width: 300px; padding: 6px 10px 6px 8px; }
+.aim > div { display: flex; flex-direction: column; }
+.aim-hold { position: fixed; z-index: 40; width: 52px; padding: 2px; background: var(--line); }
+.cheer { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); gap: 14px; max-width: 70vw; padding: 14px 20px; box-shadow: var(--edge), inset 0 0 0 2px var(--gold); }
+.cheer > :is(.ui-ico, .ui-pic) { --s: 48px; }
+.cheer small { display: block; }
+.rank-banner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 24px; pointer-events: none; }
+/* a reward, flying to the bag */
+.fly { position: absolute; left: -16px; top: -16px; z-index: 30; width: 32px; height: 32px; background: center / contain no-repeat; pointer-events: none; }
+
+/* ---- the tutorial: the arrow over what it speaks of, and what it lights ---- */
+.tuto-arrow { position: absolute; left: 0; top: 0; z-index: 5; width: 0; height: 0; filter: drop-shadow(0 0 1px var(--line)) drop-shadow(0 2px 0 var(--line)); }
+.tuto-arrow i { position: absolute; left: -16px; top: -44px; width: 32px; height: 40px; background: var(--gold); clip-path: polygon(25% 0, 75% 0, 75% 50%, 100% 50%, 100% 60%, 87.5% 60%, 87.5% 70%, 75% 70%, 75% 80%, 62.5% 80%, 62.5% 90%, 50% 90%, 50% 100%, 50% 90%, 37.5% 90%, 37.5% 80%, 25% 80%, 25% 70%, 12.5% 70%, 12.5% 60%, 0 60%, 0 50%, 25% 50%); animation: arrow .7s steps(4) infinite alternate; }
+@keyframes arrow { from { transform: translateY(-9px); } }
+.calm .tuto-arrow i { animation: none; }
+@keyframes tuto-mark { from { outline-color: transparent; } }
+
+/* ---- the page round the hud ---- */
+/* "Vue du ciel", at the foot of the right column */
+.sky { position: fixed; right: var(--m); bottom: var(--m); z-index: 1001; width: var(--col-right); }
+.scene-error { position: fixed; inset: auto 0 40%; z-index: 3000; text-align: center; }
+/* the village has no picture yet (js/play/curtain.ts) */
+.curtain { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--deep); }
+.curtain .ui-bar { width: 260px; height: 10px; background: var(--well); }
+/* the take-off (play/launch/): over the world, under the interface; the end screen waits for the rocket */
+.launch-film { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+body.liftoff .hud > * { visibility: hidden; }
+/* a turn of the view: what lies over the world is gone at once and comes back softly (sceneClient.ts, onTurning) */
+.detail, .tuto-arrow, .outing, .aim, .aim-hold { transition: opacity .12s; }
+body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; transition: none; }
+
+/* ---- smaller screens ---- */
+@media (max-width: 1330px) { .tab > span:not(.ui-ico, .ui-pic) { display: none; } .tab.fresh::after { left: auto; right: 4px; } }
+@media (max-height: 620px) { .ui.hud .stock { display: none; } }
+@media (max-width: 760px) {
+  .hud-top { left: 0; right: 0; transform: none; top: 0; }
+  .tabs { width: 100%; justify-content: space-between; }
+  .ui .tab { flex: 1; justify-content: center; padding: 0; }
+  .hud-left, .hud-right { top: calc(var(--bar) + var(--gap)); }
+  .hud-left { width: calc(100vw - var(--col-right) - 2 * var(--m) - var(--gap)); }
+  .ui.hud .stock { display: none; }
+  .hud-left .ui-say, .hud-left .ui-row { flex-wrap: wrap; }
+  .hud-left .ui-say > .text { min-width: 60%; }
+  .hud-bottom { right: var(--m); }
+  .hud:has(.strip:not([hidden])) .hud-right, .hud:has(.win) :is(.hud-left, .hud-right) { display: none; }
+}
+
+/* what is said over the buildings, Alt (gameUi/play/detailView.ts) */
+.detail { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.detail > * { position: absolute; }
+.detail-list, .detail-box { display: grid; padding: 3px 5px; background: var(--panel); box-shadow: var(--edge); color: var(--ink); font: 700 11px/14px var(--font); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.detail-list { grid-auto-flow: column; gap: 1px 7px; opacity: .92; }
+.detail-box { grid-template-columns: repeat(3, auto); align-items: center; gap: 2px 5px; line-height: 1; }
+.detail-item { background: var(--veil) center no-repeat; }
+.detail-dot { display: block; width: 7px; height: 7px; box-shadow: inset 0 0 0 1px var(--dim); }
+.detail-ring { width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 4px solid var(--gold); }

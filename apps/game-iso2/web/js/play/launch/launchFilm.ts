@@ -12,8 +12,8 @@ import { turnDir } from "../marks.ts";
 import { SmokeCloud } from "./smoke.ts";
 import { type RocketPicture, rocketPicture } from "./rocketPicture.ts";
 
-/** Set on the body while the film runs: the end screen waits (styles/game.css). */
-export const FILM_CLASS = "i2-liftoff";
+/** Set on the body while the film runs: the end screen waits (styles/screen.css). */
+export const FILM_CLASS = "liftoff";
 /** The stand of the rocket, in tiles from the middle of the pad (isoWorks.ts), and its height in px at zoom 1. */
 const STAND = 0.4, STAND_UP = 14;
 
@@ -82,7 +82,7 @@ export class LaunchFilm {
     if (dir !== this.dir || !this.rocket) this.rocket = rocketPicture(this.dir = dir);
     this.eye = null;
     this.picture = null;
-    this.canvas = Object.assign(document.createElement("canvas"), { className: "i2-film" });
+    this.canvas = Object.assign(document.createElement("canvas"), { className: "launch-film" });
     this.host.append(this.canvas);
     document.body.classList.add(FILM_CLASS);
     this.view.begin();

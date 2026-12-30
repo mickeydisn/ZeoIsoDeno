@@ -431,31 +431,26 @@
         {
           "name": "Socle",
           "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }],
-          "people": 510,
           "families": 10
         },
         {
           "name": "Tour",
           "cost": [{ "id": "steel", "n": 25 }, { "id": "alloy", "n": 30 }],
-          "people": 523,
           "families": 10
         },
         {
           "name": "Câblage",
           "cost": [{ "id": "wire", "n": 50 }, { "id": "circuit", "n": 20 }],
-          "people": 537,
           "families": 10
         },
         {
           "name": "Bras",
           "cost": [{ "id": "alloy", "n": 15 }, { "id": "plastic", "n": 40 }],
-          "people": 550,
           "families": 10
         },
         {
           "name": "Contrôle",
           "cost": [{ "id": "circuit", "n": 12 }, { "id": "chip", "n": 10 }],
-          "people": 564,
           "families": 10
         }
       ],
@@ -1599,14 +1594,7 @@
       "id": "l_fuel",
       "line": "long",
       "text": "Le carburant monte : 4 doses par minute.",
-      "when": { "type": "rate", "item": "rocket_fuel", "perMin": 4 },
-      "next": "l_village"
-    },
-    {
-      "id": "l_village",
-      "line": "long",
-      "text": "Une grande ville t'entoure : 580 habitants.",
-      "when": { "type": "population", "n": 580 }
+      "when": { "type": "rate", "item": "rocket_fuel", "perMin": 4 }
     },
     {
       "id": "p_launch",

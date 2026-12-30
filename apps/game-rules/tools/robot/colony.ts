@@ -6,7 +6,7 @@ import { growMissing } from "../../../../libs/engine/game/growing.ts";
 import { rulesOn } from "../../../../libs/engine/game/planets.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
-import { KIT } from "../../../../libs/engine/game/mayor/plan.ts";
+import { KIT } from "../../../../libs/engine/game/mayor/know/plan.ts";
 import { Player } from "./player.ts";
 import type { RobotWorld } from "./world.ts";
 

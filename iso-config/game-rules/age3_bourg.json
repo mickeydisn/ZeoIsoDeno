@@ -159,7 +159,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
       "porters": 1,
-      "carry": { "speed": 2, "load": 1 },
+      "carry": { "speed": 2.5, "load": 2 },
       "hidden": true
     },
     {
@@ -204,8 +204,8 @@
       "places": 2,
       "hidden": true,
       "workshop": {
-        "in": [{ "id": "copper_ore", "n": 2 }, { "id": "coal", "n": 1 }],
-        "out": [{ "id": "copper_ingot", "n": 1 }],
+        "in": [{ "id": "copper_ore", "n": 3 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "copper_ingot", "n": 2 }],
         "seconds": 12,
         "inCap": 12,
         "outCap": 8
@@ -230,7 +230,7 @@
       "workshop": {
         "in": [{ "id": "cloth", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
         "out": [{ "id": "scroll", "n": 2 }],
-        "seconds": 15,
+        "seconds": 10,
         "inCap": 6,
         "outCap": 8
       }
@@ -322,7 +322,7 @@
       "hidden": true,
       "workshop": {
         "in": [{ "id": "grain", "n": 2 }, { "id": "wood", "n": 1 }],
-        "out": [{ "id": "bread", "n": 2 }],
+        "out": [{ "id": "bread", "n": 3 }],
         "seconds": 12,
         "inCap": 12,
         "outCap": 8
@@ -384,19 +384,16 @@
         {
           "name": "Fondations",
           "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 100 }],
-          "people": 65,
           "families": 9
         },
         {
           "name": "Charpente",
           "cost": [{ "id": "beam", "n": 60 }, { "id": "brick", "n": 50 }, { "id": "copper_ingot", "n": 20 }],
-          "people": 78,
           "families": 9
         },
         {
           "name": "Finitions",
           "cost": [{ "id": "copper_ingot", "n": 20 }, { "id": "scroll", "n": 60 }],
-          "people": 92,
           "families": 9
         }
       ],
@@ -626,7 +623,7 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 20 }]
+            "bonus": [{ "on": "carry", "n": 30 }]
           },
           {
             "id": "bench",
@@ -1220,7 +1217,7 @@
             "gives": { "work": { "build": "waterwheel" } },
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["wood", "earth", "metal"] }],
+            "bonus": [{ "on": "speed", "n": 35, "for": ["wood", "earth", "metal"] }],
             "near": "water"
           },
           {
@@ -1361,7 +1358,7 @@
             "cost": [
               { "id": "cutstone", "n": 12 },
               { "id": "brick", "n": 8 },
-              { "id": "copper_ingot", "n": 4 }
+              { "id": "copper_ingot", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "ecritoire",
@@ -1535,7 +1532,7 @@
           {
             "id": "carter3",
             "name": "Quai de chargement",
-            "text": "Un charretier emporte le minerai à la réserve la plus proche, deux fois plus vite qu’un porteur.",
+            "text": "Un charretier emporte le minerai à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge.",
             "target": "carter3",
             "bias": "radial",
             "targetFirst": true,
@@ -1544,7 +1541,9 @@
             "seconds": 20,
             "unlock": "charrette",
             "gives": { "work": { "build": "carter3", "porters": 1 } },
-            "dearer": 0.15
+            "bonus": [{ "on": "carry", "n": 25 }],
+            "role": "bonus",
+            "most": 1
           },
           {
             "id": "coppermine",
@@ -1591,7 +1590,7 @@
           {
             "id": "carter3",
             "name": "Remise à charrette",
-            "text": "Un charretier emporte les récoltes à la réserve la plus proche, deux fois plus vite qu’un porteur.",
+            "text": "Un charretier emporte les récoltes à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge.",
             "target": "carter3",
             "bias": "radial",
             "targetFirst": true,
@@ -1600,7 +1599,9 @@
             "seconds": 20,
             "unlock": "charrette",
             "gives": { "work": { "build": "carter3", "porters": 1 } },
-            "dearer": 0.15
+            "bonus": [{ "on": "carry", "n": 25 }],
+            "role": "bonus",
+            "most": 1
           },
           {
             "id": "grainpicker",
@@ -1655,7 +1656,7 @@
             "unlock": "outils_cuivre",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 15 }]
+            "bonus": [{ "on": "speed", "n": 25 }]
           }
         ]
       }
@@ -1915,7 +1916,7 @@
       "when": { "type": "grown", "build": "grow_stone", "n": 1, "kind": "timber" },
       "next": "m_cloche"
     },
-    { "id": "l_people", "next": "l_bread" },
+    { "id": "l_brick", "next": "l_bread" },
     {
       "id": "l_bread",
       "line": "long",
@@ -2338,14 +2339,11 @@
       "age": 3,
       "biome": "mountain",
       "distance": [4, 5],
-      "wants": [{"id": "bread", "n": 6}, {"id": "rope", "n": 2}],
-      "gives": [{"id": "stone", "n": 8}, {"id": "wood", "n": 8}, {"id": "copper_ore", "n": 6}],
+      "wants": [{ "id": "bread", "n": 6 }, { "id": "rope", "n": 2 }],
+      "gives": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 8 }, { "id": "copper_ore", "n": 6 }],
       "trust": 3,
       "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
-      "outpost": {
-        "seed": 7,
-        "size": "small"
-      }
+      "outpost": { "seed": 7, "size": "small" }
     }
   ],
   "links": [

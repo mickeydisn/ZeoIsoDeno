@@ -13,12 +13,9 @@ import { homeOf, isMonument, placeOf, quarterBuild, quarterPieces } from "./piec
 import { isCityWide } from "./kinds.ts";
 import { COLUMNS, type PanelId, PANELS } from "./panels.ts";
 
-/**
- * A card's width; around the panels and inside them; a title; a line of tiles and a tile; the tile of a composed
- * building; the age's name over a card seen from far.
- */
-export const SIZES = { w: 946, gap: 12, pad: 10, head: 34, line: 61, tileW: 80, tileH: 50, phoneTileW: 96, quarterH: 52, name: 30 };
-const { w: WIDTH, gap: GAP, pad: PAD, head: HEAD, line: LINE, tileH: TILE, quarterH: QUARTER, name: NAME } = SIZES;
+/** A card's width; around the panels and inside them; a title; a line of tiles and a tile; the tile of a composed building. */
+export const SIZES = { w: 946, gap: 12, pad: 10, head: 34, line: 61, tileW: 80, tileH: 50, phoneTileW: 96, quarterH: 52 };
+const { w: WIDTH, gap: GAP, pad: PAD, head: HEAD, line: LINE, tileH: TILE, quarterH: QUARTER } = SIZES;
 /** Between a line of tiles, or a composed building, and what is under it. */
 const UNDER = LINE - TILE;
 /** Across, the tiles of a panel. */
@@ -173,8 +170,6 @@ export function treePlan(rules: Rules): Plan {
 
 /** A card seen whole at this zoom or more. */
 const WHOLE = 0.9;
-/** From far, never smaller than this. */
-const FAR = 0.45;
 /** Between two cards. */
 export const CARD_GAP = 28;
 
@@ -238,41 +233,27 @@ function around(panel: Box, step: number, tile: number, a: Box, b: Box, col: num
   return `M${ax},${a.y + a.h} V${a.y + a.h + 3} H${way} V${b.y - 8} H${bx} V${b.y - 1}`;
 }
 
-/** A line of the chosen one's chain between two tiles of a card, drawn behind the tiles. */
-export function curve(a: Box, b: Box): string {
-  const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
-  // a composed building over or under the other: from its top or bottom, as near as it can
-  if ((a.quarter || b.quarter) && a.x < b.x + b.w && b.x < a.x + a.w) {
-    const x1 = a.quarter ? Math.max(a.x + 12, Math.min(a.x + a.w - 12, bx)) : ax, x2 = b.quarter ? Math.max(b.x + 12, Math.min(b.x + b.w - 12, ax)) : bx;
-    const s = by < ay ? -1 : 1, y1 = ay + s * a.h / 2, y2 = by - s * (b.h / 2 + 1);
-    return `M${x1},${y1} C${x1},${y1 + s * 20} ${x2},${y2 - s * 20} ${x2},${y2}`;
-  }
-  if (Math.abs(bx - ax) < 20) return `M${ax},${ay} V${by + (by < ay ? 1 : -1) * (b.h / 2 + 1)}`;
-  const s = Math.sign(bx - ax), x1 = ax + s * a.w / 2, x2 = bx - s * (b.w / 2 + 1);
-  return `M${x1},${ay} C${x1 + s * 40},${ay} ${x2 - s * 40},${by} ${x2},${by}`;
-}
-
 /**
- * The cards of the ages for a view this big (its margins taken off): a card is the view, so an age is seen whole; from
- * far (`far`), so low that two are, each under its age's name. On a phone one column of panels, moved up and down. Pure.
+ * The cards of the ages for a view this big (its margins taken off): a card is the view, so an age is seen whole. On a
+ * phone one column of panels, moved up and down. Pure.
  */
-export function treeCards(rules: Rules, room: Size, scale = 1, far = false): Cards {
+export function treeCards(rules: Rules, room: Size, scale = 1): Cards {
   const plan = treePlan(rules), narrow = room.w > 0 && room.w < 600;
-  const columns = narrow ? [PANELS] : COLUMNS, top = far ? NAME : 0;
+  const columns = narrow ? [PANELS] : COLUMNS;
   const width = narrow ? Math.max(330, Math.floor(room.w)) : WIDTH;
   const panelW = Math.floor((width - GAP * (columns.length + 1)) / columns.length);
   const tile = narrow ? SIZES.phoneTileW : SIZES.tileW, step = (panelW - 2 * PAD - tile) / (COLS - 1);
-  const least = top + Math.max(...plan.ages.flatMap((a) => columns.map((ids) => ids.reduce((t, id) => t + high(a.panels.find((p) => p.id === id)!) + GAP, GAP))));
+  const least = Math.max(...plan.ages.flatMap((a) => columns.map((ids) => ids.reduce((t, id) => t + high(a.panels.find((p) => p.id === id)!) + GAP, GAP))));
   const fit = (cards: number) => Math.min(room.w / width, room.h / (cards * least + (cards - 1) * CARD_GAP)) || 1;
   // under this the names are hard to read: the card keeps the width of the view and is moved up and down
-  const tall = !narrow && !far && !!room.h && fit(1) < WHOLE;
-  const z = narrow ? (far ? 0.5 : scale) : far ? Math.min(1, Math.max(FAR, fit(2))) : tall ? Math.min(1, room.w / width / scale) * scale : Math.max(LEVELS[0] - 0.01, Math.min(1.2, fit(1) / scale)) * scale;
-  const card = { w: width, h: narrow || far || tall || !room.h ? least : Math.max(least, Math.floor(room.h / z)) };
+  const tall = !narrow && !!room.h && fit(1) < WHOLE;
+  const z = narrow ? scale : tall ? Math.min(1, room.w / width / scale) * scale : Math.max(LEVELS[0] - 0.01, Math.min(1.2, fit(1) / scale)) * scale;
+  const card = { w: width, h: narrow || tall || !room.h ? least : Math.max(least, Math.floor(room.h / z)) };
   const out: Cards = { z, card, narrow, tall, bands: [], nodes: {}, links: [], edges: plan.ages.flatMap((a) => a.edges), w: card.w, h: plan.ages.length * (card.h + CARD_GAP) - CARD_GAP };
   plan.ages.forEach((a, i) => {
     const y0 = i * (card.h + CARD_GAP), panels: PanelBox[] = [];
     columns.forEach((ids, c) => {
-      let y = y0 + top + GAP;
+      let y = y0 + GAP;
       for (const id of ids) {
         const p = a.panels.find((x) => x.id === id)!;
         const box: PanelBox = { id, x: GAP + c * (panelW + GAP), y, w: panelW, h: high(p), empty: !p.blocks.length };

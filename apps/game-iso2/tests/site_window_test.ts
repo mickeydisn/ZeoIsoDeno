@@ -71,7 +71,7 @@ Deno.test("the tooltip of a site: at most its name, its state, its people and th
   const p = placed(1, "woodpile", { built: false, progress: 0, due: def("woodpile").cost });
   s.placed = [p];
   s.citizens = [];
-  const shown: (import("../../../libs/web/gameUi/hud.ts").Tip | null)[] = [];
+  const shown: (import("../../../libs/web/gameUi/play/hudFace.ts").Tip | null)[] = [];
   const hud = { opensSites: true, tip: (t: never) => shown.push(t) };
   const play = { pointer: { x: 0, y: 0 }, view: { near: () => [] }, scene: { draw: { zone() {}, lightLinks: true } } };
   const tips = new Tips(play as never);

@@ -11,7 +11,8 @@ import { STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { tableBuilds } from "@iso-engine/game/tableWork.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
+import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { keyName } from "../../../../../../libs/web/gameUi/settings.ts";
 import { readLimit } from "./growOrder.ts";
 
@@ -32,7 +33,7 @@ export interface PopTarget {
   own?: { limit: number | null; said: string; set(n: number | null): void };
 }
 
-const button = (cls: string, text: string, data: Record<string, string>, run: () => void) => h("button", { type: "button", class: cls, dataset: data, onclick: run }, text);
+const small = (text: string, data: Record<string, string>, press: () => void) => button({ text, mini: true, data, press });
 
 export class LimitPopover {
   private static open: LimitPopover | null = null;
@@ -55,7 +56,7 @@ export class LimitPopover {
     this.target = t;
     this.drawn = "";
     const name = nameOf(t.rules, t.item);
-    this.input = h("input", { type: "number", min: "1", step: "1", placeholder: "…", attrs: { "aria-label": `Autre limite de ${name.toLowerCase()}`, inputmode: "numeric", enterkeyhint: "done" } });
+    this.input = h("input", { class: "ui-field", type: "number", min: "1", step: "1", placeholder: "…", attrs: { "aria-label": `Autre limite de ${name.toLowerCase()}`, inputmode: "numeric", enterkeyhint: "done" } });
     // the keys of the game hear nothing while it is typed
     this.input.addEventListener("keydown", (e) => {
       e.stopPropagation();
@@ -63,12 +64,12 @@ export class LimitPopover {
       else if (e.key === "Enter") e.preventDefault(), this.typed();
     });
     this.input.addEventListener("change", () => this.typed());
-    this.steps = h("div", { class: "i2-steps" });
-    this.more = h("div", { class: "i2-popmore" });
-    this.box = h("div", { class: "i2-limitpop", attrs: { role: "dialog", "aria-label": `Limite de ${name.toLowerCase()}` } },
+    this.steps = h("div", { class: "bw-steps" });
+    this.more = h("div", { class: "ui-stack" });
+    this.box = h("div", { class: "bw-pop ui-box ui-stack", attrs: { role: "dialog", "aria-label": `Limite de ${name.toLowerCase()}` } },
       h("b", {}, name), this.steps, this.more,
       h("small", {}, t.own?.said ?? "Compte toutes les réserves reliées"),
-      t.own ? null : h("small", { class: "i2-keyhint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller`));
+      t.own ? null : h("small", {}, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller`));
     this.host.append(this.box);
     for (const [type, f] of this.listeners) globalThis.addEventListener(type, f, true);
     this.fill();
@@ -160,8 +161,8 @@ export class LimitPopover {
       t.redraw();
     };
     this.fillSteps(limit, "∞", [
-      ...held.map((x) => button("", `Prendre ${x.n} : ${nameOf(t.rules, x.id).toLowerCase()}`, { empty: x.id }, after(() => t.on.take(p.id, x.id, x.n)))),
-      ...(aux && bag ? [button("", `Ajouter : ${nameOf(t.rules, aux.item).toLowerCase()} (économise 1 ${nameOf(t.rules, aux.saves).toLowerCase()})`, { pour: aux.item }, after(() => t.on.deposit(p.id, aux.item, bag)))] : []),
+      ...held.map((x) => small(`Prendre ${x.n} : ${nameOf(t.rules, x.id).toLowerCase()}`, { empty: x.id }, after(() => t.on.take(p.id, x.id, x.n)))),
+      ...(aux && bag ? [small(`Ajouter : ${nameOf(t.rules, aux.item).toLowerCase()} (économise 1 ${nameOf(t.rules, aux.saves).toLowerCase()})`, { pour: aux.item }, after(() => t.on.deposit(p.id, aux.item, bag)))] : []),
     ]);
   }
 
@@ -174,10 +175,11 @@ export class LimitPopover {
       this.drawn = key;
     }
     const step = (n: number | null) => {
-      const b = button(n === limit ? "on" : "", n === null ? none : String(n), { step: String(n ?? "") }, () => this.set(n));
-      b.setAttribute("aria-pressed", String(n === limit));
-      if (n === null && !own) b.setAttribute("aria-label", "Sans limite"), b.title = "Sans limite";
-      return b;
+      const free = n === null && !own;
+      return button({
+        text: n === null ? none : String(n), mini: true, on: n === limit, data: { step: String(n ?? "") },
+        title: free ? "Sans limite" : undefined, attrs: free ? { "aria-label": "Sans limite" } : undefined, press: () => this.set(n),
+      });
     };
     // the field stays where it is: only the buttons before it are made again
     for (const c of [...this.steps.childNodes]) if (c !== this.input) this.steps.removeChild(c);

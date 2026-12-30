@@ -100,28 +100,33 @@ function draw(s: GameState, tool: string | null = null) {
   console.warn = console.error = () => {};
   const strip = new BuildStrip(), v = { s, rules, tool, say, on: {} } as never;
   const read = () => {
-    const lead = (strip.lead(v, () => {}) as unknown as El[]).flatMap((e) => e.all()), body = (strip.body(v) as unknown as El[]).flatMap((e) => e.all());
-    return { tabs: lead.filter((e) => e.dataset.cat && e.dataset.cat !== "search"), body, cards: body.filter((e) => e.dataset.card) };
+    const head = (strip.head(v, () => {}) as unknown as El[]).flatMap((e) => e.all()), body = (strip.body(v) as unknown as El[]).flatMap((e) => e.all());
+    return { tabs: head.filter((e) => e.dataset.cat), body, cards: body.filter((e) => e.dataset.card) };
   };
   const out = read();
+  // the age buttons under a family, and the large tile
+  const ages = (family: string) => out.body.find((e) => e.dataset.family === family)!.all().filter((e) => e.tag === "button" && e.classList.contains("ui-btn"));
   [console.warn, console.error] = told;
-  return { strip, read, ...out };
+  return { strip, read, ages, ...out };
 }
 
-Deno.test("the first tab opens by default: a big card for each family, the older ages and the next one as chips", () => {
+Deno.test("the first tab opens by default: a large tile for each family, every age under it", () => {
   const d = draw(at(4));
   assertEquals(d.tabs.map((t) => t.dataset.cat), ["main", "decor", "unit"]);
   assert(d.tabs[0].classList.contains("on"));
   const big = d.cards.filter((c) => c.classList.contains("big")).map((c) => c.dataset.card);
   assertEquals(big, ["grow_home4", "grow_harvest1", "grow_mine2", "grow_farm2", "grow_craft4", "grow_store4", "grow_research4"]);
-  assert(d.cards.filter((c) => c.classList.contains("chip")).some((c) => c.dataset.card === "grow_home2"));
+  const home = d.ages("home").map((c) => c.dataset.card);
+  assertEquals(home.slice(0, 4), ["grow_home1", "grow_home2", "grow_home3", "grow_home4"]);
+  assert(home.length > 4 && d.ages("home").slice(4).every((c) => c.classList.contains("shut")));
 });
 
 Deno.test("a family with nothing open shows its padlock and why", () => {
   const d = draw(at(1, 0)), harvest = d.body.find((e) => e.dataset.family === "harvest")!;
-  const only = harvest.all().filter((e) => e.dataset.card);
-  assertEquals(only.length, 1);
-  assert(only[0].classList.contains("closed") && /Savoir : ./.test(only[0].textContent));
+  const large = harvest.all().filter((e) => e.classList.contains("ui-tile"));
+  assertEquals(large.length, 1);
+  assert(large[0].classList.contains("shut") && /Savoir : ./.test(large[0].textContent));
+  assert(harvest.all().filter((e) => e.dataset.card && e.tag === "button").every((e) => e.classList.contains("shut")));
 });
 
 Deno.test("a tab tells what it holds, so that a building asked for elsewhere lights it", () => {
@@ -132,7 +137,7 @@ Deno.test("a tab tells what it holds, so that a building asked for elsewhere lig
 Deno.test("the search looks in every tab and says where each one is", () => {
   const d = draw(at(4));
   (d.strip as unknown as { search: string }).search = "a";
-  const found = d.read().body.filter((e) => e.classList.contains("i2-bhead")).map((e) => e.textContent);
+  const found = d.read().body.filter((e) => e.tag === "h3").map((e) => e.textContent);
   assertEquals(found, ["Principaux", "Spéciaux", "Déco", "À l'unité"]);
 });
 
@@ -149,12 +154,12 @@ function play(s: GameState, strip = new BuildStrip(), tool: string | null = null
   return {
     strip, cards, taken, said,
     big: home().find((c) => c.classList.contains("big"))?.dataset.card,
-    chips: home().filter((c) => c.classList.contains("chip")).map((c) => c.dataset.card),
+    chips: home().filter((c) => c.classList.contains("ui-btn") && !c.classList.contains("on")).map((c) => c.dataset.card),
     press: (id: string) => (cards.find((c) => c.dataset.card === id) as unknown as { onclick(): void }).onclick(),
   };
 }
 
-Deno.test("an open age pressed at the side becomes the big card, in hand, and stays until a newer age opens", () => {
+Deno.test("an open age pressed below becomes the large tile, in hand, and stays until a newer age opens", () => {
   const first = play(at(3));
   assertEquals(first.big, "grow_home3");
   first.press("grow_home2");
@@ -174,8 +179,8 @@ Deno.test("a closed card opens the researches on its research; with none, on the
   young.press("grow_home3");
   assertEquals(asked, ["pan_de_bois"]);
   const chip = young.cards.find((c) => c.dataset.card === "grow_home3")!;
-  assert(chip.classList.contains("ask") && !chip.attrs["aria-disabled"]);
-  assert((chip as unknown as { title: string }).title === "Le quartier à colombages : voir la recherche" && young.taken.length === 0);
+  assert(chip.classList.contains("shut") && !chip.attrs["aria-disabled"] && !chip.disabled);
+  assert((chip as unknown as { title: string }).title === `Le quartier à colombages : ${opener(at(2), rules, say, rules.builds.find((b) => b.id === "grow_home3")!)}` && young.taken.length === 0);
   const start = play(at(1, 0));
   start.press("grow_harvest1");
   assertEquals(asked.at(-1), "camp_recolte");

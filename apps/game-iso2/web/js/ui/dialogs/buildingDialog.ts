@@ -5,10 +5,10 @@
  */
 import { siteKey, siteStatus } from "@iso-engine/game/siteStatus.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
 import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
-import { picture } from "../icons.ts";
+import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
@@ -60,7 +60,7 @@ export class BuildingDialog {
     if (!def) return;
     // already shown: the tab and the place read stay
     if (this.id === id && this.frames.get(ID)) {
-      this.frames.open(ID, { title: def.name, icon: "build", width: 480, height: 540 });
+      this.frames.open(ID, { title: def.name, icon: "build", size: "s" });
       return this.redraw();
     }
     this.frames.close(ID);
@@ -69,8 +69,7 @@ export class BuildingDialog {
     this.site = false;
     this.ui = newUi();
     this.tabs.reset();
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 480, height: 540, onClose: () => this.closed() });
-    frame.body.classList.add("i2-win");
+    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "s", onClose: () => this.closed() });
     this.render(this.state!);
   }
   close(): void {

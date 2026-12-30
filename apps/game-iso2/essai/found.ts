@@ -20,7 +20,7 @@ async function load() {
   await Deno.writeTextFile(file, JSON.stringify(save));
   await p.click("Sauvegardes");
   await wait(400);
-  await (await p.page.$(".zm-save-file")).uploadFile(file);
+  await (await p.page.$("[data-do=file]")).uploadFile(file);
   await wait(800);
   await p.click("Oui, charger");
   await p.playing();
@@ -43,22 +43,22 @@ try {
   await wait(1200);
   await p.shot("map");
   note("map window", await p.ask("document.querySelector('[data-dialog=map]')?.innerText.slice(0, 500) ?? null"));
-  await p.click("[data-dialog=map] .mp-new-town");
+  await p.click("[data-dialog=map] [data-do=new-town]");
   await wait(600);
   await p.shot("form");
-  const side = () => p.ask("document.querySelector('[data-dialog=map] .mp-side')?.innerText.slice(0, 500) ?? null");
+  const side = () => p.ask("document.querySelector('[data-dialog=map] .map-side')?.innerText.slice(0, 500) ?? null");
   note("form", await side());
   await said();
   const box = await (await p.page.$("[data-dialog=map] canvas")).boundingBox();
   // towards the bare mountain, where a forest town was founded before
   await p.page.mouse.click(box.x + box.width * 0.92, box.y + box.height * 0.5);
   await wait(400);
-  await p.click("[data-dialog=map] .mp-found");
+  await p.click("[data-dialog=map] [data-do=found]");
   await wait(1500);
   note("first try", { words: await said(), side: await side() });
   await p.shot("advice");
   if (!(await state()).towns.length) {
-    await p.click("[data-dialog=map] .mp-found");
+    await p.click("[data-dialog=map] [data-do=found]");
     await wait(900);
     note("second try", { words: await said() });
     await p.shot("founding");
@@ -77,14 +77,14 @@ try {
     note("town seen", await state());
     await p.page.keyboard.press("KeyM");
     await wait(1200);
-    const link = await p.page.$("[data-dialog=map] .mp-link");
+    const link = await p.page.$("[data-dialog=map] [data-do=link]");
     note("link button", !!link);
     if (link) {
-      note("link proposed", await p.ask("[...document.querySelectorAll('[data-dialog=map] .mp-item, [data-dialog=map] .mp-a, [data-dialog=map] .mp-b')].map((e) => e.selectedOptions[0].textContent)"));
-      await (await p.page.$("[data-dialog=map] .mp-link")).evaluate((e: any) => e.scrollIntoView({ block: "center" }));
+      note("link proposed", await p.ask("[...document.querySelectorAll('[data-dialog=map] select')].map((e) => e.selectedOptions[0].textContent)"));
+      await (await p.page.$("[data-dialog=map] [data-do=link]")).evaluate((e: any) => e.scrollIntoView({ block: "center" }));
       await p.shot("link-form");
       await said();
-      await p.click("[data-dialog=map] .mp-link");
+      await p.click("[data-dialog=map] [data-do=link]");
       await wait(700);
       note("after link", { state: await state(), words: await said() });
       await p.shot("linked");

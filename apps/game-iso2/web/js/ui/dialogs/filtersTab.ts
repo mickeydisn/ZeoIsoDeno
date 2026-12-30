@@ -8,9 +8,10 @@ import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } f
 import { carriersReach } from "@iso-engine/game/storeFlow.ts";
 import { relayWords } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
+import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { nextKeep } from "../../../../../../libs/web/gameUi/machine.ts";
-import { note, square, squares, title } from "./squares.ts";
-import { choices, FLOW_ART, RANK_ART } from "./three.ts";
+import { stepper } from "./stepper.ts";
 import type { Win } from "./win.ts";
 
 const FLOW = {
@@ -19,11 +20,13 @@ const FLOW = {
   out: ["Vider d'ici", "Ils emportent ce qui est ici vers vos autres réserves."],
 } as const;
 
+// the clicks of these two are read by the window (buildingClicks.ts, `data-set`)
+const set = (name: string, list: [id: string, label: string][], now: string): HTMLElement[] =>
+  [h("h3", {}, name), choices(list.map(([id, label]) => ({ id, label })), now, () => {}, "set")];
+
 /** "Passe avant les autres ?", for a storage or a workshop. */
-export const rankChoice = (first: number): HTMLElement[] => [
-  h("h3", {}, "Passe avant les autres ?"),
-  choices("Passe avant les autres ?", ["Après", "Comme les autres", "Avant"].map((label, n) => ({ label, on: first === n, drawing: RANK_ART[n], data: { set: `priority:${n}` } }))),
-];
+export const rankChoice = (first: number): HTMLElement[] =>
+  set("Passe avant les autres ?", ["Après", "Comme les autres", "Avant"].map((label, n) => [`priority:${n}`, label]), `priority:${first}`);
 
 /** Why one more stack of this item cannot be given; empty: it can. */
 export function noStack(v: Win, item: string): string {
@@ -34,16 +37,9 @@ export function noStack(v: Win, item: string): string {
   return over ? `Les ${over.total} piles de l'âge ${age} sont données : retires-en une.` : "";
 }
 
-function stepper(name: string, value: string, less: (() => void) | null, more: (() => void) | null, why = ""): HTMLElement {
-  const button = (cls: string, text: string, said: string, press: (() => void) | null) =>
-    h("button", { type: "button", class: cls, title: said, attrs: { "aria-label": said }, disabled: !press, ...(press ? { onclick: press } : {}) }, text);
-  return h("div", { class: "i2-step" }, h("span", {}, name),
-    button("less", "−", `${name} : moins`, less), h("b", {}, value), button("more", "+", why || `${name} : plus`, more));
-}
-
 function picked(v: Win, item: string): HTMLElement {
   const { rules, p } = v, stacks = p.conf?.stacks ?? {}, n = stacks[item] ?? 0, keep = keptOf(p, item), why = noStack(v, item);
-  const set = (by: number) => {
+  const give = (by: number) => {
     const { [item]: was = 0, ...others } = stacks;
     // the item keeps its place in the order of the choice
     v.on.act({ type: "configure", id: p.id, set: { stacks: was + by > 0 ? { ...stacks, [item]: was + by } : others } });
@@ -55,11 +51,12 @@ function picked(v: Win, item: string): HTMLElement {
   };
   // the steps of what is kept back: 0, 10, 20, 50, 100
   const below = [0, 10, 20, 50, 100].filter((k) => k < keep).pop();
-  return h("div", { class: "i2-box", dataset: { item } },
+  const data = (way: string) => ({ change: way });
+  return h("div", { class: "ui-well ui-stack", dataset: { item } },
     title(nameOf(rules, item), h("small", {}, n ? `jusqu'à ${n * STORE_STACK} pièces` : Object.keys(stacks).length ? "refusé" : "pris, sans maximum")),
-    stepper("Quantité maximum", n ? String(n * STORE_STACK) : Object.keys(stacks).length ? "0" : "∞", n ? () => set(-1) : null, why ? null : () => set(1), why),
-    stepper("Toujours en laisser", String(keep), below === undefined ? null : () => keeping(below), nextKeep(keep) > keep ? () => keeping(nextKeep(keep)) : null),
-    ...(why ? [note(why, "bad")] : []));
+    stepper({ name: "Quantité maximum", value: n ? String(n * STORE_STACK) : Object.keys(stacks).length ? "0" : "∞", less: n ? () => give(-1) : null, more: why ? null : () => give(1), why, data }),
+    stepper({ name: "Toujours en laisser", value: String(keep), less: below === undefined ? null : () => keeping(below), more: nextKeep(keep) > keep ? () => keeping(nextKeep(keep)) : null, data }),
+    why ? note(why, "bad") : null);
 }
 
 export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] {
@@ -72,7 +69,7 @@ export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] 
     const said = `${i.name} : ${takes ? n ? `gardé jusqu'à ${n * STORE_STACK}` : "gardé" : "refusé"}${keep ? `, toujours ${keep} laissés` : ""}`;
     return square({
       id: i.id, title: said, n: n ? n * STORE_STACK : undefined, badge: keep ? `≥${keep}` : "",
-      cls: `${!takes ? "off" : chosen ? "yes" : ""}${ui.item === i.id ? " sel" : ""}`, data: { choose: i.id },
+      cls: !takes ? "off" : chosen ? "yes" : "", on: ui.item === i.id, data: { choose: i.id },
       press: () => (ui.item = ui.item === i.id ? null : i.id, v.redraw()),
     });
   }));
@@ -81,9 +78,8 @@ export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] 
     title("Ce que la réserve garde", h("small", {}, `${stacksUsed(p)} / ${stacksTotal(def, p)} piles données`)),
     grid,
     note(chosen ? "Elle ne prend que ce qui a un cadre vert." : def.archive ? "Aucun choix : elle garde ce qui sert à la recherche." : "Aucun choix : elle prend de tout."),
-    ...(ui.item ? [picked(v, ui.item)] : [note("Touche un objet pour choisir ses quantités.")]),
-    h("h3", {}, "Les porteurs"),
-    choices("Les porteurs", (["normal", "in", "out"] as const).map((f) => ({ label: FLOW[f][0], on: flow === f, drawing: FLOW_ART[f], data: { set: `flow:${f}` } }))),
+    ui.item ? picked(v, ui.item) : note("Touche un objet pour choisir ses quantités."),
+    ...set("Les porteurs", (["normal", "in", "out"] as const).map((f) => [`flow:${f}`, FLOW[f][0]]), `flow:${flow}`),
     note(FLOW[flow][1]),
     ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "bad")]),
     ...carriers,

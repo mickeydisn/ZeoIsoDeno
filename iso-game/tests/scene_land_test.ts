@@ -3,7 +3,7 @@ import { assertAlmostEquals, assertEquals } from "@std/assert";
 import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import { LAND_SIDE, SceneLand } from "../render/scene/land.ts";
+import { SceneLand } from "../render/scene/land.ts";
 import { packSquare } from "../runtime/landRole.ts";
 
 const source = new GeneratorSource();
@@ -54,7 +54,6 @@ Deno.test("between two tiles the level goes softly from one to the other", () =>
   l.receive(packSquare(map, 0, 0));
   l.apply({ level: [{ x: 3, y: 3, level: 10 }, { x: 4, y: 3, level: 12 }, { x: 3, y: 4, level: 14 }, { x: 4, y: 4, level: 16 }] });
   assertEquals([l.levelAt(3, 3), l.levelAt(3.5, 3), l.levelAt(3, 3.5), l.levelAt(3.5, 3.5)], [10, 11, 12, 13]);
-  assertEquals(LAND_SIDE, 16);
 });
 
 Deno.test("a building sent again with one piece more: only the tiles that differ are painted again", () => {

@@ -5,6 +5,8 @@ import { biomeLevel, biomesLinked } from "@iso-engine/game/biomeTiers.ts";
 import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/book.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef } from "../dock/windows.ts";
+import { fold, title } from "../kit/pieces.ts";
+import { tile, tiles } from "../kit/tile.ts";
 
 const KINDS: [BookEntry["kind"], string, string][] = [["part", "Pièces de la capsule", "■"], ["relic", "Reliques", "▲"], ["village", "Voisins", "●"], ["monument", "Monuments", "⬟"]];
 
@@ -50,24 +52,23 @@ const opened = new Set<string>();
 
 /** One card: a sign and a name; its story under the mouse. Unknown: only a dark shape. */
 const card = (c: BookPage["cards"][number]) =>
-  h("article", { class: `bk-card${c.known ? "" : " unknown"}`, title: c.text }, h("span", { class: "bk-sign" }, c.sign), c.known ? h("b", {}, c.name) : h("b", {}, "?"));
+  tile({ name: c.known ? c.name : "?", picture: h("span", { class: "book-sign" }, c.sign), title: c.text, shape: "line", cls: c.known ? undefined : "book-unknown" });
 
 export const bookWindow: WindowDef = {
   id: "book",
   label: "Livre",
-  icon: "📖",
   action: "livre",
   // from the second age: the first minutes stay simple
   visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,
   stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules), biomesLinked(state, rules)],
   // the parts of the capsule are what the player looks for: they are shown; the other sections open on a click
-  body: ({ state, rules }) =>
-    bookPages(state, rules).flatMap<HTMLElement>((page, i) => {
-      const title = `${page.title} ${page.cards.filter((c) => c.known).length} / ${page.cards.length}`;
-      const grid = h("div", { class: "bk-grid" }, ...page.cards.map(card));
-      if (i === 0) return [h("h3", {}, title), grid];
-      const fold = h("details", { class: "bk-fold", open: opened.has(page.title) }, h("summary", {}, title), grid);
-      fold.addEventListener("toggle", () => void (fold.open ? opened.add(page.title) : opened.delete(page.title)));
-      return [fold];
+  body: ({ state, rules }, again) =>
+    bookPages(state, rules).flatMap((page, i) => {
+      const name = `${page.title} ${page.cards.filter((c) => c.known).length} / ${page.cards.length}`;
+      const grid = () => tiles(page.cards.map(card), true);
+      if (i === 0) return [title(name), grid()];
+      const open = opened.has(page.title);
+      const flip = () => (open ? opened.delete(page.title) : opened.add(page.title), again());
+      return [fold(open, name, flip, h("span", { class: "ui-grow" }, name)), ...(open ? [grid()] : [])];
     }),
 };

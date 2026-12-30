@@ -9,8 +9,7 @@ import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { type Faces, LEVEL_STEPS, type Tops } from "../lightFaces.ts";
-import { Program, Target, texture } from "./glKit.ts";
-import { isSoftware } from "./pass.ts";
+import { context, Program, Target, texture, TopsTexture, uploadNothing } from "./glKit.ts";
 
 export interface Lamp {
   /** Centre and radii of its circle on the ground, px of the scene. */
@@ -190,8 +189,7 @@ const PALE = .35;
 export class LampLight {
   private lamp: Program;
   private faces: WebGLTexture;
-  private tops: WebGLTexture;
-  private feet: WebGLTexture;
+  private tops: TopsTexture;
   private levels: WebGLTexture;
   private levelsOf: Float32Array | null = null;
 
@@ -199,8 +197,7 @@ export class LampLight {
     this.lamp = new Program(gl, LAMP);
     this.lamp.check();
     this.faces = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
-    this.tops = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
-    this.feet = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    this.tops = new TopsTexture(gl);
     this.levels = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
   }
 
@@ -210,8 +207,8 @@ export class LampLight {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.faces);
     if (known) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, known.data);
-    // read outside of its only px, a picture gives 0: the ground
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    // nothing known: 0, the ground
+    else uploadNothing(gl, this.faces);
     if (tops) this.give(tops);
     gl.bindFramebuffer(gl.FRAMEBUFFER, to?.frame ?? null);
     const [r, g, b] = soft?.dark ?? WHITE;
@@ -221,7 +218,7 @@ export class LampLight {
     if (soft) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
     gl.enable(gl.SCISSOR_TEST);
-    const textures = { faces: this.faces, tops: this.tops, feet: this.feet, levels: this.levels };
+    const textures = { faces: this.faces, tops: this.tops.heights, feet: this.tops.feet, levels: this.levels };
     const same = {
       origin: [scene.ox, scene.oy], size: [w, h], lead: [X, Y], zoom, px, soft: soft ? 1 : 0,
       map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
@@ -240,12 +237,9 @@ export class LampLight {
     gl.disable(gl.BLEND);
   }
 
-  private give({ n, side, heights, feet, levels }: Tops): void {
-    const { gl } = this;
-    gl.bindTexture(gl.TEXTURE_2D, this.tops);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, n, n, 0, gl.RG, gl.FLOAT, heights);
-    gl.bindTexture(gl.TEXTURE_2D, this.feet);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, n, n, 0, gl.RED, gl.FLOAT, feet);
+  private give(tops: Tops): void {
+    const { gl } = this, { side, levels } = tops;
+    this.tops.send(tops);
     if (levels === this.levelsOf) return;
     this.levelsOf = levels;
     gl.bindTexture(gl.TEXTURE_2D, this.levels);
@@ -261,11 +255,7 @@ export class SoftLamps {
 
   /** Throws when the card cannot do it. */
   constructor() {
-    const gl = this.canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-    if (!gl) throw new Error("no WebGL2");
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    if (info && isSoftware(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error("drawn without a card");
-    this.gl = gl;
+    const gl = this.gl = context(this.canvas);
     this.light = new LampLight(gl);
   }
 

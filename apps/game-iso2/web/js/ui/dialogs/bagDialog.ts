@@ -8,14 +8,12 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { ownedTools } from "@iso-engine/game/terraform.ts";
 import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
-import { clickAmount, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/bagLogic.ts";
-import { canMake, CRAFT_MANY } from "../../../../../../libs/web/gameUi/bagWindow.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
+import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/bagLogic.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { toolLadder } from "../../../../../../libs/web/gameUi/toolLadder.ts";
-import { icon, picture } from "../icons.ts";
-import { missing, price } from "../strips/card.ts";
-import { busy } from "../shell/steady.ts";
+import { itemPicture, missing, price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { button, choices, facts, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frame, Frames } from "../windows/frames.ts";
 
@@ -38,8 +36,7 @@ export class BagDialog {
 
   open(page?: Page): void {
     if (page) this.page = page;
-    const frame = this.frames.open(ID, { title: this.say("ui_bag"), icon: "bag", width: 724, height: 470, onClose: () => (this.key = "") });
-    frame.body.classList.add("i2-bag");
+    this.frames.open(ID, { title: this.say("ui_bag"), icon: "bag", size: "l", onClose: () => (this.key = "") });
     this.key = "";
     if (this.state) this.render(this.state);
   }
@@ -53,82 +50,87 @@ export class BagDialog {
     if (!frame) return;
     const beside = this.beside(), key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks.length, this.page, this.picked, beside, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     const held = busy(frame.root);
-    if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
+    if (key === this.key || this.key && held) return;
     this.key = key;
     this.draw(s, frame, beside);
   }
 
   private draw(s: GameState, frame: Frame, beside: number | null): void {
-    const tops = [...frame.body.querySelectorAll(".i2-scroll")].map((e) => e.scrollTop);
-    const full = s.inventory.slots.length;
-    frame.extra.replaceChildren(h("span", { class: "i2-chip" }, `${full} / ${s.inventory.size}`), h("button", { type: "button", class: "i2-btn small", attrs: { title: this.say("ui_sort_tip") }, onclick: () => this.on.sort() }, this.say("ui_sort")));
-    frame.body.replaceChildren(
-      h("div", { class: "i2-pane" }, h("div", { class: "i2-scroll" }, h("div", { class: "i2-grid" }, ...Array.from({ length: s.inventory.size }, (_, i) => this.square(s, i, beside)))), this.about(s, beside)),
-      h("div", { class: "i2-pane" }, this.pages(), h("div", { class: "i2-scroll" }, ...this.right(s))),
-    );
-    frame.body.querySelectorAll(".i2-scroll").forEach((e, i) => (e.scrollTop = tops[i] ?? 0));
+    frame.say(`${s.inventory.slots.length} / ${s.inventory.size} places`);
+    morph(frame.body, [h("div", { class: "bag" },
+      stack(
+        squares(s.inventory.slots.map((x) => this.square(s, x.id, x.n, beside)), { least: s.inventory.size, across: 8 }),
+        this.about(s, beside),
+        button({ text: this.say("ui_sort"), title: this.say("ui_sort_tip"), press: () => this.on.sort() }),
+      ),
+      stack(title("Fabriquer à la main"), this.pages(), h("div", { class: "ui-scroll bag-list", dataset: { part: this.page } }, this.right(s))),
+    )]);
   }
 
-  private square(s: GameState, i: number, beside: number | null): HTMLElement {
-    const stack = s.inventory.slots[i];
-    if (!stack) return h("span", { class: "i2-square empty" });
-    return h("button", { type: "button", class: `i2-square${stack.id === this.picked ? " on" : ""}`, dataset: { item: stack.id }, attrs: { title: nameOf(this.rules, stack.id) }, onclick: (e: MouseEvent) => {
-      this.picked = stack.id;
-      if (beside !== null) this.on.deposit(beside, stack.id, clickAmount(this.rules, stack.id, count(s.inventory, stack.id), e.shiftKey));
+  private square(s: GameState, id: string, n: number, beside: number | null): HTMLElement {
+    return square({ id, title: nameOf(this.rules, id), n: n > 1 ? n : undefined, on: id === this.picked, data: { item: id }, press: (e) => {
+      this.picked = id;
+      if (beside !== null) this.on.deposit(beside, id, clickAmount(this.rules, id, count(s.inventory, id), e.shiftKey));
       this.again();
-    } }, picture(iconUrl(stack.id)), stack.n > 1 ? h("b", {}, stack.n) : null);
+    } });
   }
 
-  /** The line under the bag: what the picked item is for. */
+  /** Under the bag: what the picked item is for. */
   private about(s: GameState, beside: number | null): HTMLElement {
     const id = this.picked && count(s.inventory, this.picked) ? this.picked : null;
-    if (!id) return h("p", { class: "i2-about" }, beside !== null ? "Touche un objet pour le mettre dans le bâtiment ouvert." : "Touche un objet pour voir à quoi il sert.");
-    return h("p", { class: "i2-about" }, picture(iconUrl(id)), h("span", {}, h("b", {}, `${nameOf(this.rules, id)} × ${count(s.inventory, id)}`), this.say(useCode(this.rules, id))));
+    if (!id) return say([note(beside !== null ? "Touche un objet pour le mettre dans le bâtiment ouvert." : "Touche un objet pour voir à quoi il sert.")]);
+    return say(`${nameOf(this.rules, id)} × ${count(s.inventory, id)}`, this.say(useCode(this.rules, id)), { picture: itemPicture(id) });
   }
 
   private pages(): HTMLElement {
-    const page = (id: Page, text: string) => h("button", { type: "button", class: this.page === id ? "on" : "", dataset: { page: id }, onclick: () => {
+    const list = [
+      ...(["matter", "tools", "know"] as Tab[]).filter((t) => TABS.includes(t) && this.recipes(t).length).map((t) => ({ id: t as Page, label: this.say(`ui_tab_${t}`) })),
+      { id: "ladder" as Page, label: "Améliorer" },
+      { id: "self" as Page, label: this.say("ui_self") },
+    ];
+    return choices(list, this.page, (id) => {
       this.page = id;
       this.again();
-    } }, text);
-    return h("div", { class: "i2-pages" }, ...(["matter", "tools", "know"] as Tab[]).filter((t) => TABS.includes(t) && this.recipes(t).length).map((t) => page(t, this.say(`ui_tab_${t}`))), page("ladder", "Améliorer"), page("self", this.say("ui_self")));
+    }, "page");
   }
 
   private recipes(tab: Tab): Recipe[] {
     return this.rules.recipes.filter((r) => tabOf(r, this.rules) === tab && (!r.needs || this.state!.unlocks.includes(r.needs)));
   }
 
-  private right(s: GameState): HTMLElement[] {
-    if (this.page === "ladder") {
-      const box = h("div", { class: "iso-skin i2-ladder" }, toolLadder(s, this.rules, (a) => this.on.act(a)));
-      return [box];
-    }
+  private right(s: GameState): HTMLElement {
+    if (this.page === "ladder") return toolLadder(s, this.rules, (a) => this.on.act(a));
     if (this.page === "self") return this.self(s);
-    return [h("div", { class: "i2-recipes" }, ...this.recipes(this.page).map((r) => this.recipe(s, r)))];
+    return table("auto minmax(0, 1fr) auto auto auto", null, ...this.recipes(this.page).map((r) => this.recipe(s, r)));
   }
 
   private recipe(s: GameState, r: Recipe): HTMLElement {
-    const owned = !!this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
-    const table = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
+    const tool = this.rules.items.find((i) => i.id === r.out.id)?.tool, owned = !!tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
+    const at = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
     const why = owned ? "" : missing(s, this.rules, r.in);
-    const make = (times: number) => h("button", { type: "button", class: `i2-btn small${times === 1 ? " primary" : ""}`, dataset: { craft: r.id }, disabled: n < times, attrs: { title: n < times ? why || `Il en faut pour ${times}` : `Faire ${times}` }, onclick: () => this.on.craft(r.id, times) }, times === 1 ? "Faire" : `×${times}`);
-    return h("div", { class: `i2-recipe${owned ? " owned" : n ? "" : " short"}`, dataset: { recipe: r.id } },
-      picture(iconUrl(r.out.id)),
-      h("div", { class: "i2-recipe-text" }, h("b", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name), price(s, this.rules, r.in), table ? h("small", {}, this.say("ui_at", { build: table })) : null),
-      owned ? h("span", { class: "i2-have" }, icon("check"), "Tu l'as") : h("div", { class: "i2-recipe-do" }, make(1), this.rules.items.find((i) => i.id === r.out.id)?.tool ? null : make(CRAFT_MANY)));
+    const make = (times: number) => button({ text: times === 1 ? "Faire" : `×${times}`, mini: true, kind: times === 1 && n ? "go" : undefined, title: `Faire ${times}`, off: n < times && (why || `Il en faut pour ${times}`), data: { craft: r.id }, press: () => this.on.craft(r.id, times) });
+    return h("div", { dataset: { recipe: r.id } },
+      itemPicture(r.out.id),
+      h("span", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name, at ? h("small", {}, ` ${this.say("ui_at", { build: at })}`) : null),
+      price(this.rules, r.in, { s }),
+      owned ? h("span", { class: "ok" }, "Tu l'as") : make(1),
+      owned || tool ? h("span", {}) : make(CRAFT_MANY));
   }
 
-  private self(s: GameState): HTMLElement[] {
+  private self(s: GameState): HTMLElement {
     const mine = ownedTools(s, this.rules);
     const sum = (r: Record<string, number>) => Object.values(r).reduce((n, x) => n + x, 0), minutes = Math.floor(s.time / 60);
-    const row = (code: string, n: string | number) => h("div", { class: "i2-stat" }, h("span", {}, this.say(code)), h("b", {}, typeof n === "number" ? n.toLocaleString("fr-FR") : n));
-    return [
-      h("div", { class: "i2-self" }, picture(iconUrl("ui_player")), h("div", {}, h("b", {}, this.say("ui_age_n", { n: s.age })), h("small", {}, this.say("ui_folk", { n: s.citizens.length })))),
-      ...(mine.length ? [h("h3", {}, "Tes outils"), h("div", { class: "i2-grid" }, ...mine.map((id) => h("span", { class: "i2-square", attrs: { title: nameOf(this.rules, id) } }, picture(iconUrl(id)))))] : []),
-      h("h3", {}, this.say("ui_numbers")),
-      row("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), row("ui_n_built", s.placed.filter((p) => p.built).length), row("ui_n_paths", Object.keys(s.paths).length),
-      row("ui_n_made", sum(s.stats.produced)), row("ui_n_crafted", sum(s.stats.crafted)), row("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`),
-    ];
+    const line = (code: string, n: string | number): [string, string] => [this.say(code), typeof n === "number" ? n.toLocaleString("fr-FR") : n];
+    return stack(
+      say(this.say("ui_age_n", { n: s.age }), this.say("ui_folk", { n: s.citizens.length }), { picture: itemPicture("ui_player") }),
+      mine.length ? title("Tes outils") : null,
+      mine.length ? squares(mine.map((id) => square({ id, title: nameOf(this.rules, id) })), { across: "line" }) : null,
+      title(this.say("ui_numbers")),
+      facts([
+        line("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), line("ui_n_built", s.placed.filter((p) => p.built).length), line("ui_n_paths", Object.keys(s.paths).length),
+        line("ui_n_made", sum(s.stats.produced)), line("ui_n_crafted", sum(s.stats.crafted)), line("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`),
+      ]),
+    );
   }
 
   private again(): void {

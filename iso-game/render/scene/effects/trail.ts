@@ -1,7 +1,7 @@
 /**
  * Where the grass was just walked on, for the programs of the effects: a square of WIDE tiles that repeats, STEPS px a
  * tile, each px the time of the last step and how hard and which way it pressed. Written once, step after step, left
- * and right; the card finds from its age which blades are up again (GRASS, shaders.ts), so nothing is redone meanwhile. Pure but for `send`.
+ * and right; the card finds from its age which blades are up again (shaders/grass.ts), so nothing is redone meanwhile. Pure but for `send`.
  */
 import { ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";

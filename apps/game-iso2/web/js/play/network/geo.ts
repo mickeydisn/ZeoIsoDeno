@@ -22,11 +22,6 @@ export const sideOf = (dx: number, dy: number): number => SIDES.findIndex((s) =>
 /** The 8 directions by the rows of an animated sheet, turning right from up the screen. */
 export const DIRS: SceneDir[] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
-/** 16 headings for a move (dx, dy) on the map: the direction, and whether it takes the `_half` label. */
-export function heading16(dx: number, dy: number): { dir: SceneDir; half: boolean; k: number } {
-  const k = ((Math.round((45 - (Math.atan2(dy, dx) * 180) / Math.PI) / 22.5) % 16) + 16) % 16;
-  return { dir: DIRS[k >> 1], half: k % 2 === 1, k };
-}
 export const heading8 = (dx: number, dy: number): SceneDir => DIRS[((Math.round((45 - (Math.atan2(dy, dx) * 180) / Math.PI) / 45) % 8) + 8) % 8];
 
 /** The level under the point where a sprite of one tile stands, as the worker computes it (soft between tiles). */

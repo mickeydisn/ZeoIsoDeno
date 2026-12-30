@@ -1,5 +1,6 @@
 /** A hill in front never cuts a plant in two, and is seen through before what must stay in sight. */
 import { assert, assertEquals } from "@std/assert";
+import { SceneScreen } from "../render/scene/screen.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH } from "../render/scene/veil.ts";
 
@@ -27,6 +28,7 @@ function draw(sprites: Record<string, unknown>[], apart = false) {
     x: (x: number, y: number) => 2000 + (x - y) * 32,
     y: (x: number, y: number, z: number) => 2000 - (x + y) * 16 - z * 16,
     sees: () => true,
+    eachSquare: SceneScreen.prototype.eachSquare,
     squares: () => ({ from: { cx: 0, cy: 0, sum: -100 }, to: { cx: 0, cy: 0, sum: 100 } }),
   };
   const list = {

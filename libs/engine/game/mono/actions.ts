@@ -10,7 +10,7 @@ import { isOrder } from "./save.ts";
 import { moveGround } from "./earth.ts";
 import { giveBack } from "../grade.ts";
 import { frontOf, yardSpot } from "./yard.ts";
-import { LINE_COLOURS, type Mono, type MonoLine, type MonoOp, type MonoOrder, type MonoSignal, type MonoStation, type MonoTrain } from "./types.ts";
+import { LINE_COLOURS, type Mono, type MonoLine, type MonoOp, type MonoOrder, type MonoSignal, type MonoStation, type MonoTrain, ANY, PLACES } from "./types.ts";
 import { lineOf, platformsOf } from "./way.ts";
 
 export { cleanMono } from "./save.ts";
@@ -141,10 +141,10 @@ function onTrain(c: Ctx, mono: Mono, t: MonoTrain, a: Extract<MonoOp, { op: "rem
     if (t.depot === undefined) return { code: "mono_in_depot" };
     const more = a.wagons - t.wagons, price = bill([c.rules.settings.mono!.wagon, Math.abs(more)]);
     // the load of the wagons taken off comes back too
-    const no = more > 0 ? pay(c, price) : refund(c, [...price, ...t.cargo.slice(a.wagons)]);
+    const no = more > 0 ? pay(c, price) : refund(c, [...price, ...t.cargo.slice(a.wagons * PLACES)]);
     if (no) return no;
     t.wagons = a.wagons;
-    t.cargo = t.cargo.slice(0, a.wagons);
+    t.cargo = t.cargo.slice(0, a.wagons * PLACES);
     return null;
   }
   if (a.op === "hold" || a.op === "home") {
@@ -165,7 +165,7 @@ function onTrain(c: Ctx, mono: Mono, t: MonoTrain, a: Extract<MonoOp, { op: "rem
 /** The stops as asked, copied; null: something is wrong in them. */
 function ordersFrom(c: Ctx, mono: Mono, list: MonoOrder[]): MonoOrder[] | null {
   const ok = Array.isArray(list) && list.length <= 12 && list.every((o) =>
-    isOrder(o) && mono.stations.some((s) => s.id === o.station && s.kind !== "depot" && s.with === undefined) && (!Array.isArray(o.take) || o.take.every((i) => c.rules.items.some((x) => x.id === i)))
+    isOrder(o) && mono.stations.some((s) => s.id === o.station && s.kind !== "depot" && s.with === undefined) && (!Array.isArray(o.take) || o.take.length <= PLACES * c.rules.settings.mono!.maxWagons && o.take.every((i) => i === ANY || c.rules.items.some((x) => x.id === i)))
   );
   return ok ? list.map((o) => ({ station: o.station, take: Array.isArray(o.take) ? [...o.take] : o.take, drop: o.drop, until: o.until, ...(o.seconds === undefined ? {} : { seconds: o.seconds }) })) : null;
 }

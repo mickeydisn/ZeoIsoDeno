@@ -437,8 +437,8 @@
       "places": 2,
       "hidden": true,
       "workshop": {
-        "in": [{ "id": "stone", "n": 2 }],
-        "out": [{ "id": "cutstone", "n": 1 }],
+        "in": [{ "id": "stone", "n": 3 }],
+        "out": [{ "id": "cutstone", "n": 2 }],
         "seconds": 8,
         "inCap": 12,
         "outCap": 8
@@ -661,8 +661,8 @@
       "places": 2,
       "hidden": true,
       "workshop": {
-        "in": [{ "id": "iron_ore", "n": 2 }, { "id": "coal", "n": 1 }],
-        "out": [{ "id": "iron_ingot", "n": 1 }],
+        "in": [{ "id": "iron_ore", "n": 3 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "iron_ingot", "n": 2 }],
         "seconds": 12,
         "inCap": 12,
         "outCap": 8
@@ -691,13 +691,11 @@
         {
           "name": "Fondations",
           "cost": [{ "id": "cutstone", "n": 40 }, { "id": "brick", "n": 30 }, { "id": "plank", "n": 20 }],
-          "people": 34,
           "families": 6
         },
         {
           "name": "Charpente",
           "cost": [{ "id": "plank", "n": 60 }, { "id": "iron_ingot", "n": 20 }, { "id": "tar", "n": 10 }],
-          "people": 44,
           "families": 6
         },
         {
@@ -708,7 +706,6 @@
             { "id": "cloth", "n": 20 },
             { "id": "tar", "n": 10 }
           ],
-          "people": 54,
           "families": 6
         }
       ],
@@ -903,7 +900,7 @@
         "buy": [{ "id": "fiber", "n": 20 }],
         "radius": 30
       },
-      "haul": { "radius": 12, "load": 0.5, "speed": 0.25 }
+      "haul": { "radius": 12, "load": 0.75, "speed": 0.5 }
     },
     {
       "id": "quarry",
@@ -1416,7 +1413,7 @@
             "seconds": 12,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["main"] }]
+            "bonus": [{ "on": "speed", "n": 35, "for": ["main"] }]
           }
         ],
         "family": "craft",
@@ -1683,7 +1680,7 @@
             "seconds": 12,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["crops"] }]
+            "bonus": [{ "on": "speed", "n": 30, "for": ["crops"] }]
           },
           {
             "id": "posy",
@@ -1987,7 +1984,7 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 20 }]
+            "bonus": [{ "on": "carry", "n": 30 }]
           },
           {
             "id": "bench",
@@ -2875,14 +2872,7 @@
       "id": "l_brick",
       "line": "long",
       "text": "8 briques par minute sans toi : des fours à briques dans ta Cour des artisans.",
-      "when": { "type": "rate", "item": "brick", "perMin": 8 },
-      "next": "l_people"
-    },
-    {
-      "id": "l_people",
-      "line": "long",
-      "text": "Un hameau de 60 habitants.",
-      "when": { "type": "population", "n": 60 }
+      "when": { "type": "rate", "item": "brick", "perMin": 8 }
     },
     {
       "id": "m_grinder",
@@ -3641,32 +3631,11 @@
       "age": 2,
       "biome": "marsh",
       "distance": [3, 4],
-      "wants": [
-        {
-          "id": "grain",
-          "n": 6
-        },
-        {
-          "id": "rope",
-          "n": 2
-        }
-      ],
-      "gives": [
-        {
-          "id": "clay",
-          "n": 8
-        },
-        {
-          "id": "wood",
-          "n": 8
-        }
-      ],
+      "wants": [{ "id": "grain", "n": 6 }, { "id": "rope", "n": 2 }],
+      "gives": [{ "id": "clay", "n": 8 }, { "id": "wood", "n": 8 }],
       "trust": 3,
       "text": "Ils vivent sur l'eau, où rien ne pousse : ils échangent leur argile et leur bois flotté contre du blé.",
-      "outpost": {
-        "seed": 7,
-        "size": "small"
-      }
+      "outpost": { "seed": 7, "size": "small" }
     },
     {
       "id": "forest_folk",
@@ -3674,32 +3643,11 @@
       "age": 2,
       "biome": "forest",
       "distance": [3, 5],
-      "wants": [
-        {
-          "id": "smoked_fish",
-          "n": 6
-        },
-        {
-          "id": "rope",
-          "n": 2
-        }
-      ],
-      "gives": [
-        {
-          "id": "wood",
-          "n": 16
-        },
-        {
-          "id": "resin",
-          "n": 6
-        }
-      ],
+      "wants": [{ "id": "smoked_fish", "n": 6 }, { "id": "rope", "n": 2 }],
+      "gives": [{ "id": "wood", "n": 16 }, { "id": "resin", "n": 6 }],
       "trust": 3,
       "text": "Ils connaissent chaque arbre et manquent de poisson : un bon repas fumé vaut bien des troncs.",
-      "outpost": {
-        "seed": 7,
-        "size": "small"
-      }
+      "outpost": { "seed": 7, "size": "small" }
     }
   ],
   "levelCosts": [{ "id": "2", "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 4 }] }]

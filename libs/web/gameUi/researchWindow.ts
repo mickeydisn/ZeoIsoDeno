@@ -1,21 +1,22 @@
 /// <reference lib="dom" />
 /**
- * The research window (key T), "Savoir", and the small bar of the running research at the top of the play screen.
- * On top the state of the age (research/ageProgress.ts), then the tree of the researches (research/map.ts) beside the
- * panel of the one chosen (research/side.ts). It shows the state of the game and asks for actions; it changes nothing
- * itself. Drawing it again keeps the zoom, the scroll and the choice.
+ * The research window (key T), "Savoir": on top the state of the age (research/ageProgress.ts), then the tree of the
+ * researches (research/map.ts) beside the panel of the one chosen (research/side.ts), under them what the marks mean.
+ * It shows the state of the game and asks for actions; it changes nothing itself. Drawing it again keeps the zoom, the
+ * scroll and the choice.
  */
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../dom.ts";
 import { picturesStamp } from "./buildPictures.ts";
-import { iconUrl } from "../itemIcons.ts";
+import { icon } from "./kit/icons.ts";
+import { closeButton } from "./kit/pieces.ts";
+import { pixelText } from "./kit/pixelText.ts";
 import { nextUseful, runningProgress } from "./researchTree.ts";
 import { ageProgress } from "./research/ageProgress.ts";
 import { nodeAge } from "./research/groups.ts";
 import { SavoirMap } from "./research/map.ts";
-import { unlockPicture } from "./research/pictures.ts";
 import { sidePanel } from "./research/side.ts";
 import { researchAge } from "./research/status.ts";
 
@@ -30,20 +31,18 @@ export interface ResearchDeps {
 }
 
 export class ResearchUi {
-  readonly win = h("div", { class: "zm-research zm-modal-layer", hidden: true });
-  readonly mini = h("div", { class: "zm-mini", hidden: true });
+  readonly win = h("div", { class: "ui kn-place", hidden: true });
   readonly map: SavoirMap;
   private count = h("small", {});
-  private strip = h("div", { class: "sv-striphost" });
-  private note = h("p", { class: "sv-alert sv-note", hidden: true });
-  private scroll = h("div", { class: "sv-scroll" });
-  private foot = h("div", { class: "sv-foot" });
-  private sheet = h("div", { class: "sv-sheet", hidden: true });
+  private strip = h("div", { class: "kn-striphost" });
+  private note = h("p", { class: "bad kn-note", hidden: true, attrs: { role: "status" } });
+  private scroll = h("div", { class: "kn-scroll ui-scroll" });
+  private foot = h("div", { class: "kn-acts ui-row wrap" });
+  private sheet = h("div", { class: "kn-sheet ui-scroll", hidden: true });
   private selected = "";
   private detail = false;
   private sign = "";
   private treeSign = "";
-  private miniSign = "";
   private scale = 1;
   /** The panel's fold, as the player left it. */
   private folded = { open: false };
@@ -52,11 +51,11 @@ export class ResearchUi {
 
   constructor(host: HTMLElement, private d: ResearchDeps) {
     this.map = new SavoirMap({ rules: () => d.rules(), state: () => d.state(), pick: (id) => this.pick(id) });
-    const close = h("button", { type: "button", class: "sv-x", attrs: { "aria-label": "Fermer" }, dataset: { close: "1" }, onclick: () => this.close() }, "✕");
-    this.win.append(h("section", { class: "zm-panel sv sv-win", attrs: { role: "dialog", "aria-label": "Savoir" } },
-      h("header", { class: "sv-headbar" }, h("h2", { class: "sv-h1" }, "Savoir"), this.count, h("span", { class: "sv-sp" }), close),
+    this.win.append(h("section", { class: "kn-win ui-box", attrs: { role: "dialog", "aria-label": "Savoir" } },
+      h("header", { class: "ui-head" }, icon("know"), pixelText("Savoir"), h("div", { class: "said" }, this.count), closeButton(() => this.close())),
       this.strip, this.note,
-      h("div", { class: "sv-body" }, this.map.el, h("aside", { class: "sv-side" }, this.scroll, this.foot), this.sheet)));
+      h("div", { class: "kn-body" }, this.map.el, h("aside", { class: "kn-side" }, this.scroll, this.foot), this.sheet),
+      h("footer", { class: "ui-foot" }, this.map.legend)));
     // the map behind hears nothing
     this.win.addEventListener("wheel", (e) => e.stopPropagation(), { passive: false });
     this.win.addEventListener("pointerdown", () => (this.pressed = true), true);
@@ -68,8 +67,7 @@ export class ResearchUi {
       e.stopPropagation();
       this.map.step(dir);
     }, { capture: true });
-    host.append(this.win, this.mini);
-    this.mini.addEventListener("click", () => this.open());
+    host.append(this.win);
   }
 
   get isOpen(): boolean {
@@ -165,24 +163,9 @@ export class ResearchUi {
     return JSON.stringify([s.unlocks, s.research?.unlock, s.studies, s.age, rules.unlocks.map((u) => u.id), this.scale, picturesStamp()]);
   }
 
-  /** Once per frame: the small bar, and the window when what it shows has changed. */
+  /** Once per frame: the window when what it shows has changed. */
   update(): void {
     const rules = this.d.rules(), s = this.d.state();
-    const run = rules && s ? runningProgress(s, rules) : null;
-    const mini = JSON.stringify(run ? [run.id, Math.round(run.progress * 200), run.fed] : null);
-    if (mini !== this.miniSign) {
-      this.miniSign = mini;
-      this.mini.hidden = !run;
-      if (run) {
-        const u = rules!.unlocks.find((x) => x.id === run.id);
-        this.mini.replaceChildren(
-          h("i", { class: "zr-pic", style: { "background-image": `url("${u ? unlockPicture(rules!, u) : iconUrl(run.id)}")` } }),
-          h("span", { class: "zm-mini-t" }, run.name),
-          h("span", { class: "zm-mini-n" }, `${run.fed} / ${run.need}`),
-          h("span", { class: "zm-bar" }, h("i", { style: { width: `${Math.round(run.progress * 100)}%` } })),
-        );
-      }
-    }
     if (!this.isOpen || !rules || !s || this.pressed) return;
     this.map.resized();
     const tree = this.treeOf(rules, s);
@@ -192,6 +175,7 @@ export class ResearchUi {
     }
     if (this.signOf(rules, s) !== this.sign) this.draw(rules, s);
     // what moves all the time: only the width of the bars, nothing is made again
+    const run = runningProgress(s, rules);
     this.win.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => {
       el.style.width = `${Math.round((run?.progress ?? 0) * 100)}%`;
     });
@@ -220,7 +204,7 @@ export class ResearchUi {
     this.sheet.hidden = !this.detail;
     const inner = this.sheet.scrollTop;
     this.sheet.replaceChildren(...(this.detail
-      ? [h("div", {}, h("button", { type: "button", class: "sv-x", attrs: { "aria-label": "Fermer le détail" }, dataset: { nodetail: "1" }, onclick: () => this.back() }, "✕"), ageProgress(s, rules, "full", on))]
+      ? [h("div", { class: "ui-box" }, closeButton(() => this.back()), ageProgress(s, rules, "full", on))]
       : []));
     this.sheet.scrollTop = inner;
   }

@@ -63,13 +63,3 @@ export function questsOf(s: GameState, rules: Rules): Quest[] {
   }
   return out;
 }
-
-/** Side quests shown at once outside the journal. */
-export const SIDE_SHOWN = 2;
-
-/** The quests in hand, for a short place: of the side line, only the ones nearest to being done. */
-export function nowQuests(quests: readonly Quest[]): Quest[] {
-  const now = quests.filter((q) => q.state === "now");
-  const side = now.filter((q) => q.line === "grow").sort((a, b) => b.have / Math.max(1, b.need) - a.have / Math.max(1, a.need) || b.step - a.step);
-  return [...now.filter((q) => q.line !== "grow"), ...side.slice(0, SIDE_SHOWN)];
-}

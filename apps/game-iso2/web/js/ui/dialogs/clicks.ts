@@ -8,7 +8,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { tableRecipes } from "@iso-engine/game/tableWork.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { buildingClick } from "../../../../../../libs/web/gameUi/build/buildingClicks.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { crewClick, tickRecipe } from "./growOrder.ts";
 

@@ -38,7 +38,7 @@
     "carry": 4,
     "dropSeconds": 1,
     "arrivalFirst": 15,
-    "arrivalEvery": 90,
+    "arrivalEvery": 60,
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
@@ -71,17 +71,17 @@
     "carriers": [
       {
         "name": "Sangles et paniers",
-        "load": 0.25,
+        "load": 0.4,
         "cost": [{ "n": 8, "id": "plank" }, { "n": 4, "id": "cutstone" }]
       },
       {
         "name": "Brouettes solides",
-        "load": 0.25,
+        "load": 0.4,
         "cost": [{ "n": 10, "id": "brick" }, { "n": 10, "id": "plank" }]
       },
       {
         "name": "Charrettes légères",
-        "load": 0.25,
+        "load": 0.4,
         "cost": [{ "n": 8, "id": "beam" }, { "n": 12, "id": "brick" }]
       }
     ],
@@ -89,7 +89,7 @@
       "from": { "branches": 2, "comfort": 3, "keys": 5, "plans": 4 },
       "decorPer": 6,
       "restPer": 8,
-      "caps": { "bonus": 30, "lack": 50, "food": 25, "land": 100 },
+      "caps": { "bonus": 60, "lack": 50, "food": 25, "land": 100 },
       "lacks": [
         { "id": "old_home", "work": -10, "walk": 0, "food": 5 },
         { "id": "home_decor", "work": -10, "walk": 0, "food": 0 },
@@ -919,19 +919,16 @@
         {
           "name": "Fondations",
           "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 10 }],
-          "people": 4,
           "families": 3
         },
         {
           "name": "Charpente",
           "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }],
-          "people": 14,
           "families": 3
         },
         {
           "name": "Finitions",
           "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "tablet", "n": 5 }],
-          "people": 24,
           "families": 3
         }
       ],
@@ -1305,7 +1302,7 @@
             "seconds": 20,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 15, "for": ["forest"] }]
+            "bonus": [{ "on": "speed", "n": 25, "for": ["forest"] }]
           }
         ],
         "family": "harvest",
@@ -1423,7 +1420,7 @@
             "seconds": 20,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 15, "for": ["main"] }]
+            "bonus": [{ "on": "speed", "n": 25, "for": ["main"] }]
           }
         ],
         "family": "craft",

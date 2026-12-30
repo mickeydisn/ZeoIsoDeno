@@ -9,6 +9,7 @@ import { carterLoad, carterSpeed, transportOf } from "../transport.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText())) as { rules: Rules };
+const CARRY = rules.builds.find((b) => b.id === "carter3")!.carry!;
 const ORE = rules.builds.find((b) => b.id === "ironmine")!.extractor!.item;
 
 /** A mine about 60 tiles from the reserve on one straight way, `miners` at work, the transporter block or not. */
@@ -50,16 +51,17 @@ export function play(s: GameState, seconds: number): { state: GameState; got: nu
   return { state: s, got };
 }
 
-Deno.test("the transporter takes what the mine got out to the reserve, twice as fast as its carriers", () => {
+Deno.test("the transporter takes what the mine got out to the reserve, faster than its carriers and with more", () => {
   const start = mineGame(2, true), depot = start.placed[0], quay = start.placed.at(-1)!;
-  assertEquals([carterSpeed(start, rules, quay, depot), carterLoad(start, rules, quay, depot)], [2, carryOf(start, rules, depot)]);
+  assertEquals([carterSpeed(start, rules, quay, depot), carterLoad(start, rules, quay, depot)], [CARRY.speed, CARRY.load * carryOf(start, rules, depot)]);
+  assert(CARRY.speed > 1 && CARRY.load >= 1);
 
   const { state, got } = play(start, 240), carter = state.citizens.at(-1)!;
   assert(got > 0 && carter.job === quay.id, `delivered ${got}`);
   // the miners stayed at the mine all along
   assert(state.citizens.slice(0, 2).every((z) => Math.abs(z.x - 60) < 8), "a miner left his mine");
   const view = transportOf(state, rules, state.placed.find((p) => p.build === "grow_mine2")!);
-  assertEquals([view.seats.length, view.seats[0].who?.id, view.seats[0].depot?.id, view.seats[0].speed], [1, carter.id, depot.id, 2]);
+  assertEquals([view.seats.length, view.seats[0].who?.id, view.seats[0].depot?.id, view.seats[0].speed], [1, carter.id, depot.id, CARRY.speed]);
 
   // saved and read again: the game goes on the same
   const read = parse(serialize(state));
@@ -73,9 +75,9 @@ Deno.test("with nobody at the quay the miners carry as before", () => {
   assert(play(s, 240).got > 0);
 });
 
-Deno.test("a second block of age 5 is one line of config: speed and load doubled", () => {
+Deno.test("a second block of age 5 is one line of config: its speed and its load", () => {
   const far = structuredClone(rules);
-  far.builds.find((b) => b.id === "carter3")!.carry = { speed: 2, load: 2 };
+  far.builds.find((b) => b.id === "carter3")!.carry = { speed: 3, load: 3 };
   const s = mineGame(1, true), depot = s.placed[0], quay = s.placed.at(-1)!;
-  assertEquals([carterSpeed(s, far, quay, depot), carterLoad(s, far, quay, depot)], [2, 2 * carterLoad(s, rules, quay, depot)]);
+  assertEquals([carterSpeed(s, far, quay, depot), carterLoad(s, far, quay, depot)], [3, 3 * carryOf(s, rules, depot)]);
 });

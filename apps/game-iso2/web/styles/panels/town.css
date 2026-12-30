@@ -1,0 +1,30 @@
+/* The window "Ville", the orders of the capsule, the choice card and the corner "Tout débloqué". */
+.town-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
+.town-foot { margin-top: 10px; }
+.town-face { display: grid; place-items: center; flex: none; width: calc(40 * var(--u)); height: calc(40 * var(--u)); background: var(--deep); }
+.town-face .ui-pic { --s: calc(38 * var(--u)); }
+.town-dots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; max-width: calc(120 * var(--u)); }
+.town-dots i { width: 8px; height: 8px; background: var(--off); }
+.town-dots i.on { background: var(--gold); }
+.town-map { display: block; width: 100%; height: auto; box-shadow: 0 0 0 2px var(--line); }
+.town-goods, .town-people { align-content: start; max-height: 42vh; }
+.ui .ui-table > .town-memory { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 6px 8px; }
+.town-line { display: block; }
+.town-day { display: flex; height: 8px; background: var(--deep); }
+.town-day .s0 { background: var(--blue); }
+.town-day .s1 { background: var(--ok); }
+.town-day .s2 { background: var(--gold); }
+.town-day .s3 { background: var(--off); }
+.town-rank { display: flex; flex-direction: column; text-align: center; }
+.town-rank.here { box-shadow: var(--picked); }
+
+.orders { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: var(--veil); pointer-events: auto; }
+.orders-box { display: flex; flex-direction: column; width: min(var(--win-m), 100% - 24px); max-height: calc(100% - 24px); }
+.orders-box > p:not(:empty) { padding: 0 10px 8px; }
+.orders-rate, .orders-bar { display: block; }
+.ui.orders-mini { position: absolute; z-index: 2; left: 50%; bottom: calc(110 * var(--u)); translate: -50%; padding: 4px 10px; pointer-events: auto; }
+.orders-mini:is(.waiting, .quiet), .menus:has(> :is(.layer, .kn-place):not([hidden])) .orders-mini { display: none; }
+
+.choice-card { position: fixed; z-index: 40; left: 50%; top: 50%; translate: -50% -50%; width: min(var(--win-s), 100% - 24px); padding: 10px; text-align: center; pointer-events: auto; }
+.free-panel { position: absolute; z-index: 5; left: var(--m); top: 40%; padding: 6px; max-width: calc(320 * var(--u)); pointer-events: auto; }
+.free-list { max-height: 40vh; margin-top: 4px; }

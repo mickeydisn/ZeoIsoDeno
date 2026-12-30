@@ -6,12 +6,13 @@ import { addTo, takeFrom } from "../piles.ts";
 import { buildOf } from "../rules.ts";
 import { made } from "../stats.ts";
 import type { Placed } from "../types.ts";
-import type { MonoOrder, MonoStation, MonoTrain } from "./types.ts";
+import { freeFor, placeCap, takes, takesAny } from "./slots.ts";
+import { type MonoOrder, type MonoStation, type MonoTrain, PLACES } from "./types.ts";
 
 /** Seconds with nothing moved after which the work is done; the wait of "time" when the order gives none. */
 const IDLE = 2, WAIT = 10;
 
-/** `came`: what the train brought to this stop, when it unloads and takes all: that is not loaded again. */
+/** `came`: what the train brought to this stop, when it unloads and takes anything: that is not loaded again. */
 type Waiting = MonoTrain & { came?: string[] };
 
 /** The quarter of the station and its parts, built and working. */
@@ -35,18 +36,17 @@ function toUnload(c: Ctx, t: MonoTrain, order: MonoOrder, stores: Placed[]) {
   return null;
 }
 
-/** Room of the wagons for this item: one item a wagon. */
-function space(t: MonoTrain, item: string, cap: number): number {
-  return t.cargo.filter((x) => x.id === item).reduce((n, x) => n + cap - x.n, 0) + Math.max(0, t.wagons - t.cargo.length) * cap;
-}
+/** Room for this item: what is begun, and the places free for it, never those kept for other things. */
+const space = (t: MonoTrain, order: MonoOrder, item: string, cap: number): number =>
+  t.cargo.reduce((n, x) => n + (x.id === item ? Math.max(0, cap - x.n) : 0), 0) + freeFor(order.take, t.wagons, t.cargo, item) * cap;
 
 /** What to load next, and from which building. */
 function toLoad(c: Ctx, t: Waiting, order: MonoOrder, stores: Placed[], cap: number) {
   if (order.take === "none") return null;
   for (const p of stores) {
     for (const have of offered(c.rules, p)) {
-      if (Array.isArray(order.take) ? !order.take.includes(have.id) : t.came?.includes(have.id)) continue;
-      const room = Math.min(have.n, space(t, have.id, cap));
+      if (!takes(order.take, have.id) || t.came?.includes(have.id)) continue;
+      const room = Math.min(have.n, space(t, order, have.id, cap));
       if (room > 0) return { p, id: have.id, room };
     }
   }
@@ -81,29 +81,29 @@ function move(c: Ctx, t: Waiting, order: MonoOrder, stores: Placed[], n: number,
 
 /** One step at a stop (`train.waited` already counts it). True: the train may leave. */
 export function serveMono(c: Ctx, train: MonoTrain, station: MonoStation, order: MonoOrder, dt: number): boolean {
-  const t = train as Waiting, set = c.rules.settings.mono!, stores = quarterStores(c, station);
+  const t = train as Waiting, set = c.rules.settings.mono!, cap = placeCap(set.wagonCap), stores = quarterStores(c, station);
   if (t.waited <= dt + 1e-9) {
     t.acc = 0;
-    if (order.drop && order.take === "all") t.came = t.cargo.map((x) => x.id);
+    if (order.drop && takesAny(order.take)) t.came = t.cargo.map((x) => x.id).filter((id) => leaves(order, id));
     else delete t.came;
   }
   // `acc` is what may be moved now; while nothing moves it grows, and tells how long the stop has been idle
   t.acc = Math.min(t.acc + set.loadRate * dt, IDLE * set.loadRate + 1);
   const n = Math.min(Math.floor(t.acc), Math.max(1, Math.ceil(set.loadRate * dt)));
-  const moved = n >= 1 ? move(c, t, order, stores, n, set.wagonCap) : 0;
+  const moved = n >= 1 ? move(c, t, order, stores, n, cap) : 0;
   if (moved) t.acc = Math.min(t.acc - moved, 1);
   const unloading = !!toUnload(c, t, order, stores);
-  const full = t.cargo.length >= t.wagons && t.cargo.every((x) => x.n >= set.wagonCap);
+  const full = t.cargo.length >= t.wagons * PLACES && t.cargo.every((x) => x.n >= cap);
   const ready = order.until === "time"
     ? t.waited >= (order.seconds ?? WAIT) - 1e-9
     : order.until === "full"
     ? full && !unloading
     : t.acc >= IDLE * set.loadRate - 1e-9;
   if (!ready) {
-    // what should have been left and is still on board (with "all", only what it came with)
-    const stuck = order.drop && !unloading && t.cargo.some((x) => leaves(order, x.id) && (order.take !== "all" || !!t.came?.includes(x.id)));
+    // what should have been left and is still on board (when it takes anything, only what it came with)
+    const stuck = order.drop && !unloading && t.cargo.some((x) => leaves(order, x.id) && (!takesAny(order.take) || !!t.came?.includes(x.id)));
     if (stuck) t.why = "stores_full";
-    else if (order.take !== "none" && !full && !unloading && !toLoad(c, t, order, stores, set.wagonCap)) t.why = "no_goods";
+    else if (order.take !== "none" && !full && !unloading && !toLoad(c, t, order, stores, cap)) t.why = "no_goods";
   }
   return ready;
 }

@@ -79,6 +79,7 @@ import { StationPlace } from "./stationPlace.ts";
 import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
+import { TrainLines, type TrainsShown } from "./network/trainLines.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
@@ -119,6 +120,9 @@ export class SceneIso implements GameScene {
   /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
   sky: Sky = "normal";
   onFrame: (dt: number) => void = () => {};
+  /** What the window of the trains shows, set by the page; null: closed. */
+  trainsShown: () => TrainsShown | null = () => null;
+  private trainLines = new TrainLines();
 
   readonly walk: Walk;
   private list = new DrawList();
@@ -290,6 +294,9 @@ export class SceneIso implements GameScene {
       this.list.set("effects", this.effects.step(dt));
     }
     this.list.set("player", this.mode === "free" ? [] : [this.body()]);
+    // in a pause too: the window of the trains is used there
+    const shown = this.trainsShown(), lines = this.trainLines.update(shown ? (this.state() as MonoState | null)?.mono : undefined, shown);
+    for (const [owner, things] of Object.entries(lines)) this.list.set(owner, things);
     const change = this.list.flush(), mood = JSON.stringify(this.shown);
     if (change || this.goods || mood !== this.sentMood) view.change({ ...change, ...(mood !== this.sentMood ? { mood: this.shown } : {}), ...(this.goods ? { items: this.goods } : {}) });
     this.sentMood = mood, this.goods = null;

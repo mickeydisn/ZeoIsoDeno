@@ -88,5 +88,5 @@ export const itemTitle = (i: StockItem): string => `${i.name} : ${full(i.n)} (sa
 /** The people of the village, and those without work (the same counts as the window "Ville"). */
 export function peopleLine(s: GameState): { total: string; idle: string; free: number } {
   const n = s.citizens.length, free = s.citizens.filter((z) => z.job === null).length;
-  return { total: `${n} ${n > 1 ? "habitants" : "habitant"}`, idle: !n ? "" : free ? `${free} sans travail` : "tous au travail", free };
+  return { total: `${n} ${n > 1 ? "habitants" : "habitant"}`, idle: !n ? "" : free ? `${free} libres` : "tous au travail", free };
 }

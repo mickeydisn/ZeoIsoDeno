@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The big map of a page that gives its land: the same drawing as the small one (landSheet.ts), turned like the screen.
- * Drag, wheel, two fingers; a click picks a place. Same face as `MapCanvas`, for the window "Carte".
+ * Drag, wheel, two fingers; a click picks a place. For the window "Carte".
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { SceneLand } from "../play/scene.ts";
@@ -13,7 +13,7 @@ import { fit, fromMap, toMap } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { LandSheet } from "./landSheet.ts";
-import { type Thing, thingsOf } from "./mapCanvas.ts";
+import { type Thing, thingsOf } from "./mapThings.ts";
 import type { MapData } from "./mapData.ts";
 
 /** Px of a tile at the closest, and how far a click still finds a place (px). */
@@ -45,7 +45,6 @@ export class TurnedMap {
   private last = 0;
 
   constructor(private pick: (thing: Thing | null, x: number, y: number) => void) {
-    this.root.className = "mp-canvas mp-turned";
     this.root.addEventListener("pointerdown", (e) => {
       if (!this.fingers.size) this.moved = false;
       this.fingers.set(e.pointerId, this.at(e));
@@ -110,7 +109,7 @@ export class TurnedMap {
 
   /** The land known cannot be lost: the farther the view, the nearer its middle stays. */
   private hold(): void {
-    const { w, h } = this.size, all = fit(this.sheet.seen, w - 8, h - 8), room = Math.max(0, this.view.k / all.k - 1) * w / 2, off = this.on(all);
+    const { w, h } = this.size, all = fit(this.sheet.seen, w - 8, h - 8), room = Math.max(0, this.view.k / all.k - 1) * Math.max(w, h) / 2, off = this.on(all);
     const way = fromMap(off.x - Math.max(-room, Math.min(room, off.x)), off.y - Math.max(-room, Math.min(room, off.y)), this.view.k);
     this.view.x += way.x;
     this.view.y += way.y;
@@ -124,11 +123,11 @@ export class TurnedMap {
   // ---------- the drawing ----------
 
   private measure(): void {
-    const { clientWidth: w } = this.root, ratio = Math.min(3, globalThis.devicePixelRatio || 1);
-    if (!w || w === this.size.w && ratio === this.size.ratio) return;
-    // a square: its style gives the width
-    this.size = { w, h: w, ratio };
-    this.root.width = this.root.height = Math.round(w * ratio);
+    const { clientWidth: w, clientHeight: h } = this.root, ratio = Math.min(3, globalThis.devicePixelRatio || 1);
+    if (!w || !h || w === this.size.w && h === this.size.h && ratio === this.size.ratio) return;
+    this.size = { w, h, ratio };
+    this.root.width = Math.round(w * ratio);
+    this.root.height = Math.round(h * ratio);
     this.sheet.changed();
   }
 
@@ -189,9 +188,9 @@ export class TurnedMap {
         let img = icons.get(item);
         if (!img) icons.set(item, img = Object.assign(new Image(), { src: iconUrl(item) }));
         const x = c.x + (i - (items.length - 1) / 2) * side - side / 2, y = c.y - side / 2;
-        g.fillStyle = mode === "stores" ? "rgba(20, 20, 20, 0.75)" : "#efe0bb";
+        g.fillStyle = mode === "stores" ? "rgba(20, 20, 20, 0.75)" : "rgba(39, 43, 52, 0.9)";
         g.fillRect(x, y, side, side);
-        if (mode === "recipes") (g.strokeStyle = "#8a6a3a", g.lineWidth = 1, g.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1));
+        if (mode === "recipes") (g.strokeStyle = "#0e1014", g.lineWidth = 1, g.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1));
         if (img.complete && img.naturalWidth) g.drawImage(img, x + 1, y + 1, side - 2, side - 2);
       });
     }

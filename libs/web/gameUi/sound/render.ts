@@ -108,9 +108,3 @@ export function renderSound(value: unknown): Clip {
   });
   return { rate, loop, data, ...(right.length ? { right } : {}) };
 }
-
-/** The version of a sound kept to compare, as it was heard. */
-export function renderBefore(value: unknown): Clip | null {
-  const f = readSoundFile(value);
-  return f.before ? renderSound({ level: f.level, variants: f.variants, gain: f.beforeGain, recipe: f.before }) : null;
-}

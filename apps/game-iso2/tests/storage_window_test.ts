@@ -26,7 +26,6 @@ const box = (list: HTMLElement[]): El => {
   return e;
 };
 const all = (e: El, test: (e: El) => boolean) => e.all().filter(test);
-const at = (e: El, cls: string) => all(e, (x) => x.classList.contains(cls));
 
 Deno.test("filters: squares keep their place; the one picked gets quantities that set the right conf", () => {
   page();
@@ -44,7 +43,7 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   assert(square("wood").classList.contains("yes") && square("stone").classList.contains("off"));
   (square("stone") as Pressed).onclick();
   assertEquals(v.ui.item, "stone");
-  const press = (cls: string, n = 0) => at(draw(), cls)[n] as Pressed;
+  const press = (way: string, n = 0) => all(draw(), (e) => e.dataset.change === way)[n] as Pressed;
   press("more").onclick();
   assertEquals(sent, [{ type: "configure", id: 7, set: { stacks: { wood: 1, stone: 1 } } }]);
   p.conf = { stacks: { stone: 1, wood: 99 } };

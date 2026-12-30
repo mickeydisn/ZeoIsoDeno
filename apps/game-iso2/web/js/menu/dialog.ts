@@ -19,7 +19,7 @@
  *   .dlg-row                          full-width tappable row (e.g. checkbox)
  *   .dlg-empty                        "nothing here" message
  */
-import { icon } from "../ui/icons.ts";
+import { icon } from "../../../../../libs/web/gameUi/kit/icons.ts";
 
 export interface DialogPanel {
   root: HTMLElement;

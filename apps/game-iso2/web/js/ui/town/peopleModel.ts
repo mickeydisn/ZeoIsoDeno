@@ -184,22 +184,16 @@ export function workOf(s: GameState, rules: Rules, say: Say): { groups: WorkGrou
   return { groups: list, now, places, open: Math.max(0, places - now) };
 }
 
-// ---------- people ----------
-
-// ---------- what they remember (memory.ts) ----------
+// ---------- people and what they remember (memory.ts) ----------
 
 const SPLIT_WORDS = ["marche", "travail", "attente", "repos"] as const;
 const span = (seconds: number) => seconds < 90 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
 const shares = (all: number[]) => all.map((n, i) => ({ word: SPLIT_WORDS[i], share: n }));
 
-/** One line of figures for the town; empty: nothing known yet. */
-export function townLine(s: GameState): string {
+/** The mood of the town, its mean trip and the share of the day walked; null or empty: nothing known yet. */
+export function townFigures(s: GameState): { mood: number | null; trip: string; walk: string } {
   const t = townMemory(s);
-  return [
-    t.mood === null ? "" : `Humeur ${t.mood} / 100`,
-    t.trip === null ? "" : `trajet moyen ${span(t.trip)}`,
-    t.share ? `marche ${pc(t.share[0])}` : "",
-  ].filter(Boolean).join(" · ");
+  return { mood: t.mood, trip: t.trip === null ? "" : span(t.trip), walk: t.share ? `marche ${pc(t.share[0])}` : "" };
 }
 
 export interface MemoryView {

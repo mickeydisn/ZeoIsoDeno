@@ -20,7 +20,10 @@ import { gameStore, type KeyedStore } from "./packedStore.ts";
 import { freeStore } from "./freePlay.ts";
 import { autoQuality, AZERTY, type Layout, useKeys, useLayout, loadSettings, type Settings, SETTINGS_KEY } from "./settings.ts";
 import { listenToPage } from "./sound.ts";
-import { btn, type MenuCtx } from "./menus/context.ts";
+import { type MenuCtx } from "./menus/context.ts";
+import { head, sheet, wide } from "./menus/pieces.ts";
+import { bar, note, stack, title } from "./kit/pieces.ts";
+import { pixelText } from "./kit/pixelText.ts";
 import { installShell } from "./menus/shell.ts";
 import { installTitle } from "./menus/title.ts";
 import { installFlow } from "./menus/flow.ts";
@@ -68,7 +71,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     if (ctx.modal === "settings") ctx.drawKeys();
   }).catch(() => {});
 
-  ctx.root = h("div", { class: "zm-root" });
+  ctx.root = h("div", { class: "ui menus" });
   host.append(ctx.root);
   ctx.view = "none";
   ctx.modal = null;
@@ -106,28 +109,27 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   // ---------- the layers ----------
 
-  ctx.loadBar = h("i", { style: { width: "0%" } });
-  ctx.loadText = h("p", {}, "Lecture des données…");
-  ctx.loading = h("div", { class: "zm-layer zm-loading", hidden: true },
-    h("div", { class: "zm-brand" }, h("h1", {}, "ZeoIso"), h("span", { class: "zm-rope" })),
-    h("div", { class: "zm-load-card" }, h("p", { class: "zm-load-t" }, "Le monde se prépare…"), h("span", { class: "zm-bar big" }, ctx.loadBar), ctx.loadText));
+  const loadBar = bar(0, "Chargement", "gold");
+  ctx.loadBar = loadBar.firstElementChild as HTMLElement;
+  ctx.loadText = h("p", { class: "dim" }, "Lecture des données…");
+  const brand = (...under: Node[]) => h("div", { class: "brand" }, pixelText("ZeoIso", 8), ...under);
+  ctx.loading = h("div", { class: "layer full", hidden: true },
+    brand(), h("div", { class: "load ui-box" }, title("Le monde se prépare…"), loadBar, ctx.loadText));
 
-  ctx.titleMeta = h("span", { class: "zm-meta" });
-  ctx.titleMenu = h("nav", { class: "zm-menu" });
-  ctx.title = h("div", { class: "zm-layer zm-title", hidden: true },
-    h("div", { class: "zm-brand" }, h("h1", {}, "ZeoIso"), h("span", { class: "zm-rope" }), h("p", {}, "Un village à bâtir, au bout du monde.")), ctx.titleMenu);
+  ctx.titleMeta = h("div", { class: "ui-well" });
+  ctx.titleMenu = h("nav", { class: "body ui-scroll list" });
+  ctx.title = h("div", { class: "layer shade", hidden: true }, brand(h("p", {}, "Un village à bâtir, au bout du monde.")), sheet("", ctx.titleMenu));
 
-  ctx.storyText = h("div", { class: "zm-story-t" });
-  ctx.story = h("div", { class: "zm-layer zm-story", hidden: true, tabIndex: 0 },
-    ctx.storyText, h("p", { class: "zm-story-h" }, "Clique ou appuie sur une touche"), btn("Jouer", () => ctx.endStory(), "primary big zm-skip"));
+  ctx.storyText = stack();
+  ctx.story = h("div", { class: "layer full story", hidden: true, tabIndex: 0 },
+    ctx.storyText, note("Clique ou appuie sur une touche"), wide("Jouer", () => ctx.endStory(), "go", { do: "skip" }));
 
-  ctx.pauseMenu = h("nav", { class: "zm-menu" });
-  ctx.pause = h("div", { class: "zm-layer zm-pause zm-dim", hidden: true },
-    h("section", { class: "zm-panel zm-small" }, h("h2", {}, "Pause"), h("span", { class: "zm-rope" }), ctx.pauseMenu, h("p", { class: "zm-dimtext" }, "Le temps du jeu est arrêté.")));
+  ctx.pauseMenu = h("nav", { class: "body ui-scroll list" });
+  ctx.pause = h("div", { class: "layer veil", hidden: true }, sheet("", head("Pause"), ctx.pauseMenu, h("footer", { class: "ui-foot" }, note("Le temps du jeu est arrêté."))));
 
-  ctx.modalBox = h("section", { class: "zm-panel zm-wide", attrs: { role: "dialog" } });
-  ctx.modalLayer = h("div", { class: "zm-layer zm-modal-layer zm-dim", hidden: true }, ctx.modalBox);
-  ctx.toast = h("div", { class: "zm-toast", hidden: true });
+  ctx.modalBox = h("section", { class: "sheet wide tall ui-box", attrs: { role: "dialog" } });
+  ctx.modalLayer = h("div", { class: "layer veil over", hidden: true }, ctx.modalBox);
+  ctx.toast = h("div", { class: "toast ui-box", hidden: true });
   ctx.root.append(ctx.loading, ctx.title, ctx.story, ctx.pause, ctx.modalLayer, ctx.toast);
   installTitle(ctx);
   installFlow(ctx);
@@ -138,7 +140,6 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   // le jeu seul : la barre de chargement couvre le monde jusqu'au titre
   ctx.shown = 0;
   ctx.setView("loading");
-  document.documentElement.classList.add("jeu-menus");
   return {
     start() {
       ctx.started = true;

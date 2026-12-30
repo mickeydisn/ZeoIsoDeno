@@ -57,7 +57,7 @@ function setup() {
 Deno.test("the window has its tabs, one row for each work part, and nothing that unfolds", () => {
   const { find, part, tab } = setup();
   assertEquals(find((e) => e.attrs.role === "tab").map((e) => e.textContent), ["Ateliers", "Amélioration"]);
-  assertEquals(find((e) => e.classList.contains("i2-grow-row")).length, 2);
+  assertEquals(find((e) => e.classList.contains("bw-row")).length, 2);
   assert(part(101) && part(102));
   const named = () => {
     assertEquals(find((e) => e.tag === "details"), []);
@@ -67,7 +67,7 @@ Deno.test("the window has its tabs, one row for each work part, and nothing that
   // the size only, in its own tab: no number of workers for the whole building
   tab("amelioration");
   named();
-  assertEquals(find((e) => e.classList.contains("i2-q-meters")).length, 1);
+  assertEquals(find((e) => e.dataset.group === "meters").length, 1);
 });
 
 Deno.test("recipes are ticked one by one, and one stays", () => {
@@ -100,7 +100,7 @@ Deno.test("recipes are ticked one by one, and one stays", () => {
   assertEquals(ids(), all);
   assertEquals(tick(0).attrs["aria-disabled"], "false");
   // the row was not picked by these clicks
-  assertEquals(find((e) => e.classList.contains("i2-grow-row") && e.classList.contains("on")), []);
+  assertEquals(find((e) => e.classList.contains("bw-row") && e.classList.contains("on")), []);
 });
 
 Deno.test("the limits shown are those of the recipes made, and one that is set is kept when its recipe is unticked", () => {
@@ -197,12 +197,10 @@ function cardsOf(build: string, done: { kind: string; n: number }[], mode: "buil
   const press = (test: (e: El) => boolean) => (dialog.all().find(test) as unknown as { onclick(): void }).onclick();
   press((e) => e.dataset.tab === "amelioration");
   press((e) => e.dataset.mode === mode);
-  return new Map(dialog.all().filter((e) => e.dataset.kind && (e.classList.contains("i2-pick") || e.classList.contains("i2-q-card"))).map((e) => {
-    // a quarter's cards to build have their own lines and say their reason in the place of the cost
-    const q = e.classList.contains("i2-q-card");
-    const shown = q ? e.all().find((x) => x.className === "lines")!.all().filter((x) => x.tag === "small").map((x) => x.textContent) : e.all().filter((x) => x.classList.contains("i2-delta")).map((x) => x.textContent);
-    assert(shown.length <= (q ? 5 : 4), `${e.dataset.kind}: ${shown}`);
-    const why = q ? (e.classList.contains("shut") ? e.all().find((x) => x.className === "cost")!.textContent : undefined) : e.all().find((x) => x.classList.contains("why"))?.textContent;
+  return new Map(dialog.all().filter((e) => e.dataset.kind && e.classList.contains("ui-tile")).map((e) => {
+    const shown = e.all().find((x) => x.className === "gains")?.all().filter((x) => x.tag === "small").map((x) => x.textContent) ?? [];
+    assert(shown.length <= 4, `${e.dataset.kind}: ${shown}`);
+    const why = e.all().find((x) => x.classList.contains("why"))?.textContent;
     return [e.dataset.kind!, { why, shown, all: [...shown, ...(e as unknown as { title: string }).title.split("\n").slice(1)] }];
   }));
 }
@@ -317,7 +315,7 @@ Deno.test("each piece has the age it comes from; a filter shows the blocks of on
   d.render(s);
   tab("amelioration");
   // the cards of a quarter are filtered by what a block is for
-  const names = () => find((e) => e.classList.contains("i2-q-card")).map((e) => e.dataset.kind);
+  const names = () => find((e) => e.classList.contains("ui-tile")).map((e) => e.dataset.kind);
   const filter = (id: string) => (find((e) => e.tag === "button" && e.dataset.kinds === id)[0] as unknown as { onclick(): void }).onclick();
   const all = names(), role = (k: string) => def("grow_home2").grows!.kinds.find((x) => x.id === k)!.role;
   filter("d");
@@ -328,7 +326,7 @@ Deno.test("each piece has the age it comes from; a filter shows the blocks of on
   const mode = find((e) => e.dataset.mode === "level")[0] as unknown as { onclick(): void };
   mode.onclick();
   const level = find((e) => e.dataset.change === "level")[0];
-  assertEquals(level.all().find((e) => e.className === "i2-age")?.textContent, "Âge 2");
+  assertEquals(level.all().find((e) => e.className === "corner")?.textContent, "Âge 2");
 });
 
 Deno.test("a piece is taken down only once the generator said the building closes without it", () => {

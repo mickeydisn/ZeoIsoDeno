@@ -335,7 +335,7 @@
           "effort": "L",
           "where": [
             "apps/game-iso2/web/js/ui/dialogs/growImprove.ts",
-            "apps/game-iso2/web/js/ui/dialogs/cards.ts",
+            "libs/web/gameUi/kit/pieces.ts",
             "apps/game-iso2/web/js/ui/dialogs/growView.ts",
             "libs/web/gameUi/build/gains.ts",
             "apps/game-iso2/web/js/ui/dialogs/growOrder.ts",

@@ -10,6 +10,7 @@ import { loadNow } from "./storeFlow.ts";
 import { loadFactor } from "./traffic.ts";
 import { amountOf, takeFrom } from "./piles.ts";
 import { routeBetween } from "./links.ts";
+import { leftByTrain } from "./mono/pickup.ts";
 import { goTo } from "./walking.ts";
 import { returnRoom } from "./leaving.ts";
 import { inCapOf } from "./workshopStock.ts";
@@ -56,7 +57,9 @@ export function load(c: Ctx, cit: Citizen, depot: Placed) {
   const list = isSchool(c, depot) ? depot.input : isHeap(c, depot, trip.item) ? depot.by! : depot.store;
   const have = isSchool(c, depot)
     ? Math.floor((amountOf(list, trip.item) - stocked(c, work, trip.item, cit)) / 2)
-    : amountOf(list, trip.item) - keptOf(depot, trip.item);
+    : isHeap(c, depot, trip.item)
+    ? amountOf(list, trip.item) - keptOf(depot, trip.item)
+    : leftByTrain(c, depot, work.id, trip.item, amountOf(list, trip.item) - keptOf(depot, trip.item));
   const way = routeBetween(c, depot.id, work.id);
   const n = Math.min(loadOf(c, cit) * loadFactor(c.s, c.rules, way), room, have);
   if (n <= 0 || !way) return waitHere(cit, depot.id);

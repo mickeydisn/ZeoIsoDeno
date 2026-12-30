@@ -1,6 +1,4 @@
-/// <reference lib="dom" />
 /** One short card the first time a system opens. Seen cards are remembered in the browser. */
-import { h } from "../../dom.ts";
 import { visitNow } from "@iso-engine/game/visits.ts";
 import { hasPower } from "@iso-engine/game/power.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
@@ -38,43 +36,36 @@ export function nextHelp(s: GameState, rules: Rules, seen: ReadonlySet<string>):
   return HELPS.find((x) => !seen.has(x.id) && x.open(s, rules));
 }
 
+/** Which card asks to be read; the left column of the page draws it. */
 export class HelpCard {
-  readonly root = h("div", { class: "hp-card", hidden: true });
   private wait = 0;
   private help: Help | null = null;
-  private seen = new Set<string>();
+  private quiet = false;
 
-  /** The card asking to be read, or null: for a screen that draws it itself. */
+  /** The card asking to be read, or null. */
   get current(): Help | null {
-    return this.root.hidden || this.root.classList.contains("quiet") ? null : this.help;
+    return this.quiet ? null : this.help;
   }
 
   /** "Compris": not shown again. */
   understood(): void {
     if (!this.help) return;
-    gameStore().setItem(HELP_KEY, [...this.seen, this.help.id].join(","));
-    this.root.hidden = true;
+    gameStore().setItem(HELP_KEY, [...this.seen(), this.help.id].join(","));
+    this.help = null;
     this.wait = 0;
-  }
-
-  constructor() {
-    this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
   }
 
   /** `quiet`: the tutorial is speaking, no card then. One card at a time. */
   update(s: GameState, rules: Rules, dt: number, quiet = false): void {
-    this.root.classList.toggle("quiet", quiet);
+    this.quiet = quiet;
     if (quiet) return;
     this.wait -= dt;
-    if (this.wait > 0 || !this.root.hidden) return;
+    if (this.wait > 0 || this.help) return;
     this.wait = 2;
-    const seen = new Set<string>((gameStore().getItem(HELP_KEY) ?? "").split(",").filter(Boolean));
-    const help = nextHelp(s, rules, seen);
-    if (!help) return;
-    this.help = help;
-    this.seen = seen;
-    this.root.replaceChildren(h("h3", {}, help.title), h("p", {}, help.text), h("button", { type: "button", onclick: () => this.understood() }, "Compris"));
-    this.root.dataset.help = help.id;
-    this.root.hidden = false;
+    this.help = nextHelp(s, rules, this.seen()) ?? null;
+  }
+
+  private seen(): Set<string> {
+    return new Set((gameStore().getItem(HELP_KEY) ?? "").split(",").filter(Boolean));
   }
 }

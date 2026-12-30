@@ -1,20 +1,17 @@
 /**
- * One message at a time. The "to do" line stays; beside it only the most important box is shown, the others
+ * One message at a time. Only the most important box is shown, the others
  * wait their turn (they keep their content, a rule of style hides them). A window open hides the rank banner.
  * `pickBox` does not depend on the page: it is tested alone.
  */
 
-/** From the most important to the least: what runs out first comes first, help can wait. */
-export const BOXES = ["rank", "outing", "visit", "alerts", "order", "help"] as const;
+/** From the most important to the least: what runs out first comes first. */
+export const BOXES = ["rank", "outing", "order"] as const;
 export type Box = typeof BOXES[number];
 
 const SELECTOR: Record<Box, string> = {
-  rank: ".jeu-rank",
-  outing: ".jeu-outing",
-  visit: ".jeu-tuto .visit",
-  alerts: ".jeu-alerts",
-  order: ".zo-mini",
-  help: ".hp-card",
+  rank: ".rank-banner",
+  outing: ".outing",
+  order: ".orders-mini",
 };
 
 /** The one box to show among those that have something to say. During the first steps only a rank may speak. */

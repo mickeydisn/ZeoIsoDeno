@@ -13,8 +13,7 @@ import type { Action, WorldView } from "@iso-engine/game/types.ts";
 import { GameSession, type Store } from "../../../libs/web/gameUi/session.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/alerts.ts";
-import { rowsOf } from "../../../libs/web/gameUi/flowsPanel.ts";
-import { Hotbar, hotbarKey, PATH, SLOTS } from "../../../libs/web/gameUi/hotbar.ts";
+import { rowsOf } from "../../../libs/web/gameUi/flowsNow.ts";
 import { clickAmount, sortBag, tabOf, useCode } from "../../../libs/web/gameUi/bagLogic.ts";
 import { chainOf, isNextAge, questsOf } from "../../../libs/web/gameUi/quests.ts";
 import { History, HISTORY_SIZE, type Piece } from "../../../libs/web/gameUi/undo.ts";
@@ -116,30 +115,6 @@ Deno.test("alertes : trois lignes au plus, une par cause, les rouges d'abord", (
   assertEquals(list[0].ids.length, 2);
   // rien d'arrêté : aucune alerte
   assertEquals(alertsOf(game().state, rules, say), []);
-});
-
-Deno.test("barre rapide : 9 cases, gardée par monde, case libre, clic droit vide", () => {
-  const store = fakeStore();
-  const bar = new Hotbar(store, "mondeA");
-  assertEquals(bar.slots.length, SLOTS);
-  assertEquals(bar.put("hut"), 0);
-  assertEquals(bar.put("campfire"), 1);
-  assertEquals(bar.put("hut"), 0); // déjà là
-  bar.set(4, PATH);
-  bar.set(5, "hut"); // il quitte la case 0
-  assertEquals(bar.slots.slice(0, 6), [null, "campfire", null, null, PATH, "hut"]);
-  bar.clear(1);
-  assertEquals(bar.slots[1], null);
-  // une autre session du même monde la retrouve, un autre monde non
-  assertEquals(new Hotbar(store, "mondeA").slots, bar.slots);
-  assertEquals(new Hotbar(store, "mondeB").slots, Array(SLOTS).fill(null));
-  // une sauvegarde abîmée ne casse rien
-  store.setItem(hotbarKey("mondeC"), "{pas du json");
-  assertEquals(new Hotbar(store, "mondeC").slots, Array(SLOTS).fill(null));
-  // barre pleine : put rend -1
-  const full = new Hotbar(fakeStore(), "x");
-  for (let i = 0; i < SLOTS; i++) full.set(i, `b${i}`);
-  assertEquals(full.put("hut"), -1);
 });
 
 Deno.test("annuler : poser, Ctrl+Z, le sac est revenu au même compte ; refaire le repose", () => {

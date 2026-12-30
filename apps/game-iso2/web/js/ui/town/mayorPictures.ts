@@ -6,7 +6,7 @@ import { hallOf, quartersOf } from "@iso-engine/game/cityMayor/hall.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import { worldPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { mapData } from "../../../../../../libs/web/gameUi/map/mapData.ts";
-import { basePicture } from "../../../../../../libs/web/gameUi/map/mapCanvas.ts";
+import { basePicture } from "../../../../../../libs/web/gameUi/map/basePicture.ts";
 import { castLabel } from "../../play/cast.ts";
 import thumbs from "./mayorThumbs.json" with { type: "json" };
 
@@ -39,7 +39,7 @@ function city(s: GameState, rules: Rules): HTMLElement | null {
   const at = hall.cells[0], half = Math.ceil(reach(s, rules, at) * WIDE / HIGH);
   const key = `${s.seed}:${at.x},${at.y}:${half}:${s.placed.length}:${Object.keys(s.paths).length}:${growStamp(s.placed)}`;
   if (kept?.key === key) return kept.view;
-  const view = Object.assign(document.createElement("canvas"), { className: "i2-mayor-map", width: WIDE, height: HIGH });
+  const view = Object.assign(document.createElement("canvas"), { className: "town-map", width: WIDE, height: HIGH });
   view.setAttribute("role", "img");
   view.setAttribute("aria-label", "La ville vue de haut");
   const whole = basePicture({ ...mapData(s, rules), home: at, half }, s, rules, WIDE);

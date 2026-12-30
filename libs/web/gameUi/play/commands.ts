@@ -30,5 +30,4 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   journal: (p) => p.screen.hud.toggleJournal(),
   aide: (p) => p.screen.hud.toggleHelp(),
   // Shift keeps what is in hand in the slot; Alt belongs to the browser
-  ...Object.fromEntries(Array.from({ length: 9 }, (_, i): [string, Command] => [`case${i + 1}`, (p, held) => held.alt || p.hand.useSlot(i, held.shift)])),
 };

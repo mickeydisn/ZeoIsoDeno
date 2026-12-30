@@ -5,7 +5,8 @@
 export type Detail = 0 | 1 | 2;
 
 /** Milliseconds a picture may cost at 60 pictures a second (twice as much at 30), and the longest usual wait between two of them (60 a second, with some room). */
-export const COST = 4, WAIT = 1000 / 55;
+export const COST = 4;
+const WAIT = 1000 / 55;
 /** Pictures looked at together; as many groups in a row must be too slow. */
 const GROUP = 90, ROWS = 2;
 /**

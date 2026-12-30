@@ -14,17 +14,17 @@ import { sizeOf } from "@iso-engine/game/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
-import { icon, type IconName, picture } from "../icons.ts";
+import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
-import { card, cards, prices } from "./cards.ts";
+import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { apart, bar as gauge, button, choices, note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { Delayed } from "./delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import { CHECKING, closedWhy, type GrowView, kindAge } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "./improve.ts";
-import { note } from "./squares.ts";
 import { quarterBuild, quarterTop } from "./quarterTab.ts";
-import { choices } from "./three.ts";
 
 /** The picture of a kind of piece: the building whose work it does, else what it gives. */
 function art(v: GrowView, k: GrowKind): HTMLElement {
@@ -35,22 +35,20 @@ function art(v: GrowView, k: GrowKind): HTMLElement {
   return icon(name);
 }
 
-/** One segment for each unit it could ever have: done, ordered, free, and dim for what its level still blocks. */
-function size(v: GrowView): HTMLElement {
+/** How many units it has, of those its level allows. */
+function size(v: GrowView): HTMLElement[] {
   const done = counted(v.g, v.p.grow!.done), ordered = counted(v.g, v.units), cap = sizeOf(v.def, v.p);
-  return h("div", { class: "i2-grow-gauge" }, h("div", { class: "i2-line" }, h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} morceaux`)),
-    h("div", { class: "i2-grow-size" }, ...Array.from({ length: v.g.max }, (_, i) => h("i", { class: i < done ? "done" : i < done + ordered ? "ordered" : i >= cap ? "locked" : "" }))));
+  return [apart(h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} morceaux`)), gauge((done + ordered) / cap)];
 }
 
 /** Which of these ages are shown, and the buttons that choose one (none when all are the same). */
 function byAge(v: GrowView, list: number[]): { shown: (age: number) => boolean; bar: HTMLElement[] } {
   const ages = [...new Set(list)].sort((a, b) => a - b), { ui } = v;
   const on = ages.length > 1 && ages.includes(ui.kindAge!) ? ui.kindAge : null;
-  const button = (age: number | null, text: string, title: string) =>
-    h("button", { type: "button", class: on === age ? "on" : "", title, dataset: { age: String(age ?? "") }, attrs: { "aria-pressed": String(on === age), "aria-label": title }, onclick: () => (ui.kindAge = age, v.redraw()) }, text);
+  const all = [{ id: "", label: "Tout", title: "Tous les âges" }, ...ages.map((a) => ({ id: String(a), label: String(a), title: `Âge ${a}` }))];
   return {
     shown: (age) => on === null || age === on,
-    bar: ages.length > 1 ? [h("div", { class: "i2-ages", attrs: { role: "group", "aria-label": "Âge" } }, h("span", {}, "Âge"), button(null, "Tout", "Tous les âges"), ...ages.map((a) => button(a, String(a), `Âge ${a}`)))] : [],
+    bar: ages.length > 1 ? [row(h("small", {}, "Âge"), choices(all, String(on ?? ""), (id) => (ui.kindAge = id ? Number(id) : null, v.redraw()), "age"))] : [],
   };
 }
 
@@ -66,20 +64,19 @@ function build(v: GrowView): HTMLElement[] {
   const full = v.p.built && v.room.max < v.g.max && v.room.total >= v.room.max;
   return [
     ...bar,
-    ...(open.length ? [h("h3", {}, "Disponibles"), cards(open.map((k) => {
+    ...(open.length ? [h("h3", {}, "Disponibles"), tiles(open.map((k) => {
       const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
       const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
-      const shown = { name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
-      if (full && !k.way) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
-      return card({
-        ...shown, reason: why,
+      const shown = { name: k.name, picture: art(v, k), corner: `Âge ${age(k)}`, gains: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: price(v.rules, k.cost, { s: v.s }) };
+      if (full && !k.way) return tile({ ...shown, why: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
+      return tile({
+        ...shown, why,
         cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id },
       });
     }))] : []),
-    ...(shut.length ? [h("h3", {}, "À rechercher"), cards(shut.map((k) => {
-      const why = closedWhy(v.rules, v.g, v.room, k.id);
-      return card({ name: k.name, picture: art(v, k), age: age(k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), locked: true, reason: why, cls: "unsearched", title: `${why} : voir la recherche`, data: { study: k.unlock!, kind: k.id } });
-    }))] : []),
+    ...(shut.length ? [h("h3", {}, "À rechercher"), tiles(shut.map((k) =>
+      // the click is read by the window (`data-study`)
+      tile({ name: k.name, picture: art(v, k), shut: closedWhy(v.rules, v.g, v.room, k.id), data: { study: k.unlock!, kind: k.id }, press: () => {} })))] : []),
   ];
 }
 
@@ -96,9 +93,9 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
     return next < 0 || cutLoss(v.s, v.rules, v.p, [...units, next]).why ? [] : [[...units, next]];
   }));
   return [
-    note("Un clic sur une carte, ou sur une partie du bâtiment, la démolit."),
+    note("Un clic sur une carte, ou sur une partie du bâtiment, la démolit. 3 s pour annuler."),
     ...bar,
-    cards(kinds.map(({ kind, n, why }) => {
+    tiles(kinds.map(({ kind, n, why }) => {
       const k = kindOf(kind);
       const chosen = view?.loss?.kinds.find((x) => x.kind === kind)?.n ?? 0, units = view?.units ?? [];
       // one more of this kind, with what is chosen already
@@ -122,25 +119,31 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
         ...(alone?.moving ? [{ text: `${alone.moving} habitant${alone.moving > 1 ? "s" : ""} à reloger`, down: true }] : []),
         ...(moved ? [{ text: `${moved} pièces à ranger ailleurs`, down: true }] : []),
       ];
-      return card({
-        name: k.name, picture: art(v, k), age: age(k), count: n, lines: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
-        cost: no || next < 0 ? null : prices(v.rules, one, undefined, one.length ? "Rendu :" : "Rien à rendre") ?? h("span", { class: "i2-prices" }, "Rien à rendre"),
-        reason: no ? say(v.rules, no.code, no.vars) : shape || (checking ? CHECKING : ""), cls: `down${chosen ? " going" : ""}${shape ? " blocked" : ""}`,
-        title: no ? say(v.rules, no.code, no.vars) : shape || `Démolir : ${k.name}`, disabled: !!no || !!shape || checking || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
+      const said = no ? say(v.rules, no.code, no.vars) : "";
+      return tile({
+        name: k.name, picture: art(v, k), corner: `Âge ${age(k)}`, mark: `×${n}`, gains: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
+        cost: no || next < 0 ? null : one.length ? price(v.rules, one, { text: "Rendu :" }) : h("small", {}, "Rien à rendre"),
+        why: said || shape || (checking ? CHECKING : ""), cls: shape ? "blocked" : "", on: chosen ? true : undefined,
+        title: said || shape || `Démolir : ${k.name}`, disabled: !!no || !!shape || checking || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
       });
     })),
-    ...(v.def.removable ? [] : [cards(demolishCard(v, wait, "Tout le bâtiment"))]),
+    ...(v.def.removable ? [] : [tiles(demolishCard(v, wait, "Tout le bâtiment"))]),
   ];
 }
 
 /** The flag of the quarter: to plant, to move or to take away. Only those that lay out their own streets heed it. */
 function flagLine(v: GrowView, flag: GrowFlag | null): HTMLElement[] {
   if (!flag || v.starting || !followsGround(v.g.config) || counted(v.g, v.p.grow!.done) >= v.g.max) return [];
-  const button = (what: string, text: string, title: string) => h("button", { type: "button", class: "i2-go", title, dataset: { do: `flag:${what}` } }, text);
-  if (flag.waiting === v.p.id) return [h("div", { class: "i2-line i2-wait i2-flag", attrs: { role: "status" } }, h("b", {}, "Touche la carte : le quartier grandira plutôt de ce côté."), button("keep", "Annuler", "Ne rien changer"))];
+  const small = (what: string, text: string, title: string) => button({ text, mini: true, title, data: { do: `flag:${what}` } });
+  if (flag.waiting === v.p.id) {
+    const line = apart(h("b", { class: "gold" }, "Touche la carte : le quartier grandira plutôt de ce côté."), small("keep", "Annuler", "Ne rien changer"));
+    line.setAttribute("role", "status");
+    line.classList.add("bw-flag");
+    return [line];
+  }
   const up = v.p.grow!.flag;
-  return [h("div", { class: "i2-line i2-wait" }, h("span", {}, up ? "Il grandit plutôt vers son drapeau." : "Il grandit où le terrain est le meilleur."),
-    button("put", up ? "Déplacer le drapeau" : "Planter un drapeau", "Choisir sur la carte de quel côté il grandit"), ...(up ? [button("off", "Retirer", "Retirer le drapeau")] : []))];
+  return [apart(h("small", {}, up ? "Il grandit plutôt vers son drapeau." : "Il grandit où le terrain est le meilleur."),
+    row(small("put", up ? "Déplacer le drapeau" : "Planter un drapeau", "Choisir sur la carte de quel côté il grandit"), up ? small("off", "Retirer", "Retirer le drapeau") : null))];
 }
 
 export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delayed, flag: GrowFlag | null = null): HTMLElement[] {
@@ -151,15 +154,15 @@ export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delaye
   })];
   const more = levelNotes(v);
   if (ui.mode === "level" && !better.length) ui.mode = "build";
-  const mode = (m: typeof ui.mode, label: string) => ({ label, on: ui.mode === m, data: { mode: m }, press: () => (ui.mode = m, v.redraw()) });
+  const modes: { id: typeof ui.mode; label: string }[] = [...(better.length ? [{ id: "level" as const, label: "Améliorer" }] : []), { id: "build", label: "Construire" }, { id: "down", label: "Démolir" }];
   const level = () => {
     const { shown, bar } = byAge(v, better.map((x) => x.age!));
-    return [...bar, cards(better.filter((x) => shown(x.age!)).map((x) => x.card)), ...more];
+    return [...bar, tiles(better.filter((x) => shown(x.age!)).map((x) => x.card)), ...more];
   };
   const quarter = !!v.room.quarter;
   return [
-    ...(quarter ? quarterTop(v) : [size(v)]),
-    choices("Amélioration", [...(better.length ? [mode("level", "Améliorer")] : []), mode("build", "Construire"), mode("down", "Démolir")], "modes"),
+    ...(quarter ? quarterTop(v) : size(v)),
+    choices(modes, ui.mode, (m) => (ui.mode = m, v.redraw()), "mode"),
     ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : [...flagLine(v, flag), ...(quarter ? quarterBuild(v) : build(v))]),
   ];
 }

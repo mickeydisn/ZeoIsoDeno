@@ -2,8 +2,9 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { MONORAIL } from "../../../libs/engine/generator/voxelBuilding/kits/monorailKit.ts";
 import { MONO_DRAWINGS, type MonoKit, monoSlices } from "../../../libs/engine/registry/monoLabels.ts";
-import type { MonoTile, MonoTrain, Side } from "../../../libs/engine/game/mono/types.ts";
+import type { Mono, MonoTile, MonoTrain, Side } from "../../../libs/engine/game/mono/types.ts";
 import { back, CAR_SPACE, pointOn } from "../../../libs/engine/game/mono/shape.ts";
+import { TrainLines } from "../web/js/play/network/trainLines.ts";
 import { Gliders } from "../web/js/play/network/motion.ts";
 import { turnTile } from "../../../libs/engine/iso/turn.ts";
 import { deckView } from "../web/js/play/network/decks.ts";
@@ -79,12 +80,11 @@ Deno.test("a signal is red while a train holds its section, and only then is the
   assert(red && red[0].label !== first[0].label);
 });
 
-Deno.test("a depot is drawn on the ground, with its name", () => {
+Deno.test("a depot is drawn on the ground", () => {
   const s = state({});
   s.mono!.stations = [{ id: 1, kind: "depot", name: "Dépôt 1", of: 0, x: 0, y: 0, turn: 0, level: 0 }];
   const things = stationThings(s, flat) as any[];
   assert(things.filter((t) => t.kind === "sprite").every((t) => t.label.includes("depots") && t.y >= 0));
-  assertEquals(things.at(-1).text, "Dépôt 1");
 });
 
 Deno.test("over a road the raised line stands on four posts and a frame, the near post over who walks there", () => {
@@ -131,4 +131,23 @@ Deno.test("a train in a depot is not drawn, nor the cars at the far end of it", 
   assertEquals([...cars()], ["0"]);
   s.mono!.trains = [{ ...train, depot: 1, tiles: [] }];
   assertEquals(cars().size, 0);
+});
+
+Deno.test("the lines over the map: one a leg, the way back thinner, a badge a train, nothing once closed", () => {
+  const track = Object.fromEntries(Array.from({ length: 10 }, (_, x) => [`${x},0`, tile(0, 0, 2)]));
+  const stations = [1, 2].map((id) => ({ id, kind: "stop", x: (id - 1) * 8, y: 0, turn: 0, of: 1, level: 0, name: `S${id}` }));
+  const orders = [1, 2].map((station) => ({ station, take: "none", drop: false, until: "done" }));
+  const mono = { track, signals: {}, stations, lines: [{ id: 3, name: "L", colour: 0, orders }], trains: [{ id: 4, name: "Train 1", wagons: 1, line: 3, tiles: ["2,0", "3,0", "4,0", "5,0"], at: 3 }] } as unknown as Mono;
+  const open = { line: null, train: null, from: null, to: null, picking: false }, lines = new TrainLines();
+  const made = lines.update(mono, open);
+  assertEquals(made["train-lines"].map((m) => m.shape === "line" && [m.width, m.alpha]), [[8, 1], [4.5, 1]]);
+  assertEquals(made["train-badges"].map((m) => m.shape === "dot" && m.text), ["1"]);
+  // the names of the stations come and go with the lines
+  assertEquals(made["train-names"].map((m) => m.shape === "text" && m.text), mono.stations.filter((x) => x.with === undefined).map((x) => x.name));
+  assert(!stationThings({ paths: {}, mono } as unknown as MonoState, flat).some((x) => x.kind === "mark"));
+  assert(!("train-lines" in lines.update(mono, open)));
+  const picking = lines.update(mono, { ...open, from: 1, picking: true })["train-lines"];
+  assertEquals(picking.map((m) => m.shape === "line" ? m.alpha : m.shape), [0.25, 0.25, "dot", "dot"]);
+  assertEquals(lines.update(mono, null), { "train-lines": [], "train-names": [], "train-badges": [] });
+  assertEquals(lines.update(mono, null), {});
 });

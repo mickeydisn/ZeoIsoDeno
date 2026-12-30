@@ -2,15 +2,15 @@
  * The robot of the tests: the hands of the mayor (libs/engine/game/mayor/hands.ts) as the player of a game of its own.
  * What takes time is played at once, second by second.
  */
-import { Hands } from "../../../../libs/engine/game/mayor/hands.ts";
-import type { Land } from "../../../../libs/engine/game/mayor/land.ts";
-import type { Sight } from "../../../../libs/engine/game/mayor/sight.ts";
-import type { Steps } from "../../../../libs/engine/game/mayor/steps.ts";
+import { Hands } from "../../../../libs/engine/game/mayor/act/hands.ts";
+import type { Land } from "../../../../libs/engine/game/mayor/place/land.ts";
+import type { Sight } from "../../../../libs/engine/game/mayor/see/sight.ts";
+import type { Steps } from "../../../../libs/engine/game/mayor/act/steps.ts";
 import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, GameEvent, GameState, Rules } from "../../../../libs/engine/game/types.ts";
 import { generate } from "./generate.ts";
 
-export { dist } from "../../../../libs/engine/game/mayor/hands.ts";
+export { dist } from "../../../../libs/engine/game/mayor/act/hands.ts";
 
 export class Player extends Hands {
   s: GameState;
@@ -54,8 +54,8 @@ export class Player extends Hands {
       const step = work.next();
       if (step.done) return step.value;
       for (let left = step.value; left > 1e-9; left -= 1) {
-        this.send({ type: "tick", dt: Math.min(1, left) });
-        this.seen?.(this.s);
+        const events = this.send({ type: "tick", dt: Math.min(1, left) });
+        this.seen?.(this.s, events);
         const t = performance.now();
         this.watch?.(this.s);
         this.ms.watch += performance.now() - t;

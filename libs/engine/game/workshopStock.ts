@@ -33,7 +33,9 @@ function shopsOf(s: GameState, rules: Rules, quarter: number): number {
  */
 export function inCapOf(s: GameState, rules: Rules, p: Placed, item: string, w: { inCap: number; caps?: Record<string, number> } | undefined = intakeOf(rules, p)): number {
   if (!w) return 0;
-  const base = w.caps?.[item] ?? w.inCap, set = rules.settings.workshopStock;
-  if (!set || !p.part || !buildOf(rules, p.build)?.workshop || !placedOf(s, p.part.of)) return base;
-  return Math.max(base, Math.min(set.most, Math.floor(base * (1 + set.perWorkshop * shopsOf(s, rules, p.part.of)))));
+  const own = w.caps?.[item] ?? w.inCap, quay = rules.settings.mono?.stopStock, workshop = !!p.part && !!buildOf(rules, p.build)?.workshop;
+  // a stop of the monorail beside it: what a train leaves
+  const base = quay && workshop && s.mono?.stations.some((x) => x.of === p.part!.of) ? Math.max(own, quay) : own, set = rules.settings.workshopStock;
+  if (!set || !p.part || !workshop || !placedOf(s, p.part.of)) return base;
+  return Math.max(base, Math.min(set.most, Math.floor(own * (1 + set.perWorkshop * shopsOf(s, rules, p.part.of)))));
 }

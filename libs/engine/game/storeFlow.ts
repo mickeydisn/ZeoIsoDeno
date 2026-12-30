@@ -14,6 +14,7 @@ import { route } from "./graph.ts";
 import { addTo, amountOf, depotRoom } from "./piles.ts";
 import { type Promised, promisedBy } from "./promised.ts";
 import { distanceBetween, routeBetween } from "./links.ts";
+import { leftByTrain } from "./mono/pickup.ts";
 import type { Ctx } from "./ctx.ts";
 import type { Citizen, GameState, Placed, Rules } from "./types.ts";
 
@@ -47,7 +48,7 @@ function roomAt(c: Ctx, p: Promised, d: Placed, item: string): number {
 /** The pieces one trip would take (`full`: a whole load, or all the room there is); null: no trip. */
 function amountFor(c: Ctx, p: Promised, load: number, source: Placed, dest: Placed, item: string): { n: number; full: boolean } | null {
   if (!allowed(source, dest) || !takes(c.rules, dest, item)) return null;
-  const have = haveOf(p, source, item);
+  const have = leftByTrain(c, source, dest.id, item, haveOf(p, source, item));
   if (have <= 0) return null;
   const room = roomAt(c, p, dest, item);
   if (room <= 0 || distanceBetween(c, source.id, dest.id) === Infinity) return null;

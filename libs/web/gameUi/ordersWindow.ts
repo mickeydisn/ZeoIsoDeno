@@ -9,7 +9,10 @@ import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rules.ts";
 import { perMinute } from "@iso-engine/game/stats.ts";
 import type { Action, GameState, OrderDef, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../itemIcons.ts";
+import { itemPicture } from "./kit/goods.ts";
+import { pixelText } from "./kit/pixelText.ts";
+import { bar, button, closeButton, note, say } from "./kit/pieces.ts";
+import { tile, tiles } from "./kit/tile.ts";
 
 export interface OrdersDeps {
   rules(): Rules | null;
@@ -19,18 +22,17 @@ export interface OrdersDeps {
 }
 
 export class OrdersUi {
-  readonly win = h("div", { class: "zm-orders zm-modal-layer", hidden: true });
-  readonly mini = h("button", { type: "button", class: "zo-mini", hidden: true });
-  private body = h("div", { class: "zo-body" });
-  private note = h("div", { class: "zr-note" });
+  readonly win = h("div", { class: "orders ui", hidden: true });
+  readonly mini = h("button", { type: "button", class: "orders-mini ui ui-box", hidden: true });
+  private body = h("div", { class: "win-body ui-scroll ui-stack" });
+  private note = h("p", { class: "bad", attrs: { role: "status" } });
   private sign = "";
   /** The offer already put in front of the player: it opens by itself only once. */
   private shown = "";
 
   constructor(host: HTMLElement, private d: OrdersDeps) {
-    const close = h("button", { type: "button", class: "zr-x", dataset: { close: "1" }, attrs: { "aria-label": "Fermer" } }, "✕");
-    this.win.append(h("section", { class: "zm-panel zo-panel", attrs: { role: "dialog", "aria-label": "Commandes de la capsule" } },
-      h("header", { class: "zr-head" }, h("h2", {}, "Commandes de la capsule"), h("u", {}), close), this.body, this.note));
+    this.win.append(h("section", { class: "orders-box ui-box", attrs: { role: "dialog", "aria-label": "Commandes de la capsule" } },
+      h("header", { class: "ui-head" }, pixelText("Commandes de la capsule"), h("span", { class: "said" }), closeButton(() => this.close())), this.body, this.note));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
     this.mini.addEventListener("click", () => this.open());
     host.append(this.win, this.mini);
@@ -59,14 +61,12 @@ export class OrdersUi {
   }
 
   private click(t: HTMLElement): void {
-    if (t.closest("[data-close]")) return this.close();
     const b = t.closest<HTMLElement>("button");
     if (!b) return;
     const { take, drop, plan, refuse } = b.dataset;
     const a: Action | null = take ? { type: "takeOrder", order: take } : drop ? { type: "dropOrder" } : plan ? { type: "choosePlan", plan } : refuse ? { type: "refusePlans" } : null;
     if (!a) return;
     this.note.textContent = this.d.act(a);
-    this.note.className = this.note.textContent ? "zr-note bad" : "zr-note";
     if (!this.note.textContent && (plan || refuse)) return this.close();
     this.sign = "";
     this.update();
@@ -96,41 +96,38 @@ export class OrdersUi {
     // the buttons are made only when the screen changes (a button made again would lose a click)
     if (sign === this.sign) return this.live(o, rules, rate, held);
     this.sign = sign;
-    const icon = (id: string) => h("i", { class: "zr-pic", style: { "background-image": `url(${iconUrl(id)})` } });
+    const order = (id: string, text: string, under: HTMLElement[], action: HTMLElement) =>
+      say([h("b", {}, text), ...under], "", { picture: itemPicture(id), actions: [action] });
     if (offer.length) {
       this.body.replaceChildren(
-        h("p", { class: "zo-lead" }, "Commande réussie. Choisis un plan à garder."),
-        h("div", { class: "zo-cards" }, ...offer.map((id) => {
+        note("Commande réussie. Choisis un plan à garder.", "gold"),
+        tiles(offer.map((id) => {
           const u = unlockOf(rules, id)!;
-          return h("article", { class: "zo-card" }, icon(id), h("b", {}, u.name), h("p", {}, u.text), h("button", { type: "button", class: "zm-btn", dataset: { plan: id } }, "Choisir"));
+          return tile({ name: u.name, picture: itemPicture(id), note: u.text, shape: "big", data: { plan: id } });
         })),
-        h("p", { class: "zm-dimtext" }, "Un plan non pris se débloquera plus tard par la recherche."),
-        h("button", { type: "button", class: "zm-btn zo-refuse", dataset: { refuse: "1" } }, "Aucun plan (défi)"),
+        note("Un plan non pris se débloquera plus tard par la recherche."),
+        button({ text: "Aucun plan (défi)", data: { refuse: "1" } }),
       );
       return;
     }
     if (o) {
-      this.body.replaceChildren(h("div", { class: "zo-row" }, icon(o.item), h("div", {},
-        h("b", {}, o.text),
-        h("span", { class: "zo-rate" }),
-        h("span", { class: "zm-bar big" }, h("i", {})),
-        h("span", { class: "zo-held" }),
-      ), h("button", { type: "button", class: "zm-btn ghost", dataset: { drop: "1" } }, "Abandonner")));
+      this.body.replaceChildren(order(o.item, o.text, [h("span", { class: "orders-rate" }), h("span", { class: "orders-bar" }, bar(0, o.text)), h("small", { class: "orders-held" })],
+        button({ text: "Abandonner", kind: "no", data: { drop: "1" } })));
       return this.live(o, rules, rate, held);
     }
     this.body.replaceChildren(...(open.length
-      ? open.map((x) => h("div", { class: "zo-row" }, icon(x.item), h("div", {}, h("b", {}, x.text)), h("button", { type: "button", class: "zm-btn", dataset: { take: x.id } }, "Prendre")))
-      : [h("p", { class: "zm-dimtext" }, "La capsule ne demande rien pour le moment.")]));
+      ? open.map((x) => order(x.item, x.text, [], button({ text: "Prendre", kind: "go", data: { take: x.id } })))
+      : [note("La capsule ne demande rien pour le moment.")]));
   }
 
   /** What moves all the time on the order taken: the pace, the bar and the time held. */
   private live(o: OrderDef | undefined, rules: Rules, rate: number, held: number): void {
-    const line = this.body.querySelector<HTMLElement>(".zo-rate");
+    const line = this.body.querySelector<HTMLElement>(".orders-rate");
     if (!o || !line) return;
     const lost = rate < o.perMin;
-    line.className = `zo-rate ${lost ? "bad" : "ok"}`;
+    line.className = `orders-rate ${lost ? "bad" : "ok"}`;
     line.textContent = `${nameOf(rules, o.item)} : ${rate} / ${o.perMin} par minute`;
-    this.body.querySelector<HTMLElement>(".zm-bar i")!.style.width = `${Math.min(100, (held / o.seconds) * 100)}%`;
-    this.body.querySelector<HTMLElement>(".zo-held")!.textContent = lost ? `Débit trop bas : le temps repart de zéro (${o.seconds} s à tenir).` : `Temps tenu : ${held} s sur ${o.seconds}.`;
+    this.body.querySelector<HTMLElement>(".orders-bar i")!.style.width = `${Math.min(100, (held / o.seconds) * 100)}%`;
+    this.body.querySelector<HTMLElement>(".orders-held")!.textContent = lost ? `Débit trop bas : le temps repart de zéro (${o.seconds} s à tenir).` : `Temps tenu : ${held} s sur ${o.seconds}.`;
   }
 }

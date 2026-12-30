@@ -1,6 +1,5 @@
 /** The four ladders of the player's tools (axe, pick, bag, cart): what he has and the next step. Pure. */
 import { count } from "@iso-engine/game/inventory.ts";
-import { itemOf } from "@iso-engine/game/rules.ts";
 import { bestTool } from "@iso-engine/game/tools.ts";
 import { carryOf } from "@iso-engine/game/effects.ts";
 import type { Action, GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
@@ -54,4 +53,3 @@ export function toolSteps(s: GameState, rules: Rules): ToolStep[] {
 
 /** What he can pay it with, to grey the button. */
 export const inBag = (s: GameState, id: string): number => count(s.inventory, id);
-export const nameOfItem = (rules: Rules, id: string): string => itemOf(rules, id)?.name ?? id;

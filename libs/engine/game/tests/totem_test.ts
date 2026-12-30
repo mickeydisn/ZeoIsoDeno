@@ -69,8 +69,7 @@ Deno.test("totem: its site is built in stages, a picture each, then it opens age
   s = act(s, { type: "move", x: -2, y: 1 }).state;
   const put = act(s, { type: "place", build: "totem", x: -6, y: -1, r: 0, cells: rect(-6, -1, SQUARE) });
   assertEquals(refused(put.events), undefined);
-  // each stage is paid once enough people live here
-  s = { ...put.state, citizens: Array.from({ length: def.stages!.at(-1)!.people! }, (_, i) => ({ id: 100 + i, home: 0, job: null, phase: "idle", x: 0, y: 0, route: [], leg: 0, timer: 0 }) as unknown as GameState["citizens"][number]) };
+  s = put.state;
   const site = () => s.placed[0];
   const picture = () => totemParts(s, rules, site()).map((t) => t.label);
   const seen = [picture()[0]];

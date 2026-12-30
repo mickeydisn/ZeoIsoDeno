@@ -1,5 +1,5 @@
 /**
- * What the effects look like at an hour, under a sky, at a strength: plain numbers for the programs of shaders.ts.
+ * What the effects look like at an hour, under a sky, at a strength: plain numbers for the programs of shaders/.
  * Pure. The hour is the one of the light (clock.ts, `lightHour`): night until 4.8, dawn 6.6, noon 13, dusk 19.2, night at 22.
  */
 import type { EffectsStrength } from "@iso-game/protocol/sceneMessages.ts";
@@ -45,7 +45,7 @@ export interface Look {
   sunTo: [number, number];
 }
 
-export const STRENGTH: Record<EffectsStrength, number> = { light: 0.55, normal: 1, strong: 1.5 };
+const STRENGTH: Record<EffectsStrength, number> = { light: 0.55, normal: 1, strong: 1.5 };
 
 type Tone = Pick<Look, "dark" | "light" | "colour" | "sky" | "ray"> & { gold: number };
 const NIGHT: Tone = { dark: [0.95, 0.99, 1.08], light: [1, 1.02, 1.05], colour: 0.98, sky: [0.24, 0.34, 0.62], ray: [0, 0, 0], gold: 0 };
@@ -68,7 +68,7 @@ const step = (a: number, b: number, v: number): number => {
   return t * t * (3 - 2 * t);
 };
 /** The sun of an hour: how strong its shadows are, and `sunTo`. It rises in front, is on the front right at noon, and sets on the right. */
-export function sunAt(hour: number): { strength: number; to: [number, number] } {
+function sunAt(hour: number): { strength: number; to: [number, number] } {
   const h = ((hour % 24) + 24) % 24, side = Math.min(1, Math.max(-1, (h - 13) / 6)), long = 0.17 + 0.5 * Math.abs(side) ** 1.6;
   const turn = side * 0.62;
   return { strength: step(6, 7.6, h) * (1 - step(18.9, 20.2, h)), to: [Math.sin(turn) * long, -Math.cos(turn) * long] };

@@ -5,22 +5,22 @@ import type { Choice } from "@iso-engine/game/worldTypes.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../dom.ts";
 import { buildIconUrl } from "./buildIcons.ts";
+import { picture } from "./kit/icons.ts";
+import { title } from "./kit/pieces.ts";
+import { tile, tiles } from "./kit/tile.ts";
 
 const PICTURE: Record<Choice, string> = { trade: "kiosk", craft: "carpenter" };
 
 export function showChoice(s: GameState, rules: Rules, act: (a: Action) => void): void {
-  const place = toChoose(s, rules), old = document.querySelector<HTMLElement>(".jeu-choice");
+  const place = toChoose(s, rules), old = document.querySelector<HTMLElement>(".choice-card");
   if (old && old.dataset.place === place?.id) return;
   old?.remove();
   if (!place) return;
   const town = place.id.startsWith("town:");
   const card = (id: Choice) => {
     const def = rules.builds.find((b) => b.id === PICTURE[id]);
-    return h("button", { type: "button", dataset: { choice: id }, onclick: () => act({ type: "choose", id: place.id, choice: id }) },
-      def ? h("img", { src: buildIconUrl(def), alt: "" }) : null,
-      h("b", {}, CHOICES[id].name),
-      h("span", {}, town ? CHOICES[id].town : CHOICES[id].village));
+    return tile({ name: CHOICES[id].name, picture: def ? picture(buildIconUrl(def)) : h("span", {}), note: town ? CHOICES[id].town : CHOICES[id].village, shape: "big", data: { choice: id }, press: () => act({ type: "choose", id: place.id, choice: id }) });
   };
-  document.body.append(h("div", { class: "jeu-choice", dataset: { place: place.id } },
-    h("h2", {}, `${place.name} grandit ! Choisis :`), h("div", {}, card("trade"), card("craft"))));
+  document.body.append(h("div", { class: "choice-card ui ui-box", dataset: { place: place.id } },
+    title(`${place.name} grandit ! Choisis :`), tiles([card("trade"), card("craft")])));
 }

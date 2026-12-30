@@ -5,11 +5,11 @@
  *   deno test -A apps/game-iso2/tests/game_session_test.ts
  */
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { assert, assertEquals, assertAlmostEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { visibleObjectives } from "@iso-engine/game/objectives.ts";
-import { groundPoint, inReach, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
+import { inReach, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
 import { kindOf, plantName } from "../../../libs/web/gameUi/names.ts";
 import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/session.ts";
 
@@ -25,18 +25,6 @@ Deno.test("rules file with the screen's texts: 0 problem, nothing lost", () => {
   assertEquals(problems, []);
   assertEquals(checkRules(JSON.parse(formatRules(rules))).rules, rules);
   for (const code of ["ui_bag", "ui_gain", "ui_new_game", "plant_tree", "act_wood", "ui_too_far"]) assert(code in rules.texts, code);
-});
-
-Deno.test("aim: the ray meets flat and sloping ground; a ray going up meets nothing", () => {
-  const flat = groundPoint({ x: 0, y: 10, z: 10 }, { x: 0, y: -1, z: -1 }, () => 0)!;
-  assertAlmostEquals(flat.x, 0);
-  assertAlmostEquals(flat.z, 0);
-  // a hill of height 2 at z < 5: the point is on it, at its real height
-  const hill = (_x: number, z: number) => (z < 5 ? 2 : 0);
-  const p = groundPoint({ x: 0, y: 10, z: 10 }, { x: 0, y: -1, z: -1 }, hill)!;
-  assertAlmostEquals(p.y, hill(p.x, p.z), 0.02);
-  assertEquals(groundPoint({ x: 0, y: 1, z: 0 }, { x: 0, y: 1, z: 0 }, () => 0), null);
-  assertEquals(groundPoint({ x: 0, y: 10, z: 0 }, { x: 0, y: -1, z: 0 }, () => null), null);
 });
 
 Deno.test("aim: distance to a segment and reach", () => {

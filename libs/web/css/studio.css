@@ -104,3 +104,16 @@
 .save-info .menu-item { display: grid; gap: 0; text-align: left; flex-shrink: 0; }
 .save-info .menu-item small { color: var(--muted); }
 .save-info ul { margin: 4px 0; padding-left: 16px; }
+
+/* A list of actions, one line each (Building Config). */
+.st-acts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.st-acts li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.st-acts li.is-active { background: var(--hover); }
+.st-act { display: grid; grid-template-columns: 20px minmax(0, 1fr) repeat(4, 26px); align-items: center; gap: 3px; font-size: 13px; }
+.st-act b { color: var(--muted); font-weight: 600; font-size: 12px; }
+.st-act select { width: 100%; min-width: 0; }
+.st-act button { min-width: 0; min-height: 28px; padding: 0; }
+.st-act button.is-on { color: var(--accent); border-color: var(--accent); }
+.st-words { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0 2px 23px; }
+.st-words button { min-height: 22px; padding: 0 8px; font-size: 11px; border-radius: 999px; }
+.st-words select { width: 52px; min-height: 22px; font-size: 11px; }

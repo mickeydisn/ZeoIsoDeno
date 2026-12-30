@@ -15,7 +15,7 @@ import { sidePanel } from "../../../libs/web/gameUi/research/side.ts";
 import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
 import { ResearchUi } from "../../../libs/web/gameUi/researchWindow.ts";
 import { El, page } from "./stand_in_page.ts";
-import { quarterPieces } from "../../../libs/web/gameUi/research/pieces.ts";
+import { placeOf, quarterPieces } from "../../../libs/web/gameUi/research/pieces.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 knowConfigs(Object.values((await readBuildings()).configs) as never);
@@ -68,33 +68,33 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   const { ui, win, built } = window_(s);
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   ui.open();
-  const nodes = win.all().filter((e) => e.className.split(" ").includes("sv-node"));
+  const nodes = win.all().filter((e) => e.className.split(" ").includes("nd"));
   // every research once; a piece that needs none is told by the panel of its group
   assertEquals(nodes.map((e) => e.dataset.id).sort(), [...rules.unlocks, ...quarterPieces(rules)].map((u) => u.id).sort());
   // the same panels in every card, the knowledge first
-  const panels = win.all().filter((e) => e.className.split(" ").includes("sv-panel")).map((e) => e.dataset.panel);
-  const cards = win.all().filter((e) => e.className.split(" ").includes("sv-band")).length;
+  const panels = win.all().filter((e) => e.className.split(" ").includes("kp")).map((e) => e.dataset.panel);
+  const cards = win.all().filter((e) => e.className.split(" ").includes("band")).length;
   assertEquals([panels[0], panels.length], ["school", 7 * cards]);
   assertEquals(panels, Array.from({ length: cards }, () => panels.slice(0, 7)).flat());
   // every tile carries its mark, the pieces of a quarter in a frame
-  const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("sv-sign"))!.className;
+  const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("kn-sign"))!.className;
   assertEquals(["pont", "jardins", "piece_grove", "charbon", "piece_gallery2"].map(marks), [
-    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-path sv-inq", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-path sv-inq",
+    "kn-sign path", "kn-sign better", "kn-sign better", "kn-sign building inq", "kn-sign path inq",
   ]);
   // nothing is lit or dimmed before the player chooses
-  assert(nodes.every((e) => !/sv-(sel|chain|dim)/.test(e.className)));
+  assert(nodes.every((e) => !/\b(sel|chain|dim)\b/.test(e.className)));
   // it opens on the research the age asks for next
   const first = ageView(s, rules)!.goal.researches.find((r) => r.state === "startable")!;
   assertEquals(ui.chosen, first.id);
-  assert(byClass(win, "sv-side").textContent.includes(first.name));
-  for (const text of ["Savoir", "connues", "Âge 2 → 3", "Lancer : ", "Débloque"]) assert(win.textContent.includes(text), text);
+  assert(byClass(win, "kn-side").textContent.includes(first.name));
+  for (const text of ["Savoir", "connues", "Âge 2 → 3", "Lancer : ", "Ça ouvre"]) assert(win.textContent.includes(text), text);
   // the detail of the age lies over the tree, Escape closes it before the window
   click(byData(win, "detail"));
-  assert(byClass(win, "sv-sheet").textContent.includes("Totem du clan") || byClass(win, "sv-sheet").textContent.includes("Grande halle"));
+  assert(byClass(win, "kn-sheet").textContent.includes("Totem du clan") || byClass(win, "kn-sheet").textContent.includes("Grande halle"));
   assertEquals([ui.back(), ui.back(), ui.isOpen], [true, false, true]);
   // the panel already shows what the strip names: one button, not two
-  assertEquals(byData(byClass(win, "sv-strip"), "act"), undefined);
-  click(byData(byClass(win, "sv-side"), "start", first.id));
+  assertEquals(byData(byClass(win, "age-strip"), "act"), undefined);
+  click(byData(byClass(win, "kn-side"), "start", first.id));
   assertEquals([s.research?.unlock, built], [first.id, []]);
 });
 
@@ -106,15 +106,15 @@ Deno.test("a piece with no research: green with its quarter, its panel tells pri
   const piece = quarterPieces(rules).find((p) => p.kind.gives?.work)!;
   ui.open();
   const tile = () => win.all().find((e) => e.dataset.id === piece.id)!;
-  assert(tile().className.includes("sv-k-blocked"));
+  assert(tile().className.includes("st-blocked"));
   click(tile());
-  const side = byClass(win, "sv-side");
+  const side = byClass(win, "kn-side");
   for (const text of [piece.kind.name, `S’ouvre avec ${piece.build.name}`, "Donne"]) assert(side.textContent.includes(text), text);
   click(byData(side, "pick", piece.quarter.id));
   assertEquals([ui.chosen, sent], [piece.quarter.id, []]);
   s.unlocks.push(piece.quarter.id);
   ui.map.draw();
-  assert(tile().className.includes("sv-k-known"));
+  assert(tile().className.includes("st-known"));
 });
 
 Deno.test("a chosen quarter lights all its pieces; the legend highlights one mark, again clears", () => {
@@ -123,31 +123,35 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   const { ui, win } = window_(s);
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   ui.open("greniers");
-  const tiles = () => win.all().filter((e) => e.className.split(" ").includes("sv-node"));
+  const tiles = () => win.all().filter((e) => e.className.split(" ").includes("nd"));
   const has = (cls: string) => tiles().filter((e) => e.className.split(" ").includes(cls)).map((e) => e.dataset.id);
   const group = researchGroups(rules).find((g) => g.id === "greniers")!;
-  assertEquals(has("sv-sel"), ["greniers"]);
+  assertEquals(has("sel"), ["greniers"]);
   // pieces in other panels too, improvements among them
-  for (const m of group.members) if (tiles().some((e) => e.dataset.id === m.id)) assert(has("sv-chain").includes(m.id), m.id);
-  assert(has("sv-chain").includes("grenier") && has("sv-chain").includes("lampes"));
-  assert(has("sv-dim").includes("charbon"));
+  for (const m of group.members) if (tiles().some((e) => e.dataset.id === m.id)) assert(has("chain").includes(m.id), m.id);
+  assert(has("chain").includes("grenier") && has("chain").includes("lampes"));
+  assert(has("dim").includes("charbon"));
   ui.map.light("");
-  assertEquals([has("sv-dim"), has("sv-sel")], [[], []]);
+  assertEquals([has("dim"), has("sel")], [[], []]);
   // what it needs and what it opens are told apart, tiles and arrows
   ui.open("bas_fourneau");
-  assert(has("sv-in").includes("mines") && has("sv-in").includes("charbon") && has("sv-out").includes("outils_fer"));
-  assertEquals(has("sv-in").filter((id) => has("sv-out").includes(id)), []);
-  const ways = win.all().filter((e) => e.attrs["data-from"] && ["in", "out"].includes(e.attrs["data-way"])).map((e) => `${e.attrs["data-from"]}>${e.attrs["data-to"]} ${e.attrs["data-way"]}`);
-  assert(ways.includes("mines>bas_fourneau in") && ways.includes("bas_fourneau>outils_fer out"), ways.join());
+  assert(has("in").includes("mines") && has("in").includes("charbon") && has("out").includes("outils_fer"));
+  assertEquals(has("in").filter((id) => has("out").includes(id)), []);
+  // no long line: what lights in another panel is told by its tile alone
+  const panel = (id: string) => placeOf(rules, rules.unlocks.find((u) => u.id === id)!);
+  assert(win.all().filter((e) => e.attrs["data-from"]).every((e) => panel(e.attrs["data-from"]) === panel(e.attrs["data-to"])));
+  ui.open("pont");
+  const arrows = win.all().filter((e) => e.attrs["data-way"] === "in").map((e) => `${e.attrs["data-from"]}>${e.attrs["data-to"]}`);
+  assert(arrows.includes("hotte>pont"), arrows.join());
   ui.open("grenier");
-  assert(byClass(win, "sv-side").textContent.includes("Fait partie de : Les greniers"));
+  assert(byClass(win, "kn-side").textContent.includes("Fait partie de : Les greniers"));
   // what serves the whole city says no quarter
   ui.open("brouette");
-  assert(!byClass(win, "sv-side").textContent.includes("Fait partie de"));
+  assert(!byClass(win, "kn-side").textContent.includes("Fait partie de"));
   ui.open("ferme");
-  assert(byClass(win, "sv-brings").textContent.includes("Un quartier"));
+  assert(byClass(win, "kn-brings").textContent.includes("Un quartier"));
   ui.map.light("");
-  const lit = () => tiles().filter((e) => !e.className.split(" ").includes("sv-off")).map((e) => e.dataset.id);
+  const lit = () => tiles().filter((e) => !e.className.split(" ").includes("off")).map((e) => e.dataset.id);
   const better = rules.unlocks.filter((u) => kindOf(rules, u) === "better").map((u) => u.id);
   click(byData(win, "brings", "better"));
   assertEquals(lit().sort(), better.sort());
@@ -167,7 +171,7 @@ Deno.test("the queue: searched after, taken out, through study and unstudy; stop
   const [one, two] = open;
   const { ui, win, sent } = window_(s);
   ui.open(one.id);
-  const side = () => byClass(win, "sv-side");
+  const side = () => byClass(win, "kn-side");
   click(byData(side(), "start", one.id));
   assertEquals(s.research?.unlock, one.id);
   assert(side().textContent.includes("Arrêter (rien n’est perdu)"));
@@ -193,11 +197,11 @@ Deno.test("a group is folded in the panel; a blocked square is grey, none carrie
   s.unlocks.push(g.id, knowledge);
   const body = new El("div");
   body.append(...sidePanel(s, rules, g.id, { pick() {}, send() {}, build() {} }).body as unknown as El[]);
-  const fold = byClass(body, "sv-fold");
+  const fold = byClass(body, "kn-group");
   assert(fold.textContent.includes("Le groupe · "), fold.textContent);
-  const squares = fold.all().filter((e) => e.className.split(" ").includes("sv-sq"));
+  const squares = fold.all().filter((e) => e.className.split(" ").includes("ui-tile"));
   assertEquals(squares.length, g.members.length);
-  assert(squares.some((e) => e.className.includes("sv-k-possible")));
+  assert(squares.some((e) => e.className.includes("st-possible")));
   assert(!body.textContent.includes("✗"));
 });
 

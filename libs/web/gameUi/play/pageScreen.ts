@@ -4,27 +4,22 @@
  * It shows what the controller tells and sends back what the player asks; it never changes the game itself.
  */
 import type { Outing } from "@iso-engine/game/outings.ts";
-import { type Clock, clockText, sunText } from "@iso-engine/game/clock.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { bookWindow } from "../book/bookWindow.ts";
-import { cityWindow } from "../build/cityWindow.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { showChoice } from "../choiceCard.ts";
-import { DayStrip } from "../day/dayStrip.ts";
 import { dayInfo } from "../day/dayText.ts";
-import { type WindowDef, type WindowHost, Windows } from "../dock/windows.ts";
+import type { WindowHost } from "../dock/windows.ts";
 import { flyToBag } from "../flyReward.ts";
 import { freePanel } from "../freePanel.ts";
 import { HelpCard } from "../help/helpCards.ts";
-import { Hud, type HudHandlers, type Say } from "../hud.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { keyText } from "../keyTexts.ts";
 import { EndScreen } from "../launch/endScreen.ts";
 import { launchWindow } from "../launch/launchWindow.ts";
 import { mapWindow } from "../map/mapWindow.ts";
 import { FollowMap } from "../map/followMap.ts";
-import { MiniMap } from "../map/miniMap.ts";
 import { oneBox } from "../oneBox.ts";
 import { OutingView } from "../outingView.ts";
 import { rankBanner } from "../rankBanner.ts";
@@ -36,6 +31,7 @@ import { travelWindow } from "../travel/travelWindow.ts";
 import { TutorialView } from "../tutorialView.ts";
 import { type Box, clearSpot } from "./clearSpot.ts";
 import { DetailView } from "./detailView.ts";
+import type { DayFace, HudFace, MakeLook, WindowsFace } from "./hudFace.ts";
 import type { Pinned } from "./scene.ts";
 import type { Said } from "./messages.ts";
 import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
@@ -43,28 +39,13 @@ import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
 /** The pictures of what was picked fly at most this often (ms). */
 const FLY_EVERY = 450;
 
-type Face<T> = Pick<T, keyof T>;
-/** What a hud of its own also tells: the boxes of its cards, that no mark may cover. */
-type CardsFace = {
-  cards?(): Box[];
-  /** A hud that draws "À faire", the visitor and the help itself takes them: their own cards stay off the page. */
-  takeCards?(from: { tutorial: TutorialView; help?: HelpCard }): void;
-};
-/** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
-export interface ScreenLook {
-  hud: Face<Hud> & CardsFace;
-  windows: Face<Windows>;
-  day: Face<DayStrip>;
-}
-export type MakeLook = (host: HTMLElement, rules: Rules, words: Say, on: HudHandlers, windows: WindowDef[]) => ScreenLook;
-
-const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow, cityWindow];
+const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow];
 
 export class PageScreen implements PlayScreen {
-  hud!: Face<Hud>;
+  hud!: HudFace;
   tutorial: TutorialView | null = null;
-  day: Face<DayStrip> = new DayStrip();
-  windows: Face<Windows> = new Windows(WINDOWS);
+  private day!: DayFace;
+  windows!: WindowsFace;
   private rules: Rules | null = null;
   private asks!: ScreenAsks;
   private panel: ReturnType<typeof freePanel> | null = null;
@@ -72,37 +53,29 @@ export class PageScreen implements PlayScreen {
   private details = new DetailView();
   readonly ending = new EndScreen(() => this.windows.toggle("travel"));
   private cards = new HelpCard();
-  private mini = new MiniMap(() => this.windows.toggle("map"));
-  /** The small map of a page with its own look: it follows the player. The 3D page keeps its whole map. */
-  private follow: FollowMap | null = null;
+  /** The small map: it follows the player. */
+  private follow!: FollowMap;
   private playing = false;
   private flewAt = 0;
   private later: WindowHost | null = null;
 
-  /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. `look`: another hud than the one of the 3D page. */
-  constructor(private host: HTMLElement, private store: Store, private look?: MakeLook) {}
+  /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. `look`: makes the interface. */
+  constructor(private host: HTMLElement, private store: Store, private look: MakeLook) {}
 
   build(rules: Rules, asks: ScreenAsks): void {
     this.asks = asks;
-    // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens.
-    // a page with its own look cuts its pictures from sheets, each when it is shown: none is opened at the start
-    if (!this.look) for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
-    if (this.look) this.follow = new FollowMap(asks.scene, () => this.openMap());
+    this.follow = new FollowMap(asks.scene, () => this.openMap());
     const words = (code: string, vars?: Record<string, string | number>) => keyText(code, say(rules, code, vars), vars);
     this.panel = freePanel(this.host, asks.session, () => {
       const s = asks.session();
       if (s) this.hud.render(s.state);
     });
-    const own = this.look?.(this.host, rules, words, asks.hud, WINDOWS);
-    if (own) ({ hud: this.hud, windows: this.windows, day: this.day } = own);
-    else this.hud = new Hud(this.host, rules, words, asks.hud);
+    ({ hud: this.hud, windows: this.windows, day: this.day } = this.look(this.host, rules, words, asks.hud, WINDOWS));
     this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
-    this.trips = new OutingView(() => asks.goToOuting(), () =>
-      [...this.host.querySelectorAll(".jeu-tuto, .i2-left > *, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
-    if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
-    const taken = own?.hud.takeCards ? own.hud : null;
-    taken?.takeCards!({ tutorial: this.tutorial, help: this.cards });
-    this.hud.root.append(this.trips.root, ...(taken ? [this.tutorial.arrow] : [this.tutorial.root, this.tutorial.arrow]), ...(own ? (taken ? [] : [this.tutorial.apart()]) : [this.day.root]), this.windows.root, (this.follow ?? this.mini).root, this.ending.root, ...(taken ? [] : [this.cards.root]));
+    this.trips = new OutingView(() => asks.goToOuting());
+    this.keepOff(() => this.hud.cards());
+    this.hud.takeCards({ tutorial: this.tutorial, help: this.cards });
+    this.hud.root.append(this.trips.root, this.tutorial.arrow, this.windows.root, this.follow.root, this.ending.root);
     this.rules = rules;
     window.addEventListener("zeoiso-town", () => this.windows.toggle("city"));
     window.addEventListener("keydown", (e) => {
@@ -114,13 +87,12 @@ export class PageScreen implements PlayScreen {
   /** The big map; before the age that brings it, the small one shows the next zoom. */
   private openMap(): void {
     if (this.later && mapWindow.visible(this.later)) return this.windows.toggle("map");
-    this.follow!.cycle();
+    this.follow.cycle();
     this.hud.message(this.later && this.later.state.age >= 2 ? "Explore : la grande carte vient avec ta première trouvaille." : "La grande carte vient à l'âge 2.", "info");
   }
 
   /** The arrow over the ground stands off the cards, and the outing is a line of the page; the cards are measured a few times a second. */
   private keepOff(cards: () => Box[]): void {
-    this.trips.line = true;
     let taken: Box[] = [], at = -1e9;
     const now = () => performance.now() - at < 200 ? taken : (at = performance.now(), taken = cards());
     this.tutorial!.clear = (want) => {
@@ -149,25 +121,20 @@ export class PageScreen implements PlayScreen {
     this.host.classList.add("jeu");
     this.hud.show(mode === "player");
     // from the sky only the map stays
-    if (this.follow) (mode === "satellite" ? this.host : this.hud.root).append(this.follow.root);
+    (mode === "satellite" ? this.host : this.hud.root).append(this.follow.root);
     this.panel?.show(free);
   }
 
   setFree(free: boolean): void {
-    if (this.tutorial) this.tutorial.root.hidden = this.tutorial.arrow.hidden = free;
-    this.tutorial?.away(free);
+    if (this.tutorial) this.tutorial.hidden = this.tutorial.arrow.hidden = free;
     this.panel?.show(false);
-  }
-
-  clock(k: Clock, rules: Rules): void {
-    this.hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
   }
 
   detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null, pinned?: Pinned): void {
     if (!this.details.root.isConnected) this.host.append(this.details.root);
     this.details.on = on;
     this.details.update(dt, s, rules, at, pinned);
-    this.follow?.frame(dt, s, rules);
+    this.follow.frame(dt, s, rules);
   }
 
   blink(id: number): void {
@@ -178,19 +145,17 @@ export class PageScreen implements PlayScreen {
     this.hud.render(state);
     showChoice(state, rules, this.asks.hud.act);
     this.day.render(dayInfo(state, rules));
-    const later = { ...this.asks.windowHost(), ...(this.follow ? { land: this.asks.scene.land } : {}) };
+    const later = { ...this.asks.windowHost(), land: this.asks.scene.land };
     this.later = later;
     this.windows.update(later);
-    if (!this.follow) this.mini.update(later, dt);
     this.ending.update(state, rules);
     this.cards.update(state, rules, dt, !free && !state.planet && !!this.tutorial?.on);
     oneBox(this.learning);
   }
 
   outing(o: Outing | null, spot: ReturnType<Spot>, held: number, reward: string): void {
-    this.host.classList.toggle("jeu-learning", this.learning);
     this.hud.root.classList.toggle("storm", o?.kind === "storm");
-    this.trips.update(o, spot, held, reward);
+    this.trips.update(o, !!spot, held, reward);
   }
 
   teach(s: GameState, tool: string | null, spot: Spot): void {
@@ -200,7 +165,7 @@ export class PageScreen implements PlayScreen {
       target = at?.land ?? null;
       return at;
     });
-    if (this.follow) this.follow.target = target;
+    this.follow.target = target;
   }
 
   wantBridge(seed: number): void {

@@ -1,0 +1,225 @@
+/**
+ * What the mayor still has to make in this age, worked out from the rules and from what the city
+ * holds: the researches, the monuments, the workshops that lack, back to the raw resources; and how
+ * many minutes of work that is for each trade (a trade is a piece of a quarter, or a single building).
+ */
+import { difficultyOf } from "../../difficulty.ts";
+import { launchMissing } from "../../ending.ts";
+import { growCost, growMissing } from "../../growing.ts";
+import type { BuildDef, ObjectiveDef, Stack, UnlockDef } from "../../types.ts";
+import { postsFactor } from "../../effects.ts";
+import type { Hands } from "../act/hands.ts";
+import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/quarters.ts";
+
+/** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
+export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
+
+export interface Bill {
+  /** The great works of this age that do not stand, in the order they open. */
+  monuments: BuildDef[];
+  /** Pieces still to make or to pick, by item (what the city holds is taken off). */
+  need: Map<string, number>;
+  /** Minutes of one person at each trade. */
+  minutes: Map<string, number>;
+  /** The recipes wanted from the tables that workers run, by trade: recipe id, pieces. */
+  recipes: Map<string, Map<string, number>>;
+  /** Trades wanted that do not stand yet, a build of each. */
+  missing: Map<string, BuildDef>;
+  /** The researches wanted, in an order that works. */
+  unlocks: UnlockDef[];
+  /** What is asked for as such, before what it is made of: the prices of the researches, the sites, the quests. */
+  asks: Lot[];
+}
+
+/** One price of the bill: `step`, its turn among what the city goes through; `early`: minutes sooner it is wanted (a workshop stands before it works). */
+export interface Lot extends Stack {
+  step: number;
+  early?: number;
+}
+
+/** Minutes a new workshop takes before its first piece. */
+export const SETUP = 6;
+
+/** Pieces per minute of `item` with one person (only what a building is made for, not its by-products). */
+export const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out[0].id === item ? b.workshop.out[0].n * 60 / b.workshop.seconds : 0;
+
+export const WILD = ["meat", "hide"]; // on the hunting ground, not on the map
+/** Under this many pieces a thing the hands know how to make is made by hand: no workshop is put up for it. */
+const BY_HAND = 60;
+
+export interface Maker {
+  def: BuildDef;
+  /** It stands (one at least), or a quarter grows it now. */
+  stands: boolean;
+  /** The researches still to do before it. */
+  gates: UnlockDef[];
+  /** The piece of a quarter that is it. */
+  way?: Way;
+}
+
+const vials = (list: UnlockDef[]) => list.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);
+
+/** How a trade can be had in this age, or null. */
+export function wayTo(p: Hands, def: BuildDef): { gates: UnlockDef[]; way?: Way } | null {
+  if (!def.hidden && !def.tableOf) {
+    const gates = gatesOfBuild(p, def);
+    return gates && { gates };
+  }
+  // the ore of a trade may be locked too
+  const own = p.rules.unlocks.filter((u) => def.extractor && u.effects.ores?.includes(def.extractor.item));
+  // so may the recipe of a table that workers run
+  const recipe = def.tableOf && p.rules.recipes.find((r) => def.id.endsWith(`~${r.id}`));
+  if (recipe && recipe.needs) own.push(p.rules.unlocks.find((u) => u.id === recipe.needs)!);
+  const list = waysTo(p.rules, def).flatMap((way) => {
+    const gates = gatesOf(p, way);
+    if (!gates || own.some((u) => !chain(p, u.id, gates))) return [];
+    return [{ gates, way, has: p.quarters.of(way.grow.id).length > 0 }];
+  });
+  list.sort((a, b) => vials(a.gates) - vials(b.gates) || Number(b.has) - Number(a.has) || b.way.grow.age - a.way.grow.age);
+  return list[0] ?? null;
+}
+
+/** The building or the piece that makes `item`: one that stands, else the one the fewest researches open. */
+export function makerOf(p: Hands, item: string, trades = new Set(p.s.placed.map((q) => tradeOf(p.def(q.build))))): Maker | null {
+  const list: (Maker & { score: number })[] = [];
+  for (const b of p.rules.builds) {
+    const pace = outs(b, item);
+    if (!pace || (b.planet && b.planet !== p.s.planet) || b.age > p.s.age) continue;
+    const stands = trades.has(tradeOf(b));
+    if (!stands && b.tableOf && list.some((x) => x.def.tableOf)) continue; // the same table in another quarter
+    const way = wayTo(p, b);
+    if (!way) continue;
+    list.push({ def: b, stands, ...way, score: (stands ? 1000 : 0) - 3 * vials(way.gates) - (b.power?.needs ? 60 : 0) - (b.needWater ? 80 : 0) + Math.min(40, pace) });
+  }
+  return list.sort((a, b) => b.score - a.score)[0] ?? null;
+}
+
+/** `extra`: what is wanted now (stacks, beyond what is held); `studies`: researches wanted now; `goals`: the quests of the age. */
+export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goals: ObjectiveDef[] = []): Bill {
+  const { rules, s } = p, factor = difficultyOf(s, rules).cost, trades = new Set(s.placed.map((q) => tradeOf(p.def(q.build))));
+  const built = (b: BuildDef) => p.all(b.id).some((q) => q.built);
+  const all = rules.builds.filter((b) => b.ageUp === s.age + 1);
+  const monuments = (all.length ? all : rules.builds.filter((b) => b.role === "launchpad")).filter((b) => !built(b));
+  const need = new Map<string, number>(), minutes = new Map<string, number>(), pool = new Map<string, number>(), makers = new Map<string, Maker | null>();
+  const missing = new Map<string, BuildDef>(), unlocks: UnlockDef[] = [], recipes = new Map<string, Map<string, number>>();
+  const times = (list: Stack[], f = factor) => list.map((x) => ({ id: x.id, n: Math.max(1, Math.round(x.n * f)) }));
+
+  const worked = (def: BuildDef, n: number, pace: number) => {
+    const trade = tradeOf(def);
+    minutes.set(trade, (minutes.get(trade) ?? 0) + n / pace);
+    if (!def.tableOf) return;
+    const list = recipes.get(trade) ?? recipes.set(trade, new Map()).get(trade)!, id = def.id.slice(trade.length + 1);
+    list.set(id, (list.get(id) ?? 0) + n);
+  };
+  const asks: Lot[] = [];
+  let step = 0;
+  const add = (id: string, n: number, depth = 0) => {
+    if (!depth && n > 0) asks.push({ id, n, step });
+    const has = pool.get(id) ?? p.have(id) + p.heaped(id), used = Math.min(has, n);
+    pool.set(id, has - used);
+    n -= used;
+    if (n <= 0 || depth > 12) return;
+    need.set(id, (need.get(id) ?? 0) + n);
+    const recipe = p.recipe(id);
+    if (!makers.has(id)) makers.set(id, makerOf(p, id, trades));
+    let maker: Maker | null = makers.get(id) ?? null;
+    // a few of them: by hand
+    if (maker && recipe && !maker.stands && (maker.def.tableOf || maker.gates.length || need.get(id)! < BY_HAND)) maker = null;
+    if (maker) {
+      const { def, gates, way } = maker, w = def.workshop;
+      for (const u of gates) study(u);
+      worked(def, n, outs(def, id) * (def.extractor ? postsFactor(s, rules) : 1));
+      const wild = def.extractor && !gates.length && !WILD.includes(id) && p.land.source(id);
+      if (!maker.stands && !missing.has(tradeOf(def)) && !(wild && p.land.isOutpost(wild) && n < 60)) {
+        missing.set(tradeOf(def), def);
+        if (def.power?.needs) power(def);
+        for (const c of way ? growCost(way.grow.grows!, [{ kind: way.kind.id, n: 1 }]) : times(def.cost)) {
+          asks.push({ ...c, step, early: SETUP });
+          add(c.id, c.n, depth + 1);
+        }
+      }
+      for (const c of w?.in ?? []) add(c.id, Math.ceil(c.n * n / w!.out[0].n), depth + 1);
+      if (def.power?.needs && def.power.grid === "steam") add("coal", Math.ceil(n / outs(def, id) * def.power.needs), depth + 1);
+      if (def.power?.needs && def.power.grid === "electric") add("coal", Math.ceil(n / outs(def, id) * def.power.needs * 0.6), depth + 1);
+      return;
+    }
+    if (recipe) {
+      for (const c of recipe.in) add(c.id, Math.ceil(n / recipe.out.n) * c.n, depth + 1);
+      return;
+    }
+    // a by-product (sawdust, ash): the workshop that leaves it must work, even when its main piece is not needed
+    const side = rules.builds.find((b) => b.workshop?.out.slice(1).some((o) => o.id === id) && !b.tableOf && b.age <= s.age && wayTo(p, b)?.gates.length === 0);
+    if (side) {
+      const w = side.workshop!, batches = n / w.out.find((o) => o.id === id)!.n;
+      worked(side, batches, 60 / w.seconds);
+      if (!trades.has(side.id)) missing.set(side.id, side);
+      for (const c of w.in) add(c.id, Math.ceil(batches * c.n), depth + 1);
+    }
+  };
+  const power = (def: BuildDef) => {
+    const gen = rules.builds.find((g) => g.power?.gives && !g.power.sun && g.power.grid === def.power!.grid && g.age <= s.age);
+    if (gen && !trades.has(gen.id)) stand(gen);
+  };
+  /** A build that must stand: its researches and its price. */
+  const stand = (def: BuildDef) => {
+    if (missing.has(tradeOf(def))) return;
+    const way = wayTo(p, def);
+    if (!way) return;
+    missing.set(tradeOf(def), def);
+    for (const u of way.gates) study(u);
+    for (const c of way.way ? growCost(way.way.grow.grows!, [{ kind: way.way.kind.id, n: 1 }]) : times(def.cost)) add(c.id, c.n);
+  };
+  const study = (u: UnlockDef) => {
+    if (u.auto || s.unlocks.includes(u.id) || unlocks.includes(u)) return;
+    for (const id of u.needs ?? []) study(rules.unlocks.find((x) => x.id === id)!);
+    if (unlocks.includes(u)) return;
+    unlocks.push(u);
+    step++;
+    const fed = s.research?.unlock === u.id ? s.research.fed : s.kept?.[u.id] ?? {};
+    for (const c of u.cost) add(c.id, c.n - (fed[c.id] ?? 0));
+  };
+
+  for (const c of extra) add(c.id, c.n);
+  // what a planned site still waits for must be made too, or it never stands; what a level waits for; what a quarter ordered
+  for (const q of s.placed) {
+    if (!q.built && !monuments.includes(p.def(q.build)) && !p.def(q.build).salvage) for (const c of q.due ?? []) add(c.id, c.n);
+    for (const c of q.rise?.due ?? []) add(c.id, c.n);
+    for (const c of growMissing(rules, q, q.input)) add(c.id, c.n);
+  }
+  for (const u of studies) study(u);
+  // the quests: their researches, their quarters and their blocks (what they want made is in `extra`)
+  for (const { when: w } of goals) {
+    step++;
+    if (w.type === "unlocked") for (const u of chain(p, w.unlock) ?? []) study(u);
+    if (w.type === "crafted") for (const c of rules.recipes.find((r) => r.id === w.recipe)?.in ?? []) add(c.id, c.n * w.n);
+    if ((w.type !== "built" && w.type !== "grown") || p.def(w.build).ageUp !== undefined) continue;
+    const def = p.def(w.build), kind = w.type === "grown" ? def.grows?.kinds.find((k) => k.id === w.kind) : undefined, work = kind?.gives?.work && p.def(kind.gives.work.build);
+    if (work?.ageUp !== undefined) continue; // the great work, below
+    if (work && !work.stages && !trades.has(tradeOf(work))) stand(work);
+    else if (kind) {
+      for (const u of gatesOf(p, { grow: def, kind }) ?? []) study(u);
+      for (const c of growCost(def.grows!, [{ kind: kind.id, n: 1 }])) add(c.id, c.n);
+    }
+    if (def.grows && !p.all(def.id).length) for (const c of times(def.cost)) add(c.id, c.n);
+  }
+  for (const m of monuments) {
+    for (const u of wayTo(p, m)?.gates ?? []) study(u);
+    const site = p.all(m.id)[0], stages = m.stages?.map((x) => x.cost) ?? [m.cost];
+    // (a monument block already ordered counts its first stage with the order of its quarter)
+    const ordered = !site && s.placed.some((q) => q.grow?.order?.units.some((u) => rules.builds.find((b) => b.id === q.build)!.grows!.kinds.find((k) => k.id === u.kind)?.gives?.work?.build === m.id));
+    for (const cost of site ? [site.due ?? [], ...stages.slice(site.stage ?? 1)] : stages.slice(ordered ? 1 : 0)) {
+      step++;
+      for (const c of site?.due === cost ? cost : times(cost)) add(c.id, c.n);
+    }
+  }
+  // what makes everybody faster is worth its price; the rest is left for later
+  for (const u of rules.unlocks) {
+    const e = u.effects, n = u.cost.reduce((k, c) => k + c.n, 0);
+    if (!(e.carry || e.posts || e.bag || e.walk || e.houses || e.bridge) || studyAge(rules, u) > s.age || n > 20 + 20 * s.age) continue;
+    if ((u.needs ?? []).every((id) => s.unlocks.includes(id) || unlocks.some((x) => x.id === id)) && u.cost.every((c) => need.has(c.id) || p.have(c.id) > 0 || p.recipe(c.id))) study(u);
+  }
+  if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);
+  if (monuments.some((m) => m.role === "launchpad") && !s.ended) for (const c of launchMissing(s, rules)) add(c.id, c.n);
+  for (const part of rules.parts ?? []) if (!s.ended && part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);
+  return { monuments, need, minutes, recipes, missing, unlocks, asks };
+}

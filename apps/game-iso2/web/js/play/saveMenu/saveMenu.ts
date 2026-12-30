@@ -61,7 +61,7 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
       last: true,
       open: (win) => {
         win.fill(
-          h("p", { class: "zm-dimtext" }, "Choisis le monde à ouvrir. Ces mondes sont à part de ta partie, qui n'est pas touchée."),
+          h("p", { class: "dim" }, "Choisis le monde à ouvrir. Ces mondes sont à part de ta partie, qui n'est pas touchée."),
           worldList({
             lang: "fr",
             open(id) {

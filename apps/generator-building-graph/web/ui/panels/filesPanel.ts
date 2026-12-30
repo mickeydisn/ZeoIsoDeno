@@ -7,6 +7,7 @@
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
 import { deleteGraph, type GraphInfo, listGraphs, readGraph, saveGraph } from "../../api.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import {
   byId,
   delegate,
@@ -18,6 +19,15 @@ import { configClient } from "../../../../../libs/web/configClient.ts";
 
 /** Opened at start; cannot be deleted (see configFiles.ts). */
 export const TEMPLATE_NAME = "default";
+/** Graphs of research-grow buildings (quarters, outposts, dungeons) are laid out by quarters.ts: not listed here. */
+async function isGrowRule(name: string): Promise<boolean> {
+  if (name.startsWith("_")) return false;
+  try {
+    return familyOf((await readGraph(name)).cfg) !== null;
+  } catch {
+    return false;
+  }
+}
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const toJson = (cfg: BuildingConfig) => JSON.stringify(cfg, null, 2);
@@ -73,8 +83,9 @@ export class FilesPanel {
       await this.refreshList();
       // #<name> (a link from Building Config) opens that file, else default.json.
       const wanted = decodeURIComponent(location.hash.slice(1)).split("/")[0];
-      const first = this.has(wanted) ? wanted : TEMPLATE_NAME;
-      if (this.has(first)) await this.load(first);
+      // Not listed (unknown, or a research-grow graph): the default, else the first listed one.
+      const first = this.has(wanted) ? wanted : this.has(TEMPLATE_NAME) ? TEMPLATE_NAME : this.graphs[0]?.name;
+      if (first) await this.load(first);
     } catch (e) {
       this.status(`File list unavailable: ${(e as Error).message}`, "error");
     }
@@ -152,7 +163,9 @@ export class FilesPanel {
   }
 
   private async refreshList(): Promise<void> {
-    this.graphs = await listGraphs();
+    const all = await listGraphs();
+    const hidden = await Promise.all(all.map((g) => isGrowRule(g.name)));
+    this.graphs = all.filter((_, i) => !hidden[i]);
     this.render();
     this.onList(this.graphs.map((g) => g.name));
   }

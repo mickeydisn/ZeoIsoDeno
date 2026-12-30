@@ -1,6 +1,7 @@
 /** The light masks of the buildings (lightMask.ts): what a px faces, the shapes kept once, the file read back. */
 import { assert, assertEquals } from "@std/assert";
 import { HEIGHTS, LightMasks, maskOf, MaskShapes, packMasks, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
+import { freshRuns } from "@iso-game/render/scene/effects/glKit.ts";
 import { LightFaces } from "@iso-game/render/scene/lightFaces.ts";
 import { tree } from "@iso-engine/asset/isoLife/trees.ts";
 import { PX_LEVEL, PX_TILE } from "@iso-engine/asset/isoLife/solid.ts";
@@ -114,21 +115,34 @@ Deno.test("a walk moves the map of the shadows, land coming on the way: the same
       const sx = screen.ox + (t.x - t.y) * 32, sy = screen.oy - (t.x + t.y) * 16;
       if (sx > -200 && sx < 840 && sy > -200 && sy < 680) faces.stand(screen as never, cell as never, sx, sy, 1, 1, 0, sx, sy, t);
     }
+    // someone walks there too
+    const walks = screen.ox + (x * 3 - y) * 32;
+    faces.stand(screen as never, { ...cell, name: "man_NE_1" } as never, walks, screen.oy - (x * 3 + y) * 16, 1, 1, 0);
     return faces.picture.tops!;
   };
+  // what the card holds, given the pieces said to have changed only
+  const card = { n: 0, heights: new Float32Array(0) };
+  const send = (t: ReturnType<typeof look>) => {
+    if (card.n !== t.n) return void (card.n = t.n, card.heights = t.heights.slice());
+    for (const [X, Y, w, h] of freshRuns(t)) for (let j = Y; j < Y + h; j++) card.heights.set(t.heights.subarray((j * t.n + X) * 2, (j * t.n + X + w) * 2), (j * t.n + X) * 2);
+    assertEquals(card.heights, t.heights);
+  };
+  let part = 0;
   const make = () => Object.assign(new LightFaces({ named: () => null } as never, land as never), { sun: true }), walker = make();
   for (let i = 0; i <= 40; i++) {
     if (i === 10) come = true, [-32, -16, 0, 16, 32, 48].forEach((y) => [32, 48, 64].forEach((x) => walker.arrived(x, y)));
-    look(walker, i * .8, i * .35);
+    send(look(walker, i * .8, i * .35));
+    part += walker.picture.tops!.fresh.some((v) => !v) ? 1 : 0;
   }
+  assert(part > 20, "most pictures send a part of the map only");
   // back the way he came: what left the map is laid again
   for (let i = 40; i >= 12; i--) look(walker, i * .8, i * .35);
-  const own = look(walker, 9.6, 4.2), anew = look(make(), 9.6, 4.2), part = own.n / own.side;
+  const own = look(walker, 9.6, 4.2), anew = look(make(), 9.6, 4.2);
   assertEquals([own.x, own.y, own.side, own.base], [anew.x, anew.y, anew.side, anew.base]);
   assertEquals(own.levels, anew.levels);
   // all that is anew is there; the walker's may still hold more, seen before beside the screen
   let covered = 0;
-  for (let k = 0; k < own.n * own.n; k++) if (anew.heights[k * 2 + 1]) covered++, assert(own.heights[k * 2 + 1] >= anew.heights[k * 2 + 1] && Math.abs(own.heights[k * 2] - anew.heights[k * 2]) < 1e-5, `${k % own.n / part} ${Math.floor(k / own.n) / part}`);
+  for (let k = 0; k < own.n * own.n; k++) if (anew.heights[k * 2 + 1]) covered++, assert(own.heights[k * 2 + 1] >= anew.heights[k * 2 + 1] && Math.abs(own.heights[k * 2] - anew.heights[k * 2]) < 1e-5, `part ${k}`);
   assert(covered > 100);
   assertEquals([look(walker, 9.6, 4.2, 5).base, look(walker, 9.6, 4.2, 12).base], [0, 12], "a small climb keeps what is laid");
 });

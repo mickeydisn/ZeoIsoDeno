@@ -3,10 +3,9 @@
  * the tests give one that only writes down what it is told.
  */
 import type { Outing } from "@iso-engine/game/outings.ts";
-import type { Clock } from "@iso-engine/game/clock.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
-import type { Hud, HudHandlers } from "../hud.ts";
+import type { HudFace, HudHandlers } from "./hudFace.ts";
 import type { GameSession, SaveTrouble } from "../session.ts";
 import type { StageMode } from "../stage.ts";
 import type { Guide } from "../tutorial.ts";
@@ -16,9 +15,9 @@ import type { GameScene, Pinned } from "./scene.ts";
 
 /** The part of the hud the controller speaks to. */
 export type HudView = Pick<
-  Hud,
-  | "aimTool" | "closePanel" | "closeTop" | "holding" | "message" | "openDepot" | "opensSites" | "prompt" | "render"
-  | "setHotbar" | "setTool" | "tip" | "toggleBuilds" | "toggleFlows" | "toggleHelp" | "toggleJournal" | "togglePanel"
+  HudFace,
+  | "closePanel" | "closeTop" | "holding" | "message" | "openDepot" | "prompt" | "render"
+  | "setTool" | "tip" | "toggleBuilds" | "toggleFlows" | "toggleHelp" | "toggleJournal" | "togglePanel"
 >;
 
 /** A thing the tutorial, an alert or an outing sends the player to. */
@@ -71,8 +70,6 @@ export interface PlayScreen {
   entered(mode: StageMode, free: boolean): void;
   /** Going from the normal games to the free ones, or back. */
   setFree(free: boolean): void;
-  /** The hour, on its little plate. */
-  clock(clock: Clock, rules: Rules): void;
   /** Every frame, shown or not: the pictures over the buildings while `on` (Alt held). `at`: a building in the window, or null; `pinned`: they go with the picture of the land. */
   detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null, pinned?: Pinned): void;
   /** The rings that say "settings pasted here". */

@@ -1,4 +1,18 @@
-/** The few things WebGL2 needs, made short: a program with its uniforms by name, and a picture one can draw into. */
+/** The few things WebGL2 needs, made short: a context, a program with its uniforms by name, pictures to read and to draw into. */
+import { piecesOf, type Tops, TOPS_PIECE } from "../tops.ts";
+
+/** The processor drawing in place of a card: far too slow for this. */
+export const isSoftware = (card: string): boolean => /swiftshader|llvmpipe|softpipe|basic render|software/i.test(card);
+
+/** A context of the card on `canvas`. Throws when there is none, or when the processor draws in its place. */
+export function context(canvas: OffscreenCanvas): WebGL2RenderingContext {
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
+  if (!gl) throw new Error("no WebGL2");
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const card = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  if (isSoftware(card)) throw new Error(`drawn without a card: ${card}`);
+  return gl;
+}
 
 /** One triangle larger than the screen. `uv`: (0,0) is the top left corner; `flip` 1 when drawing on the canvas itself. */
 const VERTEX = `#version 300 es
@@ -99,5 +113,64 @@ export class Target {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0);
     return true;
+  }
+}
+
+/** A canvas into a texture. */
+export function upload(gl: WebGL2RenderingContext, to: WebGLTexture, from: OffscreenCanvas): void {
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, to);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+}
+
+/** One clear px: read outside of its only px, a picture gives 0. */
+export function uploadNothing(gl: WebGL2RenderingContext, to: WebGLTexture): void {
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, to);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+}
+
+/** The runs of pieces to send, in parts of the map: x, y, w, h. */
+export function* freshRuns({ n, fresh }: Pick<Tops, "n" | "fresh">): Generator<[x: number, y: number, w: number, h: number]> {
+  const all = piecesOf(n), P = TOPS_PIECE;
+  for (let j = 0; j < all; j++) {
+    for (let i = 0; i < all; i++) {
+      const from = i;
+      while (i < all && fresh[j * all + i]) i++;
+      if (i > from) yield [from * P, j * P, Math.min(n, i * P) - from * P, Math.min(n, (j + 1) * P) - j * P];
+    }
+  }
+}
+
+/** The heights and the feet of what stands, seen from above, on the card. */
+export class TopsTexture {
+  readonly heights: WebGLTexture;
+  readonly feet: WebGLTexture;
+  private n = 0;
+  private turn = -1;
+
+  constructor(private gl: WebGL2RenderingContext) {
+    this.heights = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    this.feet = texture(gl, gl.LINEAR, gl.CLAMP_TO_EDGE);
+  }
+
+  /** Only the pieces that changed since the last picture: the whole map at each one made the card wait 10 ms. */
+  send(tops: Tops): void {
+    const { gl } = this, { n, turn } = tops;
+    if (turn === this.turn) return;
+    const runs = n === this.n && turn === this.turn + 1 ? [...freshRuns(tops)] : null;
+    this.n = n, this.turn = turn;
+    gl.activeTexture(gl.TEXTURE0);
+    if (runs) gl.pixelStorei(gl.UNPACK_ROW_LENGTH, n);
+    this.give(this.heights, gl.RG16F, gl.RG, 2, tops.heights, n, runs);
+    this.give(this.feet, gl.R16F, gl.RED, 1, tops.feet, n, runs);
+    if (runs) gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+  }
+
+  private give(to: WebGLTexture, inner: number, format: number, each: number, from: Float32Array<ArrayBuffer>, n: number, runs: [number, number, number, number][] | null): void {
+    const { gl } = this;
+    gl.bindTexture(gl.TEXTURE_2D, to);
+    if (!runs) return gl.texImage2D(gl.TEXTURE_2D, 0, inner, n, n, 0, format, gl.FLOAT, from);
+    for (const [x, y, w, h] of runs) gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, format, gl.FLOAT, from, (y * n + x) * each);
   }
 }

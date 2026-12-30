@@ -1,6 +1,4 @@
-/// <reference lib="dom" />
-/** On another planet the tutorial is over: this card lists the goals of the planet, as the rules say them. */
-import { h } from "../../dom.ts";
+/** On another planet the tutorial is over: the goals of the planet, as the rules say them. */
 import { progressOf } from "@iso-engine/game/objectives.ts";
 import { planetTodo } from "../todo.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
@@ -25,14 +23,4 @@ export function planetGoals(s: GameState, rules: Rules): PlanetGoal[] {
 export function nextLine(s: GameState, rules: Rules): string | null {
   const todo = rules.settings.lively ? planetTodo(s, rules) : null;
   return todo && (todo.need === undefined ? todo.line : `${todo.line} (${Math.floor(todo.have ?? 0)} / ${todo.need})`);
-}
-
-export function planetCard(s: GameState, rules: Rules): Node[] {
-  const name = rules.planets?.find((p) => p.id === s.planet)?.name ?? "Ce monde";
-  const next = nextLine(s, rules);
-  return [
-    h("div", { class: "head" }, h("b", {}, name)),
-    ...(next ? [h("p", { class: "goal now" }, `À faire : ${next}`)] : []),
-    ...planetGoals(s, rules).map((g) => h("p", { class: g.done ? "goal ok" : "goal" }, `${g.done ? "✓" : "○"} ${g.text} (${Math.floor(g.have)} / ${g.need})`)),
-  ];
 }

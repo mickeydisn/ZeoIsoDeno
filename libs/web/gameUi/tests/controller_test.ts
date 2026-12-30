@@ -127,11 +127,6 @@ Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned
   g.aim(28, 26);
   g.press("KeyQ");
   assertEquals([g.play.hand.held(), g.play.hand.turn], ["hut", 1]);
-  // the quick bar has kept it: its key lets it go, then takes it again
-  g.press("Digit1");
-  assertEquals(g.play.hand.held(), null);
-  g.press("Digit1");
-  assertEquals(g.play.hand.held(), "hut");
 });
 
 Deno.test("hand: En ligne lays any building in a row and stays full, Copier takes the next one clicked", async () => {

@@ -1,4 +1,3 @@
-import { h } from "../../dom.ts";
 import { type PageEntry, type PageMenus } from "../pageEntries.ts";
 import { type GameHost, type GameStage } from "../stage.ts";
 import { type GameState } from "@iso-engine/game/types.ts";
@@ -11,8 +10,6 @@ import type { Store } from "../session.ts";
 /** The state and the functions the screens of the menus share (menus/*.ts). Filled by mountMenus. */
 export type View = "loading" | "title" | "story" | "pause" | "none";
 export type Modal = "settings" | "livre" | "saves" | "games" | "page" | null;
-
-export const btn = (label: string, on: () => void, cls = "") => h("button", { type: "button", class: `zm-btn ${cls}`, onclick: on }, label);
 
 export interface MenuCtx {
   askLoad: (text: string, what: string, back?: () => void) => void;

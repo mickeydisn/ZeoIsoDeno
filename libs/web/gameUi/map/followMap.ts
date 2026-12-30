@@ -6,13 +6,14 @@
 import { homeOf } from "@iso-engine/game/fog.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
+import { button as kitButton } from "../kit/pieces.ts";
 import { gameStore } from "../packedStore.ts";
 import type { GameScene } from "../play/scene.ts";
 import { drawDots, drawFrame, drawPlace, drawPlayer, drawSign, TOWN_FOLK } from "./followMarks.ts";
 import { fit, groundUnder, nextZoom, toMap, ZOOMS, zoomOf } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";
 import { LandSheet } from "./landSheet.ts";
-import { type Thing, thingsOf } from "./mapCanvas.ts";
+import { type Thing, thingsOf } from "./mapThings.ts";
 import { mapData } from "./mapData.ts";
 import { miniOn } from "./mapWindow.ts";
 
@@ -44,8 +45,8 @@ export class FollowMap {
 
   constructor(private scene: FollowScene, open: () => void) {
     const button = (label: string, title: string, nearer: boolean) =>
-      h("button", { type: "button", class: "mp-zoom", title, attrs: { "aria-label": title }, onclick: () => this.turnZoom(nearer) }, label);
-    this.root = h("div", { class: "mp-mini mp-follow", hidden: true }, this.canvas, h("div", { class: "mp-zooms" }, button("+", "Plus près", true), button("−", "Plus loin", false)));
+      kitButton({ text: label, title, mini: true, press: () => this.turnZoom(nearer) });
+    this.root = h("div", { class: "minimap ui ui-box", hidden: true }, this.canvas, h("div", { class: "minimap-zoom" }, button("+", "Plus près", true), button("−", "Plus loin", false)));
     this.canvas.addEventListener("click", open);
     this.canvas.addEventListener("keydown", (e) => e.key === "Enter" && open());
     this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -73,7 +74,7 @@ export class FollowMap {
     return this.scene.mode === "satellite" ? Math.max(1, this.zoom) : this.zoom;
   }
   private showZoom(): void {
-    const [near, far] = this.root.querySelectorAll<HTMLButtonElement>(".mp-zoom");
+    const [near, far] = this.root.querySelectorAll<HTMLButtonElement>("button");
     near.disabled = this.level === 0 || this.scene.mode === "satellite" && this.level === 1;
     far.disabled = this.level === ZOOMS.length - 1;
   }

@@ -1,0 +1,101 @@
+/** The city kept in order: beds closed while food is short, the villages, the roads bettered, what stands apart joined. */
+import { busiestUpgrade, KEEP, spareOf } from "../../streets/busiest.ts";
+import { roadKinds } from "../../streets/stretch.ts";
+import { tradeMove } from "../../tradeAdvice.ts";
+import type { Stack } from "../../types.ts";
+import { bedsOf } from "../../effects.ts";
+import { homes } from "../lever/homes.ts";
+import { joinQuarter } from "./crossing.ts";
+import { homesNow } from "../../homes.ts";
+import type { Steps } from "./steps.ts";
+import type { Knowledge } from "../know/knowledge.ts";
+
+/** Tiles of a stretch of road, about: what is made for the next one. */
+const STRETCH = 45;
+/** Seconds a quarter may wait for the room of its first block: then its neighbours have closed it in for good. */
+const CLOSED_IN = 300;
+
+export class Upkeep {
+  constructor(private b: Knowledge) {}
+
+  /** A quarter whose first block finds no room, its neighbours having grown about it: taken down, it is founded elsewhere. */
+  *restart(): Steps<boolean> {
+    const { p, memory } = this.b;
+    for (const q of p.s.placed) {
+      if (!q.built || !q.grow || q.grow.grown.length || !q.grow.order?.asked) continue;
+      const key = `closed in ${q.id}`;
+      if (memory.at(key) < 0) memory.mark(key);
+      if (memory.rests(key, CLOSED_IN)) continue;
+      yield* p.empty([]);
+      yield* p.walkTo(q, 2);
+      p.land.bad.add(`${q.build} ${q.x},${q.y}`);
+      memory.mark(key);
+      if (p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) continue;
+      this.b.stale();
+      return true;
+    }
+    return false;
+  }
+
+  /** While the city is full, the free beds are closed: nobody more is drawn in. They open again after. */
+  welcome(): void {
+    const { p } = this.b, note = this.b.daily.note, open = (id: number, beds: number | null) => p.send({ type: "configure", id, set: { beds } });
+    const full = this.b.full();
+    if (!full) {
+      for (const q of p.s.placed) if (note.shut[q.id] !== undefined && q.conf?.beds === note.shut[q.id]) open(q.id, null);
+      note.shut = {};
+      return;
+    }
+    for (const [id, free] of homesNow(p.s, p.rules).free) {
+      const q = p.at(id)!;
+      // (beds somebody else closed stay as they are)
+      if (p.land.isOutpost(q) || (q.conf?.beds !== undefined && q.conf.beds !== note.shut[id])) continue;
+      note.shut[id] = bedsOf(p.s, p.rules, q) - free;
+      open(id, note.shut[id]);
+    }
+  }
+
+  /** The villages: a road, a trading post, a route, one move at a time (../tradeAdvice.ts). */
+  commerce(): void {
+    const { p } = this.b;
+    if (this.b.memory.rests("trade", 30)) return;
+    this.b.memory.mark("trade");
+    const move = tradeMove(p.s, p.rules, p.world.view);
+    if (move) p.send(move.type === "tradeRoute" ? { ...move, mayor: true } : move);
+  }
+
+  /** One stretch of road bettered at times. What the first wish waits for is left alone, and what the works in hand need. */
+  pave(): void {
+    const { p } = this.b;
+    if (this.b.memory.rests("pave", 90)) return;
+    this.b.memory.mark("pave");
+    const free = spareOf(p.s, p.rules), wanted = this.b.lacking?.item;
+    const next = busiestUpgrade(p.s, p.rules, (item) => item === wanted || (item === "wood" && this.b.low(item)) ? 0 : free(item), p.land.camp);
+    if (next) p.send({ type: "repave", tiles: next.tiles, kind: next.kind });
+  }
+
+  /** What the next stretch of road takes: made and kept beside the rest, so that the roads get better all along the game. */
+  paving(): Stack[] {
+    const kind = roadKinds(this.b.p.s, this.b.p.rules)[0], item = kind && this.b.p.rules.settings.pathKinds[kind].item;
+    return item ? [{ id: item, n: KEEP + STRETCH }] : [];
+  }
+
+  /** What stands apart from the paths of the city is joined to them. */
+  *connect(): Steps {
+    const { p } = this.b;
+    for (const q of p.s.placed) {
+      // joined, but far round the water: a bridge is tried again from time to time
+      if (q.grow?.grown.length && !q.part && !p.land.isOutpost(q) && p.land.linked(q) && !this.b.memory.rests(`round ${q.id}`, 600)) {
+        this.b.memory.mark(`round ${q.id}`);
+        yield* joinQuarter(p, q);
+      }
+      if (q.part || p.land.beyond(q) || (p.land.isOutpost(q) && !p.quarters.digs(q)) || p.def(q.build).salvage || p.def(q.build).pole || (q.grow && !q.grow.grown.length) || p.land.linked(q) || this.b.memory.rests(`link ${q.id}`, 120)) continue;
+      // its street first: two wide, along the plan of the city
+      if (q.grow && p.land.plan.join(q)) p.land.plan.mend();
+      if (p.land.linked(q)) continue;
+      this.b.memory.mark(`link ${q.id}`);
+      const why = yield* joinQuarter(p, q);
+      if (why) this.b.daily.note.unsure[`link ${q.id}`] = why;
+    }
+  }
+}

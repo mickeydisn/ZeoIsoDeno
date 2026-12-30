@@ -32,7 +32,7 @@ function open() {
   (d as unknown as { state: unknown }).state = s;
   d.open(100);
   const find = (test: (e: El) => boolean) => dialog.all().filter(test);
-  const row = () => find((e) => e.classList.contains("i2-grow-row"))[0];
+  const row = () => find((e) => e.classList.contains("bw-row"))[0];
   /** What changes what is shown: a piece brought to the row. */
   const change = () => {
     s.time += 1;

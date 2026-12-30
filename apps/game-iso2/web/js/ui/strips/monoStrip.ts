@@ -1,12 +1,15 @@
 /// <reference lib="dom" />
-/** The bar of the monorail tool: the level of the line and its price, how it is drawn, the signals, the depot and the trains. It asks; the page does. */
+/** The bar of the monorail tool: the level of the line and its price, how it is drawn, the signals, the depot, the lines on the map. It asks; the page does. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { MonoLevel } from "@iso-engine/game/mono/types.ts";
+import type { Stack } from "@iso-engine/game/types.ts";
 import type { MonoUse } from "../../../../../../libs/web/gameUi/play/monoTool.ts";
-import { icon, type IconName } from "../icons.ts";
+import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { tile } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
-import { card, missing, price } from "./card.ts";
-import { group, op, said } from "./toolStrips.ts";
+import { group, handButtons, line, saidBy } from "./pieces.ts";
 
 const LEVELS: [MonoLevel, string, IconName, string][] = [
   ["auto", "Auto", "train", "En ville, la voie passe au-dessus des rues ; dehors, elle court au sol."],
@@ -22,28 +25,33 @@ const SIGNALS: [Exclude<MonoUse, "track">, string, IconName, string][] = [
 
 export const monoStrip: StripDef = {
   id: "mono",
-  stamp: ({ s, shell }) => [s.unlocks.length, s.inventory.slots, shell.mono?.(), said(shell.monoWays?.()), said(shell.edits?.())],
-  body: ({ s, rules, shell }, again) => {
+  stamp: ({ s, shell, trains }) => [trains?.open, trains?.show, s.unlocks.length, s.inventory.slots, shell.mono?.(), saidBy(shell.monoWays?.()), saidBy(shell.edits?.())],
+  body: ({ s, rules, shell, trains }, again) => {
     const set = rules.settings.mono, now = shell.mono?.();
     if (!set || !now) return [];
+    // every pick folds the panel of the trains away
+    const pick = (f?: () => void) => () => (trains?.fold(), f?.(), again());
+    const card = (id: string, name: string, pic: IconName, cost: Stack[] | null, about: string, press: () => void, on?: boolean, note?: string) =>
+      tile({ name, picture: icon(pic), note, cost: cost && price(rules, cost, { s }), title: (cost && missing(s, rules, cost)) || about, data: { card: id }, on, press });
     const levels = LEVELS.map(([level, name, pic, what]) => {
       const cost = level === "ground" ? set.ground : level === "high" ? set.raised : null;
-      const lacks = cost ? missing(s, rules, cost) : "";
-      return card({ id: level, name, picture: icon(pic), under: cost ? price(s, rules, cost) : "Au mieux", poor: !!lacks, title: lacks ? `${name}, prix d'une case. ${lacks}` : what, on: now.level === level, press: () => (shell.pickMono?.({ level, use: "track" }), again()) });
+      return card(level, name, pic, cost, what, pick(() => shell.pickMono?.({ level, use: "track" })), now.level === level, cost ? undefined : "Au mieux");
     });
     const signals = SIGNALS.map(([use, name, pic, what]) =>
-      card({ id: use, name, picture: icon(pic), ...(use === "remove" ? {} : { under: price(s, rules, set.signal) }), title: what, on: now.on && now.use === use, press: () => (shell.pickMono?.({ use }), again()) })
-    );
+      card(use, name, pic, use === "remove" ? null : set.signal, what, pick(() => shell.pickMono?.({ use })), now.on && now.use === use));
     return [
-      group("level", "Voie", h("div", { class: "i2-bline" }, ...levels)),
-      group("draw", "Tracer", h("div", { class: "i2-ops" }, ...(shell.monoWays?.() ?? []).map((b) => op(b, again)))),
-      group("signals", "Feux", h("div", { class: "i2-bline" }, ...signals), h("small", { class: "i2-note" }, "Glisse le long d'une voie pour en poser plusieurs.")),
-      group("edit", "Modifier", h("div", { class: "i2-ops edit" }, ...(shell.edits?.() ?? []).filter((b) => b.id !== "copy").map((b) => op(b, again)))),
-      group("stations", "Gares", h("small", { class: "i2-note" }, "Les gares se posent depuis un quartier : stockage, mine, récolte, ferme ou atelier. Les trains se règlent dans leur dépôt.")),
-      group("trains", "Trains", h("div", { class: "i2-bline" },
-        card({ id: "depot", name: "Dépôt", picture: icon("depot"), under: price(s, rules, set.depot), poor: !!missing(s, rules, set.depot), title: missing(s, rules, set.depot) || "Les trains s'y construisent et y dorment. Il se pose hors des quartiers.", press: () => (shell.pickDepot?.(), again()) }),
-        card({ id: "trains", name: "Mes trains", picture: icon("train"), title: "Où sont tes trains, et leurs lignes.", press: () => shell.openTrains?.() }),
-      )),
+      group("level", "Voie", [line(...levels)]),
+      group("draw", "Tracer", [handButtons((shell.monoWays?.() ?? []).map((b) => ({ ...b, press: () => (trains?.fold(), b.press()) })), again)]),
+      group("signals", "Feux", [line(...signals), h("small", { class: "strip-note" }, "Glisse le long d'une voie pour en poser plusieurs.")]),
+      group("edit", "Modifier", [handButtons((shell.edits?.() ?? []).filter((b) => b.id !== "copy"), again)]),
+      group("stations", "Gares", [h("small", { class: "strip-note" }, "Les gares se posent depuis un quartier : stockage, mine, récolte, ferme ou atelier. Les trains se règlent avec « Trajets ».")]),
+      group("trains", "Trains", [
+        line(
+          card("depot", "Dépôt", "depot", set.depot, "Les trains s'y construisent et y dorment. Il se pose hors des quartiers.", pick(() => shell.pickDepot?.())),
+          card("trains", "Trajets", "train", null, "Tes trajets et tes trains.", () => (trains?.openPanel(), again()), trains?.open),
+        ),
+        button({ text: "Voir les trajets", mini: true, on: !!trains?.show, data: { part: "show" }, press: () => (trains?.toggleShow(), again()) }),
+      ]),
     ];
   },
 };

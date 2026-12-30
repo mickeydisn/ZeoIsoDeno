@@ -25,7 +25,7 @@ const ART: Record<string, string> = {
 };
 
 export function choiceArt(id: string): HTMLElement {
-  const el = h("i", { class: "i2-q-art" });
+  const el = h("i", { class: "ui-ico choice-art" });
   el.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${ART[id] ?? path("m24 5 5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 19l14-1z", GOLD)}</svg>`;
   return el;
 }

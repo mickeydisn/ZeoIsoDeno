@@ -43,7 +43,7 @@ const middle = (cells: At[]) => ({ x: cells.reduce((n, q) => n + q.x, 0) / cells
 
 /** Every page of "Bâtir" until the card is there. */
 async function takeCard(id: string): Promise<string> {
-  if (!await p.ask("!!document.querySelector('.i2-tab.on[data-tab=\"build\"]')")) await p.click('[data-tab="build"]'), await wait(200);
+  if (!await p.ask("!!document.querySelector('.tab.on[data-tab=\"build\"]')")) await p.click('[data-tab="build"]'), await wait(200);
   for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat)")) {
     if (cat === "search") continue; // it hides the others
     await p.click(`[data-cat="${cat}"]`, 2);

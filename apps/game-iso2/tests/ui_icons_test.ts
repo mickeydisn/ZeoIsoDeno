@@ -1,6 +1,6 @@
 /** The icons of the interface: well made drawings, one for each tab (no emoji in the words: ui_texts_test.ts). */
 import { assert, assertEquals } from "@std/assert";
-import { ICON_NAMES, iconSvg } from "../web/js/ui/icons.ts";
+import { ICON_NAMES, iconSvg } from "../../../libs/web/gameUi/kit/icons.ts";
 import { TAB_DEFS } from "../web/js/ui/shell/tabs.ts";
 import { BUILD_TABS } from "../web/js/ui/strips/buildStrip.ts";
 

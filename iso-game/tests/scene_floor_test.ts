@@ -1,5 +1,6 @@
 /** Who walks in the courts and paths of a building is drawn over their ground, behind what stands there. */
 import { assertEquals } from "@std/assert";
+import { SceneScreen } from "../render/scene/screen.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
 
 /** The order in which one picture draws a ground on tile (9, 10), `tall` sheet px high, and a person at (x, y). */
@@ -16,7 +17,7 @@ function order(tall: number, x: number, y: number, floor = true): string[] {
   const cell = (high: number) => ({ box: { x0: 32, y0: anchor - high, x1: 160, y1: anchor }, shape: { cw: 192, ch: 224 }, image: {}, sx: 0, sy: 0 });
   const land = { level: () => 0, levelAt: () => 0, square: () => ({ things: [{ key: "court", x: 9, y: 10, z: 0, up: 0, full: true, ...(floor ? { floor } : {}) }] }) };
   const sheets = { named: () => cell(tall), cell: () => cell(72), has: () => true, whole: () => false, anim: () => null, touch() {} };
-  const screen = { zoom: 1, w: 4000, h: 4000, x: (x: number, y: number) => 2000 + (x - y) * 32, y: (x: number, y: number) => 2000 - (x + y) * 16, sees: () => true, squares: () => ({ from: { cx: 0, cy: 0, sum: -100 }, to: { cx: 0, cy: 0, sum: 100 } }) };
+  const screen = { zoom: 1, w: 4000, h: 4000, x: (x: number, y: number) => 2000 + (x - y) * 32, y: (x: number, y: number) => 2000 - (x + y) * 16, sees: () => true, eachSquare: SceneScreen.prototype.eachSquare, squares: () => ({ from: { cx: 0, cy: 0, sum: -100 }, to: { cx: 0, cy: 0, sum: 100 } }) };
   const man = { kind: "sprite", id: "man", label: "man", x, y, w: 1, h: 1, dir: "NE" };
   const list = { sprites: new Map([["man", { s: man, fade: 1, from: [x, y], at: 0, until: 0 }]]), marks: new Map(), mood: { night: 0 } };
   new SpritePass(land as never, { far: false, holds: () => false, paintOver() {} } as never, sheets as never).draw(ctx as never, screen as never, list as never, undefined, 0, 0);

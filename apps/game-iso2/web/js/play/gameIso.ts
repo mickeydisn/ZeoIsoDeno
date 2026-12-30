@@ -7,7 +7,7 @@ import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLay
 import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { CANAL_WIDTHS, WaysTool } from "./waysTool.ts";
-import { brushMax, COATS, GROUND_TOOLS, groundItem, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+import { brushMax, GROUND_TOOLS, groundItem, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import { say, unlockOf } from "../../../../../libs/engine/game/rules.ts";
 import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
@@ -31,6 +31,8 @@ import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
 import { monoMarks } from "./monoMarks.ts";
 import { trainAt } from "./network/monoTrains.ts";
+import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
+import { stationPoint } from "./network/trainLines.ts";
 import type { MonoState } from "./network/mono.ts";
 import { monoGround } from "../../../../../libs/engine/game/mono/look.ts";
 import { stationCells } from "../../../../../libs/engine/game/mono/net.ts";
@@ -96,14 +98,13 @@ export class GameIso extends PlayController {
       rules: () => readRules().then(isoRules),
       route,
       laying: { facing, snap, rowPlaces },
-      quickBar: false,
       pathKey: () => hud?.togglePaths(),
       // the sound files are those of the 3D game, asked of the server
       sounds: () => readSounds("/game-iso2", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
     });
     this.client = client;
-    client.onTurning = (on) => document.body.classList.toggle("i2-turning", on);
+    client.onTurning = (on) => document.body.classList.toggle("turning", on);
     // the end screen shows the town itself: its picture of before the launch, else the world as it is behind
     screen.ending.picture = () => this.film.picture ?? worldShot(canvas as HTMLCanvasElement);
     let zoom = 1;
@@ -301,8 +302,12 @@ export class GameIso extends PlayController {
     }, { capture: true });
   }
 
-  /** A click with empty hands on a train or a depot opens the trains; on a station, the window of its quarter. */
+  /**
+   * A click with empty hands on a train or a depot opens the trains; on a station, the window of its quarter, or the
+   * station in the window of the trains while that one is open.
+   */
   private listenMono(canvas: HTMLElement): void {
+    (this.scene as SceneIso).trainsShown = () => this.isoHud?.trainsShown() ?? null;
     let down: { x: number; y: number } | null = null;
     // after listenStation: the click that builds a station never comes here
     canvas.addEventListener("pointerdown", (e) => down = e.button === 0 && !this.hand.tool ? { x: e.clientX, y: e.clientY } : null);
@@ -311,12 +316,24 @@ export class GameIso extends PlayController {
       down = null;
       if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8 || this.hand.tool || this.scene.mode !== "player" || !s?.mono || !hud) return;
       const box = canvas.getBoundingClientRect(), level = monoGround(s, this.view);
-      const train = trainAt(s.mono, level, (x, y, up) => this.client.screenOf(x, y, up), e.clientX - box.left, e.clientY - box.top);
-      if (train !== null) return hud.openTrains({ train });
+      const mx = e.clientX - box.left, my = e.clientY - box.top, shown = !!hud.trainsShown(), mono = s.mono;
       const tile = this.aim.tile;
-      const st = tile && s.mono.stations.find((q) => stationCells(q.kind, q.x, q.y, q.turn).some((c) => c.x === tile.x && c.y === tile.y));
+      let st = tile && mono.stations.find((q) => stationCells(q.kind, q.x, q.y, q.turn).some((c) => c.x === tile.x && c.y === tile.y));
+      // its badge over the map, at the height of the rails: what one sees from far
+      if (shown) {
+        st = mono.stations.find((q) => {
+          if (q.kind === "depot" || q.with !== undefined) return false;
+          const p = stationPoint(mono, q.id)!, at = this.client.screenOf(p.x, p.y, (p.z - level(Math.floor(p.x), Math.floor(p.y))) * LEVEL_PX);
+          return Math.hypot(at.sx - mx, at.sy - my) <= 14;
+        }) ?? st;
+      }
+      const id = st && st.kind !== "depot" ? st.with ?? st.id : undefined;
+      if (id !== undefined && hud.pickStation(id)) return;
+      const train = trainAt(mono, level, (x, y, up) => this.client.screenOf(x, y, up), mx, my);
+      if (train !== null) return hud.openTrains({ train });
       if (!st) return;
       if (st.kind === "depot") hud.openTrains({ depot: st.id });
+      else if (shown) hud.openTrains({ station: id! });
       else hud.openDepot(st.of);
     });
   }

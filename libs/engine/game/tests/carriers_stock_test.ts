@@ -29,20 +29,20 @@ Deno.test("a workshop of a quarter holds more the more workshops it has, 60 at m
   assertEquals(inCapOf(s, { ...rules, settings: { ...rules.settings, workshopStock: undefined } }, s.placed[1], item), 12);
 });
 
-Deno.test("carriers are equipped up to the level of their storage, and take 25 % more at each step", () => {
+Deno.test("carriers are equipped up to the level of their storage, and take more at each step", () => {
   let s = game([placed(1, "grow_store2"), part(2, relay.id, 1)]);
   s.inventory = { size: 20, slots: ["plank", "cutstone", "brick", "beam"].map((id) => ({ id, n: 100 })) };
-  const load = () => carryOf(s, rules, s.placed[1]), base = load();
+  const load = () => carryOf(s, rules, s.placed[1]), base = load(), step = rules.settings.carriers![0].load;
   const equip = () => {
     const r = reduce(s, { type: "equip", id: 1 }, rules);
     s = r.state;
     const no = r.events.find((e) => e.type === "refused");
     return no?.type === "refused" ? no.reason : null;
   };
-  assertEquals([equip(), s.placed[0].equip, load()], [null, 1, Math.round(base * 1.25)]);
+  assertEquals([equip(), s.placed[0].equip, load()], [null, 1, Math.round(base * (1 + step))]);
   assertEquals(equip(), "carriers_level");
   s.placed[0].level = 3;
-  assertEquals([equip(), equip(), s.placed[0].equip, load()], [null, null, 3, Math.round(base * 1.75)]);
+  assertEquals([equip(), equip(), s.placed[0].equip, load()], [null, null, 3, Math.round(base * (1 + 3 * step))]);
 });
 
 Deno.test("food and sleep change the load, hunger slows", () => {

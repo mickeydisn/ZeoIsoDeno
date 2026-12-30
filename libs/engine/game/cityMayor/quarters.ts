@@ -3,7 +3,7 @@
  * end of its road (../streets/roads.ts), or at the best plot along the streets that stand (../streets/plots.ts). Pure.
  */
 import { GROW_GAP } from "../growing.ts";
-import { BIG, BOXES, HAMLET } from "../mayor/land.ts";
+import { BIG, BOXES, HAMLET } from "../mayor/place/land.ts";
 import { followsGround } from "../quarterHeights.ts";
 import { groundFor } from "../streets/camps.ts";
 import { type Need, Patches } from "../streets/patches.ts";

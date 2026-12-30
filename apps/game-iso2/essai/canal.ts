@@ -22,7 +22,7 @@ async function drag(a: At, b: At, shot = "", button: "left" | "right" = "left") 
   for (let i = 1; i <= n; i++) await p.mouse(a.x + (b.x - a.x) * i / n + 0.5, a.y + (b.y - a.y) * i / n + 0.5);
   await wait(500);
   if (shot) await p.shot(shot);
-  const tip = await p.ask("[...document.querySelectorAll('[class*=tip], .i2-aim, [class*=Tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
+  const tip = await p.ask("[...document.querySelectorAll('[class*=tip], .aim, [class*=Tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
   await p.page.mouse.up({ button });
   await wait(500);
   return tip;

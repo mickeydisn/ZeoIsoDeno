@@ -6,6 +6,7 @@
 import { type Definition, definitionOf, DEFINITIONS, isSeen } from "../../../../../iso-game/page/definition.ts";
 import type { SettingsStore } from "../../../../../libs/web/gameUi/settings.ts";
 import { h } from "../../../../../libs/web/dom.ts";
+import { segment, setting } from "../../../../../libs/web/gameUi/menus/pieces.ts";
 
 export const FINE_KEY = "zeoiso-definition";
 export const FINE_LABEL = "Définition des images";
@@ -35,19 +36,13 @@ export class FineChoice {
 
   /** The rows of the window "Paramètres". */
   rows(): HTMLElement[] {
-    const note = h("p", { class: "zs-note" }, `${this.now.says} Changer sauvegarde la partie et recharge la page.`);
-    const one = (d: Definition) => {
-      const on = d.id === this.now.id, seen = on || isSeen(d, devicePixelRatio);
-      return h("button", {
-        type: "button",
-        class: `zm-btn small${on ? " on" : ""}`,
-        disabled: !seen,
-        title: seen ? d.says : "Ton écran ne montrerait pas la différence.",
-        attrs: { "aria-pressed": String(on) },
-        onclick: () => (note.textContent = this.choose(d) || note.textContent),
-      }, d.name);
-    };
-    const seg = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": FINE_LABEL } }, ...DEFINITIONS.map(one));
-    return [h("div", { class: "zs-row" }, h("label", {}, FINE_LABEL), seg, note)];
+    const note = h("small", {}, `${this.now.says} Changer sauvegarde la partie et recharge la page.`);
+    const seg = segment(FINE_LABEL, () => DEFINITIONS.map((d) => {
+      const seen = d.id === this.now.id || isSeen(d, devicePixelRatio);
+      return { id: d.id, label: d.name, title: d.says, off: !seen && "Ton écran ne montrerait pas la différence." };
+    }), () => this.now.id, (id) => {
+      note.textContent = this.choose(DEFINITIONS.find((d) => d.id === id)!) || note.textContent;
+    });
+    return [setting(FINE_LABEL, note, seg.el)];
   }
 }

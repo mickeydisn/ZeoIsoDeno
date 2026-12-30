@@ -5,6 +5,7 @@
  */
 import type { SettingsStore } from "../../../../../libs/web/gameUi/settings.ts";
 import { h } from "../../../../../libs/web/dom.ts";
+import { segment, setting } from "../../../../../libs/web/gameUi/menus/pieces.ts";
 
 export const SKY_KEY = "zeoiso-lumiere";
 export const SKY_LABEL = "Lumière du jour";
@@ -58,28 +59,10 @@ export class SkyChoice {
 
   /** The rows of the window "Paramètres". */
   rows(): HTMLElement[] {
-    const note = h("p", { class: "zs-note" }, SKIES.find((s) => s.id === this.now)!.says);
-    const buttons: HTMLButtonElement[] = [];
-    const one = (s: { id: Sky; name: string; says: string }) => {
-      const btn = h("button", {
-        type: "button",
-        class: `zm-btn small${s.id === this.now ? " on" : ""}`,
-        title: s.says,
-        attrs: { "aria-pressed": String(s.id === this.now) },
-        onclick: () => {
-          const failed = this.choose(s.id);
-          note.textContent = failed || s.says;
-          buttons.forEach((b, i) => {
-            const on = SKIES[i].id === this.now;
-            b.classList.toggle("on", on);
-            b.setAttribute("aria-pressed", String(on));
-          });
-        },
-      }, s.name) as HTMLButtonElement;
-      buttons.push(btn);
-      return btn;
-    };
-    const seg = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": SKY_LABEL } }, ...SKIES.map(one));
-    return [h("div", { class: "zs-row" }, h("label", {}, SKY_LABEL), seg, note)];
+    const note = h("small", {}, SKIES.find((s) => s.id === this.now)!.says);
+    const seg = segment(SKY_LABEL, () => SKIES.map((s) => ({ id: s.id, label: s.name, title: s.says })), () => this.now, (id) => {
+      note.textContent = this.choose(id) || SKIES.find((s) => s.id === id)!.says;
+    });
+    return [setting(SKY_LABEL, note, seg.el)];
   }
 }

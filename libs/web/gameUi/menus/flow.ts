@@ -3,7 +3,8 @@ import { saveIdKey, saveKey } from "../session.ts";
 import { newGameScreen } from "../start/newGameScreen.ts";
 import { landPicker } from "../start/landPicker.ts";
 import { readLook, writeLook } from "../start/heroLook.ts";
-import { type MenuCtx, btn } from "./context.ts";
+import { type MenuCtx } from "./context.ts";
+import { wide } from "./pieces.ts";
 
 /** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans age1_prehistoire.json). */
 const STORY_FALLBACK = [
@@ -17,7 +18,7 @@ const STORY_FALLBACK = [
 export function installFlow(ctx: MenuCtx): void {
   // ---------- new game: difficulty and character ----------
 
-  const setup = h("div", { class: "zm-layer zm-dim ng-layer", hidden: true });
+  const setup = h("div", { class: "layer veil", hidden: true });
   ctx.root.append(setup);
   function openSetup(): void {
     setup.replaceChildren(newGameScreen({
@@ -38,7 +39,7 @@ export function installFlow(ctx: MenuCtx): void {
     }));
     setup.hidden = false;
     ctx.title.hidden = true;
-    setup.querySelector<HTMLElement>(".ng-go")?.focus({ preventScroll: true });
+    setup.querySelector<HTMLElement>("[data-do=go]")?.focus({ preventScroll: true });
   }
 
   /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
@@ -80,10 +81,10 @@ export function installFlow(ctx: MenuCtx): void {
 
   // the button has its own click
   ctx.story.addEventListener("click", (e) => {
-    if (!(e.target as HTMLElement).closest(".zm-skip")) endStory();
+    if (!(e.target as HTMLElement).closest("[data-do=skip]")) endStory();
   });
   ctx.story.addEventListener("keydown", (e) => {
-    if (e.repeat || e.code === "Tab" || (e.target as HTMLElement).closest(".zm-skip")) return;
+    if (e.repeat || e.code === "Tab" || (e.target as HTMLElement).closest("[data-do=skip]")) return;
     e.preventDefault();
     endStory();
   });
@@ -95,16 +96,16 @@ export function installFlow(ctx: MenuCtx): void {
     ctx.stage.release();
     ctx.jeu.session?.save();
     ctx.pauseMenu.replaceChildren(
-      btn("Reprendre", () => resume(), "big primary"),
+      wide("Reprendre", () => resume(), "go"),
       ...ctx.own("pause"),
-      btn("Sauvegardes", () => ctx.openModal("saves"), "big"),
-      btn("Paramètres", () => ctx.openModal("settings"), "big"),
-      ...(ctx.jeu.tutorial && !ctx.jeu.tutorial.on ? [btn("Reprendre le tuto", () => {
+      wide("Sauvegardes", () => ctx.openModal("saves")),
+      wide("Paramètres", () => ctx.openModal("settings")),
+      ...(ctx.jeu.tutorial && !ctx.jeu.tutorial.on ? [wide("Reprendre le tuto", () => {
         ctx.jeu.tutorial?.restart();
         resume();
-      }, "big")] : []),
-      btn("Livre de la civilisation", () => ctx.openModal("livre"), "big"),
-      btn("Sauver et revenir au titre", () => backToTitle(), "big"),
+      })] : []),
+      wide("Livre de la civilisation", () => ctx.openModal("livre")),
+      wide("Sauver et revenir au titre", () => backToTitle()),
       ...ctx.own("pause", true),
     );
     ctx.setView("pause");

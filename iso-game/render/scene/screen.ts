@@ -72,6 +72,15 @@ export class SceneScreen {
       to: { cx: f(Math.max(...xs)), cy: f(Math.max(...ys)), sum: f(Math.max(...sums)) + 1 },
     };
   }
+
+  /** The same squares one by one, with `around` more on each side. */
+  *eachSquare(side: number, around = 0): Generator<[cx: number, cy: number]> {
+    const { from, to } = this.squares(side);
+    for (let cx = from.cx - around; cx <= to.cx + around; cx++) {
+      const last = Math.min(to.cy, to.sum - cx) + around;
+      for (let cy = Math.max(from.cy, from.sum - cx) - around; cy <= last; cy++) yield [cx, cy];
+    }
+  }
 }
 
 /** Px of the buffer are given by tens of these, so it is not made again at each step of a zoom. */

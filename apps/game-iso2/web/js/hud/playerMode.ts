@@ -1,5 +1,5 @@
 /** "Play" hides the editing menus, "Create" shows them. The choice is remembered. */
-import { icon } from "../ui/icons.ts";
+import { icon } from "../../../../../libs/web/gameUi/kit/icons.ts";
 import { el } from "../menu/head/dom.ts";
 import { load, save } from "./storage.ts";
 

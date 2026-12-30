@@ -16,9 +16,8 @@ import { type Outing, outingNow } from "@iso-engine/game/outings.ts";
 import { settle } from "@iso-engine/game/parts.ts";
 import { copiedFrom, HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
-import { harvestRuleFor, nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
 import { startSpot } from "@iso-engine/game/startSpot.ts";
-import { gesture } from "@iso-engine/game/tools.ts";
 import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { RANKS } from "@iso-engine/game/cityRules.ts";
 import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -26,7 +25,6 @@ import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
 import { dayInfo } from "../day/dayText.ts";
 import { Pacing } from "../day/speed.ts";
 import { freeRules, freeStore, unlockAll } from "../freePlay.ts";
-import { Hotbar } from "../hotbar.ts";
 import { plantName } from "../names.ts";
 import { GameSession, type Store } from "../session.ts";
 import { keyName } from "../settings.ts";
@@ -74,8 +72,6 @@ export interface PlayOptions {
   /** The bodies offered in "Nouvelle partie", and their pictures. */
   bodies?: { id: string; name: string }[];
   portrait?: (look: NewGameChoice["look"]) => string | null;
-  /** false: no quick bar, its keys do nothing. */
-  quickBar?: boolean;
   /** A page with a path bar: the path key opens and closes it. */
   pathKey?: () => void;
 }
@@ -89,9 +85,6 @@ export class PlayController implements PlayContext, GameHost {
   readonly bodies: { id: string; name: string }[];
   get pathKey(): (() => void) | undefined {
     return this.o.pathKey;
-  }
-  get quickBar(): boolean {
-    return this.o.quickBar !== false;
   }
   readonly portrait: (look: NewGameChoice["look"]) => string | null;
   readonly hand: Hand;
@@ -211,7 +204,6 @@ export class PlayController implements PlayContext, GameHost {
   setFree(free: boolean): void {
     if (free === this.free || !this.rules || !this.baseRules) return;
     this.forget();
-    this.hand.hotbar = null;
     this.free = free;
     this.whole = null;
     // the same object, so that the screen's parts that hold it see the new values
@@ -234,7 +226,6 @@ export class PlayController implements PlayContext, GameHost {
   /** Another land is drawn under the game: the game shown is put away, and nothing of its world is kept. */
   landChanged(): void {
     this.forget();
-    this.hand.hotbar = null;
     this.shownPlanet = HOME;
   }
 
@@ -280,8 +271,6 @@ export class PlayController implements PlayContext, GameHost {
     }
     const s = this.session!, look = readLook(this.o.store, id), { player } = this.scene;
     player.dress(look.species, look.suit, look.accent);
-    if (this.quickBar && this.hand.hotbar?.worldId !== id) this.hand.hotbar = new Hotbar(store, id);
-    this.screen.hud.setHotbar(this.hand.hotbar);
     // the camera of the game, and the player where the game left it
     player.goTop();
     if (s.state.player) {
@@ -418,7 +407,6 @@ export class PlayController implements PlayContext, GameHost {
     if (s && rules) {
       const k = clockOf(s.state.time, rules.settings, s.state.clockStart);
       scene.mood.clock(lightHour(k.hour, k.rise, k.set), k.season + k.seasonT);
-      screen.clock(k, rules);
     }
     scene.draw.frame(dt);
     if (s && rules) screen.detail(dt, this.controls.details, s.state, rules, (p) => this.overBuilding(p), scene.camera.pinned);
@@ -470,8 +458,7 @@ export class PlayController implements PlayContext, GameHost {
     gather.harvest(dt, rules, s);
     gather.help(dt, s, rules);
     if (!over && tool?.kind !== "build") tips.showReach(s.state, rules, null, []);
-    const { plant } = this.aim, rule = plant && harvestRuleFor(rules, plant.sheet, plant.label);
-    hud.aimTool(rule ? gesture(rule, s.state, rules).item : undefined);
+    const { plant } = this.aim;
     if (hand.tool) hand.update(rules, s);
     else if (over) tips.building(this.aim.tile && buildingAt(s.state, this.aim.tile.x, this.aim.tile.y) || over, rules, s, hud, dt);
     else tips.plant(dt, rules, s, hud, top);

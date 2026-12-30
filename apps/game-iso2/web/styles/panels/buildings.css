@@ -1,0 +1,28 @@
+/* buildings: what the kit does not do in the windows of buildings and quarters */
+/* the tabs stay while the window scrolls */
+:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
+:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-stack > .ui-tiles { --w: calc(112 * var(--u)); }
+:is([data-dialog=building], [data-dialog=grow]) > .ui-foot > * + * { margin-top: 5px; }
+/* a flag to plant: the window leaves only its line, so the map is in sight */
+.win.is-aiming > .win-body > .ui-tabs, .win.is-aiming > .win-body > .ui-stack > :not(.bw-flag), .win.is-aiming > .ui-foot { display: none; }
+/* on a phone, a piece to choose on the building: the window steps down */
+@media (max-width: 760px) {
+  .win.is-picking { translate: 0 45%; }
+  .win.is-picking > .win-body { padding-bottom: 45vh; }
+}
+/* a trade: its row is picked by a click; its recipes keep the same columns */
+.bw-row { cursor: pointer; }
+.bw-row.on { box-shadow: var(--picked); }
+.bw-part.off .bw-row > .ui-row:first-child > :is(.ui-pic, .ui-grow) { opacity: .5; }
+.bw-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bw-line > .ui-sq { width: var(--sq); }
+.bw-ins { display: flex; justify-content: flex-end; gap: 2px; width: calc(var(--n, 1) * (var(--sq) + 2px)); }
+.bw-ins > .ui-sq { width: var(--sq); }
+.ui .bw-lim { flex: 1; min-width: calc(90 * var(--u)); display: flex; flex-direction: column; gap: 3px; padding: 3px 6px; text-align: right; }
+.ui .bw-lim:hover { background: var(--up); }
+.bw-line > .ui-say { flex-basis: 100%; }
+/* the panel of a limit, by its button */
+.bw-pop { position: fixed; z-index: 5; width: calc(250 * var(--u)); padding: 8px; pointer-events: auto; }
+.bw-steps { display: flex; flex-wrap: wrap; gap: 2px; }
+.bw-steps .ui-field { width: calc(64 * var(--u)); }
+.bw-failed { padding: 6px 9px; background: var(--well); }

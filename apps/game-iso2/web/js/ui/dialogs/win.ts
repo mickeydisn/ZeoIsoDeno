@@ -1,6 +1,6 @@
 /** What every tab of a building's window reads, and what the player is looking at in it. */
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/hudFace.ts";
 import type { Say } from "../types.ts";
 
 /** Kept while the window is open, whatever the game redraws. */
@@ -16,16 +16,16 @@ export interface Ui {
   item: string | null;
   /** The last inhabitant of the village was asked to leave once: the next click does it. */
   sure: string | null;
+  /** The names of those who live there are shown. */
+  names: boolean;
   /** The blocks of a quarter shown, and how many one gesture orders. */
   filter: "" | "u" | "c" | "b" | "d";
   lot: number;
-  /** The trains: the one chosen, the wagons of a new one, the stops offered. */
-  train: number | null;
-  wagons: number;
-  adding: boolean;
+  /** The closed blocks of a quarter are unfolded. */
+  shut: boolean;
 }
 
-export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, filter: "", lot: 1, train: null, wagons: 2, adding: false });
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, names: false, filter: "", lot: 1, shut: false });
 
 export interface Win {
   s: GameState;

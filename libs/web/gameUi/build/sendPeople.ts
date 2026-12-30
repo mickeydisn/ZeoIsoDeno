@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The part "Envoyer du monde" of the window "Ville" (engine: settlers.ts): one line a town or a neighbour
- * village, its rank, its people in a bar, what it sends back in pictures, one button, and "Voir" the group.
+ * village, its rank, its people in a bar, what it sends back in squares, one button, and "Voir" the group.
  */
 import { inReserve } from "@iso-engine/game/cityNeeds.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -11,7 +11,9 @@ import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";
 import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
-import { iconUrl } from "../../itemIcons.ts";
+import { square, squares } from "../kit/goods.ts";
+import { picture } from "../kit/icons.ts";
+import { bar, button, note, say, title } from "../kit/pieces.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { traceControl } from "./tradeText.ts";
 import { canTrace, tradeViews } from "@iso-engine/game/tradeRoutes.ts";
@@ -36,57 +38,63 @@ const SAID: Record<string, string> = {
 export function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   const fete = feteAsked(state, rules);
   if (!fete) return [];
-  const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
   // one line a shop: its picture, and exactly what is still to do
   const shops = SHOPS.map((shop) => {
     const def = rules.builds.find((b) => b.shop === shop)!;
     const mine = state.placed.filter((p) => p.build === def.id);
     const no = mine.map((p) => shopClosed(state, p));
-    const todo = !mine.length ? "À poser." : no.includes(null) ? "✔ ouverte" : no[0]!;
-    return row(h("img", { attrs: { src: buildIconUrl(def), alt: def.name, width: "28", height: "28" } }), h("b", {}, ` ${def.name}`), h("span", { class: "grow" }, ""), h("span", {}, todo));
+    const todo = !mine.length ? "À poser." : no.includes(null) ? "Ouverte" : no[0]!;
+    return say(def.name, todo, { picture: picture(buildIconUrl(def)) });
   });
   return [
-    row(h("b", {}, "La ville veut une fête !")),
-    row(h("progress", { attrs: { max: String(fete.need), value: String(fete.have) } }), h("span", {}, ` ${fete.have}/${fete.need}, encore ${feteMinutes(state, rules)} min`)),
+    say([h("b", {}, `La ville veut une fête ! ${fete.have} / ${fete.need}, encore ${feteMinutes(state, rules)} min`), bar(fete.have / fete.need, "Fête")], "Plus de boutiques ouvertes, fête plus vite."),
     ...shops,
-    row(h("span", { class: "dk-muted" }, "Plus de boutiques ouvertes, fête plus vite.")),
   ];
 }
 
-/** What shows at once (the feast, the place nearest to its next rank) and what waits behind "Plus". */
-export function sendPeopleRows(host: WindowHost, again: () => void): { shown: HTMLElement[]; rest: HTMLElement[] } {
+/** "Envoyer du monde": the places found, the nearest to their next rank first, then the roads of trade. */
+export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement[] {
   const { state, rules } = host;
-  const all = destinations(state, rules), shown = feteRows(host);
-  if (!all.length || state.planet) return { shown, rest: [] };
+  const all = destinations(state, rules);
+  if (!all.length || state.planet) return [];
   const trade = !!rules.settings.trade;
   // only the places already found: the others are one short line
   const found = all.filter((d) => cannotSend(state, rules, d.id)?.code !== "in_fog");
-  const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
-  if (!found.length) return { shown: [...shown, row(h("span", { class: "dk-muted" }, "Trouve un village voisin (carte M)."))], rest: [] };
-  // a road to each village found: the merchants of the trading posts walk it
-  const roads = !trade ? [] : tradeViews(state, rules, null, host.view).flatMap((v) => cannotSend(state, rules, v.village)?.code === "in_fog" ? []
-    : [row(h("span", { class: "grow" }, h("b", {}, v.name)), traceControl(state, rules, v.village, host.view, (a) => (host.act(a), again())))]);
+  if (!found.length) return [note("Trouve un village voisin (carte M).")];
   const step = (d: Destination) => d.steps.find((n) => n > d.people) ?? d.steps[d.steps.length - 1];
   const left = (d: Destination) => d.people >= d.steps[d.steps.length - 1] ? 1e9 : step(d) - d.people;
   found.sort((a, b) => left(a) - left(b));
-  const icon = (id: string) => h("img", { attrs: { src: iconUrl(id), alt: nameOf(rules, id), title: nameOf(rules, id), width: "22", height: "22" } });
   const group = groupSize(rules), food = (rules.settings.foods ?? []).reduce((n, id) => n + inReserve(state, rules, id), 0);
-  shown.push(row(h("b", {}, "Envoyer du monde"), h("span", { class: "grow" }, ""), h("b", {}, `👤 ${jobless(state).length} sans travail`)));
-  const rest = [row(h("span", { class: "dk-muted" }, `${group} partent avec ${group} repas (tu as ${food}).`, ...(trade ? [h("br", {}), "Plus de monde : chaque voyage rapporte plus."] : [])))];
-  for (const d of found) {
-    // the first, and the one whose group is on the road (to see it)
-    const away = groupAt(state, d.at, d.sentAt), out = d === found[0] || away ? shown : rest;
-    const no = cannotSend(state, rules, d.id), town = state.towns?.find((t) => `town:${t.id}` === d.id), village = rules.neighbours?.find((v) => v.id === d.id);
+  const gift = (id: string, n?: number) => square({ id, title: `${n ?? ""} ${nameOf(rules, id)}`.trim(), n });
+  const places = found.map((d) => {
+    const away = groupAt(state, d.at, d.sentAt), no = cannotSend(state, rules, d.id);
+    const town = state.towns?.find((t) => `town:${t.id}` === d.id), village = rules.neighbours?.find((v) => v.id === d.id);
     const rank = town ? townRank(town) : villageRank(d.people);
-    const send = h("button", { type: "button", disabled: !!no, title: no ? SAID[no.code] ?? "" : "", onclick: () => (host.act({ type: "sendPeople", id: d.id }), again()) }, `Envoyer ${group} 🚶`);
-    out.push(row(h("span", { class: "grow" }, h("b", {}, d.name), ` : ${rank ? TOWN_RANKS[rank][0] : "petit camp"}`), no?.code === "village_full" ? h("span", {}, "✔ Ville") : send));
-    // the bar to the next rank, then what comes back
+    // what comes back
     const spec = town && SPECIALITY[town.biome];
-    const gift = village ? [...villageGoods(village, Math.max(1, rank)).flatMap((g) => [icon(g.id), h("b", {}, `${g.n} `)]), h("span", { class: "dk-muted" }, trade ? "par voyage" : `/ ${Math.round(giftSeconds(rules) / 60)} min`)] : spec ? [icon(spec.item)] : [];
-    out.push(row(h("progress", { attrs: { max: String(step(d)), value: String(Math.min(d.people, step(d))) } }), h("span", {}, ` ${d.people}/${step(d)} `), h("span", { class: "grow" }, ""), h("span", { class: "gift" }, ...gift)));
-    if (away) out.push(row(h("span", { class: "grow" }, "Ils sont en route."), h("button", { type: "button", onclick: () => host.look(away.x, away.y) }, "Voir 👀")));
-    else if (no?.code === "village_rest") out.push(row(h("span", { class: "dk-muted" }, `Ils s'installent : encore ${no.vars!.n} s.`)));
-  }
-  if (roads.length) shown.push(row(h("b", {}, "Chemins de commerce")), ...roads);
-  return { shown, rest };
+    const gifts = village ? villageGoods(village, Math.max(1, rank)).map((g) => gift(g.id, g.n)) : spec ? [gift(spec.item)] : [];
+    const every = village && !trade ? ` · toutes les ${Math.round(giftSeconds(rules) / 60)} min` : village ? " · par voyage" : "";
+    const status = away ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
+    return say([
+      h("b", {}, `${d.name} : ${rank ? TOWN_RANKS[rank][0] : "petit camp"}`),
+      h("small", {}, `${d.people}/${step(d)} habitants${every}`),
+      bar(d.people / step(d), d.name),
+      gifts.length ? squares(gifts, { across: "line" }) : null,
+    ], status, {
+      actions: [
+        away ? button({ text: "Voir", mini: true, data: { k: `see:${d.id}` }, press: () => host.look(away.x, away.y) }) : null,
+        no?.code === "village_full" ? h("b", { class: "ok" }, "Ville")
+          : button({ text: `Envoyer ${group}`, icon: "person", kind: "go", off: no && (SAID[no.code] ?? "pas pour l'instant"), data: { k: `send:${d.id}` }, press: () => (host.act({ type: "sendPeople", id: d.id }), again()) }),
+      ],
+    });
+  });
+  // a road to each village found: the merchants of the trading posts walk it
+  const roads = !trade ? [] : tradeViews(state, rules, null, host.view).flatMap((v) => cannotSend(state, rules, v.village)?.code === "in_fog" ? []
+    : [say(v.name, "", { actions: [traceControl(state, rules, v.village, host.view, (a) => (host.act(a), again()))] })]);
+  return [
+    title("Envoyer du monde", h("b", {}, `${jobless(state).length} sans travail`)),
+    note(`${group} partent avec ${group} repas (tu as ${food}).${trade ? " Plus de monde : chaque voyage rapporte plus." : ""}`),
+    ...places,
+    ...(roads.length ? [title("Chemins de commerce"), ...roads] : []),
+  ];
 }

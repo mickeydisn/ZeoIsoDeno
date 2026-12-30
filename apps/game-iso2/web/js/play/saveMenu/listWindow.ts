@@ -4,7 +4,7 @@
  * of the "Iso game 2" table of Game World (libs/web/saves/entries.ts): same saves, names and order.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { lineIcon } from "../../../../../../libs/web/icons.ts";
+import { button, note, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { remove } from "../../../../../../libs/web/saves/manage.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
 import { contentHash, type Iso2Content, type Land, type SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
@@ -40,7 +40,7 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
 
   async function load(run: () => Promise<string>): Promise<void> {
     win.lock(true);
-    win.fill(h("p", { class: "zm-ask" }, "Chargement…"));
+    win.fill(title("Chargement…"));
     const failed = await run();
     if (!failed) return; // the page opens again
     win.lock(false);
@@ -97,7 +97,7 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
 
   function row(e: Entry): HTMLElement {
     const land = e.land!, code = land.code, now = e.kind === "play" && sameLand(land, game.shown());
-    const map = h("img", { class: "ng-map", attrs: { alt: "", width: "48", height: "48" } }) as HTMLImageElement;
+    const map = h("img", { class: "map small", attrs: { alt: "" } }) as HTMLImageElement;
     if (code) {
       if (!pictures.has(code)) pictures.set(code, game.picture(code));
       void pictures.get(code)!.then((src) => (map.src = src));
@@ -108,17 +108,15 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
       landWords(land),
       now ? "partie actuelle" : "",
     ].filter(Boolean).join(" · ");
-    const main = h("button", { type: "button", class: `zm-btn sv-row${now ? " sv-now" : ""}`, dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
+    const main = h("button", { type: "button", class: `ui-pick ui-grow${now ? " on" : ""}`, dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
       h("b", {}, e.name),
-      h("span", {}, h("span", { class: "sv-kind" }, KINDS[e.kind] ?? ""), ` · ${details}`));
-    const trash = h("button", { type: "button", class: "zm-btn sv-trash", title: `Effacer «\u00a0${e.name}\u00a0»`, attrs: { "aria-label": `Effacer «\u00a0${e.name}\u00a0»` }, onclick: () => askErase(e) }, lineIcon("trash", 20));
-    return h("div", { class: "sv-item" }, map, main, trash);
+      h("small", {}, h("span", { class: "gold" }, KINDS[e.kind] ?? ""), ` · ${details}`));
+    const trash = button({ icon: "erase", kind: "no", title: `Effacer «\u00a0${e.name}\u00a0»`, data: { do: "erase" }, press: () => askErase(e) });
+    return line(map, main, trash);
   }
 
-  const list = h("div", { class: "zs-scroll sv-list" },
-    ...entries.map(row),
-    entries.length ? null : h("p", { class: "zm-dimtext" }, "Aucune partie pour l'instant."));
+  const list = stack(...entries.map(row), entries.length ? null : note("Aucune partie pour l'instant."));
   const bad = [problem, refused ? NO_STORAGE : "", problems.length ? "Une sauvegarde automatique est illisible." : ""].filter(Boolean);
-  if (!win.fill(...bad.map((text) => h("p", { class: "sv-status bad", attrs: { role: "alert" } }, text)), list, whereLine(WHERE_LIST))) return;
+  if (!win.fill(...bad.map((text) => h("p", { class: "bad", attrs: { role: "alert" } }, text)), list, whereLine(WHERE_LIST))) return;
   list.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
 }

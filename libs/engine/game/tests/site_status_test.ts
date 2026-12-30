@@ -87,9 +87,11 @@ Deno.test("site: a stage of a monument is paid whole or not at all, and the last
   const great = rules.builds.find((b) => b.stages?.length)!, n = great.stages!.length, cost = great.stages![1].cost;
   const p = stand(1, great.id, 0, { built: false, progress: 1 / n, stage: 1 });
   const s = camp([], p);
-  // enough people for the stage (`stages[].people`), then one short
-  s.citizens = Array.from({ length: great.stages![1].people ?? 1 }, (_, i) => one(10 + i));
-  assertEquals(status(bag({ ...s, citizens: s.citizens.slice(1) }, cost)).state, "missing");
+  // the game's rules ask for no people (`stages[].people`): set on a copy, enough of them, then one short
+  const waiting = structuredClone(rules);
+  waiting.builds.find((b) => b.id === great.id)!.stages![1].people = 3;
+  s.citizens = [10, 11, 12].map((i) => one(i));
+  assertEquals(siteStatus(bag({ ...s, citizens: s.citizens.slice(1) }, cost), waiting, s.placed[0])!.state, "missing");
   assertEquals([status(s).staged, status(s).state, status(s).stage], [true, "missing", { n: 2, of: n }]);
   const some = bag(s, [{ id: cost[0].id, n: 1 }]);
   assertEquals([siteGift(status(some)), reduce(some, { type: "siteBring", id: 1 }, rules).state.placed[0].stage], [[], 1]);

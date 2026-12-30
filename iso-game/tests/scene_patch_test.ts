@@ -55,7 +55,7 @@ function draw(on: ReturnType<typeof canvas>, men: Man[], far: boolean, hill: boo
     return cell(key, t.wide, t.high);
   };
   const sheets = { named, cell: (label: string) => cell(label, 40, 72), has: () => true, whole: () => false, anim: () => null, touch() {} };
-  const screen = { zoom: ZOOM, w: W, h: H, x: (x: number, y: number) => W / 2 + (x - y) * 32 * ZOOM, y: (x: number, y: number, z = 0) => H - 60 - (x + y) * 16 * ZOOM - z * 16 * ZOOM, sees: () => true, squares: () => ({ from: { cx: 0, cy: 0, sum: -9 }, to: { cx: 0, cy: 0, sum: 9 } }) };
+  const screen = { zoom: ZOOM, w: W, h: H, x: (x: number, y: number) => W / 2 + (x - y) * 32 * ZOOM, y: (x: number, y: number, z = 0) => H - 60 - (x + y) * 16 * ZOOM - z * 16 * ZOOM, sees: () => true, eachSquare: SceneScreen.prototype.eachSquare, squares: () => ({ from: { cx: 0, cy: 0, sum: -9 }, to: { cx: 0, cy: 0, sum: 9 } }) };
   const paintOver = (_c: unknown, _s: unknown, x: number, y: number) => {
     const px = screen.x(x, y), top = screen.y(x, y, level(x, y)) - 16;
     on.fill(px - 16, top, px + 16, top + 48, () => ({ id: "hill", sx: 0, sy: 0 }));

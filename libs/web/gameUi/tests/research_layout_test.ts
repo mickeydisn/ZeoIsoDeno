@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { ageOf, ancestorsOf } from "@iso-engine/game/research.ts";
+import { ageOf } from "@iso-engine/game/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readBuildings } from "../../../server/building/buildings.ts";
 import { knowConfigs } from "../growPictures.ts";
@@ -74,25 +74,23 @@ const panelBox = (c: Cards, id: string) => {
 
 Deno.test("every research is drawn once, in the card of its age and in its panel, over nothing", () => {
   for (const room of views) {
-    for (const far of [false, true]) {
-      const c = treeCards(rules, room, 1, far);
-      assertEquals(Object.keys(c.nodes).sort(), [...rules.unlocks, ...pieces].map((u) => u.id).sort());
-      const list = Object.entries(c.nodes);
-      for (const [i, [id, a]] of list.entries()) {
-        assert(inside(a, panelBox(c, id)), `${id} leaves its panel`);
-        for (const [other, o] of list.slice(i + 1)) assert(a.x + a.w <= o.x || o.x + o.w <= a.x || a.y + a.h <= o.y || o.y + o.h <= a.y, `${id} over ${other}`);
-      }
-      for (const u of rules.unlocks) {
-        const n = c.nodes[u.id], panel = panelBox(c, u.id);
-        assertEquals(!!n.quarter, !!quarterBuild(rules, u), u.id);
-        if (!n.quarter) continue;
-        // a composed building is as wide as its panel, under what it needs there; "one of these" puts nothing above it
-        assertEquals([n.x, n.w], [panel.x + SIZES.pad, panel.w - 2 * SIZES.pad], u.id);
-        const todo = [...u.needs ?? []];
-        for (const id of todo) {
-          todo.push(...unlock(id).needs ?? []);
-          if (card(id) === card(u.id) && placeOf(rules, unlock(id)) === panel.id && !homeOf(rules, id)) assert(c.nodes[id].y + c.nodes[id].h <= n.y, `${id} not over ${u.id}`);
-        }
+    const c = treeCards(rules, room);
+    assertEquals(Object.keys(c.nodes).sort(), [...rules.unlocks, ...pieces].map((u) => u.id).sort());
+    const list = Object.entries(c.nodes);
+    for (const [i, [id, a]] of list.entries()) {
+      assert(inside(a, panelBox(c, id)), `${id} leaves its panel`);
+      for (const [other, o] of list.slice(i + 1)) assert(a.x + a.w <= o.x || o.x + o.w <= a.x || a.y + a.h <= o.y || o.y + o.h <= a.y, `${id} over ${other}`);
+    }
+    for (const u of rules.unlocks) {
+      const n = c.nodes[u.id], panel = panelBox(c, u.id);
+      assertEquals(!!n.quarter, !!quarterBuild(rules, u), u.id);
+      if (!n.quarter) continue;
+      // a composed building is as wide as its panel, under what it needs there; "one of these" puts nothing above it
+      assertEquals([n.x, n.w], [panel.x + SIZES.pad, panel.w - 2 * SIZES.pad], u.id);
+      const todo = [...u.needs ?? []];
+      for (const id of todo) {
+        todo.push(...unlock(id).needs ?? []);
+        if (card(id) === card(u.id) && placeOf(rules, unlock(id)) === panel.id && !homeOf(rules, id)) assert(c.nodes[id].y + c.nodes[id].h <= n.y, `${id} not over ${u.id}`);
       }
     }
   }
@@ -101,31 +99,28 @@ Deno.test("every research is drawn once, in the card of its age and in its panel
 Deno.test("every age is a card of one size with the same panels, at the same places and in the same order, the knowledge first", () => {
   assertEquals(COLUMNS, [["school", "harvest", "food"], ["work", "store"], ["home", "town"]]);
   for (const room of views) {
-    for (const far of [false, true]) {
-      const c = treeCards(rules, room, 1, far);
-      assertEquals(c.bands.map((b) => b.age), treePlan(rules).ages.map((a) => a.age));
-      for (const [i, b] of c.bands.entries()) {
-        assertEquals([b.x, b.y, b.w, b.h], [0, i * (c.card.h + CARD_GAP), c.card.w, c.card.h]);
-        assertEquals(b.panels.map((p) => p.id), [...PANELS]);
-        assertEquals(b.panels.map((p) => p.x), c.bands[0].panels.map((p) => p.x));
-        for (const [k, p] of b.panels.entries()) {
-          assert(inside(p, b), `${b.age} ${p.id} leaves its card`);
-          for (const q of b.panels.slice(k + 1)) assert(p.x !== q.x || p.y + p.h < q.y, `${b.age} ${p.id} over ${q.id}`);
-          if (p.empty) assert(p.h <= 34, `${b.age} ${p.id} ${p.h}`);
-        }
+    const c = treeCards(rules, room);
+    assertEquals(c.bands.map((b) => b.age), treePlan(rules).ages.map((a) => a.age));
+    for (const [i, b] of c.bands.entries()) {
+      assertEquals([b.x, b.y, b.w, b.h], [0, i * (c.card.h + CARD_GAP), c.card.w, c.card.h]);
+      assertEquals(b.panels.map((p) => p.id), [...PANELS]);
+      assertEquals(b.panels.map((p) => p.x), c.bands[0].panels.map((p) => p.x));
+      for (const [k, p] of b.panels.entries()) {
+        assert(inside(p, b), `${b.age} ${p.id} leaves its card`);
+        for (const q of b.panels.slice(k + 1)) assert(p.x !== q.x || p.y + p.h < q.y, `${b.age} ${p.id} over ${q.id}`);
+        if (p.empty) assert(p.h <= 34, `${b.age} ${p.id} ${p.h}`);
       }
-      assertEquals(new Set(c.bands[0].panels.map((p) => p.x)).size, c.narrow ? 1 : 3);
     }
+    assertEquals(new Set(c.bands[0].panels.map((p) => p.x)).size, c.narrow ? 1 : 3);
   }
 });
 
-Deno.test("an age is seen whole when it can be read so, else from its top and moved; two cards from far when they can", () => {
+Deno.test("an age is seen whole when it can be read so, else from its top and moved", () => {
   for (const room of views.slice(0, 2)) {
-    const near = treeCards(rules, room), far = treeCards(rules, room, 1, true);
+    const near = treeCards(rules, room);
     assert(near.z >= 0.9, String(near.z));
     assert(near.card.w * near.z <= room.w + 1, `${near.card.w} at ${near.z}`);
     assert(near.tall || near.card.h * near.z <= room.h + 1, `${near.card.h} at ${near.z}`);
-    assert(far.card.w * far.z <= room.w + 1 && far.z >= 0.45);
     if (near.tall) continue;
     const port = { w: room.w + 16, h: room.h + 16 };
     for (const b of near.bands) {

@@ -6,7 +6,8 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/tableWork.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { hasWindow, machineBody } from "../../../libs/web/gameUi/machine.ts";
+import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
+import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
@@ -25,7 +26,7 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   assert(hasWindow(rules.builds.find((b) => b.id === "school")));
   const draw = () => {
     const root = new El("div");
-    root.append(...machineBody(s, rules, (c) => c, school, () => {}) as unknown as El[]);
+    root.append(researchPanel(s, rules, () => {}) as unknown as El);
     return root;
   };
   const button = (e: El) => e.all().find((x) => x.dataset.monument === "totem")!;

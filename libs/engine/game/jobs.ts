@@ -15,10 +15,11 @@ import { putDown, release } from "./leaving.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
 import { seedComing } from "./nourriture.ts";
+import { plantInReach } from "./harvest.ts";
 import { hasSeed } from "./planting.ts";
 import { gradeOf, GRADE_SPEED, suits } from "./skills.ts";
 import { homeGift, tradeAge } from "./dwellers.ts";
-import type { Citizen, GameState, Placed, Rules, Why } from "./types.ts";
+import type { Citizen, ExtractorDef, GameState, Placed, Rules, Why } from "./types.ts";
 
 /** The linked depot that takes `item`, the shortest way from the post, even a full one (a full depot only makes the citizen wait). */
 export function bestDepotAny(c: Ctx, postId: number, item?: string, fits: (d: Placed) => boolean = () => true): Placed | null {
@@ -53,6 +54,9 @@ function isOpen(c: Ctx, p: Placed): boolean {
 }
 
 
+/** A mark gone may be old. The ground is costly to read: looked at for 2 s out of 10 (an idle one asks every second). */
+const backAgain = (c: Ctx, post: Placed, ex: ExtractorDef) => c.s.time % 10 < 2 && plantInReach(c, post, ex);
+
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
@@ -62,7 +66,7 @@ export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | {
   const ex = extractorOf(def, post)!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
   const gone = goneCode(ex); // a seed on its way keeps the plant post waiting
-  if (post.empty === gone && !ex.restPerMin && !(gone === "plants_gone" && seedComing(c, centerOf(post), ex.radius, ex.item))) return { why: goneWhy(c.rules, ex) };
+  if (post.empty === gone && !ex.restPerMin && !(gone === "plants_gone" && (seedComing(c, centerOf(post), ex.radius, ex.item) || backAgain(c, post, ex)))) return { why: goneWhy(c.rules, ex) };
   const depot = bestDepotAny(c, post.id, ex.item);
   if (!depot && !beltDrains(c.s, c.rules, post)) return { why: noDepotWhy(c, post.id, ex.item) };
   return { depot };

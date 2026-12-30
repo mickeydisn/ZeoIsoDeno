@@ -5,7 +5,7 @@ import { reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
-import { homeRows, homeView, takeDownRow } from "../../../libs/web/gameUi/build/homeRows.ts";
+import { homeView } from "../../../libs/web/gameUi/build/homeRows.ts";
 import { buildingClick } from "../../../libs/web/gameUi/build/buildingClicks.ts";
 import { growthLine } from "../../../libs/web/gameUi/growthText.ts";
 import { say as sayOf } from "../../../libs/engine/game/rules.ts";
@@ -59,8 +59,9 @@ Deno.test("the tab: a line for each, − and + set the crew, a click looks, the 
   const first = men()[0], groups = () => all().filter((e) => e.dataset.group).map((e) => e.dataset.group), before = groups();
   (first as unknown as { onclick(): void }).onclick();
   assertEquals(looks.length, 1);
-  const less = all().find((e) => /^crew:\d+:-1$/.test(e.dataset.k ?? "") && !e.disabled)!, id = Number(less.dataset.k.split(":")[1]);
-  const had = workOf(s, rules, say).groups.flatMap((g) => g.rows).find((r) => r.id === id)!.wanted;
+  // a crew is little people: a click on the last one asked for asks one less
+  const { id, wanted: had } = workOf(s, rules, say).groups.flatMap((g) => g.rows).find((r) => !r.off && r.wanted > 0 && r.places <= 12)!;
+  const less = all().find((e) => e.dataset.k === `crew:${id}:${had}`)!;
   (less as unknown as { onclick(): void }).onclick();
   assertEquals(s.placed.find((p) => p.id === id)!.conf?.crew, had - 1);
   assertEquals([men()[0] === first, groups()], [true, before]);
@@ -89,15 +90,11 @@ Deno.test("200 people: the tab is quick to draw", () => {
   assert(each < 60, `${each} ms`);
 });
 
-Deno.test("a home: its beds are closed by the same control as the workers; it says who would leave; empty, it comes down", () => {
+Deno.test("a home: its beds are closed by the same control as the workers; it says who would leave", () => {
   page();
   let s = keptVillage();
   const home = s.placed.find((p) => p.build === "grow_home2")!, v = homeView(s, rules, home)!;
   assert(v.living > 0 && v.open === v.all);
-  const rows = () => homeRows(s, rules, home).map((e) => e as unknown as El), buttons = () => rows().flatMap((e) => e.all()).filter((e) => e.dataset.beds !== undefined);
-  assertEquals(buttons().map((b) => [b.dataset.beds, b.disabled]), [[String(v.all - 1), false], [String(v.all + 1), true], ["0", false]]);
-  const button = () => (takeDownRow(s, rules, home, () => {})[0] as unknown as El).all().find((e) => e.dataset.down)!;
-  assertEquals(button().disabled, true);
   // nowhere else to sleep: the window says how many would go, before
   const alone = { ...s, placed: s.placed.filter((p) => p.id === home.id || !homeView(s, rules, p)), citizens: s.citizens.filter((z) => z.home === home.id) };
   assert(/^\d+ n'auront pas de lit et finiront par partir$/.test(homeView(alone, rules, home)!.empty), homeView(alone, rules, home)!.empty);
@@ -134,9 +131,9 @@ Deno.test("the people stopped for one reason come together and first, those who 
   assert(groups.every((g) => g.people.every((p) => !p.stop || p.stop === g.title)));
 });
 
-Deno.test("who lives where: the kinds and what they give, the crew of the right age, the exchange, the beds of a home", () => {
+Deno.test("who lives where: the kinds and what they give, the crew of the right age, the exchange", () => {
   page();
-  let s = reduce(keptVillage(), { type: "tick", dt: 1 }, rules).state;
+  const s = reduce(keptVillage(), { type: "tick", dt: 1 }, rules).state;
   const [k] = peopleTop(s, rules).kinds;
   assertEquals([k.text, k.lacks, k.bonus], ["22 villageois", [], "+15 % aux métiers de l'âge 1 et de l'âge 2"]);
   const list = peopleOf(s, rules, say), rows = workOf(s, rules, say).groups.flatMap((g) => g.rows);
@@ -149,9 +146,4 @@ Deno.test("who lives where: the kinds and what they give, the crew of the right 
   const jobs = (q: GameState) => q.citizens.map((z) => z.job).sort((a, b) => (a ?? 0) - (b ?? 0));
   const r = reduce(s, { type: "bestCrew", id: place.id }, rules);
   assertEquals([jobs(r.state), workOf(r.state, rules, say).groups.flatMap((g) => g.rows).find((q) => q.id === place.id)!.fit > place.fit], [jobs(s), true]);
-  // a house of two kinds of pieces says both, and whose beds are closed first
-  const home = s.placed.find((p) => p.build === "grow_home2")!;
-  s = { ...s, placed: s.placed.map((p) => p === home ? { ...p, build: "grow_colombage", grow: { ...p.grow!, done: [{ kind: "stone", n: 1 }] } } : p) };
-  const text = homeRows(s, rules, s.placed.find((p) => p.id === home.id)!).map((e) => (e as unknown as El).textContent).join("|");
-  assert(text.includes("lits d'artisans : +15 % aux métiers de l'âge 3 quand") && text.includes("5 lits de citadins : +15 % aux métiers de l'âge 4") && text.includes("Les lits d'artisans se ferment d'abord."), text);
 });

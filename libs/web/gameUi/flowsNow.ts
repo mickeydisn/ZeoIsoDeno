@@ -3,7 +3,7 @@
  * path, so in a big town it is worked out once for all of them, and not at each look. The rules give a new state
  * at every tick: only a small town, where it is cheap, is read again for each of them.
  */
-import { flows } from "@iso-engine/game/flows.ts";
+import { flows, type ItemFlow } from "@iso-engine/game/flows.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 /** Milliseconds a result is kept. */
@@ -28,3 +28,6 @@ export function flowsNow(s: GameState, rules: Rules, read = flows, clock = () =>
   }
   return now.out;
 }
+
+/** The goods that move or that are owned, as `flows()` gives them. */
+export const rowsOf = (s: GameState, rules: Rules): ItemFlow[] => flows(s, rules).items.filter((i) => i.producedPerMin > 0 || i.consumedPerMin > 0 || i.stock > 0 || i.blocker);

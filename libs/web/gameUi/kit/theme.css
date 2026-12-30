@@ -1,0 +1,87 @@
+/*
+ * Everything that can be tuned: colours, sizes, widths. No other sheet holds a colour or a shared measure.
+ * A new theme: a block `:root[data-theme="..."]` that sets again the colours of the first group.
+ * `--u` is one pixel at the text size chosen in the options (`--zt`, 1 to 1.5): all sizes follow it.
+ */
+:root {
+  --zt: 1;
+  --u: calc(1px * var(--zt));
+
+  /* ---- colours: lines and grounds, from the darkest ---- */
+  --line: #0e1014;
+  --deep: #0f1116;
+  --well: #1b1e25;
+  --lo: #20242c;
+  --head: #1f232b;
+  --panel: #272b34;
+  --up: #373d49;
+  --hot: #464e5d;
+  --hi: #4b5362;
+  --veil: rgba(10, 12, 16, .66);
+  /* texts */
+  --ink: #f3ebda;
+  --dim: #a5a9b3;
+  --off: #5a6272;
+  --on-gold: #1b1408;
+  /* meanings */
+  --gold: #eaa53c;
+  --gold-well: #33291a;
+  --ok: #93cf5e;
+  --bad: #f0715a;
+  --blue: #6db1e8;
+  --go: #4c8a3a;
+  --go-hi: #74b758;
+  --go-lo: #2f5b24;
+  --no: #8d3b30;
+  --no-hi: #bb5a4b;
+  --no-lo: #5d231c;
+  /* the state of a research */
+  --known: #2d4a2a;
+  --known-hi: #5f9a45;
+  --todo: #5a421a;
+  --run: #22405e;
+  --shut: #20242c;
+  /* the day */
+  --night: #17203f;
+  --dusk: #2c3a66;
+  --day: #f0c04f;
+  --meal: #d9873a;
+
+  /* ---- texts ---- */
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text: calc(12 * var(--u));
+  --small: calc(11 * var(--u));
+  --lh: 1.34;
+
+  /* ---- sizes ---- */
+  --btn: calc(24 * var(--u));
+  --btn-mini: calc(20 * var(--u));
+  --row: calc(26 * var(--u));
+  --bar: calc(34 * var(--u));
+  --ico: calc(20 * var(--u));
+  --sq: calc(38 * var(--u));
+
+  /* ---- places: margins, columns, windows ---- */
+  --m: 10px;
+  --gap: 8px;
+  --col-left: calc(252 * var(--u));
+  --col-right: calc(212 * var(--u));
+  --win-s: calc(440 * var(--u));
+  --win-m: calc(560 * var(--u));
+  --win-l: calc(700 * var(--u));
+
+  /* ---- edges: a black line of 2 px with cut corners, a light rim on top ---- */
+  --edge: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line);
+  --rim: inset 0 2px var(--hi);
+  --raised: inset 0 2px var(--hi), inset 0 -2px var(--lo);
+  --picked: inset 0 0 0 2px var(--gold);
+}
+
+/* small screens: narrower columns */
+@media (max-width: 900px), (max-height: 520px) {
+  :root { --m: 6px; --gap: 6px; --col-left: calc(200 * var(--u)); --col-right: calc(180 * var(--u)); }
+}
+/* fingers: never less than 38 px to press */
+@media (pointer: coarse) {
+  :root { --btn: calc(38 * var(--u)); --btn-mini: calc(34 * var(--u)); --row: calc(38 * var(--u)); --bar: calc(44 * var(--u)); }
+}

@@ -219,17 +219,13 @@ function hallDrawings(kind: StationKind, x: number, y: number, turn: Side, close
   });
 }
 
-/** The buildings of the stations and depots, with their names. */
+/** The buildings of the stations and depots. Their names come with the lines of the trains (trainLines.ts). */
 export function stationThings(s: MonoState, ground: Ground): SceneThing[] {
   return (s.mono?.stations ?? []).flatMap((st): SceneThing[] => {
-    const cells = stationCells(st.kind, st.x, st.y, st.turn), closed = isTerminus(s.mono!, st);
-    const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
-    return [
-      ...hallDrawings(st.kind, st.x, st.y, st.turn, closed).flatMap((d) =>
-        sprites({ ...d, up: st.level - ground.level(d.x, d.y), id: `net:mono:station:${st.id}:${d.x},${d.y}${d.part}`, fades: true })
-      ),
-      ...(st.with !== undefined ? [] : [{ kind: "mark", id: `net:mono:station-name:${st.id}`, shape: "text", text: st.name, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, up: 9 * LEVEL_PX } satisfies SceneMark]),
-    ];
+    const closed = isTerminus(s.mono!, st);
+    return hallDrawings(st.kind, st.x, st.y, st.turn, closed).flatMap((d) =>
+      sprites({ ...d, up: st.level - ground.level(d.x, d.y), id: `net:mono:station:${st.id}:${d.x},${d.y}${d.part}`, fades: true })
+    );
   });
 }
 

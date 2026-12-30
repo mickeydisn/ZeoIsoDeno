@@ -1,0 +1,173 @@
+/**
+ * What the mayor does, of all that it wishes: the wish worth the most first, less what its price takes from the age,
+ * and less when that price takes long to gather. What lacks for it is wished for in its turn, just as much. One rule
+ * for all; what is never done now is in rules.ts, what can be spent in purse.ts.
+ */
+import type { Stack } from "../../types.ts";
+import type { Act, Pay } from "../act/option.ts";
+import type { Steps } from "../act/steps.ts";
+import { makersOf } from "../know/forecast.ts";
+import { HABITS } from "../know/habits.ts";
+import type { Knowledge } from "../know/knowledge.ts";
+import type { Choice } from "../know/outlook.ts";
+import { Means } from "../lever/means.ts";
+import type { Needs } from "../lever/needs.ts";
+import { wishes } from "../wish/list.ts";
+import { weighed, type Wish } from "../wish/wish.ts";
+import { WORTH } from "../wish/worth.ts";
+import { Purse } from "./purse.ts";
+import { heldBack } from "./rules.ts";
+
+/** Orders given in one round, choices kept for the journal, and those not taken told with each. */
+const CHOICES = 200, OTHERS = 3;
+/** Wishes whose lacks are kept from the next ones, and prices asked for at most (the count of what is left, know/plan.ts). */
+const ASKED = 40;
+/** What an act that found no ground lacked. */
+export const NO_PLACE = "no place";
+
+/** A wish in the round: what it is worth now, and its act once it was looked for. */
+interface Turn extends Wish {
+  rank: number;
+  found?: Pay;
+}
+
+export class Arbiter {
+  /** The mayor thinks while the hands are busy elsewhere, and the price of what they do. */
+  away = false;
+  private inHand: Stack[] = [];
+  /** The price of the first wish that lacks something. */
+  first?: Stack[];
+  /** Since when something that can be paid waits for the hands. */
+  private waits?: number;
+  /** Has it waited its turn behind the deliveries, which never end in a large city? */
+  overdue = (): boolean => this.waits !== undefined && this.k.p.s.time - this.waits >= HABITS.act.turn;
+  /** The last decisions, for the journal. */
+  readonly choices: Choice[] = [];
+
+  /** `extra`: what is always asked for, beside the wishes. */
+  constructor(private k: Knowledge, private needs: Needs, private extra: () => Stack[]) {}
+
+  /** Does what is wanted most, one thing; `orders`: only what is said and not done with the hands, several at once. */
+  *round(orders = false): Steps<boolean> {
+    const { k } = this, { p, memory, lessons } = k, purse = new Purse(k), ordering = new Set(p.s.placed.flatMap((q) => (q.grow?.order?.units ?? []).map((u) => `${q.build}.${u.kind}`)));
+    /** The things brought because a wish waits for them; the acts that lack something, whatever the wish. */
+    const up = new Set<string>(), poor = new Set<string>();
+    if (this.away) purse.owe(this.inHand);
+    k.asked = [];
+    k.studies.list = [];
+    k.lacking = null;
+    let hands = false, said = 0, lacked = 0, first: Stack[] | undefined;
+    lessons.open();
+    const list: Turn[] = [...wishes(k, this.needs)].map((w) => ({ ...w, rank: w.worth * (memory.saves(w.why) ? HABITS.choose.kept : 1) }));
+    for (const w of list) {
+      const key = weighed(w);
+      if (key) lessons.weigh(key, w.worth);
+    }
+    lessons.judge();
+    while (list.length) {
+      const w = this.take(list), { why, worth } = w, act = w.found ?? this.look(w);
+      // (left aside: it found no place lately, maybe for another wish of this round, or was saved for in vain)
+      if (!act || memory.barred(act, w.topic === "quest" || w.topic === "beds")) continue;
+      const key = `${why}|${act.what}`, quest = w.topic === "quest";
+      if (!w.found) {
+        // (what others wait for costs nothing more to the age)
+        const price = w.item && up.has(w.item) ? 0 : this.price(act.cost), wait = quest || memory.savings.has(key) ? 0 : k.daily.wait(act.cost) / HABITS.lever.patience;
+        const rank = (w.rank * lessons.trust(act.what) - price) / (1 + wait);
+        if (rank <= 0) continue;
+        if (list.some((x) => x.rank > rank)) {
+          list.push({ ...w, rank, found: act });
+          continue;
+        }
+      }
+      // (the same thing for another wish: it lacks as much)
+      if (heldBack(w, act, { k, ordering }) || poor.has(act.what)) continue;
+      const mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
+      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine }));
+      if (!no && orders && !act.order && (!mine || this.away)) {
+        // for the hands, later: its price is kept
+        hands = true;
+        purse.owe(act.cost);
+        continue;
+      }
+      if (!no) {
+        if (!act.order) this.inHand = act.cost;
+        const done = yield* act.run();
+        if (!act.order) this.inHand = [], this.waits = undefined;
+        this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(done ? {} : { lack: NO_PLACE }) }, list);
+        memory.savings.delete(key);
+        if (done) {
+          memory.placed(act);
+          const wish = weighed(w);
+          if (wish) lessons.hope(act.what, wish);
+          p.note?.(`${why}: ${act.what}`);
+          k.stale();
+          if (!orders || ++said >= HABITS.choose.orders) return true;
+          purse.owe(act.cost);
+          continue;
+        }
+        memory.noPlace(act);
+        if (!k.lacking) k.homeless = { trade: act.what, ...(act.item ? { item: act.item } : {}) };
+        k.lacking ??= { what: act.what, item: NO_PLACE };
+        continue;
+      }
+      // what brings the thing it waits for is worth as much, and comes first
+      if (!up.has(no)) {
+        up.add(no);
+        // its price is kept from now on; only what founds the trade it waits for may take from it
+        purse.save(key, why, worth, act.cost);
+        const had = list.findIndex((x) => x.item === no), way: Turn = had < 0 ? { topic: "late", why: `late ${no} (for ${why})`, item: no, worth, rank: 0, act: () => this.needs.means.act(no) } : list.splice(had, 1)[0];
+        list.push({ ...w, found: act }, { ...way, worth: Math.max(way.worth, worth), rank: Math.max(way.rank, w.rank + 1e-6) });
+        continue;
+      }
+      if (memory.waited(key, act, quest || w.topic === "late" || w.topic === "beds")) continue;
+      k.lacking ??= { what: `${act.what} (${why})`, item: no, hand: act.sort === "hand" };
+      first ??= act.cost;
+      // the city saves for the first ones: nothing of their price is spent on the next ones; then only what they lack is kept
+      poor.add(act.what);
+      purse.save(key, why, worth, act.cost);
+      if (lacked++ < HABITS.choose.shut) purse.shut(act.cost);
+      if (k.asked.length < ASKED) k.asked.push(...act.cost);
+    }
+    purse.close();
+    k.asked.push(...this.extra());
+    this.first = first;
+    if (orders) this.waits = hands ? this.waits ?? p.s.time : undefined;
+    return said > 0;
+  }
+
+  /** The wish worth the most, taken out of the list. */
+  private take(list: Turn[]): Turn {
+    let at = 0;
+    for (let i = 1; i < list.length; i++) if (list[i].rank > list[at].rank) at = i;
+    return list.splice(at, 1)[0];
+  }
+
+  /** The act of a wish, looked for when its turn comes. Null: nothing to do but wait, or a research (written down). */
+  private look(w: Wish): Pay | null {
+    const { k } = this, act: Act | null = w.act();
+    if (act?.do === "study") for (const u of act.gates) if (!k.studies.list.includes(u)) k.studies.list.push(u);
+    return act?.do === "pay" ? act : null;
+  }
+
+  /** The thing to bring: what the hands would make it of is not what lacks when a workshop makes it. */
+  private lack(cost: Stack[], raw: string | null): string | null {
+    const { p } = this.k;
+    if (!raw || cost.some((c) => c.id === raw)) return raw;
+    return cost.find((c) => p.have(c.id) < c.n && makersOf(this.k, c.id).some((q) => q.built))?.id ?? raw;
+  }
+
+  /** What a price costs the age, in the measure of the wishes: the part it takes of what comes too slowly. */
+  private price(cost: Stack[]): number {
+    const { outlook, goals } = this.k;
+    return outlook ? Math.max(0, ...cost.map((c) => {
+      const l = outlook.links.find((x) => x.item === c.id);
+      return l ? Math.min(1, c.n / l.need) * WORTH.late(Means.late(l, outlook.best, goals.length), l, HABITS.choose.hands) : 0;
+    })) : 0;
+  }
+
+  private tell(c: Choice, left: Turn[]): void {
+    const over = [...left].sort((a, b) => b.rank - a.rank).slice(0, OTHERS).map((x) => ({ why: x.why, ...(x.found ? { what: x.found.what } : {}), rank: Math.round(x.rank * 1000) / 1000 }));
+    this.choices.push({ ...c, over });
+    if (this.choices.length > CHOICES) this.choices.shift();
+  }
+}

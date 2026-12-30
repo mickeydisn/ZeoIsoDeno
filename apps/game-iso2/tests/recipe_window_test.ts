@@ -38,9 +38,9 @@ function open(more: Partial<Placed> = {}, bag: { id: string; n: number }[] = [])
     (b as unknown as { onclick?(): void }).onclick?.();
     root.fire("click", { target: b, shiftKey: false });
   };
-  const gauge = () => press((e) => e.classList.contains("i2-gauge"));
-  const line = () => [one("i2-rline").className.split(" ").find((c) => c.startsWith("is-"))!.slice(3), one("i2-say")?.all().find((e) => e.tag === "span")?.textContent ?? ""];
-  return { d, sent, draw, state, all, one, press, gauge, line, field: () => all((e) => e.tag === "input")[0], pop: () => one("i2-limitpop") };
+  const gauge = () => press((e) => e.classList.contains("bw-lim"));
+  const line = () => [one("bw-line").className.split(" ").find((c) => c.startsWith("is-"))!.slice(3), one("ui-say")?.all().find((e) => e.tag === "b")?.textContent ?? ""];
+  return { d, sent, draw, state, all, one, press, gauge, line, field: () => all((e) => e.tag === "input")[0], pop: () => one("bw-pop") };
 }
 const word = (code: string) => rules.items.find((i) => i.id === code)!.name.toLowerCase();
 const fed = { input: w.in.map((i) => ({ id: i.id, n: i.n })) };
@@ -51,7 +51,7 @@ Deno.test("the line says how it goes by its colour, and in words only when there
   // without a reserve, that is what is to be done first
   assertEquals(open().line(), ["miss", "Il faut une réserve."]);
   // a batch that runs has taken its materials: it works
-  assertEquals(open({ cycle: 1 }).one("i2-say")?.textContent, undefined);
+  assertEquals(open({ cycle: 1 }).one("ui-say")?.textContent, undefined);
   assertEquals(open({ ...fed, conf: { off: true } }).line(), ["off", ""]);
   assertEquals(open({ ...fed, conf: { stopAt: 10 }, enough: true, store: [{ id: made, n: 12 }] }).line(), ["full", ""]);
   assertEquals(open({ ...fed, store: [{ id: made, n: w.outCap }] }).line(), ["miss", "La sortie est pleine."]);
@@ -63,16 +63,16 @@ Deno.test("a recipe that waits for a material says which, while the one whose tu
   const [a, b] = [slab[0], slab.find((x) => x.workshop!.in.some((i) => !slab[0].workshop!.in.some((j) => j.id === i.id)))!];
   const id = (x: typeof a) => x.id.split("~")[1];
   const t = open({ build: a.id, input: a.workshop!.in.map((i) => ({ ...i })), conf: { recipes: [id(a), id(b)] } });
-  const lines = t.all((e) => e.classList.contains("i2-rline"));
+  const lines = t.all((e) => e.classList.contains("bw-line"));
   assertEquals(lines.map((l) => l.dataset.item), [a, b].map((x) => x.workshop!.out[0].id));
   assert(lines[0].classList.contains("is-run") && lines[1].classList.contains("is-miss"));
   assert(lines[1].textContent.includes("Manque : "), lines[1].textContent);
-  assertEquals(t.all((e) => e.classList.contains("i2-tick") && e.attrs["aria-pressed"] === "true").length, 2);
+  assertEquals(t.all((e) => e.dataset.recipe !== undefined && e.attrs["aria-pressed"] === "true").length, 2);
 });
 
 Deno.test("without a limit the bar is marked, so that it does not look empty", () => {
-  assert(open(fed).one("i2-rline").classList.contains("none"));
-  assert(!open({ ...fed, conf: { stopAt: 60 } }).one("i2-rline").classList.contains("none"));
+  assert(open(fed).one("bw-line").classList.contains("none"));
+  assert(!open({ ...fed, conf: { stopAt: 60 } }).one("bw-line").classList.contains("none"));
 });
 
 Deno.test("the panel of a limit: the steps, no limit, a typed number; one click sets and shuts it", () => {

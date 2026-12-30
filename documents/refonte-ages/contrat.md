@@ -1,12 +1,13 @@
 # Brancher la refonte : le contrat commun
 
 Les règles du jeu (`iso-config/game-rules`) contiennent déjà la refonte, écrite par `documents/refonte-ages/outils/brancher.ts`.
-Ne pas les corriger à la main : changer `brancher.ts` et le relancer (une seconde), ou le dire au chef.
+Depuis, elles ont changé sans lui : **ne plus lancer `brancher.ts`**, il effacerait ces changements.
+Pour l'équilibre (prix, vitesses, bonus), changer les valeurs de `documents/refonte-ages/outils/equilibre.ts` et le relancer. Un dossier en argument écrit les règles ailleurs, pour un essai.
 
 - Types : `libs/engine/game/quarterTypes.ts` (lire en premier). Lecture : `libs/engine/game/rules/quarters.ts`.
 - Sur un bloc (`GrowKind`) : `role`, `places`, `bonus`, `opens`, `branch`, `asks`, `accepts`, `near`, `most`. Sans `role` : bloc utile.
 - Sur un quartier (`GrowsDef`) : `family`, `levels` (un par `sizes`). `tiers` n'existe plus dans les règles ; le code le garde pour les règles d'essai des tests.
-- Sur un monument (`BuildDef`) : `stages[].people` (demandés avant de payer l'étape), `stages[].families` (arrivent quand elle est finie), `choice`.
+- Sur un monument (`BuildDef`) : `stages[].people` (facultatif : demandés avant de payer l’étape ; les règles du jeu n’en mettent plus), `stages[].families` (arrivent quand elle est finie), `choice`.
 - Sur une recherche : `stage` { build, n } : elle attend cette étape.
 - Réglages : `rules.settings.quarters`. Absent : le jeu se comporte comme avant. C'est la condition de tout le nouveau code.
 - `choices.ts` : `chosen(s, rules, "work")` donne la part gagnée. `monuments.ts` : `stagesDone(s, rules, build)`.

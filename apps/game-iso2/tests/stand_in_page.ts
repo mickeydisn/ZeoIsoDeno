@@ -35,6 +35,12 @@ export class El {
     this.children = [];
     this.append(...list);
   }
+  get firstElementChild(): El | null {
+    return this.children.find((c) => typeof c !== "string") as El ?? null;
+  }
+  get lastElementChild(): El | null {
+    return this.children.findLast((c) => typeof c !== "string") as El ?? null;
+  }
   get childNodes(): (El | string)[] {
     return this.children;
   }

@@ -5,7 +5,8 @@ import { capacityOf, itemAge } from "@iso-engine/game/levels.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
 import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, STORE_STACK } from "@iso-engine/game/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { bar, line, note, square, squares, title } from "./squares.ts";
+import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { apart, bar, button, choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "./win.ts";
 
 /** The order the items were first shown in, for each storage: a square keeps its place. */
@@ -34,26 +35,26 @@ export function inventoryTab(v: Win): HTMLElement[] {
   const stored = squares(order.filter((id) => ui.age === null || itemAge(rules, id) === ui.age).map((id) => {
     const n = here.find((x) => x.id === id)!.n;
     return square({ id, title: `Prendre : ${nameOf(rules, id)} (${n})`, n, data: { take: id } });
-  }), 14);
+  }), { least: 14 });
 
   const ids = [...new Set(s.inventory.slots.flatMap((x) => x ? [x.id] : []))];
   const bag = ids.map((id) => ({ id, n: count(s.inventory, id), why: refusal(v, id) }));
   const refused = bag.filter((x) => x.why), open = bag.filter((x) => !x.why);
   const lost = misplaced(rules, p);
-  const chip = (age: number | null, text: string) => h("button", { type: "button", class: ui.age === age ? "on" : "", attrs: { "aria-pressed": String(ui.age === age) }, onclick: () => (ui.age = age, v.redraw()) }, text);
+  const ages = [{ id: "", label: "Tout" }, ...aged.map((x) => ({ id: String(x.age), label: `Âge ${x.age}` }))];
   return [
-    line("Place utilisée", `${held} / ${capacity} pièces`),
+    apart(h("span", {}, "Place utilisée"), h("small", {}, `${held} / ${capacity} pièces`)),
     bar(capacity ? held / capacity : 0, "Réserve"),
     ...sorts.map((x) => {
       const free = Math.max(0, Math.min(x.places - x.held, capacity - held));
       return note(`${placesName(rules, p, x)} : ${x.held} / ${x.places} pièces, ${free ? `${free} libre${free > 1 ? "s" : ""}` : "plein"}`);
     }),
-    ...(aged.length > 1 ? [h("div", { class: "i2-chips" }, chip(null, "Tout"), ...aged.map((x) => chip(x.age, `Âge ${x.age}`)))] : []),
+    ...(aged.length > 1 ? [choices(ages, String(ui.age ?? ""), (id) => (ui.age = id ? Number(id) : null, v.redraw()), "age")] : []),
     stored,
     ...(lost.length ? [note(`Plus de place pour leur âge ici, à ranger ailleurs : ${lost.map((x) => `${nameOf(rules, x.id)} (${x.n})`).join(", ")}.`, "bad")] : []),
-    title("Votre sac", h("button", { type: "button", class: "i2-go", disabled: !open.length, onclick: () => open.forEach((x) => v.on.deposit(p.id, x.id, x.n)) }, "Tout ranger ici")),
-    squares(bag.map(({ id, n, why }) => square({ id, n, title: why ? `${nameOf(rules, id)} (${n}) : ${why}` : `Ranger ici : ${nameOf(rules, id)} (${n})`, disabled: !!why, cls: why ? "off" : "", data: { deposit: id } })), 7, "bag"),
+    title("Votre sac", button({ text: "Tout ranger ici", kind: "go", off: !open.length && "rien à ranger", press: () => open.forEach((x) => v.on.deposit(p.id, x.id, x.n)) })),
+    squares(bag.map(({ id, n, why }) => square({ id, n, title: why ? `${nameOf(rules, id)} (${n}) : ${why}` : `Ranger ici : ${nameOf(rules, id)} (${n})`, disabled: !!why, cls: why ? "off" : "", data: { deposit: id } })), { least: 7 }),
     ...refused.map((x) => note(`${nameOf(rules, x.id)} : ${x.why}`)),
-    note("Toucher un objet le fait passer de la réserve au sac, ou du sac à la réserve."),
+    note("Un clic fait passer un objet de la réserve au sac, ou du sac à la réserve."),
   ];
 }

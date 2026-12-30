@@ -68,11 +68,6 @@ export function directParents(rules: Rules, u: UnlockDef): string[] {
   return parents.filter((p) => !parents.some((q) => q !== p && before.get(q)!.has(p) && !before.get(p)!.has(q)));
 }
 
-/** The buildings a research asks for that no research opens: shown on its tile, as no link says them. */
-export function looseBuilds(rules: Rules, u: UnlockDef): string[] {
-  return (u.needsBuilds ?? []).filter((b) => !rules.unlocks.some((x) => x.effects.builds?.includes(b)));
-}
-
 export interface BoxPart {
   build: BuildDef;
   name: string;
@@ -127,29 +122,8 @@ export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
   return { build, parts, needs, group };
 }
 
-/** How many conditions of a big research are met, of how many. With `needsAny` the workshops count for one; its `group` counts for nothing. */
-export function boxCount(s: GameState, u: UnlockDef, box: Box): { done: number; total: number } {
-  const open = box.parts.filter((x) => !partWait(s, x)).length, known = box.needs.filter((x) => s.unlocks.includes(x.id)).length;
-  return u.needsAny ? { done: known + Math.min(1, open), total: box.needs.length + 1 } : { done: known + open, total: box.needs.length + box.parts.length };
-}
-
-/** The researches of a group that are a choice, and how many are done. */
-export function choiceCount(s: GameState, box: Box): { done: number; total: number } {
-  const ids = new Set([...box.group, ...box.parts.flatMap((p) => p.gate ? [p.gate] : [])].map((x) => x.id));
-  return { done: [...ids].filter((id) => s.unlocks.includes(id)).length, total: ids.size };
-}
-
 /** Is one workshop still to be researched before the group opens? (none of them is there from the start) */
 export const asksOne = (u: UnlockDef, box: Box): boolean => !!u.needsAny && box.parts.length > 0 && box.parts.every((p) => p.gate && !p.gate.start);
-
-/** The rule of a group, in a sentence for its card. */
-export function groupText(s: GameState, rules: Rules, u: UnlockDef, box: Box): string {
-  const adds = "Chaque recherche du groupe ajoute ses morceaux.";
-  if (s.unlocks.includes(u.id)) return adds;
-  if (asksOne(u, box) && missingBuilds(s, rules, u).length) return `Un seul atelier suffit pour l’ouvrir. ${adds}`;
-  const waits = waitsAge(s, rules, u) || (u.needs ?? []).some((id) => !s.unlocks.includes(id));
-  return `${waits ? "Pas besoin de tout chercher avant." : "Tu peux l’ouvrir tout de suite."} ${adds}`;
-}
 
 /**
  * What a tile is in the frame of a group, undefined elsewhere: the big research itself ("one": it asks for one
@@ -162,21 +136,12 @@ export function frameRole(rules: Rules, n: Pick<TreeNode, "id" | "frame" | "buil
   return !n.build && box.needs.some((x) => x.id === n.id) ? "must" : "any";
 }
 
-/** The word a tile says for its role in a group. */
-export const ROLE_WORD = { one: "1 atelier suffit", free: "Morceaux au choix", must: "Obligatoire", any: "Au choix" } as const;
-
 /** The pieces of growing buildings a research opens, by building. */
 export function piecesOf(rules: Rules, u: UnlockDef): string[] {
   return rules.builds.filter((b) => b.grows && !b.hidden).flatMap((b) => {
     const names = b.grows!.kinds.filter((k) => k.unlock === u.id).map((k) => k.name);
     return names.length ? [`${b.name} : ${names.join(", ")}`] : [];
   });
-}
-
-/** Why a needed building is not open yet ("": it is). */
-export function partWait(s: GameState, part: BoxPart): string {
-  if (part.gate && !s.unlocks.includes(part.gate.id)) return `S'ouvre avec la recherche ${part.gate.name}`;
-  return !part.gate && part.build.age > s.age ? `S'ouvre à l'âge ${part.build.age}` : "";
 }
 
 /** The research to do first on the way to this one (undefined: nothing comes before it). */
@@ -276,9 +241,6 @@ interface Tie {
   bx: number;
   by: number;
 }
-
-/** May a link be a plain line: between near tiles (in cells across and rows down; 0 rows: side by side). */
-const short = (dx: number, dy: number) => dy === 0 ? dx <= 6 : dy > 0 && ((dy <= 1.6 && dx <= 4) || (dy <= 2.6 && dx <= 1));
 
 /** The gap between two zones, and between two rows of families at the side, in rows. */
 const GAP = 0.5;
@@ -489,257 +451,6 @@ function lay(rules: Rules): TreeLayout {
   return { nodes, links, bands, frames, others, cols: width, rows: top };
 }
 
-/** Sizes in pixels: a tile, the gaps around it, and the title strip of a band. */
-export interface TreeSizes {
-  w: number;
-  h: number;
-  gx: number;
-  gy: number;
-  title: number;
-}
-
-/** The sizes the tree is drawn at, for a text at 100 %: the game's window and the tech tree app place it alike. */
-export const TREE_SIZES: TreeSizes = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
-
-export interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-const placed = new Map<string, ReturnType<typeof place>>();
-
-/** The layout in pixels. The ways of the links are found once per layout and sizes: the window draws again often. */
-export function placeTree(lay: TreeLayout, z: TreeSizes): ReturnType<typeof place> {
-  const key = JSON.stringify([lay.nodes, lay.links, z]);
-  let out = placed.get(key);
-  if (!out) placed.clear(), placed.set(key, out = place(lay, z));
-  return out;
-}
-
-function place(lay: TreeLayout, z: TreeSizes) {
-  const width = Math.max(1, lay.cols) * (z.w + z.gx) + z.gx;
-  const pos = new Map<string, Rect & { row: number }>();
-  const bands: { age: number; y: number; height: number }[] = [];
-  const bandTop: number[] = [];
-  let y = 0;
-  for (const b of lay.bands) {
-    bandTop.push(y + z.title + z.gy / 2);
-    const height = z.title + b.rows * (z.h + z.gy);
-    bands.push({ age: b.age, y, height });
-    y += height + z.gy / 4;
-  }
-  const left = (col: number) => z.gx + col * (z.w + z.gx);
-  // a row may be a half one (the gap between zones): counted from the top of its band
-  const top = (row: number) => {
-    const i = lay.bands.findLastIndex((b) => b.row <= row);
-    return bandTop[i] + (row - lay.bands[i].row) * (z.h + z.gy);
-  };
-  for (const n of lay.nodes) pos.set(n.id, { x: left(n.col), y: top(n.row), w: n.span * (z.w + z.gx) - z.gx, h: z.h, row: n.row });
-  const pad = z.gx / 4;
-  const block = (b: TreeBlock): Rect & { id: string } => ({ id: b.id, x: left(b.col) - pad, y: top(b.row) - pad, w: b.cols * (z.w + z.gx) - z.gx + 2 * pad, h: b.rows * (z.h + z.gy) - z.gy + 2 * pad });
-  const frames = lay.frames.map(block);
-  const height = Math.max(0, y - z.gy / 4);
-  const bandOf = new Map(lay.nodes.map((n) => [n.id, n.age]));
-  const frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
-  const ends = lay.links.map(({ from, to }) => {
-    const a = pos.get(from)!, b = pos.get(to)!;
-    // several links into one tile arrive side by side
-    const into = lay.links.filter((l) => l.to === to).sort((p, q) => pos.get(p.from)!.x - pos.get(q.from)!.x);
-    const x2 = b.x + b.w / 2 + (into.findIndex((l) => l.from === from) - (into.length - 1) / 2) * 12;
-    return { from, to, x1: a.x + a.w / 2, y1: a.y + a.h, x2, y2: b.y, a, b, frames: [frameOf.get(from), frameOf.get(to)], rows: b.row - a.row };
-  });
-  const near = ends.filter((e) => bandOf.get(e.from) === bandOf.get(e.to) && (nextColumn(e, z) || (short(Math.abs(e.x2 - e.x1) / (z.w + z.gx), e.rows) && (e.rows > 0 || e.b.x > e.a.x))));
-  const lines = plainLines([...pos.values()], frames, z, near);
-  // the other links are tags on the child; their way is only shown when one of their ends is pointed at
-  const route = router([...pos.values()], frames, z, width, ends.filter((e) => !lines.has(e)));
-  const paths = [...ends].sort((p, q) => p.y2 - p.y1 - (q.y2 - q.y1) || p.x1 - q.x1).map((e) => ({ from: e.from, to: e.to, tag: !lines.has(e), d: lines.get(e) ?? route(e) }));
-  return { width, height, pos, bands, paths, frames, others: lay.others.map(block) };
-}
-
-type Segment = [number, number, number, number];
-
-/** Is the child in the column right after its parent, and not too far above or below? */
-const nextColumn = (e: LinkEnds, z: TreeSizes) => e.b.x >= e.a.x + e.a.w && e.b.x - e.a.x - e.a.w <= z.gx + 1 && Math.abs(e.b.y - e.a.y) <= 6 * z.h;
-
-/**
- * The plain lines: down, across in a gap, down; side by side, straight from one side to the other (or over the row, else under it). No two parents share a track (one parent's links share their trunk),
- * no line enters a frame that holds none of its ends or runs along a border. Without such a clean way, no line.
- */
-function plainLines(tiles: Rect[], frames: (Rect & { id: string })[], z: TreeSizes, ends: LinkEnds[]): Map<LinkEnds, string> {
-  const out = new Map<LinkEnds, string>(), taken: { from: string; s: Segment }[] = [], trunk = new Map<string, number>();
-  const hits = (r: Rect, s: Segment, m: number) => s[0] < r.x + r.w + m && s[2] > r.x - m && s[1] < r.y + r.h + m && s[3] > r.y - m;
-  const segment = (ax: number, ay: number, bx: number, by: number): Segment => [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)];
-  const flat = (s: Segment) => s[1] === s[3];
-  const onTrack = (p: Segment, q: Segment) =>
-    flat(p) === flat(q) && (flat(p) ? Math.abs(p[1] - q[1]) < 6 && p[0] < q[2] + 4 && q[0] < p[2] + 4 : Math.abs(p[0] - q[0]) < 6 && p[1] < q[3] + 4 && q[1] < p[3] + 4);
-  const along = (f: Rect, s: Segment) =>
-    flat(s) ? Math.min(Math.abs(s[1] - f.y), Math.abs(s[1] - f.y - f.h)) < 4 && s[0] < f.x + f.w && s[2] > f.x
-      : Math.min(Math.abs(s[0] - f.x), Math.abs(s[0] - f.x - f.w)) < 4 && s[1] < f.y + f.h && s[3] > f.y;
-  const across = (p: Segment, q: Segment): boolean => flat(p) !== flat(q) && (flat(p) ? q[0] > p[0] && q[0] < p[2] && p[1] > q[1] && p[1] < q[3] : across(q, p));
-  for (const e of [...ends].sort((a, b) => a.rows - b.rows || Math.abs(a.x2 - a.x1) - Math.abs(b.x2 - b.x1) || a.y1 - b.y1 || a.x1 - b.x1)) {
-    const clear = (segments: Segment[]) => !segments.some((s) =>
-      tiles.some((t) => hits(t, s, 0)) || frames.some((f) => e.frames.includes(f.id) ? along(f, s) : hits(f, s, 2)) ||
-      taken.some((o) => o.from !== e.from && onTrack(o.s, s))
-    );
-    if (nextColumn(e, z)) {
-      // out of the side of the parent, into the side of the child
-      const ax = e.a.x + e.a.w, ay = e.a.y + e.a.h / 2, bx = e.b.x;
-      let done = false;
-      for (const [turn, shift] of [0, -1, 1].flatMap((t) => [0, -1, 1].map((n) => [t * z.gx / 5, n * z.h / 5]))) {
-        const cx = bx - z.gx / 2 + turn, by = e.b.y + e.b.h / 2 + shift;
-        const segments = ay === by ? [segment(ax, ay, bx, by)] : [segment(ax, ay, cx, ay), segment(cx, ay, cx, by), segment(cx, by, bx, by)];
-        if (!clear(segments)) continue;
-        out.set(e, ay === by ? `M${ax},${ay} H${bx}` : `M${ax},${ay} H${cx} V${by} H${bx}`);
-        taken.push(...segments.map((s) => ({ from: e.from, s })));
-        done = true;
-        break;
-      }
-      if (done) continue;
-    }
-    if (e.rows === 0) {
-      const mid = e.a.y + e.a.h / 2, straight = segment(e.a.x + e.a.w, mid, e.b.x, mid);
-      let d = `M${straight[0]},${mid} H${straight[2]}`, segments = [straight];
-      if (!clear(segments)) {
-        // over the row first: under it, it would seem to join the links going down
-        const way = (y: number, from: number) => [segment(e.x1, from, e.x1, y), segment(e.x1, y, e.x2, y), segment(e.x2, y, e.x2, from)];
-        const turn = [[-1, e.a.y], [1, e.y1]].flatMap(([side, from]) => [0, 1, -1].map((n) => ({ y: from + side * z.gy / 3 + n * z.gy / 8, from })))
-          .find((t) => clear(way(t.y, t.from)));
-        if (!turn) continue;
-        d = `M${e.x1},${turn.from} V${turn.y} H${e.x2} V${turn.from}`;
-        segments = way(turn.y, turn.from);
-      }
-      out.set(e, d);
-      taken.push(...segments.map((s) => ({ from: e.from, s })));
-      continue;
-    }
-    const gap = e.y2 - z.gy / 2, key = `${e.from}:${gap}`;
-    const ys = [...(trunk.has(key) ? [trunk.get(key)!] : []), ...[0, -1, 1, -2, 2].map((n) => gap + n * z.gy / 6)];
-    let best: { d: string; segments: Segment[]; y: number; cost: number } | undefined;
-    ys.forEach((y, i) => {
-      [0, -14, 14, -28, 28].forEach((shift, j) => {
-        const x2 = e.x2 + shift;
-        const segments = e.x1 === x2 ? [segment(e.x1, e.y1, x2, e.y2)] : [segment(e.x1, e.y1, e.x1, y), segment(e.x1, y, x2, y), segment(x2, y, x2, e.y2)];
-        if (!clear(segments)) return;
-        const crossed = segments.reduce((n, s) => n + taken.filter((o) => o.from !== e.from && across(o.s, s)).length, 0);
-        const cost = crossed * 100 + i * 2 + j;
-        if (!best || cost < best.cost) best = { d: e.x1 === x2 ? `M${e.x1},${e.y1} V${e.y2}` : `M${e.x1},${e.y1} V${y} H${x2} V${e.y2}`, segments, y, cost };
-      });
-    });
-    if (!best) continue;
-    out.set(e, best.d);
-    trunk.set(key, best.y);
-    taken.push(...best.segments.map((s) => ({ from: e.from, s })));
-  }
-  return out;
-}
-
-interface LinkEnds {
-  from: string;
-  to: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  /** The two tiles. */
-  a: Rect;
-  b: Rect;
-  rows: number;
-  /** The frames its ends are in: the only ones it may go through. */
-  frames: (string | undefined)[];
-}
-
-/**
- * Finds the way of each link on a grid of the gaps (shortest path): never through a tile nor a frame that holds none
- * of its ends, never along a border; inside its own frame a way costs more, so it leaves by the nearest free side.
- * Bends, crossings and running over another link cost too.
- */
-function router(tiles: Rect[], frames: (Rect & { id: string })[], z: TreeSizes, width: number, ends: LinkEnds[]) {
-  const sorted = (list: number[]) => [...new Set(list)].sort((a, b) => a - b);
-  const xs = sorted([z.gx / 2, width - z.gx / 2, ...ends.flatMap((e) => [e.x1, e.x2]), ...tiles.flatMap((t) => [t.x - z.gx / 2, t.x + t.w + z.gx / 2])]);
-  const ys = sorted([...ends.flatMap((e) => [e.y1, e.y2]), ...tiles.flatMap((t) => [t.y - z.gy / 2, t.y + t.h + z.gy / 2].flatMap((y) => [y - z.gy / 6, y, y + z.gy / 6]))]);
-  const W = xs.length, N = W * ys.length;
-  const hits = (r: Rect, ax: number, ay: number, bx: number, by: number, mx: number, my: number) =>
-    Math.min(ax, bx) < r.x + r.w + mx && Math.max(ax, bx) > r.x - mx && Math.min(ay, by) < r.y + r.h + my && Math.max(ay, by) > r.y - my;
-  // the piece of grid from a node to its right (0) or below it (1): null through a tile, else the frames it touches
-  const near = z.gx / 8;
-  const pieces = [0, 1].map((down) =>
-    Array.from({ length: N }, (_, n) => {
-      const i = n % W, j = (n - i) / W;
-      if (down ? j + 1 >= ys.length : i + 1 >= W) return null;
-      const ax = xs[i], ay = ys[j], bx = down ? ax : xs[i + 1], by = down ? ys[j + 1] : ay;
-      if (tiles.some((t) => hits(t, ax, ay, bx, by, down ? 3 : 0, down ? 0 : 3))) return null; // nor along its edge
-      return frames.filter((f) => hits(f, ax, ay, bx, by, near, near)).map((f) => {
-        const along = down ? Math.min(Math.abs(ax - f.x), Math.abs(ax - f.x - f.w)) < near : Math.min(Math.abs(ay - f.y), Math.abs(ay - f.y - f.h)) < near;
-        return { id: f.id, along };
-      });
-    })
-  );
-  const used = [new Map<number, LinkEnds[]>(), new Map<number, LinkEnds[]>()];
-  const STEP = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  return (e: LinkEnds): string => {
-    const start = ys.indexOf(e.y1) * W + xs.indexOf(e.x1), goal = ys.indexOf(e.y2) * W + xs.indexOf(e.x2);
-    // a state is a node and the way it was entered (1: going down)
-    const cost = new Float64Array(N * 4).fill(Infinity), back = new Int32Array(N * 4).fill(-1);
-    const heap: [number, number][] = [];
-    const push = (c: number, state: number) => {
-      let k = heap.push([c, state]) - 1;
-      for (let p = (k - 1) >> 1; k && heap[p][0] > c; k = p, p = (k - 1) >> 1) heap[k] = heap[p], heap[p] = [c, state];
-    };
-    const pop = () => {
-      const top = heap[0], last = heap.pop()!;
-      for (let k = 0; heap.length;) {
-        let c = 2 * k + 1;
-        if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;
-        if (c >= heap.length || heap[c][0] >= last[0]) {
-          heap[k] = last;
-          break;
-        }
-        heap[k] = heap[c], k = c;
-      }
-      return top;
-    };
-    cost[start * 4 + 1] = 0;
-    push(0, start * 4 + 1);
-    const end = goal * 4 + 1;
-    while (heap.length) {
-      const [c, state] = pop();
-      if (state === end) break;
-      if (c > cost[state]) continue;
-      const n = state >> 2, way = state & 3, i = n % W, j = (n - i) / W;
-      STEP.forEach(([dx, dy], next) => {
-        if (next === (way + 2) % 4 || i + dx < 0 || i + dx >= W || j + dy < 0 || j + dy >= ys.length) return;
-        const m = n + dx + dy * W, down = dy ? 1 : 0, at = Math.min(n, m), touched = pieces[down][at];
-        if (!touched || touched.some((f) => f.along || !e.frames.includes(f.id))) return;
-        const length = Math.abs(xs[i + dx] - xs[i]) + Math.abs(ys[j + dy] - ys[j]);
-        let price = length * (touched.length ? 4 : 1) + (next === way ? 0 : 30);
-        const strangers = (list?: LinkEnds[]) => !!list?.some((o) => o.from !== e.from && o.to !== e.to);
-        if (strangers(used[down].get(at))) price += length * 3 + 20;
-        // another link goes across the node
-        if (strangers(used[1 - down].get(m))) price += 40;
-        const to = m * 4 + next;
-        if (c + price < cost[to]) cost[to] = c + price, back[to] = state, push(c + price, to);
-      });
-    }
-    const way: number[] = [];
-    for (let at = end; at >= 0; at = back[at]) way.unshift(at >> 2);
-    for (let k = 1; k < way.length; k++) {
-      const at = Math.min(way[k - 1], way[k]), down = Math.abs(way[k] - way[k - 1]) === 1 ? 0 : 1;
-      (used[down].get(at) ?? used[down].set(at, []).get(at)!).push(e);
-    }
-    let d = `M${e.x1},${e.y1}`;
-    for (let k = 1; k < way.length; k++) {
-      const p = way[k - 1], q = way[k], r = way[k + 1];
-      const vertical = p % W === q % W;
-      // only the corners and the end are written
-      if (r !== undefined && (q % W === r % W) === vertical) continue;
-      d += vertical ? ` V${ys[(q - q % W) / W]}` : ` H${xs[q % W]}`;
-    }
-    return d;
-  };
-}
-
 // ---------- où en est une recherche ----------
 
 export type CardKind = "known" | "running" | "possible" | "blocked";
@@ -833,11 +544,6 @@ export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?
   const score = (x: (typeof all)[number]) =>
     x.st.kind === "running" ? 3 : x.st.kind === "possible" ? (quest?.type === "unlocked" && quest.unlock === x.u.id ? 2 : 1) : 0;
   return all.sort((a, b) => score(b) - score(a) || b.age - a.age || Number(!!a.st.missing.length) - Number(!!b.st.missing.length) || a.price - b.price)[0]?.u;
-}
-
-/** Les recherches qui s'ouvrent après celle-ci. */
-export function opensNext(rules: Rules, id: string): UnlockDef[] {
-  return rules.unlocks.filter((u) => parentsOf(rules, u).includes(id));
 }
 
 /** Avancement de la recherche en cours (de 0 à 1) et son nom, ou null. */

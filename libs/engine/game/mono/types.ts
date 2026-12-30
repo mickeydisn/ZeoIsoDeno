@@ -49,10 +49,20 @@ export interface MonoStation {
   with?: number;
 }
 
+/** Places of a wagon: each holds one stack of one thing. */
+export const PLACES = 2;
+/** In `take`, a place for whatever the quarter offers. */
+export const ANY = "any";
+/** Goods the mayor names at a stop. */
+export const SLOTS = 4;
+
 /** What a train does at a station, in this order: it leaves what the quarter takes, loads, waits, goes. */
 export interface MonoOrder {
   station: number;
-  /** What it loads there: some goods, all the quarter offers, or nothing. */
+  /**
+   * What it loads there: a thing (or `ANY`) for each place of the train, in order, at most as many as the longest train
+   * has; a shorter list starts again. Or all the quarter offers, or nothing.
+   */
   take: string[] | "all" | "none";
   /** It leaves its load there (never what `take` names one by one). */
   drop: boolean;
@@ -91,7 +101,7 @@ export interface MonoTrain {
   /** The index up to which the track is its own. */
   clear: number;
   speed: number;
-  /** One stack a wagon at most. */
+  /** One stack a place at most (`PLACES` a wagon). */
   cargo: Stack[];
   /** The order of its line it follows, or carries out while `waiting`. */
   order: number;
@@ -144,6 +154,10 @@ export interface MonoSettings {
   perQuarter: number;
   /** Tiles between a depot and any quarter, at least. */
   depotAway: number;
+  /** Pieces of each thing a workshop holds at least at its input, in a quarter with a stop: what a train leaves there. Absent: its own cap. */
+  stopStock?: number;
+  /** How many times more waits at the posts of a quarter for what a train picks up there by name. Absent: 1. */
+  quayStock?: number;
 }
 
 /** How the player wants a new line: on the ground, up on its pylons, or as it comes. */

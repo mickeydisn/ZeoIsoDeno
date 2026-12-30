@@ -7,12 +7,13 @@
  */
 import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";
-import type { SceneLand } from "../land.ts";
 import { darkOf } from "../mood.ts";
 import type { SceneScreen } from "../screen.ts";
 import { type Detail, Governor } from "./governor.ts";
 import { type Look, lookAt, pixelNightLook } from "./look.ts";
-import { EffectsPass, KEEP, type PassInput, SMALL, THINGS } from "./pass.ts";
+import { EffectsPass, KEEP, SMALL, THINGS } from "./pass.ts";
+import type { PassInput } from "./passInput.ts";
+import { sized } from "./sizedCanvas.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Told = (state: SceneToPage["effects"]) => void;
@@ -261,11 +262,4 @@ export class SceneEffects {
     this.wet = -1;
     this.last = this.spent = this.pictures = 0;
   }
-}
-
-/** This canvas at this size, or a new one. */
-function sized(ctx: Ctx | null, w: number, h: number, alpha: boolean): Ctx {
-  if (!ctx) return new OffscreenCanvas(w, h).getContext("2d", { alpha })! as Ctx;
-  if (ctx.canvas.width !== w || ctx.canvas.height !== h) ctx.canvas.width = w, ctx.canvas.height = h;
-  return ctx;
 }

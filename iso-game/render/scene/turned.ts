@@ -48,6 +48,12 @@ export function turnedThing(turn: number, t: SceneThing): SceneThing {
       const [x, y] = point(t.x, t.y);
       return { ...t, x, y };
     }
+    case "line":
+      return { ...t, points: t.points.map(([x, y, z]): [number, number, number] => [...point(x, y), z]) };
+    case "dot": {
+      const [x, y] = point(t.x, t.y);
+      return { ...t, x, y };
+    }
     case "wire":
       return { ...t, from: point(...t.from), to: point(...t.to) };
     default:

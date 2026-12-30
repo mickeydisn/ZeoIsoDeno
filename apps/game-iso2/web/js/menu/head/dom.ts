@@ -1,5 +1,5 @@
 /** Small DOM helpers of the head menu. */
-import { icon as drawing } from "../../ui/icons.ts";
+import { icon as drawing } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { DisplayState, MenuIcon } from "./types.ts";
 
 export const el = <K extends keyof HTMLElementTagNameMap>(

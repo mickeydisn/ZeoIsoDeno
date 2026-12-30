@@ -8,8 +8,9 @@ import { readGameText } from "../../../../libs/server/rules/gameRules.ts";
 
 export const played = (rules: Rules): Rules => shorterGame(withHandHelp(livelyRules(rules)));
 
+/** `REGLES`: another folder of rules, to compare two sets on the same games. */
 export async function playRules(): Promise<Rules> {
-  const { rules, problems } = checkRules(JSON.parse(await readGameText())) as { rules: Rules | null; problems?: string[] };
+  const { rules, problems } = checkRules(JSON.parse(await readGameText(Deno.env.get("REGLES") || undefined))) as { rules: Rules | null; problems?: string[] };
   if (!rules) throw new Error(`the rules do not read: ${problems?.join(", ")}`);
   return played(rules);
 }

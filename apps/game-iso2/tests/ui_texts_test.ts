@@ -5,7 +5,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { ACTION_REGISTRY } from "@iso-game/protocol/index.ts";
 import { effectName, fieldName } from "../web/js/menu/dialogs/potion/effectWords.ts";
-import { ICON_NAMES } from "../web/js/ui/icons.ts";
+import { ICON_NAMES } from "../../../libs/web/gameUi/kit/icons.ts";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
 
 const ROOT = new URL("../../../", import.meta.url), WEB = new URL("../web/", import.meta.url);
@@ -77,7 +77,7 @@ const FRENCH = /\b(le|la|les|un|une|des|du|de|et|ou|à|au|en|pas|ton|ta|tes|est|
 /** Where the words for the player are: the shared interface and this app (the engine, the sounds and the ids of the tabs speak to a developer). */
 const SPEAKS = /^(libs\/web\/gameUi\/(?!sound\/)|apps\/game-iso2\/web\/js\/(?!menu\/head\/state\.ts))/;
 /** Shared windows that keep an emoji for the 3D page: `IsoWindows` takes it off when it shows them. */
-const STRIPPED = new Set(["libs/web/gameUi/build/sendPeople.ts"]);
+const STRIPPED = new Set<string>();
 
 /** Every module the two pages (the game, the create mode) bring, by their relative imports and their aliases. */
 function modules(): Map<string, string> {

@@ -79,7 +79,7 @@ Deno.test("a closed piece already standing is the padlock among what can be buil
   t.s.placed.push({ ...t.p, id: 51, build: "field", grow: undefined, part: { of: 50, kind: "field", n: 1 } } as Placed);
   t.d.render(t.s);
   const card = () => t.piece("field")!;
-  assertEquals([card().dataset.study, title(card()).startsWith(studyText(rules, "semailles"))], ["semailles", true]);
+  assertEquals([card().dataset.study, title(card()).includes(studyText(rules, "semailles"))], ["semailles", true]);
   assertEquals(card().dataset.do, undefined);
   t.press((e) => e.dataset.mode === "down");
   assert(card().textContent.includes("×1"));
@@ -100,20 +100,20 @@ Deno.test("the build menu tells how many pieces are open, and names them beside 
     Object.assign(s, { age: def.age, unlocks: [by] });
     const draw = (tool: string | null) => {
       const v = { s, rules, tool, say: (c: string) => c, on: {} } as never, out: El[] = [];
-      strip.lead(v, () => {});
-      out.push(...strip.body(v) as unknown as El[]);
+      strip.head(v, () => {});
+      out.push(...(strip.body(v) as unknown as El[]).flatMap((e) => e.all()));
       return out;
     };
     const pieces = groupPieces(def, s.unlocks), line = piecesLine(pieces);
     assertEquals(line, `${pieces.open.length} morceau${pieces.open.length > 1 ? "x" : ""} sur ${def.grows!.kinds.length} ouvert${pieces.open.length > 1 ? "s" : ""}`, family);
     assert(draw(null).some((e) => e.textContent.includes(def.name) && e.textContent.includes(line)), family);
-    assert(!draw(null).some((e) => e.classList.contains("i2-pieces")));
-    const panel = draw(build).find((e) => e.classList.contains("i2-pieces"))!;
+    assert(!draw(null).some((e) => e.classList.contains("pieces")));
+    const panel = draw(build).find((e) => e.classList.contains("pieces"))!;
     assertEquals(panel.all().filter((e) => e.classList.contains("unsearched")).map((e) => e.textContent), pieces.shut.map((k) => k.name), family);
     assert(panel.textContent.includes(pieces.open[0].name));
     // all known: nothing more is said
     s.unlocks.push(...pieces.shut.map((k) => k.unlock!));
-    assert(!draw(build).some((e) => e.classList.contains("i2-pieces") || e.textContent.includes(line)), family);
+    assert(!draw(build).some((e) => e.classList.contains("pieces") || e.textContent.includes(line)), family);
   }
   [console.warn, console.error] = told;
 });

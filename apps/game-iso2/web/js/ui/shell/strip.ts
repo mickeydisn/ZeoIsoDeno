@@ -1,38 +1,39 @@
 /// <reference lib="dom" />
-/** The bottom strip: big round tools that scroll with two arrows, the wheel or a finger. What it shows comes from ui/strips/. */
+/** The bar at the bottom: a head (what it is, its filters, the cross) and what it holds. What it shows comes from ui/strips/. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { icon } from "../icons.ts";
+import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { closeButton, kept } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
 import type { StripView } from "../types.ts";
 import { busy, morph } from "./steady.ts";
+import { TAB_DEFS } from "./tabs.ts";
 
 export interface StripDef {
   id: string;
   /** Drawn again when this changes. */
   stamp(v: StripView): unknown;
-  /** Fixed on the left: categories, a search, a big button. */
-  lead?(v: StripView, again: () => void): (HTMLElement | null)[];
+  /** In the place of the name of the bar: filters, a search. */
+  head?(v: StripView, again: () => void): (HTMLElement | null)[];
+  /** What to do now, in a line. */
+  says?(v: StripView): string;
   body(v: StripView, again: () => void): (HTMLElement | null)[];
 }
 
-const kept = (list: (HTMLElement | null)[]) => list.filter((e): e is HTMLElement => !!e);
-
 export class Strip {
-  private lead = h("div", { class: "i2-strip-lead" });
-  private line = h("div", { class: "i2-strip-line" });
-  private arrows = [-1, 1].map((side) => h("button", { type: "button", class: `i2-strip-arrow ${side < 0 ? "left" : "right"}`, attrs: { "aria-label": side < 0 ? "Avant" : "Après" }, onclick: () => this.line.scrollBy({ left: side * this.line.clientWidth * 0.8, behavior: "smooth" }) }, icon(side < 0 ? "undo" : "redo")));
-  readonly root = h("div", { class: "i2-strip", hidden: true }, this.lead, this.arrows[0], this.line, this.arrows[1]);
+  private head = h("header", { class: "ui-head" });
+  private line = h("div", { class: "strip-line ui-scroll" });
+  readonly root = h("div", { class: "strip ui-box", hidden: true }, this.head, this.line);
   private def: StripDef | null = null;
   private view: StripView | null = null;
   private stamp = "";
 
-  constructor() {
-    for (const a of this.arrows) a.replaceChildren(h("b", {}, a.classList.contains("left") ? "‹" : "›"));
-    this.line.addEventListener("scroll", () => this.fades(), { passive: true });
+  constructor(private close: () => void) {
+    // the wheel slides a line that has no height to scroll
     this.line.addEventListener("wheel", (e) => {
-      if (e.deltaY) this.line.scrollLeft += e.deltaY;
+      if (!e.deltaY || this.line.scrollHeight > this.line.clientHeight + 1 || this.line.scrollWidth <= this.line.clientWidth) return;
+      this.line.scrollLeft += e.deltaY;
       e.preventDefault();
     }, { passive: false });
-    new ResizeObserver(() => this.fades()).observe(this.line);
   }
 
   show(def: StripDef | null): void {
@@ -41,33 +42,37 @@ export class Strip {
     this.root.hidden = !def;
     this.root.dataset.strip = def?.id ?? "";
     this.stamp = "";
-    if (other) this.line.replaceChildren(), this.lead.replaceChildren(), this.line.scrollLeft = 0;
+    if (other) this.line.replaceChildren(), this.head.replaceChildren(), this.line.scrollLeft = 0;
     if (this.view) this.render(this.view);
+  }
+
+  /** Back to the first card: another filter was chosen. */
+  toStart(): void {
+    this.line.scrollLeft = this.line.scrollTop = 0;
   }
 
   render(v: StripView): void {
     this.view = v;
-    if (!this.def) return;
+    const def = this.def;
+    if (!def) return;
     // not while it is pressed or slid; a stamp emptied (a click in it) is drawn at once
-    const held = busy(this.root), stamp = JSON.stringify([v.tool, this.def.stamp(v)]);
+    const held = busy(this.root), stamp = JSON.stringify([v.tool, def.stamp(v)]);
     if (stamp === this.stamp || this.stamp && held) return;
     this.stamp = stamp;
     const again = () => {
       this.stamp = "";
       if (this.view) this.render(this.view);
     };
-    const at = this.line.scrollLeft, field = this.lead.querySelector("input"), typing = document.activeElement === field && field;
-    morph(this.lead, kept(this.def.lead?.(v, again) ?? []));
-    morph(this.line, kept(this.def.body(v, again)));
+    const at = this.line.scrollLeft, field = this.head.querySelector("input"), typing = document.activeElement === field && field;
+    const tab = TAB_DEFS.find((t) => t.id === def.id)!;
+    morph(this.head, [
+      ...(def.head ? kept(def.head(v, again)) : [icon(tab.icon), pixelText(tab.label)]),
+      h("small", { class: "said ui-cut" }, def.says?.(v) ?? ""),
+      closeButton(() => this.close()),
+    ]);
+    morph(this.line, kept(def.body(v, again)));
     // written only when it moved: writing it stops a slide
     if (this.line.scrollLeft !== at) this.line.scrollLeft = at;
-    if (typing) this.lead.querySelector("input")?.focus({ preventScroll: true });
-    this.fades();
-  }
-
-  private fades(): void {
-    const { scrollLeft, clientWidth, scrollWidth } = this.line, more = scrollWidth > clientWidth + 2;
-    this.arrows[0].classList.toggle("gone", !more || scrollLeft < 4);
-    this.arrows[1].classList.toggle("gone", !more || scrollLeft > scrollWidth - clientWidth - 4);
+    if (typing) this.head.querySelector("input")?.focus({ preventScroll: true });
   }
 }

@@ -95,7 +95,7 @@ export class StationPlace {
     const things: SceneThing[] = kind === "depot" ? [] : [this.reach(s, of, rules.settings.mono!.reach)];
     if (this.over) {
       const o = this.origin(this.over), spot = this.spot(s, rules, view, o), no = this.why(rules, spot), ground = monoGround(s, view), level = "level" in spot ? spot.level as number : ground(o.x, o.y);
-      if (two) things.push(...yardGhost(kind, "halls" in spot ? spot as Yard : yardAt(kind, o.x, o.y, this.turn, 1, level + DECK_LEVELS), level, !no, { level: ground }, s));
+      if (two) things.push(...yardGhost(kind, "halls" in spot ? spot as unknown as Yard : yardAt(kind, o.x, o.y, this.turn, 1, level + DECK_LEVELS), level, !no, { level: ground }, s));
       else things.push(...stationGhost(kind, o.x, o.y, this.turn, level, !no, { level: ground }));
       if (kind === "depot") {
         // from the open track to the tile before the entrance: where the line goes on

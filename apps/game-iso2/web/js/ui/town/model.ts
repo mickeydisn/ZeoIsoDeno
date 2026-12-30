@@ -18,7 +18,7 @@ import { amountOf } from "@iso-engine/game/piles.ts";
 import { bedsOf } from "@iso-engine/game/effects.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { alertsOf } from "../../../../../../libs/web/gameUi/alerts.ts";
-import { rowsOf } from "../../../../../../libs/web/gameUi/flowsPanel.ts";
+import { rowsOf } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { bedFree, type Fix, type Repair, repairOf, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
 import { lookOf } from "../../../../../../libs/web/gameUi/status.ts";

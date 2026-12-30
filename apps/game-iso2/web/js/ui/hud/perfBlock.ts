@@ -5,7 +5,10 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { lineOf, type PerfSample, remember, type Spike, spikesOf } from "../../play/perfSpikes.ts";
-import { Block, button, foldLine, type Folds } from "./block.ts";
+import { fold, grow } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { act, Block, type Folds, inside } from "./block.ts";
+
+const TONE: Record<string, string> = { ok: "ok", warn: "gold", bad: "bad" };
 
 export class PerfBlock extends Block {
   private spikes: Spike[] = [];
@@ -39,11 +42,10 @@ export class PerfBlock extends Block {
   private show(): void {
     const s = this.last!, line = lineOf(s, this.spikes), open = this.folds.isOpen("perf"), lines = open ? this.said(s) : [];
     this.draw([line, lines, this.copied], () => {
-      const head = foldLine(open, `Performance : ${line.text}, ${line.word}`, () => (this.folds.flip("perf"), this.copied = false, this.show()), h("span", { class: "i2-col-count" }, line.text), h("b", {}, line.word));
-      head.className = `i2-line ${line.tone}`;
+      const head = fold(open, `Performance : ${line.text}, ${line.word}`, () => (this.folds.flip("perf"), this.copied = false, this.show()), grow(line.text), h("b", { class: TONE[line.tone] ?? "" }, line.word));
       if (!open) return [head];
       const copy = () => void navigator.clipboard.writeText(this.report()).then(() => (this.copied = true, this.show()));
-      return [head, h("div", { class: "i2-col-body" }, ...lines.map((t) => h("p", {}, t)), button("copy", this.copied ? "Copié" : "Copier", copy))];
+      return [head, inside(...lines.map((t) => h("small", {}, t)), act("copy", this.copied ? "Copié" : "Copier", copy))];
     }, open);
   }
 }

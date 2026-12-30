@@ -4,6 +4,7 @@ import { h } from "../../dom.ts";
 import { LAND_TYPES, typeOf } from "@iso-engine/generator/map/lands.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { GameLands } from "../stage.ts";
+import { button, say, stack } from "../kit/pieces.ts";
 
 export interface GamesListOptions {
   lands: GameLands;
@@ -18,18 +19,22 @@ export const landName = (code: string) => `${LAND_TYPES.find((t) => t.id === typ
 
 export function gamesList(o: GamesListOptions): HTMLElement {
   const list = o.lands.list();
-  return h("div", { class: "zs-scroll ng-games" }, ...list.map(({ code, state }) => {
-    const map = h("img", { class: "ng-map small", attrs: { alt: "", width: "64", height: "64" } }) as HTMLImageElement;
+  return stack(...list.map(({ code, state }) => {
+    const map = h("img", { class: "map small", attrs: { alt: "" } }) as HTMLImageElement;
     void o.lands.draw({ code }).then((land) => (map.src = land.picture));
-    const row = h("div", { class: "ng-row ng-game", dataset: { code } });
     const ask = () => row.replaceChildren(
-      h("span", {}, `Effacer pour toujours « ${landName(code)} » ?`),
-      h("button", { type: "button", class: "zm-btn small danger", onclick: () => (o.lands.erase(code), o.again()) }, "Oui, effacer"),
-      h("button", { type: "button", class: "zm-btn small primary", onclick: () => o.again() }, "Non"));
-    row.append(map, h("span", {}, h("b", {}, landName(code)), h("br", {}), o.describe(state)),
-      h("button", { type: "button", class: "zm-btn small primary ng-play", onclick: () => o.play(code) }, "Jouer"),
-      // the game in progress is not erased from under the player's feet
-      ...(code === o.lands.current() ? [] : [h("button", { type: "button", class: "zm-btn small", onclick: ask }, "Effacer")]));
+      h("div", { class: "text" }, h("b", {}, `Effacer pour toujours « ${landName(code)} » ?`)),
+      button({ text: "Oui, effacer", kind: "no", data: { do: "erase" }, press: () => (o.lands.erase(code), o.again()) }),
+      button({ text: "Non", kind: "go", data: { do: "keep" }, press: () => o.again() }));
+    const row: HTMLElement = say(landName(code), o.describe(state), {
+      picture: map,
+      data: { code },
+      actions: [
+        button({ text: "Jouer", kind: "go", data: { do: "play" }, press: () => o.play(code) }),
+        // the game in progress is not erased from under the player's feet
+        ...(code === o.lands.current() ? [] : [button({ text: "Effacer", data: { do: "ask" }, press: ask })]),
+      ],
+    });
     return row;
   }));
 }

@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { type Drawn, type Pass, SceneEffects } from "../render/scene/effects/effects.ts";
 import { COST, Governor } from "../render/scene/effects/governor.ts";
-import { isSoftware } from "../render/scene/effects/pass.ts";
+import { isSoftware } from "../render/scene/effects/glKit.ts";
 import type { SceneScreen } from "../render/scene/screen.ts";
 
 const wide = globalThis as unknown as { OffscreenCanvas: unknown };

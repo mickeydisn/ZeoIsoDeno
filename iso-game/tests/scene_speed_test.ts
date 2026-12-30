@@ -51,7 +51,7 @@ function flatGround() {
     for (let i = 0; i < 200 && look(zoom); i++) answer();
   };
   // deno-lint-ignore no-explicit-any
-  const pictures = (ground as any).pictures as Map<string, { canvas: FakeCanvas }>;
+  const pictures = (ground as any).store.pictures as Map<string, { canvas: FakeCanvas }>;
   return { land, ground, painted, look, settle, pictures };
 }
 

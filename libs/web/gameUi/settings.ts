@@ -98,7 +98,6 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Fenêtres", "livre", "KeyL", "Livre"),
   act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
-  ...Array.from({ length: 9 }, (_, i) => act("Barre rapide", `case${i + 1}`, `Digit${i + 1}`, `Case ${i + 1}`)),
 ];
 
 /** Les touches fixes : on les montre, on ne les change pas. */

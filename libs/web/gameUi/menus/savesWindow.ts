@@ -3,7 +3,9 @@ import { serialize } from "@iso-engine/game/save.ts";
 import { type GameState } from "@iso-engine/game/types.ts";
 import { saveIdKey, saveKey } from "../session.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "../saves.ts";
-import { type MenuCtx, btn } from "./context.ts";
+import { type MenuCtx } from "./context.ts";
+import { body, question, wide } from "./pieces.ts";
+import { button, note, plural, row, say } from "../kit/pieces.ts";
 
 export function installSaves(ctx: MenuCtx): void {
   // ---------- saves: the 3 autosaves, export and import ----------
@@ -12,8 +14,7 @@ export function installSaves(ctx: MenuCtx): void {
   const currentSave = () => (ctx.jeu.session ? serialize(ctx.jeu.session.state) : ctx.keep().getItem(saveKey(ctx.worldId())));
 
   function describe(s: GameState): string {
-    const n = s.citizens.length;
-    return `${Math.max(1, Math.round(s.time / 60))} min de jeu, âge ${s.age}, ${n} habitant${n > 1 ? "s" : ""}`;
+    return `${Math.max(1, Math.round(s.time / 60))} min de jeu, âge ${s.age}, ${plural(s.citizens.length, "habitant")}`;
   }
 
   function exportGame(): void {
@@ -28,17 +29,11 @@ export function installSaves(ctx: MenuCtx): void {
   /** Nothing of the game in progress changes until the text is checked and the player says yes. */
   function askLoad(text: string, what: string, back = () => ctx.openModal("saves")): void {
     const { state, error } = checkSave(text, ctx.worldId());
-    ctx.modalBox.replaceChildren(
-      ctx.head("Sauvegardes"),
-      ...(state
-        ? [
-          h("p", { class: "zm-ask" }, `Charger ${what} (${describe(state)}) ?`),
-          h("p", { class: "zm-dimtext" }, currentSave() ? "La partie en cours sera remplacée. Exporte-la avant si tu veux la garder." : ""),
-          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text, what.startsWith("le fichier")), "big danger"), btn("Non", back, "big primary")),
-        ]
-        : [h("p", { class: "zm-ask zm-save-error" }, error), h("nav", { class: "zm-menu" }, btn("Retour", back, "big primary"))]),
-    );
-    ctx.modalBox.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
+    ctx.modalBox.replaceChildren(ctx.head("Sauvegardes"), body(...(state
+      ? question(`Charger ${what} (${describe(state)}) ?`, [currentSave() ? "La partie en cours sera remplacée. Exporte-la avant si tu veux la garder." : ""],
+        wide("Oui, charger", () => load(text, what.startsWith("le fichier")), "no"), wide("Non", back, "go"))
+      : [h("p", { class: "bad", dataset: { part: "error" } }, error), row(wide("Retour", back, "go"))])));
+    ctx.modalBox.querySelector<HTMLElement>(".go")?.focus({ preventScroll: true });
   }
 
   /** `other`: a file, which may be another game than the one that had a name. */
@@ -70,17 +65,18 @@ export function installSaves(ctx: MenuCtx): void {
 
   function savesBody(): HTMLElement[] {
     const autos = listAuto(ctx.keep(), ctx.worldId());
-    const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, class: "zm-save-file" });
+    const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, dataset: { do: "file" } });
     file.addEventListener("change", () => file.files?.[0] && void importFile(file.files[0]));
     const when = (date: number) => new Date(date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
     return [
       ctx.head("Sauvegardes"),
-      h("p", { class: "zm-dimtext" }, `Une sauvegarde automatique toutes les 2 minutes de jeu, ${AUTO_SLOTS} emplacements tournants.`),
-      h("nav", { class: "zm-menu" },
-        ...autos.map((a, i) => btn(`Charger l'automatique ${a.slot}${i ? "" : " (la plus récente)"}, ${when(a.date)} : ${describe(a.state)}`, () => askLoad(ctx.keep().getItem(autoKey(ctx.worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
-        ...(autos.length ? [] : [h("p", {}, "Pas encore de sauvegarde automatique.")]),
-        btn("Exporter la partie en fichier", () => exportGame(), "big"),
-        btn("Importer un fichier", () => file.click(), "big"),
+      body(
+        note(`Une sauvegarde automatique toutes les 2 minutes de jeu, ${AUTO_SLOTS} emplacements tournants.`),
+        ...autos.map((a, i) => say(`Automatique ${a.slot}${i ? "" : " (la plus récente)"}`, `${when(a.date)} · ${describe(a.state)}`, {
+          actions: [button({ text: "Charger", data: { do: "auto" }, press: () => askLoad(ctx.keep().getItem(autoKey(ctx.worldId(), a.slot)) ?? "", "cette sauvegarde") })],
+        })),
+        autos.length ? null : note("Pas encore de sauvegarde automatique."),
+        row(wide("Exporter la partie en fichier", () => exportGame()), wide("Importer un fichier", () => file.click())),
         file,
       ),
     ];

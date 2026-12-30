@@ -1,56 +1,16 @@
 /** The drawing of the effects on the graphics card: from the scene drawn in 2D to the finished picture. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import type { SceneLand } from "../land.ts";
-import { LAND_SIDE } from "../land.ts";
-import type { SceneScreen } from "../screen.ts";
-import { Program, Target, texture, type Uniform } from "./glKit.ts";
-import type { Detail } from "./governor.ts";
-import { LandTexture, SIDE } from "./landTexture.ts";
-import type { Look } from "./look.ts";
-import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
+import { LAND_SIDE, type SceneLand } from "../land.ts";
 import type { Tops } from "../lightFaces.ts";
-import { ADD, BLUR, FINAL, GRAINS, grains, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders.ts";
-
-/** What one picture is made from. */
-export interface PassInput {
-  scene: OffscreenCanvas;
-  /** What stands on the ground, alone, THINGS times smaller. */
-  things: OffscreenCanvas;
-  /** The marks of the hand on the ground, KEEP times smaller; null: none. */
-  keep: OffscreenCanvas | null;
-  /** The small picture of the night (mood.ts), the px of the scene for one of it, and the colour of its dark. */
-  lamps: OffscreenCanvas;
-  low: number;
-  /** Px of the scene before the first one of `lamps`. */
-  lampLead: [number, number];
-  ambient: [number, number, number];
-  /** What stands, for the shadows of the sun; null: none. */
-  tops: Tops | null;
-  /** Where the grass was walked on; null: the grass is left as drawn. */
-  trail: Trail | null;
-  /** The fires, four numbers each: x, y, how wide (px of the scene), how hot (0 to 1). */
-  heats: readonly number[];
-  /** Where the player stands: x, y, half as wide, half as high (px of the scene); null: nobody. */
-  body: readonly [number, number, number, number] | null;
-  /** How wet the ground is, and how hard it rains, 0 to 1. */
-  wetness: number;
-  rain: number;
-  /** The grass and the trees stand still (the player wants fewer moves). */
-  calm: boolean;
-  /** Drawn px by px. */
-  pixel: boolean;
-  screen: SceneScreen;
-  land: SceneLand;
-  look: Look;
-  detail: Detail;
-  /** The effects are made half as large, and what they change is laid on the scene, whose own px stay. */
-  half: boolean;
-  /** Milliseconds. */
-  now: number;
-  /** False: only the effects moved since the last picture. */
-  whole: boolean;
-}
+import type { SceneScreen } from "../screen.ts";
+import { Clock } from "./clock.ts";
+import { context, Program, Target, texture, type Uniform, TopsTexture, upload, uploadNothing } from "./glKit.ts";
+import { coarse, grid, type Grid } from "./grid.ts";
+import { LandTexture, SIDE } from "./landTexture.ts";
+import type { PassInput } from "./passInput.ts";
+import { PIECE, type Trail, TRAIL_SIDE } from "./trail.ts";
+import { ADD, BLUR, FINAL, GRAINS, grains, GUIDE, HEATS, MIST, SHINE, SUN } from "./shaders/mod.ts";
 
 export const THINGS = 2, KEEP = 4;
 /** Px of a small picture (pixel art, the light version), at most. */
@@ -59,28 +19,6 @@ export const SMALL = 800_000;
 const SOFT = 4;
 /** The mist drifts so slowly that it is drawn again only this often, while the view is still. */
 const HAZE_MS = 130;
-/** Px the shadows of the sun are looked for in, at most. */
-const CAST = 300_000;
-
-/** A picture coarser than the scene, for what is soft. Its px keep their place on the land: laid from the corner of the screen, they would fall elsewhere at each step and the edges would flicker. */
-export interface Grid {
-  w: number;
-  h: number;
-  /** Px of the scene it covers, and those before the first one of the scene. */
-  span: [number, number];
-  lead: [number, number];
-}
-/** One px of it for `k` x `k` of the scene. `view`: where the origin of the land is on the scene. */
-export function grid({ scene }: { scene: { width: number; height: number } }, view: number[], k: number): Grid {
-  const lead = (v: number) => ((-Math.round(v)) % k + k) % k, x = lead(view[0]), y = lead(view[1]), w = Math.ceil((scene.width + k) / k), h = Math.ceil((scene.height + k) / k);
-  return { w, h, span: [w * k, h * k], lead: [x, y] };
-}
-/** On a big canvas one px in 3 or 4 is enough for the shadows of the sun: they are soft, and dear when much land is seen. */
-function coarse({ scene }: PassInput): number {
-  let k = 2;
-  while (scene.width * scene.height / (k * k) > CAST) k++;
-  return k;
-}
 
 export class EffectsPass {
   readonly canvas = new OffscreenCanvas(1, 1);
@@ -89,7 +27,8 @@ export class EffectsPass {
   private guiding: Program;
   private shine: Program;
   private blur: Program;
-  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "tops" | "feet" | "trail" | "grains", WebGLTexture>;
+  private textures: Record<"scene" | "things" | "keep" | "lamps" | "land" | "trail" | "grains", WebGLTexture>;
+  private tops: TopsTexture;
   private sun: Program;
   private mist: Program;
   private adding: Program;
@@ -112,12 +51,7 @@ export class EffectsPass {
 
   /** Throws when the card cannot do it. `lost`: the card took the drawing back. */
   constructor(lost: () => void) {
-    const gl = this.canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-    if (!gl) throw new Error("no WebGL2");
-    this.gl = gl;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const card = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    if (isSoftware(card)) throw new Error(`drawn without a card: ${card}`);
+    const gl = this.gl = context(this.canvas);
     this.canvas.addEventListener("webglcontextlost", (e) => (e.preventDefault(), lost()));
     const programs = [GUIDE(LEVEL_PX), SHINE, BLUR, FINAL(LEVEL_PX), SUN(LEVEL_PX), MIST(LEVEL_PX), ADD].map((text) => new Program(gl, text));
     for (const p of programs) p.check();
@@ -129,14 +63,13 @@ export class EffectsPass {
       keep: texture(gl, LINEAR, CLAMP_TO_EDGE),
       lamps: texture(gl, LINEAR, CLAMP_TO_EDGE),
       land: texture(gl, NEAREST, REPEAT),
-      tops: texture(gl, LINEAR, CLAMP_TO_EDGE),
-      feet: texture(gl, LINEAR, CLAMP_TO_EDGE),
       trail: texture(gl, NEAREST, REPEAT),
       grains: texture(gl, LINEAR, REPEAT),
     };
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, GRAINS, GRAINS, 0, gl.RED, gl.FLOAT, grains());
     gl.bindTexture(gl.TEXTURE_2D, this.textures.land);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, SIDE, SIDE);
+    this.tops = new TopsTexture(gl);
     this.guide = new Target(gl, NEAREST);
     this.cast = new Target(gl, LINEAR);
     this.haze = new Target(gl, LINEAR);
@@ -159,26 +92,45 @@ export class EffectsPass {
   }
 
   draw(o: PassInput): void {
-    const { gl, canvas, textures: t } = this, { width: w, height: h } = o.scene, { look, screen, detail } = o;
+    const { gl, canvas } = this, { width: w, height: h } = o.scene, { screen } = o;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     this.clock.start();
     const [ox, oy] = screen.at(0, 0, 0), view = [ox, oy, screen.zoom, 0], night = o.ambient.some((c) => c < 0.995);
-    if (o.whole) this.upload(t.scene, o.scene), this.upload(t.things, o.things);
-    if (o.whole && night) this.upload(t.lamps, o.lamps);
-    if (o.whole) o.keep ? this.upload(t.keep, o.keep) : this.nothing(t.keep);
+    // where `lamps` lies on the canvas
+    const lamps = { lampLead: [o.lampLead[0] / w, o.lampLead[1] / h], lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height] };
+    if (o.whole) this.uploadPictures(o, night);
     const guided = this.guideOf(o, view);
-    const soft = grid(o, view, SOFT), cast = grid(o, view, coarse(o)), small = { w: soft.w, h: soft.h };
-    if (o.whole) {
-      const [a, b] = this.soft;
-      if (a.size(small.w, small.h)) b.size(small.w, small.h);
-      this.shine.draw(a, small, { scene: t.scene, things: t.things, lamps: t.lamps }, {
-        ambient: o.ambient, lit: night && detail > 0 ? 1 : 0, lampLead: [o.lampLead[0] / w, o.lampLead[1] / h], lampScale: [w / o.low / o.lamps.width, h / o.low / o.lamps.height], span: soft.span, lead: soft.lead,
-      });
-      const step = Math.max(0.5, Math.min(2.2, screen.zoom * 0.8));
-      this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });
-      this.blur.draw(a, small, { from: b.texture }, { way: [0, step] });
-    }
-    if (o.whole && look.sun > 0 && o.tops) this.shadows(o, o.tops, view, cast);
+    const soft = grid(o, view, SOFT), cast = grid(o, view, coarse(o.scene));
+    if (o.whole) this.soften(o, soft, { ...lamps, lit: night && o.detail > 0 ? 1 : 0 });
+    if (o.whole && o.look.sun > 0 && o.tops) this.shadows(o, o.tops, view, cast);
+    const values = this.uniforms(o, view);
+    if (Number(values.mist) > 0.01) this.hazed(o, view, soft);
+    Object.assign(values, lamps, { lit: night ? 1 : 0, castGrid: [...cast.span, ...cast.lead], softGrid: [...soft.span, ...soft.lead], guideGrid: [...guided.span, ...guided.lead] });
+    this.finish(o, view, values);
+    this.clock.stop();
+    gl.flush();
+  }
+
+  private uploadPictures({ scene, things, lamps, keep }: PassInput, night: boolean): void {
+    const { gl, textures: t } = this;
+    upload(gl, t.scene, scene), upload(gl, t.things, things);
+    if (night) upload(gl, t.lamps, lamps);
+    keep ? upload(gl, t.keep, keep) : uploadNothing(gl, t.keep);
+  }
+
+  /** The halo of what shines and the things that stand, small and blurred: across, then down. */
+  private soften({ ambient, screen }: PassInput, small: Grid, lit: Record<string, Uniform>): void {
+    const { textures: t } = this, { w, h } = small, [a, b] = this.soft;
+    if (a.size(w, h)) b.size(w, h);
+    this.shine.draw(a, small, { scene: t.scene, things: t.things, lamps: t.lamps }, { ambient, ...lit, span: small.span, lead: small.lead });
+    const step = Math.max(0.5, Math.min(2.2, screen.zoom * 0.8));
+    this.blur.draw(b, small, { from: a.texture }, { way: [step, 0] });
+    this.blur.draw(a, small, { from: b.texture }, { way: [0, step] });
+  }
+
+  /** The values of FINAL that follow the detail and what the player asked for; sends the new steps in the grass. */
+  private uniforms(o: PassInput, view: number[]): Record<string, Uniform> {
+    const { look, screen, detail } = o, { width: w, height: h } = o.scene;
     const values: Record<string, Uniform> = { ...look, view, ambient: o.ambient, time: o.now / 1000 % 5000 };
     if (!o.tops) values.sun = 0;
     const near = o.trail && detail > 0 ? closeness(screen) : 0;
@@ -190,20 +142,21 @@ export class EffectsPass {
     values.heats = detail === 2 && !o.calm ? Math.min(HEATS, o.heats.length / 4) : 0;
     if (values.heats) values["heat[0]"] = Array.from({ length: HEATS * 4 }, (_, i) => o.heats[i] ?? 0);
     if (detail < 1) values.mist = values.wind = values.flowers = 0;
-    if (Number(values.mist) > 0.01) this.hazed(o, view, soft);
     if (detail < 2) values.clouds = values.rays = 0;
     if (detail < 1) values.water = values.glow = 0;
-    values.castGrid = [...cast.span, ...cast.lead], values.softGrid = [...soft.span, ...soft.lead], values.guideGrid = [...guided.span, ...guided.lead];
     values.body = o.body ?? [0, 0, 0, 0];
-    values.lit = night ? 1 : 0, values.lampLead = [o.lampLead[0] / w, o.lampLead[1] / h], values.lampScale = [w / o.low / o.lamps.width, h / o.low / o.lamps.height];
+    return values;
+  }
+
+  /** FINAL on the canvas; or made half as large, then what it changed is laid on the scene. */
+  private finish(o: PassInput, view: number[], values: Record<string, Uniform>): void {
+    const { textures: t } = this, size = { w: o.scene.width, h: o.scene.height };
     // its px keep their place on the land too (Grid)
-    const half = o.half ? grid(o, view, 2) : null, to = half ? this.change : null;
-    values.halfGrid = half ? [...half.span, ...half.lead] : [0, 0, 0, 0];
+    const half = o.half ? grid(o, view, 2) : null, halfGrid = half ? [...half.span, ...half.lead] : [0, 0, 0, 0];
+    values.halfGrid = halfGrid;
     if (half) this.change.size(half.w, half.h);
-    this.final.draw(to, half ?? { w, h }, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture, grains: t.grains }, values);
-    if (half) this.adding.draw(null, { w, h }, { scene: t.scene, change: this.change.texture }, { halfGrid: values.halfGrid });
-    this.clock.stop();
-    gl.flush();
+    this.final.draw(half ? this.change : null, half ?? size, { lamps: t.lamps, scene: t.scene, guide: this.guide.texture, things: t.things, soft: this.soft[0].texture, keep: t.keep, thrown: this.cast.texture, trail: t.trail, haze: this.haze.texture, grains: t.grains }, values);
+    if (half) this.adding.draw(null, size, { scene: t.scene, change: this.change.texture }, { halfGrid });
   }
 
   /** Gives the card its memory back at once: a browser keeps few contexts. */
@@ -230,14 +183,10 @@ export class EffectsPass {
   }
 
   private shadows({ look }: PassInput, tops: Tops, view: number[], { w, h, span, lead }: Grid): void {
-    const { gl, textures: t } = this, lands = this.lands!;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, t.tops);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, tops.n, tops.n, 0, gl.RG, gl.FLOAT, tops.heights);
-    gl.bindTexture(gl.TEXTURE_2D, t.feet);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, tops.n, tops.n, 0, gl.RED, gl.FLOAT, tops.feet);
+    const { textures: t } = this, lands = this.lands!;
+    this.tops.send(tops);
     this.cast.size(w, h);
-    this.sun.draw(this.cast, { w, h }, { land: t.land, tops: t.tops, feet: t.feet }, {
+    this.sun.draw(this.cast, { w, h }, { land: t.land, tops: this.tops.heights, feet: this.tops.feet }, {
       view, size: span, lead, range: [lands.low, lands.high], sunTo: look.sunTo,
       map: [tops.x, tops.y, tops.side], heights: [tops.base, Math.max(tops.highest, -1000)],
     });
@@ -260,6 +209,7 @@ export class EffectsPass {
     const { gl } = this;
     if (land !== this.landOf) {
       this.landOf = land;
+      this.guided = this.hazeOf = "";
       this.lands = new LandTexture(land, (x, y, bytes) => {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, this.textures.land);
@@ -281,54 +231,10 @@ export class EffectsPass {
     gl.bindSampler(1, null);
     return to;
   }
-
-  private upload(to: WebGLTexture, from: OffscreenCanvas): void {
-    const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, to);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
-  }
-  private nothing(to: WebGLTexture): void {
-    const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, to);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  }
 }
 
 /** 1 near the grass, 0 when so much land is seen that its blades would only be noise. */
-export function closeness({ w, h, zoom }: Pick<SceneScreen, "w" | "h" | "zoom">): number {
+function closeness({ w, h, zoom }: Pick<SceneScreen, "w" | "h" | "zoom">): number {
   const tiles = (w / (SX * zoom) + h / (SY * zoom)) / 2;
   return Math.min(1, Math.max(0, (118 - tiles) / 30));
 }
-
-/** The time the card takes, when it says it (EXT_disjoint_timer_query_webgl2): one picture measured at a time. */
-class Clock {
-  cost: number | null = null;
-  private ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
-  private asked: WebGLQuery | null = null;
-  private running = false;
-
-  constructor(private gl: WebGL2RenderingContext) {
-    this.ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
-  }
-  start(): void {
-    const { gl, ext, asked } = this;
-    if (!ext) return;
-    if (asked) {
-      if (!gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE)) return;
-      if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) this.cost = gl.getQueryParameter(asked, gl.QUERY_RESULT) / 1e6;
-      gl.deleteQuery(asked);
-    }
-    this.asked = gl.createQuery();
-    gl.beginQuery(ext.TIME_ELAPSED_EXT, this.asked!);
-    this.running = true;
-  }
-  stop(): void {
-    if (this.running) this.gl.endQuery(this.ext!.TIME_ELAPSED_EXT);
-    this.running = false;
-  }
-}
-
-/** The processor drawing in place of a card: far too slow for this. */
-export const isSoftware = (card: string): boolean => /swiftshader|llvmpipe|softpipe|basic render|software/i.test(card);

@@ -127,11 +127,17 @@ function takeAt(c: Ctx, post: Placed, ex: ExtractorDef, at: Point): false | "mor
   return takePiece(c, post, ex, best) ? "last" : "more";
 }
 
+/** Is a plant the post can take alive in its reach now? (a post marked gone may have one again) */
+export function plantInReach(c: Ctx, post: Placed, ex: ExtractorDef): boolean {
+  const mid = centerOf(post), own = post.part ? buildOf(c.rules, post.build)!.extractor!.radius : ex.radius;
+  return plantsOf(c, post, ex, mid).alive.some(dryWay(c, post, own, mid));
+}
+
 /**
  * One piece for a post, taken from the nearest plant alive around it: the plant is marked taken
  * once all its pieces are gone (it grows back after its `regrow`, or never for a rock).
  *   "ok"     a piece was taken (or the world is unknown: nothing to take from, the post works);
- *   "regrow" no plant now, but some grow back: wait;
+ *   "regrow" no plant now, but some grow back or a seed is in the ground: wait;
  *   "gone"   no plant alive and none coming back: the post is dry for good.
  */
 export function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow" | "gone" {
@@ -148,7 +154,7 @@ export function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "
     const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
     if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) best = plantOf(c, pl, rule, d);
   }
-  if (!best) return coming ? "regrow" : "gone";
+  if (!best) return coming || seedComing(c, mid, ex.radius, ex.item) ? "regrow" : "gone";
   takePiece(c, post, ex, best);
   return "ok";
 }
@@ -199,6 +205,8 @@ function fillHands(c: Ctx, cit: Citizen, post: Placed, ex: ExtractorDef, dt: num
   if (!c.view?.near) takeOnTheSpot(c, cit, post, ex, dt, cap);
   else if (goToPlant(c, cit, post, ex, dt)) return false;
   if (carry.n < cap && !post.empty) return false;
+  // a worker just arrived at a post marked gone looks round once (RETRY) before it leaves: plants may be back
+  if (post.empty === goneCode(ex) && !ex.restPerMin && cit.timer > 0 && cit.timer < RETRY) return false;
   if (post.empty && !nothingLeft(c, cit, post.empty, ex)) return false;
   cit.timer = RETRY; // choose a depot now
   return true;

@@ -12,12 +12,14 @@ import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/type
 import { missingInput, outputRoom } from "@iso-engine/game/workshops.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
 import { limitText } from "./growOrder.ts";
-import { square, squares } from "./squares.ts";
+import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { bar, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "./win.ts";
 import { recipePicker } from "./workControls.ts";
+
+const COLOR: Record<Tone, string> = { run: "ok", full: "gold", miss: "bad", off: "off" };
 
 /** Green: it works. Gold: enough in the reserves. Red: the player has to act. Grey: switched off. */
 export type Tone = "run" | "full" | "miss" | "off";
@@ -80,36 +82,34 @@ export function partModel(v: Win, q: Placed): PartModel {
 }
 
 function fixButton(v: Win, fix: Repair): HTMLElement {
-  return h("button", { type: "button", class: "i2-fix", onclick: () => {
+  return button({ text: fix.label, mini: true, kind: "go", press: () => {
     runFix(fix.fix, v.on);
     // what is now in hand is used on the ground: the window leaves the way
     if (fix.fix.do !== "set" && fix.fix.do !== "deposit") v.close();
-  } }, fix.label);
+  } });
 }
 
 const said = (v: Win, words: string, fix: Repair | null): HTMLElement | null =>
-  words || fix ? h("div", { class: "i2-say" }, h("span", {}, words), fix ? fixButton(v, fix) : null) : null;
-
-const picture = (id: string) => h("i", { style: { "background-image": `url(${iconUrl(id)})` } });
+  words || fix ? say(words, "", { actions: [fix ? fixButton(v, fix) : null] }) : null;
 
 function line(v: Win, q: Placed, l: Line): HTMLElement {
   const { s, rules } = v, held = (list: Stack[], id: string) => list.find((x) => x.id === id)?.n ?? 0;
   const inputs = l.in.map((i) => {
     const n = held(q.input, i.id), bag = count(s.inventory, i.id) > 0;
     const title = `${nameOf(rules, i.id)} : ${i.n} par fournée, ${n} ici${bag ? " : poser du sac" : ""}`;
-    return h("button", { type: "button", class: `i2-rsq${n < i.n ? " short" : ""}`, title, disabled: !bag, attrs: { "aria-label": title }, dataset: { pour: i.id } }, picture(i.id), h("b", {}, String(i.n)));
+    return square({ id: i.id, title, n: i.n, cls: n < i.n ? "short" : "", disabled: !bag, data: { pour: i.id } });
   });
   const name = nameOf(rules, l.item);
   const made = [name, ...l.by.map((o) => `aussi ${nameOf(rules, o.id).toLowerCase()} (tas : ${held(q.by ?? [], o.id)} / ${l.w!.byCap})`),
     ...(l.w ? [`${l.out.n} en ${Math.round(l.w.seconds)} s`] : [])].join(", ");
   const limit = `${name} : ${l.have} en réserve, ${l.limit === null ? "sans limite" : `limite ${l.limit}`}`;
-  const part = l.limit === null ? 1 : Math.min(1, l.have / l.limit);
-  return h("div", { class: `i2-rline is-${l.tone}${l.limit === null ? " none" : ""}`, dataset: { item: l.item } },
-    h("span", { class: "i2-rins" }, ...inputs),
-    h("span", { class: "i2-rto" }, l.in.length ? "→" : ""),
-    h("button", { type: "button", class: "i2-rsq out", title: made, attrs: { "aria-label": made }, dataset: { do: `more:${l.item}` } }, picture(l.item), l.out.n > 1 ? h("b", {}, String(l.out.n)) : null),
-    h("button", { type: "button", class: "i2-gauge", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
-      h("span", { class: "i2-track" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("em", {}, limitText(l.have, l.limit))),
+  const part = l.limit === null ? 0 : Math.min(1, l.have / l.limit);
+  return h("div", { class: `bw-line is-${l.tone}${l.limit === null ? " none" : ""}`, dataset: { item: l.item } },
+    h("span", { class: "bw-ins" }, ...inputs),
+    h("span", { class: "ui-arrow" }, l.in.length ? "→" : ""),
+    square({ id: l.item, title: made, n: l.out.n > 1 ? l.out.n : undefined, data: { do: `more:${l.item}` } }),
+    h("button", { type: "button", class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
+      h("b", { class: l.tone === "full" ? "ui-num gold" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
     said(v, l.words, l.fix));
 }
 
@@ -120,12 +120,12 @@ export function partBody(v: Win, m: PartModel): HTMLElement[] {
     ...(picker ? [picker] : []),
     ...m.lines.map((l) => line(v, m.q, l)),
     ...(words ? [words] : []),
-    ...(m.left.length ? [squares(m.left.map((x) => square({ id: x.id, n: x.n, title: `Prendre : ${nameOf(v.rules, x.id)} (${x.n})`, data: { empty: x.id } })), 0, "small")] : []),
+    ...(m.left.length ? [squares(m.left.map((x) => square({ id: x.id, n: x.n, title: `Prendre : ${nameOf(v.rules, x.id)} (${x.n})`, data: { empty: x.id } })), { across: "line" })] : []),
   ];
 }
 
 /** The rows of a window: the same columns all the way down, as wide as its longest recipe. */
 export function columns(models: PartModel[], rows: HTMLElement[]): HTMLElement {
   const n = Math.max(0, ...models.flatMap((m) => m.lines.map((l) => l.in.length)));
-  return h("div", { class: "i2-rows", style: { "--n": String(n) } }, ...rows);
+  return h("div", { class: "ui-stack", style: { "--n": String(n) } }, ...rows);
 }

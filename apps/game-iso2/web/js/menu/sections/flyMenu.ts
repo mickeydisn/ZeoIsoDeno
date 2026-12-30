@@ -1,6 +1,6 @@
 /** The zoom levels: each button redraws the map at another scale. */
 import { msgToWorker } from "@iso-game/protocol/index.ts";
-import type { IconName } from "../../ui/icons.ts";
+import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { MenuTab } from "../head/types.ts";
 
 /** id, icon, tooltip, grid size, tile scale, tiles per cell. */

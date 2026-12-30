@@ -3,7 +3,7 @@
  * building may be researched, placed and grown without them; each piece waits for its own research, and for that only.
  */
 import { assert, assertEquals } from "@std/assert";
-import { boxCount, boxOf, choiceCount, frameRole, groupText, isGroup, layoutTree } from "../../../web/gameUi/researchTree.ts";
+import { frameRole, isGroup, layoutTree } from "../../../web/gameUi/researchTree.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { growRoom, heldOf, stepGrow } from "../growing.ts";
 import { roomContext } from "../quarterRoom.ts";
@@ -199,19 +199,13 @@ Deno.test("no single workshop is asked any more: the researches of a group are a
   s.age = 3;
   s.unlocks = [];
   assertEquals(rules.unlocks.filter((u) => u.needsAny).map((u) => u.id), []);
-  const u = unlock("manufacture"), box = boxOf(rules, u)!;
+  const u = unlock("manufacture");
   assertEquals(missingBuilds(s, rules, u), []);
   s.unlocks = [...u.needs!]; // what comes from outside its frame
   assertEquals(reduce(s, { type: "research", unlock: "manufacture" }, rules).state.research?.unlock, "manufacture");
-  assertEquals(groupText(s, rules, u, box), "Tu peux l’ouvrir tout de suite. Chaque recherche du groupe ajoute ses morceaux.");
-  assertEquals(choiceCount(s, box), { done: 0, total: 4 });
-  // what is optional counts as a choice, never as a condition
-  const store = unlock("greniers"), in_ = boxOf(rules, store)!;
-  assertEquals([boxCount({ ...s, unlocks: [...store.needs!] }, store, in_), choiceCount({ ...s, unlocks: ["lampes"] }, in_)], [{ done: 1, total: 1 }, { done: 1, total: 2 }]);
   // a real need outside the frame still stops it
   const wall = reduce({ ...s, unlocks: [] }, { type: "research", unlock: "maconnerie" }, rules);
   assert(wall.events.some((e) => e.type === "refused" && e.reason === "needs_first"));
-  assert(groupText({ ...s, unlocks: [] }, rules, unlock("maconnerie"), boxOf(rules, unlock("maconnerie"))!).startsWith("Pas besoin de tout chercher"));
 });
 
 Deno.test("a group list is checked: it must exist, and nothing is both optional and needed", () => {

@@ -6,7 +6,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { openTabs } from "../web/js/ui/shell/tabs.ts";
 import { categoryOf } from "../../../libs/web/gameUi/build/category.ts";
 import { openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
-import { missing } from "../web/js/ui/strips/card.ts";
+import { missing } from "../../../libs/web/gameUi/kit/goods.ts";
 import { mainQuest } from "../web/js/ui/hud/todoBlock.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules!;

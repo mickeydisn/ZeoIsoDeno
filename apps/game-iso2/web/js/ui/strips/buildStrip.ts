@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** "Bâtir": the composed buildings first, one card for each family; the special ones, the decor and the single ones apart. A search looks everywhere. */
+/** "Bâtir": one column a family (the chosen age large, every age under it); the special ones, the decor and the single ones apart. A search looks everywhere. */
 import { isViaduct, viaductGives } from "../../../../../../libs/web/gameUi/build/viaductText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
@@ -9,10 +9,12 @@ import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/b
 import { type GroupPieces, groupPieces, piecesLine, studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import { canPlace } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
-import { icon, type IconName, picture } from "../icons.ts";
+import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { button, choices, note, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";
-import { card, missing, price } from "./card.ts";
 import { type BuildMenu, buildModel, type Family, type FamilyId, type Group, lightSays, type TabId, TABS } from "./buildModel.ts";
 
 const TAB_ICONS: Record<TabId, IconName> = { main: "town", special: "order", decor: "palette", unit: "tiles" };
@@ -38,7 +40,7 @@ export function wayTo(s: GameState, rules: Rules, b: BuildDef): { id: string } |
   return goal ? { id: goal.researches.find((r) => r.state !== "done")?.id ?? "" } : null;
 }
 
-/** The closed ones shown at the end of a group: the next ones only, the list stays short. */
+/** The closed ones shown at the end of a group of a tab: the next ones only, the list stays short. */
 const LATER = 4;
 
 /** The closed ones a group shows: the next monuments, and the next of the others. */
@@ -48,15 +50,16 @@ const laterOf = (g: Group, most = LATER): ClosedBuild[] => [true, false].flatMap
 const monumentNote = (b: BuildDef): string | null =>
   b.ageUp !== undefined && b.aura ? `Ouvre l'âge ${b.ageUp} et accélère les voisins de ${Math.round(b.aura.bonus * 100)} %` : null;
 
-/** The most open pieces named beside a card: the closed ones are all told. */
+/** The most open pieces named: the closed ones are all told. */
 const NAMES = 8;
 
-/** The pieces of a group, beside its card while it is in hand: the open ones, then those that wait for a research, greyed. */
-function piecesPanel(rules: Rules, { open, shut }: GroupPieces): HTMLElement {
-  return h("div", { class: "i2-pieces", attrs: { role: "list", "aria-label": "Morceaux" } },
-    ...open.slice(0, NAMES).map((k) => h("span", { attrs: { role: "listitem" } }, k.name)),
-    ...(open.length > NAMES ? [h("span", { attrs: { role: "listitem" }, title: open.slice(NAMES).map((k) => k.name).join(", ") }, `et ${open.length - NAMES} autres`)] : []),
-    ...shut.map((k) => h("span", { class: "unsearched", attrs: { role: "listitem" }, title: `${k.name} : ${studyText(rules, k.unlock!)}` }, icon("lock"), k.name)));
+/** The pieces of the quarter in hand: the open ones, then those that wait for a research, greyed. */
+function piecesList(rules: Rules, { open, shut }: GroupPieces): HTMLElement {
+  const item = (text: string, more: Record<string, unknown> = {}) => h("span", { attrs: { role: "listitem" }, ...more }, text);
+  return h("div", { class: "ui-key pieces", attrs: { role: "list", "aria-label": "Morceaux" } },
+    ...open.slice(0, NAMES).map((k) => item(k.name)),
+    ...(open.length > NAMES ? [item(`et ${open.length - NAMES} autres`, { title: open.slice(NAMES).map((k) => k.name).join(", ") })] : []),
+    ...shut.map((k) => h("span", { class: "unsearched", title: `${k.name} : ${studyText(rules, k.unlock!)}`, attrs: { role: "listitem" } }, icon("lock"), k.name)));
 }
 
 /** The tabs that have something to show. */
@@ -65,21 +68,22 @@ const holds = (m: BuildMenu, id: TabId): boolean => !!(id === "main" ? m.familie
 /** Every building a tab shows, for the marks of the tutorial and of "À faire": they light the tab too (markSelector). */
 const shown = (m: BuildMenu, id: TabId): string[] =>
   id === "main"
-    ? m.families.flatMap((f) => [...f.open, ...f.later.slice(0, 1).map((c) => c.def)].map((b) => b.id))
+    ? m.families.flatMap((f) => [...f.open, ...f.later.map((c) => c.def)].map((b) => b.id))
     : m[id].flatMap((g) => [...g.open, ...laterOf(g).map((c) => c.def)].map((b) => b.id));
 
 export class BuildStrip implements StripDef {
   readonly id = "build";
   private tab: TabId = "main";
   private search = "";
-  private searching = false;
+  /** The heading of "Déco" shown. */
+  private deco = "";
   /** The age chosen for a family, kept while no newer one opens. */
   private chosen: Partial<Record<FamilyId, { id: string; newest: string }>> = {};
   /** The tool already looked at: a new one is a choice too (pipette, quest...). */
   private seen: string | null = null;
 
   stamp({ s }: StripView): unknown {
-    return [s.inventory.slots, s.age, s.unlocks.length, s.placed.length, this.tab, this.search, this.searching, this.chosen, picturesStamp()];
+    return [s.inventory.slots, s.age, s.unlocks.length, s.placed.length, this.tab, this.search, this.deco, this.chosen, picturesStamp()];
   }
 
   private menu({ s, rules, say }: StripView): BuildMenu {
@@ -87,128 +91,116 @@ export class BuildStrip implements StripDef {
     return buildModel(s, rules, buildList(rules, s.age, open, (b) => opener(s, rules, say, b), this.search), open);
   }
 
-  lead(v: StripView, again: () => void): HTMLElement[] {
-    const m = this.menu(v), have = BUILD_TABS.filter((t) => holds(m, t.id));
-    if (!this.searching && !holds(m, this.tab)) this.tab = have[0]?.id ?? "main";
-    const find = h("button", { type: "button", class: `i2-cat find${this.searching ? " on" : ""}`, attrs: { title: "Chercher un bâtiment" }, dataset: { cat: "search" }, onclick: () => {
-      this.searching = !this.searching;
+  head(v: StripView, again: () => void): HTMLElement[] {
+    const m = this.menu(v), have = BUILD_TABS.filter((t) => holds(m, t.id)), typed = !!this.search.trim();
+    if (!typed && !holds(m, this.tab)) this.tab = have[0]?.id ?? "main";
+    const tabs = choices(have, typed ? null : this.tab, (id) => {
+      this.tab = id;
       this.search = "";
       again();
-      if (this.searching) document.querySelector<HTMLInputElement>(".i2-search input")?.focus();
-    } }, icon("search"), h("small", {}, this.searching ? "Fermer" : "Chercher"));
-    const tabs = h("div", { class: "i2-cats i2-btabs" }, ...(this.searching ? [] : have).map((t) =>
-      h("button", { type: "button", class: `i2-cat${t.id === this.tab ? " on" : ""}`, dataset: { cat: t.id, holds: shown(m, t.id).join(" ") }, attrs: { title: t.label }, onclick: () => {
-        this.tab = t.id;
-        again();
-        const line = document.querySelector(".i2-strip-line");
-        if (line) line.scrollLeft = 0;
-      } }, icon(t.icon), h("small", {}, t.label))), find);
-    if (!this.searching) return [tabs];
-    const field = h("input", { type: "text", value: this.search, attrs: { placeholder: "Nom du bâtiment", "aria-label": "Nom du bâtiment" } }) as HTMLInputElement;
-    field.addEventListener("input", () => {
-      const at = field.selectionStart;
-      this.search = field.value;
+      const line = document.querySelector(".strip-line");
+      if (line) line.scrollLeft = line.scrollTop = 0;
+    }, "cat");
+    have.forEach((t, i) => ((tabs.children[i] as HTMLElement).dataset.holds = shown(m, t.id).join(" ")));
+    const find = h("input", { type: "text", class: "ui-field find", value: this.search, attrs: { placeholder: "Chercher", "aria-label": "Nom du bâtiment" }, oninput: (e: Event) => {
+      this.search = (e.target as HTMLInputElement).value;
       again();
-      const next = document.querySelector<HTMLInputElement>(".i2-search input");
-      next?.setSelectionRange(at, at);
-    });
-    return [tabs, h("label", { class: "i2-search" }, field)];
+    } });
+    return [tabs, find];
   }
 
-  /** What the card of a building says on hover, and what placing it asks. */
-  private about({ s, rules }: StripView, b: BuildDef) {
-    const lacks = missing(s, rules, b.cost), note = monumentNote(b), pieces = groupPieces(b, s.unlocks), line = piecesLine(pieces);
+  says({ rules, tool }: StripView): string {
+    const held = tool ? rules.builds.find((b) => b.id === tool) : undefined;
+    return held ? `En main : ${held.name}, clique sur la carte pour poser` : "Choisis, puis clique sur la carte pour poser";
+  }
+
+  /** An open building: what it asks, what it is for, all of it on hover. */
+  private open(v: StripView, b: BuildDef, shape: "big" | "line", said: string | null, press = () => v.on.build(b.id)): HTMLElement {
+    const { s, rules } = v, lacks = missing(s, rules, b.cost), pieces = groupPieces(b, s.unlocks), line = piecesLine(pieces);
     const more = isViaduct(rules, b.id) ? viaductGives(rules) : [];
-    const title = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, note, line || null, line ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, ...more.map((t) => t.replace(/\.$/, "")), lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
-    return { lacks, note, line, title };
+    const about = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, monumentNote(b), line || null, line ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, ...more.map((t) => t.replace(/\.$/, "")), lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
+    return tile({ name: b.name, picture: picture(buildPicture(b, s.age)), note: line || said, cost: price(rules, b.cost, { s, most: 4 }), data: { card: b.id }, on: v.tool === b.id, title: about, shape, press });
   }
 
-  /** An open building as a card: `under` is drawn under its name. */
-  private open(v: StripView, b: BuildDef, shape: string, name: string, under: HTMLElement | null, press = () => v.on.build(b.id)): HTMLElement {
-    const { title, lacks } = this.about(v, b);
-    const made = card({ id: b.id, name, picture: picture(buildPicture(b, v.s.age)), under, poor: !!lacks, on: v.tool === b.id, title, press });
-    made.className += ` ${shape}`;
-    return made;
-  }
-
-  private shut(v: StripView, c: ClosedBuild, shape: string, name = c.def.name): HTMLElement {
+  /** The event opens the researches (menus.ts), which closes this bar; nowhere to go: the reason is said. */
+  private ask(v: StripView, c: ClosedBuild): () => void {
     const way = wayTo(v.s, v.rules, c.def);
-    // the event opens the researches (menus.ts), which closes this bar; nowhere to go: the reason is said
-    const ask = () => void (way ? globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: way.id })) : v.message?.(`${c.def.name} : ${c.why}`));
-    const made = card({ id: c.def.id, name, picture: picture(buildPicture(c.def, c.def.age)), closed: c.why, ask });
-    made.className += ` ${shape}`;
-    made.title = `${c.def.name} : ${way ? "voir la recherche" : c.why}`;
-    return made;
+    return () => void (way ? globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: way.id })) : v.message?.(`${c.def.name} : ${c.why}`));
   }
 
-  /** The age on the big card: the one in hand, else the one chosen, else the newest. */
+  private shut(v: StripView, c: ClosedBuild, shape: "big" | "line"): HTMLElement {
+    return tile({ name: c.def.name, picture: picture(buildPicture(c.def, c.def.age)), shut: c.why, data: { card: c.def.id }, shape, press: this.ask(v, c) });
+  }
+
+  /** The age shown large: the one in hand, else the one chosen, else the newest. */
   private big(v: StripView, f: Family): BuildDef | undefined {
     const newest = f.open[0], held = f.open.find((b) => b.id === v.tool), kept = this.chosen[f.id];
     if (held && v.tool !== this.seen) this.chosen[f.id] = { id: held.id, newest: newest.id };
     return held ?? f.open.find((b) => kept?.newest === newest?.id && b.id === kept.id) ?? newest;
   }
 
-  /** One family: a big card for one age, small ones beside it for the others and the next one to open, in the order of ages. */
   private family(v: StripView, f: Family): HTMLElement {
     const big = this.big(v, f), next = f.later[0];
-    let cards: (HTMLElement | null)[];
-    if (big) {
-      const { note, line } = this.about(v, big);
-      const made = this.open(v, big, "big", big.name, h("span", { class: "i2-card-foot" }, h("span", { class: `i2-card-line${line ? " pieces" : ""}` }, line || note || f.purpose), price(v.s, v.rules, big.cost)));
-      made.append(h("span", { class: "i2-age" }, `Âge ${big.age}`));
-      // a chip takes its age in hand, which makes it the big one
-      const take = (b: BuildDef) => () => {
+    const all = [...f.open.map((b) => ({ b, c: null as ClosedBuild | null })), ...f.later.map((c) => ({ b: c.def, c }))].sort((x, y) => x.b.age - y.b.age);
+    const age = ({ b, c }: typeof all[number]) => {
+      // taking an age makes it the large one
+      const press = c ? this.ask(v, c) : () => {
         this.chosen[f.id] = { id: b.id, newest: f.open[0].id };
         v.on.build(b.id);
       };
-      const chips = [
-        ...f.open.filter((b) => b !== big).map((b) => ({ age: b.age, card: this.open(v, b, "chip", `Âge ${b.age}`, null, take(b)) })),
-        ...(next ? [{ age: next.def.age, card: this.shut(v, next, "chip", `Âge ${next.def.age}`) }] : []),
-      ].sort((a, b) => a.age - b.age).map((c) => c.card);
-      cards = [made, chips.length ? h("div", { class: "i2-chips" }, ...chips) : null];
-    } else cards = [this.shut(v, next, "lone")];
-    return h("section", { class: "i2-bgroup", dataset: { family: f.id } }, h("h3", { class: "i2-bhead" }, f.label), h("div", { class: "i2-bfam" }, ...cards.filter((c): c is HTMLElement => !!c)));
+      const made = button({ text: String(b.age), mini: true, on: b === big, icon: c ? "lock" : undefined, title: c ? `${b.name} : ${c.why}` : b.name, data: { card: b.id }, press });
+      if (c) made.className += " shut";
+      return made;
+    };
+    const held = v.tool === big?.id ? groupPieces(big!, v.s.unlocks) : null;
+    return h("section", { class: "fam", dataset: { family: f.id, holds: all.map((x) => x.b.id).join(" ") } },
+      row(h("b", { class: "gold" }, f.label), h("small", { class: "ui-cut", title: f.purpose }, f.purpose)),
+      big ? this.open(v, big, "big", monumentNote(big)) : this.shut(v, next, "big"),
+      all.length < 2 ? note(`Âge ${all[0].b.age}`) : h("div", { class: "ages" }, ...all.map(age)),
+      held && piecesLine(held) ? piecesList(v.rules, held) : null);
   }
 
-  /** A group of a tab: small cards in columns; the monuments stand tall before them, with what they are for. */
-  private group(v: StripView, g: Group, label = g.label, key: string = g.id, most = LATER): HTMLElement {
-    const later = laterOf(g, most);
-    const cards = (tall: boolean) => {
-      const mine = (b: BuildDef) => (b.role === "totem") === tall;
-      return [
-        ...g.open.filter(mine).map((b) => {
-          const note = tall ? monumentNote(b) : b.deco && b.light ? lightSays(b.light) : null;
-          return this.open(v, b, tall ? "tall" : "row", b.name, h("span", { class: "i2-card-foot" }, note ? h("span", { class: "i2-card-line" }, note) : null, price(v.s, v.rules, b.cost)));
-        }),
-        ...later.filter((c) => mine(c.def)).map((c) => this.shut(v, c, tall ? "tall" : "row")),
-      ];
-    };
-    const parts = [true, false].map((tall) => ({ tall, list: cards(tall) })).filter((p) => p.list.length)
-      .map((p) => h("div", { class: p.tall ? "i2-bline" : "i2-brows" }, ...p.list));
-    return h("section", { class: "i2-bgroup", dataset: { group: key } }, h("h3", { class: "i2-bhead" }, label), h("div", { class: "i2-bmix" }, ...parts));
+  /** A group of a tab: lying tiles, the monuments first with what they are for. */
+  private group(v: StripView, g: Group, key: string = g.id, most = LATER, head: string | null = g.label): HTMLElement {
+    return h("section", { dataset: { group: key } }, head ? title(head) : null, tiles([
+      ...g.open.map((b) => this.open(v, b, "line", monumentNote(b) ?? (b.deco && b.light ? lightSays(b.light) : null))),
+      ...laterOf(g, most).map((c) => this.shut(v, c, "line")),
+    ], true));
   }
 
   /** The search: what was found, said by tab. */
   private found(v: StripView, m: BuildMenu): HTMLElement[] {
     return BUILD_TABS.filter((t) => holds(m, t.id)).map((t) => {
       const groups: { open: BuildDef[]; later: ClosedBuild[] }[] = t.id === "main" ? m.families : m[t.id];
-      return this.group(v, { id: "village", label: t.label, open: groups.flatMap((g) => g.open), later: groups.flatMap((g) => g.later) }, t.label, `found-${t.id}`, Infinity);
+      return this.group(v, { id: "village", label: t.label, open: groups.flatMap((g) => g.open), later: groups.flatMap((g) => g.later) }, `found-${t.id}`, Infinity);
     });
   }
 
-  body(v: StripView): HTMLElement[] {
+  /** "Déco": one heading at a time. */
+  private decor(v: StripView, list: Group[], again: () => void): HTMLElement[] {
+    const held = list.find((g) => g.open.some((b) => b.id === v.tool));
+    if (held && v.tool !== this.seen) this.deco = held.id;
+    const now = list.find((g) => g.id === this.deco) ?? list[0];
+    const pick = choices(list.map((g) => ({ id: g.id as string, label: `${g.label} ${g.open.length}` })), now.id, (id) => {
+      this.deco = id;
+      again();
+    });
+    list.forEach((g, i) => ((pick.children[i] as HTMLElement).dataset.holds = [...g.open, ...laterOf(g).map((c) => c.def)].map((b) => b.id).join(" ")));
+    return [pick, this.group(v, now, now.id, LATER, null)];
+  }
+
+  body(v: StripView, again: () => void = () => {}): HTMLElement[] {
     const m = this.menu(v), typed = !!this.search.trim();
-    if (!BUILD_TABS.some((t) => holds(m, t.id))) return [h("p", { class: "i2-empty" }, this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];
-    const out = typed
-      ? this.found(v, m)
-      : this.tab === "main"
-      ? m.families.map((f) => this.family(v, f))
-      : m[this.tab].map((g) => this.group(v, g));
+    if (!BUILD_TABS.some((t) => holds(m, t.id))) return [note(this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];
+    let out: HTMLElement[];
+    if (!typed && this.tab === "main") out = m.families.map((f) => this.family(v, f));
+    else if (typed) out = [stack(...this.found(v, m))];
+    else if (this.tab === "decor") out = [stack(...this.decor(v, m.decor, again))];
+    else {
+      const list = m[this.tab as "special" | "unit"];
+      out = [stack(this.tab === "unit" ? note("Déjà compris dans les bâtiments composés") : null, ...list.map((g) => this.group(v, g, g.id, LATER, list.length > 1 ? g.label : null)))];
+    }
     this.seen = v.tool;
-    if (!typed && this.tab === "unit") out.unshift(h("p", { class: "i2-bnote" }, "Déjà compris dans les bâtiments composés"));
-    const held = v.tool ? v.rules.builds.find((b) => b.id === v.tool) : undefined;
-    const pieces = held && groupPieces(held, v.s.unlocks);
-    if (pieces && piecesLine(pieces)) out.push(piecesPanel(v.rules, pieces));
     return out;
   }
 }

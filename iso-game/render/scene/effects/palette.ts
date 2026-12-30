@@ -4,14 +4,12 @@
  * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
  * At night in pixel art the colours of the night (pixelNight.ts) are kept too: a second table.
  */
-import { Program, texture, type Uniform } from "./glKit.ts";
-import { isSoftware } from "./pass.ts";
+import { CUBE_SIDE, cubeAt } from "./cube.ts";
+import { context, Program, texture, type Uniform, upload } from "./glKit.ts";
 import { LEVELS, PALETTE, paletteIndex, paletteTable } from "@iso-engine/asset/pixelPalette.ts";
 import { NIGHT_COLOURS } from "@iso-engine/asset/pixelNight.ts";
 
 const N = LEVELS;
-/** The table is one square picture: the 64 tiles of a blue, 8 across. */
-const SIDE = 512;
 
 const FRAGMENT = `
 uniform sampler2D scene, table;
@@ -96,18 +94,13 @@ export class PalettePass {
     const { canvas, gl, scene } = card;
     const table = night ? card.night : card.table;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, scene);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+    upload(gl, scene, from);
     program.draw(null, { w, h }, { scene, table }, values);
   }
 
   private onCard(): Card {
     const canvas = new OffscreenCanvas(1, 1);
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-    if (!gl) throw new Error("no WebGL2");
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    if (info && isSoftware(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) throw new Error("drawn without a card");
+    const gl = context(canvas);
     const program = new Program(gl, FRAGMENT);
     const enlarge = new Program(gl, ENLARGE);
     program.check();
@@ -116,14 +109,11 @@ export class PalettePass {
     return { canvas, gl, program, enlarge, scene, table: this.give(gl, this.table), night: this.give(gl, this.nightTable) };
   }
 
-  /** A table on the card, as read: 8 tiles of blue across. */
+  /** A table on the card. */
   private give(gl: WebGL2RenderingContext, colours: Uint8Array): WebGLTexture {
     const table = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), laid = new Uint8Array(colours.length);
-    for (let i = 0; i < N * N * N; i++) {
-      const r = i % N, g = ((i / N) | 0) % N, b = (i / (N * N)) | 0;
-      laid.set(colours.subarray(i * 4, i * 4 + 4), ((g + (b >> 3) * N) * SIDE + r + (b & 7) * N) * 4);
-    }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SIDE, SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, laid);
+    for (let i = 0; i < N * N * N; i++) laid.set(colours.subarray(i * 4, i * 4 + 4), cubeAt(i) * 4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, CUBE_SIDE, CUBE_SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, laid);
     return table;
   }
 

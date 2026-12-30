@@ -1,13 +1,14 @@
 /// <reference lib="dom" />
 /**
- * The head tabs of a game: big icons with one word. A tab comes when the player needs it, with a dot until it is opened once.
+ * The head tabs of a game: an icon and one word. A tab comes when the player needs it, with a dot until it is opened once.
  * One rule (kept by IsoHud): a tab is a bar at the bottom or a window, and only one of them is open at a time. Opening one
  * closes the others and puts away the tool of another bar; a click on the open one closes it; its key does the same.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { monoClosed } from "@iso-engine/game/mono/look.ts";
-import { icon, type IconName } from "../icons.ts";
+import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 
 export interface TabDef {
   id: string;
@@ -18,7 +19,7 @@ export interface TabDef {
 }
 
 export class Tabs {
-  readonly root = h("nav", { class: "i2-tabs", attrs: { "aria-label": "Menu du jeu" } });
+  readonly root = h("nav", { class: "tabs ui-box", attrs: { "aria-label": "Menu du jeu" } });
   /** The tab whose bar or window is open. */
   active: string | null = null;
   private shown: string[] | null = null;
@@ -51,15 +52,15 @@ export class Tabs {
 
   private draw(): void {
     this.root.replaceChildren(...this.defs.filter((d) => this.shown?.includes(d.id)).map((d) =>
-      h("button", { type: "button", class: `i2-tab${d.id === this.active ? " on" : ""}${this.fresh.has(d.id) ? " fresh" : ""}`, dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.label } },
-        icon(d.icon), h("small", {}, d.label))));
+      h("button", { type: "button", class: cls("tab", d.id === this.active && "on", this.fresh.has(d.id) && "fresh"), dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.label } },
+        icon(d.icon), h("span", {}, d.label))));
   }
 }
 
 export const TAB_DEFS: TabDef[] = [
   { id: "build", label: "Bâtir", icon: "build" },
   { id: "path", label: "Chemins", icon: "path" },
-  { id: "mono", label: "Monorail", icon: "train" },
+  { id: "mono", label: "Trains", icon: "train" },
   { id: "ground", label: "Terrain", icon: "terrain" },
   { id: "bag", label: "Sac", icon: "bag", window: "bag" },
   { id: "know", label: "Savoir", icon: "know", window: "research" },

@@ -38,7 +38,7 @@ async function takeOut(cost: { id: string; n: number }[]): Promise<void> {
       if (!q) break;
       await chores.window(q);
       const k = q.store.filter((y) => y.n > 0).findIndex((y) => y.id === c.id) + 1;
-      await p.click(`[data-dialog=building] [data-empty="${c.id}"], [data-dialog=building] .i2-grid > :nth-child(${k})`, 2), await wait(150);
+      await p.click(`[data-dialog=building] [data-empty="${c.id}"], [data-dialog=building] .ui-grid > :nth-child(${k})`, 2), await wait(150);
       await p.page.keyboard.press("Escape"), await wait(100);
     }
     if (await p.have(c.id) < c.n) throw new Error(`${await p.have(c.id)} of ${c.n} ${c.id}`);
@@ -50,7 +50,7 @@ async function build(id: string, at: At): Promise<GameState["placed"][number]> {
   await takeOut(await p.ask(`__jeu.rules.builds.find((b) => b.id === "${id}").cost`));
   await p.walkTo(at.x + 0.5, at.y + 0.5, 3.5);
   const before = (await state()).nextId;
-  if (!await seen('.i2-tab.on[data-tab="build"]')) await p.click('[data-tab="build"]'), await wait(200);
+  if (!await seen('.tab.on[data-tab="build"]')) await p.click('[data-tab="build"]'), await wait(200);
   for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat)")) {
     if (cat === "search" || await p.ask(`!!document.querySelector('[data-card="${id}"]')`)) continue;
     await p.click(`[data-cat="${cat}"]`, 2), await wait(120);
@@ -75,7 +75,7 @@ async function build(id: string, at: At): Promise<GameState["placed"][number]> {
 try {
   await p.open(), await wait(800);
   await p.importGame(kept), await wait(2500);
-  if (await seen(".ln-travel")) await p.click(".ln-travel", 3), say(true, "the end screen leads to the planets");
+  if (await seen("[data-do=travel]")) await p.click("[data-do=travel]", 3), say(true, "the end screen leads to the planets");
   else {
     log("at home it says:", await p.ask("(document.querySelector('.jeu-todo, [class*=todo]')?.innerText ?? '').replace(/\\s+/g, ' ')"));
     await toRockets();

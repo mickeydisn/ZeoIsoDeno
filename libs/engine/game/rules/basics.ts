@@ -79,6 +79,8 @@ function monoSettings(r: RulesCtx["r"], raw: unknown, items: Set<string>): MonoS
     ground: price("ground"), raised: price("raised"), signal: price("signal"), station: price("station"), stop: price("stop"), depot: price("depot"), train: price("train"), wagon: price("wagon"),
     maxWagons: Math.floor(num("maxWagons", 0, 20)), wagonCap: Math.floor(num("wagonCap", 1, 10000)), loadRate: num("loadRate", 0.1, 1000),
     speed: num("speed", 0.1, 100), reach: Math.floor(num("reach", 1, 100)), perQuarter: Math.floor(num("perQuarter", 1, 20)), depotAway: Math.floor(num("depotAway", 0, 100)),
+    ...(s.stopStock === undefined ? {} : { stopStock: Math.floor(num("stopStock", 1, 10000)) }),
+    ...(s.quayStock === undefined ? {} : { quayStock: Math.floor(num("quayStock", 1, 100)) }),
   };
 }
 

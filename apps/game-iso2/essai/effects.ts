@@ -49,7 +49,7 @@ try {
     await wait(3500);
     // a dry tile with open water behind it, the nearest of the player
     const at = Deno.env.get("AT") === "river" ? await p.ask(RIVER) : Deno.env.get("AT");
-    if (Deno.env.get("BARE")) await p.page.addStyleTag({ content: ".i2-hud, .sky-button, .zm-root { visibility: hidden !important }" });
+    if (Deno.env.get("BARE")) await p.page.addStyleTag({ content: ".hud, .sky-button, .menus { visibility: hidden !important }" });
     if (at) await p.ask(`(() => { const [x, y] = [${at}]; __iso.scene.walk.place(x, y); __iso.client.camera.lookAt(x, y, __iso.land().levelAt(Math.floor(x), Math.floor(y))); })()`), await wait(2500);
     if (what === "same") {
       await go(12);

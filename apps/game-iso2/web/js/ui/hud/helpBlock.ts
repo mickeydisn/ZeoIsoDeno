@@ -2,8 +2,9 @@
 /** The help card of a system that just opened, as one line: its text and "Compris" when opened. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
-import { icon } from "../icons.ts";
-import { Block, button, foldLine, type Folds } from "./block.ts";
+import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { fold, grow } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { act, Block, type Folds, inside } from "./block.ts";
 
 export class HelpBlock extends Block {
   private card: HelpCard | null = null;
@@ -21,9 +22,9 @@ export class HelpBlock extends Block {
     if (!help) return this.draw(null, () => []);
     const open = this.folds.isOpen("help");
     this.draw(help.id, () => {
-      const head = foldLine(open, `Aide : ${help.title}`, () => (this.folds.flip("help"), this.update()),
-        icon("help"), h("span", { class: "i2-col-text" }, h("small", {}, "Aide"), h("span", {}, help.title)));
-      return open ? [head, h("div", { class: "i2-col-body" }, h("p", {}, help.text), button("ok", "Compris", () => (this.card!.understood(), this.update())))] : [head];
+      const head = fold(open, `Aide : ${help.title}`, () => (this.folds.flip("help"), this.update()),
+        icon("help"), grow(help.title));
+      return open ? [head, inside(h("p", {}, help.text), act("ok", "Compris", () => (this.card!.understood(), this.update())))] : [head];
     }, open);
   }
 }

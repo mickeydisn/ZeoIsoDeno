@@ -16,7 +16,6 @@ import type { Action, BuildConf, Placed, Point, Rules } from "@iso-engine/game/t
 import { isViaduct, viaductPlace, viaductTurn } from "../build/viaductText.ts";
 import { hasSettings, pasteSet } from "../build/copyConf.ts";
 import { afterPlace, type Help } from "../build/extend.ts";
-import { type Hotbar, PATH } from "../hotbar.ts";
 import type { GameSession } from "../session.ts";
 import { lineTiles } from "../trails.ts";
 import { earthBack, History, type LaidLine, type Piece } from "../undo.ts";
@@ -50,7 +49,6 @@ export class Hand {
   /** Why the ghost is refused now ("" when it is not). */
   why = "";
   /** The quick bar of the world being played. */
-  hotbar: Hotbar | null = null;
   /** "En ligne" pressed: the hand stays full, and a drag lays any building side by side, a path straight. */
   row = false;
   /** "Copier" pressed: the next building or path clicked goes in the hand. */
@@ -96,7 +94,7 @@ export class Hand {
 
   /** The id of the building in hand, "path", or null. */
   held(): string | null {
-    return this.tool ? (this.tool.kind === "path" ? PATH : this.tool.id) : null;
+    return this.tool ? (this.tool.kind === "path" ? "path" : this.tool.id) : null;
   }
 
   pickBuild(id: string, model?: string | null): void {
@@ -105,8 +103,6 @@ export class Hand {
     model ??= def && scene.models.modelOf(def, session?.state.nextId, session?.state.age);
     if (!model) return;
     this.set({ kind: "build", id, model });
-    this.hotbar?.put(id); // a building picked goes by itself in the first free slot
-    this.hud.setHotbar(this.hotbar);
   }
 
   /** Takes a built monument in hand, to set it elsewhere (`model`: what it looks like now, at its full size). */
@@ -122,22 +118,6 @@ export class Hand {
     const { rules, session, route } = this.play;
     if (this.tool?.kind === "path") route.nextKind(rules!, session?.state.age ?? 1, session?.state.unlocks ?? []);
     else this.set({ kind: "path" });
-  }
-
-  /** Keys 1 to 9 or a click on a slot: takes what it holds (again: lets it go). An empty slot, or `store`: keeps what is in hand. */
-  useSlot(i: number, store = false): void {
-    const bar = this.hotbar, hand = this.held(), { rules } = this.play;
-    if (!bar || !rules) return;
-    const v = bar.slots[i];
-    if (store || !v) {
-      if (!hand) return this.hud.message(say(rules, "ui_slot_empty", { n: i + 1 }), "info");
-      bar.set(i, hand);
-      this.hud.setHotbar(bar);
-      return this.hud.message(say(rules, "ui_slot_stored", { n: i + 1 }), "good");
-    }
-    if (v === hand) return this.set(null);
-    if (v === PATH) this.set({ kind: "path" });
-    else this.pickBuild(v);
   }
 
   /** Pipette: on a building, the same one in hand, turned the same way; on a path, the path tool; on nothing, lets go. */

@@ -1,11 +1,8 @@
 /// <reference lib="dom" />
 /** The window of a growing building: what its pieces (growImprove, growRows, growFoot) share. */
-import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import type { GrowRoom } from "@iso-engine/game/growing.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
-import type { BuildDef, Placed, Rules, Stack, WorldView } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
+import type { BuildDef, Placed, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import type { BlockedBy } from "../../play/growBlocks.ts";
 import type { Unit } from "./growOrder.ts";
@@ -47,24 +44,6 @@ export function kindAge(rules: Rules, def: BuildDef, k: GrowKind): number {
   const g = k.gives ?? {}, work = rules.builds.find((b) => b.id === g.work?.build)?.age, study = rules.unlocks.find((u) => u.id === k.unlock)?.age;
   return Math.max(first, work ?? 0, g.storeAge ?? 0, g.dwellerAge ?? 0, study ?? 0);
 }
-
-export const sumUnits = (list: Unit[]): number => list.reduce((n, u) => n + u.n, 0);
-
-const MAN = '<svg viewBox="0 0 15 20" aria-hidden="true"><circle cx="7.5" cy="4.5" r="3.4"/><path d="M1.5 19v-5a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v5z"/></svg>';
-
-/** A small person: coloured, or hollow when the place is free. */
-export function man(color: string | null, title = "", cls = ""): HTMLElement {
-  const el = h("span", { class: `i2-grow-man${color ? "" : " free"}${cls ? ` ${cls}` : ""}`, title, style: color ? { color } : {} });
-  el.innerHTML = MAN;
-  return el;
-}
-
-/** An item as a small picture. */
-export const item = (rules: Rules, id: string, cls = "", title = nameOf(rules, id)): HTMLElement =>
-  h("i", { class: `i2-grow-it ${cls}`.trim(), title, attrs: { role: "img", "aria-label": title }, style: { "background-image": `url(${iconUrl(id)})` } });
-
-export const costs = (rules: Rules, list: Stack[]): HTMLElement =>
-  h("span", { class: "i2-grow-cost" }, ...list.map((c) => h("span", {}, item(rules, c.id, "small"), String(c.n))));
 
 /** What is in the way of one more piece (play/growBlocks.ts); `room`: no single thing. */
 export const BLOCKED_TEXT: Record<BlockedBy, string> = {

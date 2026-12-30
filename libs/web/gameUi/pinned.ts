@@ -4,7 +4,7 @@
  * in stock and the number aimed at. Click the chip: a bigger number. Right click: unpin.
  */
 import { h } from "../dom.ts";
-import { iconUrl } from "../itemIcons.ts";
+import { itemPicture } from "./kit/goods.ts";
 
 export const GOALS = [20, 50, 100, 200, 500, 1000, 5000];
 
@@ -14,7 +14,7 @@ export function nextGoal(have: number, now = 0): number {
 }
 
 export class PinnedGoal {
-  readonly root = h("button", { type: "button", class: "jeu-pinned", hidden: true, title: "Clic : viser plus haut · Clic droit : retirer" });
+  readonly root = h("button", { type: "button", class: "pinned ui-box", hidden: true, title: "Clic : viser plus haut · Clic droit : retirer" });
   private item = "";
   private name = "";
   private goal = 0;
@@ -54,6 +54,6 @@ export class PinnedGoal {
     const text = this.item ? `${this.name} : ${this.have} / ${this.goal}${this.have >= this.goal ? " · atteint" : ""}` : "";
     if (this.item + text === this.shown) return;
     this.shown = this.item + text;
-    if (this.item) this.root.replaceChildren(h("i", { style: { "background-image": `url(${iconUrl(this.item)})` } }), h("span", {}, text));
+    if (this.item) this.root.replaceChildren(itemPicture(this.item), h("span", {}, text));
   }
 }

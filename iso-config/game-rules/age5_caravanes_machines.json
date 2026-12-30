@@ -164,7 +164,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "milk", "n": 2 }, { "id": "salt", "n": 1 }],
-        "out": [{ "id": "cheese", "n": 2 }],
+        "out": [{ "id": "cheese", "n": 4 }],
         "seconds": 14,
         "inCap": 12,
         "outCap": 8
@@ -183,7 +183,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "ash", "n": 1 }],
-        "out": [{ "id": "fruit", "n": 2 }],
+        "out": [{ "id": "fruit", "n": 3 }],
         "seconds": 16,
         "inCap": 12,
         "outCap": 8
@@ -307,37 +307,31 @@
         {
           "name": "Fondations",
           "cost": [{ "id": "cutstone", "n": 60 }, { "id": "crate", "n": 20 }],
-          "people": 216,
           "families": 16
         },
         {
           "name": "Tour",
           "cost": [{ "id": "cutstone", "n": 40 }, { "id": "pulley", "n": 40 }, { "id": "crate", "n": 20 }],
-          "people": 233,
           "families": 16
         },
         {
           "name": "Lanterne",
           "cost": [{ "id": "glass", "n": 40 }, { "id": "preserves", "n": 40 }, { "id": "book", "n": 40 }],
-          "people": 251,
           "families": 16
         },
         {
           "name": "Cabine du gardien",
           "cost": [{ "id": "compass", "n": 20 }, { "id": "chart", "n": 20 }, { "id": "cheese", "n": 20 }],
-          "people": 269,
           "families": 16
         },
         {
           "name": "Machinerie",
           "cost": [{ "n": 80, "id": "brick" }, { "n": 40, "id": "steel" }, { "n": 40, "id": "gear" }],
-          "people": 286,
           "families": 16
         },
         {
           "name": "Rails et treuils",
           "cost": [{ "n": 40, "id": "rail" }, { "n": 24, "id": "machine_part" }],
-          "people": 304,
           "families": 16
         }
       ],
@@ -411,7 +405,7 @@
       "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 10 }],
       "places": 2,
       "workshop": {
-        "in": [{ "id": "steel", "n": 3 }, { "id": "pipe", "n": 2 }],
+        "in": [{ "id": "steel", "n": 2 }, { "id": "pipe", "n": 1 }],
         "out": [{ "id": "boiler_part", "n": 1 }],
         "seconds": 20,
         "inCap": 12,
@@ -458,7 +452,7 @@
         { "id": "piston", "n": 2 },
         { "id": "pipe", "n": 6 }
       ],
-      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 6 } },
+      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 4 } },
       "hidden": true
     },
     {
@@ -479,7 +473,7 @@
       "workshop": {
         "in": [{ "id": "gear", "n": 2 }, { "id": "pipe", "n": 1 }],
         "out": [{ "id": "machine_part", "n": 1 }],
-        "seconds": 15,
+        "seconds": 11,
         "inCap": 12,
         "outCap": 8
       },
@@ -515,9 +509,9 @@
       ],
       "places": 2,
       "workshop": {
-        "in": [{ "id": "iron_ore", "n": 4 }, { "id": "coal", "n": 2 }],
+        "in": [{ "id": "iron_ore", "n": 4 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "steel", "n": 3 }],
-        "seconds": 20,
+        "seconds": 14,
         "inCap": 12,
         "outCap": 8
       },
@@ -1279,7 +1273,7 @@
             "seconds": 12,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["main"] }]
+            "bonus": [{ "on": "speed", "n": 35, "for": ["main"] }]
           },
           {
             "id": "loom2",
@@ -2427,7 +2421,7 @@
             "cost": [
               { "id": "cutstone", "n": 12 },
               { "id": "brick", "n": 8 },
-              { "id": "copper_ingot", "n": 4 }
+              { "id": "copper_ingot", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "ecritoire",
@@ -2740,7 +2734,6 @@
             "cost": [{ "id": "brick", "n": 20 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 8 }],
             "seconds": 55,
             "gives": { "capacity": 1200, "storeAge": 5 },
-            "branch": "tools",
             "accepts": ["crate", "pulley", "compass"]
           },
           {
@@ -2855,7 +2848,7 @@
             "cost": [{ "id": "plank", "n": 10 }, { "id": "brick", "n": 6 }, { "id": "rope", "n": 4 }],
             "seconds": 25,
             "gives": { "work": { "build": "relay", "porters": 3 } },
-            "bonus": [{ "on": "carry", "n": 25 }]
+            "bonus": [{ "on": "carry", "n": 40 }]
           },
           {
             "id": "scale5",
@@ -3024,7 +3017,7 @@
             "unlock": "engrenages",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 25, "for": ["crops"] }]
+            "bonus": [{ "on": "speed", "n": 35, "for": ["crops"] }]
           }
         ]
       }
@@ -3046,7 +3039,7 @@
             "unlock": "engrenages",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["forest", "stone"] }]
+            "bonus": [{ "on": "speed", "n": 30, "for": ["forest", "stone"] }]
           }
         ]
       }
@@ -3083,7 +3076,7 @@
             "unlock": "rail_mine",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "carry", "n": 30 }]
+            "bonus": [{ "on": "carry", "n": 60 }]
           }
         ]
       }
@@ -3216,7 +3209,7 @@
   "objectives": [
     { "id": "m_obs", "next": "m_sciences5" },
     { "id": "p_observatory", "next": "p_lighthouse" },
-    { "id": "l_city", "next": "l_chart" },
+    { "id": "l_glass", "next": "l_chart" },
     {
       "id": "m_sciences5",
       "line": "minute",
@@ -3342,12 +3335,6 @@
       "text": "Que les caisses arrivent : 6 par minute.",
       "when": { "type": "rate", "item": "crate", "perMin": 6 },
       "next": "l_gear"
-    },
-    {
-      "id": "l_town",
-      "line": "long",
-      "text": "Un grand bourg : 330 habitants.",
-      "when": { "type": "population", "n": 330 }
     },
     {
       "id": "p_lighthouse",
@@ -3485,8 +3472,7 @@
       "id": "l_rail",
       "line": "long",
       "text": "Des voies partout : 8 rails par minute.",
-      "when": { "type": "rate", "item": "rail", "perMin": 8 },
-      "next": "l_town"
+      "when": { "type": "rate", "item": "rail", "perMin": 8 }
     },
     {
       "id": "m_poulies_res",
@@ -3735,7 +3721,7 @@
       "id": "machines_outils",
       "name": "Les machines-outils",
       "text": "Des machines qui fabriquent des morceaux de machines.",
-      "cost": [{ "id": "blueprint", "n": 8 }],
+      "cost": [{ "id": "blueprint", "n": 4 }],
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["toolroom"] },

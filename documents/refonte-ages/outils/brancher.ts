@@ -4,7 +4,7 @@
  * Rien n'est écrit si le contrôleur du jeu trouve une erreur. Les règles d'avant sont dans ../avant.
  */
 import { checkPhases, formatPhase } from "../../../libs/engine/game/phases.ts";
-import { BLOCS, BRANCHES, CHOIX, DEMANDE, DEMANDE_BLOC, FOULE, LIMITES, LOT, MALUS, PAR_DECO, PAR_REPOS, place, PLAFOND, PLAFOND_TERRE, PLANS, REPOUSSE, RESERVES, STOCK_SPECIAL, VAGUES, VOISINES } from "./mecaniques.ts";
+import { BLOCS, BRANCHES, CHOIX, DEMANDE, DEMANDE_BLOC, LIMITES, LOT, MALUS, PAR_DECO, PAR_REPOS, place, PLAFOND, PLAFOND_TERRE, PLANS, REPOUSSE, RESERVES, STOCK_SPECIAL, VAGUES, VOISINES } from "./mecaniques.ts";
 import { TYPE } from "./regles.ts";
 
 const ROOT = new URL("../../../", import.meta.url).pathname, SRC = new URL("../regles/", import.meta.url).pathname, OUT = `${ROOT}iso-config/game-rules/`;
@@ -24,7 +24,6 @@ const ON: Record<string, string> = { vitesse: "speed", production: "yield", port
 const ROLE: Record<string, string> = { cour: "court", bonus: "bonus", cle: "key", deco: "decor", repos: "rest" };
 const CHOICE: Record<string, string> = { arrivees: "arrivals", production_terre: "land", repas: "food", vitesse_ateliers: "workshops", travail: "work", marche: "walk", recherche: "research", prix_batir: "price", familles: "families", porteurs: "carry", courant: "power", fioles: "vials" };
 const LACKS = ["old_home", "home_decor", "work_decor", "home_rest", "work_rest"];
-const HABITANTS = [30, 60, 100, 200, 330, 500, 580];
 const NEAR: Record<string, string> = { quarry: "ore", ironmine: "ore", coalmine: "ore", claypit: "ore", coppermine: "ore", oilwell: "ore", fisher: "water", fishing_quay: "water", shipyard: "water", waterwheel: "water", port: "water" };
 
 const quarters = Object.entries(files).flatMap(([file, f]) => (f.builds ?? []).filter((b: any) => b.grows).map((b: any) => ({ file, age: ageOf(file), b, type: TYPE(b.id) }))) as { file: string; age: number; b: any; type: string }[];
@@ -142,9 +141,7 @@ for (const { b, type, age } of defs) {
 const monument = new Map<number, any>();
 for (const f of Object.values(files)) for (const b of f.builds ?? []) if (b.stages && (b.role === "totem" || b.role === "launchpad")) monument.set(b.age, b);
 for (const [age, b] of monument) {
-  const was = HABITANTS[age - 2] ?? 0, n = b.stages.length;
-  b.stages.forEach((s: any, i: number) => {
-    s.people = Math.round(was + (HABITANTS[age - 1] - was) * (FOULE[0] + (FOULE[1] - FOULE[0]) * (n > 1 ? i / (n - 1) : 1)));
+  b.stages.forEach((s: any) => {
     s.families = VAGUES[age - 1];
   });
   const c = CHOIX.find((x) => x.build === b.id);

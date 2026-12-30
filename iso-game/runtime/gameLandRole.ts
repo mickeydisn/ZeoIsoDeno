@@ -23,7 +23,6 @@ export function redLand(land: Pick<GameLand, "conf">): boolean {
   return r > g + 30;
 }
 
-/** Reads the tiles of a square into plain arrays. */
 export function packGameSquare(land: GameLand, cx: number, cy: number): LandSquare {
   const n = LAND_SIDE * LAND_SIDE, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
   const s: LandSquare = { cx, cy, levels: new Float32Array(n), colors: new Uint32Array(n), kinds: new Uint8Array(n), things: [], low: Infinity, high: -Infinity };
@@ -95,7 +94,6 @@ export interface GameLandAsk {
   outpost(name: string): void;
 }
 
-/** Starts the second worker. */
 export function askGameLand(receive: (s: LandSquare) => void, failed: (message: string) => void, drawn: (name: string, made: OutpostCell | null) => void): GameLandAsk {
   const url = new URL(self.location.href);
   url.searchParams.set("role", "land");

@@ -1,5 +1,5 @@
 /** What the day strip says: weather, season and needs, with the reason of each. Pure. */
-import { clockOf, clockText, type Phase, PHASE_NAMES, phaseOf } from "@iso-engine/game/clock.ts";
+import { clockOf, clockText, type Phase, PHASE_NAMES, phaseOf, TWILIGHT } from "@iso-engine/game/clock.ts";
 import { weatherAt } from "@iso-engine/game/weather.ts";
 import { mealSize } from "@iso-engine/game/needs.ts";
 import type { WeatherKind } from "@iso-engine/game/lifeTypes.ts";
@@ -24,6 +24,8 @@ export interface Gauge {
 }
 
 export interface DayInfo {
+  /** In hours, 0 to 24. `rhythm`: when the people go to bed and eat; absent: they keep no hours. */
+  clock: { day: number; hour: number; rise: number; set: number; rhythm?: { bed: number; meal: [number, number] } };
   /** "Mars, 8 h 00": the hour and month. */
   hour: string;
   phase: { id: Phase; name: string };
@@ -35,7 +37,6 @@ export interface DayInfo {
 }
 
 export const levelOf = (v: number): Gauge["level"] => v >= 0.999 ? "ok" : v >= 0.6 ? "low" : "bad";
-export const LEVEL_SIGN: Record<Gauge["level"], string> = { ok: "●", low: "▲", bad: "■" };
 
 function gauge(id: Gauge["id"], sign: string, name: string, value: number, ok: string, bad: string): Gauge {
   return { id, sign, name, value, level: levelOf(value), why: value >= 0.999 ? ok : `${bad} Le village travaille moins vite.` };
@@ -60,6 +61,7 @@ export function dayInfo(s: GameState, rules: Rules): DayInfo {
       gauge("warmth", "🔥", "Chaleur", n.warmth, "Personne n'a froid.", "Des logements sont froids : ajoute une maison ou de la lumière."),
     ]
     : [];
-  const id = phaseOf(s.time, set, s.clockStart);
-  return { hour: clockText(k, set), phase: { id, name: PHASE_NAMES[id] }, weather, season, needs };
+  const id = phaseOf(s.time, set, s.clockStart), hours = set.lively?.day;
+  const clock = { day: k.day, hour: k.hour, rise: k.rise, set: k.set, ...(hours ? { rhythm: { bed: k.rise - TWILIGHT - hours.sleep, meal: [hours.noon, hours.noon + hours.spread] as [number, number] } } : {}) };
+  return { clock, hour: clockText(k, set), phase: { id, name: PHASE_NAMES[id] }, weather, season, needs };
 }

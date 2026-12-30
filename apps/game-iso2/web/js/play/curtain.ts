@@ -15,9 +15,10 @@ export class Curtain {
   private most = 0;
 
   constructor(host: HTMLElement, private now: () => number = () => performance.now(), private later: (run: () => void, ms: number) => void = (run, ms) => setTimeout(run, ms)) {
-    this.root.className = "i2-curtain";
+    this.root.className = "curtain ui";
     this.root.hidden = true;
-    const text = document.createElement("p"), box = document.createElement("div");
+    const text = document.createElement("p"), box = document.createElement("span");
+    box.className = "ui-bar";
     text.textContent = "Le village arrive…";
     box.append(this.bar);
     this.root.append(text, box);

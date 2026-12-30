@@ -2,7 +2,7 @@
 /** The marks drawn over the map that follows the player: himself, the camp, the target, people, the frame of the screen. Px, from the middle. */
 import type { Point } from "@iso-engine/game/types.ts";
 import { onEdge } from "./followMath.ts";
-import type { ThingKind } from "./mapCanvas.ts";
+import type { ThingKind } from "./mapThings.ts";
 
 type Ctx = CanvasRenderingContext2D;
 export const CAMP = "#ffffff", TARGET = "#ffc94a", INK = "#26262b";
@@ -84,7 +84,7 @@ export function drawName(g: Ctx, text: string, x: number, y: number, only = fals
 export function signPicture(kind: SignKind, color: string): HTMLCanvasElement {
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!;
   canvas.width = canvas.height = 40;
-  canvas.className = "mp-sign";
+
   g.scale(2, 2);
   drawSign(g, kind, { x: 10, y: 10 }, color);
   return canvas;

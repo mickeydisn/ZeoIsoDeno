@@ -173,7 +173,7 @@ Deno.test("a building with no room for its first pieces says why in its window",
   t.land.level = (x, y) => x || y ? level : 0;
   t.d.open(50);
   t.answer(), t.d.render(t.s);
-  const said = () => t.root.all().filter((e) => e.classList.contains("i2-grow-failed")).map((e) => e.textContent).join(" ");
+  const said = () => t.root.all().filter((e) => e.classList.contains("bw-failed")).map((e) => e.textContent).join(" ");
   assert(said().includes(BLOCKED_TEXT.steep), said());
   const n = t.asks.length;
   t.look(), t.look();

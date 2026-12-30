@@ -5,6 +5,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { gameStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
+import { type Bit, button, type ButtonOptions, cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, morph } from "../shell/steady.ts";
 
 export const COLUMN_KEY = "zeoiso-colonne";
@@ -32,11 +33,11 @@ export class Folds {
 export class Block {
   readonly root: HTMLElement;
   /** What is drawn again; what stands after it in `root` stays. */
-  protected main = h("div", { class: "i2-col-main" });
+  protected main = h("div", {});
   private drawn = "";
 
   constructor(name: string) {
-    this.root = h("section", { class: `i2-col i2-col-${name}`, hidden: true }, this.main);
+    this.root = h("section", { class: "block ui-box", dataset: { block: name }, hidden: true }, this.main);
   }
 
   /** `said`: all that the block says (null: nothing, it goes). */
@@ -51,14 +52,12 @@ export class Block {
     if (key === this.drawn || this.drawn && busy(this.root)) return;
     this.drawn = key;
     this.root.hidden = false;
-    this.root.className = `${this.root.className.replace(/ open\b/g, "")}${open ? " open" : ""}`;
+    this.root.className = cls("block ui-box", open && "open");
     morph(this.main, make());
   }
 }
 
-/** The line of a block that opens: a click opens it, a second one closes it. */
-export const foldLine = (open: boolean, label: string, flip: () => void, ...content: Node[]): HTMLButtonElement =>
-  h("button", { type: "button", class: "i2-line", dataset: { do: "fold" }, attrs: { "aria-expanded": String(open), "aria-label": label }, onclick: flip }, ...content, h("i", { class: "i2-chev" }));
+/** What is under the line of an open block. */
+export const inside = (...list: Bit[]): HTMLElement => h("div", { class: "block-in ui-stack" }, ...list);
 
-export const button = (what: string, text: string, press: () => void, cls = "i2-btn small"): HTMLButtonElement =>
-  h("button", { type: "button", class: cls, dataset: { do: what }, onclick: press }, text);
+export const act = (what: string, text: string, press: () => void, more: Partial<ButtonOptions> = {}): HTMLButtonElement => button({ text, mini: true, data: { do: what }, press, ...more });

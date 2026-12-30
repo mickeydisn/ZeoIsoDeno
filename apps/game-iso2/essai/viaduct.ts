@@ -20,7 +20,7 @@ async function drag(a: At, b: At, shot = "") {
   for (let i = 1; i <= n; i++) await p.mouse(a.x + (b.x - a.x) * i / n + 0.5, a.y + (b.y - a.y) * i / n + 0.5);
   await wait(500);
   if (shot) await p.shot(shot);
-  const tip = await p.ask("[...document.querySelectorAll('[class*=tip], .i2-aim, [class*=Tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
+  const tip = await p.ask("[...document.querySelectorAll('[class*=tip], .aim, [class*=Tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
   await p.page.mouse.up({ button: "left" });
   await wait(500);
   return tip;
@@ -46,7 +46,7 @@ try {
   // in hand: dry land, then the river
   await p.click('[data-tab="build"]');
   await wait(300);
-  for (const cat of await p.ask("[...document.querySelectorAll('.i2-cat[data-cat]')].map((e) => e.dataset.cat).filter((c) => c !== 'search')")) {
+  for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((e) => e.dataset.cat).filter((c) => c !== 'search')")) {
     await p.click(`[data-cat="${cat}"]`);
     await wait(150);
     if (await p.ask("!!document.querySelector('[data-card=\"viaduct\"]')")) break;

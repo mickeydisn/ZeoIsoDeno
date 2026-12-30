@@ -50,6 +50,9 @@ negative), while it goes in its head is past the last one; `inShed(mono, train, 
 `Mono.lines`: a name, a colour, the stops (`orders`). Trains are put on a line; `order` is the stop of the line a train
 goes to or serves (`orderOf`). Changing the stops changes them for every train of the line.
 
+A wagon has `PLACES` = 2 places, each for one stack of one thing (`wagonCap` / 2 pieces). `take` says what each place of the train is for,
+in order: a thing, or `ANY`; a list shorter than the train starts again (`slots.ts`). A place whose thing is not there stays empty.
+
 ## Sections and signals
 A signal cuts the line at one edge. A section is what stays joined between signals. A train that comes to a signal
 goes on only if it can hold its whole way to the next signal, or to its station: `path` asks that this way is free,
@@ -81,6 +84,7 @@ drawn under them; rails on the ground are drawn under who walks. The bank of a c
 | `yard.ts` | the station of two platforms: halls, crossover, ways in and out, signals |
 | `way.ts` | the search of a train's way, what the signals let through |
 | `earth.ts` | the ground moved under a line or a station |
+| `slots.ts` | the places of the wagons and what a stop puts in them |
 | `waits.ts` | what waits at a post for the train |
 | `look.ts` | what the page asks: is it open, where a station may stand, why not |
 

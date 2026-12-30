@@ -4,7 +4,7 @@
  * plants, the loose rocks and the wild game are everywhere, so the best place of each part of the land stands for them.
  * Only what the player may know is read (`known`). The answer may be kept as long as the map is the same. Pure.
  */
-import type { Sight } from "../mayor/sight.ts";
+import type { Sight } from "../mayor/see/sight.ts";
 import { animalsNear, GAME_HIDE, GAME_MEAT } from "../nourriture.ts";
 import { givesItem, harvestRuleFor } from "../rules.ts";
 import type { Rules } from "../types.ts";

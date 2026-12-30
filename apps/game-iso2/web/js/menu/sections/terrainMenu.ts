@@ -1,4 +1,4 @@
-import type { IconName } from "../../ui/icons.ts";
+import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { MenuTab, SubTool } from "../head/types.ts";
 
 /** A brush tool of the terrain: its button id, icon, engine tool and tooltip. */

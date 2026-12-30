@@ -73,12 +73,6 @@ export const nodeAge = (rules: Rules, id: string, ageOf: (u: UnlockDef) => numbe
 
 export const isOpened = (s: GameState, m: Member): boolean => m.build ? m.build.age <= s.age : s.unlocks.includes(m.id);
 
-/** The pieces still to get for the group to be complete, or (a choice not yet open) those it cannot do without. */
-export function stillAsked(s: GameState, g: Group): Member[] {
-  const known = s.unlocks.includes(g.id);
-  return g.members.filter((m) => !isOpened(s, m) && (!g.choice || known || m.role === "must" || (g.asksOne && m.opens.length > 0)));
-}
-
 /** The rule of a group, in a sentence. */
 export function groupRule(s: GameState, g: Group): string {
   if (!g.members.length) return "Pas de pièce à part : la recherche ouvre le bâtiment.";

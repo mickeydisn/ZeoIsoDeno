@@ -55,13 +55,15 @@ Deno.test("needsAny: nothing more once one is there, else one way only, the one 
 });
 
 Deno.test("age 1: the totem waits for the knowledge quarter, then for the people of its first stage", () => {
-  const s = game(), why = () => ageGoal(s, rules)!.monument.place.why;
+  // the game's rules ask for no people: the number is set on a copy, to watch the engine wait
+  const waiting = structuredClone(rules), people = 4;
+  waiting.builds.find((b) => b.id === "totem")!.stages![0].people = people;
+  const s = game(), why = () => ageGoal(s, waiting)!.monument.place.why;
   assertEquals(why()?.code, "quarter");
   put(s, 1, "grow_research1", 0, { grow: { seed: 1, level: 0, names: [], grown: [], closed: [], done: [{ kind: "elder", n: 1 }] } });
-  const people = rules.builds.find((b) => b.id === "totem")!.stages![0].people!;
   assertEquals(why(), { code: "people", have: 0, need: people });
   s.citizens = Array.from({ length: people }, (_, i) => ({ id: 100 + i }) as unknown as GameState["citizens"][number]);
-  assertEquals(ageGoal(s, rules)!.monument.place, { ok: true });
+  assertEquals(ageGoal(s, waiting)!.monument.place, { ok: true });
 });
 
 Deno.test("age 2: the hall is closed until its research, with the states of the researches", () => {

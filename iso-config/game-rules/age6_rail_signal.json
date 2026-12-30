@@ -233,7 +233,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "grain", "n": 6 }, { "id": "wood", "n": 1 }],
-        "out": [{ "id": "bread", "n": 5 }],
+        "out": [{ "id": "bread", "n": 9 }],
         "seconds": 20,
         "inCap": 12,
         "outCap": 10
@@ -348,7 +348,7 @@
         { "id": "pipe", "n": 12 },
         { "id": "boiler_part", "n": 2 }
       ],
-      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 8 } },
+      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 5 } },
       "hidden": true
     },
     {
@@ -376,7 +376,7 @@
       "workshop": {
         "in": [{ "id": "sand", "n": 2 }, { "id": "salt", "n": 2 }],
         "out": [{ "id": "crystal", "n": 1 }],
-        "seconds": 20,
+        "seconds": 14,
         "inCap": 12,
         "outCap": 8
       },
@@ -431,7 +431,7 @@
       "workshop": {
         "in": [{ "id": "copper_ingot", "n": 1 }, { "id": "iron_ingot", "n": 1 }, { "id": "salt", "n": 1 }],
         "out": [{ "id": "battery", "n": 1 }],
-        "seconds": 14,
+        "seconds": 10,
         "inCap": 12,
         "outCap": 8
       },
@@ -541,25 +541,21 @@
         {
           "name": "Socle",
           "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 32 }],
-          "people": 350,
           "families": 40
         },
         {
           "name": "Mât",
           "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 48 }, { "id": "battery", "n": 50 }],
-          "people": 389,
           "families": 40
         },
         {
           "name": "Signal",
           "cost": [{ "id": "bulb", "n": 60 }, { "id": "radio", "n": 50 }, { "id": "crystal", "n": 50 }],
-          "people": 427,
           "families": 40
         },
         {
           "name": "Relais du rail",
           "cost": [{ "n": 60, "id": "rail" }, { "n": 50, "id": "sleeper" }, { "n": 40, "id": "brick" }],
-          "people": 466,
           "families": 40
         }
       ],
@@ -601,7 +597,7 @@
       "name": "La cité électrique",
       "role": "other",
       "seconds": 28,
-      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 12 }, { "id": "glass", "n": 8 }],
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 8 }],
       "grows": {
         "config": "grow_craft6",
         "first": "hall6",
@@ -641,7 +637,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 16 }, { "id": "steel", "n": 6 }, { "id": "glass", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 16 }, { "id": "steel", "n": 4 }, { "id": "glass", "n": 6 }],
             "seconds": 45,
             "role": "court",
             "places": 2
@@ -656,7 +652,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 28 },
-              { "id": "steel", "n": 14 },
+              { "id": "steel", "n": 8 },
               { "id": "glass", "n": 8 },
               { "id": "beam", "n": 6 }
             ],
@@ -673,7 +669,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 14 }, { "id": "steel", "n": 4 }, { "id": "glass", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 14 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 6 }],
             "seconds": 45,
             "role": "key",
             "most": 1,
@@ -730,7 +726,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 20 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "beam", "n": 20 }],
             "seconds": 50,
             "unlock": "locomotive",
             "gives": { "work": { "build": "wagonworks" } },
@@ -747,7 +743,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 20 },
+              { "id": "steel", "n": 12 },
               { "id": "machine_part", "n": 10 },
               { "id": "gear", "n": 8 }
             ],
@@ -805,7 +801,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 8 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "gear", "n": 8 }],
             "seconds": 50,
             "unlock": "fil",
             "gives": { "work": { "build": "wiremill" } },
@@ -819,7 +815,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "pipe", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "pipe", "n": 4 }],
             "seconds": 50,
             "unlock": "aimants",
             "gives": { "work": { "build": "magnetworks" } },
@@ -835,7 +831,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 30 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "machine_part", "n": 6 }
             ],
             "seconds": 50,
@@ -852,7 +848,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 10 }, { "id": "steel", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }],
             "seconds": 50,
             "unlock": "cristal",
             "gives": { "work": { "build": "crystalgrower" } },
@@ -867,7 +863,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 8 }, { "id": "steel", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 8 }, { "id": "steel", "n": 4 }],
             "seconds": 50,
             "unlock": "eclairage",
             "gives": { "work": { "build": "bulbworks" } },
@@ -882,7 +878,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "gear", "n": 4 }],
             "seconds": 50,
             "unlock": "batteries",
             "gives": { "work": { "build": "batteryworks" } },
@@ -897,7 +893,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 4 }, { "id": "wire", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 3 }, { "id": "wire", "n": 6 }],
             "seconds": 30,
             "unlock": "poteaux",
             "gives": { "work": { "build": "pole" } },
@@ -912,7 +908,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "steel", "n": 3 }, { "id": "glass", "n": 2 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 2 }],
             "seconds": 25,
             "unlock": "piece_canteen6",
             "seats": { "n": 6, "does": ["eat", "sit", "chat"] },
@@ -969,7 +965,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "pipe", "n": 8 },
               { "id": "piston", "n": 2 }
             ],
@@ -989,7 +985,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 20 },
+              { "id": "steel", "n": 12 },
               { "id": "gear", "n": 10 },
               { "id": "pipe", "n": 8 }
             ],
@@ -1007,7 +1003,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 10 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "beam", "n": 10 }],
             "seconds": 45,
             "unlock": "chaudronnerie",
             "gives": { "work": { "build": "boilershop" } },
@@ -1024,7 +1020,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 30 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "gear", "n": 10 },
               { "id": "boiler_part", "n": 1 }
             ],
@@ -1042,7 +1038,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "steel", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "steel", "n": 3 }],
             "seconds": 45,
             "unlock": "piece_gear5",
             "gives": { "work": { "build": "gearworks" } },
@@ -1073,7 +1069,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "boiler_part", "n": 2 },
               { "id": "piston", "n": 2 },
               { "id": "pipe", "n": 6 }
@@ -1472,7 +1468,7 @@
             "seconds": 12,
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["main"] }]
+            "bonus": [{ "on": "speed", "n": 35, "for": ["main"] }]
           },
           {
             "id": "loom2",
@@ -1584,7 +1580,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 36 }, { "id": "steel", "n": 12 }, { "id": "wire", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 36 }, { "id": "steel", "n": 8 }, { "id": "wire", "n": 6 }],
             "seconds": 90,
             "seats": { "n": 12, "does": ["chat", "rest", "eat"] },
             "role": "court",
@@ -1601,7 +1597,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 50 },
-              { "id": "steel", "n": 30 },
+              { "id": "steel", "n": 18 },
               { "id": "dynamo", "n": 4 },
               { "id": "pipe", "n": 12 },
               { "id": "boiler_part", "n": 2 }
@@ -1669,7 +1665,7 @@
       "dweller": "townsman",
       "dwellerAge": 6,
       "seconds": 16,
-      "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 6 }],
+      "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 5 }, { "id": "glass", "n": 6 }],
       "grows": {
         "config": "grow_home6",
         "first": "ring6",
@@ -1711,7 +1707,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 16 },
+              { "id": "steel", "n": 10 },
               { "id": "glass", "n": 20 },
               { "id": "pipe", "n": 6 }
             ],
@@ -1728,7 +1724,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 36 },
-              { "id": "steel", "n": 12 },
+              { "id": "steel", "n": 8 },
               { "id": "glass", "n": 14 },
               { "id": "beam", "n": 8 }
             ],
@@ -1745,7 +1741,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 50 },
-              { "id": "steel", "n": 26 },
+              { "id": "steel", "n": 16 },
               { "id": "glass", "n": 28 },
               { "id": "pipe", "n": 10 },
               { "id": "wire", "n": 8 }
@@ -1765,7 +1761,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 38 },
-              { "id": "steel", "n": 14 },
+              { "id": "steel", "n": 9 },
               { "id": "glass", "n": 17 },
               { "id": "beam", "n": 6 }
             ],
@@ -1783,7 +1779,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 68 },
-              { "id": "steel", "n": 36 },
+              { "id": "steel", "n": 22 },
               { "id": "glass", "n": 38 },
               { "id": "pipe", "n": 14 },
               { "id": "wire", "n": 12 }
@@ -1801,7 +1797,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 8 }],
+            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 8 }],
             "seconds": 90,
             "unlock": "piece_gate6",
             "gives": { "beds": 4, "dweller": "townsman", "dwellerAge": 6 },
@@ -1816,7 +1812,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 8 }, { "id": "glass", "n": 8 }, { "id": "gear", "n": 2 }],
+            "cost": [{ "id": "steel", "n": 5 }, { "id": "glass", "n": 8 }, { "id": "gear", "n": 2 }],
             "seconds": 50,
             "unlock": "piece_lift6",
             "gives": { "dweller": "townsman", "dwellerAge": 6 },
@@ -1832,7 +1828,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 6 }, { "id": "glass", "n": 14 }],
+            "cost": [{ "id": "steel", "n": 4 }, { "id": "glass", "n": 14 }],
             "seconds": 50,
             "unlock": "piece_winter6",
             "seats": { "n": 3, "does": ["rest", "eat", "chat"] },
@@ -1864,7 +1860,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 20 }, { "id": "glass", "n": 12 }, { "id": "pipe", "n": 8 }],
+            "cost": [{ "id": "steel", "n": 12 }, { "id": "glass", "n": 12 }, { "id": "pipe", "n": 8 }],
             "seconds": 120,
             "unlock": "piece_pods6",
             "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 6 }
@@ -1877,7 +1873,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 16 }, { "id": "glass", "n": 16 }, { "id": "bulb", "n": 4 }],
+            "cost": [{ "id": "steel", "n": 10 }, { "id": "glass", "n": 16 }, { "id": "bulb", "n": 4 }],
             "seconds": 120,
             "unlock": "piece_spire6",
             "gives": { "beds": 4, "dweller": "townsman", "dwellerAge": 6 }
@@ -1890,7 +1886,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 18 }, { "id": "steel", "n": 4 }, { "id": "glass", "n": 8 }],
+            "cost": [{ "id": "brick", "n": 18 }, { "id": "steel", "n": 3 }, { "id": "glass", "n": 8 }],
             "seconds": 70,
             "unlock": "piece_bubble6",
             "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 6 }
@@ -1903,7 +1899,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 10 }, { "id": "glass", "n": 6 }, { "id": "wire", "n": 4 }],
+            "cost": [{ "id": "steel", "n": 6 }, { "id": "glass", "n": 6 }, { "id": "wire", "n": 4 }],
             "seconds": 40,
             "unlock": "piece_tram6",
             "seats": { "n": 4, "does": ["sit", "chat"] },
@@ -1934,7 +1930,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }, { "id": "steel", "n": 2 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }, { "id": "steel", "n": 1 }],
             "seconds": 16,
             "unlock": "piece_play6",
             "seats": { "n": 4, "does": ["sit", "chat", "rest"] },
@@ -2551,7 +2547,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "glass", "n": 10 },
               { "id": "wire", "n": 4 }
             ],
@@ -2590,7 +2586,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 8 }, { "id": "glass", "n": 12 }],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 5 }, { "id": "glass", "n": 12 }],
             "seconds": 70,
             "unlock": "piece_lab6",
             "gives": { "work": { "build": "study6" } },
@@ -2624,7 +2620,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "glass", "n": 8 },
               { "id": "wire", "n": 10 }
             ],
@@ -2642,7 +2638,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 30 },
-              { "id": "steel", "n": 8 },
+              { "id": "steel", "n": 5 },
               { "id": "wire", "n": 6 },
               { "id": "radio", "n": 1 }
             ],
@@ -2660,7 +2656,7 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [
-              { "id": "steel", "n": 20 },
+              { "id": "steel", "n": 12 },
               { "id": "glass", "n": 10 },
               { "id": "wire", "n": 16 },
               { "id": "bulb", "n": 6 }
@@ -2678,7 +2674,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 16 }, { "id": "wire", "n": 12 }, { "id": "magnet", "n": 4 }],
+            "cost": [{ "id": "steel", "n": 10 }, { "id": "wire", "n": 12 }, { "id": "magnet", "n": 4 }],
             "seconds": 70,
             "unlock": "piece_volt6",
             "gives": { "work": { "build": "study6" } },
@@ -2694,7 +2690,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 24 },
-              { "id": "steel", "n": 12 },
+              { "id": "steel", "n": 8 },
               { "id": "glass", "n": 12 },
               { "id": "bulb", "n": 4 }
             ],
@@ -2714,7 +2710,7 @@
             "targetFirst": true,
             "steps": 1,
             "group": 2,
-            "cost": [{ "id": "steel", "n": 2 }, { "id": "glass", "n": 1 }],
+            "cost": [{ "id": "steel", "n": 1 }, { "id": "glass", "n": 1 }],
             "seconds": 8,
             "unlock": "piece_gadget6",
             "role": "decor"
@@ -2759,7 +2755,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 16 }, { "id": "steel", "n": 12 }, { "id": "gear", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 16 }, { "id": "steel", "n": 8 }, { "id": "gear", "n": 4 }],
             "seconds": 65,
             "unlock": "piece_rack6",
             "gives": { "capacity": 1800, "storeAge": 6 },
@@ -2776,7 +2772,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 30 },
-              { "id": "steel", "n": 10 },
+              { "id": "steel", "n": 6 },
               { "id": "pipe", "n": 6 },
               { "id": "wire", "n": 6 }
             ],
@@ -2795,7 +2791,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "cutstone", "n": 20 }, { "id": "steel", "n": 14 }, { "id": "glass", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 20 }, { "id": "steel", "n": 9 }, { "id": "glass", "n": 4 }],
             "seconds": 70,
             "unlock": "piece_vault6",
             "gives": { "capacity": 2100, "storeAge": 6 },
@@ -2810,7 +2806,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 20 }, { "id": "pipe", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 12 }, { "id": "pipe", "n": 6 }],
             "seconds": 80,
             "unlock": "piece_silo6",
             "gives": { "capacity": 2700, "storeAge": 6 },
@@ -2828,7 +2824,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 24 },
-              { "id": "steel", "n": 16 },
+              { "id": "steel", "n": 10 },
               { "id": "rail", "n": 6 },
               { "id": "sleeper", "n": 6 }
             ],
@@ -2847,11 +2843,11 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "steel", "n": 12 }, { "id": "gear", "n": 6 }, { "id": "wire", "n": 4 }],
+            "cost": [{ "id": "steel", "n": 8 }, { "id": "gear", "n": 6 }, { "id": "wire", "n": 4 }],
             "seconds": 50,
             "unlock": "piece_robot6",
             "gives": { "work": { "build": "relay", "porters": 4 } },
-            "bonus": [{ "on": "carry", "n": 40 }]
+            "bonus": [{ "on": "carry", "n": 60 }]
           },
           {
             "id": "gadget6",
@@ -2862,7 +2858,7 @@
             "targetFirst": true,
             "steps": 1,
             "group": 2,
-            "cost": [{ "id": "steel", "n": 2 }],
+            "cost": [{ "id": "steel", "n": 1 }],
             "seconds": 8,
             "unlock": "piece_gadget6",
             "role": "decor"
@@ -2897,7 +2893,7 @@
             "steps": 1,
             "cost": [
               { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 20 },
+              { "id": "steel", "n": 12 },
               { "id": "rail", "n": 20 },
               { "id": "sleeper", "n": 20 },
               { "id": "wagon", "n": 1 },
@@ -2917,7 +2913,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 12 }, { "id": "pipe", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 8 }, { "id": "pipe", "n": 6 }],
             "seconds": 70,
             "unlock": "piece_silos6",
             "gives": { "work": { "build": "silos" } },
@@ -2946,7 +2942,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "steel", "n": 3 }, { "id": "glass", "n": 2 }],
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 2 }],
             "seconds": 25,
             "unlock": "piece_signal6",
             "role": "key",
@@ -2967,7 +2963,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "n": 10, "id": "brick" }, { "n": 6, "id": "steel" }, { "n": 8, "id": "wire" }],
+            "cost": [{ "n": 10, "id": "brick" }, { "n": 3, "id": "steel" }, { "n": 8, "id": "wire" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -2989,7 +2985,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "n": 10, "id": "brick" }, { "n": 10, "id": "steel" }, { "n": 8, "id": "wire" }],
+            "cost": [{ "n": 10, "id": "brick" }, { "n": 6, "id": "steel" }, { "n": 8, "id": "wire" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -3004,12 +3000,12 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "n": 10, "id": "steel" }, { "n": 6, "id": "wire" }],
+            "cost": [{ "n": 6, "id": "steel" }, { "n": 6, "id": "wire" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20 }]
+            "bonus": [{ "on": "speed", "n": 35 }]
           }
         ]
       }
@@ -3026,7 +3022,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "n": 14, "id": "glass" }, { "n": 6, "id": "steel" }, { "n": 4, "id": "bulb" }],
+            "cost": [{ "n": 14, "id": "glass" }, { "n": 4, "id": "steel" }, { "n": 4, "id": "bulb" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -3041,12 +3037,12 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "n": 8, "id": "steel" }, { "n": 6, "id": "wire" }],
+            "cost": [{ "n": 5, "id": "steel" }, { "n": 6, "id": "wire" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "speed", "n": 20, "for": ["herds"] }]
+            "bonus": [{ "on": "speed", "n": 30, "for": ["herds"] }]
           }
         ]
       }
@@ -3130,7 +3126,7 @@
   ],
   "objectives": [
     { "id": "m_phare_fin", "next": "m_lab6" },
-    { "id": "l_town", "next": "l_sleeper" },
+    { "id": "l_rail", "next": "l_sleeper" },
     {
       "id": "m_inkmaker",
       "line": "minute",
@@ -3537,7 +3533,7 @@
       "id": "cristal",
       "name": "Le cristal",
       "text": "Du sable et du sel qui poussent en pierres claires.",
-      "cost": [{ "id": "dispatch", "n": 15 }],
+      "cost": [{ "id": "dispatch", "n": 8 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["crystalgrower"] },
@@ -3577,7 +3573,7 @@
       "id": "batteries",
       "name": "Les batteries",
       "text": "De la force en boîte.",
-      "cost": [{ "id": "tape", "n": 10 }],
+      "cost": [{ "id": "dispatch", "n": 10 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["batteryworks"] },

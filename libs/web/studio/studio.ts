@@ -69,6 +69,10 @@ export interface Tool<T extends object> {
   top?(): Node | null;
   /** False: the file is not listed now. */
   only?(name: string): boolean;
+  /** The stage and the settings are drawn with no file open: the tool draws what it picks itself (a place, say). */
+  alwaysDraws?: boolean;
+  /** No New button and no File section: the tool neither makes nor removes files. */
+  noFiles?: boolean;
   /** Under the list. */
   aside?(): Node | null;
 }
@@ -300,7 +304,7 @@ export class Studio<T extends object> {
         h("div", { class: "actions" }, this.btnUndo, this.btnRedo, this.btnSave))),
       h("div", { class: "workspace" },
         h("aside", { class: "sidebar" },
-          h("div", { class: "list-tools" }, search, button("New", () => this.run(() => this.create(this.tool.blank(), `New ${this.tool.noun}`, "")), { title: `A new ${this.tool.noun}` })),
+          h("div", { class: "list-tools" }, search, this.tool.noFiles ? null : button("New", () => this.run(() => this.create(this.tool.blank(), `New ${this.tool.noun}`, "")), { title: `A new ${this.tool.noun}` })),
           this.over,
           this.filterRows,
           this.list,
@@ -313,7 +317,8 @@ export class Studio<T extends object> {
   render(): void {
     this.renderList();
     const top = this.right.scrollTop;
-    this.right.replaceChildren(...(this.current ? [...this.tool.settings().filter((n): n is Node => !!n), this.fileSection()] : []));
+    const drawn = this.current || this.tool.alwaysDraws;
+    this.right.replaceChildren(...(drawn ? [...this.tool.settings().filter((n): n is Node => !!n), ...(this.current && !this.tool.noFiles ? [this.fileSection()] : [])] : []));
     this.right.scrollTop = top;
     this.renderStage();
   }
@@ -321,7 +326,7 @@ export class Studio<T extends object> {
   /** The list (its badges), the title, the buttons and the picture; not the right menu. */
   renderStage(): void {
     this.renderList();
-    if (!this.current) return this.stage.replaceChildren(h("p", { class: "empty" }, `Pick a ${this.tool.noun} in the list, or make one with New.`));
+    if (!this.current && !this.tool.alwaysDraws) return this.stage.replaceChildren(h("p", { class: "empty" }, `Pick a ${this.tool.noun} in the list, or make one with New.`));
     this.tool.stage(this.stage);
   }
 

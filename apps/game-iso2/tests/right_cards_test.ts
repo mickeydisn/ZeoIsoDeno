@@ -62,7 +62,7 @@ Deno.test("stocks: a count changes in place; a new item keeps the place read", (
   const s = village(), card = new StockCard(), root = card.root as unknown as El;
   const cell = (id: string) => root.all().find((e) => e.dataset.item === id)!;
   card.update(s, rules);
-  const wood = cell("wood"), body = root.all().find((e) => e.classList.contains("i2-stock-body"))!;
+  const wood = cell("wood"), body = root.all().find((e) => e.classList.contains("stock-in"))!;
   assertEquals(wood.textContent, "1,2\u00a0k");
   assert(root.all().every((e) => e.dataset.item !== "plank"));
   body.scrollTop = 40;
@@ -91,7 +91,7 @@ Deno.test("people: as the town window counts them, in simple words", () => {
   let opened = 0;
   const card = new PeopleCard(() => opened++), root = card.root as unknown as El & { onclick(): void };
   card.update(s);
-  assertEquals(root.textContent, "3 habitants2 sans travail");
+  assertEquals(root.textContent, "3 habitants2 libres");
   root.onclick();
   assertEquals(opened, 1);
 });

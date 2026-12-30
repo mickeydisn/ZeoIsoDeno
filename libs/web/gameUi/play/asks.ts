@@ -47,8 +47,6 @@ export class Asks {
         take: (id, item, n) => void this.play.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => void this.play.act({ type: "deposit", id, item, n }),
         goTo: (id) => this.goTo(id),
-        slot: (i) => this.play.hand.useSlot(i),
-        clearSlot: (i) => this.play.hand.hotbar?.clear(i),
       },
       session: () => this.play.session,
       goToThing: (t) => this.goToThing(t),
