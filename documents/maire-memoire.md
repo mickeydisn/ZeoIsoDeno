@@ -24,6 +24,7 @@ Verdict : gain, perte, mixte, non prouvé.
 | Postes | la façon la moins chère : coût en matière de base (`know/ways.ts`) ; la chère ferme quand la moins chère tient et couvre l'attendu ; recherche ou bâtiment proposé si l'économie est grande | bois brûlé en briquettes, planches du charpentier | pas encore joué | gain : tournée 8, vallée 639 → 514, mer bloquée → 490, bois brûlé divisé par deux ; montagne arrêtée par un enclos vide |
 | Stocks | le chiffre à garder d'un bien fabriqué est borné par ce que les buts prennent encore (rien = 0) | surplus de caisses, poulies, pistons | pas encore joué | gain : tournée 8, vallée 639 → 514, mer bloquée → 490, bois brûlé divisé par deux ; montagne arrêtée par un enclos vide |
 | Démarrage | ce qu'un atelier attend pour démarrer (premières bêtes) passe avant les autres travaux des mains ; sans paire : 1 personne au plus, pas d'agrandissement (`beastless`) | montagne arrêtée au fromage (tournées 6 et 8) : enclos à chèvres vide, 18 personnes, le travail « herds » jamais atteint | rejeu de 3 min : 4 bêtes, 27 laits | à juger en tournée 9 |
+| Porteurs | les gens encore libres après tous les postes portent tant qu'un bien de la chaîne s'entasse (`jammed`) ; au-delà des places, l'envie d'un entrepôt les voit (`know/posts.ts`) | âge 2 en 206 min : 4 places de porteurs pleines, 9 à 31 libres (mer t7, montagne t8) | pas rejoué | à juger en tournée 9 |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 
