@@ -14,6 +14,7 @@ import { outs } from "../../rules/lookup.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { HABITS, byAge } from "./habits.ts";
 import { burns } from "./ideal.ts";
+import { costOf } from "./ways.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
 export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
@@ -33,6 +34,8 @@ export interface Bill {
   unlocks: UnlockDef[];
   /** What is asked for as such, before what it is made of: the prices of the researches, the sites, the quests. */
   asks: Lot[];
+  /** Cheaper ways that do not stand, worth putting up for what they save. */
+  cheaper: BuildDef[];
 }
 
 /** One price of the bill: `step`, its turn among what the city goes through; `early`: minutes sooner it is wanted (a workshop stands before it works). */
@@ -85,7 +88,7 @@ export function makerOf(p: Hands, item: string, trades = new Set(p.s.placed.map(
     if (!stands && b.tableOf && list.some((x) => x.def.tableOf)) continue; // the same table in another quarter
     const way = wayTo(p, b);
     if (!way) continue;
-    list.push({ def: b, stands, ...way, score: (stands ? 1000 : 0) - 3 * vials(way.gates) - (b.power?.needs ? 60 : 0) - (b.needWater ? 80 : 0) + Math.min(40, pace) });
+    list.push({ def: b, stands, ...way, score: (stands ? 1000 : 0) - 3 * vials(way.gates) - (b.power?.needs ? 60 : 0) - (b.needWater ? 80 : 0) + Math.min(40, pace) - HABITS.know.dear * costOf(p.rules, b, item) });
   }
   return list.sort((a, b) => b.score - a.score)[0] ?? null;
 }
@@ -217,5 +220,20 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
   if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);
   if (monuments.some((m) => m.role === "launchpad") && !s.ended) for (const c of launchMissing(s, rules)) add(c.id, c.n);
   for (const part of rules.parts ?? []) if (!s.ended && part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);
-  return { monuments, need, minutes, recipes, missing, unlocks, asks };
+  // a cheaper way behind a research or a building: proposed when what it saves is among the most used. It saves on what
+  // is still to make, or on as much as the town has made since the start: the next ages take as much again
+  const made = s.stats.produced, spentSoFar = s.stats.consumed, use = new Map(need);
+  for (const [id, n] of Object.entries(spentSoFar)) use.set(id, Math.max(n, use.get(id) ?? 0));
+  const most = new Set([...use].sort((a, b) => b[1] - a[1]).slice(0, HABITS.know.savedTop).map(([id]) => id)), cheaper: BuildDef[] = [];
+  for (const item of new Set([...need.keys(), ...Object.keys(made)])) {
+    const maker = makers.has(item) ? makers.get(item) : makerOf(p, item, trades), used = maker?.def;
+    if (!used?.workshop || (!need.has(item) && !maker?.stands)) continue;
+    const n = Math.max(need.get(item) ?? 0, made[item] ?? 0);
+    const still = (id: string) => need.get(id) ?? 0, cost = costOf(rules, used, item, still), saves = (b: BuildDef) => (cost - costOf(rules, b, item, still)) * n;
+    const best = rules.builds.filter((b) => !b.tableOf && !b.planet && b.age <= s.age && outs(b, item) > 0 && saves(b) >= HABITS.know.savedLeast).sort((a, b) => saves(b) - saves(a))[0];
+    if (!best || trades.has(tradeOf(best)) || !wayTo(p, best) || !used.workshop.in.some((c) => most.has(c.id))) continue;
+    cheaper.push(best);
+    stand(best);
+  }
+  return { monuments, need, minutes, recipes, missing, unlocks, asks, cheaper };
 }

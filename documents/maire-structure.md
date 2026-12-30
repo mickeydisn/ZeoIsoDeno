@@ -248,3 +248,5 @@ ce qui est attendu, les repas d'après le nombre de bouches, ce qu'on garde. Jam
 
 Retirés : `busy`, `halted`, `steady`, `held`, `lately`, les `holds`, les leviers `closed`, `gluts`, `rivals`, `call` et
 `shut`, les porteurs réglés par pas de 0,1, l'usage mesuré dans le chiffre à garder et la cadence mesurée dans le compte.
+- **La façon la moins chère** (`know/ways.ts`) : un bien se compare en matière de base (miner ne coûte rien) ; une façon chère n'a de gens que si la moins chère manque ou ne couvre pas l'attendu.
+- **Chiffre à garder** (`know/keep.ts`) : pour un bien fabriqué, jamais plus que ce que les buts connus prennent encore.

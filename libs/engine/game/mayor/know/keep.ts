@@ -10,13 +10,17 @@ import { reserve } from "./reserve.ts";
 
 export const floorOf = (k: Knowledge): number => byAge(HABITS.stock.floor, k.age);
 
-/** `flow`: pieces used in the fixed time, from the plan of the goals (ideal.ts). */
-export function keeps(k: Knowledge, flow: ReadonlyMap<string, number>): Map<string, number> {
+/** `flow`: pieces used in the fixed time, `use`: all the goals still take, both from the plan of the goals (ideal.ts). */
+export function keeps(k: Knowledge, flow: ReadonlyMap<string, number>, use: ReadonlyMap<string, number>): Map<string, number> {
+  // what is made and not eaten is kept only as far as something is left to use it; what is dug, grown, awaited or asked by a quest stays
+  const { builds, settings } = k.p.rules, stays = new Set([...settings.foods ?? [], ...builds.flatMap((b) => b.extractor?.item ?? [])]);
+  const made = new Set(builds.flatMap((b) => b.workshop?.out.map((o) => o.id) ?? []).filter((id) => !stays.has(id) && !k.posts.awaits(id) && !k.goals.some(({ when: w }) => w.type === "produced" && w.item === id)));
   const price = new Map<string, number>(), line = new Map(reserve(k).map((c) => [c.id, c.n]));
   for (const c of k.bill.asks) price.set(c.id, Math.max(price.get(c.id) ?? 0, c.n));
-  const items = new Set([...price.keys(), ...line.keys(), ...flow.keys()]);
+  const items = new Set([...price.keys(), ...line.keys(), ...flow.keys(), ...made]);
   return new Map([...items].map((id) => {
-    return [id, Math.ceil((line.get(id) ?? 0) + Math.max(floorOf(k), price.get(id) ?? 0, flow.get(id) ?? 0))];
+    const today = Math.max(floorOf(k), price.get(id) ?? 0, flow.get(id) ?? 0), left = made.has(id) ? Math.max(price.get(id) ?? 0, use.get(id) ?? 0) : today;
+    return [id, Math.ceil((line.get(id) ?? 0) + Math.min(today, left))];
   }));
 }
 

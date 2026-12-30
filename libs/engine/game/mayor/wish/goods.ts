@@ -42,7 +42,7 @@ export const late: Wisher = function* ({ k, needs }) {
     yield { topic: "late", why: `late ${l.item} (${l.cause})`, item: l.item, worth, act: () => needs.means.act(l.item, l.minutes / outlook.best) };
   }
   // what makes no piece of its own (an engine), or only beside another one
-  for (const def of k.bill.missing.values()) if (!outlook.links.some((l) => outs(def, l.item) > 0)) yield { topic: "trade", why: "trade", worth: WORTH.trade(), act: () => trade(k, def, def.extractor ? 4 : 1) };
+  for (const def of k.bill.missing.values()) if (k.bill.cheaper.includes(def) || !outlook.links.some((l) => outs(def, l.item) > 0)) yield { topic: "trade", why: "trade", worth: WORTH.trade(), act: () => trade(k, def, def.extractor ? 4 : 1) };
 };
 
 export const carriers: Wisher = function* ({ k, x, people }) {

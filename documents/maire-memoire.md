@@ -21,6 +21,8 @@ Verdict : gain, perte, mixte, non prouvé.
 | Postes | un plan des postes tiré des buts, un seul écrivain (`know/posts.ts`) | réglages qui balancent, postes attendus fermés | tournée 6 (arrêtée sur demande vers 570 min) : âges 6/5/6, sans travail 1/14/0 contre 104/105/74, âge 2 plus lent | gain sur les sans-travail, perte à l'âge 2 |
 | Postes | ce qui est attendu prend toutes les places utiles que les autres laissent ; la graine ne ferme plus un atelier une fois les réserves regarnies | planches attendues avec 1 personne et des libres ; ateliers fermés 20 min pour une graine revenue | reprises d'âge 2 (165 min, avant → après) : âge 3 à 136 → 142 (vallée), jamais → 161 (montagne), jamais → 171 (mer) | gain : tournée 7, âges 7/7/6, sans travail 11/5/0 ; âge 7 de la vallée à 639 min (tournée 5 : 838, record 559), montagne 648 (record d'avant 829) |
 | Lieux | un quartier vide sans terrain pour l'attendu est démonté ; une mine rendue faute de place n'est pas recommandée (`cramped`, `scrap`) | mer arrêtée à l'âge 6 : radio sans place 73 min, mine de charbon rendue 175 fois | reprise de 30 min : radio commandée et bâtie, 27 radios ; une réflexion de 38 s à la refondation | à juger en tournée 8 |
+| Postes | la façon la moins chère : coût en matière de base (`know/ways.ts`) ; la chère ferme quand la moins chère tient et couvre l'attendu ; recherche ou bâtiment proposé si l'économie est grande | bois brûlé en briquettes, planches du charpentier | pas encore joué | à juger en tournée 8 |
+| Stocks | le chiffre à garder d'un bien fabriqué est borné par ce que les buts prennent encore (rien = 0) | surplus de caisses, poulies, pistons | pas encore joué | à juger en tournée 8 |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

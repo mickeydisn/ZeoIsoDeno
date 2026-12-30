@@ -87,4 +87,8 @@ export const KNOW = {
   setupMinutes: N,
   /** Under this many pieces a thing the hands know how to make is made by hand: no workshop is put up for it. */
   byHand: N,
+  /** What one raw piece more weighs against a way (ways.ts); a cheaper way is put up when it saves so many and feeds on one of the most used. */
+  dear: N,
+  savedLeast: N,
+  savedTop: N,
 };

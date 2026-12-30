@@ -5,6 +5,9 @@
   "settings": {
     "mayor": {
       "know": {
+        "dear": 100,
+        "savedLeast": 500,
+        "savedTop": 4,
         "outpaced": 0.5,
         "unladen": 0.2,
         "foodDays": 1.5,

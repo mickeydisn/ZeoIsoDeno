@@ -173,6 +173,8 @@ export interface Ahead {
   people: number;
   /** Pieces to hold now: all that will be used before a new one could come (or in `ahead` minutes). */
   keep: number;
+  /** Pieces the goals take in all, held or not. */
+  use: number;
 }
 
 export interface Sequence {
@@ -210,7 +212,7 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
     ends.push(end += Math.max(HABITS.know.goalLeast, work / people));
     for (const [item, n, down] of told) {
       let x = items.get(item);
-      if (!x) items.set(item, x = { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep: 0 });
+      if (!x) items.set(item, x = { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep: 0, use: 0 });
       x.need += n;
       x.dues.push({ at: end - down, n });
     }
@@ -224,8 +226,9 @@ export function sequenceOf(lots: Lot[], ask: Ask & { speed?: number; load?: numb
   }
   for (const [item, dues] of whole) {
     const keep = dues.reduce((n, d) => n + (d.at <= (ask.ahead ?? lead(item)) ? d.n : 0), 0), x = items.get(item);
-    if (x) x.keep = keep;
-    else items.set(item, { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep });
+    const use = dues.reduce((n, d) => n + d.n, 0);
+    if (x) x.keep = keep, x.use = use;
+    else items.set(item, { item, source: ask.source(item), need: 0, lead: lead(item), dues: [], perMin: 0, people: 0, keep, use });
   }
   return { ends, items };
 }

@@ -221,7 +221,7 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   // what the graph says the town should make and hold, for the goal in hand and all those behind it (ideal.ts)
   const source = ways(brain), speed = HABITS.know.realPace;
   const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item), ahead: HABITS.stock.ahead });
-  const keep = keeps(brain, new Map([...plan.items].map(([item, x]) => [item, x.keep])));
+  const keep = keeps(brain, new Map([...plan.items].map(([item, x]) => [item, x.keep])), new Map([...plan.items].map(([item, x]) => [item, x.use])));
   const link = (item: string, seen: string[]): Link | null => {
     const need = bill.need.get(item) ?? 0, was = known.get(item);
     if (was || !need || seen.includes(item)) return was ?? null;

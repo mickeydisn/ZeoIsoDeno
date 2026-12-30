@@ -18,6 +18,7 @@ import { feeds, stretches, supplied } from "./daily.ts";
 import { makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
 import { capOf } from "./keep.ts";
+import { dear } from "./ways.ts";
 import type { Knowledge } from "./knowledge.ts";
 
 export interface Post {
@@ -105,22 +106,34 @@ export class Posts {
 
   /** Is all that makes something awaited shut by the plan? */
   private shut(): boolean {
-    return this.wanted().some((item) => {
+    return [...this.wanted(), ...this.goalItems()].some((item) => {
       const list = makersOf(this.k, item).flatMap((q) => this.table.get(q.id) ?? []);
       return list.length > 0 && list.every((x) => x.crew === 0);
     });
   }
 
+  /** What the goal in hand takes. */
+  private goalItems(): string[] {
+    const { k } = this, goal = k.goals[0]?.id ?? k.bill.monuments[0]?.id;
+    return k.outlook?.links.filter((l) => l.goal === goal).map((l) => l.item) ?? [];
+  }
+
   /** The awaited goods, those of the goal in hand, and all they are made of. */
   private chain(): Set<string> {
-    const { k } = this, goal = k.goals[0]?.id ?? k.bill.monuments[0]?.id;
+    const { k } = this;
     const out = new Set<string>(), go = (item: string) => {
       if (out.has(item)) return;
       out.add(item);
       for (const q of makersOf(k, item)) for (const c of k.p.def(q.build).workshop?.in ?? []) go(c.id);
     };
-    for (const item of [...this.wanted(), ...k.outlook?.links.filter((l) => l.goal === goal).map((l) => l.item) ?? []]) go(item);
+    for (const item of [...this.wanted(), ...this.goalItems()]) go(item);
     return out;
+  }
+
+  /** Do cheaper posts give what is awaited of it (ways.ts)? */
+  private dearer(q: Placed, { item, def }: { item: string; def: BuildDef }): boolean {
+    const { k } = this, lack = this.wanted().includes(item) ? Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - k.p.have(item)) / HABITS.demand.minutes : 0;
+    return dear(k, q, def, item, makersOf(k, item), lack, (d) => this.yield(d, item));
   }
 
   /** Pieces one person brings in a minute. */
@@ -148,7 +161,8 @@ export class Posts {
     let people = 0;
     this.trades.clear();
     for (const [t, list] of [...byTrade].sort(([a], [b]) => a.localeCompare(b))) {
-      const made = list.flatMap((q) => k.demand.makes(q)), food = foods.get(t) ?? 0;
+      // a dear way waits while a cheaper one stands and covers what is awaited
+      const made = list.flatMap((q) => k.demand.makes(q).filter((m) => !this.dearer(q, m))), food = foods.get(t) ?? 0;
       const sides = list.some((q) => k.demand.leaves(q)), first = made.some((x) => chain.has(x.item)), asked = made.some((x) => k.bill.need.has(x.item));
       let hands = 0;
       for (const { item, def } of made) {
