@@ -132,7 +132,8 @@ export class Quarters extends Next {
           this.sought.add(build);
           const act = this.more(waysTo(p.rules, d), 1, near);
           this.sought.delete(build);
-          if (act?.do === "pay" && !p.lacks(act.cost)) return act;
+          // (a new quarter that found no place lately holds nobody back: the one asked for is ordered meanwhile)
+          if (act?.do === "pay" && !p.lacks(act.cost) && !(act.sort === "quarter" && this.missed?.(act))) return act;
         }
         const deeper = look(there.flatMap((d) => d.workshop?.in.map((c) => c.id) ?? []));
         if (deeper) return deeper;
@@ -174,8 +175,8 @@ export class Quarters extends Next {
     return !this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id);
   }
 
-  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. (`_unused`: still passed by lever/trains.ts.) */
-  place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"], _unused?: string): Act {
+  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. */
+  place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"]): Act {
     const { p } = this;
     const run = function* (): Steps<boolean> {
       // nothing left of it round the city: far away, with its homes and all it needs

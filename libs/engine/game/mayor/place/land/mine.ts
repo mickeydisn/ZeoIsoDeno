@@ -13,6 +13,9 @@ import { PLAZA } from "../square.ts";
 import { DEPOSITS, NEXT_SEAM, TWICE } from "../landConfig.ts";
 import { dist } from "../../../common.ts";
 
+/** Worse than any distance to the city. */
+const OFF_SQUARE = 1e6;
+
 export class Mines extends Boxes {
   /** Where a quarter of mines was last found to stand, for each thing it digs. */
   private dug = new Map<string, Point>();
@@ -69,8 +72,10 @@ export class Mines extends Boxes {
 
     // what else this quarter could dig from the same place
     const also = [...new Set(def.grows!.kinds.flatMap((k) => k.near === "ore" ? p.def(k.gives!.work!.build).extractor?.item ?? [] : []))].filter((i) => i !== item).map((i) => about(i).filter((s) => dist(s, ore) < 60)).filter((l) => l.length);
-    const worth = (t: Point) => dist(t, this.camp) - TWICE * also.filter((l) => l.some(inReach(t))).length;
-    const plaza = this.plaza(PLAZA), listed = new Set<string>(), list: (Point & { worth: number })[] = [];
+    // the square is left clear when a mine can stand elsewhere, never at the price of the mine: its deposit does not move
+    const plaza = this.plaza(PLAZA), onSquare = (t: Point) => !outpost && cross(this.planned(def, t, false), plaza) ? OFF_SQUARE : 0;
+    const worth = (t: Point) => onSquare(t) + dist(t, this.camp) - TWICE * also.filter((l) => l.some(inReach(t))).length;
+    const listed = new Set<string>(), list: (Point & { worth: number })[] = [];
     for (const s of seams) {
       for (let x = s.x - reach; x <= s.x + reach; x++) {
         for (let y = s.y - reach; y <= s.y + reach; y++) {
@@ -78,7 +83,7 @@ export class Mines extends Boxes {
           if (listed.has(k)) continue;
           listed.add(k);
           const t = { x, y };
-          if (Number.isNaN(level(x, y)) || this.bad.has(`${def.id} ${k}`) || !revealed(p.s, p.rules, x, y) || (!outpost && cross(this.planned(def, t, false), plaza)) || !joins(t)) continue;
+          if (Number.isNaN(level(x, y)) || this.bad.has(`${def.id} ${k}`) || !revealed(p.s, p.rules, x, y) || !joins(t)) continue;
           list.push({ x, y, worth: worth(t) });
         }
       }

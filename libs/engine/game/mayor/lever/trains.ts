@@ -54,7 +54,7 @@ export class Trains extends Lay {
       if (!seat || !p.land.beyond(seat)) continue;
       const gates = this.open ? null : chain(p, set.needs);
       if (gates?.length) out.push({ item, short, act: { do: "study", gates } });
-      else if (this.open) out.push({ item, short, act: { ...p.quarters.place(way.grow, item, undefined, undefined, way.kind.id) as Pay, cost: p.quarters.afar?.price(way.grow, item) ?? [] } });
+      else if (this.open) out.push({ item, short, act: { ...p.quarters.place(way.grow, item) as Pay, cost: p.quarters.afar?.price(way.grow, item) ?? [] } });
     }
     return out;
   }
