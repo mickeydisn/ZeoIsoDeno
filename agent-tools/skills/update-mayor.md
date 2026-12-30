@@ -37,6 +37,8 @@ counted in the journals, duplicates, time spent), both without editing; the lead
   were once blocked, in under a minute. A broken invariant stops the commit.
 - The coding agent plays no before/after games: it makes its change and stops. The next round and its history
   (below) judge it. At most one short round, by the lead, when a change is doubtful.
+  **Time box, written in every brief: 15 minutes in all, 5 replayed game minutes at most, no trace after the cause is
+  known.** Out of time: hand back the simplest rule, or the cause without a rule.
 - Once, at the end, under 3 minutes in all: `deno task check`, `deno task configs:check`, the mayor tests named in the
   task, and `agent-tools/simulations/moments.ts` only if the choices must stay the same. A script may load a save and
   advance it a few minutes. The agent says what it did not verify.
