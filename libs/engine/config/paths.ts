@@ -64,15 +64,6 @@ export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
 /** Version written in every iso-config/generator-map/<name>/*.json file. */
 export const MAP_CONF_VERSION = 1;
 
-/**
- * Animation variants (Animation Variants app, generator-animation): one JSON
- * per character variant: how to find each body part in the reference sheets
- * (colours, place in the body), and how to change it (colour, size, style).
- */
-export const ANIM_CONF_DIR = `${CONF_DIR}/generator-animation`;
-/** Version written in every iso-config/generator-animation/*.json file. */
-export const ANIM_CONF_VERSION = 1;
-
 /** Voxel Environment (apps/asset-voxel-env): models (recipes) and sheets (the PNGs made from them). */
 export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
 export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
@@ -83,10 +74,6 @@ export const VOXEL_SINGLE_DIR = `${CONF_DIR}/asset-voxel-building`;
 /** 3D building kits: a shape (a recipe and its settings) and its sets of colours. */
 export const VOXEL_BUILDING_KITS_DIR = `${CONF_DIR}/asset-voxel-building-kit`;
 export const VOXEL_BUILDING_CONF_VERSION = 1;
-/** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
-export const ANIM_REF_DIR = "apps/generator-animation/image-reference";
-/** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */
-export const ANIM_EXPORT_DIR = "perso-variants";
 
 /** Asset PNG sheets. A config's `src` is relative to this folder. */
 export const ASSET_DIRECTORY_PATH = "img/asset-opti";

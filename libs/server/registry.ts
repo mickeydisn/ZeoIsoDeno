@@ -4,7 +4,6 @@
  * handler (and its builder, if it makes files) next to its server code, and
  * list them here.
  */
-import { ANIM_HANDLERS } from "./anim/configHandler.ts";
 import { ASSET_BUILDERS } from "./asset/builders.ts";
 import { ASSET_HANDLERS } from "./asset/configHandler.ts";
 import { BUILDING_BUILDERS } from "./building/builders.ts";
@@ -27,7 +26,6 @@ import type { DomainId } from "@iso-engine/registry/domains.ts";
 export const CONFIG_HANDLERS: DomainHandlers = {
   ...VOXEL_HANDLERS,
   ...ASSET_HANDLERS,
-  ...ANIM_HANDLERS,
   ...RIG_HANDLERS,
   ...RECIPE_HANDLERS,
   ...MAP_HANDLERS,

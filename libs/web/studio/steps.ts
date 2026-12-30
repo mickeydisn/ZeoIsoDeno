@@ -1,13 +1,12 @@
 /// <reference lib="dom" />
-/** The path of the four building tools, in the header of each: a graph, kits in 3D and 2D, then the building. */
+/** The path of the three building tools, in the header of each: a graph, the kits, then the building. */
 import { h } from "../dom.ts";
 import { appHref } from "../appNav.ts";
 
 export const BUILDING_STEPS = [
-  { id: "generator-building-graph", name: "Graph", what: "Where walls, fences and paths may grow" },
-  { id: "asset-voxel-building-kit", name: "3D kits", what: "The shape and colours of one layer, in 3D" },
-  { id: "asset-building-kit", name: "2D kits", what: "The pictures of one layer" },
-  { id: "building-config", name: "Building", what: "A graph + kits + colours + growth: a building of the game" },
+  { id: "generator-building-graph", name: "Graphe", what: "Où poussent murs, clôtures et chemins" },
+  { id: "asset-voxel-building-kit", name: "Kits", what: "La forme, les couleurs et les images d'une couche" },
+  { id: "building-config", name: "Bâtiment", what: "Graphe + kits + couleurs + croissance : un bâtiment du jeu" },
 ] as const;
 export type StepId = typeof BUILDING_STEPS[number]["id"];
 

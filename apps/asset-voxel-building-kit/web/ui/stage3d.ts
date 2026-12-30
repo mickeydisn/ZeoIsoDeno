@@ -10,10 +10,9 @@ import { kitPreview } from "@iso-engine/generator/building/assemble/preview.ts";
 import type { BuildingView3d } from "../../../../libs/3d/buildingView.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { button, number, segmented } from "../../../../libs/web/ui/controls.ts";
-import type { Studio } from "../../../../libs/web/studio/studio.ts";
-import { openColors } from "./colors.ts";
+import type { Ctx } from "./ctx.ts";
 
-const SIZES = [{ value: "3", label: "Small" }, { value: "12", label: "Medium" }, { value: "40", label: "Large" }];
+const SIZES = [{ value: "3", label: "Petit" }, { value: "12", label: "Moyen" }, { value: "40", label: "Grand" }];
 /** Between two variants of a piece shown alone, in tiles. */
 const GAP = 1.5;
 
@@ -29,12 +28,12 @@ export class StageView {
   private drawn = "";
   private timer = 0;
 
-  constructor(private readonly studio: Studio<KitConf>) {}
+  constructor(private readonly studio: Ctx<KitConf>) {}
 
   /** Each piece the kit draws, with the faces of its variants. */
   private faces(): { id: string; variants: ColoredFace[][] }[] {
     const { conf, current, envModels } = this.studio;
-    const look = kitLook(current, conf, openColors(this.studio) || undefined, 1);
+    const look = kitLook(current, conf, this.studio.part || undefined, 1);
     return planTiles(look, kitTiles(kitRole(conf)), { [current]: conf }).plans.map((p) => ({
       id: p.tile,
       variants: Array.from({ length: KIT_VARIANTS }, (_, v) => tileFaces(look, p, v, envModels)),
@@ -44,27 +43,27 @@ export class StageView {
   render(host: HTMLElement): void {
     const { studio } = this, { prefs, conf, current, lib } = studio;
     if (this.pieces.parentElement !== host) host.replaceChildren(this.bar, this.pieces, h("div", { class: "st-views" }, this.pane));
-    const seed = Number(prefs.seed ?? 1), grow = Number(prefs.grow ?? 12), colors = openColors(studio);
+    const seed = Number(prefs.seed ?? 1), grow = Number(prefs.grow ?? 12), colors = studio.part;
     const all = this.faces(), alone = all.find((p) => p.id === prefs.piece);
     const set = (p: Record<string, unknown>) => (studio.setPrefs(p), studio.renderStage());
     this.bar.replaceChildren(
-      ...(alone ? [button("Show them together", () => set({ piece: "" })), h("span", { class: "hint" }, `${pieceInfo(alone.id)?.label}: its ${KIT_VARIANTS} variants`)] : [
-        segmented(SIZES, String(grow), (v) => set({ grow: Number(v) }), "Size of the preview"),
-        h("label", null, "Seed", number(seed, (v) => set({ seed: v }), { min: 0 })),
-        button("Another one", () => set({ seed: Math.floor(Math.random() * 1e6) }), { title: "Another layout, other details" }),
+      ...(alone ? [button("Tout voir", () => set({ piece: "" })), h("span", { class: "hint" }, `${pieceInfo(alone.id)?.label} : ses ${KIT_VARIANTS} variantes`)] : [
+        segmented(SIZES, String(grow), (v) => set({ grow: Number(v) }), "Taille de l'aperçu"),
+        h("label", null, "Graine", number(seed, (v) => set({ seed: v }), { min: 0 })),
+        button("Une autre", () => set({ seed: Math.floor(Math.random() * 1e6) }), { title: "Autre plan, autres détails" }),
       ]),
     );
     this.pieces.replaceChildren(...all.map(({ id, variants }) => {
       const empty = !variants.some((v) => v.length);
       const info = pieceInfo(id)!, canvas = this.thumbs.get(id) ?? this.thumbs.set(id, h("canvas", { width: 192, height: 192 })).get(id)!;
-      const b = h("button", { type: "button", class: `kit-piece${id === alone?.id ? " is-active" : ""}${empty ? " is-empty" : ""}`, title: empty ? `${info.what}: this recipe draws nothing there` : `${info.what}. Click to see it alone` }, canvas, h("span", null, info.label), empty && h("small", null, "nothing here"));
+      const b = h("button", { type: "button", class: `kit-piece${id === alone?.id ? " is-active" : ""}${empty ? " is-empty" : ""}`, title: empty ? "Rien à cet endroit" : "Cliquer pour la voir seule" }, canvas, h("span", null, info.label), empty && h("small", null, "rien ici"));
       b.addEventListener("click", () => set({ piece: id === alone?.id ? "" : id }));
       return b;
     }));
     this.drawThumbs(`${current}|${colors}|${JSON.stringify([conf.params, conf.palette, conf.colors?.[colors]])}`, all);
 
     if (!this.view) {
-      this.msg.textContent = "Loading 3D…";
+      this.msg.textContent = "Chargement 3D…";
       if (this.loading) return;
       this.loading = true;
       studio.run(async () => {

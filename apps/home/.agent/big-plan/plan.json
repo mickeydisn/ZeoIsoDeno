@@ -1608,7 +1608,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "apps/asset-voxel-building-kit/web/ui/stage.ts",
+            "apps/asset-voxel-building-kit/web/ui/stage3d.ts",
             "apps/asset-voxel-env/web/ui/stage.ts"
           ],
           "detail": "Preuve : structure_test.ts, no_3d_test.ts, rigger_test.ts."
@@ -1826,16 +1826,6 @@
             "apps/generator-map"
           ],
           "detail": "app.ts de generator-map fait encore 609 lignes."
-        },
-        {
-          "id": "anim",
-          "title": "generator-animation : app.ts",
-          "state": "done",
-          "effort": "S",
-          "where": [
-            "apps/generator-animation"
-          ],
-          "detail": "Preuve : fichiers sous 400 lignes ; anim_app_test.ts, rigger_test.ts."
         },
         {
           "id": "rigger",

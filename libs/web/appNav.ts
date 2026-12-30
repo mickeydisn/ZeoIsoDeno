@@ -168,19 +168,11 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Building",
   },
   {
-    id: "asset-building-kit",
-    icon: "🧱",
-    name: "2D Building Kits",
-    path: "/asset-building-kit/",
-    hint: "The pictures of one layer: walls, corners, doors",
-    section: "Building",
-  },
-  {
     id: "asset-voxel-building-kit",
-    icon: "🏢",
-    name: "3D Building Kits",
+    icon: "🧱",
+    name: "Kits",
     path: "/asset-voxel-building-kit/",
-    hint: "The shape of one layer, in several colours, and its 2D version",
+    hint: "Les couches des bâtiments, en 2D et en 3D",
     section: "Building",
   },
   {
@@ -190,15 +182,6 @@ export const APP_LINKS: readonly AppLink[] = [
     path: "/generator-city/",
     hint: "Roads and buildings of a city, on a preview map",
     section: "City",
-  },
-  {
-    id: "generator-animation",
-    icon: "🏃",
-    name: "Animation Variants",
-    path: "/generator-animation/",
-    hint:
-      "Character variants of the reference animations: colour, size, style of each body part",
-    section: "Other",
   },
 ];
 

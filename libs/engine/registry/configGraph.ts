@@ -54,10 +54,8 @@ const READS: ConfigReads = {
     return all.filter((m) => m.domain === "asset-voxel-model" && models.has(m.name)).map((m) => configKey(m.domain, m.name));
   },
   "asset-sheet-editor": (e, all) =>
-    // An animation variant exports its sheets into img/asset-gen/<exportDir>; a Voxel Environment sheet into its out
-    // folder; a 3D building kit drawn in 2D into voxel-kit.
+    // A Voxel Environment sheet exports into its out folder; a 3D building kit drawn in 2D into voxel-kit.
     all.filter((v) =>
-      (v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name) ||
       (v.domain === "asset-voxel-env" && voxelGenDir(v.value) === genDir(e.name)) ||
       (v.domain === "asset-voxel-building-kit" && genDir(VOXEL_KIT_GEN_DIR) === genDir(e.name))
     ).map((v) => configKey(v.domain, v.name)),

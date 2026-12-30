@@ -1,13 +1,10 @@
-# 3D Building Kits (`/asset-voxel-building-kit/`)
+# Kits (`/asset-voxel-building-kit/`)
 
-Layer kits for the building graph only. The single buildings of the 3D game are in `asset-voxel-building` (Voxel Building).
+The layer kits of the building graph, to look at: the list, then the 3D shape and colours or the 2D pictures of a kit.
+Nothing is edited here. `/asset-building-kit/` redirects here.
 
-The shape of one layer of a building (house, hut, fence, corridor, yard) in 3D: a recipe with its parameters, its own
-colours and named sets of colours over them. Each save draws it for the 2D game too, in every set
-(`libs/server/building/kit2d.ts`).
+How the building tools work together: `apps/building-config/README.md`.
 
-How the four building tools work together: `apps/building-config/README.md`.
-
-- Configs: `iso-config/asset-voxel-building-kit/`
-- Page: `web/` · ui/colors.ts, ui/shape.ts, ui/kit.ts (settings), ui/stage.ts (the kit on a small building)
+- Configs: `iso-config/asset-voxel-building-kit/` (3D), `iso-config/asset-building-kit/` (2D, drawn from the 3D kits)
+- Page: `web/` · main.ts (list, tabs), ui/stage3d.ts, ui/stage2d.ts, ui/infos.ts (right menu, read only)
 - Format and assembly: `libs/engine/generator/building/assemble/`

@@ -350,18 +350,6 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
-        path: "libs/engine/generator/anim",
-        title: "Animation variants",
-        role: "New character variants from reference animation sheets, by maths only (segment, recolour, restyle).",
-        imports: "L4: engine core, config.",
-        features: [
-          { name: "Segment", what: "Find the body parts of every cell of a sheet.", where: ["libs/engine/generator/anim/segment.ts"] },
-          { name: "Clean and palette", what: "Denoise a reference sheet; k-means palette in OKLab.", where: ["libs/engine/generator/anim/clean.ts", "libs/engine/generator/anim/palette.ts", "libs/engine/generator/anim/color.ts"] },
-          { name: "Render a variant", what: "Recolour, move, hide parts, then pixelate / posterize / outline.", where: ["libs/engine/generator/anim/render.ts", "libs/engine/generator/anim/tidy.ts"] },
-          { name: "Variant model", what: "Defaults and checks of a stored variant.", where: ["libs/engine/generator/anim/model.ts", "libs/engine/generator/anim/types.ts"] },
-        ],
-      },
-      {
         path: "libs/engine/saves",
         title: "Save files",
         role: "A saved game as a file of the project (iso-saves/): its shape, checks, fingerprint and text.",
@@ -463,7 +451,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Config pipeline", what: "When a config or image changes, rebuild what reads it (builders render sheets).", where: ["libs/server/config/pipeline.ts", "libs/server/registry.ts"] },
           { name: "Asset and config files", what: "Asset config files, asset image routes, map and voxel config readers.", where: ["libs/server/asset/assetConfigFiles.ts", "libs/server/asset/assetRoutes.ts", "libs/server/map/", "libs/server/voxel/"] },
           { name: "Game rules files", what: "Reads the phase files of iso-config/game-rules and puts them together as the text the game reads.", where: ["libs/server/rules/gameRules.ts"] },
-          { name: "Domains", what: "registry.ts lists what the generic config code does for each domain; one configHandler.ts (and builders.ts) per <domain>/.", where: ["libs/server/registry.ts", "libs/server/config/handler.ts", "libs/server/config/builder.ts", "libs/server/anim/configHandler.ts", "libs/server/city/configHandler.ts"] },
+          { name: "Domains", what: "registry.ts lists what the generic config code does for each domain; one configHandler.ts (and builders.ts) per <domain>/.", where: ["libs/server/registry.ts", "libs/server/config/handler.ts", "libs/server/config/builder.ts", "libs/server/city/configHandler.ts"] },
           { name: "Asset writes", what: "The one writer of the asset configs; the file helpers the apps' configFiles.ts share.", where: ["libs/server/assetWrites.ts", "libs/server/files.ts"] },
         ],
       },
@@ -659,9 +647,9 @@ export const DOC_GROUPS: DocGroup[] = [
         features: [
           { name: "Iso game 2", what: "The full game in 2D iso: with its own saves (prefix iso2.) and saved world, and the creation mode (create.html); its scene answers the play controller of libs/web/gameUi.", where: ["apps/game-iso2/serve.ts", "apps/game-iso2/web/", "apps/game-iso2/web/js/play/"] },
           { name: "Worlds and rules", what: "Read-only top view of saved worlds; game rules.", where: ["apps/game-world/", "apps/game-rules/"] },
-          { name: "Generators", what: "Map, city, building graph and animation generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/", "apps/generator-animation/"] },
+          { name: "Generators", what: "Map, city and building graph generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/"] },
           { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel building (single buildings), voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-building/", "apps/asset-voxel-rigger/"] },
-          { name: "Building tools", what: "2D and 3D kits and the buildings that join them.", where: ["apps/asset-building-kit/", "apps/asset-voxel-building-kit/", "apps/building-config/"] },
+          { name: "Building tools", what: "The kits and the buildings that join them.", where: ["apps/asset-voxel-building-kit/", "apps/building-config/"] },
           { name: "Demo Dungeon", what: "The dungeons of the seven ages in 3D, in the view of the game: one is chosen with its size, it appears, and one walks in it.", where: ["apps/demo-dungeon/serve.ts", "apps/demo-dungeon/web/js/pack.ts", "apps/demo-dungeon/web/js/scene.ts"] },
           { name: "Le jeu, âge par âge", what: "The researches, the story, the quarters with their blocks and bonuses, the recipes, and the shapes and tiles of each block: computed in the page from the rules and the building configs; a button draws every picture of the quarters again.", where: ["apps/quarter-inventory/web/pages/guide.ts", "apps/quarter-inventory/web/pages/pages.ts", "apps/quarter-inventory/web/blocks/inventory.ts"] },
           { name: "Parties et maire", what: "A saved game read (state, problems, journal), how the automatic mayor decides and what it wants of this game, its council, the tests run from the page and a Markdown report for an agent.", where: ["apps/game-mayor/serve.ts", "apps/game-mayor/analysis/", "apps/game-mayor/server/", "apps/game-mayor/tools/", "apps/game-mayor/web/", "agent-tools/skills/read-game-report.md"] },
@@ -683,7 +671,7 @@ export const DOC_GROUPS: DocGroup[] = [
         features: [
           { name: "Game", what: "One rules file per age; the look of the voxel rigger.", where: ["iso-config/game-rules/", "iso-config/3d-rig/"] },
           { name: "Assets", what: "Sheets, rows and labels of the sprites; voxel models and kits.", where: ["iso-config/asset-composer/", "iso-config/asset-manager/", "iso-config/asset-sheet-editor/", "iso-config/asset-voxel-env/", "iso-config/asset-voxel-building-kit/", "iso-config/asset-building-kit/"] },
-          { name: "Generators", what: "Maps, cities, buildings (graph, recipes, configs), animations.", where: ["iso-config/generator-map/", "iso-config/generator-city/", "iso-config/generator-building-graph/", "iso-config/generator-building-recipe/", "iso-config/building-config/", "iso-config/generator-animation/"] },
+          { name: "Generators", what: "Maps, cities, buildings (graph, recipes, configs).", where: ["iso-config/generator-map/", "iso-config/generator-city/", "iso-config/generator-building-graph/", "iso-config/generator-building-recipe/", "iso-config/building-config/"] },
         ],
       },
       {

@@ -9,7 +9,6 @@
  * A new domain: add it here, then its server handler (libs/server/registry.ts).
  */
 import {
-  ANIM_CONF_DIR,
   ASSET_CONF_DIR,
   BUILDING_CONF_DIR,
   BUILDING_GRAPH_DIR,
@@ -41,7 +40,6 @@ export const CONFIG_DOMAIN_IDS = [
   "asset-composer",
   "asset-manager",
   "3d-rig",
-  "generator-animation",
   "generator-map",
   "generator-building-theme",
   "generator-building-recipe",
@@ -67,7 +65,6 @@ export const CONFIG_DOMAINS: Record<DomainId, ConfigDomainInfo> = {
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
   "3d-rig": { dir: RIG_CONF_DIR, label: "Voxel Rigger look", dependsOn: [] },
-  "generator-animation": { dir: ANIM_CONF_DIR, label: "Animation Variants", dependsOn: [] },
   "generator-map": {
     dir: MAP_CONF_DIR,
     label: "Map Generator",

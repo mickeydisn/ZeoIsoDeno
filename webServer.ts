@@ -11,7 +11,6 @@ import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
 import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
 import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
 import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
-import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
 import { buildingConfigRouter } from "./apps/building-config/serve.ts";
 import { demoDungeonRouter } from "./apps/demo-dungeon/serve.ts";
 import { quarterInventoryRouter } from "./apps/quarter-inventory/serve.ts";
@@ -20,7 +19,6 @@ import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { gameRulesRouter } from "./apps/game-rules/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
-import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { soundRouter } from "./apps/generator-sound/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
@@ -111,8 +109,8 @@ app.use(voxelBuildingRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
 
-// The buildings, a tool for each layer of configs: the graph, the 3D kits, the 2D kits, then the building itself.
-for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter, buildingConfigRouter]) {
+// The buildings, a tool for each layer of configs: the graph, the kits, then the building itself.
+for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingConfigRouter]) {
   app.use(r.routes());
   app.use(r.allowedMethods());
 }
@@ -130,9 +128,6 @@ app.use(toolsCityRouter.routes());
 app.use(toolsCityRouter.allowedMethods());
 app.use(mapGeneratorRouter.routes());
 app.use(mapGeneratorRouter.allowedMethods());
-// /generator-animation/  (Animation Variants: recolour / resize body parts of the reference animations)
-app.use(animGeneratorRouter.routes());
-app.use(animGeneratorRouter.allowedMethods());
 // /generator-sound/  (Sound Workshop: sound effects made by calculation)
 app.use(soundRouter.routes());
 app.use(soundRouter.allowedMethods());
