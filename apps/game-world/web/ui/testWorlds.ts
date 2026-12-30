@@ -1,6 +1,6 @@
 /** "Mondes de test": the games of the mayor's test rounds, by round, to open on the map like any save. Read only. */
 import { h } from "../../../../libs/web/dom.ts";
-import { byRound, reportLink, roundName, worldFacts } from "../../../../libs/web/testWorlds.ts";
+import { byRound, gameLink, reportLink, roundName, worldFacts } from "../../../../libs/web/testWorlds.ts";
 import type { LandWorlds } from "../../../../libs/server/play/testWorlds.ts";
 import type { SaveSource } from "../saves/source.ts";
 
@@ -24,7 +24,7 @@ export async function mountTestWorlds(host: HTMLElement, open: (source: SaveSour
   let wanted: SaveSource | undefined;
   const card = (l: LandWorlds): HTMLElement => {
     const select = h("select", { attrs: { "aria-label": "Moment" } }, ...l.moments.map((m) => h("option", { value: m.id }, m.label)));
-    const report = h("a", null, "Voir son rapport"), box = h("div", { class: "test-world" });
+    const report = h("a", null, "Voir son rapport"), play = h("a", null, "Ouvrir dans le jeu"), box = h("div", { class: "test-world" });
     const source = (): SaveSource => {
       const id = select.value;
       clear();
@@ -36,9 +36,10 @@ export async function mountTestWorlds(host: HTMLElement, open: (source: SaveSour
     };
     const asked = l.moments.find((m) => `test:${m.id}` === address);
     if (asked) select.value = asked.id;
-    report.href = reportLink(select.value);
-    select.addEventListener("change", () => (report.href = reportLink(select.value), open(source())));
-    box.append(h("button", { type: "button", onclick: () => open(source()) }, h("b", null, l.land), h("small", null, worldFacts(l))), h("div", null, select, report));
+    const link = () => (report.href = reportLink(select.value), play.href = gameLink(select.value));
+    link();
+    select.addEventListener("change", () => (link(), open(source())));
+    box.append(h("button", { type: "button", onclick: () => open(source()) }, h("b", null, l.land), h("small", null, worldFacts(l))), h("div", null, select, report, play));
     cards.push(box);
     if (asked) wanted = source();
     return box;

@@ -1,6 +1,6 @@
 /** The test worlds in the list of games, apart from the player's own, and the choice of their moment. */
 import { h } from "../../../libs/web/dom.ts";
-import { byRound, mapLink, roundName, worldFacts } from "../../../libs/web/testWorlds.ts";
+import { byRound, gameLink, mapLink, roundName, worldFacts } from "../../../libs/web/testWorlds.ts";
 import type { LandWorlds } from "../../../libs/server/play/testWorlds.ts";
 import type { SaveRow } from "../server/saves.ts";
 
@@ -32,5 +32,5 @@ export function worldCards(lands: LandWorlds[], file: string, pick: (file: strin
       b.addEventListener("click", () => pick(at));
       return b;
     })),
-  ]), ...landOf(lands, file) ? [h("p", null, h("a", { href: mapLink(file.slice(PREFIX.length)) }, "Voir ce monde sur la carte"))] : []];
+  ]), ...landOf(lands, file) ? [h("p", null, h("a", { href: mapLink(file.slice(PREFIX.length)) }, "Voir ce monde sur la carte"), " · ", h("a", { href: gameLink(file.slice(PREFIX.length)) }, "Ouvrir une copie dans le jeu"))] : []];
 }

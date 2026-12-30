@@ -10,3 +10,5 @@ export const byRound = (lands: LandWorlds[]): LandWorlds[][] => [...Map.groupBy(
 
 export const reportLink = (id: string) => `/game-mayor/?onglet=historique&partie=${encodeURIComponent(`monde:${id}`)}`;
 export const mapLink = (id: string) => `/game-world/#${encodeURIComponent(`test:${id}`)}`;
+/** Opens a copy of it in the game. */
+export const gameLink = (id: string) => `/game-iso2/?monde=${encodeURIComponent(id)}&direct`;

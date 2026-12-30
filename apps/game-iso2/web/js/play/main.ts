@@ -36,6 +36,7 @@ import { Curtain } from "./scene/curtain.ts";
 import { LandIso } from "./land/landIso.ts";
 import { PerfMeter } from "./speed/perfMeter.ts";
 import { leaveNote } from "./saveMenu/note.ts";
+import { openTestWorld } from "./saveMenu/openWorld.ts";
 import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
 import { SceneIso } from "./scene/sceneIso.ts";
 import { StageIso } from "./scene/stageIso.ts";
@@ -71,6 +72,7 @@ function listenView(client: SceneClient): void {
 }
 
 async function start(): Promise<void> {
+  await openTestWorld();
   const [plants, maps, towns] = await Promise.all([
     fetchJson<PlantFiles>("/asset-voxel-env/api/state", { cache: "no-store" }),
     fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/generator-map/api/state", { cache: "no-store" }),
