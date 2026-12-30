@@ -46,12 +46,6 @@ export const WIDEST = 3;
 /** When the city is full: how much of a new quarter's box may lie on land another one keeps for its growth. */
 export const SQUEEZE = 0.1;
 
-/** The same for a quarter of mines. */
-export const CROWDED = 0.35;
-
-/** Places tried about one deposit, at most. */
-export const MINE_TRIES = 60;
-
 /** What a second deposit in reach of the same mines is worth, in tiles. */
 export const TWICE = 15;
 

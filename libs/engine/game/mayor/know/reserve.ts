@@ -1,4 +1,4 @@
-/** The stocks kept for one line of trains (track, stops, depot, train), filled before the train and after each line. */
+/** The stocks kept for one line of trains (track, stops, depot, train), asked before the train, kept from its age on and after each line. */
 import { bill } from "../../mono/lay.ts";
 import type { Stack } from "../../types.ts";
 import type { Pay } from "../act/option.ts";
@@ -12,6 +12,9 @@ const VITAL = new Set(["food", "beds", "fire", "carriers", "power", "room", "nur
 /** Steps down the recipes of what is kept. */
 const DEEP = 4;
 
+/** Is the reserve kept from the orders? Before the age of the train it only fills from what they leave. */
+export const held = (k: Knowledge): boolean => k.p.s.age >= HABITS.lever.trainFrom;
+
 export function reserve(k: Knowledge): Stack[] {
   const { p } = k, set = p.rules.settings.mono, h = HABITS.lever, line = k.memory.line;
   const study = set && p.rules.unlocks.find((u) => u.id === set.needs);
@@ -20,7 +23,9 @@ export function reserve(k: Knowledge): Stack[] {
   const train = bill([set.train, 1], [set.wagon, Math.min(h.wagons, set.maxWagons)]), up = Math.round(h.lineTiles * h.lineRaised);
   const cost = line ? bill(...line.prices.slice(line.done).map((c): [Stack[], number] => [c, 1]), [train, 1])
     : k.planned ?? bill([set.ground, h.lineTiles - up], [set.raised, up], [set.station, 1], [set.stop, 1], [set.depot, 1], [train, 1]);
-  return cost.map(({ id, n }) => ({ id, n: Math.ceil(n * (1 + h.lineMargin)) }));
+  // before the age of the train only a part is asked of those who make it
+  const part = held(k) ? 1 : h.lineEarly;
+  return cost.map(({ id, n }) => ({ id, n: Math.ceil(n * (1 + h.lineMargin) * part) }));
 }
 
 /** The things of the reserve and all they are made of: what brings them may spend it. */

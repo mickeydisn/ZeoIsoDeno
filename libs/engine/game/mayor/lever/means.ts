@@ -30,6 +30,7 @@ export const SAYS: Record<Cause, string> = {
   spent: "il n'y a plus rien à prendre autour des postes, et aucun autre gisement connu ni atteignable",
   cut: "sa mine est loin de toute rue et aucune voie ne la relie encore",
   hands: "personne n'est libre pour ses postes",
+  seats: "des postes restent vides, leur équipe suffit pour l'instant",
   places: "aucun poste de plus ne trouve de place, ni ici ni sur un autre gisement connu",
   enough: "ses postes ont assez produit pour l'instant",
   room: "les réserves n'ont plus de place pour lui",
@@ -81,7 +82,7 @@ export class Means {
       if (act && this.fresh(item, act)) return this.kept(item, act);
     }
     if (up !== undefined) return typeof up === "string" ? up : null;
-    return ["site", "enough", "input", "hands"].includes(why.cause) ? null : `${SAYS[why.cause]}${this.said(item)}`;
+    return ["site", "enough", "input", "hands", "seats"].includes(why.cause) ? null : `${SAYS[why.cause]}${this.said(item)}`;
   }
 
   /** Not one that found no place a moment ago, nor one that brought nothing. */

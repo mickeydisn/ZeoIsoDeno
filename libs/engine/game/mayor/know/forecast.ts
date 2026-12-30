@@ -5,7 +5,7 @@
  */
 import { carryOf, postsFactor } from "../../research/effects.ts";
 import { tableBuilds } from "../../work/tableWork.ts";
-import { placesOf } from "../../conf.ts";
+import { placesOf, wantedOf } from "../../conf.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import { currentObjective, holds } from "../../goals/objectives.ts";
 import type { BuildDef, GameState, ObjectiveDef, Placed } from "../../types.ts";
@@ -149,8 +149,10 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
   // half of what they can hold lies there, and an eighth of a day took less away
   const room = live.reduce((n, q) => n + (p.def(q.build).workshop?.outCap ?? 0), 0);
   if (room && p.shelved(item) >= room / 2 && brain.hauls.jam(item) > 0.5 && p.roomOf(item) >= STORE_STACK) return { cause: "carriers", by: stand[0].build };
-  const places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-  if (crew.length < places * 0.7) return { cause: "hands", by: stand[0].build };
+  // hands lack when fewer came than the mayor asked (crews.ts), not when he left places empty himself
+  const places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0), wanted = live.reduce((n, q) => n + (q.conf?.off ? 0 : wantedOf(p.def(q.build), q)), 0);
+  if (crew.length < wanted * 0.7) return { cause: "hands", by: stand[0].build };
+  if (crew.length < places * 0.7) return { cause: "seats", by: stand[0].build };
   return { cause: "places", by: stand[0].build };
 }
 

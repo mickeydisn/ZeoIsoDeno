@@ -1,16 +1,15 @@
 /** Where a quarter goes: by the plan, in a block of streets, or in a free box. */
 import type { CityPlan } from "../cityPlan.ts";
 import type { Islets } from "../islets.ts";
-import { Boxes } from "./box.ts";
+import { Mines } from "./mine.ts";
 import type { Spot } from "./ground.ts";
-import { revealed } from "../../../land/fog.ts";
 import type { BuildDef, Point } from "../../../types.ts";
 import { familyOf, gap, ofTown } from "../../../cityMayor/plan/town.ts";
 import { type Box } from "../../../streets/plots.ts";
-import { digsOre, DEPOSITS, QUARTERS, SPREAD, WIDEST, SQUEEZE, CROWDED, TRIALS, ANSWERS, ALL_TRIALS, ALL_ANSWERS, VITAL, BY_STREET, LINK } from "../landConfig.ts";
+import { digsOre, QUARTERS, SPREAD, WIDEST, SQUEEZE, TRIALS, ANSWERS, ALL_TRIALS, ALL_ANSWERS, VITAL, BY_STREET, LINK } from "../landConfig.ts";
 import { dist } from "../../../common.ts";
 
-export abstract class Search extends Boxes {
+export abstract class Search extends Mines {
   abstract readonly plan: CityPlan;
   abstract readonly islets: Islets;
 
@@ -66,6 +65,8 @@ export abstract class Search extends Boxes {
 
   protected seek(def: BuildDef, from: Point, held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, asked?: string): Spot | null {
     if (this.lit) return this.byPole(def, held);
+    // a mine has no choice: its deposit is where it is
+    if (def.grows!.kinds.some((k) => k.near === "ore")) return this.mineSpot(def, held, outpost, asked ?? "stone");
     // the pickers stand by what they take, the street comes to them
     if (def.id.startsWith("grow_harvest") && !outpost && from === this.camp) {
       const spot = this.boxSpot(def, from, held, outpost, asked, 0, QUARTERS);
@@ -75,7 +76,7 @@ export abstract class Search extends Boxes {
     const touches = (t: Point) => this.townLands().some((o) => gap(o, this.planned(def, t, false)) <= LINK);
     const islet = outpost || from !== this.camp ? null : this.islets.find(def);
     if (islet && (!town || touches(islet)) && !this.round(islet)) return { ...islet, cells: [islet], road: [] };
-    const planned = outpost || from !== this.camp || def.grows!.kinds.some((k) => k.near === "ore") ? null : this.plan.quarter(def, asked);
+    const planned = outpost || from !== this.camp ? null : this.plan.quarter(def, asked);
     const along = planned && { ...planned, cells: [planned], road: [] };
     // one far round the water is compared with the free ground instead
     if (along && (!town || touches(along)) && !this.round(along)) {
@@ -86,17 +87,7 @@ export abstract class Search extends Boxes {
     // the places refused out of town do not count against those of the town
     this.search.failed = 0;
     const far = QUARTERS + this.spread() + this.limit.more, at = (reach: number, lap: number) => this.boxSpot(def, from, held, outpost, asked, lap, reach);
-    // a mine has no choice: its deposit is where it is
-    const mines = def.grows!.kinds.some((k) => k.near === "ore"), item = asked ?? "stone";
-    let boxed = at(QUARTERS, 0) ?? (far > QUARTERS && !mines ? at(far, 0) : null) ?? at(far, mines ? CROWDED : SQUEEZE);
-    // no room by this deposit: the next one, farther, with its road (one still in the fog is seen first: `hidden`)
-    for (let k = 0; mines && !boxed && k < DEPOSITS; k++) {
-      const ore = this.source(item, true);
-      if (!ore || !revealed(this.p.s, this.p.rules, ore.x, ore.y)) break;
-      this.shut.set(item, [...this.shut.get(item) ?? [], ore]);
-      this.far.delete(`${item} seam`);
-      boxed = at(QUARTERS, 0) ?? at(far, CROWDED);
-    }
+    const boxed = at(QUARTERS, 0) ?? (far > QUARTERS ? at(far, 0) : null) ?? at(far, SQUEEZE);
     // out of town along a road only when that is the nearer of the two
     return along && (!boxed || this.scattered(def, along) < this.scattered(def, boxed)) ? along : boxed;
   }

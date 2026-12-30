@@ -48,6 +48,8 @@ export const LEVER = {
   lineTiles: N,
   lineRaised: N,
   lineMargin: N,
+  /** Share of the reserve of a line asked for before the age of the train, when no order is held back for it. */
+  lineEarly: N,
   /** What the walks that carters take off the hands of diggers and cutters count, beside a bonus for the whole of their time. */
   carters: N,
   treesEach: N,

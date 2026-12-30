@@ -10,7 +10,7 @@ import { makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Choice } from "../know/outlook.ts";
-import { madeFor, mayTake, reserve } from "../know/reserve.ts";
+import { held, madeFor, mayTake, reserve } from "../know/reserve.ts";
 import { Means } from "../lever/means.ts";
 import type { Needs } from "../lever/needs.ts";
 import { wishes } from "../wish/list.ts";
@@ -54,7 +54,7 @@ export class Arbiter {
 
   /** Does what is wanted most, one thing; `orders`: only what is said and not done with the hands, several at once. */
   *round(orders = false): Steps<boolean> {
-    const { k } = this, { p, memory, lessons } = k, kept = reserve(k), goods = madeFor(k, kept), purse = new Purse(k, kept), ordering = new Set(p.s.placed.flatMap((q) => (q.grow?.order?.units ?? []).map((u) => `${q.build}.${u.kind}`)));
+    const { k } = this, { p, memory, lessons } = k, kept = reserve(k), goods = madeFor(k, kept), purse = new Purse(k, held(k) ? kept : []), ordering = new Set(p.s.placed.flatMap((q) => (q.grow?.order?.units ?? []).map((u) => `${q.build}.${u.kind}`)));
     /** The things brought because a wish waits for them; the acts that lack something, whatever the wish. */
     const up = new Set<string>(), poor = new Set<string>();
     if (this.away) purse.owe(this.inHand);

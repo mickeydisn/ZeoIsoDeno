@@ -149,6 +149,7 @@ export const WAYS: Record<Cause, Way[]> = {
   carriers: [carriersNear],
   room: [farReserve, reserveBy, reserve, nearer],
   hands: [morePeople],
+  seats: [], // crews.ts fills them when it is late
   spent: [pairs, land, workshop, otherMakers],
   places: [farReserve, pairs, farIfLow, crowdPlaces, landIfDug, otherMakers, moreHands],
 };
