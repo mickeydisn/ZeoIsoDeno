@@ -1,7 +1,9 @@
 /// <reference lib="dom" />
 /** The end of a game: its card, where the stars, the points and all that was won come one after the other. */
 import { h } from "../../../../libs/web/dom.ts";
-import { namesOf } from "./meta/badges.ts";
+import { DECKS } from "./decks/decks.ts";
+import { GAME_SIGNS, TIER_NAMES } from "./decks/signs.ts";
+import { namesOf, saysOfWay } from "./meta/badges.ts";
 import { type Gains, levelOf, MEDAL_NAMES, titleOf } from "./meta/progress.ts";
 import type { Goal } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
@@ -9,14 +11,15 @@ import type { Event } from "./noise.ts";
 export const points = (n: number): string => Math.round(n).toLocaleString("fr-FR");
 export const glyph = (name: string): HTMLElement => h("i", { class: `glyph ${name}`, attrs: { "aria-hidden": "true" } });
 
+/** The stars of a place: three, those won lit. */
+export const starRow = (bits: number): HTMLElement => h("span", { class: "stars", attrs: { role: "img", "aria-label": `${[0, 1, 2].filter((i) => bits >> i & 1).length} étoiles sur 3` } }, ...[0, 1, 2].map((i) => h("i", { class: `glyph star${bits >> i & 1 ? " on" : ""}` })));
+
 export interface Ending {
   won: boolean;
   name: string;
   says: string;
   goals: Goal[];
   gains: Gains;
-  /** What there is to see of it: the photograph of a town. */
-  shows?: HTMLElement;
 }
 /** `next`: null: there is none open. */
 export interface EndActions { again(): void; next: (() => void) | null; menu(): void; tell(e: Event): void }
@@ -47,8 +50,14 @@ export function xpBar(from: number, to: number, tell?: (e: Event) => void, wait 
   return el;
 }
 
+/** A new deck, or a better one, with what its twist is called. */
+function deckPrize({ id, tier, way, fresh }: NonNullable<Gains["deck"]>, prize: (look: string, sign: string, what: string, of: string) => HTMLElement): HTMLElement {
+  const { name, game } = DECKS[id];
+  return prize(`deck tier${["bronze", "silver", "gold"].indexOf(tier) + 1}`, GAME_SIGNS[game].glyph, fresh ? `Nouveau deck : ${name}` : `Deck ${TIER_NAMES[tier].toLowerCase()} : ${name}`, saysOfWay(way));
+}
+
 /** The card, made anew for each end. */
-export function endCard({ won, name, says, goals, gains, shows }: Ending, act: EndActions): HTMLElement {
+export function endCard({ won, name, says, goals, gains }: Ending, act: EndActions): HTMLElement {
   let when = FIRST;
   const late = <T extends HTMLElement>(el: T, sound?: Event): T => {
     el.classList.add("late"), el.style.animationDelay = `${when}s`;
@@ -65,8 +74,8 @@ export function endCard({ won, name, says, goals, gains, shows }: Ending, act: E
   const prizes = [
     ...namesOf(gains.badges).map(({ axis, i, name }) => axis.id === "level" ? prize(`tier${i + 1}`, "medal", `Badge ${name}`, `Médaille ${["de bronze", "d’argent", "d’or"][i]}`) : prize("badge", axis.glyph, `Badge ${name}`, axis.name)),
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
-    ...(gains.daily ? [prize("day", "calendar", "Carte du jour gagnée", "Une autre demain")] : []),
-    ...gains.opened.map((p) => prize("open", p.game === "town" ? "town" : "lock", p.name, p.game === "town" ? "Ville à bâtir !" : "Nouveau lieu ouvert")),
+    ...(gains.deck ? [deckPrize(gains.deck, prize)] : []),
+    ...gains.opened.map((p) => prize("open", "lock", p.name, "Nouveau lieu ouvert")),
     ...(gains.hard ? [prize("open", "sword", "Difficile débloqué", "Dans tout ce jeu")] : []),
     ...gains.trophies.map(({ trophy, tier }) => prize(`tier${tier}`, trophy.glyph, trophy.name, `Trophée ${MEDAL_NAMES[tier].toLowerCase()}`)),
     ...gains.quests.map((q) => prize("day", "check", q.says, `Défi réussi : +${q.xp} XP à prendre`)),
@@ -75,7 +84,7 @@ export function endCard({ won, name, says, goals, gains, shows }: Ending, act: E
   ];
   const button = (look: string, sign: string, label: string, press: () => void) => h("button", { type: "button", class: look, onclick: press }, glyph(sign), h("span", {}, label));
   return h("div", { class: `final ${won ? "won" : "lost"}`, attrs: { role: "dialog", "aria-label": name } },
-    stars, h("h1", {}, name), h("p", {}, says), ...(shows ? [shows] : []), sum, asks,
+    stars, h("h1", {}, name), h("p", {}, says), sum, asks,
     h("div", { class: "gain-xp" }, xpBar(gains.xp.from, gains.xp.to, act.tell, 0.7), h("small", {}, `+${gains.xp.to - gains.xp.from} XP`)),
     ...(prizes.length ? [h("div", { class: "prizes" }, ...prizes)] : []),
     h("div", { class: "acts" },

@@ -14,11 +14,16 @@ import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, levelAt, stroll } from "../walk.ts";
 import type { Book, Recipe } from "./book.ts";
-import { HAUL_PLACES, type HaulPlace } from "./places.ts";
+import { Hazards } from "./hazards.ts";
+import { HAUL_PLACES, type HaulPlace, type Twist } from "./places.ts";
 
-/** One delivery: `carry` n parcels from a place to another; `make`: bring n at most to a workshop, then what it made away; `two`: two carries of n at once. */
-export type Kind = { kind: "carry" | "make" | "two"; n: number };
-const KINDS = { c: "carry", m: "make", t: "two" } as const;
+/**
+ * One delivery, n parcels at most: `carry` from a place to another; `make`: to a workshop, then what it made away;
+ * `two`: two carries at once; `round`: from one place, one each to several; `gather`: from several places to one;
+ * `choice`: a near poor one or a far golden one, the first begun counts; `fragile`: a carry whose bonus breaks.
+ */
+export type Kind = { kind: "carry" | "make" | "two" | "round" | "gather" | "choice" | "fragile"; n: number };
+const KINDS = { c: "carry", m: "make", t: "two", r: "round", g: "gather", x: "choice", f: "fragile" } as const;
 /** The deliveries of a map, as its line says them (places.ts). */
 export const orderOf = (order: string): Kind[] => order.split(" ").map((o) => ({ kind: KINDS[o[0] as keyof typeof KINDS], n: Number(o[1]) }));
 export const COUNTS: Record<DungeonSize, { goal: number }> = { small: { goal: 8 }, medium: { goal: 10 }, large: { goal: 12 } };
@@ -27,11 +32,15 @@ export const HARD: Record<Level, { times: number; more: number; most: number }> 
 /** From a map to the next a bit less of it. */
 const RAMP = { first: 1.16, less: 0.035 };
 /** Seconds what is still warm, and what is of gold, give besides. */
-const EXTRA = { warm: 4, gold: 5 };
+const SLOWS: Partial<Record<Twist, number>> = { mud: 1.12, steam: 1.08, drone: 1.18 };
+const EXTRA = { warm: 4, gold: 5, fragile: 4 };
+/** Of what is fragile: the share of its bonus lost in a second against a wall, or being slow. */
+const BREAKS = { wall: 0.6, slow: 0.12 };
 /** The share of the clock that is time to spare, at the end. */
 export const aheadOf = (level: Level): number => Math.round(HARD[level].most * 0.35);
 /** Tiles a second with nothing in the arms, and the share left with one, two, three, four parcels. */
-const SPEED = 4.2 * 1.7, LOAD = [1, 0.97, 0.93, 0.89, 0.85];
+const SPEED = 4.2 * 1.7;
+export const LOAD = [1, 0.97, 0.93, 0.89, 0.85];
 export const ARMS = 4;
 /** Tiles about a mark from where one takes and leaves. */
 export const PAD = 1.7;
@@ -68,9 +77,14 @@ export interface Drop {
   gold: boolean;
   /** Seconds it stays warm; 0: it is not, or no more. */
   warm: number;
+  /** Of what is fragile: the share of its bonus that is left. */
+  care?: number;
+  /** Whose it is, for who shows it. */
+  tag?: number;
 }
 /** What is done at one time: drops, then what the workshop does with them; `breaks`: the current fails first. */
-interface Beat { drops: Drop[]; makes?: { site: Site; item: string }; breaks?: boolean }
+/** `choice`: only one of the drops is done, and it has its own seconds. */
+interface Beat { drops: Drop[]; makes?: { site: Site; item: string }; breaks?: boolean; choice?: number[] }
 export interface Task { kind: Kind; beats: Beat[]; /** Seconds of who never stops. */ par: number }
 export type Act = "take" | "put" | "fix";
 /** What the picture, the sounds and the phone make something of; each is told once. */
@@ -120,10 +134,11 @@ export class Round {
   /** How high the houses stand, by tile. */
   private tops: Map<number, number>;
 
-  constructor(readonly made: Packed, readonly level: Level) {
+  /** `own`: a place in place of that of the map; `bare`: no deliveries and no clock of its own, who calls shows the parcels (`shows`). */
+  constructor(readonly made: Packed, readonly level: Level, private own: { place?: HaulPlace; bare?: boolean } = {}) {
     const { haul, grid, start } = made;
     if (!haul) throw new Error("no workshop there");
-    this.place = HAUL_PLACES[haul.id], this.book = haul.book, this.grid = grid, this.count = COUNTS[made.size];
+    this.place = own.place ?? HAUL_PLACES[haul.id], this.book = haul.book, this.grid = grid, this.count = COUNTS[made.size];
     this.streets = new Set(haul.ways);
     const field = fieldTo(grid, start.x, start.y);
     const site = (sort: Sort, kind: string, name: string, x: number, y: number, roof?: Spot, recipe?: Recipe): Site => {
@@ -163,7 +178,7 @@ export class Round {
 
   /** The deliveries of the day. */
   private plan(): Task[] {
-    const { made: { seed }, place: { age, twist }, gates, works, stores } = this, rng = subRng(seed, `haul ${age} round`);
+    const { made: { seed }, place: { age, twist }, gates, works, stores, } = this, rng = subRng(seed, `haul ${age} round`);
     const pick = <T>(all: readonly T[]): T => all[Math.floor(rng() * all.length)];
     const made = new Set(works.map((s) => s.recipe!.out[0].id)), raws = [...new Set(works.flatMap((s) => s.recipe!.in.map((i) => i.id)))].filter((id) => !made.has(id));
     let last: Site | null = null, item = "", from: { x: number; y: number } = gates.in;
@@ -172,11 +187,34 @@ export class Round {
     const drop = (item: string, from: Site, to: Site, n: number, gold = false): Drop => ({ item, from, to, n, left: n, got: 0, gold, warm: 0 });
     /** In by the front gate to a store, or from a store out by the back one. */
     const carry = (n: number, out: boolean, gold: boolean) => out ? drop(goods([...made]), store(), gates.out, n, gold) : drop(goods(raws), gates.in, store(), n, gold);
-    const used: Site[] = [];
+    const used: Site[] = [], keeps = [...stores, gates.out], gives = [gates.in, ...stores];
+    /** So many of these places, each once, in the order the seed gives. */
+    const some = (all: Site[], n: number) => { const left = [...all]; return Array.from({ length: Math.min(n, all.length) }, () => left.splice(Math.floor(rng() * left.length), 1)[0]); };
+    /** A round: from one place, one each to several; more parcels than places: they share. */
+    const round = (n: number): Drop[] => {
+      const start = pick(gives), to = some(keeps.filter((s) => s !== start), n), what = goods(start === gates.in ? raws : [...made]);
+      return to.map((s, k) => drop(what, start, s, Math.floor(n / to.length) + (k < n % to.length ? 1 : 0)));
+    };
+    /** A gathering: from several places to one, each its own thing. */
+    const gather = (n: number): Drop[] => {
+      const to = pick(keeps), from = some(gives.filter((s) => s !== to), n);
+      return from.map((s, k) => drop(goods(raws), s, to, Math.floor(n / from.length) + (k < n % from.length ? 1 : 0)));
+    };
+    /** A choice: the shortest carry there is from here, or the longest one that begins elsewhere, of gold. */
+    const choice = (n: number, here: { x: number; y: number }): Drop[] => {
+      const long = (a: Site, b: Site) => this.far(a, here) + this.far(b, a);
+      const ways = gives.flatMap((a) => keeps.filter((b) => b !== a).map((b) => ({ a, b, d: long(a, b) }))).sort((x, y) => x.d - y.d);
+      const near = ways[0], far = ways.findLast((w) => w.a !== near.a)!;
+      return [drop(goods(raws), near.a, near.b, n), drop(goods(raws), far.a, far.b, n, true)];
+    };
     return orderOf(this.place.order).slice(0, this.count.goal).map((kind, i) => {
-      const gold = twist === "rush" && i % 3 === 2, beats: Beat[] = [];
+      const gold = twist === "rush" && i % 3 === 2 && kind.kind !== "choice", beats: Beat[] = [];
       if (kind.kind === "carry") beats.push({ drops: [carry(kind.n, i % 2 === 1, gold)] });
       else if (kind.kind === "two") beats.push({ drops: [carry(kind.n, false, gold), carry(kind.n, true, false)] });
+      else if (kind.kind === "round") beats.push({ drops: round(kind.n) });
+      else if (kind.kind === "gather") beats.push({ drops: gather(kind.n) });
+      else if (kind.kind === "fragile") beats.push({ drops: [{ ...carry(kind.n, i % 2 === 1, gold), care: 1 }] });
+      else if (kind.kind === "choice") beats.push({ drops: choice(kind.n, from), choice: [] });
       else {
         // what it needs may not be more things than one may bring; the workshops take turns
         const coal = (r: Recipe) => twist === "steam" && !r.in.some((n) => n.id === "coal"), many = (s: Site) => s.recipe!.in.length;
@@ -197,21 +235,32 @@ export class Round {
         beats.push({ drops: [drop(r.out[0].id, site, i === 5 ? store() : gates.out, Math.min(r.out[0].n, kind.n - 1), gold)] });
       }
       let par = 0;
+      const go = (s: Site) => (par += this.far(s, from) / (SPEED * 0.93) + 0.6, from = s);
+      /** All these places, the nearest one next. */
+      const goAll = (all: Site[]) => { const left = [...new Set(all)]; while (left.length) go(left.splice(left.indexOf(left.reduce((a, b) => this.far(b, from) < this.far(a, from) ? b : a)), 1)[0]); };
       for (const b of beats) {
-        const go = (s: Site) => (par += this.far(s, from) / (SPEED * 0.93) + 0.6, from = s);
-        for (const s of new Set(b.drops.map((d) => d.from))) go(s);
-        for (const s of new Set(b.drops.map((d) => d.to))) go(s);
-        if (b.breaks) go(this.sites.find((s) => s.sort === "power")!), par += 1;
+        const loads = (drops: Drop[]) => { goAll(drops.map((d) => d.from)), goAll(drops.map((d) => d.to)); };
+        if (b.choice) {
+          const here = from;
+          b.choice = b.drops.map((d) => (par = 0, from = here, loads([d]), par));
+          // (the time given is that of the far one: who takes the near one gets ahead)
+          par = b.choice[1], from = b.drops[1].to;
+        } else loads(b.drops);
+        if (b.breaks) go(this.sites.find((s) => s.sort === "power")!), par += 7;
         if (b.makes) go(b.makes.site), par += MAKES;
         const [d] = b.drops;
         if (twist === "warm" && d.from.sort === "work") d.warm = (this.far(d.to, d.from) / SPEED + 1.5) * WARM;
       }
-      return { kind, beats, par: par * (twist === "mud" ? 1.12 : 1) };
+      // (more time where something is in the way)
+      return { kind, beats, par: par * (SLOWS[twist] ?? 1) };
     });
   }
 
+  hazards!: Hazards;
+
   private reset(): void {
-    this.tasks = this.plan();
+    this.tasks = this.own.bare ? [] : this.plan();
+    this.hazards = new Hazards(this);
     this.drops = [], this.makes = this.broken = this.does = this.aim = null, this.flashes = [], this.events = [];
     this.time = this.done = this.row = this.longest = this.slow = this.score = this.bonus = this.beat = this.spent = this.rest = this.wish = this.wait = 0;
     this.won = this.lost = false, this.prize = { points: 0, seconds: 0, says: "", at: -9 };
@@ -225,24 +274,64 @@ export class Round {
     this.reset();
     const { x, y } = this.gates.in;
     this.hero = { x, y, look: Math.PI / 2, arms: [], goes: 0, muddy: false };
-    this.begin();
+    if (!this.own.bare) this.begin();
   }
   private get task(): Task | undefined { return this.tasks[this.done]; }
 
   /** The drops of the beat show up. */
   private begin(): void {
-    const { drops } = this.task!.beats[this.beat];
+    this.shows(this.task!.beats[this.beat].drops);
+    this.hazards.begins(this.drops);
+  }
+  /** These parcels show up, in place of those of before. */
+  shows(drops: Drop[]): void {
     this.drops = drops, this.aim = null, this.events.push("spawn");
     for (const d of drops) this.flash("spawn", d.item, d.from, d.from, 0.7);
-    if (this.drone && drops[0].n > 1) this.drone.drop = drops[0], this.drone.full = false, drops[0].left--;
+    // (not where one has to choose first; never more than the drone has time for: one)
+    if (this.drone && !this.choosing && drops.reduce((n, d) => n + d.n, 0) > 1) this.drone.drop = drops[0], this.drone.full = false, drops[0].left--;
   }
+
+  /** Two are offered and none is begun. */
+  get choosing(): boolean { return !!this.task?.beats[this.beat]?.choice && this.drops.length > 1 && this.drops.every((d) => d.left === d.n); }
+
+  /** A blow: all in the arms falls there, to be taken again; nothing is lost. */
+  spill({ x, y }: { x: number; y: number }): void {
+    const { hero } = this;
+    if (!hero?.arms.length) return;
+    const here = this.spot("in", "Colis tombé", x, y);
+    const fallen = new Map<Drop, number>();
+    for (const d of hero.arms) fallen.set(d, (fallen.get(d) ?? 0) + 1);
+    for (const [d, n] of fallen) {
+      d.n -= n;
+      this.drops.push({ ...d, from: here, n, left: n, got: 0 });
+      this.flash("moves", d.item, hero, here, 0.3);
+    }
+    hero.arms = [];
+  }
+
+  /** A patrol light: the last parcel goes back to where it lay. */
+  takesBack(): void {
+    const d = this.hero?.arms.pop();
+    if (!d) return;
+    d.left++, this.aim = null, this.flash("moves", d.item, this.hero!, d.from, 0.6), this.events.push("empty");
+  }
+  /** The current is back. */
+  mends(): void { this.broken = this.does = this.aim = null, this.events.push("fix"); }
+  /** A spot of the ground one may be led to. */
+  spot(sort: Sort, name: string, x: number, y: number): Site {
+    const z = this.ground(x, y), s: Site = { sort, kind: "ground", name, x, y, z, roof: { x, y, z: z + 1.2 } };
+    this.fields.set(s, fieldTo(this.grid, x, y));
+    return s;
+  }
+  pops(kind: Flash["kind"], at: { x: number; y: number }): void { this.flash(kind, "", at, at, 0.6); }
 
   /** What the button does here; null: nothing. What one brings comes first. */
   can(): { act: Act; site: Site; n: number } | null {
     const { hero } = this;
     if (!hero || this.won || this.lost) return null;
     const near = (s: Site) => Math.hypot(s.x - hero.x, s.y - hero.y) < PAD;
-    if (this.broken) return near(this.broken) ? { act: "fix", site: this.broken, n: 1 } : null;
+    // (with posts to light there is no button: one runs over them)
+    if (this.broken) return !this.hazards.posts.length && near(this.broken) ? { act: "fix", site: this.broken, n: 1 } : null;
     const put = hero.arms.find((d) => near(d.to));
     if (put) return { act: "put", site: put.to, n: hero.arms.filter((d) => d.to === put.to).length };
     const take = hero.arms.length < ARMS ? this.drops.find((d) => d.left > 0 && near(d.from)) : undefined;
@@ -251,7 +340,7 @@ export class Round {
 
   /** The places that matter now, each with what lies there or is waited for. Never many. */
   marks(): { site: Site; act: Act; items: { id: string; n: number; gold: boolean }[] }[] {
-    if (this.broken) return [{ site: this.broken, act: "fix", items: [] }];
+    if (this.broken) return (this.hazards.posts.length ? this.hazards.open : [this.broken]).map((site) => ({ site, act: "fix" as const, items: [] }));
     const all = new Map<Site, { site: Site; act: Act; items: { id: string; n: number; gold: boolean }[] }>();
     const add = (site: Site, act: Act, { item, gold }: Drop, n: number) => {
       const own = all.get(site) ?? { site, act, items: [] };
@@ -291,26 +380,38 @@ export class Round {
     this.flashes = this.flashes.filter((f) => f.age < f.long);
     const { hero } = this;
     if (!hero || !input || this.won || this.lost) { if (hero) this.time += dt; return; }
+    if (this.own.bare) return void (this.time += dt, this.walks(hero, input, dt), this.hands(hero, input, dt), this.flies(dt), this.cools(dt), this.hazards.update(dt));
     const low = this.clock > 10;
     this.time += dt, this.clock -= dt, this.spent += dt;
     if (low && this.clock <= 10) this.events.push("low");
     this.walks(hero, input, dt);
     this.hands(hero, input, dt);
+    this.hazards.update(dt);
     this.flies(dt);
-    for (const d of this.drops) if (d.left < d.n) d.warm = Math.max(0, d.warm - dt);
+    this.cools(dt);
+    if (this.hero && this.spent > (this.task?.par ?? 0) * PERFECT) this.breaks(hero, BREAKS.slow * dt);
     this.goes(dt);
     if (this.clock <= 0 && !this.won) this.clock = 0, this.lost = true, this.events.push("lost");
   }
 
+  private cools(dt: number): void {
+    for (const d of this.drops) if (d.left < d.n) d.warm = Math.max(0, d.warm - dt);
+  }
+
   private walks(hero: NonNullable<Round["hero"]>, { dx, dy }: Input, dt: number): void {
-    const go = Math.min(1, Math.hypot(dx, dy)), i = tileAt(this.grid, hero.x, hero.y);
-    hero.muddy = this.place.twist === "mud" && !this.streets.has(i) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6);
+    const go = Math.min(1, Math.hypot(dx, dy)), i = tileAt(this.grid, hero.x, hero.y), { hazards } = this;
+    hero.muddy = this.place.twist === "mud" && (!this.streets.has(i) || hazards.wet(hero)) && !hazards.dry(hero) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6);
     const own = SPEED * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
     if (go > 0.05) {
       const to = stroll(this.grid, hero, dx * own * dt, dy * own * dt);
       hero.x = to.x, hero.y = to.y, hero.look = Math.atan2(dy, dx);
     }
     hero.goes = Math.hypot(hero.x - was.x, hero.y - was.y) / dt;
+    // against a wall: what is fragile suffers
+    if (go > 0.3 && hero.goes < own * go * 0.5) this.breaks(hero, BREAKS.wall * dt);
+  }
+  private breaks(hero: NonNullable<Round["hero"]>, share: number): void {
+    for (const d of new Set(hero.arms)) if (d.care !== undefined) d.care = Math.max(0, d.care - share);
   }
 
   /** One press takes or leaves all there is to take or to leave, one after the other; a press a bit early is not lost. */
@@ -325,17 +426,29 @@ export class Round {
     if (!this.does || this.wait > 0) return;
     const { act, site } = this.does;
     this.wait = HAND;
-    if (act === "fix") return this.broken = null, this.does = null, this.events.push("fix"), this.flash("made", "", site, site, 0.8);
+    if (act === "fix") return this.mends(), this.flash("made", "", site, site, 0.8);
     if (act === "take") {
       const d = this.drops.find((d) => d.left > 0 && d.from === site)!;
+      if (this.choosing) this.chooses(d);
       d.left--, hero.arms.push(d), this.flash("moves", d.item, site, hero, 0.2), this.events.push("take");
+      this.keeps("take", site);
       return;
     }
     const i = hero.arms.findLastIndex((d) => d.to === site), [d] = hero.arms.splice(i, 1);
-    this.flash("moves", d.item, hero, site, 0.24), this.brings(d);
+    this.flash("moves", d.item, hero, site, 0.24), this.keeps("put", site), this.brings(d);
+  }
+  /** The first begun is the one that counts: the other goes away. */
+  private chooses(d: Drop): void {
+    const task = this.task!, own = task.beats[this.beat].choice!;
+    task.par = own[task.beats[this.beat].drops.indexOf(d)] * (SLOWS[this.place.twist] ?? 1);
+    this.drops = [d], this.aim = null;
+  }
+  /** The order that is worth gold is whole: all of this delivery turns to gold. */
+  private keeps(act: "take" | "put", site: Site): void {
+    if (this.hazards.handled(act, site)) for (const d of this.drops) if (d.tag === this.hazards.tag) d.gold = true;
   }
   private brings(d: Drop): void {
-    d.got++, this.score += 10 * (d.gold ? 3 : 1) * (d.warm > 0 ? 2 : 1), this.events.push("put"), this.flash("lands", d.item, d.to, d.to, 0.6);
+    d.got++, this.score += Math.round(10 * (d.gold ? 3 : 1) * (d.warm > 0 ? 2 : 1) * (1 + (d.care ?? 0))), this.events.push("put"), this.flash("lands", d.item, d.to, d.to, 0.6);
   }
   private flash(kind: Flash["kind"], item: string, from: { x: number; y: number }, to: { x: number; y: number }, long: number): void {
     this.flashes.push({ kind, item, x: from.x, y: from.y, z: this.ground(from.x, from.y) + 0.6, tx: to.x, ty: to.y, tz: this.ground(to.x, to.y) + 0.6, age: 0, long });
@@ -354,7 +467,7 @@ export class Round {
     if (this.drops.some((d) => d.got < d.n)) return;
     if (makes) {
       this.makes = { ...makes, done: 0 }, this.drops = [];
-      if (breaks) this.broken = this.sites.find((s) => s.sort === "power")!, this.events.push("cut");
+      if (breaks) this.broken = this.sites.find((s) => s.sort === "power")!, this.hazards.fails(this.broken, this.done >= 5), this.events.push("cut");
       else this.events.push("make");
       return;
     }
@@ -362,14 +475,16 @@ export class Round {
     this.ends(task);
   }
   private ends({ par, beats }: Task): void {
-    const pace = this.spent / par, says = pace < PERFECT ? "Parfait !" : pace < QUICK ? "Rapide !" : "Livré !", last = beats[beats.length - 1].drops[0];
+    // what was done of the last beat: what is there now (of a choice the one taken; what fell is in two)
+    const done = this.drops, way = this.hazards.reward();
+    const pace = this.spent / par, says = pace < PERFECT ? "Parfait !" : pace < QUICK ? "Rapide !" : "Livré !", last = done[0], care = Math.min(...done.map((d) => d.care ?? 0));
     if (pace < QUICK) this.row++; else this.row = 0, this.slow++;
     this.longest = Math.max(this.longest, this.row);
-    const n = beats.reduce((n, b) => n + b.drops.reduce((n, d) => n + d.n, 0), 0), final = this.done + 1 === this.count.goal, points = 50 * n * timesOf(this.row) * (last.gold ? 2 : 1) * (final ? 2 : 1);
+    const n = [...beats.slice(0, -1).flatMap((b) => b.drops), ...done].reduce((n, d) => n + d.n, 0), final = this.done + 1 === this.count.goal, points = Math.round(50 * n * (1 + care)) * timesOf(this.row) * (last.gold ? 2 : 1) * (final ? 2 : 1) + way.points;
     this.score += points, this.done++, this.beat = 0, this.spent = 0;
     // (never less than the next one takes)
-    const next = this.gives(this.done), was = this.clock, full = Math.max(HARD[this.level].most, next * 1.15), seconds = final ? 0 : Math.max(0, Math.round(Math.min(full, was + next + (last.warm > 0 ? EXTRA.warm : 0) + (last.gold ? EXTRA.gold : 0)) - was));
-    this.clock += seconds, this.prize = { points, seconds, says: last.gold ? "Livraison d’or !" : last.warm > 0 ? "Encore chaud !" : says, at: this.time };
+    const next = this.gives(this.done), was = this.clock, full = Math.max(HARD[this.level].most, next * 1.15), seconds = final ? 0 : Math.max(0, Math.round(Math.min(full, was + next + (last.warm > 0 ? EXTRA.warm : 0) + (last.gold ? EXTRA.gold : 0) + Math.round(EXTRA.fragile * care) + way.seconds) - was));
+    this.clock += seconds, this.prize = { points, seconds, says: last.gold ? "Livraison d’or !" : last.warm > 0 ? "Encore chaud !" : care >= 0.99 ? "Pas une rayure !" : says, at: this.time };
     this.flash("done", last.item, last.to, last.to, 1.3), this.events.push(pace < PERFECT ? "perfect" : pace < QUICK ? "quick" : "done");
     this.drops = [];
     if (this.done < this.count.goal) return void (this.rest = REST);

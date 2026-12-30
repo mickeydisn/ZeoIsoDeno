@@ -1,8 +1,8 @@
 # Demo Dungeon
 
-Six games for a phone, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
+Five games for a phone, the arena one builds with what they win and « La Grande Arène » where all are played at once, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
 about one of eight trading places without being seen), « Panique incendie » (save a research quarter and its people) and « Livraison chrono » (carry goods
-against the clock), « La grande fête » (wake a quarter at night and lead it to the square) and « Ma belle ville » (build one of twenty-eight towns, card by card, and keep its photograph). Each game is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
+against the clock), « La grande fête » (wake a quarter at night and lead it to the square), then « Mes belles arènes » and « La Grande Arène » (below; design in `ARENAS.md`). Each of the five games is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
 
 ## Run
 
@@ -11,7 +11,7 @@ against the clock), « La grande fête » (wake a quarter at night and lead it t
   (`.github/workflows/pages.yml`, branch `gh-pages`).
 - Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
 
-Each creation throws another seed, but on the map of the day. « C’est parti » puts the player before the south gate, even while the place still appears.
+Each creation throws another seed. « C’est parti » puts the player before the south gate, even while the place still appears.
 The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
 Keys: arrows or ZQSD; or hold a finger (or the mouse) and pull. Space, J, a short touch or the round button: strike; held, a charged
 blow. Shift, K, the right button of the mouse or « Esquive »: dodge.
@@ -39,41 +39,70 @@ Wheel or two fingers: zoom. Difficulty, ground, size and time are chosen over th
   `blaze.ts` the rules and their numbers, `gifts.ts` what is found, `draw.ts` what is drawn. `kits.ts` (server): the kits of the game, read only.
 - `web/js/feast/`: the feasts. `places.ts` the seven quarters and the twist of each, `parade.ts` the rules and their numbers, `stage.ts` grown and drawn, in `feastWorker.ts`;
   `crowd.ts` many people drawn at once, `draw.ts` what is drawn, `panel.ts` the clock and what the line is worth. `web/js/doorstep.ts`: where one stands before a house (deliveries too).
-- `web/js/town/`: the towns. `towns.ts` the twenty-eight (four families, seven ages), `book.ts` what the rules of the game say of each block, `town.ts` the
-  cards, the points and their numbers, `stage.ts` how it grows (in `townWorker.ts`), `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks, `panel.ts` the cards and the postcard.
+- `web/js/decks/`: the decks and the arenas. `decks.ts` the 36 decks, `effects.ts` and `ruled.ts` what a block does, `signs.ts` the one table of signs and colours,
+  `fill.ts`, `ground.ts`, `needs.ts`, `marks.ts` how an arena is dealt, grown (in `arenaWorker.ts`) and judged; `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks;
+  `mine.ts` (screen A), `choose.ts` (screen B), `build.ts` with `panel.ts` (screen C), `hand.ts` its rules.
+- `web/js/grand/`: « La Grande Arène ». Rules, pure: `contest.ts` the conductor that runs the classes of the five games, `ground.ts` and `plan.ts` what
+  stands where, `setup.ts`, `steps.ts`, `night.ts` how it grows, `links.ts`, `goals.ts`, `button.ts`, `limits.ts`. Page: `view.ts` the pictures of the games
+  in one set of cubes and one light (`light.ts`), `pose.ts`, `panel.ts` what lies over it, `ending.ts` its card.
 - `web/img/`: the pictures of the places, written by `agent-tools/pictures/demo-dungeon.ts`.
 
 - `web/js/growths.ts`: how far each kind of place grows by size (`STEPS`), and how the seed turns and mixes its steps.
-- `web/js/meta/`: what holds the six games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
-  `badges.ts` the nine badges of a place, `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `album.ts` the photographs of the towns, `app.ts` the menus.
+- `web/js/meta/`: what holds the games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,
+  `badges.ts` the nine badges of a place, `tally.ts` the goals and the points of a game while it is played, `relic.ts` what is hidden, `arenas.ts` the arenas that are kept, `app.ts` the menus.
 - `web/js/ui.ts` what lies over a game, `ending.ts` the card at its end, `howto.ts` how each is played, `noise.ts` the sounds and the shaking of the phone.
-- `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `glyphs.css` the signs.
+- `web/styles/`: `demo.css` the games, `app.css` the menus and the cards, `arena.css` the arenas, `grand.css` « La Grande Arène », `glyphs.css` the signs.
   What is pressed is at least 56 px each way and 14 px from an edge (`--top` … in `demo.css`).
 
 ## The progress
 
 - Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs. The stars of a game open its next places (`OPENS`).
-- Nine badges for each place (`badges.ts`): three difficulties, three grounds, three sizes. A won run gives the three of its choice. The menus show which one has.
+- Nine badges for each place (`badges.ts`): three difficulties, three grounds, three sizes. A won run gives the three of its choice and those under them. The stars too are kept by way (`starsOn`): the harder holds the easier. The menus show which one has.
 - The hard difficulty of a game opens once one of its places was won in normal, and its points count half as much again (`WORTH`).
 - The three best scores of each place are kept, and the best is to be beaten.
-- A relic is hidden in each place but the towns, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 36 to find.
-- Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Sixteen trophies in three steps (`TROPHIES`).
+- A relic is hidden in each place, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 36 to find.
+- Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Fifteen trophies in three steps (`TROPHIES`).
 - Each day three challenges (`ASKS`), whose reward is to be taken, and a map that is the same for all, open even where the path is shut.
 
-## The towns
+## « Mes belles arènes »
 
-Each turn, three cards: a touch builds the block for good, by the growing of Iso game 2 and its own rules (read only, `/api/town/:id.json`). 10, 14 or 18 turns by the size.
+- The stars of a place give its deck: one star bronze, two silver, three gold (`tierOn` a way, `tierOf` at its best). The end card says so.
+- Two pages: « La Grande Arène » to play (a surprise, three arenas of the day, one's own), « Mes belles arènes » to build (the decks one has, a new one, at most 24 of one's own, each with its games, its highest difficulty, its ground and its size). Missing decks are lent for the first four.
+- Decks: 3 or 4, one a game; 18 kinds at most are dealt. Those of the Donjon and the Mission bring the own buildings of their place (`places.ts`).
+- Building: « Par cartes » (three a turn, one answers what is lacking) or « À la main » (all the pieces, to the flag one plants); « Compléter au hasard » takes
+  the arena up one size over what stands. 8 to 48 buildings: small, medium from 20, large from 32. Complete once all is ticked, then « Terminer ».
+  An arena left half way is kept as it is. Changing an arena clears its records, after asking.
+- Éclat (`shineOf`): an arena thrown at random has about half of it and three stars once in ten; 80 and more is for who builds with care.
 
-- Points: what the town makes, times its bonuses (at most as the rules cap them), less its lacks (`LACKS`: a decor for six blocks, a place of rest for eight), and its beauty: kinds, good neighbours, wishes.
-- A block takes a place; the courts give more. A wish of the council that is met pays and gives one more « Autres cartes ». A gold card builds twice.
-- A touch on the ground plants the flag: the town grows that way. A touch on the facts at the top opens the card of the town, with the whole count.
-- Points asked for: the median of quick players on the same seed, by the difficulty (`town.ts`).
-- At the end the evening falls, and the photograph goes to the album if the town is won and beats the one before.
-- Opened by the other games (`keyOf` in `places.ts`): homes by the dungeons, stores by the missions, workshops by the deliveries, knowledge by the fires, each age by a star in the place of that rank. The first is always open.
+## « La Grande Arène »
+
+- At the top of the first page, always open. An arena is chosen, then a level; the worker grows it and is stopped. Small arenas are easy, large ones hard.
+- One game, all from the first second: the games of its 3 or 4 decks, each with the twist of its deck, one hero, one life, one button, one night.
+  All that happens comes from a block that was built. Things done soon one after the other add to a factor (up to ×5), the more from one game to another.
+- The goals are those of the Donjon and the Mission; the other games make one stronger (`grand/gifts.ts`): shield, weapons, more life. Hearts and weapons lie at the blocks.
+- One light map, one set of cubes and one arrow for all. The best score of each level is kept by arena; it gives experience, no stars of a place.
+
+## The twists
+
+Each dungeon (`beasts/twists.ts`, `catalog.ts`): the dead rise once; a horn calls the next camp; golden masks take no blow from before; bells make monsters
+faster for a while; embers stay where one fell; a current runs in bands; steam jets push. Each mission (`stealth/twists.ts`, `guards.ts`): tall reeds hide;
+the wind turns and carries one's scent; under the blasts of the mine nothing is heard; salt cracks under one's feet; a sandstorm cuts their sight; showers of
+sparks light; a radar wave sees who moves; each thing taken rings a jar a little later. In an arena, those of its decks play.
+
+## What changes with the age
+
+Each place asks for another way of playing; its data name the rule, one pure file by game holds the rules.
+
+- Donjon (`FOLK` in `catalog.ts`, `WARDS` in `hero.ts`, `GROUPS`): its own blade in place of the sword, what the shield does there (`ward`), another form of an arm that an earlier dungeon had (`forms`), other groups of monsters. `boostName` says them.
+- Mission (`POSTS` in `guards.ts`, `tools.ts`): what the button throws (pebble, honey, cracker, net, sand, smoke, jammer, decoy), and the look-out (how it turns, what it does once sure).
+- Livraison (`hazards.ts`): a good way to follow, puddles and planks, hearths in a row, an order worth gold, steam jets, posts to light again, patrol lights. New deliveries (`orderOf`): a round, a gathering, a choice, a fragile one.
+- Fête (`rules.ts`): hide and seek, the ball, the cart, the band, the lantern, the carpets; and ways to search: a riddle, footprints, bushes that snore, hot and cold. Four kinds of grump (`GRUMPS`), gifts of its own.
+
+All of them run in « La Grande Arène », with those of its decks.
 
 ## The sizes
 
-`STEPS` in `growths.ts`. The seed changes the map at every start: the steps are turned, and where their order is free, mixed. The fires keep their order, for the rocket. The map of the day has its own seed.
+`STEPS` in `growths.ts`. The seed changes the map at every start: the steps are turned, and where their order is free, mixed. The fires keep their order, for the rocket.
 
 ## The appearing
 

@@ -14,7 +14,8 @@ export type Seen = (x: number, y: number, z: number) => [number, number];
 const DOES: Record<Act, string> = { take: "Prendre", put: "Poser", fix: "Réparer" };
 const parcels = (n: number) => `${n} colis`;
 /** What a delivery is, said when it begins. */
-const SAYS: Record<Kind["kind"], (n: number) => string> = { carry: parcels, make: () => "Une recette !", two: () => "Deux livraisons à la fois" };
+const SAYS: Record<Kind["kind"], (n: number) => string> = { carry: parcels, make: () => "Une recette !", two: () => "Deux livraisons à la fois",
+  round: (n) => `Une tournée : ${parcels(n)}`, gather: () => "À rassembler", choice: () => "Vite, ou en or ?", fragile: (n) => `Fragile ! ${parcels(n)}` };
 /** Px kept free about a picture: at the sides, at the top, at the bottom. */
 const EDGE = { side: 46, top: 150, bottom: 160 };
 
@@ -61,11 +62,16 @@ export class HaulPanel {
 
     // one line: what, and where to
     const drops = r.drops.filter((d) => d.got < d.n), hold = r.hero!.arms;
-    const [text, key, ids] = r.broken ? ["Plus de courant ! Va réparer", "fix", []] as const
+    // what is fragile: how much of its bonus is left
+    const fragile = drops.find((d) => d.care !== undefined), care = fragile ? ` · Fragile ${Math.round(fragile.care! * 100)} %` : "";
+    // what the map asks for besides
+    const { hazards: z } = r, more = z.posts.length ? ` ${z.relit} / ${z.posts.length}` : z.order.length && z.step >= 0 && z.step < z.order.length ? ` · Or : ${z.order.map((s) => s.name).join(" puis ")}` : z.hearths.length && z.lit < z.hearths.length ? ` · Foyer ${z.lit + 1} / ${z.hearths.length}` : "";
+    const [say, key, ids] = r.broken ? [z.posts.length ? "Rallume les poteaux" : "Plus de courant ! Va réparer", "fix", []] as const
       : r.makes ? [`${r.makes.site.name} : ça travaille…`, "makes", [r.makes.item]] as const
-      : goal?.act === "take" ? [`${drops.length && drops.every((d) => d.to === drops[0].to) ? `Prends → ${drops[0].to.name}` : "Va chercher les colis"}`, "take", drops.filter((d) => d.from === goal.site).map((d) => d.item)] as const
+      : goal?.act === "take" ? [`${r.choosing ? "Choisis : tout près, ou en or au loin" : drops.length && drops.every((d) => d.to === drops[0].to) ? `Prends → ${drops[0].to.name}` : "Va chercher les colis"}`, "take", drops.filter((d) => d.from === goal.site).map((d) => d.item)] as const
       : goal ? [`Apporte → ${goal.site.name}`, "put", [...new Set(hold.filter((d) => d.to === goal.site).map((d) => d.item))]] as const
       : drops.length ? ["Le drone arrive…", "take", []] as const : ["", "none", []] as const;
+    const text = say && say + care + more;
     this.task.hidden = !text;
     if (this.write(this.task, text + ids, () => [...ids.map((id) => icon(book, id)), h("span", {}, text)])) this.task.className = `task ${key}`;
 

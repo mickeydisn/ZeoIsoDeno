@@ -330,7 +330,7 @@ const LIBRARY = {
     near: 2, far: 12, blind: true, cool: 2.2, firm: true,
     ready: (b, w) => !!landing(w, w.prey!, b.half),
     start(b, w) {
-      b.aim = landing(w, ahead(w, 0.7), b.half)!, b.heading = angleTo(b, b.aim);
+      b.aim = landing(w, ahead(w, 0.7), b.half) ?? landing(w, w.prey!, b.half)!, b.heading = angleTo(b, b.aim);
       w.raise(b, b.aim, 2.5, circle(big(b) ? 2.4 : 1.7), 1.4, hurts(b, [7, 16], [9, 24]));
     },
     run(b, w) {

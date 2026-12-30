@@ -33,7 +33,9 @@ function aims(w: Blaze, dt: number, input: Input): void {
   const off = Math.atan2(Math.sin(to - hero.look), Math.cos(to - hero.look));
   hero.look += Math.max(-TURNS * dt, Math.min(TURNS * dt, off));
 }
-export function act(w: Blaze, dt: number, input: Input): void {
+/** `stays`: who calls moves the player itself, the jet does not walk to its flame. */
+export type Asked = Input & { stays?: boolean };
+export function act(w: Blaze, dt: number, input: Asked): void {
   const hero = w.hero!, gifts = hero.held;
   for (const s of ["hurt", "shocked", "fell", "row"] as const) hero[s] += dt;
   for (const id of Object.keys(gifts) as GiftId[]) gifts[id] = Math.max(0, gifts[id]! - dt);
@@ -49,6 +51,7 @@ export function act(w: Blaze, dt: number, input: Input): void {
     const d = Math.hypot(held.x - hero.x, held.y - hero.y);
     dx = (held.x - hero.x) / d, dy = (held.y - hero.y) / d, wants = false;
   }
+  if (input.stays) dx = dy = 0;
   if (wants && hero.water <= 0 && !hero.dry) hero.dry = true, w.tell("Plus d’eau : va à un puits (colonne bleue)");
   if (wants && !stunned && hero.water > 0) {
     // the feet stay where they are: what moves is the jet

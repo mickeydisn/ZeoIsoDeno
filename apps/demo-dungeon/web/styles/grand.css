@@ -1,0 +1,71 @@
+/* « La Grande Arène »: what lies over it while it is played, the card at its end, and its square on the first page. */
+.world[data-kind="grand"] { --own: var(--arena); --low: #6b4a0c; }
+.grand-hud { position: absolute; inset: 0; pointer-events: none; }
+.grand-hud .score { min-width: 112px; }
+.grand-hud .score b { font-size: 30px; }
+.dawn { position: absolute; top: var(--top); right: var(--right); display: grid; place-items: center; width: 70px; height: 50px; border-radius: 18px; background: var(--panel); font-size: 19px; font-variant-numeric: tabular-nums; }
+.dawn[hidden] { display: none; }
+.dawn.soon { color: #ff7a6a; }
+.aims { position: absolute; top: calc(var(--top) + 62px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.asked, .helps { display: flex; justify-content: center; gap: 6px; }
+/* (five goals, on the narrowest phones too) */
+.asked:has(> :nth-child(5)) { gap: 4px; }
+.asked:has(> :nth-child(5)) .aim { padding-inline: 6px; gap: 4px; font-size: 14px; }
+/* a goal: filled as it is done; a press leads there */
+.aim { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 11px 0 9px; border-radius: 14px; pointer-events: auto; font-size: 15px; white-space: nowrap; color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--sign) 42%, transparent) var(--had), transparent 0), var(--panel); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
+.aim > .glyph { width: 20px; height: 20px; color: var(--sign); }
+.aim b { font-variant-numeric: tabular-nums; }
+.aim .gives { display: grid; padding-left: 6px; border-left: 2px solid rgba(255, 255, 255, .2); }
+.aim .gives .glyph { width: 16px; height: 16px; }
+.helps .aim { min-height: 34px; padding: 0 8px; border-radius: 12px; font-size: 13px; }
+.helps .aim > .glyph { width: 16px; height: 16px; }
+.aim.aimed { box-shadow: inset 0 0 0 3px var(--sign); }
+.aim.chosen { box-shadow: inset 0 0 0 3px #fff; }
+.aim.done { opacity: .6; }
+.way { padding: 3px 12px 4px; border-radius: 11px; background: var(--panel); color: var(--sign); font-size: 14px; font-weight: 800; }
+.way:empty { display: none; }
+/* what was just won */
+.gains { position: absolute; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gains b { color: var(--sign); font-size: 25px; font-weight: 900; text-shadow: 0 2px 0 #17151f, 0 0 8px #000; animation: gain 1.8s both; }
+@keyframes gain { 0% { transform: scale(.4); opacity: 0; } 12% { transform: scale(1.15); opacity: 1; } 20%, 70% { transform: none; opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gains b { animation: none; } }
+/* the life and the shield: in the middle, under the hero, over the buttons */
+.grand-hud .body { position: absolute; left: 50%; bottom: calc(var(--bottom) + 228px); width: min(320px, 100vw - 32px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+@media (min-width: 620px) { .grand-hud .body { bottom: calc(var(--bottom) + 24px); } }
+.grand-hud .boosts { margin: 0; }
+.grand-news { max-width: 100%; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
+.hearts { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; color: #ff6a5d; }
+.hearts b { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
+.hearts .life { flex: 0 1 auto; min-width: 0; height: 20px; }
+.hearts.low .life i { background: #ff5a4d; }
+.hearts.low > .glyph { animation: beats .6s infinite alternate; }
+@keyframes beats { to { transform: scale(1.3); } }
+.grand-hud .blow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.grand-hud .blow small { color: inherit; font-size: 13px; font-weight: 800; }
+.grand-hud .blow .glyph { width: 38px; height: 38px; }
+.grand-hud .blow.roll .glyph { width: 28px; height: 28px; }
+.grand-hud .blow[data-does="water"] { background: linear-gradient(#3f8fe0, #1f528f); }
+.grand-hud .blow[data-does="take"] { background: #ffd23c; color: #1d1d1f; }
+.grand-hud .blow[data-does="put"] { background: #5dff8f; color: #1d1d1f; }
+/* before the night: what is to be done, and what helps */
+.intro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; overflow: auto; pointer-events: auto; background: rgba(10, 9, 14, .6); }
+.intro[hidden] { display: none; }
+.intro section { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; border-radius: 26px; background: #2a2834; box-shadow: 0 6px 0 #0f0e14; }
+.intro h2 { font-size: 20px; font-weight: 900; color: #fff; text-transform: none; letter-spacing: 0; }
+.intro ul { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.intro li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px 6px 10px; border-radius: 15px; background: color-mix(in srgb, var(--sign) 24%, #1d1b26); font-weight: 800; }
+.intro li .glyph { width: 26px; height: 26px; color: var(--sign); }
+.intro li span { flex: 1; }
+.intro li small { display: block; color: #d9d5e6; font-size: 13px; }
+.intro li b { font-size: 20px; }
+.intro .more li { min-height: 44px; background: rgba(255, 255, 255, .06); font-size: 15px; }
+.intro p { color: #d9d5e6; font-size: 14px; }
+.intro .go { min-height: 60px; }
+
+.final .asks b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.by { display: flex; flex-direction: column; gap: 6px; padding: 0; list-style: none; }
+.by li { display: flex; align-items: center; gap: 8px; color: var(--sign); }
+.by li > span { flex: 1; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.by li > span i { display: block; height: 100%; background: var(--sign); }
+.by b { min-width: 56px; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+.final p.chain-best { margin: 0; font-weight: 800; }

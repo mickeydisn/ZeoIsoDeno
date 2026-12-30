@@ -2,7 +2,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { Arena, type Fought } from "./arena.ts";
-import { Bar, Bubble, Effects } from "./effects.ts";
+import { Bar, Bubble, Effects, type Lent } from "./effects.ts";
 import { Figure } from "./figure.ts";
 import type { Level } from "./hero.ts";
 
@@ -12,10 +12,12 @@ export class Herd {
   private figures: Figure[];
   private bubbles: Bubble[];
   private bars: Bar[];
-  private effects = new Effects();
+  private effects: Effects;
 
-  constructor(made: Fought, level: Level) {
-    this.arena = new Arena(made, level);
+  /** `arena`: one that is run elsewhere (grand/contest.ts). */
+  constructor(made: Fought, level: Level, arena?: Arena, lent?: Lent) {
+    this.arena = arena ?? new Arena(made, level);
+    this.effects = new Effects(lent);
     const glow = new THREE.Color(this.arena.folk.colors[1]);
     this.figures = this.arena.beasts.map((b) => new Figure(b, glow));
     this.bubbles = this.arena.beasts.map((b, i) => new Bubble(b, this.figures[i].tall));

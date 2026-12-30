@@ -117,7 +117,7 @@ export interface QuarterStage extends OutpostStage {
 const TINY = 0.0003;
 /** The same for the places that are large and seen from farther: half as much to draw. */
 export const LIGHT = 0.0015;
-function areaOf(pts: ColoredFace["pts"]): number {
+export function areaOf(pts: ColoredFace["pts"]): number {
   let x = 0, y = 0, z = 0;
   pts.forEach((a, i) => {
     const b = pts[(i + 1) % pts.length];
@@ -133,7 +133,7 @@ type Tiles = Map<string, OutpostStage["tiles"][number]>;
 /** A tile something stands on, and of which kind. */
 export interface Stand { x: number; y: number; kind: string; level: number; top: number }
 /** A grown quarter on its ground: its tiles by place, what stands on them, the streets, the grass and the plants. */
-export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
+export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings, reach = REACH): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
   const courts = new Set(Object.values(own));
   // the last one of a tile is what is seen there: a piece of the rocket has the pad in its drawing
   const cells = new Map<string, { cell: GrowCell; level: number }>();
@@ -149,7 +149,7 @@ export function laySite(ground: string, { courts: own }: Family, seed: number, {
       const d = Math.max(Math.abs(cell[0] - x), Math.abs(cell[1] - y));
       if (d < far) far = d, level = l;
     }
-    const wild = Math.max(Math.abs(x), Math.abs(y)) <= REACH ? land[landIndex(REACH, x, y)] + BASE : level;
+    const wild = Math.max(Math.abs(x), Math.abs(y)) <= reach ? land[landIndex(reach, x, y)] + BASE : level;
     return Math.max(level - far + 1, Math.min(level + far - 1, wild));
   };
   for (const [x, y, n] of groundAround(ground, seed, spots)) {

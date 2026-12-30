@@ -4,7 +4,8 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { Cubes } from "../beasts/effects.ts";
+import { Cubes, lend, type Lent } from "../beasts/effects.ts";
+import { PATROLS } from "./hazards.ts";
 import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
 import { chance } from "../shared/chance.ts";
 
@@ -22,11 +23,11 @@ export class Freight {
   /** Tile by tile, for the shader of the ground: the mud. */
   readonly marks: THREE.DataTexture;
   readonly light: THREE.DataTexture;
-  private solid = new Cubes(new THREE.MeshLambertMaterial());
-  private bright = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.86, depthWrite: false }));
-  private smoke = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false }));
+  private solid: Cubes;
+  private bright: Cubes;
+  private smoke: Cubes;
   /** Seen over and through all. */
-  private beacons = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  private beacons: Cubes;
   private named = new Map<string, THREE.Color>();
   private lit = -1;
   private was = 0;
@@ -37,7 +38,11 @@ export class Freight {
   /** When a parcel last came on the head. */
   private took = -9;
 
-  constructor(readonly round: Round, private born: number) {
+  constructor(readonly round: Round, private born: number, private lent?: Lent) {
+    this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
+    this.bright = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.86, depthWrite: false }));
+    this.smoke = lent ? lend(lent.smoke) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false }));
+    this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
     const { grid: { w, h, solid }, made, place } = round, map = (size: number, format: THREE.PixelFormat) => {
       const t = new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format);
       t.magFilter = t.minFilter = THREE.LinearFilter, t.unpackAlignment = 1, t.needsUpdate = true;
@@ -64,13 +69,14 @@ export class Freight {
     for (const c of [solid, bright, smoke, beacons]) c.start();
     if (clock >= this.born) {
       this.look(dt);
-      this.gate(r.gates.in, 1), this.gate(r.gates.out, -1);
-      this.cart(r.gates.in), this.cart(r.gates.out);
-      if (r.hero && !r.won && !r.lost) this.ways(), r.marks().forEach((m) => this.mark(m));
+      // (in an arena no gate is used, and its one arrow is drawn there)
+      if (!this.lent) this.gate(r.gates.in, 1), this.gate(r.gates.out, -1), this.cart(r.gates.in), this.cart(r.gates.out);
+      if (r.hero && !r.won && !r.lost) this.lent || this.ways(), r.marks().forEach((m) => this.mark(m));
       if (r.makes) this.works(r.makes.site, r.makes.done, !r.broken);
       if (r.broken) this.sparks(r.broken);
       for (const f of r.flashes) this.flash(f);
       if (r.drone) this.drone();
+      this.hazards();
       if (r.hero) this.hero();
       if (r.won) this.party();
     }
@@ -82,10 +88,10 @@ export class Freight {
     const { round: r } = this, { hero } = r, goal = r.goal();
     if ((this.lit -= Math.max(0, dt)) > 0 && goal?.site === this.goal?.site && goal?.act === this.goal?.act) return;
     this.lit = 0.1, this.goal = goal;
-    this.path = hero && goal ? r.way(goal.site, hero) : [];
+    this.path = hero && goal && !this.lent ? r.way(goal.site, hero) : [];
     // where it goes afterwards, as long as there is but one thing to bring
     const [drop, more] = r.drops;
-    this.then = goal?.act === "take" && drop && r.drops.every((d) => d.to === drop.to) && !(more && more.from !== drop.from) ? r.way(drop.to, drop.from) : [];
+    this.then = !this.lent && goal?.act === "take" && drop && r.drops.every((d) => d.to === drop.to) && !(more && more.from !== drop.from) ? r.way(drop.to, drop.from) : [];
     this.glow();
   }
   /** The light of the way, of the marks and of the player, by night. */
@@ -208,6 +214,40 @@ export class Freight {
       const u = (time * 2.2 + i / 9) % 1, a = hero.look + Math.PI + (chance(i, 4) - 0.5) * (hero.muddy ? 2.4 : 1.2);
       if (hero.muddy) this.solid.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.05 + 1.5 * u * (1 - u), 0.13 * (1 - u * 0.5), 0.12, this.color("#5e452f"), i);
       else if (i < 6) this.smoke.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.1 + 0.25 * u, 0.24 * (1 - u), 0.2 * (1 - u), this.color("#e8dcc4"), i);
+    }
+  }
+
+  /** What the map puts in the way (hazards.ts). */
+  private hazards(): void {
+    const { solid, bright, smoke, beacons, round: { hazards: z, time, ground } } = this, gold = this.color("#ffd23c"), white = this.color("#ffffff");
+    for (let i = 1; i < z.trail.length; i += 3) bright.add(z.trail[i].x, z.trail[i].y, ground(z.trail[i].x, z.trail[i].y) + 0.05, 0.22, 0.04, gold, Math.PI / 4);
+    for (let i = 1; i < z.planks.length - 1; i += 2) { const p = z.planks[i], q = z.planks[i + 1]; solid.add(p.x, p.y, ground(p.x, p.y) + 0.04, 0.34, 0.08, this.color("#b98d4e"), Math.atan2(q.y - p.y, q.x - p.x)); }
+    for (const p of z.puddles) {
+      const r = z.sizeOf(p), c = this.color("#6b4a2c");
+      for (let k = 1; k <= 3; k++) this.ring(p.x, p.y, ground(p.x, p.y), r * k / 3, 6 * k, 0.55, c);
+    }
+    z.hearths.forEach((p, i) => {
+      const h = ground(p.x, p.y), on = i < z.lit, c = this.color(on ? "#7dff9a" : "#ff9a2e");
+      this.ring(p.x, p.y, h, 1.1, 14, 0.2, c, 1, time);
+      for (let n = 0; n <= i; n++) solid.add(p.x, p.y, h + 0.2 + n * 0.32, 0.24, 0.24, c);
+      if (i === z.lit) for (let n = 0; n < 4; n++) { const u = (time * 1.2 + n / 4) % 1; bright.add(p.x + (chance(n, i) - 0.5), p.y + (chance(n, i + 3) - 0.5), h + u * 1.6, 0.16 * (1 - u), 0.16 * (1 - u), c); }
+    });
+    // the order that is worth gold: one, two, three cubes over the places
+    if (z.step >= 0) z.order.forEach((s, i) => { if (i >= z.step) for (let n = 0; n <= i; n++) beacons.add(s.x + (n - i / 2) * 0.5, s.y, s.z + 4, 0.32, 0.32, gold, time); });
+    for (const j of z.jets) {
+      const h = ground(j.x, j.y), s = z.jet(j);
+      this.ring(j.x, j.y, h, 1.1, 14, 0.2, this.color(s < 0 ? "#6a6668" : "#ff5a4d"), s < 0 || s === 2 ? 1 : s);
+      if (s === 2) for (let i = 0; i < 12; i++) { const u = (time * 2.4 + i / 12) % 1; smoke.add(j.x + (chance(i, 1) - 0.5), j.y + (chance(i, 2) - 0.5), h + u * 3, 0.3 + 0.6 * u, 0.3 + 0.6 * u, white, i); }
+    }
+    z.posts.forEach((p, i) => {
+      const lit = i < z.relit, blink = z.blinks === i;
+      solid.add(p.x, p.y, p.z + 0.8, 0.22, 1.6, this.color("#4a4f5c"));
+      bright.add(p.x, p.y, p.z + 1.75, blink ? 0.75 : 0.36, blink ? 0.75 : 0.36, lit ? this.color("#7dff9a") : blink ? this.color("#ffe14d") : this.color("#6a6668"));
+    });
+    for (const own of z.patrols) {
+      const p = z.light(own), h = ground(p.x, p.y), c = this.color("#ff5a4d");
+      this.ring(p.x, p.y, h, PATROLS.r, 22, 0.18, c, 1, time), this.ring(p.x, p.y, h, 0.7, 10, 0.18, white, 1, -time);
+      bright.add(p.x, p.y, h + 4.5, 0.5, 0.3, white), smoke.add(p.x, p.y, h + 2.2, 0.5, 4.4, c);
     }
   }
 

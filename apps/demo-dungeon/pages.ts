@@ -1,5 +1,5 @@
 /**
- * Writes the six games as plain files, for a host that only serves files (GitHub Pages):
+ * Writes the games as plain files, for a host that only serves files (GitHub Pages):
  *
  *   deno run -A apps/demo-dungeon/pages.ts <folder>      (a new or empty one)
  *
@@ -10,14 +10,14 @@
  *
  * .github/workflows/pages.yml runs this at each push.
  */
-import { feastPack, haulPack, researchKits, townPack } from "./kits.ts";
+import { deckPack, feastPack, haulPack, researchKits } from "./kits.ts";
+import { DECK_IDS } from "./web/js/decks/decks.ts";
 import { FEAST_IDS } from "./web/js/feast/places.ts";
 import { HAUL_IDS } from "./web/js/haul/places.ts";
-import { TOWN_IDS } from "./web/js/town/towns.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const KITS = `${ROOT}iso-config/asset-voxel-building-kit`, RULES = `${ROOT}iso-config/game-rules`;
-const WORKERS = ["packWorker", "fire/quarterWorker", "haul/haulWorker", "feast/feastWorker", "town/townWorker"];
+const WORKERS = ["packWorker", "fire/quarterWorker", "haul/haulWorker", "feast/feastWorker", "decks/arenaWorker"];
 
 async function bundle(name: string, out: string): Promise<void> {
   const to = `${out}/js/${name}.js`;
@@ -41,7 +41,7 @@ const leads = (to: string) => `<!DOCTYPE html><html lang="fr"><meta charset="UTF
 
 export async function writePages(site: string): Promise<void> {
   const out = `${site}/demo-dungeon`, web = `${ROOT}apps/demo-dungeon/web`;
-  for (const d of ["js/fire", "js/haul", "js/feast", "js/town", "api/haul", "api/feast", "api/town"]) await Deno.mkdir(`${out}/${d}`, { recursive: true });
+  for (const d of ["js/fire", "js/haul", "js/feast", "js/decks", "api/deck", "api/haul", "api/feast"]) await Deno.mkdir(`${out}/${d}`, { recursive: true });
   const answer = async (path: string, what: Promise<unknown>) => Deno.writeTextFile(`${out}/api/${path}.json`, JSON.stringify(await what));
   await Promise.all([
     ...["main", ...WORKERS].map((n) => bundle(n, out)),
@@ -50,7 +50,7 @@ export async function writePages(site: string): Promise<void> {
     answer("kits", researchKits(KITS)),
     ...HAUL_IDS.map((id) => answer(`haul/${id}`, haulPack(id, KITS, RULES))),
     ...FEAST_IDS.map((id) => answer(`feast/${id}`, feastPack(id, KITS))),
-    ...TOWN_IDS.map((id) => answer(`town/${id}`, townPack(id, KITS, RULES))),
+    ...DECK_IDS.map((id) => answer(`deck/${id}`, deckPack(id, KITS, RULES))),
   ]);
   const page = await Deno.readTextFile(`${web}/index.html`);
   if (!page.includes("./js/main.ts")) throw new Error("index.html does not load main.ts");

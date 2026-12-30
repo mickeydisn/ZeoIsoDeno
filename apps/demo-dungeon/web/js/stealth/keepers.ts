@@ -4,7 +4,7 @@
  */
 import { follow, straight } from "../beasts/field.ts";
 import type { Spot } from "../beasts/arena.ts";
-import { RUN, SCENT, WARY, SLOW } from "./guards.ts";
+import { DEEDS, type Lookout, RUN, SCENT, SLOW, TURNS, WARY } from "./guards.ts";
 import { walk } from "../walk.ts";
 import type { Keeper, Watch } from "./watch.ts";
 
@@ -50,7 +50,10 @@ function glance(k: Keeper, dt: number, wide: number): void {
 
 export function act(w: Watch, k: Keeper, dt: number): void {
   const { hero } = w, run = RUN * w.level.run * (k.guard?.gait === "fly" ? 0.85 : 1);
-  k.clock += dt, k.said -= dt, k.cool -= dt, k.lost += dt, k.goes = 0;
+  k.clock += dt, k.said -= dt, k.cool -= dt, k.lost += dt, k.goes = 0, k.eats -= dt;
+  // held in a net it does nothing; a look-out that sees nothing is off
+  if (k.held > 0) return void (k.held -= dt);
+  if (k.blind > 0 && (k.blind -= dt) > 0 && !k.guard) return void (k.heat = 0);
   const sure = w.notices(k) * w.level.sharp * (1 + WARY.sharp * w.taken), prey = hero && hero.lives > 0 && !w.won && w.back <= 0 ? hero : null;
   if (sure > 0 && prey) k.lost = 0, k.heat = Math.min(1, k.heat + sure * dt);
   else k.heat = Math.max(k.mood === "chase" ? 1 : 0, k.heat - 0.22 * dt);
@@ -68,6 +71,13 @@ export function act(w: Watch, k: Keeper, dt: number): void {
     case "calm":
       return keep(w, k, dt);
     case "curious":
+      // what it eats keeps it there
+      if (k.eats > 0 && k.guard) {
+        if (far(k, k.spot) > 0.9) go(w, k, k.spot, 1.9, dt);
+        else turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 4), k.emoji = "😋", k.said = 0.3;
+        k.clock = 0.6, k.ahead = k.look;
+        return;
+      }
       // it looks there first, then goes
       if (k.clock < 0.5 || !k.guard) turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 4), k.ahead = k.guard ? k.look : k.ahead;
       else if (!go(w, k, k.spot, 1.9, dt)) k.clock = 0.6, k.ahead = k.look;
@@ -89,7 +99,7 @@ export function act(w: Watch, k: Keeper, dt: number): void {
       if (k.lost < LOSES) k.spot = { x: prey.x, y: prey.y };
       if (!k.guard) {
         turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 2.2);
-        if (k.lost < 0.2 && k.cool <= 0 && k.clock > 0.5) k.cool = 1.1, w.darts.push({ x: k.x + Math.cos(k.look) * 0.8, y: k.y + Math.sin(k.look) * 0.8, h: k.z + 0.9, vx: Math.cos(k.look) * 7.5, vy: Math.sin(k.look) * 7.5, age: 0 });
+        if (k.lost < 0.2 && k.cool <= 0 && k.clock > 0.5) deed(w, k);
         if (k.lost > LOSES + 1) w.set(k, "calm"), k.heat = 0.3;
         return;
       }
@@ -105,11 +115,35 @@ export function act(w: Watch, k: Keeper, dt: number): void {
       if (k.clock > 2) w.set(k, k.lost < LOSES ? "chase" : "search"), k.ahead = k.look;
   }
 }
+/** What a look-out does once sure: always seen coming, or taking no life. */
+function deed(w: Watch, k: Keeper): void {
+  const { deed } = k.sense as Lookout, hero = w.hero!;
+  k.cool = DEEDS.rest[deed];
+  if (deed === "bell") {
+    w.say(k, "🔔");
+    const free = w.keepers.filter((o) => o.guard && o.mood !== "chase" && o.mood !== "rest");
+    for (const o of free.sort((a, b) => far(a, k) - far(b, k)).slice(0, DEEDS.called)) w.wonder(o, hero);
+  } else if (deed === "light") hero.marked = DEEDS.marked, w.say(k, "💡");
+  else {
+    const c = Math.cos(k.look), s = Math.sin(k.look), speed = deed === "net" ? 6.5 : 7.5;
+    w.darts.push({ x: k.x + c * 0.8, y: k.y + s * 0.8, h: k.z + 0.9, vx: c * speed, vy: s * speed, age: 0, net: deed === "net" });
+  }
+}
+/** A look-out turns its head, while nothing is the matter. */
+function watchOut(w: Watch, k: Keeper, dt: number): void {
+  const { turning } = k.sense as Lookout;
+  if (turning === "spin") return turn(k, k.look + 1, dt, TURNS.spin);
+  if (turning === "still") return turn(k, k.ahead, dt, 1.4);
+  if (turning === "jump") return turn(k, k.ahead + (Math.floor(w.time / TURNS.jump) % 2 ? -SWEEP : SWEEP), dt, 6);
+  // off, then on again
+  if (turning === "blink") k.asleep = w.time % (TURNS.on + TURNS.off) > TURNS.on;
+  turn(k, k.ahead + Math.sin(k.clock * 0.55) * SWEEP, dt, 1.4);
+}
 /** Its round, while nothing is the matter. */
 function keep(w: Watch, k: Keeper, dt: number): void {
   const { guard } = k;
   if (guard?.gait === "fly") k.lift += (WING - k.lift) * Math.min(1, dt * 2);
-  if (!guard) return turn(k, k.ahead + Math.sin(k.clock * 0.55) * SWEEP, dt, 1.4);
+  if (!guard) return watchOut(w, k, dt);
   const to = k.round[k.at], still = k.round.length === 1;
   if (still && far(k, to) > 0.3 && !go(w, k, to, guard.speed, dt)) return;
   if (still) k.ahead = k.turns[k.turned];

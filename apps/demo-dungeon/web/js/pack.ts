@@ -22,13 +22,14 @@ import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
 import type { HaulStage } from "./haul/stage.ts";
 import { FEAST_PLACES, type FeastId } from "./feast/places.ts";
 import type { FeastStage } from "./feast/stage.ts";
-import type { TownStage } from "./town/stage.ts";
-import { type TownId, TOWNS } from "./town/towns.ts";
+import type { ArenaStage } from "./decks/ground.ts";
+import { arenaOf } from "./decks/needs.ts";
+import type { ArenaGround, DeckId } from "./decks/types.ts";
 import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 export interface Wanted {
-  /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), homes (a feast), or a town to build. */
-  id: DungeonId | OutpostPeople | QuarterId | HaulId | FeastId | TownId;
+  /** A dungeon, an outpost (a mission), a research quarter (a fire), workshops and stores (deliveries), homes (a feast). */
+  id: DungeonId | OutpostPeople | QuarterId | HaulId | FeastId;
   seed: number;
   size: DungeonSize;
   relief: DungeonRelief;
@@ -64,10 +65,8 @@ export interface Packed {
   haul?: Yard;
   /** Of homes: their tiles, and the streets, by the cells of the grid. */
   feast?: { id: FeastId; houses: { kind: string; cells: number[]; top: number }[]; ways: number[] };
-  /** Of a town: the middles of the tiles that shine by night, and of those one strolls on. */
-  town?: { id: TownId; lights: { x: number; y: number }[]; ways: { x: number; y: number }[];
-    /** What there is to look at: its middle, how wide it is on the screen, how deep on the ground and how high, tiles. */
-    frame: { x: number; y: number; wide: number; deep: number; tall: number } };
+  /** Of an arena of « Ma belle arène ». */
+  arena?: ArenaGround;
   /** Of a dungeon that grows: its step, and the last one asked for. */
   grows?: { step: number; wanted: number };
 }
@@ -170,15 +169,11 @@ export function packFeast(id: FeastId, stage: FeastStage, seed: number, size: Du
   return { packed: { ...packed, grid: { ...g, climb: 2 }, feast: { id, houses: stage.houses.map((h) => ({ ...h, cells: h.cells.map(at) })), ways: stage.ways.map(at) } }, stood };
 }
 
-/** Tiles seen about a town. */
-const EDGES = 2;
-/** The same of a town, as it stands. */
-export function packTown(id: TownId, stage: TownStage, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
-  const { age } = TOWNS[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was);
-  // it is looked at as far as it is built, not as far as its ground goes: across the screen, and up it
-  const { lights, ways } = stage, seen = lights.length ? lights : ways, us = seen.map((l) => l.x - l.y), vs = seen.map((l) => l.x + l.y + 1), u = [Math.min(...us) - EDGES, Math.max(...us) + EDGES], v = [Math.min(...vs) - EDGES, Math.max(...vs) + EDGES];
-  const frame = { x: (v[0] + v[1] + u[0] + u[1]) / 4, y: (v[0] + v[1] - u[0] - u[1]) / 4, wide: (u[1] - u[0]) * Math.SQRT1_2, deep: (v[1] - v[0]) * Math.SQRT1_2, tall: stage.tall };
-  return { packed: { ...packed, town: { id, lights, ways, frame } }, stood };
+/** The same of an arena of the decks (decks/ground.ts). */
+export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, decks: DeckId[], was?: Stood): { packed: Packed; stood: Stood } {
+  const { age } = stage, { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was);
+  const grid: Grid = { ...packed.grid, climb: 2 };
+  return { packed: { ...packed, grid, arena: arenaOf(stage, decks, grid) }, stood };
 }
 
 const isOver = (t: Tile, f: Tile["faces"][number]) => Math.max(...f.pts.map((p) => p[2])) > t.level * LEVEL_Z + OVER;

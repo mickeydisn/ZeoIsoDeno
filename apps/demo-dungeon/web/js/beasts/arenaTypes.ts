@@ -54,6 +54,8 @@ export interface Beast extends Spot {
   slow: number;
   /** It fell once already, and was raised. */
   risen: boolean;
+  /** Of a twist (twists.ts): it wears a mask, blows from before do next to nothing. */
+  masked?: boolean;
   /** How large it is: more than 1, the elite of a seal. */
   size: number;
   /** It comes with a wave, to an altar; until then it is "away". */
@@ -66,6 +68,8 @@ export interface Beast extends Spot {
   struck: number;
   /** The way that blow pushed it, radians. */
   knock: number;
+  /** Life the fire of the player still takes from it. */
+  burn?: number;
   /** To the player: straight, and by the way there. */
   near: number;
   way: number;
@@ -84,7 +88,7 @@ export interface Shot extends Spot {
   /** The beast that threw it. */
   by?: number;
   /** Thrown by the player, at the beasts: with what, whom it met, whether it is on its way back; a bomb: its harm. */
-  mine: { held: Weapon; met: Set<number>; back: boolean; harm?: number; heavy?: boolean } | null;
+  mine: { held: Weapon; met: Set<number>; back: boolean; harm?: number; heavy?: boolean; returned?: boolean } | null;
 }
 /** A piece of ground that is marked, then rises: the same rise as the buildings when the dungeon appears. */
 export interface Zone {
@@ -108,6 +112,10 @@ export interface Gift extends Spot {
   boost: Boost;
   z: number;
   away: number;
+  /** Seconds it lasts, if not as usual (Infinity: until another is taken); it never comes back; the block it lies at. */
+  lasts?: number;
+  once?: boolean;
+  lot?: number;
 }
 /** A cube of dust or light. */
 export interface Bit extends Spot {

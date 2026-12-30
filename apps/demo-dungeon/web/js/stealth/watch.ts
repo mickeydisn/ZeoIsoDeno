@@ -9,11 +9,13 @@ import { FAR, type Field, fieldTo, middle, roomAbout, tileAt, wayLeft } from "..
 import type { Level } from "../beasts/hero.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, levelAt, open, SLIM, stroll, walk } from "../walk.ts";
-import { COUNTS, DAY, type Guard, HARD, MORE, PACE, PEBBLE, POSTS, type Post, RAMP, SCENT, type Sense, SENSES, SNEAK, STEPS, TURRET } from "./guards.ts";
+import { COUNTS, DAY, type Guard, HARD, MORE, PACE, PEBBLE, POSTS, type Post, RAMP, SCENT, type Sense, SENSES, SNEAK, STEPS, DEEDS } from "./guards.ts";
 import { route } from "./route.ts";
+import { land, lasting, smoked, type Spell, type Tool } from "./tools.ts";
 import { beam } from "./sight.ts";
 import { act, between, EYE, far, HALF, WING } from "./keepers.ts";
 import { type Light, lightOf, litAt } from "./light.ts";
+import { cracks, deaf, hidden, patchesOf, sight, sparked, twist, type TwistId, type Twisting, twisting } from "./twists.ts";
 
 export { SWEEP } from "./keepers.ts";
 
@@ -51,6 +53,10 @@ export interface Keeper extends Spot {
   turns: number[];
   turned: number;
   asleep: boolean;
+  /** Seconds it is still held in a net, sees nothing, eats. */
+  held: number;
+  blind: number;
+  eats: number;
   /** Seconds until it shoots again; it could not move for so many. */
   cool: number;
   stuck: number;
@@ -69,8 +75,10 @@ export interface Dart extends Spot {
   vx: number;
   vy: number;
   age: number;
+  /** A net: it slows, and takes no life. */
+  net?: boolean;
 }
-/** A pebble in the air, then where it was heard. */
+/** What was thrown, in the air, then where it landed. */
 export interface Pebble {
   from: Spot;
   to: Spot;
@@ -91,12 +99,17 @@ export interface Intruder extends Spot {
   facing: number;
   /** Seconds until it may throw again. */
   cool: number;
+  /** Seconds it still goes slowly (a net), stands in a light (a look-out). */
+  slow: number;
+  marked: number;
 }
 export interface Asks {
   dx: number;
   dy: number;
   sneaks: boolean;
   throws: boolean;
+  /** Who calls already moved the player: how strong its step was, and which way. */
+  moved?: { strong: number; facing: number };
 }
 export type Kept = Pick<Packed, "seed" | "size" | "grid" | "start"> & { mission: NonNullable<Packed["mission"]>; built?: number };
 
@@ -123,6 +136,11 @@ export class Watch {
   light: Light;
   darts: Dart[] = [];
   pebble: Pebble | null = null;
+  /** What the button throws, and what goes on where it landed. */
+  readonly tool: Tool;
+  spell: Spell | null = null;
+  /** What the twist of the place remembers (twists.ts). */
+  twisting: Twisting;
   /** Where the player was, the newest last. */
   trail: (Spot & { when: number })[] = [];
   hero: Intruder | null = null;
@@ -133,17 +151,25 @@ export class Watch {
   /** Seconds until one who was caught is put back before the gate. */
   back = 0;
   won = false;
+  /** Something hides the player from all that see (smoke). */
+  veiled = false;
+  /** Seconds after a catch during which nobody notices the player, for who does not put it back at the gate. */
+  grace = 0;
   private fields = new Map<number, Field>();
   /** The tiles the lines of the rounds go over. */
   private used = new Set<number>();
   private rng: () => number;
 
-  constructor(private made: Kept, level: Level = "normal", readonly night = true) {
+  /** `twist`: the rule of its own, that of the place if not said; null: none. `plan`: puts guards and things in place of the mission, which then is never won. */
+  constructor(private made: Kept, level: Level = "normal", readonly night = true, readonly twist: TwistId | null = POSTS[made.mission.people].twist.id, private plan?: (w: Watch) => void) {
     this.post = POSTS[made.mission.people], this.rank = Object.keys(POSTS).indexOf(made.mission.people), this.level = { ...HARD[level], sharp: HARD[level].sharp * RAMP.sharp(this.rank) }, this.lives = this.level.lives + MORE[made.size];
+    this.tool = this.post.tool;
     this.grid = { ...made.grid, solid: made.grid.solid.slice() };
     this.rng = subRng(made.seed, `watch ${made.mission.people}`);
-    this.settle();
+    if (plan) plan(this);
+    else this.settle();
     this.light = lightOf(this.grid, this.lamps);
+    this.twisting = twisting(made.seed, patchesOf(this, made.seed, made.mission.inside));
   }
 
   /** Where one comes in, and goes out. */
@@ -159,11 +185,11 @@ export class Watch {
     return this.loot.filter((l) => l.got >= 1).length / Math.max(1, this.loot.length);
   }
   /** What it covers now: farther by day; nothing asleep. */
-  reach = (k: Keeper): number => k.sense.reach * (this.night || !k.sense.sees ? 1 : DAY);
+  reach = (k: Keeper): number => k.blind > 0 && k.sense.sees ? 0 : k.sense.reach * (this.night || !k.sense.sees ? 1 : DAY) * sight(this, k.sense.sees);
   /** The height what it covers lies at: low, so that one sees whether one stands in it. */
   eye = (k: Keeper): number => k.z + EYE;
   /** How far it sees or feels that way. */
-  beam = (k: Keeper, angle: number, reach = this.reach(k)): number => beam(this.grid, k, this.eye(k), angle, reach, k.guard ? 0 : OUT);
+  beam = (k: Keeper, angle: number, reach = this.reach(k)): number => Math.min(beam(this.grid, k, this.eye(k), angle, reach, k.guard ? 0 : OUT), k.sense.sees ? smoked(this, k, angle) : Infinity);
 
   // ---- who is where
 
@@ -194,7 +220,7 @@ export class Watch {
         return (beam(grid, q, this.ground(q.x, q.y) + EYE, Math.atan2(kept.y - q.y, kept.x - q.x), d) >= d - 0.05 ? 8 : 0) - Math.abs(d - 4) + apart(q, outs, 8);
       });
       if (!p) break;
-      outs.push(p), shut(p), this.keeper(null, TURRET, p, Math.round(Math.atan2(kept.y - p.y, kept.x - p.x) * 4 / Math.PI) * Math.PI / 4);
+      outs.push(p), shut(p), this.keeper(null, this.post.lookout, p, Math.round(Math.atan2(kept.y - p.y, kept.x - p.x) * 4 / Math.PI) * Math.PI / 4);
     }
     if (this.night) for (let k = 0; k < n.lamps; k++) {
       const p = best(wide, (q) => apart(q, this.lamps, 9) + this.rng() * 2);
@@ -216,7 +242,7 @@ export class Watch {
     }
   }
   /** A round: places some tiles from each other, past the things to take, and the ways between them, back to the first, at right angles. */
-  private round(home: Spot, from: number[], flies: boolean): Corner[] {
+  round(home: Spot, from: number[], flies: boolean): Corner[] {
     const round = [home], n = 3;
     for (let k = 1; k < n; k++) {
       let best = home, most = -Infinity;
@@ -243,7 +269,7 @@ export class Watch {
     return out;
   }
   /** The three ways one sees the farthest from there, in turn. */
-  private openest(p: Spot): number[] {
+  openest(p: Spot): number[] {
     const ways = Array.from({ length: 4 }, (_, k) => {
       const a = k * Math.PI / 2;
       let d = 0.5;
@@ -252,10 +278,10 @@ export class Watch {
     });
     return ways.sort((v, w) => w.d - v.d).slice(0, 3).map((v) => v.a).sort((v, w) => v - w);
   }
-  private keeper(guard: Guard | null, sense: Sense, p: Spot, look: number): Keeper {
+  keeper(guard: Guard | null, sense: Sense, p: Spot, look: number): Keeper {
     const k: Keeper = {
       guard, sense, x: p.x, y: p.y, z: this.ground(p.x, p.y), lift: guard?.gait === "fly" ? WING : 0, look, ahead: look, mood: "calm", clock: 0, heat: 0, spot: p, lost: 9,
-      round: [{ ...p, stop: true }], at: 0, pause: 1, rail: true, turns: [look], turned: 0, asleep: false, cool: 0, stuck: 0, goes: 0, emoji: "", said: 0,
+      round: [{ ...p, stop: true }], at: 0, pause: 1, rail: true, turns: [look], turned: 0, asleep: false, held: 0, blind: 0, eats: 0, cool: 0, stuck: 0, goes: 0, emoji: "", said: 0,
     };
     this.keepers.push(k);
     return k;
@@ -264,23 +290,26 @@ export class Watch {
   /** Somebody comes in by the gate: all is as it was first. */
   enter(): void {
     const { start } = this.made;
-    this.hero = { ...start, lives: this.lives, struck: 9, push: { x: 0, y: 0 }, sneaks: false, moves: false, lit: false, noise: 0, facing: Math.PI / 2, cool: 0 };
+    this.hero = { ...start, lives: this.lives, struck: 9, push: { x: 0, y: 0 }, sneaks: false, moves: false, lit: false, noise: 0, facing: Math.PI / 2, cool: 0, slow: 0, marked: 0 };
     // the same each time: one learns their rounds
-    this.time = 0, this.darts = [], this.pebble = null, this.trail = [], this.spent = this.alarms = this.back = 0, this.won = false;
+    this.time = 0, this.darts = [], this.pebble = this.spell = null, this.trail = [], this.spent = this.alarms = this.back = 0, this.won = false;
     for (const l of this.loot) l.got = 0;
-    for (const k of this.keepers) Object.assign(k, { x: k.round[0].x, y: k.round[0].y, clock: 0, turned: 0, z: this.ground(k.round[0].x, k.round[0].y), lift: k.guard?.gait === "fly" ? WING : 0, look: k.turns[0], ahead: k.turns[0], mood: "calm", heat: 0, lost: 9, at: 0, pause: 1, rail: true, asleep: false, said: 0, stuck: 0, cool: 0 });
+    this.twisting = twisting(this.made.seed, this.twisting.patches);
+    for (const k of this.keepers) Object.assign(k, { x: k.round[0].x, y: k.round[0].y, clock: 0, turned: 0, z: this.ground(k.round[0].x, k.round[0].y), lift: k.guard?.gait === "fly" ? WING : 0, look: k.turns[0], ahead: k.turns[0], mood: "calm", heat: 0, lost: 9, at: 0, pause: 1, rail: true, asleep: false, held: 0, blind: 0, eats: 0, said: 0, stuck: 0, cool: 0 });
   }
 
   // ---- what is noticed
 
   /** How fast it gets sure of the player, a second; 0: it notices nothing. */
   notices(k: Keeper): number {
+    if (k.held > 0 || (this.grace && this.hero && this.hero.struck < this.grace)) return 0;
     const { hero } = this, { sense } = k;
     if (!hero || hero.lives <= 0 || this.back > 0) return 0;
-    const d = far(k, hero), heard = d < hero.noise ? 1.3 : 0;
+    const d = far(k, hero), heard = d < hero.noise && !deaf(this, false) ? 1.3 : 0;
     // whoever bumps into it wakes it, unless it flies over
     if (d < 0.65 && k.lift < 1) return 6;
-    if (k.asleep) return heard;
+    if (deaf(this, sense.sees)) return 0;
+    if (k.asleep || (this.veiled && sense.sees) || hidden(this, sense.sees)) return heard;
     const reach = this.reach(k);
     if (d > reach) return heard;
     const way = Math.atan2(hero.y - k.y, hero.x - k.x);
@@ -300,7 +329,7 @@ export class Watch {
     return this.trail.findLast((p) => far(p, k) < SCENT.near && this.time - p.when > 0.8);
   }
   /** All that hear something there go and look, unless they are after the player. */
-  private hear(at: Spot, reach: number): void {
+  hear(at: Spot, reach: number): void {
     for (const k of this.keepers) if (far(k, at) < reach * (k.sense === SENSES.ears ? 1.5 : 1) && k.mood !== "chase" && k.mood !== "rest") this.wonder(k, at);
   }
   wonder(k: Keeper, at: Spot): void {
@@ -325,7 +354,7 @@ export class Watch {
     return had;
   }
   catches(k: Keeper | null, hero: Intruder, way?: Spot): void {
-    if (hero.struck < SAFE) return;
+    if (hero.struck < Math.max(SAFE, this.grace)) return;
     const a = way ? Math.atan2(way.y, way.x) : Math.atan2(hero.y - k!.y, hero.x - k!.x);
     hero.lives--, hero.struck = 0, hero.push = { x: Math.cos(a) * 9, y: Math.sin(a) * 9 };
     if (k) this.set(k, "rest");
@@ -334,8 +363,8 @@ export class Watch {
   /** Caught: out before the gate, with what it took; all calm down. */
   private freed(hero: Intruder): void {
     Object.assign(hero, this.made.start, { push: { x: 0, y: 0 }, facing: Math.PI / 2 });
-    this.trail = [], this.darts = [], this.pebble = null;
-    for (const k of this.keepers) this.set(k, "calm"), k.heat = 0, k.lost = 9, k.stuck = 0;
+    this.trail = [], this.darts = [], this.pebble = this.spell = null, hero.slow = hero.marked = 0;
+    for (const k of this.keepers) this.set(k, "calm"), k.held = k.blind = k.eats = 0, k.heat = 0, k.lost = 9, k.stuck = 0;
   }
 
   // ---- one step of all
@@ -359,39 +388,45 @@ export class Watch {
     }
     this.darts = this.darts.filter((d) => {
       d.x += d.vx * dt, d.y += d.vy * dt, d.age += dt;
-      if (hero && hero.lives > 0 && far(d, hero) < 0.42) return this.catches(null, hero, { x: d.vx, y: d.vy }), false;
+      if (hero && hero.lives > 0 && far(d, hero) < 0.42) {
+        if (d.net) hero.slow = DEEDS.slowed;
+        else this.catches(null, hero, { x: d.vx, y: d.vy });
+        return false;
+      }
       return d.age < 1.6 && open(grid, d.x, d.y) && this.ground(d.x, d.y) < d.h;
     });
   }
-  private walks(hero: Intruder, { dx, dy, sneaks, throws }: Asks, dt: number): void {
-    hero.struck += dt, hero.cool -= dt;
+  private walks(hero: Intruder, { dx, dy, sneaks, throws, moved }: Asks, dt: number): void {
+    hero.struck += dt, hero.cool -= dt, hero.slow -= dt, hero.marked -= dt;
     if (this.back > 0 && (this.back -= dt) <= 0) this.freed(hero);
-    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = Math.min(1, Math.hypot(dx, dy)), pace = up ? sneaks ? SNEAK : PACE : 0, thrown = Math.max(0, 1 - hero.struck / 0.3);
-    const to = walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), hero.push.x * thrown * dt, hero.push.y * thrown * dt, SLIM);
+    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = moved ? moved.strong : Math.min(1, Math.hypot(dx, dy)), pace = (up ? sneaks ? SNEAK : PACE : 0) * (hero.slow > 0 ? DEEDS.slow : 1), thrown = Math.max(0, 1 - hero.struck / 0.3);
+    const to = moved ? hero : walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), hero.push.x * thrown * dt, hero.push.y * thrown * dt, SLIM);
     hero.x = to.x, hero.y = to.y, hero.sneaks = sneaks, hero.moves = up && strong > 0.05;
-    hero.noise = hero.moves && !sneaks ? STEPS * strong : 0;
-    hero.lit = this.night && litAt(this.light, hero.x, hero.y) > 0.35;
-    if (strong > 0.05) hero.facing = Math.atan2(dy, dx);
+    hero.noise = hero.moves && (!sneaks || cracks(this, hero)) ? STEPS * strong : 0;
+    hero.lit = (this.night && litAt(this.light, hero.x, hero.y) > 0.35) || sparked(this, hero) || hero.marked > 0;
+    if (strong > 0.05) hero.facing = moved ? moved.facing : Math.atan2(dy, dx);
     if (!up) return;
     this.spent += dt;
     const last = this.trail.at(-1);
     if (!last || far(last, hero) > 0.5) this.trail.push({ x: hero.x, y: hero.y, when: this.time });
     while (this.trail.length && this.time - this.trail[0].when > SCENT.stays) this.trail.shift();
+    twist(this, dt);
     if (throws && hero.cool <= 0) {
       // over the walls, onto the farthest open ground before it
       let d = PEBBLE.throws;
       const at = (n: number) => ({ x: hero.x + Math.cos(hero.facing) * n, y: hero.y + Math.sin(hero.facing) * n });
       while (d > 1 && !open(grid, at(d).x, at(d).y)) d -= 0.25;
-      this.pebble = { from: { x: hero.x, y: hero.y }, to: at(d), z: this.ground(at(d).x, at(d).y), age: 0 }, hero.cool = PEBBLE.rest;
+      this.pebble = { from: { x: hero.x, y: hero.y }, to: at(d), z: this.ground(at(d).x, at(d).y), age: 0 }, hero.cool = this.tool.rest;
     }
     if (this.pebble) {
       const was = this.pebble.age;
       this.pebble.age += dt;
-      if (was < PEBBLE.flies && this.pebble.age >= PEBBLE.flies) this.hear(this.pebble.to, PEBBLE.heard);
+      if (was < PEBBLE.flies && this.pebble.age >= PEBBLE.flies) land(this, this.pebble.to, hero.facing);
       if (this.pebble.age > PEBBLE.flies + 0.7) this.pebble = null;
     }
+    lasting(this, dt);
     for (const l of this.loot) if (l.got < 1) l.got = far(l, hero) < 0.95 ? Math.min(1, l.got + dt / 0.6) : 0;
-    if (this.loot.every((l) => l.got >= 1) && far(hero, this.made.start) < 1.6) this.won = true;
+    if (!this.plan && this.loot.every((l) => l.got >= 1) && far(hero, this.made.start) < 1.6) this.won = true;
   }
   /** How the whole place is: the worst of all. */
   get mood(): "calm" | "curious" | "alarm" {

@@ -1,22 +1,24 @@
 /// <reference lib="dom" />
 /** What there is to know of a game before one plays it: a sign and a line each, those of the buttons one will see. */
-import { COUNTS as GUARDS, POSTS, SENSES, TURRET } from "./stealth/guards.ts";
+import { COUNTS as GUARDS, POSTS, SENSES } from "./stealth/guards.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { FIRE_QUARTERS, type QuarterId, STUFF, type Stuff } from "./fire/quarters.ts";
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { FOLK, type SealKind } from "./beasts/catalog.ts";
+import { boostName } from "./beasts/names.ts";
 import { giftName } from "./fire/gifts.ts";
 import { HUES } from "./feast/draw.ts";
-import { FEAST_PLACES, type FeastId } from "./feast/places.ts";
+import { GIFTS } from "./feast/parade.ts";
+import { FEAST_PLACES, type FeastId, GRUMPS } from "./feast/places.ts";
 import { MARKS } from "./haul/draw.ts";
 import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { glyph } from "./ending.ts";
 import type { Choice } from "./meta/app.ts";
-import type { Place } from "./meta/places.ts";
+import type { Place, PlayedId } from "./meta/places.ts";
 
 type Line = [sign: string, says: string, color?: string];
-const HOW: Record<Place["game"], Line[]> = {
+const HOW: Record<PlayedId, Line[]> = {
   dungeon: [
     ["sword", "Frappe. Garde appuyé pour un coup chargé"],
     ["roll", "Esquive au tout dernier moment : le monstre est sonné"],
@@ -25,7 +27,7 @@ const HOW: Record<Place["game"], Line[]> = {
   mission: [
     ["eye", "Reste hors des faisceaux. Dans la partie pâle, accroupi, on ne te voit pas", "#58e07a"],
     ["sneak", "Accroupi : lent, mais silencieux"],
-    ["stone", "Un caillou attire ceux qui l’entendent"],
+    ["stone", "Le bouton lance l’outil du lieu : chaque lieu a le sien"],
     ["box", "À chaque objet pris, ils accélèrent", "#ffd23c"],
   ],
   fire: [
@@ -45,13 +47,6 @@ const HOW: Record<Place["game"], Line[]> = {
     ["feast", "Mène la file au feu de joie. Plus elle est longue, plus elle rapporte", HUES.square],
     ["close", "Ne coupe pas ta propre file : ceux de derrière s’arrêtent. Repasse vite les chercher", HUES.grump],
   ],
-  town: [
-    ["cards", "Choisis une carte par tour : le bloc se construit pour de vrai", "#ffc94a"],
-    ["spot", "Chaque bâtiment prend un emplacement. Les cours en ajoutent", "#8fd0ff"],
-    ["up", "Les bonus multiplient tout ce que la ville produit", "#7dff9a"],
-    ["tree", "Un décor pour 6 blocs, un repos pour 8 : sinon la ville perd des points", "#ff8a7a"],
-    ["flag", "Touche le sol pour planter le drapeau : la ville pousse par là"],
-  ],
 };
 const DOES = { burst: "explose après un compte à rebours", embers: "sème des pages en feu", shock: "électrocute tant que le courant n’est pas coupé", again: "reprend feu : arrose deux fois" };
 
@@ -63,23 +58,32 @@ const SEALS: Record<SealKind, string> = {
 /** The lines that only that place has. */
 function own(p: Place, pick: Choice): Line[] {
   if (p.game === "dungeon") {
-    const { says, seals } = FOLK[p.id as DungeonId];
-    return [["sword", says, "#ff8a5a"], ...[...new Set(seals)].map((s): Line => ["seal", SEALS[s], "#b8a4ff"])];
+    const { says, seals, twist, blade, ward, arms } = FOLK[p.id as DungeonId], id = p.id as DungeonId;
+    return [["star", `${twist.short} : ${twist.says}`, "#ff8ac6"], ["skull", says, "#ff8a5a"], ["sword", `${blade.name} : ${blade.says}`, "#ffd23c"], ["shield", `${ward.name} : ${ward.says}`, "#5ab4ff"], ["up", `Armes à trouver : ${arms.map((a) => boostName(a, id).toLowerCase()).join(", ")}`, "#ffc94a"], ...[...new Set(seals)].map((s): Line => ["seal", SEALS[s], "#b8a4ff"])];
   }
   if (p.game === "mission") {
-    const { guards, loot } = POSTS[p.id as OutpostPeople];
-    return [["box", `À prendre : ${GUARDS[pick.size].loot} ${loot}`, "#ffd23c"], ...guards.map((g): Line => ["eye", `${g.name} : ${SENSES[g.sense].says}`, SENSES[g.sense].color]), ["eye", `Tourelle : ${TURRET.says}`, TURRET.color]];
+    const { guards, loot, twist, tool, lookout } = POSTS[p.id as OutpostPeople];
+    return [["star", `${twist.short} : ${twist.says}`, "#ff8ac6"], ["stone", `${tool.name} : ${tool.says}`, "#5ab4ff"], ["box", `À prendre : ${GUARDS[pick.size].loot} ${loot}`, "#ffd23c"], ...guards.map((g): Line => ["eye", `${g.name} : ${SENSES[g.sense].says}`, SENSES[g.sense].color]), ["eye", `${lookout.name} : ${lookout.says}`, lookout.color]];
   }
   if (p.game === "fire") {
     const { says, stuff, gifts, age } = FIRE_QUARTERS[p.id as QuarterId], bad = [...new Set(Object.values(stuff))].filter((s): s is Stuff => !!s && !!STUFF[s].does);
     return [["flame", says, "#ff7a4a"], ...bad.map((s): Line => ["flame", `${STUFF[s].name} : ${DOES[STUFF[s].does!]}`, STUFF[s].color]), ["star", `À ramasser : ${gifts.map((g) => giftName(g, age).toLowerCase()).join(", ")}`, "#ffffff"]];
   }
   if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"]];
-  if (p.game === "feast") return [["star", FEAST_PLACES[p.id as FeastId].says, "#ff8ac6"], ["eye", "Un buisson qui rit : un timide s’y cache", HUES.shy], ["box", "Des cadeaux traînent dans les recoins : musique, farandole, gâteau, sablier", HUES.gift], ["people", "Le grognon en bonnet renvoie tes invités au lit : évite-le", HUES.grump]];
-  if (p.game === "town") return [["heart", "Comble les vœux du conseil : des points, et une carte de rechange", "#ff8ac6"], ["star", "Le chiffre jaune d’une carte dit ce qu’elle rapporte tout de suite", "#ffc94a"]];
+  const grump = GRUMPS[FEAST_PLACES[p.id as FeastId]?.grump];
+  if (p.game === "feast") return [["star", FEAST_PLACES[p.id as FeastId].says, "#ff8ac6"], ["eye", "Un buisson qui rit : un timide s’y cache", HUES.shy], ...FEAST_PLACES[p.id as FeastId].gifts.map((g): Line => ["box", `${GIFTS[g].name} : ${GIFTS[g].says.toLowerCase()}`, HUES.gift]), ...(p.age > 1 ? [["people", `${grump.name} : ${grump.says.toLowerCase()}`, HUES.grump] as Line] : [])];
   return [];
 }
 const line = ([sign, says, color]: Line): HTMLElement => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says));
+/** Of « La Grande Arène ». */
+export const howToGrand = (): HTMLElement => h("ul", { class: "how" }, ...([
+  ["arena", "Fais tes objectifs dans l’ordre que tu veux. Touche un objectif en haut : la flèche t’y mène"],
+  ["sword", "Un seul bouton : il prend, pose, arrose ou frappe. Ton arme reste jusqu’à la suivante"],
+  ["heart", "Les cœurs, les armes et les boucliers se ramassent près des bâtiments", "#ff6a5d"],
+  ["up", "Commandes : des armes. Feux éteints : un bouclier. Invités : plus de vie", "#ffc94a"],
+  ["timer", "Enchaîne vite, et change de jeu : les points montent jusqu’à ×5"],
+  ["skull", "Perdu sans vie, ou si la moitié des maisons brûle", "#ff6a5d"],
+] as Line[]).map(line));
 /** `all`: what is special to the place too. */
 export const howTo = (p: Place, pick: Choice, all: boolean): HTMLElement =>
-  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), ...(p.game === "town" ? [] : [line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"])]));
+  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));

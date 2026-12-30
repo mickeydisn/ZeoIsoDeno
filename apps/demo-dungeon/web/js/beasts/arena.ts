@@ -10,8 +10,9 @@ import type { Packed } from "../pack.ts";
 import { type Grid, HALF, levelAt, open, stands, walk } from "../walk.ts";
 import { FOLK, type Folk, type Role } from "./catalog.ts";
 import { type Field, fieldTo, sees, tileAt, wayLeft } from "./field.ts";
-import { BACK, CHARGED, DODGE, HEAVY, Hero, HERO_LIFE, type Level, LEVELS, LIFE, STRONGER, TAKE, type Weapon, WEAPONS } from "./hero.ts";
+import { armory, BACK, type Blow, CHARGED, DODGE, HEAVY, Hero, HIT, type Level, LEVELS, LIFE, ROW, STRONGER, TAKE, type Weapon, WARDS } from "./hero.ts";
 import { think } from "./minds.ts";
+import { fell, masked, MASKED_TURN, quick, twist, type TwistId, type Twisting, twisting } from "./twists.ts";
 import { type Seal, watchSeals } from "./seals.ts";
 import { settle } from "./settle.ts";
 import {
@@ -32,10 +33,17 @@ export class Arena {
   zones: Zone[] = [];
   bits: Bit[] = [];
   gifts: Gift[] = [];
+  /** The boost taken in this very step. */
+  got: Boost | null = null;
   hits: Hit[] = [];
   /** What keeps the boss shut in (seals.ts). */
   seals: Seal[] = [];
-  hero = new Hero();
+  /** What the twist of the place remembers (twists.ts). */
+  twisting: Twisting = twisting();
+  hero!: Hero;
+  /** Embers of the player on the ground; blows its spikes give back, at the end of the step. */
+  patches: { x: number; y: number; reach: number; left: number }[] = [];
+  private thorns: [Beast, number][] = [];
   /** The boss fell. */
   won = false;
   time = 0;
@@ -64,13 +72,16 @@ export class Arena {
   private homes = new Map<string, Field>();
   readonly rng: () => number;
 
-  constructor(private made: Fought, private level: Level = "normal") {
+  /** `twist`: the rule of its own, that of the place if not said; null: none. `settles`: who is put there when it opens. */
+  constructor(private made: Fought, private level: Level = "normal", readonly twist: TwistId | null = FOLK[made.id].twist.id, settles: (w: Arena, made: Fought) => void = settle) {
     this.folk = FOLK[made.id], this.grid = made.grid;
+    this.hero = this.newHero();
     this.rng = subRng(made.seed, `beasts ${made.id}`);
     this.gifts = made.boosts.map((b) => ({ boost: b.boost, x: b.x + 0.5, y: b.y + 0.5, z: this.ground(b.x + 0.5, b.y + 0.5), away: this.first(b) }));
-    settle(this, made);
+    settles(this, made);
   }
 
+  private newHero = (): Hero => new Hero(this.folk.ward.id, armory(this.folk));
   /** All is built: what is not of the ground shows. */
   get ready(): boolean {
     return this.time >= (this.made.built ?? 0);
@@ -81,15 +92,21 @@ export class Arena {
   /** Everybody goes home at once: each back where it lives, asleep to the player. */
   reset(): void {
     this.shots = [], this.zones = [], this.bits = [], this.hits = [], this.prey = null, this.blow = null, this.safe = 0, this.field = null, this.fieldAt = -1;
+    this.twisting = twisting();
     this.turns.clear(), this.time = Math.max(this.time, this.made.built ?? 0), this.asked = this.wary = 0, this.fooled = null;
     this.smashed = 0;
     for (const s of this.seals) s.done = false, s.share = s.waves = s.left = 0, Object.assign(s, s.first);
-    this.hero = new Hero(), this.won = false;
+    this.hero = this.newHero(), this.won = false, this.patches = [], this.thorns = [];
     for (const g of this.gifts) g.away = 0.3 + this.far(g) * 0.03;
     for (const b of this.beasts) Object.assign(b, this.fresh(), { life: b.whole, x: b.home.x, y: b.home.y, z: this.ground(b.home.x, b.home.y), ...(b.wave && AWAY), shut: b.role === "boss" && this.seals.length > 0 });
   }
-  private fresh = () => ({ lift: 0, state: "rest", clock: 0, cool: 0, pose: { name: "Idle", at: this.rng() * 4 }, emoji: "", said: 0, lost: 0, phase: 1, fight: 0, blows: 0, step: 0, anim: "Idle", spin: 1, firm: false, last: "", daze: 0, slow: 0, risen: false, struck: 9, knock: 0, near: Infinity, way: Infinity });
+  private fresh = () => ({ lift: 0, state: "rest", clock: 0, cool: 0, pose: { name: "Idle", at: this.rng() * 4 }, emoji: "", said: 0, lost: 0, phase: 1, fight: 0, blows: 0, step: 0, anim: "Idle", spin: 1, firm: false, last: "", daze: 0, slow: 0, risen: false, struck: 9, knock: 0, burn: 0, near: Infinity, way: Infinity });
 
+  /** One that waited, or fell, comes anew at that place, whole. */
+  call(b: Beast, at: Spot): void {
+    Object.assign(b, this.fresh(), { life: b.whole, home: { ...at }, x: at.x, y: at.y, z: this.ground(at.x, at.y), born: 0, wave: false, shut: false, state: "alert" });
+    this.puff(b, b.z + 0.2, 26, 3.4, true);
+  }
   /** One that waits, unseen, for the wave it comes with. */
   addWave(role: Role, at: Spot, group: number): void {
     Object.assign(this.add(role, at, group), { wave: true, ...AWAY });
@@ -106,6 +123,8 @@ export class Arena {
       ...this.fresh(), id: this.beasts.length, role, kind: this.folk[role], group, home: { ...at }, x: at.x, y: at.y, z: this.ground(at.x, at.y), heading: this.rng() * 6.28,
       life: whole, whole, half: HALVES[role], aim: { ...at }, from: { ...at }, born: this.first(at), size: 1, wave: false, shut: false,
     };
+    // one of each group wears the mask, but for those that have a shield already
+    b.masked = this.twist === "masks" && role !== "boss" && !b.kind.shield && !this.beasts.some((o) => o.group === group && o.masked);
     this.beasts.push(b);
     return b;
   }
@@ -131,7 +150,7 @@ export class Arena {
   }
   turnTo(b: Beast, at: Spot, dt: number, fast = 12): void {
     const to = Math.atan2(at.y - b.y, at.x - b.x), off = Math.atan2(Math.sin(to - b.heading), Math.cos(to - b.heading));
-    b.heading += off * (1 - Math.exp(-fast * dt));
+    b.heading += off * (1 - Math.exp(-(b.masked ? Math.min(fast, MASKED_TURN) : fast) * dt));
   }
   /** How fast it turns about: one with a shield is slow. */
   turning = (b: Beast): number => b.kind.shield ? 2.4 : 12;
@@ -185,8 +204,8 @@ export class Arena {
   /** The player rolls that way; false: not yet. */
   dodge(way: number): boolean {
     const { hero, prey } = this;
-    if (!prey || hero.dead || hero.dodge < DODGE.rest) return false;
-    hero.dodge = hero.charge = 0, hero.way = way, hero.swing = null;
+    if (!prey || hero.dead || hero.dodge < hero.rest) return false;
+    hero.dodge = hero.charge = 0, hero.way = hero.faces = way, hero.swing = null;
     this.left = { x: prey.x, y: prey.y }, this.fine = false;
     this.puff(prey, prey.z + 0.1, 8, 2);
     return true;
@@ -225,7 +244,14 @@ export class Arena {
     const { prey } = this;
     if (!prey || this.safe > 0 || this.hero.dead) return false;
     if (this.hero.ghost) return this.evade(by), false;
-    const lost = this.hero.suffer(harm * LEVELS[this.level].harm * this.folk.harm);
+    if (this.hero.swallows()) {
+      this.safe = SAFE, this.puff(prey, prey.z + 0.6, 26, 3.4, true, BOOSTS.armor);
+      return false;
+    }
+    const full = harm * LEVELS[this.level].harm * this.folk.harm, away = Math.hypot(from.x - prey.x, from.y - prey.y);
+    const lost = this.hero.suffer(full, away > 0.3 ? Math.atan2(from.y - prey.y, from.x - prey.x) : undefined);
+    const who = this.hero.warded("spikes") && this.beasts.find((o) => o.id === by);
+    if (who && there(who) && Math.hypot(who.x - prey.x, who.y - prey.y) < WARDS.spikes.near) this.thorns.push([who, full * WARDS.spikes.thorns]);
     this.hits.push({ x: prey.x, y: prey.y, h: prey.z + 0.5, harm: lost, age: 0, on: "hero" });
     const dx = prey.x - from.x, dy = prey.y - from.y, d = Math.hypot(dx, dy) || 1;
     this.blow = { x: dx / d * power, y: dy / d * power }, this.safe = SAFE;
@@ -237,13 +263,15 @@ export class Arena {
     const { hero, prey } = this;
     if (hero.swing !== null || hero.dead || !prey) return false;
     hero.swing = 0, hero.angle = heading, hero.held = hero.weapon, hero.heavy = heavy;
+    hero.row = hero.held === "sword" && !heavy ? (hero.rested < ROW ? hero.row + 1 : 1) : 0;
     // from afar, what it looks at counts for more than what is near
-    const { reach } = WEAPONS[hero.held], close = reach < 3, turn = close ? 0.5 : 2;
+    const { reach } = hero.blows[hero.held], close = reach < 3, turn = close ? 0.5 : 2;
     let best = reach + 1.3;
     for (const b of this.beasts) {
       const d = Math.hypot(b.x - prey.x, b.y - prey.y) - b.half, a = Math.atan2(b.y - prey.y, b.x - prey.x), off = gap(a, heading);
       if (there(b) && d < reach + (close ? 0.8 : 0) && d + off * turn < best && (close || this.reaches(prey, b))) best = d + off * turn, hero.angle = a;
     }
+    hero.faces = hero.angle;
     return true;
   }
   /** Nothing stands between the player and that beast. */
@@ -255,7 +283,10 @@ export class Arena {
   private cut(): void {
     const { prey, hero } = this;
     if (!prey) return;
-    const { held, angle, heavy } = hero, { harm, shape } = WEAPONS[held], strong = hero.has("damage") || heavy, full = harm * (hero.has("damage") ? STRONGER : 1) * (heavy ? HEAVY.harm : 1), reach = WEAPONS[held].reach * (heavy ? HEAVY.reach : 1), c = Math.cos(angle), s = Math.sin(angle);
+    const { held, angle, heavy } = hero, used = hero.blows[held], { harm, shape } = used, strong = hero.has("damage") || heavy, reach = used.reach * (heavy ? HEAVY.reach : 1);
+    // a charged blow of the blade takes the same everywhere, however heavy the blade
+    const base = heavy && held === "sword" ? HIT : harm, row = used.combo && hero.row && hero.row % 3 === 0 ? used.combo : 1;
+    const full = base * row * (hero.has("damage") ? STRONGER : 1) * (heavy ? HEAVY.harm : 1), c = Math.cos(angle), s = Math.sin(angle);
     if ("throws" in shape) {
       const { throws: n, speed, fan = 0, back = false } = shape, mark = this.before(prey, angle, reach, 0.12)[0];
       // at the height of the one it is thrown at
@@ -272,7 +303,7 @@ export class Arena {
       return;
     }
     if ("links" in shape) {
-      const met: Beast[] = [], sword = WEAPONS.sword;
+      const met: Beast[] = [], sword = hero.blows.sword;
       for (let from: Spot & { z: number } = prey, n = 0; n < shape.links; n++) {
         const to = n ? this.beasts.filter((b) => there(b) && !met.includes(b) && Math.hypot(b.x - from.x, b.y - from.y) < 4.5).sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0] : this.before(prey, angle, reach, 0.9)[0];
         if (!to) break;
@@ -284,11 +315,47 @@ export class Arena {
       return;
     }
     // the line stops at a wall, and at a ground too high
-    const line = "wide" in shape, inside = line ? lane(angle, this.clear(prey, angle, reach), shape.wide) : cone(angle, reach, heavy ? 7 : shape.open);
+    const line = "wide" in shape && !(heavy && held === "sword"), inside = line ? lane(angle, this.clear(prey, angle, reach), shape.wide) : cone(angle, reach, heavy || !("open" in shape) ? 7 : shape.open);
     this.raise(null, prey, reach, (x, y) => inside(x, y) && Math.hypot(x, y) > 0.6, 0, null, line ? 30 : 14, (strong ? 1.6 : 1) * (line || harm > 15 ? 0.42 : 0.28));
+    const met: Beast[] = [];
     for (const b of this.beasts) {
       const dx = b.x - prey.x, dy = b.y - prey.y, d = Math.hypot(dx, dy) || 1, k = Math.max(0, d - b.half) / d;
-      if (there(b) && b.lift < 1 && (line ? this.reaches(prey, b) : Math.abs(b.z - prey.z) < 1.2) && (inside(dx * k, dy * k) || (line && d < 0.9 && dx * c + dy * s > 0))) this.wound(b, full, held, heavy);
+      if (there(b) && b.lift < 1 && (line ? this.reaches(prey, b) : Math.abs(b.z - prey.z) < 1.2) && (inside(dx * k, dy * k) || (line && d < 0.9 && dx * c + dy * s > 0))) met.push(b), this.wound(b, full, held, heavy);
+    }
+    const [first] = met;
+    if (used.jumps && first) {
+      const next = this.beasts.filter((b) => there(b) && !met.includes(b) && Math.hypot(b.x - first.x, b.y - first.y) < 2.5).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y))[0];
+      if (next) this.bolt(first, next, BOOSTS.chain), this.wound(next, full * used.jumps);
+    }
+    if (used.parries) {
+      for (const shot of this.shots) if (!shot.mine && !shot.fall && inside(shot.x - prey.x, shot.y - prey.y)) this.sendBack(shot);
+    }
+    if (used.embers) {
+      const at = { x: prey.x + c * 1.2, y: prey.y + s * 1.2 };
+      this.patches.push({ ...at, reach: 1.4, left: used.embers });
+      this.raise(null, at, 1.4, (x, y) => Math.hypot(x, y) < 1.4, 0, null, 0, 0.16, used.embers);
+    }
+  }
+  /** A shot goes back to who threw it. */
+  private sendBack(s: Shot): void {
+    const who = this.beasts.find((o) => o.id === s.by), back = who && there(who), speed = Math.max(9, Math.hypot(s.vx, s.vy));
+    const dx = back ? who.x - s.x : -s.vx, dy = back ? who.y - s.y : -s.vy, d = Math.hypot(dx, dy) || 1;
+    s.vx = dx / d * speed, s.vy = dy / d * speed, s.vh = back ? (who.z + 0.6 - s.h) / d * speed : 0, s.age = 0, s.harm = HIT;
+    s.mine = { held: "sword", met: new Set(), back: false, returned: true };
+    this.puff(s, s.h, 8, 2.4, true, SPARK);
+  }
+  /** What burns takes its life bit by bit, and stops nobody. */
+  private burn(dt: number): void {
+    this.patches = this.patches.filter((p) => (p.left -= dt) > 0);
+    for (const b of this.beasts) {
+      if (!there(b)) continue;
+      for (const p of this.patches) if (Math.hypot(b.x - p.x, b.y - p.y) < p.reach + b.half) b.burn = (b.burn ?? 0) + 3 * dt;
+      if (!b.burn) continue;
+      const lost = Math.min(b.burn, 6 * dt);
+      b.burn -= lost;
+      if (lost >= b.life) this.wound(b, lost);
+      else b.life -= lost;
+      if (this.rng() < dt * 12) this.puff(b, b.z + 0.6, 1, 0.8, true, BOOSTS.bomb);
     }
   }
   /** A line of light from one to the other, broken as lightning is. */
@@ -319,12 +386,18 @@ export class Arena {
   wound(b: Beast, harm: number, held: Weapon | null = null, heavy = false): void {
     if (b.life <= 0 || b.shut) return;
     // stunned or out of breath is the moment to strike
-    const { prey, hero } = this, boss = b.role === "boss", weak = b.state === "stunned" || b.state === "breath", with_ = held && WEAPONS[held];
-    const stopped = !!b.kind.shield && !!with_ && !with_.breaks && !heavy && !weak && !!prey && gap(Math.atan2(prey.y - b.y, prey.x - b.x), b.heading) < 1.15;
+    const { prey, hero } = this, boss = b.role === "boss", weak = b.state === "stunned" || b.state === "breath", with_ = held && hero.blows[held];
+    const stopped = !!with_ && !heavy && !weak && !!prey && ((!!b.kind.shield && !with_.breaks && gap(Math.atan2(prey.y - b.y, prey.x - b.x), b.heading) < 1.15) || masked(b, prey));
+    if (stopped && b.masked) b.emoji = "🛡️", b.said = 0.8;
     const lost = harm * (weak ? 1.5 : stopped ? SHIELD : 1);
     if (with_?.slows) b.slow = with_.slows;
     if (with_?.drains && !stopped) hero.heal(with_.drains);
     b.life = Math.max(0, b.life - lost), b.struck = 0;
+    if (with_?.burns && !stopped) b.burn = (b.burn ?? 0) + with_.burns * (hero.has("damage") ? STRONGER : 1);
+    if (with_?.pushes && !boss && !stopped && prey) {
+      const a = Math.atan2(b.y - prey.y, b.x - prey.x);
+      Object.assign(b, walk(this.grid, b, Math.cos(a) * with_.pushes, Math.sin(a) * with_.pushes, b.half));
+    }
     // where it was touched: on the side of the player
     if (prey) b.knock = Math.atan2(b.y - prey.y, b.x - prey.x);
     const at = { x: b.x - Math.cos(b.knock) * b.half, y: b.y - Math.sin(b.knock) * b.half }, h = b.z + b.lift + (boss ? 0.8 : 0.5);
@@ -335,6 +408,7 @@ export class Arena {
       if (heavy) this.smashed++;
       drop(), this.puff(b, b.z + 0.4, 20, 3);
       Object.assign(b, { state: "dead", clock: 0, lift: 0, said: 0 });
+      if (!boss) fell(this, b, heavy);
       if (boss) this.puff(b, b.z + 0.8, 50, 4.5, true, SPARK);
       // the boss was all that held them
       if (boss) {
@@ -362,21 +436,23 @@ export class Arena {
 
   update(step: number, at: Prey | null): void {
     const { grid, hero } = this, prey = hero.dead ? null : at, haste = LEVELS[this.level].haste;
-    this.time += step, this.safe -= step, this.wary -= step, this.evaded = false, this.prey = prey, this.pull.x = this.pull.y = 0;
+    this.time += step, this.safe -= step, this.wary -= step, this.evaded = false, this.got = null, this.prey = prey, this.pull.x = this.pull.y = 0;
     const before = hero.swing;
     hero.update(step);
     this.hits = this.hits.filter((k) => (k.age += step) < TOLD);
-    const { lands } = WEAPONS[hero.held];
+    const { lands } = hero.blows[hero.held];
+    if (prey && Math.hypot(prey.vx, prey.vy) > 0.5 && hero.swing === null) hero.faces = Math.atan2(prey.vy, prey.vx);
     if (before !== null && before < lands && (hero.swing ?? 9) >= lands) this.cut();
     if (hero.dodge < DODGE.time && prey) this.bits.push({ x: prey.x, y: prey.y, h: prey.z + 0.3 + this.rng() * 0.4, vx: 0, vy: 0, vh: 1, age: 0, life: 0.3, size: 0.16, light: true, tint: "#eaf6ff" });
     for (const g of this.gifts) {
       const gone = g.away > 0;
       g.away -= step;
       if (gone && g.away <= 0) this.puff(g, g.z + 0.3, 16, 3, true, BOOSTS[g.boost]);
-      if (!prey || g.away > -COMING || Math.hypot(prey.x - g.x, prey.y - g.y) > TAKE || (g.boost === "life" && hero.life >= HERO_LIFE)) continue;
-      hero.give(g.boost), g.away = BACK[g.boost];
+      if (!prey || g.away > -COMING || Math.hypot(prey.x - g.x, prey.y - g.y) > TAKE || (g.boost === "life" && hero.life >= hero.whole) || (g.lasts === Infinity && hero.has(g.boost))) continue;
+      hero.give(g.boost, g.lasts), g.away = g.once ? Infinity : BACK[g.boost], this.got = g.boost;
       this.puff(g, g.z + 0.6, 28, 3.4, true, BOOSTS[g.boost]);
     }
+    if (this.gifts.some((g) => g.away === Infinity)) this.gifts = this.gifts.filter((g) => g.away !== Infinity);
     if (prey) {
       const at = tileAt(grid, prey.x, prey.y);
       if (!this.field || (at !== this.fieldAt && this.time - this.fieldWhen > REFRESH)) this.field = fieldTo(grid, prey.x, prey.y), this.fieldAt = at, this.fieldWhen = this.time;
@@ -386,7 +462,7 @@ export class Arena {
       b.way = this.field ? wayLeft(grid, this.field, b.x, b.y) : Infinity;
       b.slow -= step;
       // the cold slows all it does, but not one that fell
-      const slow = b.slow > 0 && b.life > 0, dt = slow ? step * (b.role === "boss" ? 0.75 : 0.45) : step;
+      const slow = b.slow > 0 && b.life > 0, dt = (slow ? step * (b.role === "boss" ? 0.75 : 0.45) : step) * quick(this, b);
       b.clock += dt, b.cool -= dt * haste, b.said -= dt, b.struck += step;
       if (slow && this.rng() < step * 14) this.puff(b, b.z + 0.7, 1, 0.8, true, BOOSTS.frost);
       if (b.state === "away") continue;
@@ -410,6 +486,10 @@ export class Arena {
       think(b, this, dt);
       b.z += (this.ground(b.x, b.y) - b.z) * (1 - Math.exp(-14 * dt));
     }
+    if (prey && this.ready && !this.won) twist(this, step);
+    for (const [b, harm] of this.thorns) if (there(b)) this.wound(b, harm);
+    this.thorns = [];
+    this.burn(step);
     this.part(step);
     this.fly(step);
     this.rise(step);
@@ -442,15 +522,21 @@ export class Arena {
       if (s.fall) {
         if (s.h > this.ground(s.x, s.y) + 0.05 && s.age < 3) return true;
         this.puff(s, s.h + 0.1, 8, 2.4);
-        const w = s.mine && WEAPONS[s.mine.held].shape;
+        const w = s.mine && this.hero.blows[s.mine.held].shape;
         if (w && "blast" in w) {
           this.raise(null, s, w.blast, (x, y) => Math.hypot(x, y) < w.blast, 0, null, 12, 0.7);
           this.puff(s, s.h + 0.3, 24, 4, true, BOOSTS.bomb), this.burst(s, w.blast, s.mine!.harm!, null, "bomb", s.mine!.heavy);
         }
         return false;
       }
+      if (s.mine?.returned) {
+        const on = this.beasts.find((b) => there(b) && Math.hypot(b.x - s.x, b.y - s.y) < b.half + s.size && Math.abs(b.z + b.lift + 0.6 - s.h) < 1);
+        if (on) this.wound(on, s.harm);
+        return !on && s.age < 3 && open(grid, s.x, s.y) && this.ground(s.x, s.y) < s.h;
+      }
       if (s.mine) return this.mine(s, s.mine, dt);
       const hit = !!prey && Math.hypot(prey.x - s.x, prey.y - s.y) < HALF + s.size * 0.7 && Math.abs(prey.z + 0.4 - s.h) < 0.65;
+      if (hit && !this.hero.ghost && this.hero.warded("mirror")) return this.sendBack(s), true;
       if (hit) this.strike({ x: s.x - s.vx, y: s.y - s.vy }, [5, s.harm], s.by);
       // (it goes through one who rolls)
       if ((!hit || this.hero.ghost) && s.age < 3 && open(grid, s.x, s.y) && this.ground(s.x, s.y) < s.h) return true;
@@ -461,7 +547,7 @@ export class Arena {
   }
   /** What the player threw goes on; false: it is over. */
   private mine(s: Shot, { held, met }: NonNullable<Shot["mine"]>, dt: number): boolean {
-    const { shape, reach } = WEAPONS[held], { prey, grid } = this, speed = Math.hypot(s.vx, s.vy), returns = "back" in shape && shape.back;
+    const { shape, reach } = this.hero.blows[held], { prey, grid } = this, speed = Math.hypot(s.vx, s.vy), returns = "back" in shape && shape.back;
     const on = this.beasts.find((b) => there(b) && !met.has(b.id) && Math.hypot(b.x - s.x, b.y - s.y) < b.half + s.size * 0.6 + (returns ? 0.2 : 0) && Math.abs(b.z + b.lift + 0.6 - s.h) < 1);
     if (on) met.add(on.id), this.wound(on, s.harm, held, s.mine!.heavy);
     if (s.mine!.back) {

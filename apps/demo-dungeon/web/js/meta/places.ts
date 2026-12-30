@@ -1,4 +1,4 @@
-/** The six games and the places of each, in the order they open. Pure data. */
+/** The games and the places of each, in the order they open; « La Grande Arène » and « Mes belles arènes », where its arenas are built, have none. Pure data. */
 import { type DungeonId, DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { FOLK } from "../beasts/catalog.ts";
@@ -7,13 +7,14 @@ import { FEAST_IDS, FEAST_PLACES, type FeastId } from "../feast/places.ts";
 import { HAUL_IDS, HAUL_PLACES, type HaulId } from "../haul/places.ts";
 import { MISSIONS, PEOPLES } from "../outpost.ts";
 import { POSTS } from "../stealth/guards.ts";
-import { type TownId, TOWN_IDS, TOWNS, TRADES } from "../town/towns.ts";
 
-export type GameId = "dungeon" | "mission" | "fire" | "haul" | "feast" | "town";
-export type PlaceId = DungeonId | OutpostPeople | QuarterId | HaulId | FeastId | TownId;
+export type GameId = "dungeon" | "mission" | "fire" | "haul" | "feast" | "arena" | "mine";
+/** Those that are played place after place. */
+export type PlayedId = Exclude<GameId, "arena" | "mine">;
+export type PlaceId = DungeonId | OutpostPeople | QuarterId | HaulId | FeastId;
 export interface Place {
   id: PlaceId;
-  game: GameId;
+  game: PlayedId;
   /** Its rank in its game, from 0. */
   rank: number;
   name: string;
@@ -27,11 +28,13 @@ export const GAMES: Record<GameId, { name: string; short: string; says: string }
   fire: { name: "Panique incendie", short: "Incendie", says: "Sauve le quartier" },
   haul: { name: "Livraison chrono", short: "Livraison", says: "Bats la montre" },
   feast: { name: "La grande fête", short: "Fête", says: "Réveille tout le quartier" },
-  town: { name: "Ma belle ville", short: "Ville", says: "Bâtis, puis prends la photo" },
+  arena: { name: "La Grande Arène", short: "Arène", says: "Tous les jeux en même temps" },
+  mine: { name: "Mes belles arènes", short: "Mes arènes", says: "Construis la tienne" },
 };
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
+export const PLAYED = GAME_IDS.filter((g) => g !== "arena" && g !== "mine") as PlayedId[];
 
-const list = <T extends PlaceId>(game: GameId, ids: readonly T[], of: (id: T) => Omit<Place, "id" | "game" | "rank">): Place[] => ids.map((id, rank) => ({ id, game, rank, ...of(id) }));
+const list = <T extends PlaceId>(game: PlayedId, ids: readonly T[], of: (id: T) => Omit<Place, "id" | "game" | "rank">): Place[] => ids.map((id, rank) => ({ id, game, rank, ...of(id) }));
 const DUNGEON_IDS = (Object.keys(DUNGEONS) as DungeonId[]).sort((a, b) => DUNGEONS[a].age - DUNGEONS[b].age);
 export const PLACES: readonly Place[] = [
   ...list("dungeon", DUNGEON_IDS, (id) => ({ name: DUNGEONS[id].name, age: DUNGEONS[id].age, says: FOLK[id].name })),
@@ -39,15 +42,8 @@ export const PLACES: readonly Place[] = [
   ...list("fire", QUARTER_IDS, (id) => ({ name: FIRE_QUARTERS[id].name, age: FIRE_QUARTERS[id].age, says: FIRE_QUARTERS[id].twist })),
   ...list("haul", HAUL_IDS, (id) => ({ name: HAUL_PLACES[id].name, age: HAUL_PLACES[id].age, says: HAUL_PLACES[id].short })),
   ...list("feast", FEAST_IDS, (id) => ({ name: FEAST_PLACES[id].name, age: FEAST_PLACES[id].age, says: FEAST_PLACES[id].short })),
-  ...list("town", TOWN_IDS, (id) => ({ name: TOWNS[id].name, age: TOWNS[id].age, says: TOWNS[id].says })),
 ];
 export const placeOf = (id: string): Place => PLACES.find((p) => p.id === id)!;
 export const placesOf = (game: GameId): Place[] => PLACES.filter((p) => p.game === game);
-/** The places where a relic is hidden: nobody walks in a town. */
-export const RELICS: readonly Place[] = PLACES.filter((p) => p.game !== "town");
-/** The place of another game that opens a town: that of the same rank in the game its family goes with. Null: it is open from the start. */
-export function keyOf({ id, game }: Place): Place | null {
-  if (game !== "town" || id === TOWN_IDS[0]) return null;
-  const { trade, age } = TOWNS[id as TownId];
-  return placesOf(TRADES[trade].game)[age - 1];
-}
+/** The places where a relic is hidden. */
+export const RELICS: readonly Place[] = PLACES;

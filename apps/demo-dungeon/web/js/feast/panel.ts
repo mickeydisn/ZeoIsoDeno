@@ -5,6 +5,7 @@ import { glyph, points } from "../ending.ts";
 import type { Seen } from "../haul/panel.ts";
 import { HUES } from "./draw.ts";
 import { GIFTS, type Parade, worth } from "./parade.ts";
+import { PAIR, pairs } from "./rules.ts";
 
 /** Px kept free about the sign: at the sides, at the top, at the bottom. */
 const EDGE = { side: 50, top: 180, bottom: 80 };
@@ -29,8 +30,8 @@ export class FeastPanel {
     this.clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, this.clock.classList.toggle("low", left <= 10);
     this.guests.textContent = `${p.guests}/${p.goal}`, this.guests.classList.toggle("lit", p.guests >= p.goal);
     this.shy.textContent = `${p.found}/${p.nooks.length}`;
-    const held = (["music", "chain"] as const).filter((id) => p.held[id] > 0).map((id) => `${GIFTS[id].name} ${Math.ceil(p.held[id])} s`), says = [
-      n ? `File de ${n} : ${points(worth(n) * (p.cake ? 2 : 1) * scale)} points${p.cake ? " (×2)" : ""}` : sleeps ? "Passe devant les portes jaunes" : p.found < p.nooks.length ? `Encore ${p.nooks.length - p.found} timide${p.nooks.length - p.found > 1 ? "s" : ""} à trouver` : "Tout le monde est debout !", ...held].join(" · ");
+    const couples = p.rule === "ball" ? pairs(p.line) : 0, band = p.ruling.band?.with ?? 0, held = (["music", "chain", "lull", "lamps"] as const).filter((id) => p.held[id] > 0).map((id) => `${GIFTS[id].name} ${Math.ceil(p.held[id])} s`), says = [
+      n ? `File de ${n} : ${points((worth(n) + couples * PAIR) * (p.cake ? 2 : 1) * scale)} points${p.cake ? " (×2)" : ""}${couples ? ` · ${couples} couple${couples > 1 ? "s" : ""}` : ""}` : sleeps ? "Passe devant les portes jaunes" : p.found < p.nooks.length ? `Encore ${p.nooks.length - p.found} timide${p.nooks.length - p.found > 1 ? "s" : ""} à trouver` : "Tout le monde est debout !", ...(band > 0 ? [`Fanfare ${Math.ceil(band)} s`] : []), ...(p.ruling.riddle ? [`« ${p.ruling.riddle.says} »`] : []), ...held].join(" · ");
     if (says !== this.said) this.said = says, this.task.textContent = says, this.task.className = `task ${n ? "" : "put"}`;
     const { x: sx, y: sy, z } = p.square, [x, y] = seen(sx, sy, z + 1), px = Math.max(EDGE.side, Math.min(innerWidth - EDGE.side, x)), py = Math.max(Math.min(EDGE.top, innerHeight * 0.36), Math.min(innerHeight - EDGE.bottom, y)), off = Math.hypot(x - px, y - py) > 30;
     this.pin.hidden = !n || !off || p.over, this.count.textContent = String(n);

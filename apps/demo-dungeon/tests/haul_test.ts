@@ -48,7 +48,7 @@ Deno.test("each map has two gates apart, workshops and stores, all reached, and 
   }
 });
 
-Deno.test("each map has its own order: it begins with few parcels, a recipe comes, and never more than two places call", () => {
+Deno.test("each map has its own order: it begins with few parcels, a recipe comes, and the arms hold each beat", () => {
   assertEquals(orderOf("c1 m2 t2"), [{ kind: "carry", n: 1 }, { kind: "make", n: 2 }, { kind: "two", n: 2 }]);
   assertEquals(new Set(HAUL_IDS.map((id) => HAUL_PLACES[id].order)).size, HAUL_IDS.length);
   for (const id of HAUL_IDS) {
@@ -56,8 +56,8 @@ Deno.test("each map has its own order: it begins with few parcels, a recipe come
     assertEquals(orderOf(HAUL_PLACES[id].order).length, 12, id);
     assert(r.tasks[0].kind.kind === "carry" && r.tasks[0].kind.n <= 3, id);
     for (const t of r.tasks) for (const b of t.beats) {
-      assert(b.drops.reduce((n, d) => n + d.n, 0) <= ARMS, `${id}: more than the arms hold`);
-      assert(new Set(b.drops.map((d) => d.from)).size <= 2 && new Set(b.drops.map((d) => d.to)).size <= 2, `${id}: too many places`);
+      assert((b.choice ? b.drops.slice(0, 1) : b.drops).reduce((n, d) => n + d.n, 0) <= ARMS, `${id}: more than the arms hold`);
+      assert(new Set(b.drops.map((d) => d.from)).size <= 4 && new Set(b.drops.map((d) => d.to)).size <= 4, `${id}: too many places`);
       for (const d of b.drops) assert(d.from !== d.to, `${id}: it goes nowhere`);
     }
     const make = r.tasks.find((t) => t.kind.kind === "make")!, [{ drops, makes }, after] = make.beats;
@@ -112,7 +112,8 @@ Deno.test("the twists: mud slows, the machines want coal, the current fails, gol
   assertEquals(dark.goal()?.act, "fix");
   run(dark, 4);
   assertEquals(dark.makes?.done, 0);
-  stand(dark, dark.broken!), press(dark);
+  // the posts, run over in the order they blink
+  for (const p of [...dark.hazards.posts]) stand(dark, p), run(dark, 0.1);
   assert(!dark.broken);
   const sky = game("haul7");
   plays(sky, () => sky.done === 2 && sky.drops.length > 0);
@@ -121,4 +122,54 @@ Deno.test("the twists: mud slows, the machines want coal, the current fails, gol
   const mud = game("haul2"), g = mud.grid, wild = g.solid.findIndex((s, i) => !s && !mud.made.haul!.ways.includes(i) && mud.sites.every((o) => Math.hypot(g.x + i % g.w + 0.5 - o.x, g.y + Math.floor(i / g.w) + 0.5 - o.y) > 3));
   mud.hero.x = g.x + wild % g.w + 0.5, mud.hero.y = g.y + Math.floor(wild / g.w) + 0.5, run(mud, 0.05);
   assert(mud.hero.muddy);
+});
+
+Deno.test("no two maps alike: its own mix of deliveries, its own rule and something of its own in the way", () => {
+  const mix = HAUL_IDS.map((id) => [...new Set(orderOf(HAUL_PLACES[id].order).map((k) => k.kind))].sort().join());
+  assertEquals(new Set(mix).size, HAUL_IDS.length);
+  assertEquals(new Set(HAUL_IDS.map((id) => HAUL_PLACES[id].rule.short)).size, HAUL_IDS.length);
+  const [a, b, c, d, e, f, g] = HAUL_IDS.map((id) => game(id));
+  assert(a.hazards.trail.length && b.hazards.puddles.length && b.hazards.planks.length && e.hazards.jets.length && g.hazards.patrols.length);
+  plays(c, () => c.hazards.hearths.length > 0);
+  plays(d, () => d.hazards.order.length > 1);
+  plays(f, () => f.hazards.posts.length > 1);
+  assert(c.hazards.hearths.length && d.hazards.order.length && f.hazards.posts.length);
+});
+
+Deno.test("the new kinds can be finished; of a choice the first begun counts; what is fragile suffers against a wall", () => {
+  const seen = new Set<string>();
+  for (const id of HAUL_IDS) {
+    const r = game(id);
+    plays(r, () => (seen.add(r.tasks[r.done]?.kind.kind), false));
+    assert(r.won, id);
+  }
+  for (const kind of ["round", "gather", "choice", "fragile"]) assert(seen.has(kind), kind);
+  const r = game("haul4");
+  plays(r, () => r.choosing);
+  const [, gold] = r.drops;
+  stand(r, gold.from), press(r);
+  assert(r.drops.length === 1 && r.drops[0] === gold && gold.gold);
+  const f = game("haul3");
+  plays(f, () => !!f.hero.arms[0]?.care);
+  run(f, 3, { dx: 1 });
+  assert(f.hero.arms[0].care! < 1);
+});
+
+Deno.test("in the way: a jet makes the parcels fall, a light takes one back, the order turns them to gold", () => {
+  const steam = game("haul5");
+  plays(steam, () => steam.hero.arms.length > 0);
+  const jet = steam.hazards.jets[0];
+  while (steam.hazards.jet(jet) !== 2) steam.time += 0.1;
+  Object.assign(steam.hero, jet), run(steam, 0.05);
+  assertEquals(steam.hero.arms.length, 0);
+  const sky = game("haul7");
+  plays(sky, () => sky.hero.arms.length > 0);
+  const had = sky.hero.arms.length;
+  Object.assign(sky.hero, sky.hazards.light(sky.hazards.patrols[0])), sky.hazards.update(0);
+  assertEquals(sky.hero.arms.length, had - 1);
+  const gold = game("haul4");
+  plays(gold, () => gold.hazards.order.length > 1 && gold.drops.every((d) => d.left === d.n && !d.gold));
+  const drops = gold.drops;
+  plays(gold, () => gold.drops !== drops || gold.hazards.step < 0 || gold.hazards.step === gold.hazards.order.length);
+  if (gold.hazards.step >= 0) assert(drops.every((d) => d.gold));
 });

@@ -5,7 +5,8 @@ import { feastPack } from "../kits.ts";
 import { FAR, fieldTo, follow, tileAt } from "../web/js/beasts/field.ts";
 import type { Level } from "../web/js/beasts/hero.ts";
 import { FEAST_IDS, FEAST_PLACES, type FeastId } from "../web/js/feast/places.ts";
-import { Parade, worth } from "../web/js/feast/parade.ts";
+import { type GiftId, Parade, worth } from "../web/js/feast/parade.ts";
+import { PAIR, RIDDLE } from "../web/js/feast/rules.ts";
 import { feastDrawings, feastStage, growFeast } from "../web/js/feast/stage.ts";
 import type { Kits } from "../web/js/fire/stage.ts";
 import { type Packed, packFeast } from "../web/js/pack.ts";
@@ -106,4 +107,71 @@ Deno.test("who hides is found from near, a gift helps once, and the chain holds 
   for (const g of p.grumps) g.x = p.line[0].x, g.y = p.line[0].y;
   run(p, 0.8);
   assertEquals([p.line.length, p.cuts], [n, 0]);
+});
+
+const step = (p: Playing, at: { x: number; y: number }, seconds = 0.05) => { p.hero.x = at.x, p.hero.y = at.y, run(p, seconds); };
+
+Deno.test("no two quarters play alike: a rule, a way to search and gifts of their own, four kinds of grump", () => {
+  const all = FEAST_IDS.map((id) => FEAST_PLACES[id]);
+  assertEquals(new Set(all.map((p) => p.rule)).size, 7);
+  assertEquals(new Set(all.map((p) => p.search).filter(Boolean)).size, 4);
+  assertEquals(new Set(all.map((p) => p.gifts.join())).size, 7);
+  assertEquals(new Set(all.map((p) => p.grump)).size, 4);
+});
+
+Deno.test("who hides runs off once; the ball counts couples; the friend of the riddle and a house lit in time count a bonus", async () => {
+  const two = game(await make("feast2", 5)), [shy] = two.nooks, from = { x: shy.x, y: shy.y };
+  step(two, shy, 2);
+  assert(shy.fled && shy.folk === 1 && Math.hypot(shy.x - from.x, shy.y - from.y) > 3, "ran off");
+  step(two, shy);
+  assertEquals(two.found, 1);
+
+  const three = game(first), red = three.homes.find((d) => d.colour === 0)!, blue = three.homes.find((d) => d.colour === 1)!;
+  step(three, red), step(three, blue);
+  const n = three.line.length, had = three.score;
+  step(three, three.square);
+  assertEquals(three.couples, 1);
+  assert(three.score - had >= worth(n) + PAIR);
+  three.enter(), step(three, red);
+  const friend = three.ruling.riddle!.homes[0];
+  step(three, friend);
+  assertEquals(three.score, RIDDLE);
+
+  const six = game(await make("feast6", 5));
+  step(six, six.homes[0]);
+  const lit = six.homes.find((d) => d.lit > 0)!, score = six.score;
+  assert(six.ruling.lantern?.to === lit);
+  step(six, lit);
+  assert(six.score > score && six.ruling.chain > 0);
+});
+
+Deno.test("the cart gives to who goes beside it, the band guards the line, a bush wakes a grump, the carpets lie there; bare never breaks", async () => {
+  const four = game(await make("feast4", 5)), cart = four.ruling.cart!;
+  assert(four.ruling.tracks.length === four.nooks.length && four.ruling.tracks.every((t) => t.length > 3));
+  for (let i = 0; i < 150; i++) step(four, cart, 1 / 30);
+  assert(cart.given > 0);
+  const made = await make("feast5", 5), five = game(made), band = five.ruling.band!, grumps = five.grumps.length;
+  step(five, band);
+  assert(band.with > 0 && five.safe);
+  step(five, five.ruling.traps[0]);
+  assertEquals(five.grumps.length, grumps + 1);
+  run(five, 14);
+  assertEquals(five.grumps.length, grumps);
+  assert(game(await make("feast7", 5)).ruling.carpet.size > 10);
+  for (const id of FEAST_IDS) {
+    const bare = new Parade(made, "hard", { place: FEAST_PLACES[id], bare: true, where: { homes: [], nooks: [] } });
+    bare.enter(), run(bare, 3);
+  }
+});
+
+Deno.test("the new gifts: the whistle brings back the lost, the bell wakes a house, the lullaby stills the grumps", () => {
+  const p = game(first, "hard"), gift = (id: GiftId) => { p.takes(id, p.hero), run(p, 0.05); };
+  wakes(p, 3);
+  const n = p.line.length;
+  p.cut(0, "grump"), gift("whistle");
+  assertEquals(p.line.length, n);
+  gift("bell");
+  assert(p.line.length > n);
+  gift("lull");
+  assert(p.grumps.length > 0 && p.grumps.every((g) => g.sulks > 0));
 });

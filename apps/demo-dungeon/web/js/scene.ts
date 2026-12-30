@@ -9,9 +9,12 @@ import { DEFAULT_LIGHT, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { SoftRise } from "@iso-engine/iso/softRise.ts";
 import { Herd } from "./beasts/herd.ts";
+import type { Contest } from "./grand/contest.ts";
+import { poseOf } from "./grand/pose.ts";
+import { GrandView } from "./grand/view.ts";
 import { Clouds } from "./clouds.ts";
 import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
-import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon, WEAPONS } from "./beasts/hero.ts";
+import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon } from "./beasts/hero.ts";
 import type { Arena } from "./beasts/arena.ts";
 import type { Seal } from "./beasts/seals.ts";
 import type { Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
@@ -26,7 +29,7 @@ import { Freight } from "./haul/draw.ts";
 import { Round } from "./haul/round.ts";
 import { Carnival } from "./feast/draw.ts";
 import { Parade } from "./feast/parade.ts";
-import { Life, shining } from "./town/life.ts";
+import { Life, shining } from "./decks/life.ts";
 import { blockedMap, DOTS, type Grid, levelAt, SLIM, stroll, walk } from "./walk.ts";
 
 /** Tiles a second: the player of Iso game 2 when it runs (game-iso2, play/walk.ts: SPEED x RUN). */
@@ -41,7 +44,7 @@ const STOP = { hero: 0.09, boss: 0.05, beast: 0.03 }, SHAKE = { hero: 0.28, boss
 /** Tiles beside a flame a press still means it. */
 const BESIDE = 2.4;
 const ZOOM_MIN = 5, ZOOM_MAX = 130, NEAR = 58, OVERSEE = 46;
-/** How dark a town gets. */
+/** How dark an arena gets once it is done. */
 const EVENING = 0.75;
 /** The middle of the player over its feet. */
 const WAIST = 0.45;
@@ -168,7 +171,7 @@ export class DungeonView {
   private mesh: THREE.Mesh | null = null;
   private clouds = new Clouds(OUT, UP);
   /** The steps of a dungeon that grows that wait for the one shown to be built. */
-  private queue: { made: Packed; level: Level }[] = [];
+  private queue: { made: Packed; level: Level; night?: Contest }[] = [];
   /** Told of each dungeon as it begins to appear. */
   shows: (made: Packed) => void = () => {};
   /** Told when the last step asked for is all made (it may be shown at once: `skip`), and when all of it stands. */
@@ -184,15 +187,19 @@ export class DungeonView {
   private freight: Freight | null = null;
   /** The feast of a quarter, once all stands. */
   private carnival: Carnival | null = null;
-  /** Who strolls in the town one builds; from one of its steps to the next they stay. */
+  /** All the games of « La Grande Arène », once it is played. */
+  private grand: GrandView | null = null;
+  /** Told of the night at each picture while it is played, with where a point of it is on the page. */
+  fought: (c: Contest, seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
+  /** Who strolls in the arena one builds; from one of its steps to the next they stay. */
   private life: Life | null = null;
-  /** How dark it is over a town, and is to be. */
+  /** How dark it is over an arena, and is to be. */
   private eve = 0;
-  /** Told of each picture of a town. */
-  raised: () => void = () => {};
-  /** Told of the tile that was pressed, as long as a town is built. */
+  /** Told of each picture of an arena, with where a point of it is on the page. */
+  raised: (seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
+  /** Told of the tile that was pressed, as long as an arena is built. */
   planted: ((at: { x: number; y: number }) => void) | null = null;
-  /** Css px the menus take over a town, above and below. */
+  /** Css px the menus take over an arena, above and below. */
   room = { top: 150, bottom: 150 };
   /** Ms until which the view stays where a finger put it. */
   private mine = 0;
@@ -281,8 +288,8 @@ export class DungeonView {
   }
 
   /** The same after the one that is being built, if there is one: nothing is cut short. */
-  then(made: Packed, level: Level): void {
-    this.queue.push({ made, level });
+  then(made: Packed, level: Level, night?: Contest): void {
+    this.queue.push({ made, level, night });
     if (isLast(made)) this.whole.made();
     this.next();
   }
@@ -290,7 +297,7 @@ export class DungeonView {
   skip(): void {
     const last = this.queue.pop();
     this.queue = [];
-    if (last) this.show(last.made, last.level);
+    if (last) this.show(last.made, last.level, last.night);
     if (this.made) this.uniforms.uTime.value = this.made.shown, this.dirty = true;
     this.settled();
   }
@@ -304,11 +311,11 @@ export class DungeonView {
   private next(): void {
     if (this.made && this.uniforms.uTime.value < this.made.built) return;
     const first = this.queue.shift();
-    if (first) this.show(first.made, first.level);
+    if (first) this.show(first.made, first.level, first.night);
   }
 
   /** Another dungeon in place of the one shown (null: none): it starts to appear, and nobody is in it. A step more of the same: the view glides to it. */
-  show(made: Packed | null, level: Level = "normal"): void {
+  show(made: Packed | null, level: Level = "normal", night?: Contest): void {
     const more = !!made?.grows?.step && !!this.made;
     this.leave();
     if (this.mesh) this.scene.remove(this.mesh), this.mesh.geometry.dispose(), this.mesh = null;
@@ -317,7 +324,8 @@ export class DungeonView {
     if (this.brigade) this.scene.remove(this.brigade.group), this.brigade.dispose(), this.brigade = null, this.uniforms.uFire.value = this.uniforms.uLight.value = null;
     if (this.freight) this.scene.remove(this.freight.group), this.freight.dispose(), this.freight = null, this.uniforms.uFire.value = this.uniforms.uLight.value = null;
     if (this.carnival) this.scene.remove(this.carnival.group), this.carnival.dispose(), this.carnival = null, this.uniforms.uLight.value = null;
-    if (this.life && !(made?.town && more)) this.scene.remove(this.life.group), this.life.dispose(), this.life = null;
+    if (this.life && !(made?.arena && more)) this.scene.remove(this.life.group), this.life.dispose(), this.life = null, this.uniforms.uLight.value?.dispose(), this.uniforms.uLight.value = null;
+    this.disband();
     this.bury();
     this.uniforms.uFires.value = 0, this.paused = false;
     this.dusk(0), this.uniforms.uMarks.value = 0;
@@ -338,7 +346,8 @@ export class DungeonView {
     else if (made.fire && isLast(made)) this.kindle(new Blaze(made, level), made.built);
     else if (made.haul && isLast(made)) this.load(new Round(made, level), made.built);
     else if (made.feast && isLast(made)) this.carnival = new Carnival(new Parade(made, level), made.built), this.scene.add(this.carnival.group), this.uniforms.uLight.value = this.carnival.light;
-    else if (made.town) this.dwell(made);
+    else if (night) this.rally(night, made.built);
+    else if (made.arena) this.dwell(made);
     // somebody who asked for less motion sees it whole at once
     this.uniforms.uTime.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? made.shown : 0;
     this.stands = false;
@@ -377,6 +386,22 @@ export class DungeonView {
     this.freight = new Freight(round, born), this.scene.add(this.freight.group);
     u.uFires.value = round.place.twist === "mud" ? 1 : 0, u.uFire.value = this.freight.marks, u.uLight.value = this.freight.light;
   }
+  private disband(): void {
+    if (!this.grand) return;
+    this.scene.remove(this.grand.group), this.grand.dispose(), this.grand = null;
+    this.uniforms.uFire.value = this.uniforms.uLight.value = null;
+  }
+  /** The games of an arena, all at once. */
+  private rally(night: Contest, born: number): void {
+    const { uniforms: u } = this, grand = this.grand = new GrandView(night, born);
+    this.scene.add(grand.group);
+    u.uLight.value = grand.light, u.uFire.value = grand.marks, u.uFires.value = grand.marks ? 1 : 0;
+  }
+  /** Another night of the arena that stands: all of its games anew. */
+  play(night: Contest): void {
+    if (this.grand?.contest === night) return;
+    this.disband(), this.rally(night, 0), this.dirty = true;
+  }
   /** Its people, and its lights if it is night. */
   private dwell(made: Packed): void {
     if (!this.life) this.life = new Life(), this.scene.add(this.life.group), this.darkness = this.eve = this.night ? EVENING : 0;
@@ -384,9 +409,9 @@ export class DungeonView {
     const { data, fine } = shining(made);
     this.uniforms.uLight.value = this.map(data, made.grid, fine), this.dusk(this.darkness);
   }
-  /** Of the town, as it is now: it goes on from a step to the next. */
+  /** Of the arena, as it is now: it goes on from a step to the next. */
   private darkness = 0;
-  /** The flag of a town. */
+  /** The flag of an arena. */
   flag(at: { x: number; y: number } | null): void {
     this.life?.plant(at), this.dirty = true;
   }
@@ -398,23 +423,23 @@ export class DungeonView {
     return tile;
   }
   press(x: number, y: number): void {
-    if (this.made?.town && !this.paused) this.planted?.(this.tileUnder(x, y));
+    if (this.made?.arena && !this.paused) this.planted?.(this.tileUnder(x, y));
   }
   /** All that is asked for stands. */
   get still(): boolean {
     return !this.queue.length && !!this.made && this.uniforms.uTime.value >= this.made.built;
   }
-  /** The evening falls on the town that is done, and its feast begins. */
+  /** The evening falls on the arena that is done, and its feast begins. */
   celebrate(): void {
     if (!this.made || !this.life) return;
-    const { x, y, wide } = this.made.town!.frame;
+    const { x, y, wide } = this.made.arena!.frame;
     this.eve = EVENING, this.mine = 0, this.flag(null), this.fit();
     if (!this.calm) this.life.celebrate(x, y, wide);
   }
-  /** A picture of the town, four by three, `wide` px across, as an address. */
+  /** A picture of the arena, four by three, `wide` px across, as an address. */
   photo(wide: number): string {
-    if (!this.made?.town) return "";
-    const { x, y, wide: over, deep, tall } = this.made.town.frame, w = Math.min(innerWidth, innerHeight * 4 / 3), h = w * 3 / 4;
+    if (!this.made?.arena) return "";
+    const { x, y, wide: over, deep, tall } = this.made.arena.frame, w = Math.min(innerWidth, innerHeight * 4 / 3), h = w * 3 / 4;
     const zoom = Math.min(NEAR, w / over, h / (deep * OUT.z + tall * FLAT)), at = new THREE.Vector3(x, y, tall * 0.5);
     aimCamera(this.camera, at, zoom, innerWidth, innerHeight), this.renderer.render(this.scene, this.camera);
     const { width, height } = this.canvas, k = width / innerWidth, to = document.createElement("canvas");
@@ -439,8 +464,8 @@ export class DungeonView {
   fit(): void {
     if (!this.made) return;
     const { x0, x1, y0, y1 } = this.made.box, wide = (x1 - x0 + y1 - y0) * Math.SQRT1_2;
-    if (this.made.town) {
-      const { x, y, wide, deep, tall } = this.made.town.frame, { top, bottom } = this.room, free = Math.max(120, innerHeight - top - bottom), zoom = Math.max(ZOOM_MIN, Math.min(NEAR, innerWidth / wide, free / (deep * OUT.z + tall * FLAT)));
+    if (this.made.arena) {
+      const { x, y, wide, deep, tall } = this.made.arena.frame, { top, bottom } = this.room, free = Math.max(120, innerHeight - top - bottom), zoom = Math.max(ZOOM_MIN, Math.min(NEAR, innerWidth / wide, free / (deep * OUT.z + tall * FLAT)));
       this.aim = { at: new THREE.Vector3(x, y, tall * 0.5).addScaledVector(UP, (top - bottom) / 2 / zoom), zoom };
       return;
     }
@@ -456,8 +481,8 @@ export class DungeonView {
   /** The player stands before the gate; the dungeon is whole at once. */
   enter(): void {
     if (!this.made) return;
-    // nobody walks in a town: one looks at it from above
-    if (this.made.town) return this.fit();
+    // nobody walks in an arena being built: one looks at it from above
+    if (this.made.arena && !this.grand) return this.fit();
     const { start, grid, shown } = this.made;
     this.uniforms.uTime.value = Math.max(this.uniforms.uTime.value, shown);
     this.at = { ...start, z: Math.max(0, levelAt(grid, start.x, start.y)) * LEVEL_Z };
@@ -468,14 +493,14 @@ export class DungeonView {
     this.canvas.style.cursor = this.brigade ? "crosshair" : "";
     this.crouched = this.low = this.fast = false;
     this.herd?.arena.reset(), this.patrol?.watch.enter(), this.brigade?.blaze.enter(), this.freight?.round.enter(), this.carnival?.parade.enter();
-    if (!this.relic) {
+    if (!this.relic && !this.grand) {
       const spot = relicSpot(this.patrol?.watch.grid ?? this.brigade?.blaze.grid ?? grid, start, this.made.seed);
       if (spot) this.relic = new Relic(spot), this.scene.add(this.relic.group);
     }
     this.relic?.reset(), this.paused = false;
     this.player.face();
     this.player.body.visible = true;
-    this.aim = { at: this.feet(), zoom: Math.max(this.zoom, this.patrol || this.freight || this.carnival ? OVERSEE : NEAR) };
+    this.aim = { at: this.feet(), zoom: Math.max(this.zoom, this.patrol || this.freight || this.carnival || this.grand ? OVERSEE : NEAR) };
   }
   /** The player in these colours, by the parts of its body. */
   dress(colors: Record<string, string>): void {
@@ -573,7 +598,10 @@ export class DungeonView {
     if (this.queue.length) this.next();
     this.settled();
     if (at && uniforms.uMarks.value < 1) uniforms.uMarks.value = Math.min(1, uniforms.uMarks.value + real * 2);
-    if (this.patrol && made) {
+    if (this.grand && made) {
+      if (uniforms.uNight.value < 1 && uniforms.uTime.value > made.built) this.dusk(Math.min(1, uniforms.uNight.value + dt * 1.2));
+      this.strive(this.grand.contest, at, dt), this.dirty = true;
+    } else if (this.patrol && made) {
       if (this.night && uniforms.uNight.value < 1 && uniforms.uTime.value > made.built) this.dusk(Math.min(1, uniforms.uNight.value + dt * 1.2));
       this.sneak(this.patrol.watch, at, dt), this.dirty = true;
     } else if (this.brigade && made) {
@@ -609,7 +637,7 @@ export class DungeonView {
       if (arena.evaded && !this.calm) this.stop = 0.22;
       if (hero.dead) this.fallen += dt;
       else this.fallen = 0;
-      const { lands, long, pose, stick } = WEAPONS[hero.held];
+      const { lands, long, pose, stick } = hero.blows[hero.held];
       const held: Held | undefined = hero.dead ? { name: "Die", at: this.fallen * 4 } : hero.swing !== null ? { name: pose, stick, at: hero.swing < lands ? hero.swing / lands : 1 + (hero.swing - lands) / (long - lands) * 2, angle: hero.angle } : rolls ? { name: "Roll", at: hero.dodge / DODGE.time * 2.999, angle: hero.way } : blow.since < STRUCK ? { name: "Hurt", at: blow.since / STRUCK * 3 } : hero.charge > 0.12 ? { name: pose, stick, at: Math.min(0.95, hero.charge / CHARGED), angle: goes ? toward : undefined } : undefined;
       this.player.update(dt, dx, dy, held);
       this.player.flash(hero.struck < 0.16);
@@ -618,14 +646,14 @@ export class DungeonView {
       this.player.body.position.set(at.x, at.y, at.z);
       const boss = arena.beasts.find((b) => b.role === "boss");
       this.told({
-        life: hero.life / HERO_LIFE, boosts: hero.boosts, struck: hero.struck, weapon: hero.weapon, dodge: Math.min(1, hero.dodge / DODGE.rest), charge: Math.min(1, hero.charge / CHARGED), seals: arena.seals, arena, over: hero.dead ? "dead" : arena.won ? "won" : "",
+        life: hero.life / HERO_LIFE, boosts: hero.boosts, struck: hero.struck, weapon: hero.weapon, dodge: Math.min(1, hero.dodge / hero.rest), charge: Math.min(1, hero.charge / CHARGED), seals: arena.seals, arena, over: hero.dead ? "dead" : arena.won ? "won" : "",
         boss: boss && boss.life > 0 && !["rest", "home"].includes(boss.state) ? { name: arena.folk.name, life: boss.life / boss.whole, wild: boss.phase === 2, struck: boss.struck } : null,
       });
       this.follow(dt);
     } else if (made && this.life) {
       const { eve } = this;
       if (this.darkness !== eve) this.dusk(this.darkness = eve > this.darkness ? Math.min(eve, this.darkness + dt * 0.9) : eve);
-      this.life.update(dt), this.dirty = true, this.raised();
+      this.life.update(dt), this.dirty = true;
     } else if (made && this.herd) this.herd.arena.update(dt, null), this.dirty = true;
     if (this.at && this.relic) {
       const { relic } = this;
@@ -642,6 +670,7 @@ export class DungeonView {
     if (!this.dirty) return;
     this.dirty = false;
     this.draw();
+    if (this.life) this.raised(this.seen);
   };
 
   /** The view goes with the player. */
@@ -654,6 +683,23 @@ export class DungeonView {
     }
     this.dirty = true;
   }
+  /** One step of the night in an arena; `at`: null as long as nobody came in. */
+  private strive(c: Contest, at: { x: number; y: number; z: number } | null, dt: number): void {
+    if (!at) return;
+    const [dx, dy] = this.way;
+    c.step(dt, { dx, dy, held: this.striking, press: this.once, dodge: this.rolling });
+    this.once = this.rolling = false;
+    if (!this.calm && c.events.includes("hurt")) this.stop = STOP.hero, this.shake = SHAKE.hero;
+    else if (!this.calm && c.events.includes("thing")) this.shake = SHAKE.boss;
+    const { hero } = c, walks = !c.over && Math.hypot(hero.x - at.x, hero.y - at.y) > 0.3 * dt;
+    at.x = hero.x, at.y = hero.y, at.z = hero.z;
+    this.player.update(dt, walks ? dx : 0, walks ? dy : 0, poseOf(c));
+    this.player.flash(c.arena.hero.struck < 0.16);
+    this.player.body.visible = true, this.player.body.position.set(at.x, at.y, at.z);
+    this.follow(dt);
+    this.aimed(), this.fought(c, this.seen);
+  }
+
   /** One step of a mission; `at`: null as long as nobody came in. */
   private sneak(watch: Watch, at: { x: number; y: number; z: number } | null, dt: number): void {
     const [dx, dy] = this.way, { hero } = watch;
@@ -755,7 +801,7 @@ export class DungeonView {
       const p = this.feet().applyMatrix4(camera.matrixWorldInverse);
       this.uniforms.uPlayer.value.set(p.x, p.y, p.z, 1), this.uniforms.uFeet.value = this.at.z;
     }
-    this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value);
+    this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value), this.grand?.draw(this.uniforms.uTime.value);
     if (this.made) this.clouds.draw(this.made.puffs, this.uniforms.uTime.value, this.zoom * this.renderer.getPixelRatio());
     this.renderer.render(this.scene, camera);
   }

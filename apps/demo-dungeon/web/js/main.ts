@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The game page: one of the six games is chosen, its place appears, and one plays in it. What is won is kept (meta/progress.ts). */
+/** The game page: one of the five games is chosen, its place appears, and one plays in it; or an arena is built. What is won is kept (meta/progress.ts). */
 import { definitionOf } from "@iso-game/page/definition.ts";
 import { isPhone } from "@iso-engine/asset/tallSheet.ts";
 import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
@@ -11,7 +11,11 @@ import { Noise } from "./noise.ts";
 import type { Packed, Wanted } from "./pack.ts";
 import { DungeonView } from "./scene.ts";
 import { Ui } from "./ui.ts";
-import type { TownAsk, TownTold } from "./town/townWorker.ts";
+import type { ArenaAsk, ArenaTold } from "./decks/arenaWorker.ts";
+import type { ArenaSave } from "./decks/types.ts";
+import type { Level } from "./beasts/hero.ts";
+import { Contest } from "./grand/contest.ts";
+import type { Book } from "./haul/book.ts";
 
 const KEY = "demo-dungeon:choice", CONFIG = "demo-dungeon:config";
 
@@ -40,32 +44,64 @@ const MAKERS = {
   fire: () => new Worker(new URL("./fire/quarterWorker.ts", import.meta.url), { type: "module" }),
   haul: () => new Worker(new URL("./haul/haulWorker.ts", import.meta.url), { type: "module" }),
   feast: () => new Worker(new URL("./feast/feastWorker.ts", import.meta.url), { type: "module" }),
-  town: () => new Worker(new URL("./town/townWorker.ts", import.meta.url), { type: "module" }),
+  arena: () => new Worker(new URL("./decks/arenaWorker.ts", import.meta.url), { type: "module" }),
 };
 
-/** The tile of the flag of a town; blocks still on their way. */
-let flag: { x: number; y: number } | null = null, coming = 0;
-/** Ms from the last block to the photograph: the evening, the first fireworks. */
-const FEAST = 3300;
+/** Ms from « Finir » to the photograph: the evening, the first fireworks. */
+const FEAST = 3300, PHOTO = 320;
+
+/** A thread that grows an arena: asked to open it, with the decks it is drawn with. */
+function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: string) => void): void {
+  const own = maker = MAKERS.arena();
+  const from = save.decks.map((id) => new URL(`api/deck/${id}.json`, document.baseURI).href);
+  own.onerror = (e) => (console.error(e), failed(e.message));
+  own.onmessage = ({ data }: MessageEvent<ArenaTold>) => told(data);
+  own.postMessage({ open: { save: { seed: save.seed, relief: save.relief, decks: save.decks, pieces: save.pieces, blocks: save.blocks, size: save.size, most: save.most }, from } } satisfies ArenaAsk);
+}
+/** The arena being built is opened. */
+function arena(save: ArenaSave): void {
+  stop();
+  view.show(null);
+  view.night = false, view.room = ui.arena!.room;
+  grower(save, (data) => {
+    if ("packed" in data) view.then(data.packed, "normal");
+    ui.arena?.told(data);
+  }, (why) => ui.arena?.failed(why));
+}
+/** The arena that is played: grown once, then its thread is stopped; each night starts from the same ground. */
+function playArena(save: ArenaSave, level: Level): void {
+  stop();
+  view.show(null);
+  view.night = true, view.room = { top: 130, bottom: 130 };
+  let book: Book | undefined;
+  const failed = (why: string) => (stop(), ui.state("busy", `Rien n’a pu se construire : ${why}`));
+  // (the card with the rules takes the lower half)
+  view.room = { top: 90, bottom: Math.min(360, innerHeight * 0.45) };
+  grower(save, (data) => {
+    if ("book" in data) book = data.book;
+    // (an arena that was thrown just now: it is known from here on)
+    if ("blocks" in data) save.blocks = data.blocks;
+    if ("shine" in data) save.shine = data.shine.total;
+    if (!("packed" in data)) return;
+    stop();
+    const p = data.packed, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() } }, level, save.seed, book);
+    try {
+      const first = make();
+      ui.grown(make, first), view.then(p, level, first);
+    } catch (e) {
+      console.error(e), failed((e as Error).message);
+    }
+  }, failed);
+}
 
 const ui: Ui = new Ui(byId("ui"), {
-  create({ id, game }, pick, seed) {
+  create({ id, game }, pick) {
     stop();
     view.show(null);
     view.night = pick.time === "night" || game === "feast";
     maker = MAKERS[game]();
-    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: seed ?? 1 + Math.floor(Math.random() * 1e6) };
+    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: 1 + Math.floor(Math.random() * 1e6) };
     maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
-    if (game === "town") {
-      flag = null, coming = 0;
-      maker.onmessage = ({ data }: MessageEvent<TownTold>) => {
-        if ("book" in data) ui.rules(data.book, wanted.seed);
-        else if ("shot" in data) ui.shot(data.id, data.shot);
-        else if ("refused" in data) coming--, ui.refused(data.refused);
-        else coming = Math.max(0, coming - 1), view.then(data.packed, pick.level);
-      };
-      return maker.postMessage({ open: { ...wanted, from: new URL(`api/town/${id}.json`, document.baseURI).href } } satisfies TownAsk);
-    }
     maker.onmessage = ({ data }: MessageEvent<Packed>) => {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
       view.then(data, pick.level);
@@ -80,12 +116,16 @@ const ui: Ui = new Ui(byId("ui"), {
   strike: (on) => (view.striking = on, on && (view.once = true)),
   dodge: () => view.duck(),
   wave: () => (view.wave = true),
-  build: (add) => (coming++, maker?.postMessage({ add, ...(flag ? { toward: [flag.x, flag.y] } : {}) } satisfies TownAsk)),
+  arena,
+  ask: (a) => maker?.postMessage(a),
+  flag: (at) => view.flag(at),
+  photo: () => view.photo(PHOTO),
   feast(then) {
     const of = maker, wait = (ready: () => boolean, next: () => void) => { if (maker === of) ready() ? next() : setTimeout(() => wait(ready, next), 100); };
-    // (the last block may still be on its way)
-    wait(() => !coming && view.still, () => (view.celebrate(), setTimeout(() => maker === of && then(view.photo(480)), FEAST)));
+    wait(() => view.still, () => (view.celebrate(), setTimeout(() => maker === of && then(view.photo(PHOTO)), FEAST)));
   },
+  playArena,
+  night: (c) => view.play(c),
   fast: () => (view.fast = !view.fast),
   define: (d) => (view.define(d.ratio), config({ definition: d.id })),
   sound: (on) => (noise.on = on, config({ sound: on })),
@@ -95,12 +135,10 @@ const ui: Ui = new Ui(byId("ui"), {
 }, progress, saved(), { definition, sound: noise.on });
 view.shows = ({ grows }) => ui.grows(grows);
 view.whole = { made: () => ui.made(), built: () => {} };
-view.raised = () => (view.room.bottom = ui.deep, ui.raises());
-view.planted = (at) => {
-  // (once more on it: it is taken away)
-  flag = flag && Math.hypot(at.x - flag.x, at.y - flag.y) < 2 ? null : at;
-  view.flag(flag), noise.tell("put");
+view.raised = (seen) => {
+  if (ui.arena) view.room = ui.arena.room, ui.arena.seen(seen);
 };
+view.planted = (at) => ui.arena?.planted(at);
 view.told = (fight) => ui.fight(fight);
 view.spied = (watch) => ui.spies(watch, view.fast);
 view.burnt = (blaze) => ui.burns(blaze);
@@ -112,6 +150,7 @@ view.marched = (parade, seen) => {
   for (const e of parade.events.splice(0)) if (e !== "feast") noise.tell(e);
   ui.marches(parade, seen);
 };
+view.fought = (c) => ui.fought(c);
 view.found = () => ui.finds();
 view.felt = (near, got) => ui.feels(near, got);
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => noise.wake(), { capture: true });

@@ -1,6 +1,7 @@
 /** The rounds: plain straight lines on the ground, an arrow for the way it goes, a disc where it stops. All of it is faint, but the part before the guard shines. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import type { Lookout } from "./guards.ts";
 import { type Keeper, SWEEP, type Watch } from "./watch.ts";
 
 /** Half as wide as a line, tiles; over the ground; from a line to the one beside it; from an arrow to the next. */
@@ -78,7 +79,8 @@ class Line {
       whole = s0;
     } else {
       // on the spot: the ways it looks, the next one bright; a look-out: how far it turns
-      const { x, y } = k.round[0], ways = k.guard ? k.turns : [k.turns[0] - SWEEP, k.turns[0] + SWEEP];
+      const { x, y } = k.round[0], a0 = k.turns[0], turning = k.guard ? "" : (k.sense as Lookout).turning;
+      const ways = k.guard ? k.turns : turning === "still" ? [a0] : turning === "spin" ? [0, 1, 2, 3].map((i) => a0 + i * Math.PI / 2) : [a0 - SWEEP, a0 + SWEEP];
       ways.forEach((a, i) => {
         const px = x + Math.cos(a) * 0.72, py = y + Math.sin(a) * 0.72;
         arrow(i, px, py, w.ground(px, py) + OVER, a, 0.17);

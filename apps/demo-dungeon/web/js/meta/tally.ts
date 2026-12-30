@@ -1,6 +1,6 @@
 /**
  * One game while it is played: its three goals as they stand, its score, what is to be counted, and what is to be heard.
- * It only reads the rules of the six games. Pure.
+ * It only reads the rules of the five games. Pure.
  */
 import type { Arena } from "../beasts/arena.ts";
 import type { Role } from "../beasts/catalog.ts";
@@ -11,9 +11,8 @@ import { aheadOf, type Round } from "../haul/round.ts";
 import type { Parade } from "../feast/parade.ts";
 import { PACE } from "../stealth/guards.ts";
 import type { Watch } from "../stealth/watch.ts";
-import type { Town } from "../town/town.ts";
-import { type Counts, WORTH } from "./progress.ts";
-import type { GameId } from "./places.ts";
+import type { Counts } from "./progress.ts";
+import type { PlayedId } from "./places.ts";
 
 /** `sure`: it is reached if the game is won as it stands; `lost`: it no longer can be. */
 export interface Goal { says: string; now: string; state: "open" | "sure" | "lost" }
@@ -24,20 +23,18 @@ const TAKEN = 500, UNSEEN = 1500, ALIVE = 300;
 /** Seconds within which time still gives points, and how many each. */
 const QUICK = { dungeon: { small: 330, medium: 420, large: 520 }, points: 5 };
 /** The numbers of the goals; seconds a dungeon may take. */
-export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 160, medium: 220, large: 280 }, line: { small: 14, medium: 18, large: 24 }, wishes: 3, kinds: 7, bonus: 15 };
+export const GOALS = { life: 0.5, dodges: 5, smashes: 4, stands: 0.88, row: 15, wave: 12, times: 5, quick: { small: 160, medium: 220, large: 280 }, line: { small: 14, medium: 18, large: 24 } };
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /** What each game asks, before it begins; the third changes from a place to the next. */
-const ASKED: Record<GameId, [string, string, string[]]> = {
+const ASKED: Record<PlayedId, [string, string, string[]]> = {
   dungeon: ["Bats le boss", "Garde la moitié de ta vie", [`Réussis ${GOALS.dodges} esquives parfaites`, "Gagne avant la fin du temps", `Achève ${GOALS.smashes} monstres au coup chargé`]],
   mission: ["Prends tout et ressors", "Ne te fais jamais repérer", ["Bats le temps du lieu"]],
   fire: ["Éteins tous les feux", "Sauve tous ceux qui appellent", [`Garde ${Math.round(GOALS.stands * 100)} % du quartier debout`, `Éteins ${GOALS.row} flammes d’affilée`, `Noie ${GOALS.wave} flammes d’une grande vague`]],
   haul: ["Fais toutes les livraisons", "Jamais en retard", ["Finis avec de l’avance", `Monte les points à ×${GOALS.times}`]],
   feast: ["Réunis assez d’invités", "Ramène une longue file d’un coup", ["Trouve tous les timides cachés"]],
-  // (the towns go age after age, family after family)
-  town: ["Atteins les points demandés", "Finis sans aucun manque", [`Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Atteins +${GOALS.bonus} % de bonus`, `Comble ${GOALS.wishes} vœux du conseil`, `Réunis ${GOALS.kinds} sortes de blocs`, `Comble ${GOALS.wishes} vœux du conseil`, `Atteins +${GOALS.bonus} % de bonus`]],
 };
-export const askedOf = (game: GameId, rank: number): [string, string, string] => { const [one, two, last] = ASKED[game]; return [one, two, last[rank % last.length]]; };
+export const askedOf = (game: PlayedId, rank: number): [string, string, string] => { const [one, two, last] = ASKED[game]; return [one, two, last[rank % last.length]]; };
 
 /** Seconds a mission may take: the way from thing to thing, and time to hide. */
 export function parOf(w: Watch): number {
@@ -138,12 +135,5 @@ export class Tally {
     const ask = askedOf("feast", this.rank), line = GOALS.line[p.made.size];
     this.time = p.time, this.score = p.score, this.counts = { guests: p.guests };
     this.set([`Réunis ${p.goal} invités`, `${p.guests}/${p.goal}`, p.guests >= p.goal ? "sure" : p.over ? "lost" : "open"], reach(`Ramène ${line} personnes d’un coup`, p.biggest, line, p.over), reach(ask[2], p.found, p.nooks.length, p.over));
-  }
-
-  town(t: Town, time: number): void {
-    const { now: s, over } = t, ask = askedOf("town", this.rank), way = this.rank % 7, k = WORTH[t.level], shown = (n: number) => Math.round(n * k).toLocaleString("fr-FR");
-    this.time = time, this.score = s.score, this.counts = { wishes: t.wishes };
-    const third = way === 1 || way === 4 ? reach(ask[2], s.kinds, GOALS.kinds, over) : way === 2 || way === 6 ? [ask[2], `+${s.bonus} %`, s.bonus >= GOALS.bonus ? "sure" : over ? "lost" : "open"] as [string, string, Goal["state"]] : reach(ask[2], t.wishes, GOALS.wishes, over);
-    this.set([`Atteins ${shown(t.wants)} points`, shown(s.score), s.score >= t.wants ? "sure" : over ? "lost" : "open"], [ask[1], s.lack ? `−${s.lack} %` : "", s.lack ? over ? "lost" : "open" : "sure"], third);
   }
 }

@@ -1,0 +1,206 @@
+/* The arenas: over the games on the first page, their screens in the menus, and what lies over one while it is built. */
+
+/* the first page: the arenas first */
+.front { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 222px; padding: 14px; border-radius: 28px; text-align: center; background: linear-gradient(transparent 22%, rgba(38, 24, 4, .9) 78%), url("../img/arena.png") 50% 34% / cover, #3a3020; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 3px var(--gold); }
+.front h1 { font-size: 28px; font-weight: 900; text-shadow: 0 2px 6px #000; }
+.front p { color: #fff; font-size: 14px; text-shadow: 0 1px 4px #000; }
+.front button { width: 100%; min-height: 62px; margin-top: 4px; border-radius: 20px; font-size: 20px; gap: 10px; }
+.front ~ .games .game { aspect-ratio: 1.46; padding: 6px 10px 9px; }
+.front ~ .games { gap: 10px; }
+.front ~ .games .share { margin-top: 3px; }
+.win { display: flex; align-items: center; justify-content: space-between; text-transform: none; letter-spacing: 0; font-size: 15px; color: #fff; }
+.win b { display: flex; align-items: center; gap: 5px; color: var(--gold); }
+.win .glyph { width: 18px; height: 18px; }
+.games .share .glyph { color: var(--gold); }
+.game.mine { --own: var(--arena); --under: #3a3020; --place: url("../img/arena.png"); --at: 72% 62%; }
+.game.mine b { font-size: 15.5px; white-space: nowrap; }
+.game.mine .share { justify-content: center; }
+.game.mine .share .glyph { flex: none; }
+
+/* the signs of the games that are mixed */
+.mix { display: flex; justify-content: center; gap: 4px; }
+.mix > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; background: var(--sign); color: #1d1a26; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.mix .glyph { width: 17px; height: 17px; }
+/* the pictures of the decks, side by side */
+.views { display: flex; width: 100%; overflow: hidden; background: rgba(0, 0, 0, .3); }
+.views img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.views img + img { border-left: 2px solid var(--card); }
+/* an arena over the whole width: its games on its picture, and how hard, on what ground, how large */
+.arena-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.arena-card { display: block; width: 100%; padding: 0; border-radius: 24px; overflow: hidden; background: var(--card); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); text-align: left; }
+.arena-card .view { position: relative; display: block; height: 136px; }
+.arena-card .view > img, .arena-card .views { display: flex; width: 100%; height: 100%; object-fit: cover; }
+.arena-card .view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(20, 16, 10, .94) 85%); }
+.arena-card .mix { position: absolute; z-index: 1; top: 10px; left: 10px; gap: 6px; }
+.arena-card .mix > i { width: 42px; height: 42px; border-radius: 14px; }
+.arena-card .mix .glyph { width: 27px; height: 27px; }
+.arena-card .tell { position: absolute; z-index: 1; left: 14px; right: 60px; bottom: 8px; display: flex; flex-direction: column; }
+.arena-card .tell b { font-size: 19px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arena-card .tell small { color: #f0e4c8; font-size: 13px; }
+.arena-card .view > .glyph { position: absolute; z-index: 1; right: 14px; bottom: 14px; width: 28px; height: 28px; }
+.arena-card.shut .view > img, .arena-card.shut .views { filter: grayscale(1) brightness(.55); }
+.facts-row { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 6px 11px; text-align: center; }
+.facts-row > span { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.facts-row > span + span { border-left: 2px solid rgba(255, 255, 255, .1); }
+.facts-row .pic, .facts-row .glyph { width: 58px; height: 38px; }
+.facts-row .glyph { width: 30px; }
+.facts-row small { font-size: 11px; }
+.facts-row b { font-size: 14px; line-height: 1.2; }
+.surprise { justify-content: flex-start; gap: 13px; min-height: 78px; padding: 10px 18px 10px 12px; border-radius: 24px; text-align: left; background: linear-gradient(100deg, var(--arena), #4a3414 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
+.surprise .sign { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 17px; background: rgba(0, 0, 0, .3); }
+.surprise .sign .glyph { width: 30px; height: 30px; }
+.surprise > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.surprise b { font-size: 18px; line-height: 1.2; }
+.surprise small { color: #fff1d0; }
+.to-build { min-height: 58px; }
+.app[data-game="mine"] { background: radial-gradient(120% 60% at 50% 0, #8a5a12, var(--ground) 70%); }
+.card .view em { padding: 0 8px; }
+.cover-wide { height: 190px; border-radius: 20px; overflow: hidden; background: var(--well); }
+.cover-wide img { width: 100%; height: 100%; object-fit: cover; }
+.cover-wide .views { height: 100%; }
+.about { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.about > span { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
+.about .pic { width: 44px; height: 30px; }
+.sheet > .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.own-acts button { min-width: 0; min-height: 54px; padding: 0 6px; font-size: 15px; }
+.surprise.new > .glyph, .surprise.stock-to > .glyph { transform: scaleX(-1); }
+.deck-asks li { color: #fff; }
+.deck-asks li .glyph { color: var(--sign); }
+.deck-asks li span { flex: 1; display: flex; flex-direction: column; }
+.deck-asks li em { padding: 2px 9px; border-radius: 10px; background: rgba(255, 201, 74, .2); color: var(--gold); font-size: 12px; }
+.name-field { width: 100%; min-height: 58px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: var(--ink); font: inherit; font-size: 18px; text-align: center; user-select: text; -webkit-user-select: text; }
+
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.levels button { flex-direction: column; gap: 4px; min-width: 0; min-height: 112px; padding: 8px 4px; border-radius: 22px; font-size: 16px; font-weight: 800; }
+.levels .shut { background: var(--well); color: #8c87a0; }
+.levels .shut > .glyph { width: 30px; height: 42px; }
+.to-win { justify-content: flex-start; gap: 10px; min-height: 52px; padding: 0 14px; background: rgba(0, 0, 0, .3); font-size: 15px; text-align: left; }
+.to-win > .glyph { flex: none; width: 24px; height: 24px; color: var(--sign); }
+.to-win > span:not(.stars) { flex: 1; min-width: 0; }
+.levels .pic { width: 60px; height: 42px; }
+.levels small { display: block; color: inherit; opacity: .85; text-align: center; }
+
+/* the decks one takes: their places at the top, one game at a time under them */
+.missing { padding: 10px 14px; border-radius: 16px; background: rgba(255, 201, 74, .14); color: var(--gold); text-align: center; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; height: 84px; padding: 0; border-radius: 20px; background: rgba(0, 0, 0, .28); border: 2px dashed rgba(255, 255, 255, .34); color: var(--dim); }
+.slot.extra { opacity: .55; }
+.slot b { font-size: 24px; line-height: 1; }
+.slot.full { border: 3px solid var(--sign); overflow: hidden; background: var(--card); animation: photo .3s backwards; }
+.slot img { width: 100%; height: 100%; object-fit: cover; }
+.slot i:not(.glyph) { position: absolute; left: 4px; bottom: 4px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: var(--sign); color: #1d1a26; }
+.slot .glyph { width: 17px; height: 17px; }
+.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.five button { flex-direction: column; gap: 3px; min-width: 0; min-height: 64px; padding: 4px 0; border-radius: 18px; background: rgba(0, 0, 0, .3); color: var(--sign); }
+.five button small { color: inherit; font-size: 11px; }
+.five button.on { background: var(--sign); color: #1d1a26; }
+.five button.has::after { content: ""; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #7dff9a; box-shadow: 0 0 0 2px #1d1a26; }
+.brings { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--sign); font-size: 15px; }
+.card.deck { padding-bottom: 12px; }
+.card.deck img { height: 104px; aspect-ratio: auto; }
+.card.deck b { min-height: 0; margin-top: 2px; }
+.card.deck.picked { background: #57502f; box-shadow: 0 0 0 4px var(--gold), 0 4px 0 4px #7a5a12; }
+.card.shut .view .bolt .glyph { width: 30px; height: 30px; }
+.tick { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #2b2410; }
+.sticky { position: sticky; bottom: -18px; z-index: 2; padding: 22px 0 14px; background: linear-gradient(transparent, var(--ground) 40%); }
+.sticky .go { width: 100%; min-height: 74px; border-radius: 22px; }
+.sticky .go:disabled { opacity: 1; filter: grayscale(.7) brightness(.6); }
+
+/* all the decks, game by game */
+.of-game { margin: 6px 0 -4px; display: flex; align-items: center; gap: 8px; color: var(--sign); font-size: 16px; }
+.of-game .glyph { width: 22px; height: 22px; }
+.of-game small { margin-left: auto; color: inherit; font-size: 14px; font-weight: 800; }
+.stock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* (seven of a game: the last, the greatest, takes the room of two) */
+.stock .card:nth-child(7):last-child { grid-column: span 2; }
+.stock .card { min-width: 0; padding: 4px 4px 9px; border-radius: 18px; gap: 4px; }
+.stock .card img { height: 74px; aspect-ratio: auto; border-radius: 14px; }
+.stock .card b { font-size: 11.5px; line-height: 1.12; min-height: 2.3em; overflow-wrap: anywhere; }
+.stock .stars { gap: 2px; margin-top: auto; }
+.stock .stars i { width: 16px; height: 16px; }
+.stock .card.shut img { filter: grayscale(1) brightness(.4); }
+.stock .card.bronze { box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--bronze); }
+.stock .card.silver { box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--silver); }
+.stock .card.gold { background: linear-gradient(#5b4c1c, var(--card) 70%); box-shadow: 0 4px 0 #7a5a12, inset 0 0 0 2px var(--gold); }
+.ways.sight { position: sticky; top: 0; z-index: 2; padding: 0; }
+.sight .chip { background: #3d3527; }
+
+/* the deck of a place */
+.deck-tier { font-weight: 800; }
+.deck-tier.bronze { color: var(--bronze); } .deck-tier.silver { color: var(--silver); } .deck-tier.gold { color: var(--gold); }
+.deck-line { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 0, 0, .3); color: #fff; }
+.deck-line .glyph { flex: none; width: 24px; height: 24px; color: var(--sign); }
+.deck-line span { display: flex; flex-direction: column; }
+.deck-line.shut { color: var(--dim); }
+.prize.deck { grid-column: 1 / -1; }
+
+/* an arena being built: how large and what is in it at the top, the three ways under the thumbs */
+.build-ui { position: absolute; inset: 0; --own: var(--arena); }
+.build-ui::before, .build-ui::after { content: ""; position: absolute; left: 0; right: 0; height: 250px; pointer-events: none; }
+.build-ui::before { top: 0; background: linear-gradient(rgba(20, 18, 28, .92) 45%, transparent); }
+.build-ui::after { bottom: 0; height: 330px; background: linear-gradient(transparent, rgba(20, 18, 28, .95) 40%); }
+.build-ui header { position: absolute; z-index: 1; top: var(--top); left: var(--left); right: var(--right); display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.build-ui header > * { width: min(560px, 100%); }
+.build-ui .line-one { display: flex; align-items: center; gap: 8px; }
+.named { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.named h1 { max-width: 100%; overflow: hidden; font-size: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.build-ui .sq { background: var(--raised); }
+.build-ui .eye { opacity: .6; }
+.build-ui .eye.on { opacity: 1; background: var(--gold); color: #1d1d1f; }
+.build-ui .size-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; min-height: 0; padding: 2px 0; background: none; border-radius: 8px; }
+.size-bar > span { display: flex; flex-direction: column; gap: 3px; }
+.size-bar .meter { height: 11px; border-radius: 6px; background: rgba(255, 255, 255, .17); }
+.size-bar small { font-size: 12px; font-weight: 800; }
+.size-bar .on small { color: var(--gold); }
+.meets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.meets > div { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: center; column-gap: 6px; row-gap: 2px; min-width: 0; min-height: 68px; padding: 7px 2px 5px; border-radius: 16px; background: rgba(38, 36, 48, .95); box-shadow: inset 0 0 0 2px var(--sign); text-align: center; }
+.meets > .none { opacity: .5; }
+.meets .glyph { width: 21px; height: 21px; color: var(--sign); }
+.meets b { font-size: 22px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.meets span { flex: 0 0 100%; display: flex; flex-direction: column; font-size: 12px; line-height: 1.2; font-weight: 700; }
+.meets small { font-size: 11px; color: var(--sign); }
+.build-ui footer { position: absolute; z-index: 1; left: var(--left); right: var(--right); bottom: var(--bottom); display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.build-ui footer > * { width: min(560px, 100%); }
+.deeds { display: flex; align-items: center; gap: 8px; }
+.deeds > .main { flex: none; border-radius: 19px; }
+.build-ui .says { flex: 1; min-width: 0; min-height: 58px; padding: 0 6px; background: none; color: #ffd98a; font-size: 14px; line-height: 1.25; font-weight: 700; text-align: center; }
+.build-ui .says.all-ok { color: #7dff9a; }
+.zone { min-height: 168px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.zone.busy { opacity: .55; pointer-events: none; }
+.lead { color: #fff; font-size: 13px; text-align: center; }
+.turn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.all { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; pointer-events: auto; touch-action: pan-x; scrollbar-width: none; }
+.all .piece-card { flex: 0 0 112px; }
+.piece-card { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 136px; padding: 7px 4px 8px; border-radius: 20px; background: var(--card); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--sign, rgba(255, 255, 255, .2)); text-align: center; }
+.piece-card.gold { background: linear-gradient(#5b4c1c, var(--card) 70%); box-shadow: 0 4px 0 #7a5a12, inset 0 0 0 3px var(--gold); }
+.piece-card .shot { height: 66px; }
+.piece-card .shot canvas { max-height: 66px; }
+.piece-card strong { display: grid; place-items: center; min-height: 29px; font-size: 12.5px; line-height: 1.12; }
+.piece-card small { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 7px; font-size: 11.5px; line-height: 1.2; font-weight: 800; }
+.piece-card small i { font-style: normal; white-space: nowrap; }
+.shot { display: grid; place-items: center; width: 100%; }
+.shot canvas { max-width: 100%; width: auto; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
+/* a street, seen as the ground is */
+.road { position: relative; width: 74px; height: 38px; background: #a58d66; clip-path: polygon(22% 0, 100% 78%, 78% 100%, 0 22%); }
+.road.plaza { background: #c4ab80; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ways-at { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+.ways-at .dice { flex-direction: row; gap: 8px; min-width: 0; padding: 0 10px; border-radius: 21px; background: linear-gradient(#e0a531, var(--arena)); box-shadow: 0 4px 0 #7a5212; font-size: 14px; line-height: 1.15; font-weight: 800; text-align: left; }
+.modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 5px; border-radius: 21px; background: rgba(0, 0, 0, .5); }
+.modes button { flex-direction: column; gap: 2px; min-width: 0; min-height: 54px; padding: 4px; background: none; color: var(--dim); font-size: 12.5px; }
+.modes .glyph { width: 21px; height: 21px; }
+.modes button.on { background: var(--own); color: #fff; }
+.marks-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mark-on { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9px; background: var(--sign); color: #1d1a26; box-shadow: 0 2px 5px rgba(0, 0, 0, .55), 0 0 0 1.5px rgba(29, 26, 38, .8); will-change: transform; }
+.many .mark-on { width: 19px; height: 19px; border-radius: 7px; }
+.many .mark-on .glyph { width: 12px; height: 12px; }
+.mark-on .glyph { width: 15px; height: 15px; }
+.build-ui .veil { pointer-events: auto; z-index: 3; }
+@media (max-height: 700px) { .front { min-height: 196px; } .piece-card { min-height: 104px; } .piece-card .shot { height: 40px; } .piece-card .shot canvas { max-height: 40px; } .zone { min-height: 126px; } }
+@media (max-height: 480px) {
+  .build-ui::before, .build-ui::after { content: none; }
+  .build-ui footer { left: auto; width: min(360px, 48vw); }
+  .build-ui header { right: auto; width: min(360px, 44vw); }
+  .piece-card .shot, .lead { display: none; }
+  .piece-card { min-height: 60px; }
+  .zone { min-height: 60px; }
+}

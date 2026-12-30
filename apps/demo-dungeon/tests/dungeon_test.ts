@@ -1,6 +1,7 @@
 /** The Demo Dungeon: what is packed for the page can be drawn, and one walks from the start through the gate to the middle. */
 import { assert, assertEquals } from "@std/assert";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
+import { GROUPS } from "../web/js/beasts/catalog.ts";
 import { Arena } from "../web/js/beasts/arena.ts";
 import { fieldTo, wayLeft } from "../web/js/beasts/field.ts";
 import { growDungeon, startDungeon } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
@@ -50,7 +51,7 @@ Deno.test("the ground is flat, uneven or very uneven, and one still walks to eve
   for (const p of [flat, rough, steep]) {
     const { beasts } = new Arena(p), way = fieldTo(p.grid, p.start.x, p.start.y);
     assertEquals(beasts.filter((b) => b.role === "boss").length, 1);
-    assertEquals([beasts.filter((b) => !b.wave).length, beasts.filter((b) => b.wave).length], [11, 6]);
+    assertEquals([beasts.filter((b) => !b.wave).length, beasts.filter((b) => b.wave).length], [GROUPS.camp.small.flat().length + 1, 6]);
     // one court of each boost, where one comes to; no ground is left out for the relief
     assertEquals(new Set(p.boosts.map((b) => b.boost)).size, 6);
     assertEquals(p.boosts.length, 6);

@@ -15,7 +15,7 @@ import {
   BACK, BAND, BURST, CALLS, type Cell, COALS, COOLS, COUNTS, type Ember, FINALE, FIRST, type Flash, type Folk, type Fuse, type Gift, GROWS, HARD, HEAT, type Hero,
   type Input, JET, KEEP, LATER, LOST, NEAR, POINTS, type Pop, RAMP, REACH, REST, ROW, SAFE, SPEED, type Switch, TIMES, timesOf, WAVE, WET,
 } from "./blazeRules.ts";
-import { act } from "./hose.ts";
+import { act, type Asked } from "./hose.ts";
 
 export * from "./blazeRules.ts";
 
@@ -67,10 +67,18 @@ export class Blaze {
   /** The houses that gave their points: once each. */
   private paid = new Set<number>();
 
-  constructor(private made: Packed, readonly level: Level) {
+  /** No goal of its own: nothing burns until somebody lights it, nobody lives there, it is never won nor lost. */
+  private readonly bare: boolean;
+
+  /** How many lots may burn at once; 0: all. */
+  private readonly most: number;
+
+  /** `own`: a quarter in place of that of the map, `bare`, and `most`. */
+  constructor(private made: Packed, readonly level: Level, own: { conf?: FireQuarter; bare?: boolean; most?: number } = {}) {
     const { fire, grid, start } = made, { w } = grid;
+    this.bare = !!own.bare, this.most = own.most ?? 0;
     if (!fire) throw new Error("nothing burns there");
-    this.conf = FIRE_QUARTERS[fire.id], this.solid = grid.solid, this.grid = { ...grid, solid: grid.solid.slice() };
+    this.conf = own.conf ?? FIRE_QUARTERS[fire.id], this.solid = grid.solid, this.grid = { ...grid, solid: grid.solid.slice() };
     this.gate = { ...start, z: this.ground(start.x, start.y) };
     this.ways = fieldTo(grid, start.x, start.y);
     const add = (at: number, stuff: Stuff, lot: number, unit: number, top: number) => {
@@ -132,6 +140,7 @@ export class Blaze {
     this.time = 0, this.won = false, this.dead = "", this.news = { text: "", left: 0, bad: false };
     this.embers = [], this.flashes = [], this.helper.on = -1, this.wave = null, this.alight.clear();
     this.score = this.longest = this.doused = this.drowned = 0, this.pops = [], this.bonus = null, this.paid.clear();
+    this.wind = { angle: 0, to: 0, force: conf.wind.force, next: conf.wind.holds };
     // what bursts, unit by unit; the rocket is one
     this.fuses = this.lots.flatMap((lot) => {
       const units = new Map<number, number[]>();
@@ -145,6 +154,7 @@ export class Blaze {
       const door = lot.some((i) => this.cells[i].is.does === "shock") ? this.doorOf(n, 1) : null;
       return door ? [{ lot: n, ...door, held: 0, off: false }] : [];
     });
+    if (this.bare) return void (this.folk = [], this.later = [], this.gifts = []);
     const homes = this.houses.flatMap((h, n) => h && this.lots[n].some((i) => this.cells[i].stuff !== "fuel") ? [n] : []), order = homes.map((n) => ({ n, r: rng() })).sort((a, b) => a.r - b.r).map((o) => o.n);
     this.folk = order.flatMap((lot): Folk[] => {
       const door = this.doorOf(lot, 0);
@@ -204,7 +214,17 @@ export class Blaze {
   private light(i: number, fire = 0.15): void {
     const c = this.cells[i];
     if (c.state !== "whole" || c.foam) return;
+    if (this.most && c.lot >= 0) {
+      const on = this.alit;
+      if (!on.has(c.lot) && on.size >= this.most) return;
+    }
     c.state = "fire", c.fire = fire, c.heat = 1, c.coals = 0;
+  }
+  /** The lots that burn. */
+  get alit(): Set<number> {
+    const on = new Set<number>();
+    for (const c of this.cells) if (c.state === "fire" && c.lot >= 0) on.add(c.lot);
+    return on;
   }
   has = (id: GiftId): boolean => (this.hero?.held[id] ?? 0) > 0;
 
@@ -226,7 +246,7 @@ export class Blaze {
   }
 
   /** `input` null: nobody came in yet; the fire waits for them. */
-  update(dt: number, input: Input | null): void {
+  update(dt: number, input: Asked | null): void {
     for (const f of this.flashes) f.age += dt;
     this.flashes = this.flashes.filter((f) => f.age < f.long);
     for (const p of this.pops) p.age += dt;
@@ -330,7 +350,7 @@ export class Blaze {
     if (hero && Math.hypot(hero.x - f.x, hero.y - f.y) < r) this.harm(0.6);
     // one barrel sets off the next
     for (const o of this.fuses) if (o.barrel && !o.done && o !== f && Math.hypot(o.x - f.x, o.y - f.y) < r) o.left = Math.min(o.left, 0.4), o.barrel.wet = 0;
-    if (f.rocket) this.dead = "rocket";
+    if (f.rocket && !this.bare) this.dead = "rocket";
     else this.tell("Explosion !", true);
   }
 
@@ -339,20 +359,20 @@ export class Blaze {
     const [next] = this.later;
     if (!next) return;
     const early = next.when - this.time - REST;
-    if (early > 0 && !this.active()) for (const l of this.later) l.when -= early;
+    if (early > 0 && !this.bare && !this.active()) for (const l of this.later) l.when -= early;
     const coming = this.later.filter((l) => !l.told && l.when - this.time < 5);
     for (const l of coming) l.told = true;
     if (coming.length) this.tell(coming.length > 1 ? "Dernier assaut : tout part en même temps !" : "Nouveau départ de feu : colonne rouge !", true);
     while (this.later.length && this.later[0].when <= this.time) {
       const { at } = this.later.shift()!, free = (i: number) => this.cells[i].state === "whole" && !this.cells[i].foam;
       // there already, or burnt: somewhere else in its house, or in another one
-      const own = this.cells.flatMap((c, i) => free(i) && c.lot >= 0 && this.houses[c.lot] && c.stuff !== "fuel" ? [i] : []), same = own.filter((i) => this.cells[i].lot === this.cells[at].lot), from = same.length ? same : own;
+      const own = this.cells.flatMap((c, i) => free(i) && c.lot >= 0 && this.houses[c.lot] && c.stuff !== "fuel" ? [i] : []), same = own.filter((i) => this.cells[i].lot === this.cells[at].lot), from = same.length || this.bare ? same : own;
       const to = free(at) ? at : from[Math.floor(this.rng() * from.length)];
       if (to !== undefined) this.cells[to].wet = 0, this.hearth(to);
     }
   }
   /** A fire that begins: a tile and those beside it. */
-  private hearth(i: number): void {
+  hearth(i: number): void {
     this.light(i, 0.7);
     for (const n of this.near[i]) if (n.k >= 1 && !this.cells[n.to].wet) this.light(n.to, 0.35);
   }
@@ -470,7 +490,7 @@ export class Blaze {
   }
 
   private judge(): void {
-    if (this.dead) return;
+    if (this.dead || this.bare) return;
     const lost = this.folk.filter((f) => f.state === "lost").length;
     if (this.kept < KEEP) this.dead = "burnt";
     else if (lost * 2 > this.folk.length) this.dead = "people";

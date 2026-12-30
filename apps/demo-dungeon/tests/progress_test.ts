@@ -1,9 +1,14 @@
 /** What the player wins: stars, medals, records, the challenges of a day; the goals of a game; the relic can be reached. */
 import { assert, assertEquals } from "@std/assert";
 import { FAR, fieldTo, tileAt } from "../web/js/beasts/field.ts";
-import { badgesOf, countOf, namesOf } from "../web/js/meta/badges.ts";
-import { GAME_IDS, keyOf, placeOf, PLACES, placesOf, RELICS } from "../web/js/meta/places.ts";
-import { dailyOf, levelOf, OPENS, OUTFITS, Progress, type Result, type Store, xpFor } from "../web/js/meta/progress.ts";
+import { surpriseOf } from "../web/js/decks/daily.ts";
+import type { ArenaSave, DeckId } from "../web/js/decks/types.ts";
+import { ARENAS, Arenas, MOST_ARENAS } from "../web/js/meta/arenas.ts";
+import { badgesOf, countOf, EASIEST, namesOf } from "../web/js/meta/badges.ts";
+import { PLACES, placesOf, PLAYED, RELICS } from "../web/js/meta/places.ts";
+import { levelOf, OPENS, OUTFITS, PROGRESS, Progress, type Result, type Store, xpFor } from "../web/js/meta/progress.ts";
+import { lacksOf, topOf } from "../web/js/decks/rights.ts";
+import { DECK_IDS, DECKS } from "../web/js/decks/decks.ts";
 import { relicSpot } from "../web/js/meta/relic.ts";
 import { parOf, Tally } from "../web/js/meta/tally.ts";
 import { growOutpost, PEOPLES } from "../web/js/outpost.ts";
@@ -17,22 +22,21 @@ const store = (): Store => {
   return { getItem: (k) => all.get(k) ?? null, setItem: (k, v) => void all.set(k, v) };
 };
 const DAY = "2026-12-29", NEXT = "2026-12-30";
+const WAY = { level: "normal", relief: "rough", size: "small" } as const;
 const dungeons = placesOf("dungeon"), first = dungeons[0].id;
-const run = (more: Partial<Result> = {}): Result => ({ place: first, level: "normal", size: "small", relief: "rough", won: true, goals: [true, false, false], score: 1000, time: 60, relic: false, counts: {}, daily: false, ...more });
+const run = (more: Partial<Result> = {}): Result => ({ place: first, level: "normal", size: "small", relief: "rough", won: true, goals: [true, false, false], score: 1000, time: 60, relic: false, counts: {}, ...more });
 
 Deno.test("each game can be opened to its end, and the first place always is", () => {
-  for (const g of GAME_IDS) if (g !== "town") placesOf(g).forEach((p, i) => assert(i ? OPENS[i] > OPENS[i - 1] && OPENS[i] <= 3 * i : !OPENS[p.rank], `${p.id}`));
+  for (const g of PLAYED) placesOf(g).forEach((p, i) => assert(i ? OPENS[i] > OPENS[i - 1] && OPENS[i] <= 3 * i : !OPENS[p.rank], `${p.id}`));
 });
 
-Deno.test("a town is opened by a star in the place of its age, in the game its family goes with", () => {
-  const p = new Progress(store()), [home1, home2] = placesOf("town");
-  assertEquals([keyOf(home1), keyOf(home2)?.id, keyOf(placeOf("research3"))?.id, keyOf(placeOf("store7"))?.game], [null, dungeons[1].id, "fire3", "mission"]);
-  assertEquals([p.shut(home1), p.shut(home2), p.shut(placeOf("research1"))], [0, 1, 1]);
-  const won = p.add(run({ place: "fire1" }), DAY);
-  assertEquals([won.opened.map((o) => o.id).sort(), p.shut(placeOf("research1"))], [["fire2", "research1"], 0]);
-  assertEquals([p.next("town").id, p.after(home1)?.id], ["home1", "home1"]);
-  p.add(run({ place: "home1" }), DAY);
-  assertEquals([p.after(home1)?.id, p.count("town")], ["research1", 1]);
+Deno.test("what was kept of the towns that are no more counts for nothing, and a finished arena counts for its trophy", () => {
+  const s = store(), old = { stars: 7, medal: 3, plays: 2, best: [] };
+  s.setItem(PROGRESS, JSON.stringify({ places: { home1: old, craft3: old }, last: "home1", day: DAY, quests: [{ stat: "town", n: 1, says: "Réussis une ville", xp: 100, had: 0, taken: false }], trophies: { towns: 1 } }));
+  const p = new Progress(s);
+  assertEquals([p.stars(), p.badges(), p.going], [0, 0, "dungeon"]);
+  assert(p.quests(DAY).length === 3 && p.quests(DAY).every((q) => !q.says.includes("ville")));
+  assertEquals([p.built().map((t) => t.trophy.id), p.count("arenas"), p.built()], [["arenas"], 1, []]);
 });
 
 Deno.test("stars add up over the runs and open places; a lost run gives none, but its points and its relic stay", () => {
@@ -59,12 +63,12 @@ Deno.test("the hard way opens after the normal one, counts more, and gives gold"
 Deno.test("a won run gives the badges of its choice once; a lost one none; what was kept before there were any still counts", () => {
   const s = store(), p = new Progress(s), way = badgesOf({ level: "normal", relief: "rough", size: "small" });
   assertEquals([p.add(run({ won: false }), DAY).badges, p.badgesAt(first)], [0, 0]);
-  assertEquals([p.add(run(), DAY).badges, p.badgesAt(first), p.badges("dungeon")], [way, way, 3]);
+  assertEquals([p.add(run(), DAY).badges, p.badgesAt(first), p.badges("dungeon")], [way, way, 5]);
   const more = p.add(run({ size: "large", relief: "flat" }), DAY);
-  assertEquals([namesOf(more.badges).map((b) => b.name), countOf(p.badgesAt(first)), p.count("badges")], [["Plat", "Grand"], 5, 5]);
-  assertEquals([p.add(run(), DAY).badges, new Progress(s).badges()], [0, 5]);
+  assertEquals([namesOf(more.badges).map((b) => b.name), countOf(p.badgesAt(first)), p.count("badges")], [["Moyen", "Grand"], 7, 7]);
+  assertEquals([p.add(run(), DAY).badges, new Progress(s).badges()], [0, 7]);
   delete p.kept.places[first].badges;
-  assertEquals(namesOf(p.badgesAt(first)).map((b) => b.name), ["Normal"]);
+  assertEquals(namesOf(p.badgesAt(first)).map((b) => b.name), ["Facile", "Normal"]);
 });
 
 Deno.test("the experience is what it says, levels follow, and their clothes", () => {
@@ -78,10 +82,10 @@ Deno.test("the experience is what it says, levels follow, and their clothes", ()
   assert(p.outfits().length === OUTFITS.length && !p.shut(dungeons.at(-1)!) && p.hardAt("dungeon"), "all is open when asked");
 });
 
-Deno.test("a day: its map pays once, its challenges once done, and days follow each other only if one played", () => {
+Deno.test("a day: an arena of the day counts for its trophy, challenges pay once done, and days follow each other only if one played", () => {
   const p = new Progress(store());
-  assertEquals(dailyOf(DAY), dailyOf(DAY));
-  assert(p.add(run({ daily: true }), DAY).daily && !p.add(run({ daily: true }), DAY).daily);
+  p.night(true, "normal", DAY, true), p.night(true, "normal", DAY), p.night(false, "normal", DAY, true);
+  assertEquals(p.count("dailies"), 1);
   const q = p.quests(DAY)[0];
   q.had = q.n;
   assertEquals(p.waiting(DAY) >= 1, true);
@@ -100,7 +104,7 @@ Deno.test("it is kept over a reload; what cannot be read counts for nothing", ()
   assertEquals(new Progress(s).starsAt(first), 1);
   const broken: Store = { getItem: () => "{oops", setItem: () => { throw new Error("full"); } };
   assertEquals(new Progress(broken).add(run(), DAY).score, 1000);
-  assertEquals([PLACES.length, RELICS.length], [64, 36]);
+  assertEquals([PLACES.length, RELICS.length], [36, 36]);
 });
 
 Deno.test("the relic of a place can be walked to, far from the gate; a mission can be done in the time asked", () => {
@@ -131,4 +135,81 @@ Deno.test("in a dungeon each beast counts once, and those that fall with the bos
   for (const b of [...rest, boss]) Object.assign(b, { life: 0, state: "dead" });
   a.won = true, t.dungeon(a, "small");
   assertEquals([t.counts.beasts, t.goals.map((g) => g.state)], [2, ["sure", "sure", "lost"]]);
+});
+
+Deno.test("a deck is won by the stars of its place, none is given, and a run tells of a new tier", () => {
+  const p = new Progress(store()), second = dungeons[1].id;
+  assertEquals([p.tierOf(first), p.tierOf(second), p.tierOf("fire1")], ["shut", "shut", "shut"]);
+  assertEquals(p.add(run(), DAY).deck, { id: first, was: "shut", tier: "bronze", way: WAY, fresh: true });
+  assertEquals(p.add(run({ goals: [false, true, false] }), DAY).deck, { id: first, was: "bronze", tier: "silver", way: WAY, fresh: false });
+  assertEquals(p.add(run({ place: second }), DAY).deck, { id: second, was: "shut", tier: "bronze", way: WAY, fresh: true });
+  p.all = true;
+  assertEquals([p.tierOf(dungeons.at(-1)!.id), p.add(run(), DAY).deck], ["gold", null]);
+});
+
+const arena = (n: number, more: Partial<ArenaSave> = {}): ArenaSave => ({ v: 1, id: `a${n}`, name: `Arène ${n}`, seed: n, relief: "flat", decks: [first], pieces: ["hut"], blocks: [{ target: "hut", at: null }], shine: 10, complete: false, best: {}, made: n, ...more });
+
+Deno.test("arenas are kept newest first, 24 at most, with their best scores; those of the day too", () => {
+  const s = store(), a = new Arenas(s);
+  assertEquals([a.keep(arena(1)), a.keep(arena(2, { complete: true }))], ["kept", "kept"]);
+  // (three a day, even with no deck; one that was played stays as it is)
+  const day = a.today("2026-12-30", []);
+  assertEquals([day.length, day.every((d) => d.decks.length >= 3 && d.lent!.length === d.decks.length), a.best(day[0].id, "easy", 5)], [3, true, true]);
+  assertEquals(new Arenas(s).today("2026-12-30", ["fire1"])[0].best, { easy: 5 });
+  a.rename("a1", "  La mienne "), a.remove("a2");
+  assertEquals([a.best("a1", "normal", 50), a.best("a1", "normal", 40), a.best("a1", "hard", 10), a.best("none", "easy", 9)], [true, false, true, false]);
+  const back = new Arenas(s);
+  assertEquals([back.list().map((o) => o.name), back.list()[0].best], [["La mienne"], { normal: 50, hard: 10 }]);
+  for (let n = 3; back.list().length < MOST_ARENAS; n++) back.keep(arena(n));
+  assertEquals([back.keep(arena(99)), back.keep(arena(3, { shine: 80 })), back.list().length, back.list().at(-1)!.id], ["full", "kept", MOST_ARENAS, "a1"]);
+});
+
+Deno.test("broken arenas are left out; a full storage drops the oldest photos, a shut one makes no error", () => {
+  const s = store();
+  s.setItem(ARENAS, JSON.stringify({ arenas: [arena(1), null, { ...arena(2), v: 2 }, { ...arena(3), blocks: [{}] }] }));
+  assertEquals(new Arenas(s).list().map((o) => o.id), ["a1"]);
+  s.setItem(ARENAS, "{oops");
+  assertEquals(new Arenas(s).list(), []);
+  const small: Store = { getItem: s.getItem, setItem: (k, v) => { if (v.length > 1500) throw new Error("full"); s.setItem(k, v); } };
+  const a = new Arenas(small), photo = "x".repeat(500);
+  for (const n of [1, 2, 3]) assertEquals(a.keep(arena(n, { photo })), "kept");
+  assertEquals(new Arenas(s).list().map((o) => !!o.photo), [true, false, false]);
+  const shut = new Arenas({ getItem: () => { throw new Error("shut"); }, setItem: () => { throw new Error("shut"); } });
+  assertEquals([shut.keep(arena(1, { photo })), shut.list()[0].photo], ["unsaved", photo]);
+});
+
+Deno.test("stars count on the way they were won and on all that are easier, never on a harder one; those of before too", () => {
+  const s = store(), p = new Progress(s), on = (level: "easy" | "normal" | "hard", relief: "flat" | "rough" | "steep", size: "small" | "medium" | "large") => p.starsOn(first, { level, relief, size });
+  p.add(run({ size: "medium", goals: [true, true, false] }), DAY);
+  assertEquals([on("normal", "rough", "medium"), on("easy", "flat", "small"), on("easy", "rough", "medium")], [3, 3, 3]);
+  assertEquals([on("hard", "flat", "small"), on("easy", "steep", "small"), on("easy", "flat", "large")], [0, 0, 0]);
+  // (a second run elsewhere adds only there and under it: the ways are not mixed)
+  const more = p.add(run({ level: "easy", relief: "steep", goals: [true, false, true] }), DAY);
+  assertEquals([more.fresh, on("easy", "steep", "small"), on("normal", "steep", "small"), on("easy", "flat", "small"), on("normal", "rough", "medium")], [[true, false, true], 5, 0, 7, 3]);
+  assertEquals([p.tierOf(first), p.tierOn(first, WAY), p.tierOn(first, { ...WAY, level: "hard" })], ["gold", "silver", "shut"]);
+  s.setItem(PROGRESS, JSON.stringify({ places: { [first]: { stars: 3, medal: 2, badges: badgesOf(WAY), plays: 1, best: [] } } }));
+  const old = new Progress(s);
+  assertEquals([old.starsOn(first, WAY), old.starsOn(first, EASIEST), old.starsOn(first, { ...WAY, size: "large" })], [3, 3, 0]);
+});
+
+Deno.test("an arena is played up to the level where all its blocks were won, on its ground and at its size", () => {
+  const p = new Progress(store()), piece = (tier: string) => DECKS[first].pieces.find((q) => q.tier === tier)!.target, of = (...blocks: string[]) => arena(1, { relief: "rough", blocks: blocks.map((target) => ({ target, at: null })) });
+  assertEquals([topOf(of(piece("bronze")), p), lacksOf(of(piece("gold")), "easy", p)], [null, [{ deck: first, stars: 3 }]]);
+  p.add(run({ goals: [true, true, true] }), DAY), p.add(run({ level: "hard" }), DAY);
+  assertEquals([topOf(of(piece("bronze")), p), topOf(of(piece("gold")), p), topOf({ ...of(piece("bronze")), relief: "steep" }, p)], ["hard", "normal", null]);
+  assertEquals(topOf(new Arenas(store()).today(DAY, [])[0], p), "hard");
+});
+
+Deno.test("all unlocked: the arenas of the day are thrown from all the decks, and come back as they were", () => {
+  const s = store(), a = new Arenas(s), own: DeckId[] = ["fire1"], won = a.today(DAY, own);
+  a.best(won[0].id, "easy", 5);
+  const all = a.today(DAY, DECK_IDS, true);
+  assert(all.every((o) => !o.lent?.length && !Object.keys(o.best).length));
+  assert(JSON.stringify(all.map((o) => o.decks)) !== JSON.stringify(won.map((o) => o.decks)));
+  a.best(all[0].id, "easy", 9);
+  const back = new Arenas(s);
+  assertEquals(back.today(DAY, own)[0].best, { easy: 5 });
+  assertEquals(back.today(DAY, DECK_IDS, true)[0].best, { easy: 9 });
+  // over many throws, each deck comes out
+  assertEquals(new Set(Array.from({ length: 600 }, (_, i) => surpriseOf(i + 1, DECK_IDS).decks).flat()).size, DECK_IDS.length);
 });

@@ -1,6 +1,6 @@
 /** What the player is in a fight: its life, its blow, the boosts it carries. Numbers of the fight are here and in LIFE. Pure. */
 import type { Arm, Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
-import type { Role } from "./catalog.ts";
+import type { Folk, Role, WardId } from "./catalog.ts";
 
 export type Level = "easy" | "normal" | "hard";
 /** What a level of difficulty changes: the life of the beasts, the harm they do, how soon they strike again. */
@@ -30,6 +30,16 @@ export interface Blow {
   slows?: number;
   drains?: number;
   breaks?: boolean;
+  /** Each third blow in a row is so many times harder. */
+  combo?: number;
+  /** What burns on after the blow; seconds embers stay where it fell, that burn who stands there. */
+  burns?: number;
+  embers?: number;
+  /** The share of its harm that jumps to one neighbour. */
+  jumps?: number;
+  /** It sends back the shots it strikes; tiles it throws a beast back. */
+  parries?: boolean;
+  pushes?: number;
 }
 export const WEAPONS: Record<Weapon, Blow> = {
   sword: { long: 0.38, lands: 0.13, reach: 1.7, harm: HIT, shape: { open: 2.4 }, pose: "Attack horizontal", stick: 1 },
@@ -47,11 +57,32 @@ export const WEAPONS: Record<Weapon, Blow> = {
   bomb: { long: 0.75, lands: 0.22, reach: 7, harm: 21, shape: { blast: 1.9 }, pose: "Throw", stick: 0, breaks: true },
   frost: { long: 0.26, lands: 0.08, reach: 9, harm: 6, shape: { throws: 1, speed: 16 }, pose: "Aim", stick: 1, slows: 1.6 },
 };
+/** What one holds in that dungeon: its own blade for the sword, and the arms in the form they have there. */
+export const armory = (folk: Folk): Record<Weapon, Blow> => ({
+  ...WEAPONS, sword: folk.blade,
+  ...Object.fromEntries(Object.entries(folk.forms ?? {}).map(([arm, form]) => [arm, { ...WEAPONS[arm as Arm], ...form }])),
+});
 export const ARMS = Object.keys(WEAPONS).filter((w) => w !== "sword") as Arm[];
 const each = (seconds: number) => Object.fromEntries(ARMS.map((a) => [a, seconds])) as Record<Arm, number>;
 /** Seconds a boost lasts, what it does; life is given at once. */
 export const BOOST_TIME: Record<Boost, number> = { speed: 12, damage: 12, armor: 15, life: 0, ...each(15) };
 export const FASTER = 1.35, STRONGER = 2, TOUGHER = 0.5, CARE = 50;
+/**
+ * What the "armor" boost does, ward by ward: the share of the harm that still gets through. `leather`: the dodge is back
+ * sooner; `mask`: only the blows from before are stopped; `blessing`: so much comes back, a second; `spikes`: who strikes
+ * from so near takes its blow back, so many times; `field`: so many blows are swallowed whole; `mirror`: shots go back.
+ */
+export const WARDS = {
+  bone: { harm: TOUGHER },
+  leather: { harm: 0.75, rest: 0.5 },
+  mask: { harm: 1, front: 0.35, arc: 1.3 },
+  blessing: { harm: 1, back: 0.6, pace: 6 },
+  spikes: { harm: 0.65, near: 2.5, thorns: 1.5 },
+  field: { harm: 1, blows: 3 },
+  mirror: { harm: 0.7 },
+} as const;
+/** Seconds between two blows of a row. */
+export const ROW = 0.4;
 /** Seconds before a boost is back in its court (as long as it lasts, or more), and tiles from which it is taken. */
 export const BACK: Record<Boost, number> = { speed: 14, damage: 16, armor: 18, life: 20, ...each(18) }, TAKE = 1.3;
 
@@ -62,6 +93,8 @@ export const CHARGED = 0.55, HEAVY = { harm: 4, reach: 1.25, stuns: 1 };
 
 export class Hero {
   life = HERO_LIFE;
+  /** The most it can have; what is won in an arena adds to it. */
+  whole = HERO_LIFE;
   /** Seconds each boost still lasts. */
   boosts: Record<Boost, number> = { speed: 0, damage: 0, armor: 0, life: 0, ...each(0) };
   /** Seconds since its blow began, or null; the way it goes. */
@@ -77,6 +110,24 @@ export class Hero {
   way = 0;
   /** Seconds since it was last struck. */
   struck = 9;
+  /** The way it looks, radians. */
+  faces = 0;
+  /** Blows of its blade in a row, seconds since the last one ended. */
+  row = 0;
+  rested = 9;
+  /** Blows its field still swallows; life that still comes back. */
+  shields = 0;
+  mend = 0;
+
+  /** `ward`: that of the dungeon; `blows`: what it holds there. */
+  constructor(readonly ward: WardId = "bone", readonly blows: Record<Weapon, Blow> = WEAPONS) {}
+
+  /** Its ward is up. */
+  warded = (id: WardId): boolean => this.ward === id && this.has("armor");
+  /** Seconds from a dodge to the next. */
+  get rest(): number {
+    return DODGE.rest * (this.warded("leather") ? WARDS.leather.rest : 1);
+  }
 
   get dead(): boolean {
     return this.life <= 0;
@@ -93,24 +144,39 @@ export class Hero {
   get weapon(): Weapon {
     return ARMS.find(this.has) ?? "sword";
   }
-  give(b: Boost): void {
+  give(b: Boost, seconds = BOOST_TIME[b]): void {
     // one weapon at a time: the last taken
     if (b in WEAPONS) for (const a of ARMS) this.boosts[a] = 0;
-    this.boosts[b] = BOOST_TIME[b];
+    this.boosts[b] = seconds;
+    if (b === "armor") this.shields = WARDS.field.blows;
     if (b === "life") this.heal(CARE);
   }
   heal(life: number): void {
-    this.life = Math.min(HERO_LIFE, this.life + life);
+    this.life = Math.min(this.whole, this.life + life);
   }
-  /** Loses life; how much. */
-  suffer(harm: number): number {
-    const lost = harm * (this.has("armor") ? TOUGHER : 1);
+  /** The field takes this blow whole, if it still holds. */
+  swallows(): boolean {
+    if (!this.warded("field")) return false;
+    if (--this.shields <= 0) this.boosts.armor = 0;
+    return true;
+  }
+  /** Loses life; how much. `from`: the way to where the blow comes from, if it comes from somewhere. */
+  suffer(harm: number, from?: number): number {
+    let share: number = this.has("armor") ? WARDS[this.ward].harm : 1;
+    if (this.warded("mask") && from !== undefined && Math.abs(Math.atan2(Math.sin(from - this.faces), Math.cos(from - this.faces))) < WARDS.mask.arc) share = WARDS.mask.front;
+    const lost = harm * share;
     this.life = Math.max(0, this.life - lost), this.struck = this.charge = 0;
+    if (this.warded("blessing")) this.mend += lost * WARDS.blessing.back;
     return lost;
   }
   update(dt: number): void {
     this.struck += dt, this.dodge += dt;
     for (const b of Object.keys(this.boosts) as Boost[]) this.boosts[b] = Math.max(0, this.boosts[b] - dt);
-    if (this.swing !== null && (this.swing += dt) >= WEAPONS[this.held].long) this.swing = null;
+    if (this.mend > 0 && !this.dead) {
+      const back = Math.min(this.mend, WARDS.blessing.pace * dt);
+      this.mend -= back, this.heal(back);
+    }
+    this.rested += dt;
+    if (this.swing !== null && (this.swing += dt) >= this.blows[this.held].long) this.swing = null, this.rested = 0;
   }
 }

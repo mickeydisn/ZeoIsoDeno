@@ -70,10 +70,15 @@ export class Cubes {
   dispose = () => (this.mesh.dispose(), (this.mesh.material as THREE.Material).dispose());
 }
 
+/** The cubes of one who draws several games at once (grand/view.ts). */
+export interface Lent { solid: Cubes; bright: Cubes; smoke: Cubes; beacons: Cubes }
+/** The same cubes, lent to one who lays its own in them: their owner starts, ends and frees them. */
+export const lend = (c: Cubes): Cubes => ({ mesh: new THREE.Object3D(), add: c.add.bind(c), start() {}, end() {}, dispose() {} }) as unknown as Cubes;
+
 export class Effects {
   readonly group = new THREE.Group();
-  private solid = new Cubes(new THREE.MeshLambertMaterial());
-  private light = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.72, depthWrite: false }));
+  private solid: Cubes;
+  private light: Cubes;
   private body = new THREE.Color();
   private glow = new THREE.Color();
   private white = new THREE.Color("#ffffff");
@@ -90,7 +95,10 @@ export class Effects {
   }
   private tints = Object.fromEntries(Object.entries(BOOSTS).map(([b, c]) => [b, new THREE.Color(c)])) as Record<Boost, THREE.Color>;
 
-  constructor() {
+  /** `lent`: of an arena, where the one arrow is not drawn here. */
+  constructor(private lent?: Lent) {
+    this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
+    this.light = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.72, depthWrite: false }));
     this.group.add(this.solid.mesh, this.light.mesh);
   }
 
@@ -126,6 +134,7 @@ export class Effects {
       (p.light ? light : solid).add(p.x, p.y, p.h, size, size, p.tint ? this.color(p.tint) : p.light ? glow : body, p.age * 8);
     }
     for (const b of beasts) if (b.role === "boss" && b.phase === 2 && b.life > 0 && b.lift > -0.5) this.halo(b, time);
+    for (const b of beasts) if (b.masked && b.life > 0 && b.lift > -0.5 && !b.shut) this.mask(b);
     for (const k of hits) this.hit(k);
     const shut = seals.filter((s) => !s.done);
     if (ready && !won) {
@@ -148,7 +157,7 @@ export class Effects {
         }
       }
       // the nearest seal is pointed at, then the boss
-      const goals = won ? [] : (shut.length ? shut : beasts.filter((b) => b.role === "boss" && b.life > 0)).map((s) => ({ x: s.x, y: s.y, near: Math.hypot(s.x - prey.x, s.y - prey.y) }));
+      const goals = won || this.lent ? [] : (shut.length ? shut : beasts.filter((b) => b.role === "boss" && b.life > 0)).map((s) => ({ x: s.x, y: s.y, near: Math.hypot(s.x - prey.x, s.y - prey.y) }));
       if (goals.length) {
         const to = goals.reduce((a, b) => b.near < a.near ? b : a), a = Math.atan2(to.y - prey.y, to.x - prey.x), c = Math.cos(a), s = Math.sin(a), beat = 0.08 * Math.sin(time * 6);
         if (to.near > 5) for (const [u, v] of [[1.5, 0], [1.3, 0.15], [1.3, -0.15], [1.1, 0.3], [1.1, -0.3]]) light.add(prey.x + c * (u + beat) - s * v, prey.y + s * (u + beat) + c * v, prey.z + 0.12, 0.16, 0.06, this.gold, a);
@@ -213,6 +222,14 @@ export class Effects {
     for (let i = 0; i < 12; i++) {
       const b = time + i / 12 * 2 * Math.PI, r = 0.72 + 0.06 * Math.sin(time * 4);
       light.add(g.x + Math.cos(b) * r, g.y + Math.sin(b) * r, g.z + 0.06, 0.12, 0.04, tint, b);
+    }
+  }
+
+  /** A golden mask: an arc before it, on the side where blows do nothing. */
+  private mask(b: Beast): void {
+    for (let i = -3; i <= 3; i++) {
+      const a = b.heading + i * 0.28;
+      this.light.add(b.x + Math.cos(a) * (b.half + 0.25), b.y + Math.sin(a) * (b.half + 0.25), b.z + b.lift + 0.55, 0.14, i ? 0.18 : 0.34, this.gold, a);
     }
   }
 

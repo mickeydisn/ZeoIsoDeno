@@ -4,12 +4,13 @@ import { SPECIES } from "../../../libs/3d/character/species.ts";
 import { Arena, type Beast } from "../web/js/beasts/arena.ts";
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type MoveId, MOVES } from "../web/js/beasts/moves.ts";
-import { FOLK, type Kind, type Role } from "../web/js/beasts/catalog.ts";
+import { FOLK, GROUPS, type Kind, type Role } from "../web/js/beasts/catalog.ts";
 import { fieldTo, follow, wayLeft } from "../web/js/beasts/field.ts";
 import { Figure } from "../web/js/beasts/figure.ts";
 import { ALTAR, RUN } from "../web/js/beasts/seals.ts";
-import { ARMS, BACK, BOOST_TIME, CHARGED, HEAVY, HIT, type Level, LEVELS, type Weapon, WEAPONS } from "../web/js/beasts/hero.ts";
+import { ARMS, BACK, BOOST_TIME, CHARGED, HEAVY, HIT, type Level, LEVELS, type Weapon, WARDS, WEAPONS, armory, Hero, LIFE } from "../web/js/beasts/hero.ts";
 import { RAGE } from "../web/js/beasts/minds.ts";
+import { BELL, EMBERS, HORN, quick, RISE, type TwistId } from "../web/js/beasts/twists.ts";
 import { type Grid, stands } from "../web/js/walk.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -145,9 +146,10 @@ Deno.test("a blow takes life from what is before it, twice as much with the boos
   const strike = () => (w.hero.life = 100, assert(w.swing(Math.PI / 2)), [...Array(30)].forEach(() => w.update(1 / 60, prey)));
   w.update(1 / 60, prey);
   strike();
-  assertEquals([front.whole - front.life, back.whole - back.life], [HIT, 0]);
-  w.hero.give("damage"), Object.assign(front, { x: 8, y: 9.6 }), strike();
-  assertEquals(front.whole - front.life, HIT * 3);
+  assertEquals([front.whole - front.life, back.whole - back.life], [FOLK.camp.blade.harm, 0]);
+  w.hero.give("damage"), Object.assign(front, { x: 8, y: 9.6, state: "stunned", clock: 0, lift: 0, daze: 9 }), strike();
+  // stunned, it takes half as much again
+  assertEquals(front.whole - front.life, FOLK.camp.blade.harm * (1 + 2 * 1.5));
   w.wound(front, 999);
   assertEquals([front.state, front.life], ["dead", 0]);
 });
@@ -161,7 +163,7 @@ Deno.test("the player falls, sooner without armour and at the hard level", () =>
     return w.hero.life;
   };
   const lost = (level: Level) => 20 * LEVELS[level].harm * FOLK.camp.harm, round = (n: number) => Math.round(n * 100) / 100;
-  assertEquals([left("easy", false), left("normal", false), left("hard", false), left("normal", true)].map(round), [100 - lost("easy"), 100 - lost("normal"), 100 - lost("hard"), 100 - lost("normal") / 2].map(round));
+  assertEquals([left("easy", false), left("normal", false), left("hard", false), left("normal", true)].map(round), [100 - lost("easy"), 100 - lost("normal"), 100 - lost("hard"), 100 - lost("normal") * WARDS[FOLK.camp.ward.id].harm].map(round));
   assert(lost("easy") < lost("normal") && lost("normal") < lost("hard"));
 });
 
@@ -252,11 +254,11 @@ Deno.test("held, the strike gathers: a charged blow all round, that breaks a shi
   w.update(0.001, prey), step(true, true);
   for (let t = 0; t < 70; t++) still(), front.heading = -Math.PI / 2, step(true);
   // the first blow came at once, on the shield
-  assertEquals([front.whole - front.life, back.whole - back.life], [HIT * 0.1, 0]);
+  assertEquals([front.whole - front.life, back.whole - back.life].map(Math.round), [Math.round(FOLK.camp.blade.harm * 0.1), 0]);
   assert(w.hero.charge >= CHARGED);
   still(), front.heading = -Math.PI / 2, step(false);
   for (let t = 0; t < 12; t++) step(false);
-  assertEquals([front.whole - front.life, back.whole - back.life], [HIT * (0.1 + HEAVY.harm), HIT * HEAVY.harm]);
+  assertEquals([front.whole - front.life, back.whole - back.life].map(Math.round), [Math.round(FOLK.camp.blade.harm * 0.1 + HIT * HEAVY.harm), HIT * HEAVY.harm]);
   assertEquals([front.state, back.state], ["stunned", "stunned"]);
   // let go too soon: nothing more
   const life = front.life;
@@ -339,4 +341,121 @@ Deno.test("the lance goes through all in its line, the staff strikes one from af
   w.hero.update(BOOST_TIME.staff + 0.1);
   assertEquals(w.hero.weapon, "sword");
   assert(WEAPONS.lance.reach > WEAPONS.sword.reach);
+});
+
+/** An arena with that twist and these beasts only, all in group 1. */
+function twisted(id: TwistId | null, ...beasts: [Role, number, number][]): Arena {
+  const w = new Arena({ id: "camp", seed: 1, size: "small", grid: court(30), start: { x: 1.5, y: 1.5 }, boosts: [] }, "normal", id);
+  w.beasts = [], w.seals = [];
+  for (const [role, x, y] of beasts) w.add(role, { x, y }, 1);
+  return w;
+}
+
+Deno.test("each dungeon has a twist of its own; another one, or none, may be given", () => {
+  const ids = Object.values(FOLK).map((f) => f.twist.id);
+  assertEquals(new Set(ids).size, 7);
+  const made = { id: "barrows" as const, seed: 1, size: "small" as const, grid: court(12), start: { x: 1.5, y: 1.5 }, boosts: [] };
+  assertEquals([new Arena(made).twist, new Arena(made, "normal", "jets").twist, new Arena(made, "normal", null).twist], ["risen", "jets", null]);
+});
+
+Deno.test("the fallen rise once, unless a charged blow felled them; embers stay where one fell", () => {
+  const w = twisted("risen", ["brute", 5, 20], ["brute", 25, 20]), [a, b] = w.beasts, keep = () => (w.hero.life = 100);
+  w.wound(a, 9999), w.wound(b, 9999, null, true);
+  play(w, RISE.stands + 1, 15, 5, keep);
+  assertEquals([a.life > 0, b.life], [true, 0]);
+  const e = twisted("embers", ["brute", 15, 15]);
+  e.wound(e.beasts[0], 9999);
+  play(e, EMBERS.warns + 0.3, 15, 15);
+  assert(e.hero.life < 100);
+});
+
+Deno.test("a mask stops blows from before, not from behind, nor a charged one", () => {
+  const w = twisted("masks", ["brute", 8, 9.5]), b = w.beasts[0];
+  const lost = (heading: number, heavy: boolean) => {
+    b.life = b.whole, b.heading = heading, b.state = "fight";
+    w.wound(b, 10, "sword", heavy);
+    return b.whole - b.life;
+  };
+  w.update(0.001, { x: 8, y: 8, z: 0, vx: 0, vy: 0 });
+  assertEquals([b.masked, lost(-Math.PI / 2, false), lost(Math.PI / 2, false), lost(-Math.PI / 2, true)], [true, 1, 10, 10]);
+});
+
+Deno.test("the horn calls the next camp, unless who blows it is struck", () => {
+  for (const struck of [false, true]) {
+    const w = twisted("horn", ["brute", 15, 18]), other = w.add("brute", { x: 27, y: 15 }, 2);
+    play(w, 0.8, 15, 14, () => (w.hero.life = 100));
+    assertEquals(other.state, "rest");
+    if (struck) w.wound(w.beasts[0], 1);
+    const seen = play(w, HORN.blows + 0.5, 15, 14, () => (w.hero.life = 100));
+    assertEquals(seen.has("alert") && other.state !== "rest", !struck);
+  }
+});
+
+Deno.test("bells make all quicker for a while; the current and the steam are marked before they act", () => {
+  const keep = (w: Arena) => () => (w.hero.life = 100);
+  const bells = twisted("bells", ["brute", 15, 18]);
+  play(bells, BELL.every, 15, 14, keep(bells));
+  assertEquals(quick(bells, bells.beasts[0]), BELL.quick);
+  for (const id of ["current", "jets"] as const) {
+    const w = twisted(id, ["brute", 15, 21]);
+    let marked = -1, acted = -1;
+    play(w, 16, 15, 14, () => {
+      w.hero.life = 100, w.beasts[0].cool = 9;
+      if (marked < 0 && w.twisting.left > 0) marked = w.time;
+      if (acted < 0 && marked >= 0 && (id === "jets" ? w.pull.x || w.pull.y || w.twisting.left <= 1.2 : w.twisting.left <= 0)) acted = w.time;
+    });
+    assert(marked > 0 && acted - marked > 0.6, `${id}: ${marked} ${acted}`);
+  }
+});
+
+Deno.test("each dungeon has its own blade, all of about the power of the sword; a reused arm has another form there", () => {
+  const all = Object.values(FOLK), rate = (w: typeof WEAPONS.sword) => (w.harm * (w.combo ? (2 + w.combo) / 3 : 1) + (w.burns ?? 0)) / w.long;
+  assertEquals([new Set(all.map((f) => f.blade.name)).size, new Set(all.map((f) => f.ward.id)).size], [7, 7]);
+  for (const f of all) assert(Math.abs(rate(f.blade) / rate(WEAPONS.sword) - 1) < 0.1, `${f.blade.name}: ${rate(f.blade)}`);
+  const seen = new Set<string>();
+  for (const f of all) for (const arm of f.arms) {
+    const form = JSON.stringify(armory(f)[arm]);
+    assert(!seen.has(form), `${f.name}: ${arm} as before`);
+    seen.add(form);
+  }
+});
+
+Deno.test("each ward does its own rule", () => {
+  const worn = (id: keyof typeof WARDS) => {
+    const h = new Hero(id);
+    h.give("armor");
+    return h;
+  };
+  assertEquals([worn("bone").suffer(20), worn("leather").suffer(20), worn("spikes").suffer(20), worn("mirror").suffer(20)], [10, 15, 13, 14]);
+  assert(worn("leather").rest < new Hero().rest);
+  assertEquals([worn("mask").suffer(20, 0), worn("mask").suffer(20, Math.PI)], [7, 20]);
+  const blessed = worn("blessing");
+  blessed.suffer(20), blessed.update(5);
+  assertEquals(blessed.life, 92);
+  const field = worn("field");
+  assertEquals([field.swallows(), field.swallows(), field.swallows(), field.swallows()], [true, true, true, false]);
+  for (const [id, hurt] of [["launchsite", false], ["foundry", true]] as const) {
+    const w = new Arena({ id, seed: 1, size: "small", grid: court(16), start: { x: 1.5, y: 1.5 }, boosts: [] });
+    w.beasts = [], w.seals = [];
+    const b = w.add("brute", { x: 8, y: 9.5 }, 1), prey = { x: 8, y: 8, z: 0, vx: 0, vy: 0 };
+    w.hero.give("armor"), w.update(0.001, prey);
+    if (hurt) w.strike(b, [5, 10], b.id);
+    else w.shoot(b, 10, -Math.PI / 2, 1, 0, 8);
+    for (let t = 0; t < 40; t++) b.state = "stunned", b.clock = 0, b.daze = 9, w.update(1 / 60, prey);
+    assert(b.life < b.whole && (w.hero.life < 100) === hurt, id);
+  }
+});
+
+Deno.test("each dungeon puts its monsters in its own groups, all of about the same life", () => {
+  const before = (n: number) => ["hhh", "bc", "bc", "hhh", "bc", "bc", "hhh", "bc", "hhh", "bc"].slice(0, n).join("");
+  for (const [id, sizes] of Object.entries(GROUPS)) {
+    const folk = FOLK[id as DungeonId], life = (roles: Role[]) => roles.reduce((n, r) => n + LIFE[r] * (folk[r].life ?? 1), 0);
+    for (const [size, groups] of Object.entries(sizes)) {
+      const old = [...before(groups.length)].map((k): Role => k === "h" ? "hunter" : k === "b" ? "brute" : "caster"), share = life(groups.flat()) / life(old);
+      assert(share > 0.9 && share < 1.1, `${id} ${size}: ${share}`);
+      assertEquals(new Set(groups.flat()).size, 3, id);
+      assert(groups[1].includes("brute"), id);
+    }
+  }
+  assertEquals(new Set(Object.values(GROUPS).map((g) => JSON.stringify(g))).size, 7);
 });

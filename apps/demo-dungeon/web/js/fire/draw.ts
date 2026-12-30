@@ -4,7 +4,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { Bubble, Cubes, DIGITS } from "../beasts/effects.ts";
+import { Bubble, Cubes, DIGITS, lend, type Lent } from "../beasts/effects.ts";
 import type { Beast } from "../beasts/arena.ts";
 import { Player } from "../player.ts";
 import { type Blaze, type Cell, type Folk, JET, ROW, WAVE } from "./blaze.ts";
@@ -27,11 +27,11 @@ export class Brigade {
   /** Tile by tile: how charred, how it glows, how wet; and whether what stood there is gone. */
   readonly marks: THREE.DataTexture;
   readonly light: THREE.DataTexture;
-  private solid = new Cubes(new THREE.MeshLambertMaterial());
-  private bright = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.82, depthWrite: false }));
-  private smoke = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false }));
+  private solid: Cubes;
+  private bright: Cubes;
+  private smoke: Cubes;
   /** What there is to do, seen over and through all. */
-  private beacons = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  private beacons: Cubes;
   private folk = new Map<number, { body: Player; posed: Pick<Beast, "x" | "y" | "z" | "lift" | "emoji" | "said" | "role">; bubble: Bubble }>();
   private named = new Map<string, THREE.Color>();
   private hot = ["#fff3b0", "#ffd45e", "#ffb03a", "#f98a2b", "#ee5a24", "#b8321c"].map((c) => new THREE.Color(c));
@@ -39,7 +39,11 @@ export class Brigade {
   private was = 0;
   private lit = -1;
 
-  constructor(readonly blaze: Blaze, private born: number) {
+  constructor(readonly blaze: Blaze, private born: number, private lent?: Lent) {
+    this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
+    this.bright = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.82, depthWrite: false }));
+    this.smoke = lent ? lend(lent.smoke) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false }));
+    this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
     const { w, h } = blaze.grid, map = (size: number, format: THREE.PixelFormat) => {
       const t = new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format);
       t.magFilter = t.minFilter = THREE.LinearFilter, t.unpackAlignment = 1;
@@ -228,7 +232,7 @@ export class Brigade {
       const u = (time * 1.7 + chance(i, 1)) % 1;
       bright.add(hero.x + (chance(i, 2) - 0.5) * 26, hero.y + (chance(i, 3) - 0.5) * 26, z + 9 * (1 - u), 0.05, 0.5, water);
     }
-    if (b.won || b.dead || hero.back > 0) return;
+    if (b.won || b.dead || hero.back > 0 || this.lent) return;
     // toward the gate with people behind, the well when dry, those who call, the fire
     const by = <T extends { x: number; y: number }>(all: T[]) => all.reduce<T | null>((a, o) => !a || Math.hypot(o.x - hero.x, o.y - hero.y) < Math.hypot(a.x - hero.x, a.y - hero.y) ? o : a, null);
     const calls = b.folk.filter((f) => f.state === "calls").map((f) => f.door), band = b.folk.filter((f) => f.state === "follows").length;

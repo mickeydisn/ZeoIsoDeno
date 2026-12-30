@@ -15,7 +15,7 @@ export function settle(w: Arena, made: Fought): void {
   if (!free.length) return;
   const lair = middle(grid, best((i) => room[i] * 12 + Math.min(500, way[i]) / 10)), taken = [lair];
   const boss = w.add("boss", lair, 0);
-  GROUPS[size].forEach((roles, n) => {
+  GROUPS[made.id][size].forEach((roles, n) => {
     const roomy = free.filter((i) => room[i] >= 2), from = roomy.length ? roomy : free;
     const camp = middle(grid, best((i) => {
       const at = middle(grid, i);

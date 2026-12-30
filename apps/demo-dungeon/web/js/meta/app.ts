@@ -1,20 +1,25 @@
 /// <reference lib="dom" />
 /**
- * The menus, as those of a game for a phone: three pages with their tabs at the bottom (play, challenges, trophies), the
+ * The menus, as those of a game for a phone: three pages with their tabs at the bottom (play, challenges, trophies), the arenas to play and those to build, the
  * path of each game with the way it is played kept in sight over it (difficulty, ground, size, day or night), and sheets
  * that come from below for that way, a place, the player and the settings. The rules are in progress.ts, the badges in badges.ts.
  */
 import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page/definition.ts";
 import { h } from "../../../../../libs/web/dom.ts";
-import { glyph, points, xpBar } from "../ending.ts";
+import { glyph, points, starRow, xpBar } from "../ending.ts";
 import { picture } from "../icons.ts";
 import type { Event } from "../noise.ts";
-import { type GameId, GAME_IDS, GAMES, keyOf, type Place, PLACES, placesOf, RELICS } from "./places.ts";
-import { type TownId, TOWNS, type Trade, TRADE_IDS, TRADES } from "../town/towns.ts";
-import { postcard, rowsEl, SIGNS } from "../town/panel.ts";
-import type { Album } from "./album.ts";
-import { AXES, bitOf, countOf, EACH, type Way } from "./badges.ts";
-import { dailyOf, dayOf, levelOf, OPENS, OUTFITS, type Outfit, type Progress, titleOf, TROPHIES, WORTH } from "./progress.ts";
+import { type GameId, GAMES, type Place, PLAYED, type PlayedId, PLACES, placesOf, RELICS } from "./places.ts";
+import { BRINGS, Shelf } from "../decks/choose.ts";
+import { type Menu, ownActs, SIZE_NAMES } from "../decks/mine.ts";
+import { DECKS } from "../decks/decks.ts";
+import { GAME_SIGNS, TIER_NAMES } from "../decks/signs.ts";
+import type { Level } from "../beasts/hero.ts";
+import { lacksOf, topOf, wayOf } from "../decks/rights.ts";
+import { type ArenaSave, type DeckId, sizeOfSave } from "../decks/types.ts";
+import type { Arenas } from "./arenas.ts";
+import { AXES, LEVEL_IDS, bitOf, RELIEFS, saysOfWay, countOf, EACH, type Way } from "./badges.ts";
+import { dayOf, levelOf, OPENS, OUTFITS, type Outfit, type Progress, titleOf, TROPHIES, WORTH } from "./progress.ts";
 import { askedOf } from "./tally.ts";
 
 /** How a place is played; kept from a visit to the next. */
@@ -25,14 +30,17 @@ export interface Choice extends Way {
 export const TIMES: { id: Choice["time"]; name: string }[] = [{ id: "day", name: "Jour" }, { id: "night", name: "Nuit" }];
 
 export interface AppActions {
-  /** `seed`: of the map of the day. */
-  play(place: Place, pick: Choice, seed?: number): void;
+  play(place: Place, pick: Choice): void;
   define(d: Definition): void;
   sound(on: boolean): void;
   /** All is open, or only what was won. */
   all(on: boolean): void;
   dress(o: Outfit): void;
   tell(e: Event): void;
+  /** An arena is to be built, or gone on with. */
+  build(save: ArenaSave): void;
+  /** « La Grande Arène » with this arena. */
+  playArena(save: ArenaSave, level: Level): void;
   /** The choice, to be kept. */
   keep(pick: Choice): void;
 }
@@ -41,8 +49,6 @@ type Page = "play" | "quests" | "prizes";
 const PAGES: [Page, string, string][] = [["play", "play", "Jouer"], ["quests", "calendar", "Défis"], ["prizes", "cup", "Trophées"]];
 const SAYS: Record<Definition["id"], string> = { mini: "Très gros pixels", extra: "Gros pixels", light: "Pour un téléphone lent", middle: "Bon compromis", fine: "La plus nette" };
 
-/** The stars of a place: three, those won lit. */
-const starRow = (bits: number): HTMLElement => h("span", { class: "stars", attrs: { role: "img", "aria-label": `${[0, 1, 2].filter((i) => bits >> i & 1).length} étoiles sur 3` } }, ...[0, 1, 2].map((i) => h("i", { class: `glyph star${bits >> i & 1 ? " on" : ""}` })));
 const image = (id: string) => h("img", { src: `img/${id}.png`, alt: "", loading: "lazy", draggable: false });
 
 export class App {
@@ -56,12 +62,25 @@ export class App {
   private page: Page = "play";
   /** The path shown over the pages. */
   private game: GameId | null = null;
-  /** The family of towns that is shown; null: that of the next one to build. */
-  private trade: Trade | null = null;
   /** Until it is pressed again, all is not lost. */
   private sure = false;
+  /** The screens of « Ma belle arène ». */
+  private shelf: Shelf;
+  private menu: Menu;
 
-  constructor(private progress: Progress, private album: Album, private pick: Choice, private settings: Settings, private act: AppActions) {
+  constructor(private progress: Progress, private arenas: Arenas, private pick: Choice, private settings: Settings, private act: AppActions) {
+    this.shelf = new Shelf(this.menu = {
+      button: (look, press, ...inside) => this.button(look, press, ...inside), sheet: (title, ...inside) => this.sheet(title, ...inside), close: () => this.close(),
+      toast: (...inside) => this.toast(...inside), redraw: (top) => { const at = top ? 0 : this.body.scrollTop; this.draw(), this.body.scrollTop = at; },
+    }, progress, arenas, {
+      build: act.build, play: (save) => this.night(save), toBuild: () => this.show("mine"),
+      // a place that is shut only says what opens it
+      open: (p, { level, relief, size }) => {
+        const shut = progress.shut(p);
+        if (shut) return this.toast(`Encore ${shut} étoile${shut > 1 ? "s" : ""} en ${GAMES[p.game].short} pour ouvrir ce lieu`);
+        act.keep(this.pick = { ...this.pick, level, relief, size }), this.open(p);
+      },
+    });
     this.el.append(this.top, this.ways, this.body, this.tabs, this.sheetEl);
     this.sheetEl.addEventListener("click", (e) => e.target === this.sheetEl && this.close());
   }
@@ -73,7 +92,7 @@ export class App {
 
   /** The menus come back: where one left them, or the path of a game. */
   show(game: GameId | null = this.game): void {
-    if (game !== this.game) this.trade = null;
+    if (game !== this.game) this.shelf.reset();
     this.el.hidden = false, this.game = game, this.close(), this.draw(), this.body.scrollTop = 0;
     this.body.querySelector(".now")?.scrollIntoView({ block: "center" });
   }
@@ -83,17 +102,18 @@ export class App {
   /** One step back; false: there is none. */
   back(): boolean {
     if (!this.sheetEl.hidden) return this.close(), true;
+    if (this.game === "mine" && this.shelf.back()) return true;
     if (this.game) return this.show(null), true;
     if (this.page !== "play") return this.page = "play", this.draw(), true;
     return false;
   }
 
   private draw(): void {
-    const { progress, game } = this, { level, had, of } = levelOf(progress.kept.xp);
+    const { progress, game } = this, all = game === "arena" || game === "mine", { level, had, of } = levelOf(progress.kept.xp);
     if (game) this.top.replaceChildren(
-      this.button("sq", () => this.show(null), glyph("arrow")),
-      h("h1", {}, GAMES[game].name),
-      h("span", { class: "purse" }, glyph("star"), `${progress.stars(game)} / ${placesOf(game).length * 3}`));
+      this.button("sq", () => this.back(), glyph("arrow")),
+      h("h1", {}, game === "mine" ? this.shelf.title : GAMES[game].name),
+      h("span", { class: "purse" }, glyph(all ? "cards" : "star"), all ? `${PLACES.filter((p) => progress.tierOf(p.id) !== "shut").length} / ${PLACES.length}` : `${progress.stars(game)} / ${placesOf(game).length * 3}`));
     else {
       const ring = h("b", { class: "level ring", style: { "--had": `${had / of * 360}deg` } }, h("span", {}, String(level)));
       this.top.replaceChildren(
@@ -103,43 +123,68 @@ export class App {
     }
     for (const b of this.top.querySelectorAll(".sq")) b.setAttribute("aria-label", game ? "Retour" : "Réglages");
     this.el.dataset.game = game ?? "";
-    this.tabs.hidden = !!game, this.ways.hidden = !game;
-    if (game) this.ways.replaceChildren(...this.chips(game));
+    this.tabs.hidden = !!game, this.ways.hidden = !game || all;
+    if (game && game !== "arena" && game !== "mine") this.ways.replaceChildren(...this.chips(game));
     const waits = progress.waiting(this.day);
     this.tabs.replaceChildren(...PAGES.map(([id, sign, name]) => {
       const b = this.button(id === this.page ? "on" : "", () => (this.page = id, this.draw(), this.body.scrollTop = 0), glyph(sign), h("span", {}, name), id === "quests" && waits ? h("em", {}, String(waits)) : null);
       b.setAttribute("aria-current", id === this.page ? "page" : "false");
       return b;
     }));
-    this.body.replaceChildren(h("div", { class: "col" }, ...(game ? this.path(game) : this.page === "play" ? this.home() : this.page === "quests" ? this.quests() : this.prizes())));
+    this.body.replaceChildren(h("div", { class: "col" }, ...(game === "arena" ? this.shelf.toPlay() : game === "mine" ? this.shelf.nodes() : game ? this.path(game) : this.page === "play" ? this.home() : this.page === "quests" ? this.quests() : this.prizes())));
   }
 
-  /** The first page: the map of the day, the six games, and one large button that goes on. */
+  /** The first page: the arenas, where all comes together, over the five games that win their decks. */
   private home(): Node[] {
-    const { progress } = this, going = progress.going, next = progress.next(going), square = (id: GameId) => {
-      const won = progress.stars(id), all = placesOf(id).length * 3;
+    const { progress } = this, square = (id: PlayedId) => {
+      const all = placesOf(id), won = all.filter((p) => progress.tierOf(p.id) !== "shut").length;
       return this.button(`game ${id}`, () => this.show(id),
         h("i", { class: "sign" }, glyph(id)), h("b", {}, GAMES[id].name), h("small", {}, GAMES[id].says),
-        h("span", { class: "share" }, h("i", { class: "meter" }, h("i", { style: { width: `${won / all * 100}%` } })), glyph("star"), `${won}/${all}`));
+        h("span", { class: "share" }, h("i", { class: "meter" }, h("i", { style: { width: `${won / all.length * 100}%` } })), glyph("cards"), `${won}/${all.length}`));
     };
+    const decks = PLACES.filter((p) => progress.tierOf(p.id) !== "shut").length;
     return [
-      this.today(),
-      h("div", { class: "games" }, ...GAME_IDS.map(square)),
-      this.button(`main go ${going}`, () => this.open(next), glyph("play"), h("span", {}, progress.kept.last ? "Continuer" : "Jouer", h("small", {}, `${GAMES[going].short} · ${next.name}`))),
+      h("section", { class: "front" },
+        h("h1", {}, "La Grande Arène"), h("p", {}, "Tous les jeux en même temps"),
+        h("div", { class: "row" },
+          this.button("main go", () => this.show("arena"), glyph("play"), h("span", {}, "Jouer")))),
+      h("h2", { class: "win" }, "Gagne des decks pour tes arènes", h("b", {}, glyph("cards"), `${decks}/${PLACES.length}`)),
+      h("div", { class: "games" }, ...PLAYED.map(square), this.button("game mine", () => this.show("mine"),
+        h("i", { class: "sign" }, glyph("hammer")), h("b", {}, GAMES.mine.name), h("small", {}, GAMES.mine.says),
+        h("span", { class: "share" }, glyph("arena"), String(this.arenas.list().length)))),
     ];
   }
+  /** All of an arena: what one meets there, the level, then the night begins; where one builds, what else can be done with it. */
+  night(save: ArenaSave): void {
+    const names: Record<Level, string> = { easy: "Facile", normal: "Normal", hard: "Difficile" };
+    const top = topOf(save, this.progress), next = LEVEL_IDS.find((l) => lacksOf(save, l, this.progress).length);
+    this.sheet(save.name, h("div", { class: "about" }, h("span", {}, picture(sizeOfSave(save)), SIZE_NAMES[sizeOfSave(save)]), h("span", {}, picture(save.relief === "gentle" ? "flat" : save.relief), RELIEFS.find((r) => r.id === save.relief)?.name ?? "Plat")),
+      h("ul", { class: "asks deck-asks" }, ...save.decks.map((d) => h("li", { style: { "--sign": GAME_SIGNS[DECKS[d].game].color } }, glyph(GAME_SIGNS[DECKS[d].game].glyph), h("span", {}, BRINGS[DECKS[d].game], h("small", {}, DECKS[d].name)), save.lent?.includes(d) ? h("em", {}, "prêté") : null))),
+      save.complete ? h("div", { class: "levels" }, ...LEVEL_IDS.map((level) => {
+        const shut = lacksOf(save, level, this.progress).length > 0, b = this.button(shut ? "shut" : level === top ? "main" : "", () => shut ? (this.refuse(b), this.toast("Gagne d’abord les étoiles qui manquent")) : this.act.playArena(save, level), shut ? glyph("lock") : picture(level),
+          h("span", {}, names[level], h("small", {}, shut ? "Fermé" : save.best[level] ? `Record ${points(save.best[level]!)}` : `Points ×${String(WORTH[level]).replace(".", ",")}`)));
+        return b;
+      })) : null,
+      ...(next && save.complete ? this.lacking(lacksOf(save, next, this.progress), wayOf(save, next)) : []),
+      ...(this.game !== "mine" ? [] : ownActs(save, this.menu, this.arenas, this.act)));
+  }
 
-  /** The map of the day, in one line one can press. */
-  private today(): HTMLElement {
-    const { day, progress } = this, { place, seed } = dailyOf(day), won = progress.won(day);
-    return this.button(`today ${place.game}${won ? " won" : ""}`, () => this.open(place, seed), image(place.id), h("span", {}, h("em", {}, won ? "Carte du jour gagnée" : "Carte du jour"), h("b", {}, place.name), h("small", {}, won ? "Bats ton record !" : `${GAMES[place.game].short} · +150 XP`)), glyph(won ? "check" : "play"));
+  /** What is still to be won to play an arena at a level: a press leads there. */
+  private lacking(decks: { deck: DeckId; stars: number }[], way: Way): Node[] {
+    return [
+      h("p", { class: "missing" }, `Pour y jouer en ${saysOfWay({ ...way }).split(" · ")[0]}, gagne à ce niveau (${saysOfWay(way)}) :`),
+      ...decks.map(({ deck, stars }) => {
+        const b = this.button("to-win", () => this.shelf.shows(deck, way), glyph(GAME_SIGNS[DECKS[deck].game].glyph), h("span", {}, DECKS[deck].name), starRow((1 << stars) - 1));
+        return b.style.setProperty("--sign", GAME_SIGNS[DECKS[deck].game].color), b;
+      }),
+    ];
   }
 
   // ---- the way one plays
   /** The choice as it holds in a game: the highest difficulty may still be shut there. */
-  private of = (game: GameId): Choice => this.pick.level === "hard" && !this.progress.hardAt(game) ? { ...this.pick, level: "normal" } : this.pick;
+  private of = (game: PlayedId): Choice => this.pick.level === "hard" && !this.progress.hardAt(game) ? { ...this.pick, level: "normal" } : this.pick;
   /** Whether one chooses between day and night there: a dungeon has none, a feast is by night. */
-  private timed = (game: GameId): boolean => game !== "dungeon" && game !== "feast";
+  private timed = (game: PlayedId): boolean => game !== "dungeon" && game !== "feast";
   /** Another choice: kept, and all that shows it drawn again where it was. */
   private set(more: Partial<Choice>, then: () => void): void {
     this.pick = { ...this.pick, ...more }, this.act.keep(this.pick);
@@ -148,7 +193,7 @@ export class App {
     if (this.sheetEl.firstElementChild) this.sheetEl.firstElementChild.scrollTop = low;
   }
   /** What is chosen, always in sight over the places. */
-  private chips(game: GameId): Node[] {
+  private chips(game: PlayedId): Node[] {
     const now = this.of(game), chip = (says: string, id: string, name: string, press: () => void) => {
       const b = this.button("chip", press, picture(id), h("span", {}, h("small", {}, says), name));
       b.setAttribute("aria-label", `${says} : ${name}. Changer`);
@@ -160,7 +205,7 @@ export class App {
     ];
   }
   /** Three by three: the choices of each kind, one press each. Of a place: which badges it has; of a game: how many of its places have each. */
-  private board(game: GameId, place: Place | null, then: () => void): HTMLElement {
+  private board(game: PlayedId, place: Place | null, then: () => void): HTMLElement {
     const now = this.of(game), all = placesOf(game), { progress } = this;
     return h("div", { class: "board" }, ...AXES.map((axis, a) => h("div", { class: "line", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name),
       ...axis.all.map((o, i) => {
@@ -171,7 +216,7 @@ export class App {
         return b;
       }))));
   }
-  private choose(game: GameId): void {
+  private choose(game: PlayedId): void {
     this.sheet("Ta façon de jouer",
       h("p", {}, "Chaque victoire donne les trois badges de ton choix. Un badge par lieu et par façon de jouer."),
       this.board(game, null, () => this.choose(game)),
@@ -184,31 +229,20 @@ export class App {
       h("span", {}, glyph(axis.glyph), ...axis.all.map((o, i) => h("i", { class: `tint${i + 1}${bits & bitOf(a, i) ? " has" : ""}${now[axis.id] === o.id ? " on" : ""}` })))));
   }
 
-  /** The families of towns: one shown at a time, its seven ages as the places of any game. */
-  private families(): HTMLElement {
-    const { progress } = this, now = this.trade ??= TOWNS[progress.next("town").id as TownId].trade;
-    return h("div", { class: "families", attrs: { role: "tablist" } }, ...TRADE_IDS.map((t) => {
-      const all = placesOf("town").filter((p) => TOWNS[p.id as TownId].trade === t), b = this.button(`${TRADES[t].game}${t === now ? " on" : ""}`, () => (this.trade = t, this.draw(), this.body.scrollTop = 0), glyph(SIGNS[t]), h("span", {}, TRADES[t].short), h("small", {}, `${all.filter((p) => progress.of(p.id).medal).length}/${all.length}`));
-      b.setAttribute("role", "tab"), b.setAttribute("aria-selected", String(t === now));
-      return b;
-    }));
-  }
-
   /** The path of a game: its places, those that are shut with what opens them. */
-  private path(game: GameId): Node[] {
-    const { progress, album } = this, town = game === "town", families = town ? this.families() : null;
-    const all = placesOf(game).filter((p) => !town || TOWNS[p.id as TownId].trade === this.trade), next = progress.next(game), won = progress.stars(game), wants = OPENS.slice(0, all.length).find((n) => n > won);
-    const opens = town ? `Une étoile en ${GAMES[TRADES[this.trade!].game].short.toLowerCase()} ouvre la ville du même âge` : wants === undefined ? "Tous les lieux sont ouverts" : `Encore ${wants - won} étoile${wants - won > 1 ? "s" : ""} pour ouvrir le prochain lieu`;
+  private path(game: PlayedId): Node[] {
+    const { progress } = this, all = placesOf(game), next = progress.next(game), won = progress.stars(game), wants = OPENS.slice(0, all.length).find((n) => n > won);
+    const opens = wants === undefined ? "Tous les lieux sont ouverts" : `Encore ${wants - won} étoile${wants - won > 1 ? "s" : ""} pour ouvrir le prochain lieu`;
     return [
-      ...(families ? [families] : []),
       h("p", { class: "goal" }, progress.all ? "Tout est débloqué" : opens, h("b", {}, `${progress.badges(game)} badges sur ${placesOf(game).length * EACH}`)),
       h("div", { class: "cards" }, ...all.map((p) => {
-        const shut = progress.shut(p), { stars } = progress.of(p.id), key = keyOf(p), photo = town ? album.of(p.id as TownId)?.photo : undefined, full = countOf(progress.badgesAt(p.id)) === EACH;
-        const el = this.button(`card${shut ? " shut" : p === next ? " now" : ""}${full ? " full" : ""}`, () => shut ? (this.refuse(el), town && this.toast(h("span", {}, "Gagne d’abord ", h("b", {}, key!.name)))) : this.open(p),
-          h("span", { class: "view" }, photo ? h("img", { src: photo, alt: "", draggable: false }) : image(p.id), h("em", {}, String(town ? p.age : p.rank + 1)),
-            shut ? h("span", { class: "bolt" }, glyph("lock"), town ? null : h("span", {}, glyph("star"), String(OPENS[p.rank]))) : null,
-            progress.kept.relics.includes(p.id) ? h("i", { class: "coin gem" }, glyph("gem")) : null, photo ? h("i", { class: "coin photo" }, glyph("screen")) : null),
-          h("b", {}, p.name), shut ? h("small", {}, town ? `Gagne « ${key!.name} »` : `Encore ${shut} étoile${shut > 1 ? "s" : ""}`) : starRow(stars), shut ? null : this.marks(p));
+        const shut = progress.shut(p), stars = progress.starsOn(p.id, this.of(game)), full = countOf(progress.badgesAt(p.id)) === EACH, tier = progress.tierOn(p.id, this.of(game));
+        const el = this.button(`card${shut ? " shut" : p === next ? " now" : ""}${full ? " full" : ""}`, () => shut ? this.refuse(el) : this.open(p),
+          h("span", { class: "view" }, image(p.id), h("em", {}, String(p.rank + 1)),
+            shut ? h("span", { class: "bolt" }, glyph("lock"), h("span", {}, glyph("star"), String(OPENS[p.rank]))) : null,
+            progress.kept.relics.includes(p.id) ? h("i", { class: "coin gem" }, glyph("gem")) : null),
+          h("b", {}, p.name), shut ? h("small", {}, `Encore ${shut} étoile${shut > 1 ? "s" : ""}`) : starRow(stars),
+          shut || tier === "shut" ? null : h("small", { class: `deck-tier ${tier}` }, `Deck ${TIER_NAMES[tier].toLowerCase()}`), shut ? null : this.marks(p));
         return el;
       })),
     ];
@@ -235,14 +269,12 @@ export class App {
             this.toast(xpBar(got.from, got.to, this.act.tell, 0.2), `+${q.xp} XP`);
           }, h("span", {}, `+${q.xp}`)) : h("span", { class: "worth" }, `+${q.xp}`, h("small", {}, "XP")));
       }),
-      h("h2", {}, "La même carte pour tout le monde"), this.today(),
-      h("p", { class: "note" }, "Elle change chaque jour, et reste ouverte même si le lieu est fermé."),
     ];
   }
 
   /** What was won: medals, trophies, relics. */
   private prizes(): Node[] {
-    const { progress, album } = this, { kept } = progress;
+    const { progress } = this, { kept } = progress;
     return [
       h("h2", {}, `Badges ${progress.badges()} / ${PLACES.length * EACH}`),
       h("div", { class: "board" }, ...AXES.map((axis, a) => h("div", { class: "line" }, h("small", {}, glyph(axis.glyph), axis.name), ...axis.all.map((o, i) => h("div", { class: `tile has tint${i + 1}` }, picture(o.id), h("span", {}, o.name), h("em", { class: "much" }, `${PLACES.filter((p) => progress.badgesAt(p.id) & bitOf(a, i)).length}/${PLACES.length}`)))))),
@@ -251,8 +283,6 @@ export class App {
         const tier = kept.trophies[t.id] ?? 0, now = t.now(progress), goal = t.tiers[Math.min(2, tier)];
         return h("div", { class: `trophy tier${tier}` }, h("i", { class: "badge" }, glyph(t.glyph)), h("div", {}, h("b", {}, t.name), h("small", {}, tier > 2 ? "Terminé" : t.says(goal)), h("div", { class: "meter" }, h("i", { style: { width: `${Math.min(1, now / goal) * 100}%` } }))), h("small", { class: "much" }, tier > 2 ? "" : `${Math.min(now, goal)}/${goal}`));
       })),
-      h("h2", {}, `Album ${album.size} / ${placesOf("town").length}`),
-      album.size ? h("div", { class: "photos" }, ...placesOf("town").flatMap((p) => { const had = album.of(p.id as TownId); return had ? [this.button("", () => this.open(p), postcard(p.name, had, `Âge ${p.age}`))] : []; })) : h("p", { class: "note" }, "Réussis une ville : sa photo se range ici."),
       h("h2", {}, `Reliques ${kept.relics.length} / ${RELICS.length}`),
       h("p", { class: "note" }, "Une par lieu, bien cachée. En jeu, la gemme se remplit quand tu approches."),
       h("div", { class: "relics" }, ...RELICS.map((p) => {
@@ -272,20 +302,27 @@ export class App {
   private close(): void {
     this.sheetEl.hidden = true, this.sure = false, this.sheetEl.replaceChildren();
   }
-  private toast(...inside: (Node | string)[]): void {
+  toast(...inside: (Node | string)[]): void {
     const el = h("div", { class: "toast", attrs: { role: "status" } }, ...inside);
     this.el.append(el), setTimeout(() => el.remove(), 2600);
   }
 
-  /** A place, before it is played. `seed`: it is the map of the day, the same for all. */
-  open(place: Place, seed?: number): void {
-    const { progress } = this, { game } = place, had = progress.of(place.id), daily = seed !== undefined, photo = game === "town" && !daily ? this.album.of(place.id as TownId) : undefined;
-    const pick: Choice = daily ? { size: "small", relief: "rough", level: "normal", time: seed % 2 ? "day" : "night" } : this.of(game);
+  /** A place, before it is played. */
+  open(place: Place): void {
+    const { progress } = this, { game } = place, had = progress.of(place.id), pick = this.of(game), stars = progress.starsOn(place.id, pick);
     this.sheet(place.name,
-      photo ? h("div", { class: "shows" }, postcard(place.name, photo, `${points(photo.score)} points`), rowsEl(photo.rows)) : h("div", { class: "cover" }, image(place.id), h("span", {}, daily ? "Carte du jour" : `Âge ${place.age}`), h("p", {}, place.says)),
-      h("ul", { class: "asks" }, ...askedOf(game, place.rank).map((says, i) => h("li", { class: had.stars >> i & 1 ? "sure" : "" }, glyph("star"), h("span", {}, says)))),
-      daily ? h("p", { class: "note" }, `Normal · accidenté · petit · ${game === "feast" || this.timed(game) && pick.time === "night" ? "de nuit" : "de jour"} · même carte pour tous`) : this.board(game, place, () => this.open(place)),
-      this.button(`main go ${game}`, () => this.act.play(place, pick, seed), glyph("play"), h("span", {}, "Jouer", h("small", {}, had.best[0] ? `Record à battre : ${points(had.best[0].score)}` : `Points ×${String(WORTH[pick.level]).replace(".", ",")}`))));
+      h("div", { class: "cover" }, image(place.id), h("span", {}, `Âge ${place.age}`), h("p", {}, place.says)),
+      this.deckLine(place, pick),
+      h("ul", { class: "asks" }, ...askedOf(game, place.rank).map((says, i) => h("li", { class: stars >> i & 1 ? "sure" : "" }, glyph("star"), h("span", {}, says)))),
+      this.board(game, place, () => this.open(place)),
+      this.button(`main go ${game}`, () => this.act.play(place, pick), glyph("play"), h("span", {}, "Jouer", h("small", {}, had.best[0] ? `Record à battre : ${points(had.best[0].score)}` : `Points ×${String(WORTH[pick.level]).replace(".", ",")}`))));
+  }
+
+  /** The deck of a place on that way: its tier, or how it is won. */
+  private deckLine({ id }: Place, way: Way): HTMLElement {
+    const { name, game } = DECKS[id], tier = this.progress.tierOn(id, way);
+    return h("p", { class: `deck-line ${tier}`, style: { "--sign": GAME_SIGNS[game].color } }, glyph(GAME_SIGNS[game].glyph),
+      h("span", {}, tier === "shut" ? `Une étoile ici : le deck « ${name} »` : `Deck ${TIER_NAMES[tier].toLowerCase()} « ${name} »`, h("small", {}, `En ${saysOfWay(way)}, et plus facile`)));
   }
 
   /** The player: its level and its clothes. */
@@ -310,7 +347,7 @@ export class App {
     const { definition } = settings, r = drawnRatio(definition, devicePixelRatio);
     this.sheet("Réglages",
       toggle(settings.sound ? "sound" : "mute", "Sons et vibrations", "Dans les jeux et les menus", settings.sound, (on) => (settings.sound = on, this.act.sound(on))),
-      toggle("lock", "Tout débloquer", "Ouvre tous les lieux, le difficile et les tenues. Ta progression ne change pas", progress.all, (on) => (progress.all = on, this.act.all(on))),
+      toggle("lock", "Tout débloquer", "Ouvre tous les lieux, le difficile et les tenues. Ta progression ne change pas", progress.all, (on) => (progress.all = on, this.shelf.renew(), this.act.all(on))),
       h("h2", {}, "Qualité de l’image"),
       h("div", { class: "fills fine" }, ...DEFINITIONS.toReversed().map((d) => {
         const b = this.button(d.id === definition.id ? "on" : "", () => (settings.definition = d, this.act.define(d), this.config()), h("span", {}, d.name));
@@ -320,7 +357,7 @@ export class App {
       h("p", { class: "note" }, `${SAYS[definition.id]} · ${Math.round(innerWidth * r)} × ${Math.round(innerHeight * r)} points`),
       this.button(`danger${this.sure ? " sure" : ""}`, () => {
         if (!this.sure) return this.sure = true, this.config();
-        progress.clear(), this.album.clear(), this.act.dress(progress.outfit), this.close(), this.draw(), this.toast("Progression effacée");
+        progress.clear(), this.arenas.clear(), this.act.dress(progress.outfit), this.close(), this.draw(), this.toast("Progression effacée");
       }, glyph("trash"), h("span", {}, this.sure ? "Tout effacer, pour de bon ?" : "Effacer ma progression")));
   }
 }

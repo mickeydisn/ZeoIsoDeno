@@ -2,12 +2,15 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Beast } from "../beasts/arena.ts";
-import { Bubble, Cubes } from "../beasts/effects.ts";
+import { Bubble, Cubes, lend, type Lent } from "../beasts/effects.ts";
 import { Figure, type Posed } from "../beasts/figure.ts";
+import { middle } from "../beasts/field.ts";
 import { loop } from "../beasts/tools.ts";
 import { grown } from "../pack.ts";
 import { PEBBLE, RUN, SCENT, SENSES } from "./guards.ts";
 import { Lines } from "./lines.ts";
+import type { Spell } from "./tools.ts";
+import { active, ALARM, EVERY, RADAR, SPARKS } from "./twists.ts";
 import { type Keeper, SAFE, type Watch } from "./watch.ts";
 
 /** Radians between two rays; the corners there may be. */
@@ -57,8 +60,9 @@ class Cones {
     const { at, tint, look, index, color } = this;
     let n = 0, m = 0;
     for (const k of w.keepers) {
-      if (k.asleep) continue;
-      const reach = w.reach(k) * shown, { sense } = k, whole = sense.open > 6;
+      const reach = w.reach(k) * shown, { sense } = k;
+      if (k.asleep || !reach) continue;
+      const whole = sense.open > 6;
       const rays = Math.ceil(sense.open / (whole ? RAYS * 2 : RAYS)) + 1, z = w.eye(k);
       if (n + rays + 1 > MOST) break;
       color.set(k.mood === "chase" || k.mood === "rest" ? RED : k.mood !== "calm" ? WARM : sense.color);
@@ -86,18 +90,21 @@ class Cones {
 export class Patrol {
   readonly group = new THREE.Group();
   private cones = new Cones();
-  private solid = new Cubes(new THREE.MeshLambertMaterial());
-  private light = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }));
+  private solid: Cubes;
+  private light: Cubes;
   private beasts: { k: Keeper; posed: Posed & Pick<Beast, "emoji" | "said">; figure: Figure; bubble: Bubble }[];
   private heads: { k: Keeper; posed: Pick<Beast, "x" | "y" | "z" | "lift" | "emoji" | "said" | "role">; bubble: Bubble }[] = [];
   private named = new Map<string, THREE.Color>();
   private was = 0;
   private lines: Lines;
   /** What is to be reached, seen over and through all. */
-  private beacons = new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+  private beacons: Cubes;
 
   /** `born`: when, on the clock of the place, they appear. */
-  constructor(readonly watch: Watch, private born: number) {
+  constructor(readonly watch: Watch, private born: number, private lent?: Lent) {
+    this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
+    this.light = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }));
+    this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
     this.lines = new Lines(watch);
     this.beacons.mesh.renderOrder = 8;
     this.light.mesh.renderOrder = 3;
@@ -135,7 +142,7 @@ export class Patrol {
     if (here > 0) this.cones.draw(w, here), this.lines.update();
 
     solid.start(), light.start(), this.beacons.start();
-    if (here > 0) this.things(w, grown(here));
+    if (here > 0) this.things(w, grown(here)), this.twist(w, grown(here));
     solid.end(), light.end(), this.beacons.end();
   }
 
@@ -162,6 +169,7 @@ export class Patrol {
       const c = Math.cos(k.look), s = Math.sin(k.look), hot = k.mood === "chase" ? this.color(RED) : k.heat > 0 ? this.color(WARM) : this.color(k.sense.color);
       solid.add(k.x, k.y, k.z + 0.12 * up, 0.62, 0.24 * up, dark), solid.add(k.x, k.y, k.z + 0.55 * up, 0.26, 0.7 * up, wood);
       solid.add(k.x, k.y, k.z + 1.08 * up, 0.46, 0.36 * up, dark, k.look), solid.add(k.x + c * 0.32, k.y + s * 0.32, k.z + 1.06 * up, 0.18, 0.18 * up, dark, k.look);
+      if (k.blind > 0 || k.asleep) continue;
       light.add(k.x + c * 0.44, k.y + s * 0.44, k.z + 1.06 * up, 0.14, 0.14 * up, hot, k.look), light.add(k.x, k.y, k.z + 1.32 * up, 0.16, 0.12 * up, hot, k.look);
     }
     const tint = this.color(w.post.tint);
@@ -173,7 +181,10 @@ export class Patrol {
       if (l.got > 0) ring(l.x, l.y, l.z, 0.85, 24, 0.16, gold, l.got);
       beacon(l.x, l.y, l.z, TALL, tint, pale);
     }
-    for (const d of w.darts) solid.add(d.x, d.y, d.h, 0.2, 0.2, dark, d.age * 9), light.add(d.x, d.y, d.h, 0.3, 0.3, this.color(RED), -d.age * 9);
+    for (const d of w.darts) {
+      solid.add(d.x, d.y, d.h, 0.2, 0.2, dark, d.age * 9), light.add(d.x, d.y, d.h, 0.3, 0.3, this.color(d.net ? "#d8d2c0" : RED), -d.age * 9);
+      if (d.net) ring(d.x, d.y, d.h - 0.09, 0.35, 8, 0.08, pale, 1, d.age * 9);
+    }
     if (!hero) return;
     const z = w.ground(hero.x, hero.y);
     // its scent, where one follows it
@@ -187,11 +198,14 @@ export class Patrol {
     if (p) {
       const t = p.age / PEBBLE.flies;
       if (t < 1) solid.add(p.from.x + (p.to.x - p.from.x) * t, p.from.y + (p.to.y - p.from.y) * t, z + 0.6 + (p.z - z - 0.5) * t + 6 * t * (1 - t), 0.16, 0.16, pale, t * 12);
-      else for (const o of [0, 0.35]) ring(p.to.x, p.to.y, p.z, PEBBLE.heard * Math.max(0.05, Math.min(1, (p.age - PEBBLE.flies) / 0.6 - o)), 44, 0.12, pale);
+      else for (const o of [0, 0.35]) ring(p.to.x, p.to.y, p.z, w.tool.radius * Math.max(0.05, Math.min(1, (p.age - PEBBLE.flies) / 0.6 - o)), 44, 0.12, pale);
     }
+    if (w.spell) this.spell(w, w.spell, ring);
+    if (hero.marked > 0) ring(hero.x, hero.y, z, 0.8, 16, 0.14, this.color("#ffe6a0"), 1, -time * 3);
+    if (hero.slow > 0) ring(hero.x, hero.y, z, 0.4, 8, 0.1, pale);
     // to the nearest thing to take, then out
     const left = w.loot.filter((l) => l.got < 1), goals = left.length ? left : [w.way];
-    if (!w.won && !w.dead) {
+    if (!w.won && !w.dead && !this.lent) {
       const near = (g: { x: number; y: number }) => Math.hypot(g.x - hero.x, g.y - hero.y), to = goals.reduce((a, b) => near(b) < near(a) ? b : a), a = Math.atan2(to.y - hero.y, to.x - hero.x), c = Math.cos(a), s = Math.sin(a);
       if (near(to) > 2.5) for (const [u, v] of [[1, 0], [0.86, 0.12], [0.86, -0.12]]) light.add(hero.x + c * u - s * v, hero.y + s * u + c * v, z + 0.12, 0.12, 0.05, gold, a);
     }
@@ -201,6 +215,65 @@ export class Patrol {
       beacon(o.x, o.y, h, OUT, gold, pale);
     }
     if (hero.struck < SAFE && !w.dead) ring(hero.x, hero.y, z, 0.55, 12, 0.1, this.color(RED), 1 - hero.struck / SAFE, time * 4);
+  }
+  /** What a tool left on the ground: how far it works, and in cubes what it is. */
+  private spell(w: Watch, s: Spell, ring: (x: number, y: number, z: number, r: number, n: number, size: number, c: THREE.Color, share?: number, spin?: number) => void): void {
+    const { solid, light } = this, { time } = w, { id, radius, lasts } = w.tool, z = w.ground(s.x, s.y);
+    const c = this.color({ pebble: "#eaf6ff", cracker: "#ff9a3c", honey: "#ffb52e", net: "#d8d2c0", sand: "#e0bc78", smoke: "#8d94a3", jammer: "#4fc8ff", decoy: "#ffe14d" }[id]);
+    // (the ring empties as it wears off)
+    ring(s.x, s.y, z, id === "decoy" ? 0.6 : radius, id === "decoy" ? 14 : 44, 0.12, c, s.left / lasts, time * 0.4);
+    if (id === "honey") solid.add(s.x, s.y, z + 0.2, 0.4, 0.4, c), solid.add(s.x, s.y, z + 0.45, 0.3, 0.1, this.color("#6b4a30"));
+    if (id === "jammer") solid.add(s.x, s.y, z + 0.18, 0.3, 0.36, this.color("#3a3f4a"), time * 3), light.add(s.x, s.y, z + 0.45, 0.14, 0.14, c, time * 5);
+    if (id === "decoy") solid.add(s.x, s.y, z + 0.45, 0.4, 0.9, c, s.way), solid.add(s.x, s.y, z + 1.1, 0.34, 0.34, c, s.way);
+    if (id === "smoke" || id === "sand") for (let i = 0; i < (id === "smoke" ? 70 : 30); i++) {
+      const a = i * 2.4 + time * (id === "smoke" ? 0.3 : 1.5), r = Math.sqrt((i % 23) / 23) * radius, h = id === "smoke" ? 0.2 + (i % 5) * 0.32 : 0.1 + (i % 3) * 0.15;
+      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, z + h, id === "smoke" ? 0.5 : 0.1, id === "smoke" ? 0.4 : 0.1, c, a);
+    }
+  }
+  /** The twist of the place: its patches, and what comes now and then. */
+  private twist(w: Watch, up: number): void {
+    const { solid, light } = this, { twisting: t, hero, time, twist } = w;
+    const reeds = twist === "reeds", green = this.color("#7f9b3f"), salt = this.color("#c9cfe6");
+    for (const i of t.patches) {
+      const { x, y } = middle(w.grid, i), z = w.ground(x, y);
+      // (plates that broke, under the light of the night: a whole white tile hides the ground)
+      if (!reeds) for (const [u, v, s] of [[-0.2, -0.18, 0.44], [0.24, -0.22, 0.3], [-0.24, 0.27, 0.26], [0.2, 0.2, 0.42]]) solid.add(x + u, y + v, z + 0.03, s, 0.05, salt);
+      else for (const [u, v, h] of [[-0.25, -0.2, 0.8], [0.22, -0.28, 0.62], [-0.18, 0.26, 0.66], [0.27, 0.18, 0.9], [0, 0, 0.74]]) {
+        solid.add(x + u + 0.04 * Math.sin(time * 2 + i + u * 9), y + v, z + h * up / 2, 0.09, h * up, green);
+      }
+    }
+    if (!hero) return;
+    const soon = t.warns > 0, on = active(w), at = (r: number, x: number, y: number, n: number, size: number, c: THREE.Color) => {
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 2 * Math.PI;
+        light.add(x + Math.cos(a) * r, y + Math.sin(a) * r, w.ground(x, y) + 0.1, size, 0.05, c, a);
+      }
+    };
+    // bits that fly past the player: leaves, sand, dust
+    const flies = (n: number, way: number, speed: number, high: number, size: number, c: THREE.Color) => {
+      const u = Math.cos(way), v = Math.sin(way);
+      for (let i = 0; i < n; i++) {
+        const s = ((time * speed + i * 3.7) % 12) - 6, side = (i * 5.3) % 12 - 6, x = hero.x + u * s - v * side, y = hero.y + v * s + u * side;
+        light.add(x, y, w.ground(hero.x, hero.y) + 0.2 + (i % 5) / 5 * high, size, size, c, time * 4 + i);
+      }
+    };
+    if (twist === "wind" && (soon || on)) flies(soon ? 16 : 40, t.way, soon ? 3 : 7, 1.4, 0.13, this.color("#9ccf4a"));
+    if (twist === "storm" && (soon || on)) flies(soon ? 30 : 160, 0.6, soon ? 4 : 10, 2, on ? 0.12 : 0.09, this.color("#e0bc78"));
+    if (twist === "blasts" && (soon || on)) flies(soon ? 20 : 50, -Math.PI / 2, 2, soon ? 0.3 : 1.6, 0.1, this.color("#a8a29a"));
+    if (twist === "sparks" && (soon || on)) {
+      const c = this.color("#ffb84a"), k = soon ? 1 - t.warns / EVERY.sparks.warns : 1;
+      at(SPARKS, t.at.x, t.at.y, 30, 0.08 + 0.1 * k, c);
+      if (on) for (let i = 0; i < 24; i++) {
+        const a = i * 2.4, r = (i % 7) / 7 * SPARKS, h = (time * 2 + i * 0.37) % 1.8;
+        light.add(t.at.x + Math.cos(a) * r, t.at.y + Math.sin(a) * r, w.ground(t.at.x, t.at.y) + h, 0.1, 0.16, c, a);
+      }
+    }
+    if (twist === "radar" && (soon || on)) {
+      const c = this.color("#ff8ad0");
+      at(0.5, t.at.x, t.at.y, 10, 0.18, c);
+      if (on) at((EVERY.radar.lasts - t.left) * RADAR.speed, t.at.x, t.at.y, 120, 0.2, c);
+    }
+    if (twist === "alarm" && soon) at(0.5 + 1.2 * t.warns / ALARM.after, t.at.x, t.at.y, 20, 0.16, this.color(time * 8 % 2 < 1 ? RED : GOLD));
   }
   dispose(): void {
     for (const b of this.beasts) b.figure.dispose(), b.bubble.dispose();
