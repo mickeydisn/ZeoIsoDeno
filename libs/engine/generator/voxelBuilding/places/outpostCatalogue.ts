@@ -34,7 +34,7 @@ const NAMES: Record<string, string> = {
   mineFire: "Feu des mineurs", mineTimber: "Étais", mineMason: "Taille de pierre", mineCopper: "Cuivre", mineAdit: "Entrée de mine", mineHeap: "Terril", mineRails: "Rails et wagonnet",
   saltFire: "Feu des sauniers", saltStore: "Réserve de sel", saltDrift: "Bois flotté", saltBoil: "Bouilloire à sel", saltPans: "Marais salants", saltBeach: "Plage", saltWalk: "Planches",
   duneFire: "Feu des nomades", duneLoads: "Ballots", duneSacks: "Sacs", duneBricks: "Briques", duneQuarry: "Carrière", dunePit: "Fosse à sable", duneWell: "Puits",
-  fdyFire: "Brasero de fonderie", fdyOre: "Minerai", fdyCast: "Coulée", fdyBoiler: "Chaudière", fdyHead: "Chevalement", fdyCool: "Bassin de trempe", fdyRails: "Rails",
+  fdyFire: "Brasero de fonderie", fdyOre: "Minerai", fdyCast: "Coulée", fdyBoiler: "Chaudière", fdyHead: "Chevalement", fdyCool: "Bassin de trempe", fdyRails: "Rigole et moules",
   rlyFire: "Foyer de la station", rlyBattery: "Accumulateurs", rlyWorkshop: "Établi", rlyPump: "Pompe", rlyDishes: "Paraboles", rlyPines: "Sapins et mât", rlyPath: "Allée",
   labCore: "Noyau", labTanks: "Cuves", labPod: "Capsule", labServers: "Serveurs", labSolar: "Panneaux solaires", labDish: "Parabole", labWalk: "Coursive",
 };

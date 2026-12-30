@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Le port du ciel",
-  "description": "Age 7: the hall of the parts and its gate, the tanks under pressure, the hive served by its robots, the base of the robots and the lounge of the pilots on each of them, the airport and its tarmac.",
+  "description": "Age 7: the hall of the parts and its gate, the tanks under pressure, the hive served by its robots, the base of the robots and the lounge of the pilots on each of them, the landing pad where goods are set down and stacked.",
   "graph": "grow_store7",
   "layers": {
     "path": { "kit3d": { "kit": "store7_ground" } },

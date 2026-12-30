@@ -4,7 +4,7 @@
  */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, type Vec3 } from "../../homes/homesTools.ts";
 import type { Decor } from "../outpostsDecor.ts";
-import { crates, lampAt, pipe, tipper, track, wheel } from "../outpostsLate.ts";
+import { crates, lampAt, mould, pipe, runner, wheel } from "../outpostsLate.ts";
 import { face035 as face, range } from "../../drawing/shapes.ts";
 import { dot, patch } from "../cut/outpostsCutShell.ts";
 
@@ -42,25 +42,27 @@ const greatLadle = (rng: Rng): P => {
   return out;
 };
 
-/** The turntable: the round pit and its turning bridge with the little engine on it, the roads that leave it. */
-const turntable = (rng: Rng): P => {
-  const out = paved(3, 3, rng), R = 1.0, a = 0.62 + Math.PI, ux = Math.cos(a), uy = Math.sin(a);
-  out.push(cyl("fbrickB", R + 0.14, 0.05, 0, 0, 0, 24), cyl("fsoot", R, 0.012, 0, 0, 0.05, 24), ...hoop("fironB", 0, 0, 0.07, R - 0.14, 0.022, 24), ...hoop("fbrickC", 0, 0, 0.07, R + 0.11, 0.035, 24));
-  const at = (t: number, d: number, z: number): Vec3 => [ux * t - uy * d, uy * t + ux * d, z];
-  out.push(...face("firon", [at(-R, -0.26, 0.13), at(R, -0.26, 0.13), at(R, 0.26, 0.13), at(-R, 0.26, 0.13)], 0.07), ...[-0.14, 0.14].map((d) => rod(at(-R, d, 0.19), at(R, d, 0.19), 0.022, 0.022, "rsteel", 5)), ...range(11).map((i) => rod(at(-0.9 + i * 0.18, -0.22, 0.17), at(-0.9 + i * 0.18, 0.22, 0.17), 0.025, 0.025, "fsoot", 4)));
-  for (const d of [-0.28, 0.28]) out.push(rod(at(-R, d, 0.36), at(R, d, 0.36), 0.018, 0.018, "brass", 4), ...range(6).map((i) => rod(at(-R + i * R * 0.4, d, 0.13), at(-R + i * R * 0.4, d, 0.36), 0.018, 0.018, "firon", 4)));
-  // the engine, on the bridge
-  const p = (t: number, z: number, d = 0) => at(t, d, z);
-  out.push(rod(p(-0.5, 0.33), p(0.42, 0.33), 0.08, 0.08, "fsoot", 6), rod(p(-0.08, 0.54), p(0.46, 0.54), 0.19, 0.19, "lwater", 14), ...[0, 0.22, 0.42].map((t) => rod(p(t, 0.54), p(t + 0.035, 0.54), 0.2, 0.2, "brass", 14)), rod(p(0.46, 0.54), p(0.52, 0.54), 0.14, 0.14, "fsoot", 14), dot("moltenB", ...p(0.54, 0.6), 0.035),
-    cyl("fsoot", 0.06, 0.26, p(0.34, 0)[0], p(0.34, 0)[1], 0.7, 10, 0.09), dot("brass", ...p(0.12, 0.75), 0.085), box("fbrick", 0.38, 0.34, 0.5, p(-0.3, 0)[0], p(-0.3, 0)[1], 0.34, a), box("fsoot", 0.46, 0.42, 0.06, p(-0.3, 0)[0], p(-0.3, 0)[1], 0.84, a), ...[-1, 1].map((k) => box("moltenB", 0.18, 0.02, 0.14, ...p(-0.3, 0.6, k * 0.175), a)));
-  for (const t of [-0.34, -0.06, 0.24]) for (const d of [-0.17, 0.17]) out.push(rod(p(t, 0.29, d - 0.025), p(t, 0.29, d + 0.025), 0.1, 0.1, "coal", 12), rod(p(t, 0.29, d - 0.03), p(t, 0.29, d + 0.03), 0.03, 0.03, "brass", 6));
-  out.push(...puffs(...p(0.34, 0.98), rng, 0.85), ...track(0, -1.5, -1.12), ...track(0, 1.12, 1.5));
-  // the signal cabin, the water crane, the coal
-  out.push(box("fbrick", 0.46, 0.46, 0.6, -1.14, 1.14, 0), box("moltenB", 0.5, 0.5, 0.2, -1.14, 1.14, 0.6), ...[-1, 1].flatMap((i) => [-1, 1].map((j) => box("fsoot", 0.06, 0.06, 0.22, -1.14 + i * 0.23, 1.14 + j * 0.23, 0.6))), cyl("froof", 0.42, 0.3, -1.14, 1.14, 0.82, 4, 0.01), ...coalPile(1.15, 1.15, 0.26, rng), rod([1.2, -0.95, 0], [1.2, -0.95, 1.2], 0.06, 0.05, "firon", 8), ...pipe([[1.2, -0.95, 1.15], [0.88, -0.86, 1.15], [0.88, -0.86, 0.85]], 0.045, "frust"), ...lamp(-1.22, -1.2), ...barrel(-1.25, -0.85), ...barrel(-1.02, -1.22));
+/** The casting wheel: the round table of moulds turning in its pit, fed by one channel, the pigs stacked as they leave it. */
+const castingWheel = (rng: Rng): P => {
+  const out = paved(3, 3, rng), R = 1.0;
+  out.push(cyl("fbrickB", R + 0.14, 0.05, 0, 0, 0, 24), cyl("fsoot", R, 0.012, 0, 0, 0.05, 24), ...hoop("fbrickC", 0, 0, 0.07, R + 0.11, 0.035, 24));
+  out.push(cyl("firon", R - 0.08, 0.1, 0, 0, 0.09, 24), ...hoop("fironB", 0, 0, 0.19, R - 0.09, 0.028, 24), cyl("fironB", 0.34, 0.05, 0, 0, 0.19, 18));
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2 + 0.31, x = Math.cos(a) * 0.66, y = Math.sin(a) * 0.66;
+    out.push(box("fsoot", 0.36, 0.23, 0.08, x, y, 0.19, a), box(["moltenB", "molten", "molten", "frust", "rsteel"][Math.floor(i / 2)], 0.27, 0.13, 0.02, x, y, 0.27, a), rod([Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.23], [Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0.23], 0.022, 0.022, "firon", 4));
+  }
+  out.push(cyl("fbrick", 0.2, 0.34, 0, 0, 0.24, 12), cyl("fsoot", 0.24, 0.05, 0, 0, 0.58, 12), ...wheel(0, -0.04, 0.82, 0.19, "y", "brass", "frust", 10, 0.035, 14), ...puffs(0.4, 0.45, 0.35, rng, 0.85));
+  // the ladle on its stand, its lip over the wheel
+  out.push(...[-0.24, 0.24].map((d) => rod([d, 1.22, 0], [d * 0.8, 1.12, 0.62], 0.04, 0.035, "firon", 6)), ...ladle(0, 1.1, 0.5, 0.24), cyl("moltenB", 0.2, 0.012, 0, 1.1, 0.875, 14), rod([0, 0.88, 0.8], [0, 0.68, 0.3], 0.025, 0.04, "moltenB", 6));
+  out.push(...runner(0, 1.28, 1.5));
+  for (let i = 0; i < 9; i++) out.push(box(i % 2 ? "fironB" : "firon", 0.34, 0.11, 0.085, -0.02, -1.22 - (i % 3) * 0.12 + Math.floor(i / 3) * 0.02, Math.floor(i / 3) * 0.088));
+  // the drying stove, the quench trough, the coal
+  out.push(box("fbrick", 0.5, 0.46, 0.55, -1.14, 1.14, 0), box("fsoot", 0.56, 0.52, 0.06, -1.14, 1.14, 0.55), ...mouth(-1.14, 0.9, 0.02, 0.13), ...stack(-1.14, 1.2, 0.75, 0.09, rng), ...coalPile(1.15, 1.15, 0.26, rng));
+  out.push(box("fbrickC", 0.5, 0.36, 0.2, 0.98, -1.0, 0), box("lwater", 0.4, 0.26, 0.015, 0.98, -1.0, 0.2), rod([1.3, -0.85, 0], [1.3, -0.85, 0.75], 0.05, 0.045, "firon", 8), ...pipe([[1.3, -0.85, 0.7], [1.05, -0.95, 0.7], [1.05, -0.95, 0.48]], 0.04, "frust"), ...lamp(-1.22, -1.2), ...barrel(-1.25, -0.85), ...barrel(-1.02, -1.22));
   return out;
 };
 
-/** The battery of beehive ovens under their stacks, the coke raked out before them and the wagon that takes it. */
+/** The battery of beehive ovens under their stacks, the coke raked out before them and quenched in the channel. */
 const ovens = (rng: Rng): P => {
   const out = paved(3, 2, rng);
   out.push(box("fbrickB", 2.6, 0.7, 0.24, -0.05, 0.42, 0), box("fsoot", 2.68, 0.78, 0.05, -0.05, 0.42, 0.24));
@@ -69,8 +71,9 @@ const ovens = (rng: Rng): P => {
     out.push(...range(5).map(() => rock(rng() < 0.3 ? "molten" : "coal", x + (rng() - 0.5) * 0.4, -0.2 + rng() * 0.12, 0.07, 0.08, 0.07, 0.055, rng, 0.35, 0)));
   }
   out.push(...stack(1.2, 0.72, 1.9, 0.16, rng), ...pipe([[-0.92, 0.8, 0.5], [1.15, 0.8, 0.5]], 0.085, "fironB"));
-  // the road before the ovens
-  out.push(...[-0.62, -0.42].map((y) => box("fironB", 2.8, 0.035, 0.035, 0, y, 0.035)), ...range(15).map((i) => box("fsoot", 0.08, 0.36, 0.025, -1.33 + i * 0.19, -0.52, 0.02)), ...moved(tipper(0, 0, "coal", rng), -0.55, -0.52, 0), ...coalPile(1.1, -0.72, 0.22, rng), ...lamp(0.25, -0.82), rod([0.6, -0.3, 0.05], [0.95, -0.75, 0.3], 0.018, 0.018, "firon", 4), ...barrel(-1.28, -0.2));
+  // the quench channel before the ovens and the coke drawn out to cool
+  out.push(...[-0.66, -0.4].map((y) => box("fbrickC", 2.3, 0.07, 0.11, -0.18, y, 0)), ...[-1.36, 1.0].map((x) => box("fbrickC", 0.07, 0.33, 0.11, x, -0.53, 0)), box("lwater", 2.3, 0.2, 0.02, -0.18, -0.53, 0.05), box("lwaterB", 0.6, 0.04, 0.005, -0.6, -0.55, 0.07), ...puffs(-0.3, -0.53, 0.05, rng, 0.6));
+  out.push(...coalPile(-0.75, -0.82, 0.17, rng), ...coalPile(1.18, -0.72, 0.22, rng), ...lamp(0.25, -0.82), rod([0.6, -0.3, 0.05], [0.95, -0.75, 0.3], 0.018, 0.018, "firon", 4), ...barrel(-1.28, -0.2));
   return out;
 };
 
@@ -154,7 +157,7 @@ const converter = (rng: Rng): P => {
   return out;
 };
 
-/** The slag tip: the black mound that grows, its red veins, the pot hauled up the trestle and tipped at the top. */
+/** The slag tip: the black mound that grows, its red veins, the slag run from its furnace down a chute to the top. */
 const slagTip = (rng: Rng): P => {
   const out = [...patch("cinder", 3, 2, rng)];
   for (const [x, y, r, h] of [[0.6, 0.15, 0.78, 1.15], [0.95, -0.3, 0.48, 0.6], [0.15, 0.45, 0.5, 0.62], [1.05, 0.5, 0.4, 0.55]]) out.push(cyl("coal", r, h, x, y, 0, 11, r * 0.16), ...range(16).map(() => { const a = rng() * 6.28, t = rng(), q = r * (1 - t * 0.84); return rock(rng() < 0.5 ? "coal" : "fsoot", x + Math.cos(a) * q, y + Math.sin(a) * q, t * h, 0.11, 0.1, 0.08, rng, 0.4, 0); }));
@@ -163,17 +166,18 @@ const slagTip = (rng: Rng): P => {
     const p = (t: number): Vec3 => [0.6 + Math.cos(a + Math.sin(t * 9) * 0.16) * (0.13 + t * 0.66), 0.15 + Math.sin(a + Math.sin(t * 9) * 0.16) * (0.13 + t * 0.66), 1.17 - t * 1.13];
     out.push(...range(6).map((i) => rod(p(i * k / 6), p((i + 1) * k / 6), 0.045, 0.035, i % 2 ? "molten" : "moltenB", 5)), flat("molten", 0.13 * k, 0.02, 0.01, 9, p(k)[0], p(k)[1]));
   }
-  const y = 0.15, zAt = (x: number) => 0.08 + (x + 1.35) / 1.75 * 1.4;
-  for (const k of [-0.16, 0.16]) out.push(rod([-1.38, y + k, zAt(-1.38)], [0.42, y + k, zAt(0.42)], 0.03, 0.03, "firon", 5));
-  for (const x of [-0.85, -0.35, 0.15]) out.push(...[-0.2, 0.2].map((k) => rod([x, y + k * 1.5, 0], [x, y + k * 0.8, zAt(x)], 0.035, 0.03, "frust", 5)), rod([x, y - 0.24, zAt(x) * 0.5], [x, y + 0.24, zAt(x) * 0.5], 0.018, 0.018, "frust", 4));
-  out.push(cyl("fironB", 0.13, 0.24, 0.42, y, zAt(0.4) + 0.06, 10, 0.21), cyl("moltenB", 0.18, 0.02, 0.42, y, zAt(0.4) + 0.3, 10), rod([0.56, y, zAt(0.4) + 0.22], [0.66, y - 0.04, 1.2], 0.05, 0.08, "moltenB", 6), rod([0.3, y, zAt(0.3) + 0.2], [-1.2, y, 0.45], 0.008, 0.008, "coal", 4));
-  out.push(box("fbrick", 0.34, 0.4, 0.34, -1.24, -0.45, 0), box("fsoot", 0.4, 0.46, 0.05, -1.24, -0.45, 0.34), ...wheel(-1.24, -0.45, 0.56, 0.17, "y", "brass", "firon", 8, 0.03, 12), ...puffs(0.7, 0.1, 1.2, rng, 0.8), ...lamp(-0.55, -0.82));
+  // the slag furnace and its chute up to the top of the tip
+  const y = 0.15, zAt = (x: number) => 1.55 - (x + 1.1) / 1.55 * 0.25;
+  out.push(box("fbrickB", 0.52, 0.56, 0.2, -1.15, y, 0), box("fbrick", 0.42, 0.46, 1.5, -1.15, y, 0.2), ...[0.7, 1.2].map((z) => box("fbrickC", 0.45, 0.49, 0.07, -1.15, y, z)), box("fsoot", 0.5, 0.54, 0.08, -1.15, y, 1.7), ...mouth(-1.15, y - 0.24, 0.2, 0.11));
+  out.push(...face("fironB", [[-0.95, y - 0.14, 1.53], [0.45, y - 0.14, 1.3], [0.45, y + 0.14, 1.3], [-0.95, y + 0.14, 1.53]], 0.05), ...[-0.15, 0.15].map((k) => rod([-0.95, y + k, 1.61], [0.45, y + k, 1.38], 0.035, 0.035, "fbrickC", 5)), rod([-0.95, y, 1.57], [0.45, y, 1.34], 0.07, 0.07, "molten", 6), rod([0.45, y, 1.34], [0.6, y - 0.03, 1.12], 0.065, 0.09, "moltenB", 6));
+  for (const x of [-0.6, -0.1]) out.push(...[-0.2, 0.2].map((k) => rod([x, y + k * 1.5, 0], [x, y + k * 0.8, zAt(x)], 0.035, 0.03, "frust", 5)), rod([x, y - 0.24, zAt(x) * 0.5], [x, y + 0.24, zAt(x) * 0.5], 0.018, 0.018, "frust", 4));
+  out.push(...puffs(-1.15, y, 1.75, rng, 0.6), ...puffs(0.7, 0.1, 1.2, rng, 0.8), ...lamp(-0.55, -0.82));
   return out;
 };
 
 export const FOUNDRY_DECOR: readonly Decor[] = [
   { id: "fdyPour", name: "La grande coulée", w: 3, h: 3, draw: greatLadle },
-  { id: "fdyTurntable", name: "Pont tournant des locomotives", w: 3, h: 3, draw: turntable },
+  { id: "fdyTurntable", name: "La roue de coulée", w: 3, h: 3, draw: castingWheel },
   { id: "fdyOvens", name: "Batterie de fours à coke", w: 3, h: 2, draw: ovens },
   { id: "fdySlag", name: "Le crassier", w: 3, h: 2, draw: slagTip },
   { id: "fdyCanteen", name: "Tablée des fondeurs", w: 3, h: 2, draw: canteen },
@@ -181,5 +185,5 @@ export const FOUNDRY_DECOR: readonly Decor[] = [
   { id: "fdyGas", name: "Gazomètre", w: 2, h: 2, draw: gasholder },
   { id: "fdyBell", name: "Cloche des équipes", w: 2, h: 2, draw: shiftBell },
   { id: "fdyConverter", name: "Le convertisseur", w: 2, h: 2, draw: converter },
-  { id: "fdyRolling", name: "Train de laminoirs", w: 3, h: 1, draw: rolling },
+  { id: "fdyRolling", name: "Les laminoirs", w: 3, h: 1, draw: rolling },
 ];

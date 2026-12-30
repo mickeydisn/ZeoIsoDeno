@@ -3,7 +3,7 @@
   "id": "grow_store",
   "kit": "store",
   "ages": {
-    "7": { "court": "quay7", "name": "Le port du ciel", "text": "Age 7: the hall of the parts and its gate, the tanks under pressure, the hive served by its robots, the base of the robots and the lounge of the pilots on each of them, the airport and its tarmac.", "does": "hangar7" }
+    "7": { "court": "quay7", "name": "Le port du ciel", "text": "Age 7: the hall of the parts and its gate, the tanks under pressure, the hive served by its robots, the base of the robots and the lounge of the pilots on each of them, the landing pad where goods are set down and stacked.", "does": "hangar7" }
   },
   "manners": { "trees": 0.3, "winding": true, "everyDoor": true, "network": 4 },
   "alias": { "hangar7": ["hangar7", "hangar7", "port7"], "robothub": ["robothub", "robotbay7", "robottank7"] },

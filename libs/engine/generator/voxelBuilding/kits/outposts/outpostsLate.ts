@@ -65,22 +65,23 @@ export function wheel(x: number, y: number, z: number, r: number, axis: "x" | "y
   return [...Array.from({ length: n }, (_, i) => rod(at(i), at(i + 1), k, k, role, 5)), ...Array.from({ length: 6 }, (_, i) => rod([x, y, z], at(i * n / 6), k * 0.55, k * 0.55, spoke, 4)),
     ...Array.from({ length: teeth }, (_, i) => rod(at(i * n / teeth), at(i * n / teeth, 1.2), k, k * 0.7, role, 4)), rod(axis === "y" ? [x, y - 0.06, z] : [x - 0.06, y, z], axis === "y" ? [x, y + 0.06, z] : [x + 0.06, y, z], r * 0.18, r * 0.18, "brass", 8)];
 }
-export function tipper(x: number, y: number, load: string, rng: Rng, body = "frust"): Primitive[] {
-  return [box("fsoot", 0.24, 0.42, 0.06, x, y, 0.11), box(body, 0.34, 0.46, 0.22, x, y, 0.17), box("firon", 0.39, 0.5, 0.04, x, y, 0.38), ...[-0.18, 0.18].flatMap((d) => [-0.14, 0.14].map((e) => rod([x + d - 0.025, y + e, 0.09], [x + d + 0.025, y + e, 0.09], 0.085, 0.085, "coal", 10))),
-    ...Array.from({ length: 7 }, (_, i) => rock(load, x + (rng() - 0.5) * 0.18, y + (i % 4 - 1.5) * 0.09, 0.43 + (i > 3 ? 0.06 : 0), 0.085, 0.08, 0.065, rng, 0.3, 0))];
-}
-/** Two rails on their sleepers along y, from y0 to y1. */
-export function track(x: number, y0: number, y1: number, half = 0.16): Primitive[] {
-  const n = Math.max(1, Math.round((y1 - y0) / 0.18));
-  return [...Array.from({ length: n }, (_, i) => box("fsoot", half * 3.2, 0.08, 0.025, x, y0 + (i + 0.5) * (y1 - y0) / n, 0.008)), ...[-half, half].map((d) => box("fironB", 0.035, y1 - y0, 0.035, x + d, (y0 + y1) / 2, 0.033))];
-}
+/** A casting channel in the floor along y: metal running between its lips of firestone. */
+export const runner = (x: number, y0: number, y1: number): Primitive[] => [box("fsoot", 0.3, y1 - y0, 0.04, x, (y0 + y1) / 2, 0), box("molten", 0.13, y1 - y0, 0.02, x, (y0 + y1) / 2, 0.04), box("moltenB", 0.05, y1 - y0, 0.006, x, (y0 + y1) / 2, 0.06),
+  ...[-0.11, 0.11].map((d) => box("fbrickC", 0.07, y1 - y0, 0.09, x + d, (y0 + y1) / 2, 0))];
+/** A mould of iron, `hot` or set cold. */
+export const mould = (x: number, y: number, hot: boolean): Primitive[] => [box("fironB", 0.34, 0.24, 0.14, x, y, 0), box(hot ? "moltenB" : "fsoot", 0.23, 0.13, 0.02, x, y, 0.14)];
 const fdyOre: Draw = (rng) => {
-  const out = [...cinder(rng), ...track(-0.5, -0.98, 0.98)];
+  const out = [...cinder(rng)];
   for (const x of [-0.85, -0.15]) for (const y of [0.05, 0.75]) out.push(rod([x, y, 0], [x, y, 0.82], 0.055, 0.045, "firon", 6));
   for (const y of [0.05, 0.75]) out.push(rod([-0.85, y, 0.08], [-0.15, y, 0.75], 0.02, 0.02, "firon", 4));
   out.push(box("fbrick", 0.86, 0.86, 0.5, -0.5, 0.4, 0.82), box("fsoot", 0.94, 0.94, 0.08, -0.5, 0.4, 0.82), box("fsoot", 0.94, 0.94, 0.08, -0.5, 0.4, 1.32), ...[-0.5, -0.2, -0.8].map((x) => box("fbrickC", 0.07, 0.88, 0.42, x, 0.4, 0.88)));
   for (let i = 0; i < 14; i++) out.push(rock(i % 3 ? "frust" : "coal", -0.5 + (rng() - 0.5) * 0.62, 0.4 + (rng() - 0.5) * 0.62, 1.43 + rng() * 0.09, 0.14, 0.13, 0.11, rng, 0.3, 0));
-  out.push(box("fsoot", 0.24, 0.2, 0.2, -0.5, 0.1, 0.62), ...tipper(-0.5, -0.42, "frust", rng, "fbrickC"));
+  out.push(box("fsoot", 0.24, 0.2, 0.2, -0.5, 0.1, 0.62));
+  // the chute from the bin down to its heap
+  const top = 0.7, low = 0.16, side = (d: number, z: number) => rod([-0.5 + d, 0.08, top + z], [-0.5 + d, -0.64, low + z], 0.03, 0.03, "firon", 5);
+  out.push(...face("frust", [[-0.66, 0.08, top], [-0.34, 0.08, top], [-0.34, -0.64, low], [-0.66, -0.64, low]], 0.04), side(-0.17, 0.07), side(0.17, 0.07), rod([-0.5, -0.3, 0], [-0.5, -0.3, 0.4], 0.04, 0.035, "firon", 6));
+  for (let i = 0; i < 6; i++) out.push(rock(i % 3 ? "frust" : "coal", -0.5 + (rng() - 0.5) * 0.18, -0.02 - i * 0.12, top - i * 0.093 + 0.06, 0.07, 0.07, 0.055, rng, 0.3, 0));
+  out.push(cyl("frust", 0.23, 0.2, -0.5, -0.76, 0, 9, 0.03), ...Array.from({ length: 9 }, (_, i) => rock(i % 3 ? "frust" : "coal", -0.5 + (rng() - 0.5) * 0.4, -0.76 + (rng() - 0.5) * 0.24, 0.07, 0.09, 0.08, 0.06, rng, 0.35, 0)));
   out.push(cyl("coal", 0.36, 0.42, 0.45, -0.52, 0, 9, 0.02), cyl("frust", 0.24, 0.3, 0.82, -0.2, 0, 8, 0.02), ...Array.from({ length: 9 }, () => rock("coal", 0.45 + (rng() - 0.5) * 0.7, -0.6 + (rng() - 0.5) * 0.4, 0.05, 0.08, 0.07, 0.05, rng, 0.35, 0)));
   const a: Vec3 = [0.35, -0.25, 0.14], b: Vec3 = [1.2, 0.35, 1.35];
   out.push(rod(a, b, 0.11, 0.11, "fsoot", 6), ...[-0.11, 0.11].map((d) => rod([a[0] - d * 0.55, a[1] + d * 0.8, a[2] + 0.1], [b[0] - d * 0.55, b[1] + d * 0.8, b[2] + 0.1], 0.028, 0.028, "brass", 5)), rod([0.92, 0.15, 0], [0.92, 0.15, 0.9], 0.04, 0.035, "firon", 6), ...[0.15, 0.35, 0.55, 0.75, 0.92].map((t) => rock("coal", a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + 0.13, 0.1, 0.09, 0.08, rng, 0.3, 0)));
@@ -127,12 +128,14 @@ const fdyCool: Draw = (rng) => {
   return out;
 };
 const fdyRails: Draw = (rng) => {
-  const x = -0.3, out = [...cinder(rng), ...track(x, -0.99, 0.99), ...tipper(x, 0.56, "coal", rng)];
-  out.push(box("fsoot", 0.36, 0.78, 0.08, x, -0.36, 0.14), rod([x, -0.72, 0.42], [x, -0.24, 0.42], 0.19, 0.19, "lwater", 14), ...[-0.68, -0.46, -0.27].map((y) => rod([x, y, 0.42], [x, y + 0.04, 0.42], 0.2, 0.2, "brass", 14)), rod([x, -0.76, 0.42], [x, -0.72, 0.42], 0.15, 0.15, "fsoot", 14), box("moltenB", 0.08, 0.02, 0.07, x, -0.78, 0.5));
-  out.push(cyl("fsoot", 0.065, 0.28, x, -0.62, 0.58, 10, 0.09), rock("brass", x, -0.42, 0.62, 0.085, 0.085, 0.08, () => 0.5, 0, 1), box("fbrick", 0.42, 0.3, 0.46, x, -0.09, 0.22), box("fsoot", 0.5, 0.4, 0.06, x, -0.09, 0.68), ...[-0.215, 0.215].map((d) => box("moltenB", 0.02, 0.16, 0.14, x + d, -0.09, 0.45)));
-  out.push(...[-0.2, 0.2].flatMap((d) => [-0.62, -0.38, -0.12].flatMap((y) => [rod([x + d - 0.025, y, 0.11], [x + d + 0.025, y, 0.11], 0.11, 0.11, "fironB", 12), rod([x + d - 0.03, y, 0.11], [x + d + 0.03, y, 0.11], 0.035, 0.035, "brass", 6)])), box("frust", 0.38, 0.06, 0.1, x, -0.8, 0.11), ...smoke(x, -0.62, 0.86, rng, 3, 0.7));
+  const x = -0.3, out = [...cinder(rng), box("lsand", 0.9, 1.5, 0.012, -0.56, 0.16, 0), ...runner(x, -0.99, 0.99)];
+  for (const [i, y] of [-0.12, 0.26, 0.64].entries()) out.push(box("fsoot", 0.22, 0.08, 0.035, -0.5, y, 0.01), box(i < 2 ? "molten" : "fironB", 0.2, 0.04, 0.01, -0.5, y, 0.045), ...mould(-0.76, y, i < 2));
+  // the ladle hung from the post, pouring into the channel
+  const y = -0.6;
+  out.push(cyl("fsoot", 0.13, 0.24, x - 0.18, y, 0.5, 12, 0.18), cyl("firon", 0.19, 0.04, x - 0.18, y, 0.68, 12), cyl("moltenB", 0.155, 0.012, x - 0.18, y, 0.742, 12), ...[-0.18, 0.18].map((d) => rod([x - 0.18 + d, y, 0.68], [x - 0.18, y, 1.0], 0.012, 0.012, "coal", 4)), rod([x - 0.18, y, 1.0], [x - 0.18, y, 1.15], 0.012, 0.012, "coal", 4), rod([x - 0.02, y, 0.73], [x, y, 0.07], 0.025, 0.035, "moltenB", 6));
+  out.push(...[[0, -0.1], [0.12, 0.08], [-0.1, 0.1]].map(([a, b]) => rock("moltenB", x + a, y + b, 0.14, 0.022, 0.022, 0.022, rng, 0, 0)));
   out.push(box("fbrickB", 0.56, 1.1, 0.24, 0.55, 0.2, 0), box("fsoot", 0.6, 1.14, 0.04, 0.55, 0.2, 0.24), ...crates(0.42, 0.5, "frust", "firon", rng, 4).map((p) => moved([p], 0, 0, 0.28)[0]), ...[[-0.14, 0.33], [0, 0.33], [-0.07, 0.45]].map(([d, z]) => rod([0.55 + d, -0.28, z], [0.55 + d, 0.2, z], 0.065, 0.065, "fironB", 8)));
-  out.push(rod([0.35, -0.68, 0], [0.35, -0.68, 1.2], 0.055, 0.045, "firon", 8), ...pipe([[0.35, -0.68, 1.15], [0.02, -0.62, 1.15], [0.02, -0.62, 0.9]], 0.045, "frust"), ...lampAt(0.78, -0.7, 1.0, "firon", "moltenB"));
+  out.push(rod([0.35, -0.68, 0], [0.35, -0.68, 1.2], 0.055, 0.045, "firon", 8), rod([0.35, -0.68, 1.15], [-0.52, -0.6, 1.15], 0.04, 0.04, "brass", 6), rod([0.35, -0.68, 0.78], [0.04, -0.65, 1.14], 0.025, 0.025, "firon", 5), ...lampAt(0.78, -0.7, 1.0, "firon", "moltenB"));
   return out;
 };
 const fdyFire: Draw = (rng) => {
