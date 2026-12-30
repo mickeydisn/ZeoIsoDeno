@@ -6,6 +6,7 @@ import { byId, h } from "../../../../libs/web/dom.ts";
 import type { Shot } from "../../../../libs/web/gameUi/pictures/growPictures.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { assetDetail } from "../blocks/assets.ts";
+import { itemSheet } from "../items/detail.ts";
 import type { Guide, GuideBlock } from "./guide.ts";
 import { icon, sortIcon } from "./icons.ts";
 import {
@@ -227,14 +228,14 @@ function renderDetail(e: Entry) {
 const asset = (id: string) => assetDetail(id, (people) => villagesOf(g).find((v) => v.id === people)?.name ?? people);
 
 function render(id: string) {
-  const piece = asset(id), x = piece ? undefined : found(id)!, at = sheet.list.indexOf(id);
+  const piece = asset(id) ?? itemSheet(g, id, go), x = piece ? undefined : found(id)!, at = sheet.list.indexOf(id);
   const button = (name: string, label: string, run: () => void, off = false) => h("button", { type: "button", title: label, id: `d-${name}`, disabled: off, onclick: run, attrs: { "aria-label": label } }, icon(name));
   dialog().replaceChildren(
     h(
       "div",
       { class: "sheet-head" },
-      button("prev", "Bloc précédent", () => go(sheet.list[at - 1]), at <= 0),
-      button("next", "Bloc suivant", () => go(sheet.list[at + 1]), at < 0 || at >= sheet.list.length - 1),
+      button("prev", "Précédent", () => go(sheet.list[at - 1]), at <= 0),
+      button("next", "Suivant", () => go(sheet.list[at + 1]), at < 0 || at >= sheet.list.length - 1),
       h("h2", { id: "detail-name" }, piece?.name ?? x!.name),
       button("close", "Fermer", () => go("")),
     ),
@@ -245,7 +246,7 @@ function render(id: string) {
 /** Shows the block of this id, or closes ("", or a block that is gone). */
 export function showDetail(id: string): void {
   const box = dialog(), was = sheet.last;
-  if (!id || !found(id) && !asset(id)) {
+  if (!id || !found(id) && !asset(id) && !itemSheet(g, id, go)) {
     sheet.last = "";
     if (box.open) box.close();
     if (was) document.querySelector<HTMLElement>(`[data-block="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });

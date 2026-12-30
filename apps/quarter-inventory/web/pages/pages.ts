@@ -3,6 +3,7 @@ import { h } from "../../../../libs/web/dom.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import type { QuarterFamily } from "@iso-engine/game/quarters/types.ts";
 import type { ObjectiveDef } from "@iso-engine/game/types.ts";
+import { itemsPage } from "../items/page.ts";
 import { chainView } from "./chain.ts";
 import { blocksAt, type Guide, type GuideBlock, type Recipe, TYPES } from "./guide.ts";
 import { icon, sortIcon } from "./icons.ts";
@@ -412,5 +413,5 @@ function blocksPage(g: Guide): Page {
 }
 
 export function pagesOf(g: Guide): Page[] {
-  return [overview(g), ...g.ages.map((a) => agePage(g, a)), rulesPage(g), blocksPage(g)];
+  return [overview(g), ...g.ages.map((a) => agePage(g, a)), rulesPage(g), blocksPage(g), itemsPage(g)];
 }
