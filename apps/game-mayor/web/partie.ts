@@ -8,13 +8,13 @@ const KINDS: [EntryKind | "tout", string][] = [["tout", "Tout"], ["probleme", "P
 const SEVERITY = { erreur: "Erreur", alerte: "Alerte", info: "Normal" };
 let filter: EntryKind | "tout" = "tout";
 
-export function partiePage(saves: SaveRow[], file: string, game: GameView | null, pick: (file: string) => void): Node[] {
+export function partiePage(saves: SaveRow[], file: string, game: GameView | null, pick: (file: string) => void, worlds: Node[]): Node[] {
   const list = h("div", { class: "cards" }, ...saves.map((s) => {
     const b = h("button", { type: "button", class: `card${s.file === file ? " on" : ""}` }, h("b", null, s.name), h("small", null, `âge ${s.age}, jour ${s.day}, ${s.people} habitants, ${s.buildings} bâtiments, ${s.kilobytes} ko`));
     b.addEventListener("click", () => pick(s.file));
     return b;
   }));
-  const out: Node[] = [h("h1", null, "Parties enregistrées"), saves.length ? list : quiet("Aucune partie dans iso-saves/iso2.")];
+  const out: Node[] = [h("h1", null, "Parties enregistrées"), saves.length ? list : quiet("Aucune partie dans iso-saves/iso2."), ...worlds];
   if (!game) return out;
   const p = game.people, pct = (n: number) => `${Math.round(n * 100)} %`;
   out.push(title(`${game.name} : l'état`), h("div", { class: "cards" },

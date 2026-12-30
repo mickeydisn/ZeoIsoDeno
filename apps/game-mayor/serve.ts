@@ -9,6 +9,8 @@ import type { Context } from "https://deno.land/x/oak/mod.ts";
 import { fail } from "../../libs/server/files.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
 import { guide } from "./analysis/mayorGuide.ts";
+import { worldRoutes } from "../../libs/server/play/testWorlds.ts";
+import { historyView } from "./server/historyView.ts";
 import { gameView, latestObservation, makeReport } from "./server/makeReport.ts";
 import { history, KINDS, running, start, stop } from "./server/runs.ts";
 import { listSaves, ROOT } from "./server/saves.ts";
@@ -39,6 +41,8 @@ const app = defineWebApp(import.meta.url, {
   port: 8103,
   routes: (router) => {
     router.get(`${API}/games`, answer(() => listSaves()));
+    worldRoutes(router, `${API}/worlds`);
+    router.get(`${API}/history`, answer((c) => historyView(save(c))));
     router.get(`${API}/game`, answer((c) => gameView(save(c))));
     router.get(`${API}/observation`, answer((c) => latestObservation(save(c))));
     router.get(`${API}/guide`, answer(() => guide()));

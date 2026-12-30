@@ -15,11 +15,12 @@ import { MapView } from "./map/mapView.ts";
 import { renderLegend } from "./ui/legend.ts";
 import { renderCard } from "./ui/card.ts";
 import { renderMapSection } from "./ui/mapSection.ts";
+import { mountTestWorlds, type TestWorlds } from "./ui/testWorlds.ts";
 
 const status = byId("status"), tip = byId("tip"), where = byId("where"), results = byId<HTMLDivElement>("results");
 const searchBox = byId<HTMLInputElement>("search"), planetSelect = byId<HTMLSelectElement>("planet");
 let config: Config, opened: Opened | null = null, world: World | null = null;
-let panel: SavesPanel | null = null;
+let panel: SavesPanel | null = null, test: TestWorlds | null = null;
 /** Goes up at each world shown: slow work for an older one is dropped. */
 let shown = 0;
 
@@ -200,10 +201,12 @@ function empty(problem: string): void {
 async function start(): Promise<void> {
   mountAppNav("game-world");
   config = await readConfig();
-  panel = mountSavesPanel(byId("savePanel"), { detail: byId("saveInfo"), onOpen: (e) => void open(panelSource(e)) });
+  panel = mountSavesPanel(byId("savePanel"), { detail: byId("saveInfo"), onOpen: (e) => (test?.clear(), void open(panelSource(e))) });
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  test = await mountTestWorlds(byId("testWorlds"), (source) => void open(source), wanted);
   const entries = await panel.ready;
   setStatusLine(status, "");
-  const wanted = decodeURIComponent(location.hash.slice(1));
+  if (test.wanted) return await open(test.wanted);
   const first = entries.find((e) => e.key === wanted) ?? entries.find((e) => e.key === wanted.replace(/^save:/, "file:")) ??
     entries.find((e) => e.kind === "play") ?? entries[0];
   if (first) await open(panelSource(first));

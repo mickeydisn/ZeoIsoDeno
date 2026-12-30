@@ -1,5 +1,5 @@
 /** Reads the history of a game (types.ts): series by item, and what an analysis of a round looks for. Pure. */
-import { type Deed, type History, RES, TOWN } from "./types.ts";
+import { type Deed, type Happening, type History, RES, TOWN } from "./types.ts";
 
 export interface Point {
   t: number;
@@ -21,6 +21,11 @@ export function seriesOf(h: History, item: string): Point[] {
 
 export const townAt = (h: History, i: number): Record<typeof TOWN[number], number> =>
   Object.fromEntries(TOWN.map((k, j) => [k, h.town[i * TOWN.length + j]])) as Record<typeof TOWN[number], number>;
+
+export const endOf = (h: History): number => h.t.at(-1) ?? h.from;
+export const itemsOf = (h: History): string[] => Object.keys(h.res);
+export const deedsOf = (h: History): Deed[] => h.log;
+export const eventsOf = (h: History): Happening[] => h.events;
 
 /** Pieces made a minute of `item` between two game seconds. */
 export function madeRate(h: History, item: string, from: number, to: number): number {

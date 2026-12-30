@@ -21,6 +21,9 @@ no saves API: it shows only what its own address holds in the browser.
 Drag, wheel or pinch, + / -, F (fit), arrows, Esc. Hover: name. Click: card. Layers panel: switch off,
 click a type to light it up. Search jumps to a thing.
 
+Mondes de test (left column): the mayor's test rounds (`agent-tools/reports/games/runs/`), read only, by round;
+each opens on the map and links to its report in `/game-mayor/` (tab Historique).
+
 ## Code
 `web/saves/` reads the saves (`SaveSource`), `web/world/openSave.ts` turns one into a world,
 `web/map/` draws it, `web/ui/` the panels. Notes: `.agent/AGENT.md`.

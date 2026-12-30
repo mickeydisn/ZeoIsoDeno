@@ -27,7 +27,7 @@ export async function makeReport(file: string, observation?: Observation | null)
   const all = await history(), runs: RunInfo[] = [];
   for (const r of all) if ((r.save === file || !r.save) && !runs.some((x) => x.kind === r.kind)) runs.push(r);
   const text = buildReport(await gameView(file), observation ?? await latestObservation(file, all), runs);
-  const path = `${OUT}/${file.replace(/\.json$/, "")}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 16)}.md`;
+  const path = `${OUT}/${file.replace(/\.json$/, "").replace(/[^a-z0-9-]+/gi, "-")}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 16)}.md`;
   await Deno.mkdir(OUT, { recursive: true });
   await Deno.writeTextFile(path, text);
   return { path, text };

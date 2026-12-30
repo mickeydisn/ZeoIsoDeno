@@ -1,7 +1,8 @@
-/** The saved games of Iso game 2 (iso-saves/iso2), read only. A name from outside is only ever one of the files listed. */
+/** The saved games of Iso game 2 (iso-saves/iso2) and the test worlds, read only. A name from outside is only ever one of those listed. */
 import { parse } from "../../../libs/engine/game/saves/save.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import type { Checkpoint } from "../../../libs/server/play/playthrough.ts";
+import { readWorld, WORLD_PREFIX } from "../../../libs/server/play/testWorlds.ts";
 
 export const ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname);
 const DIR = `${ROOT}iso-saves/iso2`;
@@ -49,6 +50,11 @@ export async function listSaves(): Promise<SaveRow[]> {
 }
 
 export async function readSaveFile(file: string): Promise<ReadSave> {
+  if (file.startsWith(WORLD_PREFIX)) {
+    const w = await readWorld(file.slice(WORLD_PREFIX.length)), got = parse(w.text);
+    if (!got.state) throw new Error(`partie illisible : ${got.problems.join(", ")}`);
+    return { file, name: w.name, land: w.land, state: got.state, repairs: got.problems, text: w.text };
+  }
   if (!(await files()).includes(file)) throw new Error(`partie inconnue : ${file}`);
   const save = JSON.parse(await Deno.readTextFile(`${DIR}/${file}`)), text = JSON.stringify(save.content?.save), got = parse(text);
   if (!got.state) throw new Error(`partie illisible : ${got.problems.join(", ")}`);
