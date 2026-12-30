@@ -3,16 +3,14 @@
  * -h/2 to h/2, fronts to -y. Listed by outpostsDecor.ts; the outpost generator does not build them. Pure.
  */
 import { box, cyl, flat, rock, rod, type Rng, type Vec3 } from "./homesTools.ts";
-import { dome, dot, face, type P, pennant, pyramid, range, ribs } from "./outpostsCutShell.ts";
+import { dome, dot, face, type P, pennant, pyramid, range, ribs, patch } from "./outpostsCutShell.ts";
 import type { Decor } from "./outpostsDecor.ts";
+import { bale } from "./outpostsCutDune.ts";
 
 const TAU = Math.PI * 2;
-/** An irregular patch of ground, round at its corners: no square slab. */
-const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
 const sands = (w: number, h: number, rng: Rng): P => [...patch("sand", w, h, rng), ...range(w * h * 6).map((i) => flat(i % 3 ? "sandB" : "sandC", 0.08 + rng() * 0.13, 0.014 + i * 0.00008, 0.003, 8, (rng() - 0.5) * (w - 0.45), (rng() - 0.5) * (h - 0.45)))];
 const jar = (x: number, y: number, z = 0, k = 1, role = "brickB"): P => [{ shape: "lathe", sides: 10, role, pos: [x, y, z], profile: [[0.09 * k, 0], [0.16 * k, 0.12 * k], [0.15 * k, 0.24 * k], [0.08 * k, 0.31 * k], [0.1 * k, 0.36 * k], [0, 0.34 * k]] }, cyl("indigo", 0.166 * k, 0.035 * k, x, y, z + 0.13 * k, 10)];
 const sack = (x: number, y: number, z = 0, role = "hide"): P => [dot(role, x, y, z + 0.11, 0.12, 0.13), cyl("rope", 0.05, 0.05, x, y, z + 0.22, 7, 0.02)];
-const bale = (x: number, y: number, z: number, role: string): P => [box(role, 0.3, 0.22, 0.2, x, y, z), box("rope", 0.03, 0.235, 0.215, x - 0.07, y, z), box("rope", 0.03, 0.235, 0.215, x + 0.07, y, z)];
 const rug = (x: number, y: number, w: number, d: number, a: string, b: string, z = 0.022): P => [box(a, w, d, 0.015, x, y, z), box(b, w * 0.72, d * 0.72, 0.006, x, y, z + 0.015), box(a, w * 0.4, d * 0.4, 0.004, x, y, z + 0.021)];
 const lamp = (x: number, y: number, h = 0.8): P => [rod([x, y, 0], [x, y, h], 0.035, 0.028, "hide", 6), box("flameB", 0.09, 0.09, 0.12, x, y, h), cyl("copper", 0.09, 0.08, x, y, h + 0.12, 8, 0.01)];
 /** A palm of height h, its fronds and dates. */

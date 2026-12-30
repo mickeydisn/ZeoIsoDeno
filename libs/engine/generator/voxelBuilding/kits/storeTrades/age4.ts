@@ -31,7 +31,7 @@ const panes = (x: number, z: number, w: number, h: number, frame: string, glass:
 
 // ---------- the market hall ----------
 const BOOK = ["bookR", "bookB", "bookG", "bookO", "bookV"], GLASS = ["glassR", "glassB", "glassGr", "glassY", "glassA"];
-const flask = (x: number, y: number, z: number, k: number, role: string): Primitive => ({ shape: "lathe", sides: 8, role, pos: [x, y, z], profile: [[0.055 * k, 0], [0.06 * k, 0.11 * k], [0.022 * k, 0.16 * k], [0.024 * k, 0.22 * k], [0, 0.22 * k]] });
+export const flask = (x: number, y: number, z: number, k: number, role: string): Primitive => ({ shape: "lathe", sides: 8, role, pos: [x, y, z], profile: [[0.055 * k, 0], [0.06 * k, 0.11 * k], [0.022 * k, 0.16 * k], [0.024 * k, 0.22 * k], [0, 0.22 * k]] });
 const books = (x: number, y: number, z: number, n: number, s: number): Primitive[] => Array.from({ length: n }, (_, i) => [box(BOOK[(i + s) % 5], 0.24, 0.18, 0.05, x + ((i * 7) % 3 - 1) * 0.012, y, z + i * 0.055, (((i * 5) % 3) - 1) * 0.09), box("paperB", 0.225, 0.186, 0.03, x + ((i * 7) % 3 - 1) * 0.012, y, z + i * 0.055 + 0.01, (((i * 5) % 3) - 1) * 0.09)]).flat();
 const reams = (x: number, y: number, z: number, s: number): Primitive[] => [-0.12, 0, 0.12].flatMap((d) => roll(x + d, y, z, 0.058, 0.26, "paperB", "paper")).concat([-0.06, 0.06].flatMap((d) => roll(x + d, y, z + 0.1, 0.058, 0.26, "paper", "paperB")), s ? roll(x, y, z + 0.2, 0.058, 0.26, "paperB", "paper") : []);
 function stall4(i: number): Primitive[] {

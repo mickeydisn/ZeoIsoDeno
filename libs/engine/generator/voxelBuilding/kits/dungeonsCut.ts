@@ -16,6 +16,7 @@ import { FOUNDRY_JOINED, FOUNDRY_PARTS, KILN_PARTS, SHED_PARTS } from "./dungeon
 import { JUNCTION_JOINED, OFFICE_PARTS, TURBINE_PARTS, VAULT_PARTS } from "./dungeonsJunction.ts";
 import { CASEMATE_PARTS, FIELD_PARTS, LAB_PARTS, LAUNCH_JOINED } from "./dungeonsLaunch.ts";
 import { ARCHIVE_PARTS, NECRO_JOINED, PERI_PARTS, TOMB_PARTS } from "./dungeonsNecropolis.ts";
+import { angleOf } from "./dungeonsFrame.ts";
 import { arch, brazier, COURSE, face, H, type Hole, heap, lancet, masonry, mossAt, move, pick, range, roots, skull, STONES, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
 import { slabOf } from "./researchTools.ts";
@@ -146,11 +147,8 @@ function pier(x: number, y: number, rng: Rng, broken = false): Primitive[] {
   const out = range(n).flatMap((j) => [box(pick(rng, STONES), 0.44 - (j % 2) * 0.02, 0.44 - (j % 2) * 0.02, COURSE - 0.015, x, y, j * COURSE), box("dMortar", 0.37, 0.37, COURSE, x, y, j * COURSE)]);
   return [...out, broken ? rock("dS", x, y, n * COURSE + 0.08, 0.19, 0.18, 0.13, rng, 0.45, 0) : box("dTrimB", 0.52, 0.52, 0.09, x, y, n * COURSE)];
 }
-/** The inner angle of the corner `c` (0 NE, 1 SE): a short return on each of the two ways that go on, and their pier. */
-const angle = (c: number, rng: Rng): Primitive[] => [
-  ...wall(c, H + 0.12, 1.5, "stub", rng), ...wall((c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(c === 0 || c === 1 ? H : -H, c === 1 || c === 2 ? H : -H, rng),
-];
+/** The inner angle of the corner `c` (0 NE, 1 SE). */
+const angle = angleOf(wall, pier);
 
 /** The gable row: the end wall in three tiles, raised in the middle, its door and fire. */
 function end(rng: Rng): Primitive[] {

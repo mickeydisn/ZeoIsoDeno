@@ -6,16 +6,14 @@ import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, type Vec3 }
 import type { Decor } from "./outpostsDecor.ts";
 import { crates, lampAt, pipe, tipper, track, wheel } from "./outpostsLate.ts";
 import { face035 as face, range } from "./shapes.ts";
+import { dot, patch } from "./outpostsCutShell.ts";
 
 type P = Primitive[];
-const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
 const puffs = (x: number, y: number, z: number, rng: Rng, k = 1): P => range(4).map((i) => {
   const s = (0.09 + i * 0.04) * k;
   return rock(i % 2 ? "steam" : "steamB", x + i * 0.1 * k, y + i * 0.04 * k, z + 0.1 + i * 0.19 * k, s, s, s * 0.8, rng, 0.18, 1);
 });
 const hoop = (role: string, x: number, y: number, z: number, r: number, k = 0.025, n = 14): P => range(n).map((i) => { const p = (j: number): Vec3 => [x + Math.cos(j / n * Math.PI * 2) * r, y + Math.sin(j / n * Math.PI * 2) * r, z]; return rod(p(i), p(i + 1), k, k, role, 5); });
-/** An irregular patch of ground, round at its corners: no square slab. */
-const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
 /** A paved floor of brick squares in a kerb of soot. */
 const paved = (w: number, h: number, rng: Rng): P => [...patch("cinder", w, h, rng),
   ...range(w * 4 - 1).flatMap((i) => range(h * 4 - 1).flatMap((j) => rng() < 0.22 ? [box(["cinderB", "fbrickB", "cinder", "fbrickB"][Math.floor(rng() * 4)], 0.22, 0.22, 0.008, -w / 2 + 0.25 + i * 0.25, -h / 2 + 0.25 + j * 0.25, 0.024)] : []))];

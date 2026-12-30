@@ -4,12 +4,12 @@
  * office blocks with their floors laid bare. Walls at x or y = ±H, the same height at every edge of a tile. Each has
  * its wing end and two tall annexes. Pure.
  */
+import { debrisOf, frameOf, hoop, plates } from "./dungeonsFrame.ts";
 import { COURSE, H, move, pick, range, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
 import { frustum, orb } from "./shapes.ts";
 
 type P = Primitive[];
-type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, W = 3;
@@ -31,11 +31,7 @@ const OFFICE: Shell = { kind: "office", h: 1.05, walls: ["ash6", "ash6B", "ash6"
 /** The head of the upper floor of the offices. */
 const UP = 2.15;
 
-const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 8, roles: readonly string[] = ["cementD", "ash6B", "alloyB", "copper"]): P =>
-  range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.04, 0.09 + rng() * 0.09, 0.08 + rng() * 0.08, 0.07 + rng() * 0.07, rng, 0.45, 0));
-/** A ring of rods: flat at `z` about (x, y). */
-const hoop = (x: number, y: number, z: number, r: number, t: number, role: string, n = 12): P =>
-  range(n).map((i) => { const a = i * 6.283 / n, b = (i + 1) * 6.283 / n; return rod([x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z], t, t, role, 4); });
+const debris = debrisOf(["cementD", "ash6B", "alloyB", "copper"], 8, 0.04, [0.09, 0.09, 0.08, 0.08, 0.07, 0.07]);
 /** A ring standing in the face -y. */
 const eye = (x: number, y: number, z: number, r: number, t: number, role: string, n = 12): P =>
   range(n).map((i) => { const a = i * 6.283 / n, b = (i + 1) * 6.283 / n; return rod([x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], t, t, role, 4); });
@@ -114,20 +110,7 @@ function pier(st: Shell, x: number, y: number, rng: Rng): P {
   return [box(pick(rng, st.walls), 0.4, 0.4, st.h, x, y, 0), box("cement", 0.46, 0.46, 0.09, x, y, st.h), box("alloyB", 0.2, 0.2, UP - st.h, x, y, st.h), box("cementD", 0.34, 0.34, 0.24, x, y, UP), rod([x, y, UP + 0.2], [x + 0.08, y - 0.03, UP + 0.45 + rng() * 0.25], 0.018, 0.018, "copper", 4)];
 }
 
-function floor(st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P {
-  return [
-    box(st.floor, x1 - x0, y1 - y0, 0.06, (x0 + x1) / 2, (y0 + y1) / 2, 0),
-    ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.1)).map(() => box(pick(rng, st.slab), 0.26, 0.22, 0.012 + rng() * 0.012, x0 + 0.15 + rng() * Math.max(0, x1 - x0 - 0.3), y0 + 0.15 + rng() * Math.max(0, y1 - y0 - 0.3), 0.06, rng() * 0.3)),
-  ];
-}
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (st: Shell, north: boolean, rng: Rng): P => [...floor(st, -H, H, -H, H, rng), ...floor(st, H, 1.5, -H, H, rng), ...floor(st, -H, H, H, 1.5, rng), ...(north ? floor(st, -H, H, -1.5, -H, rng) : [])];
-
-/** The inner angle of the corner `c` (0 NE, 1 SE). */
-const angle = (st: Shell, c: number, rng: Rng): P => [
-  ...wall(st, c, H + 0.12, 1.5, "stub", rng), ...wall(st, (c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(st, c === 0 || c === 1 ? H : -H, c === 1 || c === 2 ? H : -H, rng),
-];
+const floor = plates;
 
 /** A rail on its sleepers along y. */
 const rails = (x: number, y0: number, y1: number): P => [
@@ -223,47 +206,24 @@ function end(st: Shell, rng: Rng): P {
   return out;
 }
 
-/** A bend (open east and south): the outer walls on the north and west, their corner, the inner angle. */
-const bend = (st: Shell, rng: Rng, corner = true): P => [
-  ...crossing(st, false, rng),
-  ...wall(st, N, -H + 0.1, -0.5, "stub", rng), ...wall(st, N, -0.5, 0.5, "window", rng), ...wall(st, N, 0.5, 1.5, "plain", rng),
-  ...wall(st, W, -1.5, -0.5, "plain", rng), ...wall(st, W, -0.5, 0.5, "window", rng), ...wall(st, W, 0.5, H - 0.1, "stub", rng),
-  ...(corner ? pier(st, -H, -H, rng) : []), ...angle(st, 1, rng),
-];
-/** A T (open north, east and south): the west wall runs through, its three tiles as `looks` say, the two inner angles. */
-const tee = (st: Shell, looks: readonly Look[], rng: Rng): P => [
-  ...crossing(st, true, rng),
-  ...looks.flatMap((l, i) => wall(st, W, -1.5 + i, -0.5 + i, l, rng)),
-  ...angle(st, 0, rng), ...angle(st, 1, rng),
-];
+const { bend, tee, bay: wingBack, partsOf } = frameOf<Shell, Look>(wall, pier, floor, (st) => TEES[st.kind]);
 // the long wall of each T is its own: two vents about a main; a door between glow and ribs; glazed, gutted, glazed
 const TEES: Record<Shell["kind"], readonly Look[]> = { turbine: ["window", "plain", "window"], vault: ["window", "door", "plain"], office: ["plain", "breach", "window"] };
-/** The back and the sides of the end of a wing (front to -y), its front left to what stands there. */
-const bay = (st: Shell, rng: Rng): P => {
-  const out: P = [...floor(st, -H, H, -H, 1.5, rng), ...pier(st, -H, -H, rng), ...pier(st, H, -H, rng),
-    ...courses(st, -H + 0.1, -0.55, torn(-H, -0.55, st.h * 0.8, 0.5, rng), rng), ...courses(st, 0.55, H - 0.1, torn(0.55, H, st.h * 0.8, 0.5, rng), rng)];
-  for (const [a, b, look] of [[0.5, H - 0.1, "stub"], [-0.5, 0.5, "window"], [-1.5, -0.5, "plain"]] as const) out.push(...wall(st, W, a, b, look, rng));
-  for (const [a, b, look] of [[0.1 - H, -0.5, "stub"], [-0.5, 0.5, "plain"], [0.5, 1.5, "window"]] as const) out.push(...wall(st, E, a, b, look, rng));
-  return out;
-};
+/** The back of the end of a wing, what stands before it left to the caller. */
+const bay = (st: Shell, rng: Rng): P => wingBack(st, rng, () => [
+  ...courses(st, -H + 0.1, -0.55, torn(-H, -0.55, st.h * 0.8, 0.5, rng), rng), ...courses(st, 0.55, H - 0.1, torn(0.55, H, st.h * 0.8, 0.5, rng), rng),
+]);
 
-const partsOf = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts => ({
-  End: (rng) => end(st, rng),
-  Line: (rng, at) => row(at, rng),
-  Turn: (rng) => [...bend(st, rng), ...turnIn(rng)],
-  Fork: (rng) => [...tee(st, TEES[st.kind], rng), ...forkIn(rng)],
-});
-
-export const TURBINE_PARTS = partsOf(TURB, turbineRow,
+export const TURBINE_PARTS = partsOf(TURB, end, turbineRow,
   // a rotor taken out of its casing
   (rng) => [box("alloyD", 1.3, 0.55, 0.14, -0.25, -0.35, 0.06), rod([-0.85, -0.35, 0.55], [0.45, -0.35, 0.55], 0.1, 0.1, "alloyC", 8), ...[-0.6, -0.3, 0, 0.25].map((x, i) => rod([x, -0.35, 0.55], [x + 0.08, -0.35, 0.55], 0.45 - i * 0.05, 0.45 - i * 0.05, i % 2 ? "cement" : "copper", 12)), ...debris(0.3, 0.45, 0.4, 0.3, rng, 6)],
   // the condenser where the mains meet
   (rng) => [box("alloyD", 1.2, 1.2, 0.1, 0, 0, 0.06), cyl("alloyB", 0.5, 0.7, 0, 0, 0.16, 12), cyl("copper", 0.55, 0.1, 0, 0, 0.6, 12), cyl("cementD", 0.3, 0.14, 0, 0, 0.86, 10), ...[[1, 0], [0, 1], [0, -1]].map(([x, y]) => rod([x * 0.4, y * 0.4, 0.35], [x * 1.5, y * 1.5, 0.35], 0.12, 0.12, "copper", 8)), ...debris(-0.6, 0.6, 0.2, 0.2, rng, 4)]);
-export const VAULT_PARTS = partsOf(VAULT, vaultRow,
+export const VAULT_PARTS = partsOf(VAULT, end, vaultRow,
   (rng) => [...cask(-0.45, -0.45, 0.06, 0.34, 0.8), ...cask(0.3, -0.55, 0.06, 0.22, 0.55), ...cask(-0.55, 0.3, 0.06, 0.22, 0.55), ...debris(0.3, 0.3, 0.35, 0.35, rng, 5, ["alloy", "alloyB", "alloyC"])],
   // the turning plate where the rails meet
   (rng) => [cyl("alloyB", 0.85, 0.05, 0, 0, 0.06, 16), ...hoop(0, 0, 0.13, 0.85, 0.04, "violet", 16), ...rails(0, -1.5, 1.5), ...cask(0.62, 0.55, 0.1, 0.2, 0.5), ...debris(-0.65, -0.55, 0.2, 0.2, rng, 4)]);
-export const OFFICE_PARTS = partsOf(OFFICE, officeRow,
+export const OFFICE_PARTS = partsOf(OFFICE, end, officeRow,
   (rng) => [box("slab6", 0.95, 1.9, 0.09, -0.65, -0.15, UP - 0.02), box("slab6", 0.95, 0.95, 0.09, 0.3, -0.65, UP - 0.02), box("alloyB", 0.14, 0.14, UP, -0.2, -0.2, 0), ...desk(-0.55, -0.4, 0.8), ...desk(0.45, 0.3, -0.5), ...debris(0.2, 0.3, 0.45, 0.4, rng, 6)],
   // the stair about its well
   (rng) => [...range(10).map((i) => box(i % 2 ? "slab6" : "slab6B", 0.5, 0.2, 0.12, -0.65, 0.95 - i * 0.2, 0.06 + i * 0.2)), box("slab6", 0.95, 0.8, 0.09, -0.65, -0.75, UP - 0.02), ...desk(0.4, 0.4, 0.3), ...debris(0.45, -0.45, 0.35, 0.35, rng, 7)]);
@@ -350,7 +310,7 @@ function liftShaft(rng: Rng): P {
 
 /** The pylon of the grid: its coil and its violet crown on four legs. */
 function pylon(rng: Rng): P {
-  const out: P = [...tee(TURB, TEES.turbine, rng), box("alloyD", 1.7, 1.7, 0.1, 0, 0, 0.06), cyl("alloy", 0.6, 0.7, 0, 0, 0.16, 12), cyl("violet", 0.63, 0.1, 0, 0, 0.66, 12), cyl("cementD", 0.24, 3.0, 0, 0, 0.86, 10),
+  const out: P = [...tee(TURB, rng), box("alloyD", 1.7, 1.7, 0.1, 0, 0, 0.06), cyl("alloy", 0.6, 0.7, 0, 0, 0.16, 12), cyl("violet", 0.63, 0.1, 0, 0, 0.66, 12), cyl("cementD", 0.24, 3.0, 0, 0, 0.86, 10),
     ...range(5).map((i) => cyl(i === 3 ? "violet" : "copper", 0.66 - i * 0.07, 0.15, 0, 0, 1.6 + i * 0.44, 14))];
   for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([s * 0.85, t * 0.85, 0.16], [s * 0.22, t * 0.22, 4.1], 0.08, 0.055, "alloyC", 5));
   out.push(orb("violet", 0, 0, 4.2, 0.36), ...[-1, 1].flatMap((s) => [rod([0, 0, 3.85], [s * 1.25, 0, 4.55], 0.07, 0.045, "alloy", 5), orb("violetB", s * 1.25, 0, 4.6, 0.13)]), ...debris(0.8, 0.8, 0.2, 0.2, rng, 4));
@@ -358,7 +318,7 @@ function pylon(rng: Rng): P {
 }
 /** The signal box of the junction: its cabin on stilts over the ways, the arms of its semaphores. */
 function signalBox(rng: Rng): P {
-  const out: P = [...tee(VAULT, TEES.vault, rng), ...rails(0, -1.5, 1.5)];
+  const out: P = [...tee(VAULT, rng), ...rails(0, -1.5, 1.5)];
   for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(rod([s * 0.7, t * 0.7, 0.06], [s * 0.55, t * 0.55, 2.1], 0.085, 0.085, "cementD", 6));
   for (const s of [-1, 1]) out.push(rod([-0.68, s * 0.68, 0.3], [0.58, s * 0.58, 1.9], 0.03, 0.03, "alloyC", 4), rod([s * 0.68, -0.68, 0.3], [s * 0.58, 0.58, 1.9], 0.03, 0.03, "alloyC", 4));
   out.push(box("cement", 1.55, 1.55, 0.12, 0, 0, 2.1), box("copper", 1.35, 1.35, 0.8, 0, 0, 2.22), box("glassV", 1.39, 1.0, 0.34, 0, 0, 2.55), box("glassV", 1.0, 1.39, 0.34, 0, 0, 2.55),
@@ -369,7 +329,7 @@ function signalBox(rng: Rng): P {
 }
 /** The tower left over the meeting of the wings: its floors laid bare on their posts, leaner as they go. */
 function atrium(rng: Rng): P {
-  const out: P = [...tee(OFFICE, TEES.office, rng)], s0 = 0.78;
+  const out: P = [...tee(OFFICE, rng)], s0 = 0.78;
   for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) out.push(box("alloyB", 0.18, 0.18, t > 0 && s > 0 ? 3.1 : 4.25, s * s0, t * s0, 0.06));
   out.push(box("cement", 1.8, 1.8, 0.14, 0, 0, 2.15), box("cement", 1.8, 1.8, 0.14, 0, 0, 3.15), box("cement", 1.8, 1.0, 0.14, 0, -0.4, 4.2), box("copper", 1.84, 0.06, 0.1, 0, -0.9, 4.24),
     box("ash6", 0.12, 1.5, 0.9, -0.78, 0, 2.29), box("ash6B", 1.5, 0.12, 0.9, 0, -0.78, 2.29), box("glassV", 0.06, 0.45, 0.45, -0.85, -0.35, 2.55), box("violet", 0.45, 0.06, 0.45, 0.3, -0.85, 2.55),

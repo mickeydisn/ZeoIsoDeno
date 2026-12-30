@@ -4,12 +4,12 @@
  * under its heavy cornice; the archive, tall and narrow walled under what is left of its blue vault. Walls at x or
  * y = ±H, the same height at every edge of a tile. Each has its wing end and two tall annexes. Pure.
  */
+import { debrisOf, flagstones, frameOf } from "./dungeonsFrame.ts";
 import { H, pick, range, THICK } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { face05 as face, orb } from "./shapes.ts";
 
 type P = Primitive[];
-type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, W = 3;
@@ -29,8 +29,7 @@ const ARCH: Shell = { kind: "archive", h: 1.6, floor: "flagB", slab: ["flag", "l
 
 const frustum = (role: string, r0: number, r1: number, h: number, x: number, y: number, z: number, sides = 4, phase = Q / 2): Primitive => ({ shape: "frustum", r0, r1, h, sides, role, pos: [x, y, z], phase });
 const STONE = ["lime", "lime", "limeB", "limeC"] as const;
-const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 6, roles: readonly string[] = ["lime", "limeB", "limeD"]): P =>
-  range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.035, 0.08 + rng() * 0.09, 0.07 + rng() * 0.08, 0.06 + rng() * 0.07, rng, 0.45, 0));
+const debris = debrisOf(["lime", "limeB", "limeD"], 6, 0.035, [0.08, 0.09, 0.07, 0.08, 0.06, 0.07]);
 /** Sand blown in, lying low. */
 const drift = (x: number, y: number, rx: number, ry: number, rng: Rng): P => [rock("duneC", x, y, 0.07, rx, ry, 0.13, rng, 0.2, 1), rock("ashC", x + rx * 0.3, y - ry * 0.3, 0.06, rx * 0.6, ry * 0.6, 0.09, rng, 0.2, 1)];
 /** A sheet of still water over the floor, weeds on it. */
@@ -134,20 +133,7 @@ function pier(st: Shell, x: number, y: number, rng: Rng): P {
   return [box("limeD", 0.38, 0.38, 0.16, x, y, 0), box("limeB", 0.3, 0.3, st.h, x, y, 0.16), box("lapis", 0.34, 0.34, 0.14, x, y, st.h - 0.26), box("limeC", 0.4, 0.4, 0.08, x, y, st.h + 0.16), frustum("gold", 0.16, 0.01, 0.36, x, y, st.h + 0.24)];
 }
 
-function floor(st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P {
-  return [
-    box(st.floor, x1 - x0, y1 - y0, 0.06, (x0 + x1) / 2, (y0 + y1) / 2, 0),
-    ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.1)).map(() => box(pick(rng, st.slab), 0.28, 0.23, 0.01 + rng() * 0.012, x0 + 0.16 + rng() * Math.max(0, x1 - x0 - 0.32), y0 + 0.16 + rng() * Math.max(0, y1 - y0 - 0.32), 0.052, rng() * 0.3)),
-  ];
-}
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (st: Shell, north: boolean, rng: Rng): P => [...floor(st, -H, H, -H, H, rng), ...floor(st, H, 1.5, -H, H, rng), ...floor(st, -H, H, H, 1.5, rng), ...(north ? floor(st, -H, H, -1.5, -H, rng) : [])];
-
-/** The inner angle of the corner `c` (0 NE, 1 SE). */
-const angle = (st: Shell, c: number, rng: Rng): P => [
-  ...wall(st, c, H + 0.12, 1.5, "stub", rng), ...wall(st, (c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(st, H, c === 1 ? H : -H, rng),
-];
+const floor = flagstones;
 
 // ---------- the roofs that are left ----------
 
@@ -248,48 +234,23 @@ function end(st: Shell, rng: Rng): P {
   return out;
 }
 
-/** A bend (open east and south): the outer walls on the north and west, their corner, the inner angle. */
-const bend = (st: Shell, rng: Rng, corner = true): P => [
-  ...crossing(st, false, rng),
-  ...wall(st, N, -H + 0.1, -0.5, "stub", rng), ...wall(st, N, -0.5, 0.5, "window", rng), ...wall(st, N, 0.5, 1.5, "plain", rng),
-  ...wall(st, W, -1.5, -0.5, "plain", rng), ...wall(st, W, -0.5, 0.5, "window", rng), ...wall(st, W, 0.5, H - 0.1, "stub", rng),
-  ...(corner ? pier(st, -H, -H, rng) : []), ...angle(st, 1, rng),
-];
+const { bend, tee, bay: wingBack, partsOf } = frameOf<Shell, Look>(wall, pier, floor, (st) => TEES[st.kind]);
 // the long wall of each T is its own: two screens about a pediment; false doors about a painted bite; a slit, a gap, a door
 const TEES: Record<Shell["kind"], readonly Look[]> = { peri: ["plain", "door", "plain"], tomb: ["window", "plain", "window"], archive: ["window", "breach", "door"] };
-/** A T (open north, east and south): the west wall runs through, the two inner angles. */
-const tee = (st: Shell, rng: Rng): P => [
-  ...crossing(st, true, rng),
-  ...TEES[st.kind].flatMap((l, i) => wall(st, W, -1.5 + i, -0.5 + i, l, rng)),
-  ...angle(st, 0, rng), ...angle(st, 1, rng),
-];
-/** The back and the sides of the end of a wing (front to -y), its front left to what stands there. */
-const bay = (st: Shell, rng: Rng): P => {
-  const out: P = [...floor(st, -H, H, -H, 1.5, rng), ...pier(st, -H, -H, rng), ...pier(st, H, -H, rng),
-    ...courses(-H + 0.1, -0.7, () => 0.45, rng), ...courses(0.7, H - 0.1, () => 0.3, rng)];
-  for (const [a, b, look] of [[0.5, H - 0.1, "stub"], [-0.5, 0.5, "window"], [-1.5, -0.5, "plain"]] as const) out.push(...wall(st, W, a, b, look, rng));
-  for (const [a, b, look] of [[0.1 - H, -0.5, "stub"], [-0.5, 0.5, "plain"], [0.5, 1.5, "window"]] as const) out.push(...wall(st, E, a, b, look, rng));
-  return out;
-};
+/** The back of the end of a wing, what stands before it left to the caller. */
+const bay = (st: Shell, rng: Rng): P => wingBack(st, rng, () => [...courses(-H + 0.1, -0.7, () => 0.45, rng), ...courses(0.7, H - 0.1, () => 0.3, rng)]);
 
-const partsOf = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts => ({
-  End: (rng) => end(st, rng),
-  Line: (rng, at) => row(at, rng),
-  Turn: (rng) => [...bend(st, rng), ...turnIn(rng)],
-  Fork: (rng) => [...tee(st, rng), ...forkIn(rng)],
-});
-
-export const PERI_PARTS = partsOf(PERI, periRow,
+export const PERI_PARTS = partsOf(PERI, end, periRow,
   // a corner of the court: the basin, the palm in its sand
   (rng) => [...pool(0.1, 0.1, 1.0, 1.0, rng, 5), ...[-1, 1].flatMap((s) => [box("limeC", 1.2, 0.13, 0.11, 0.1, 0.1 + s * 0.55, 0.05), box("limeC", 0.13, 1.2, 0.11, 0.1 + s * 0.55, 0.1, 0.05)]), ...drift(-0.55, -0.55, 0.45, 0.42, rng), ...palm(-0.55, -0.55, 1.5), drum(0.75, -0.7, 0.4)],
   // the round altar where the ways meet
   (rng) => [cyl("limeD", 0.7, 0.12, 0, 0, 0.06, 12), cyl("limeC", 0.55, 0.14, 0, 0, 0.18, 12), cyl("lapis", 0.36, 0.3, 0, 0, 0.32, 10), cyl("limeC", 0.44, 0.09, 0, 0, 0.62, 10), cyl("gold", 0.2, 0.12, 0, 0, 0.71, 10, 0.3), orb("ember", 0, 0, 0.9, 0.12), drum(0.75, 0.75, 2.3), ...debris(-0.6, 0.7, 0.25, 0.25, rng, 4)]);
-export const TOMB_PARTS = partsOf(TOMB, tombRow,
+export const TOMB_PARTS = partsOf(TOMB, end, tombRow,
   (rng) => [...corbels(-1, -0.9, 0.45), ...coffin(-0.35, -0.3, false, Q), ...coffin(0.2, 0.35, true, 0.7), ...jar(-0.75, -0.75, 0.06), ...jar(-0.45, -0.8, 0.06, 0.8), ...drift(0.55, -0.7, 0.4, 0.3, rng)],
   // the tomb of a prince on its step
   (rng) => [box("limeD", 1.3, 1.5, 0.13, 0, 0, 0.06), box("limeB", 1.05, 1.25, 0.11, 0, 0, 0.19), box("limeC", 0.6, 0.96, 0.34, 0, 0, 0.3), box("lapis", 0.64, 1.0, 0.09, 0, 0, 0.42), box("gold", 0.68, 1.04, 0.09, 0, 0, 0.64), box("goldB", 0.3, 0.7, 0.12, 0, -0.05, 0.73), orb("goldB", 0, 0.33, 0.88, 0.15),
     ...[-1, 1].flatMap((s) => [...jar(s * 0.5, -0.6, 0.3), ...jar(s * 0.5, 0.6, 0.3)]), ...debris(0.7, -0.8, 0.2, 0.2, rng, 3)]);
-export const ARCHIVE_PARTS = partsOf(ARCH, archiveRow,
+export const ARCHIVE_PARTS = partsOf(ARCH, end, archiveRow,
   (rng) => [...vault(-1, -0.9, 0.45), ...shelves(-0.65, -0.15, 0.95, 1.1, rng), ...turned(shelves(-0.68, -0.25, 0.8, 0.82, rng), Q), ...box2Desk(0.3, 0.3), ...tablets(0.2, -0.1, 0.45, rng, 6)],
   // the great table of the scribes, their lamp
   (rng) => [box("limeD", 0.14, 1.2, 0.34, -0.3, 0, 0.06), box("limeD", 0.14, 1.2, 0.34, 0.3, 0, 0.06), box("wood", 0.95, 1.45, 0.08, 0, 0, 0.4), ...range(9).map((i) => box(i % 4 === 1 ? "lapisB" : i % 2 ? "boneB" : "clay", 0.2, 0.14, 0.035, -0.28 + (i % 3) * 0.28, -0.45 + Math.floor(i / 3) * 0.42, 0.48, rng() - 0.5)),

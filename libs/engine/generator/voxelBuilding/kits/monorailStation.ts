@@ -3,7 +3,7 @@
  * the timber of the workshops: open bays, striped stall, tiled roof, the lift and its great wheel. Drawn along x,
  * the line at `y`, the building behind it. Pure.
  */
-import { ball, buffer, FLOOR, place, pylon } from "./monorail.ts";
+import { ball, buffer, FLOOR, place, pylon, noise } from "./monorail.ts";
 import { box, cyl, gableWall, type Primitive, rock, rod, sheet } from "./researchTools.ts";
 
 const Q = Math.PI / 2;
@@ -14,8 +14,6 @@ export const clock = (x: number, y: number, z: number, r: number): Primitive[] =
   ...Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return box("iron", 0.012, 0.008, 0.012, x + Math.cos(a) * r * 0.8, y - 0.033, z + Math.sin(a) * r * 0.8 - 0.006); }),
   rod([x, y - 0.036, z], [x, y - 0.036, z + r * 0.72], 0.01, 0.006, "iron", 4), rod([x, y - 0.038, z], [x + r * 0.5, y - 0.038, z - r * 0.18], 0.012, 0.008, "iron", 4), ball("gold", x, y - 0.042, z, 0.018),
 ];
-
-export const noise = (n: number) => { const v = Math.sin(n * 91.7) * 24634.6; return v - Math.floor(v); };
 
 /** A slope of square tiles along x from x0 to x1, from its eave (y0, z0) up to its ridge (y1, z1). */
 export function tiles(x0: number, x1: number, y0: number, z0: number, y1: number, z1: number, seed: number): Primitive[] {
@@ -228,3 +226,4 @@ export function stop(x: number, y: number, g: number, z: number): Primitive[] {
     ...place(BAYS.door().slice(0, 9), [x, y + 0.95 - 0.3, g + 0.02]),
   ];
 }
+export { noise };

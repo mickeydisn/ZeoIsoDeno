@@ -5,7 +5,7 @@
  * ends. Every tile is closed up to its roof on its cut sides too, by walls hidden once the tiles stand together. Sides are
  * quarter turns from the front, -y. Pure.
  */
-import { box, cyl, type Primitive, Q, rock, rod, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, rock, rod, turned, type Vec3, flat, type Rng } from "./homesTools.ts";
 import { clip } from "./researchTools.ts";
 import type { CutParts } from "./cutKit.ts";
 import { face035 as face, range } from "./shapes.ts";
@@ -13,6 +13,10 @@ export { range, face };
 
 export type P = Primitive[];
 export const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
+/** An irregular patch of ground, round at its corners: no square slab. */
+export const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
+/** A flat round band. */
+export const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 16): Primitive => cyl(role, r, h, x, y, z, sides);
 export const N = 0, E = 1, S = 2, W = 3;
 export const H = 1.13, T = 0.16, F = -H - T / 2;
 

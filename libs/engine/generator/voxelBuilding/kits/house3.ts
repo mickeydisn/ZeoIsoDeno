@@ -11,8 +11,8 @@ import type { ParamTree, TileShape } from "../types.ts";
 import { bourg } from "./bourg.ts";
 import { rock, rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
-import { barrel, beam, box, cyl, gable, moved, post, turned, type Rng } from "./hameauOutils.ts";
-import { roofHulls, type Profile } from "./house.ts";
+import { barrel, beam, box, cyl, gable, moved, post, turned, type Rng, rngOf } from "./hameauOutils.ts";
+import { roofHulls, type Profile, front, endsOf } from "./house.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 
 // ---------- shared with the storage of age 3 ----------
@@ -23,7 +23,6 @@ export interface Ends {
   e: boolean;
 }
 
-export const endsOf = (shape: TileShape, s: number): Ends => ({ w: isOuter(shape.sides[(s + 3) % 4]), e: isOuter(shape.sides[(s + 1) % 4]) });
 export const outerSides = (shape: TileShape): number[] => [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
 /** The inner corners: notch c as the signs of its corner. */
 export const notchCorners = (shape: TileShape): [number, number][] => outerSides(shape).length ? [] : shape.notches.map((c) => ([[1, -1], [1, 1], [-1, 1], [-1, -1]] as [number, number][])[c]);
@@ -33,11 +32,6 @@ export function slab(role: string, z0: number, z1: number, f: number, ends: Ends
   const x0 = ends.w ? -f : -0.5, x1 = ends.e ? f : 0.5;
   return box(role, x1 - x0, thick, z1 - z0, (x0 + x1) / 2, -f + thick / 2, z0);
 }
-
-export const rngOf = (seed: number): Rng => {
-  let s = seed | 0;
-  return () => ((s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0) >>> 0) / 0x100000000;
-};
 
 /**
  * The roof of a tile over walls that stop at z: its slopes (over `profile`, up to `cap`), a plate closing the tile under
@@ -155,8 +149,6 @@ function jetty(z: number, f: number, inner: number, ends: Ends): Primitive[] {
     ...[-0.36, -0.12, 0.12, 0.36].filter((x) => x > x0 + 0.03 && x < x1 - 0.03).map((x) => box("beam", 0.055, f - inner + 0.02, 0.07, x, -(f + inner) / 2 - 0.005, z - 0.12)),
   ];
 }
-
-const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
 
 type Kind = "low" | "mid" | "high";
 
@@ -368,3 +360,5 @@ export const house3: BuildingArchetype = {
     return kind in HOUSES ? houseTile(kind as Kind, shape, lookOf(ctx.seed), rng) : plot(kind, shape, lookOf(ctx.seed), rng);
   },
 };
+
+export { rngOf };

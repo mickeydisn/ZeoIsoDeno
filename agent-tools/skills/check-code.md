@@ -16,6 +16,7 @@ description: Use before you report any code change - types, module imports, test
 | `deno test -A --no-check --reporter=dot <files>` | the test files of your change, by name | tried |
 | `deno test -A --no-check --reporter=dot libs/tests/structure_test.ts libs/tests/no_3d_test.ts` | imports, 2D free of 3D | tried |
 | `deno task building:check [ids] [--seeds 40]` | every building config | tried: over 5 min of CPU for all, stopped; name the ids |
+| `deno run -A --no-lock --no-check --config deno.json agent-tools/checks/fingerprint.ts --save <file>` (before), `--compare <file>` (after) | refactor changed no drawing, rule or placeable | tried, about 1 min |
 | `deno run --no-lock --allow-read agent-tools/checks/quarters.ts` | quarter graphs that differ (`--write` + `--allow-write=./iso-config` writes) | tried, 0 s |
 | `deno run -A agent-tools/checks/quarterLooks.ts <grow_id>...` | **writes** pictures and kits in `iso-config/` | not tried |
 | `python3 agent-tools/reports/importGraph.py [prefix]`, `duplicates.py` | unused files and exports, cycles, copies | tried, seconds |

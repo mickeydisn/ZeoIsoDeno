@@ -4,16 +4,12 @@
  */
 import { archN, beam, box, cyl, gableWall, type Model, type Primitive, rock, rod, type Rng, roofY, spun, starN, turned } from "./researchTools.ts";
 import { head, hallRows } from "./headTools.ts";
-import { RESEARCH3 } from "./research3.ts";
+import { RESEARCH3, quoins, stones } from "./research3.ts";
 
 const Q = Math.PI / 2;
 /** The nave: half its width, its front, its back gable, the top of its walls, the height of its roof. */
 const H = 1.12, Y0 = -1.6, Y1 = 1.0, E = 2.25, RISE = 1.37;
 
-/** Dressed stones up a corner. */
-const quoins = (x: number, y: number, z: number, h: number): Primitive[] => Array.from({ length: Math.floor(h / 0.17) }, (_, i) => box(i % 2 ? "limeB" : "lime", i % 2 ? 0.18 : 0.25, i % 2 ? 0.25 : 0.18, 0.15, x, y, z + i * 0.17));
-/** A few darker and lighter stones on a wall along N. */
-const stones = (x0: number, x1: number, y: number, z0: number, z1: number, n: number): Primitive[] => Array.from({ length: n }, (_, i) => box(["limeC", "lime", "limeC"][i % 3], 0.17, 0.02, 0.075, x0 + 0.12 + (((i * 0.618) % 1) * (x1 - x0 - 0.24)), y, z0 + ((i * 0.381) % 1) * (z1 - z0)));
 /** A tall pointed window, lit, its tracery. */
 const tall = (x: number, y: number, w: number, z: number, h: number): Primitive[] => [...archN(x, y, w, z, h, "lime", "lit", true), box("glassN", 0.022, 0.03, h * 0.9, x, y - 0.035, z), ...[0.22, 0.44, 0.66].map((k) => box("glassN", w * 0.96, 0.03, 0.016, x, y - 0.035, z + h * k)), box("limeB", w + 0.14, 0.09, 0.045, x, y - 0.03, z - 0.045)];
 /** A buttress against a wall along N at y, its caps sloping, a pinnacle on it. */

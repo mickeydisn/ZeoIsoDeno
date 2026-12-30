@@ -236,3 +236,9 @@ export function stairs(role: string, roleTop: string, cx: number, y0: number, wi
   }
   return out;
 }
+
+/** A small seeded random, for a drawing that must come back the same. */
+export const rngOf = (seed: number): Rng => {
+  let s = seed | 0;
+  return () => ((s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0) >>> 0) / 0x100000000;
+};

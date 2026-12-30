@@ -18,16 +18,11 @@ import { lookOf } from "./craft.ts";
 import { openingFrame, stool } from "./craftHouse.ts";
 import { farm2, FARM2_HOUSES } from "./farm.ts";
 import { fence, goat, hay, hen, horse, sheep, stook, trough } from "./farmThings.ts";
-import { box, cyl, grown, moved, sack, turned, type Rng } from "./hameauOutils.ts";
+import { box, cyl, grown, moved, sack, turned, type Rng, rngOf } from "./hameauOutils.ts";
 import { wateringCan } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { FARM_OWN, FARM_OWN_PALETTE } from "./farmTrades.ts";
 import { GROUP_PALETTE, slimCell, type SlimTrade } from "./slimHouse.ts";
-
-const rngOf = (seed: number): Rng => {
-  let s = seed | 0;
-  return () => ((s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0) >>> 0) / 0x100000000;
-};
 
 // ---------- the three new houses ----------
 

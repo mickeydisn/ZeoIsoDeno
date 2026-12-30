@@ -5,6 +5,7 @@
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, type Vec3, Q, turned } from "./homesTools.ts";
 import type { OutpostStyle } from "./outposts.ts";
 import { face04 as face } from "./shapes.ts";
+import { dot } from "./outpostsCutShell.ts";
 
 export const LATE_PALETTE: Record<string, string> = {
   // foundry
@@ -267,7 +268,6 @@ const rlyWorkshop: Draw = (rng) => {
   out.push(...crates(0.45, -0.55, "rpanelC", "rsteel", rng), ...fir(-0.86, 0.82, 0.75));
   return out;
 };
-const dot = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 /** The wheel on its stone race, and the little turbine house it drives. */
 const rlyPump: Draw = (rng) => {
   const out = [...forest(rng), box("lglassB", 0.34, 2, 0.02, -0.62, 0, 0.02), ...[-0.84, -0.4].flatMap((x) => Array.from({ length: 8 }, (_, i) => rock(i % 3 ? "rbase" : "rbaseB", x, -0.88 + i * 0.25, 0.04, 0.08, 0.13, 0.08, rng, 0.25, 1)))];

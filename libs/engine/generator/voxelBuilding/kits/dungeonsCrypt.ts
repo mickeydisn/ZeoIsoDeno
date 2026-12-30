@@ -3,6 +3,7 @@
  * x or y = ±H with their gratings and shelves of the dead, what is left of a low pointed vault, rows of stone coffins.
  * An ossuary ends a wing, a lantern of the dead takes a bend, the drum over the lower crypt a T. Pure.
  */
+import { angleOf, crossingOf } from "./dungeonsFrame.ts";
 import { arch, bare, barred, brazier, COURSE, face, H, heap, lancet, masonry, mossAt, move, ossuary, pick, range, roots, skull, STONES, stump, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
 
@@ -32,8 +33,7 @@ function floor(x0: number, x1: number, y0: number, y1: number, rng: Rng): Primit
     ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.8)).map(() => box(pick(rng, ["dFloorB", "dSD"]), 0.24, 0.2, 0.012 + rng() * 0.02, x0 + 0.15 + rng() * Math.max(0, x1 - x0 - 0.3), y0 + 0.15 + rng() * Math.max(0, y1 - y0 - 0.3), 0.06, rng() * 0.4)),
   ];
 }
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (north: boolean, rng: Rng): Primitive[] => [...floor(-H, H, -H, H, rng), ...floor(H, 1.5, -H, H, rng), ...floor(-H, H, H, 1.5, rng), ...(north ? floor(-H, H, -1.5, -H, rng) : [])];
+const crossing = crossingOf(floor);
 
 /** A stone coffin about (x, y), along y: `lid` 0 shut with its figure, 1 slid off the bones, 2 open and still shining. */
 function coffin(x: number, y: number, lid: number, rng: Rng, a = 0): Primitive[] {
@@ -68,11 +68,8 @@ function pier(x: number, y: number, rng: Rng, broken = false): Primitive[] {
   const out = range(n).flatMap((j) => [box(pick(rng, STONES), 0.44 - (j % 2) * 0.02, 0.44 - (j % 2) * 0.02, COURSE - 0.015, x, y, j * COURSE), box("dMortar", 0.37, 0.37, COURSE, x, y, j * COURSE)]);
   return [...out, ...(broken ? [rock("dS", x, y, n * COURSE + 0.08, 0.19, 0.18, 0.13, rng, 0.45, 0)] : [box("dTrimB", 0.52, 0.52, 0.09, x, y, n * COURSE), box("dSC", 0.26, 0.26, 0.14, x, y, n * COURSE + 0.09)])];
 }
-/** The inner angle of the corner `c` (0 NE, 1 SE): a short return on each of the two ways that go on, and their pier. */
-const angle = (c: number, rng: Rng): Primitive[] => [
-  ...wall(c, H + 0.12, 1.5, "stub", rng), ...wall((c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(c === 0 || c === 1 ? H : -H, c === 1 || c === 2 ? H : -H, rng),
-];
+/** The inner angle of the corner `c` (0 NE, 1 SE). */
+const angle = angleOf(wall, pier);
 
 /** A row of the straight wing: 0 vaulted, 1 burst, 2 with the stair down. */
 function row(look: number, rng: Rng): Primitive[] {

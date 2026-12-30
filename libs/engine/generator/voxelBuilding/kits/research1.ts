@@ -3,9 +3,9 @@
  * hides on frames, herbs to dry, the cache of the ochre vials, a small sky circle.
  */
 import { beam, bush, box, cyl, flat, type Model, moved, type Primitive, rock, rod, type Rng, sheet, slabOf, spun, turned, vial } from "./researchTools.ts";
+import { polar } from "./homesTools.ts";
 
 const TAU = Math.PI * 2;
-const polar = (r: number, a: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
 
 /** Trodden earth in a round with a ragged edge. */
 export function earth(r: number, rng: Rng, roles = ["earth1", "earth1B", "earth1C"]): Primitive[] {

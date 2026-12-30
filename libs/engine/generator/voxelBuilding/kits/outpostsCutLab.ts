@@ -9,9 +9,9 @@ import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } f
 import { crates, dish, domeOf, lampAt, lattice, pipe, silo, vent } from "./outpostsLate.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
 import { face035 as face, range } from "./shapes.ts";
+import { ring } from "./outpostsCutShell.ts";
 
 type P = Primitive[];
-const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 16): Primitive => cyl(role, r, h, x, y, z, sides);
 const beacon = (x: number, y: number, z: number, h: number): P => [rod([x, y, z], [x, y, z + h], 0.025, 0.01, "lmetalB", 5), rock("lorange", x, y, z + h + 0.02, 0.055, 0.055, 0.055, () => 0.5, 0, 1)];
 /** A panel of cells tipped to the front. */
 const panel = (x: number, y: number, z: number, w: number, d: number): P => {

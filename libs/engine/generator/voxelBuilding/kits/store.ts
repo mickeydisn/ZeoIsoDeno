@@ -20,9 +20,7 @@ import { barrel, box, cyl, gable, ladder, moved, post, sack, trunk, turned, type
 import { harvest, sleeper } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { plot } from "./storeWays.ts";
-
-/** The camera's sides first: where a door or a way in is put. */
-const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
+import { front } from "./house.ts";
 
 /** A pole with a small flag. */
 const flag = (x: number, y: number, h: number, role: string): Primitive[] => [

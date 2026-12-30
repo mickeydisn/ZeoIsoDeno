@@ -12,7 +12,7 @@ const jar = (x: number, y: number, z: number, k = 1, role = "brickB"): P => [
   { shape: "lathe", sides: 10, role, pos: [x, y, z], profile: [[0.09 * k, 0], [0.16 * k, 0.12 * k], [0.15 * k, 0.24 * k], [0.08 * k, 0.31 * k], [0.1 * k, 0.36 * k], [0, 0.34 * k]] }, cyl("indigo", 0.166 * k, 0.035 * k, x, y, z + 0.13 * k, 10),
 ];
 const sack = (x: number, y: number, z: number, role = "hide"): P => [dot(role, x, y, z + 0.11, 0.12, 0.13), cyl("rope", 0.05, 0.05, x, y, z + 0.22, 7, 0.02)];
-const bale = (x: number, y: number, z: number, role: string): P => [box(role, 0.3, 0.22, 0.2, x, y, z), box("rope", 0.03, 0.235, 0.215, x - 0.07, y, z), box("rope", 0.03, 0.235, 0.215, x + 0.07, y, z)];
+export const bale = (x: number, y: number, z: number, role: string): P => [box(role, 0.3, 0.22, 0.2, x, y, z), box("rope", 0.03, 0.235, 0.215, x - 0.07, y, z), box("rope", 0.03, 0.235, 0.215, x + 0.07, y, z)];
 /** An arched opening in the wall at y = F: its surround, what fills it. */
 function arch(x: number, z: number, w: number, h: number, ring: string, fill: string, y = F): P {
   const r = w / 2, spring = z + h - r, at = (i: number, k: number): [number, number] => [x - Math.cos(i / 8 * Math.PI) * r * k, spring + Math.sin(i / 8 * Math.PI) * r * k];

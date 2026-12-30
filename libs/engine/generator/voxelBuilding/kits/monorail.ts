@@ -147,7 +147,7 @@ export const arch = (half: number, z: number, rise: number, y = 0, n = 10): [num
 
 export const CAR = { half: 0.33, length: 1.32, gap: 0.08 };
 
-const noise = (n: number) => { const v = Math.sin(n * 91.7) * 24634.6; return v - Math.floor(v); };
+export const noise = (n: number) => { const v = Math.sin(n * 91.7) * 24634.6; return v - Math.floor(v); };
 
 /** The arched roof in square tiles, row by row from eave to eave, over `half` at height z. */
 function roofTiles(x0: number, x1: number, half: number, z: number, rise: number, cuts: Plane[]): Primitive[] {

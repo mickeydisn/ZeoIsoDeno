@@ -24,7 +24,7 @@ import { grown } from "./hameauOutils.ts";
 import { bar, plate } from "./slimParts.ts";
 import { GRANARY, RESERVE2 } from "./storeTrades/age2.ts";
 import { BARN, cartwheel, TIMBER } from "./storeTrades/age3.ts";
-import { MARKET, WARE } from "./storeTrades/age4.ts";
+import { MARKET, WARE, flask } from "./storeTrades/age4.ts";
 import { cask, crate, lying, roll, sackOf } from "./storeTrades/common.ts";
 
 /** The roles of the later ages first: where two ages share a name, that of age 2 stays. */
@@ -373,7 +373,6 @@ const tall4 = (x: number, z: number, w = 0.24, h = 0.5, lit = false): Primitive[
 const quoins4 = (x: number, y: number, z0: number, z1: number, s = 0.2): Primitive[] => Array.from({ length: Math.round((z1 - z0) / 0.17) }, (_, i) => box(i % 2 ? "ochS" : "ochSB", i % 2 ? s + 0.07 : s, i % 2 ? s : s + 0.07, 0.158, x, y, z0 + i * 0.17));
 /** A bound book. */
 const book = (x: number, y: number, z: number, role: string, a = 0): Primitive[] => [box(role, 0.18, 0.14, 0.045, x, y, z, a), box("paper", 0.165, 0.146, 0.026, x, y, z + 0.009, a)];
-const flask = (x: number, y: number, z: number, k: number, role: string): Primitive => ({ shape: "lathe", sides: 8, role, pos: [x, y, z], profile: [[0.055 * k, 0], [0.06 * k, 0.11 * k], [0.022 * k, 0.16 * k], [0.024 * k, 0.22 * k], [0, 0.22 * k]] });
 
 function post4(rng: Rng): Primitive[] {
   const x0 = -1.84, x1 = 0.94, F = -0.42, B = 1.32, G = 1.0, E = 1.86, R = 2.78, mx = (x0 + x1) / 2, my = (F + B) / 2, w = x1 - x0, d = B - F;

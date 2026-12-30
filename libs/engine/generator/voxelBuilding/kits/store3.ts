@@ -12,8 +12,8 @@ import { bourg } from "./bourg.ts";
 import { rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
 import { barrel, beam, box, moved, sack, type Rng } from "./hameauOutils.ts";
-import { courses, crest, type Ends, endsOf, notchCorners, outerSides, ridgeLine, rngOf, roofOver, slab } from "./house3.ts";
-import { roofProfile, type Profile } from "./house.ts";
+import { courses, crest, type Ends, notchCorners, outerSides, ridgeLine, rngOf, roofOver, slab } from "./house3.ts";
+import { roofProfile, type Profile, front, endsOf } from "./house.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 
 /** How far a wall's face stands from the tile's middle. */
@@ -165,8 +165,6 @@ const oculus = (z: number, roof: string): Primitive[] => [
   { shape: "lathe", sides: 4, phase: Math.PI / 4, role: roof, pos: [0, -0.37, z + 0.3], profile: [[0.26, 0], [0, 0.18]] } as Primitive,
   rod([0, -0.515, z + 0.13], [0, -0.49, z + 0.13], 0.085, 0.085, "stonePale", 12), rod([0, -0.525, z + 0.13], [0, -0.505, z + 0.13], 0.055, 0.055, "dark", 12),
 ];
-
-const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
 
 function storeTile(kind: Kind, shape: TileShape, v: number, rng: Rng): Primitive[] {
   const { side, roof } = HOUSES[kind], outer = outerSides(shape), notches = notchCorners(shape);

@@ -4,9 +4,9 @@
  */
 import { archN, beam, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type Model, moved, type Primitive, rock, rod, type Rng, roofY, sheet, slabOf, spun, starN, turned } from "./researchTools.ts";
 import { scholar4 } from "./scholar4.ts";
+import { polar } from "./homesTools.ts";
 
 const Q = Math.PI / 2, TAU = Math.PI * 2;
-const polar = (r: number, a: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
 
 /** A column with its base and capital. */
 const column = (x: number, y: number, z: number, h: number, r = 0.075): Primitive[] => [box("marbleB", r * 2.9, r * 2.9, 0.05, x, y, z), cyl("marble", r, h - 0.12, x, y, z + 0.05, 9, r * 0.86), box("marbleB", r * 2.7, r * 2.7, 0.035, x, y, z + h - 0.07), box("gold", r * 2.4, r * 2.4, 0.018, x, y, z + h - 0.088), box("marble", r * 3.1, r * 3.1, 0.035, x, y, z + h - 0.035)];

@@ -7,9 +7,9 @@ import { archN, box, bush, cyl, flat, gableWall, hallModel, type HallStyle, type
 const Q = Math.PI / 2;
 const SLATES = { tiles: ["slate", "slateB", "slateC", "slateB"], line: "slateD", ridge: "slateD", board: "oakD" };
 /** Dressed stones up a corner. */
-const quoins = (x: number, y: number, z: number, h: number): Primitive[] => Array.from({ length: Math.floor(h / 0.17) }, (_, i) => box(i % 2 ? "limeB" : "lime", i % 2 ? 0.18 : 0.25, i % 2 ? 0.25 : 0.18, 0.15, x, y, z + i * 0.17));
+export const quoins = (x: number, y: number, z: number, h: number): Primitive[] => Array.from({ length: Math.floor(h / 0.17) }, (_, i) => box(i % 2 ? "limeB" : "lime", i % 2 ? 0.18 : 0.25, i % 2 ? 0.25 : 0.18, 0.15, x, y, z + i * 0.17));
 /** A few darker and lighter stones on a wall along N. */
-const stones = (x0: number, x1: number, y: number, z0: number, z1: number, n: number): Primitive[] => Array.from({ length: n }, (_, i) => box(["limeC", "lime", "limeC"][i % 3], 0.17, 0.02, 0.075, x0 + 0.12 + (((i * 0.618) % 1) * (x1 - x0 - 0.24)), y, z0 + ((i * 0.381) % 1) * (z1 - z0)));
+export const stones = (x0: number, x1: number, y: number, z0: number, z1: number, n: number): Primitive[] => Array.from({ length: n }, (_, i) => box(["limeC", "lime", "limeC"][i % 3], 0.17, 0.02, 0.075, x0 + 0.12 + (((i * 0.618) % 1) * (x1 - x0 - 0.24)), y, z0 + ((i * 0.381) % 1) * (z1 - z0)));
 /** A tall pointed window, lit, its tracery. */
 const tall = (x: number, y: number, w: number, z: number, h: number, lit = "lit"): Primitive[] => [...archN(x, y, w, z, h, "lime", lit, true), box("glassN", 0.022, 0.03, h * 0.9, x, y - 0.035, z), ...[0.25, 0.5, 0.72].map((k) => box("glassN", w * 0.96, 0.03, 0.016, x, y - 0.035, z + h * k)), box("limeB", w + 0.14, 0.09, 0.045, x, y - 0.03, z - 0.045)];
 const buttress = (x: number, y: number, h: number): Primitive[] => [box("limeB", 0.18, 0.24, h * 0.62, x, y - 0.1, 0), box("limeB", 0.16, 0.14, h * 0.86, x, y - 0.06, 0), box("lime", 0.2, 0.26, 0.045, x, y - 0.1, h * 0.62, 0, 0.35), box("lime", 0.18, 0.16, 0.045, x, y - 0.06, h * 0.86, 0, 0.35)];

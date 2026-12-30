@@ -6,12 +6,12 @@
  * age 1 (dungeons.ts) raised on a base where they can be. Pure.
  */
 import { DUNGEON_THINGS } from "./dungeons.ts";
+import { debrisOf, flagstones, frameOf, type Parts } from "./dungeonsFrame.ts";
 import { H, pick, range, THICK } from "./dungeonsRich.ts";
 import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { face05 as face } from "./shapes.ts";
 
 type P = Primitive[];
-type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, S = 2, W = 3;
@@ -42,8 +42,7 @@ const skull = (x: number, y: number, z: number, k = 1, horns = false): P => [
 const tusk = (pts: Vec3[], r: number): P => pts.slice(1).map((p, i) => rod(pts[i], p, r * (1 - i / pts.length), r * (1 - (i + 1) / pts.length), "bone", 6));
 const bones = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 4): P =>
   range(n).map(() => { const a = rng() * 3.2, px = x + (rng() - 0.5) * 2 * rx, py = y + (rng() - 0.5) * 2 * ry; return rod([px - Math.cos(a) * 0.14, py - Math.sin(a) * 0.14, 0.09], [px + Math.cos(a) * 0.14, py + Math.sin(a) * 0.14, 0.09], 0.025, 0.025, "boneB", 5); });
-const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 5): P =>
-  range(n).map((i) => rock(pick(rng, STONE), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.035, 0.09 + rng() * 0.09, 0.08 + rng() * 0.07, 0.06 + rng() * 0.07, rng, 0.45, 0));
+const debris = debrisOf(STONE, 5, 0.035, [0.09, 0.09, 0.08, 0.07, 0.06, 0.07]);
 const moss = (x: number, y: number, z: number, r: number, rng: Rng): Primitive => rock("turfB", x, y, z, r, r * 0.8, r * 0.35, rng, 0.35, 0);
 /** A standing stone, broader along x. */
 const stone = (x: number, y: number, z: number, h: number, r: number, rng: Rng, role = "lichen"): P => [
@@ -119,14 +118,7 @@ function pier(st: Shell, x: number, y: number, rng: Rng): P {
   return [...stone(x, y, 0, st.h + 0.25, 0.3, rng, "granite"), moss(x, y, 0.08, 0.32, rng)];
 }
 
-function floor(st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P {
-  return [
-    box(st.floor, x1 - x0, y1 - y0, 0.06, (x0 + x1) / 2, (y0 + y1) / 2, 0),
-    ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.1)).map(() => box(pick(rng, st.slab), 0.28, 0.23, 0.01 + rng() * 0.012, x0 + 0.16 + rng() * Math.max(0, x1 - x0 - 0.32), y0 + 0.16 + rng() * Math.max(0, y1 - y0 - 0.32), 0.052, rng() * 0.3)),
-  ];
-}
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (st: Shell, north: boolean, rng: Rng): P => [...floor(st, -H, H, -H, H, rng), ...floor(st, H, 1.5, -H, H, rng), ...floor(st, -H, H, H, 1.5, rng), ...(north ? floor(st, -H, H, -1.5, -H, rng) : [])];
+const floor = flagstones;
 
 // ---------- the roofs ----------
 
@@ -168,12 +160,6 @@ function crest(st: Shell, rng: Rng): P {
   if (st.kind === "howe") return [...stone(0, 0, z - 0.1, 0.55, 0.13, rng, "lichenC"), moss(-0.45, 0.2, z - 0.2, 0.18, rng)];
   return [rod([0, -0.5, z + 0.04], [0, 0.5, z + 0.04], 0.06, 0.06, "boneB", 6), ...[-1, 1].flatMap((k) => tusk([[k * 0.42, 0, z - 0.42], [-k * 0.08, 0, z + 0.14], [-k * 0.3, 0, z + 0.42]], 0.07))];
 }
-
-/** The inner angle of the corner `c` (0 NE, 1 SE). */
-const angle = (st: Shell, c: number, rng: Rng): P => [
-  ...wall(st, c, H + 0.12, 1.5, "stub", rng), ...wall(st, (c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(st, H, c === 1 ? H : -H, rng),
-];
 
 // ---------- the straight rows, one tile long about y = 0 ----------
 
@@ -225,37 +211,22 @@ function end(st: Shell, rng: Rng): P {
   return out;
 }
 
-/** A bend (open east and south): the outer walls on the north and west, their corner, the inner angle. */
-const bend = (st: Shell, rng: Rng, corner = true): P => [
-  ...crossing(st, false, rng),
-  ...wall(st, N, -H + 0.1, -0.5, "stub", rng), ...wall(st, N, -0.5, 0.5, "window", rng), ...wall(st, N, 0.5, 1.5, "plain", rng),
-  ...wall(st, W, -1.5, -0.5, "plain", rng), ...wall(st, W, -0.5, 0.5, "window", rng), ...wall(st, W, 0.5, H - 0.1, "stub", rng),
-  ...(corner ? pier(st, -H, -H, rng) : []), ...angle(st, 1, rng),
-];
+const { bend, tee, partsOf } = frameOf<Shell, Look>(wall, pier, floor, (st) => TEES[st.kind]);
 // the long wall of each T is its own: a portal between two carved slabs; skull windows about a painted hide; a gap and a gate of stones
 const TEES: Record<Shell["kind"], readonly Look[]> = { howe: ["plain", "door", "plain"], lodge: ["window", "plain", "window"], henge: ["breach", "window", "door"] };
-/** A T (open north, east and south): the west wall runs through, the two inner angles. */
-const tee = (st: Shell, rng: Rng): P => [
-  ...crossing(st, true, rng),
-  ...TEES[st.kind].flatMap((l, i) => wall(st, W, -1.5 + i, -0.5 + i, l, rng)),
-  ...angle(st, 0, rng), ...angle(st, 1, rng),
-];
 
-const partsOf = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts => ({
-  End: (rng) => end(st, rng),
-  Line: (rng, at) => row(at, rng),
-  Turn: (rng) => [...bend(st, rng), ...roof(st, [E, S]), ...turnIn(rng)],
-  Fork: (rng) => [...tee(st, rng), ...roof(st, [N, E, S]), ...forkIn(rng)],
-});
+/** A howe, lodge or enclosure: its rows, then what stands on the roof of its bend and of its T. */
+const shellParts = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts =>
+  partsOf(st, end, row, (rng) => [...roof(st, [E, S]), ...turnIn(rng)], (rng) => [...roof(st, [N, E, S]), ...forkIn(rng)]);
 
-export const HOWE_PARTS = partsOf(HOWE, howeRow,
+export const HOWE_PARTS = shellParts(HOWE, howeRow,
   // a stone on the mound where it turns, one where three ways meet
   (rng) => [...stone(0, 0, 1.65, 0.9, 0.2, rng, "lichenC"), ...skull(0, -0.18, 2.15, 1.4, true)],
   (rng) => [...[-0.3, 0.3].flatMap((y) => stone(0, y, 1.62, 0.7, 0.15, rng)), box("lichenB", 0.3, 1.0, 0.17, 0, 0, 2.3)]);
-export const LODGE_PARTS = partsOf(LODGE, lodgeRow,
+export const LODGE_PARTS = shellParts(LODGE, lodgeRow,
   (rng) => [...tusk([[-0.35, -0.35, 2.3], [0, 0, 2.7], [0.25, 0.25, 3.0]], 0.09), ...tusk([[0.35, 0.35, 2.3], [0, 0, 2.7], [-0.25, -0.25, 3.0]], 0.09), ...skull(0, -0.1, 2.55, 1.6, true), ...debris(0.9, 0.9, 0.1, 0.1, rng, 2)],
   (rng) => [cyl("woodB", 0.09, 1.1, 0, 0, 2.3, 7, 0.06), ...skull(0, -0.05, 3.35, 1.8, true), ...bones(0.9, 0.9, 0.1, 0.1, rng, 1)]);
-export const HENGE_PARTS = partsOf(HENGE, hengeRow,
+export const HENGE_PARTS = shellParts(HENGE, hengeRow,
   // the fire in the corner, the old stone where the ways meet
   (rng) => [...embers(-0.45, -0.45, 0.06, rng), ...stone(0.3, -0.55, 0, 0.9, 0.17, rng), ...stone(-0.55, 0.3, 0, 0.75, 0.16, rng, "lichenB"), ...bones(0.2, 0.2, 0.4, 0.4, rng, 5)],
   (rng) => [box("ochre", 1.5, 1.5, 0.012, 0, 0, 0.07, Q / 2), box("trodB", 1.15, 1.15, 0.016, 0, 0, 0.074, Q / 2), ...stone(0, 0, 0, 1.5, 0.34, rng, "granite"), ...skull(0, -0.24, 1.4, 1.8, true), ...embers(-0.6, -0.6, 0.06, rng), ...bones(0.55, 0.55, 0.2, 0.2, rng, 3)]);

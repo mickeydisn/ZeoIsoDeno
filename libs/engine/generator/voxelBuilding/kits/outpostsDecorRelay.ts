@@ -6,15 +6,13 @@ import { box, cyl, flat, type Primitive, rock, rod, type Rng, type Vec3 } from "
 import type { Decor } from "./outpostsDecor.ts";
 import { crates, dish, lampAt, lattice, pipe } from "./outpostsLate.ts";
 import { face035 as face, range } from "./shapes.ts";
+import { dot, patch } from "./outpostsCutShell.ts";
+import { fir } from "./outpostsCutRelay.ts";
 
 type P = Primitive[];
-const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
-const fir = (x: number, y: number, s: number): P => [cyl("fsoot", 0.07 * s, 0.4 * s, x, y, 0, 7), ...range(4).map((i) => cyl(i % 2 ? "rfirB" : "rfir", (0.4 - i * 0.07) * s, 0.6 * s, x, y, (0.28 + i * 0.32) * s, 8, 0.01))];
 const stone = (x: number, y: number, r: number, rng: Rng, z = r * 0.5): Primitive => rock(rng() < 0.5 ? "rbase" : "rbaseB", x, y, z, r, r * 0.9, r * 0.7, rng, 0.3, 0);
 const tuft = (x: number, y: number, rng: Rng, k = 1): Primitive => rock(rng() < 0.5 ? "rmoss" : "rmossB", x, y, 0.05 * k, 0.15 * k, 0.13 * k, 0.09 * k, rng, 0.3, 1);
 const fern = (x: number, y: number, rng: Rng): P => range(6).flatMap((i) => { const a = i + rng(), c = Math.cos(a), s = Math.sin(a); return face(i % 2 ? "rmoss" : "rfirB", [[x, y, 0.02], [x + c * 0.12 - s * 0.05, y + s * 0.12 + c * 0.05, 0.14], [x + c * 0.24, y + s * 0.24, 0.08]], 0.012); });
-/** An irregular patch of ground, round at its corners: no square slab. */
-const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
 /** The floor of the woods. */
 const floor = (w: number, h: number, rng: Rng): P => [...patch("rsoil", w, h, rng), ...range(w * h * 9).map((i) => cyl(i % 3 ? "rmossB" : "rmoss", 0.08 + rng() * 0.11, 0.004, (rng() - 0.5) * (w - 0.45), (rng() - 0.5) * (h - 0.45), 0.008 + i * 0.0001, 8))];
 /** A round of rods, flat at height z. */

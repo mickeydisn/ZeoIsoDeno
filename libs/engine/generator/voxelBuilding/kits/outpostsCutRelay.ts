@@ -11,13 +11,12 @@ import { box, cyl, moved, type Primitive, Q, type Rng, rock, rod, turned, type V
 import { crates, dish, domeOf, lampAt, lattice, pipe } from "./outpostsLate.ts";
 import type { CutBuilding, CutJoined, CutParts } from "./cutKit.ts";
 import { face035 as face, range } from "./shapes.ts";
+import { dot, ring } from "./outpostsCutShell.ts";
 
 type P = Primitive[];
-const ring = (role: string, r: number, x: number, y: number, z: number, h = 0.05, sides = 16): Primitive => cyl(role, r, h, x, y, z, sides);
-const dot = (role: string, x: number, y: number, z: number, r: number): Primitive => rock(role, x, y, z, r, r, r, () => 0.5, 0, 1);
 const beacon = (x: number, y: number, z: number, h: number): P => [rod([x, y, z], [x, y, z + h], 0.022, 0.01, "rsteel", 5), dot("rred", x, y, z + h + 0.02, 0.05)];
 const moss = (x: number, y: number, z: number, rng: Rng, k = 1): Primitive => rock(rng() < 0.5 ? "rmoss" : "rmossB", x, y, z, 0.13 * k, 0.11 * k, 0.05 * k, rng, 0.3, 1);
-const fir = (x: number, y: number, s: number): P => [cyl("fsoot", 0.07 * s, 0.4 * s, x, y, 0, 7), ...range(4).map((i) => cyl(i % 2 ? "rfirB" : "rfir", (0.4 - i * 0.07) * s, 0.6 * s, x, y, (0.28 + i * 0.32) * s, 8, 0.01))];
+export const fir = (x: number, y: number, s: number): P => [cyl("fsoot", 0.07 * s, 0.4 * s, x, y, 0, 7), ...range(4).map((i) => cyl(i % 2 ? "rfirB" : "rfir", (0.4 - i * 0.07) * s, 0.6 * s, x, y, (0.28 + i * 0.32) * s, 8, 0.01))];
 /** A crystal: a six-sided prism and its point. */
 const crystal = (x: number, y: number, z: number, h: number, r: number, role = "rglow"): P => [cyl(role, r, h * 0.7, x, y, z, 6), cyl("rglass", r, h * 0.3, x, y, z + h * 0.7, 6, 0.01)];
 /** A drum of wire lying along x. */

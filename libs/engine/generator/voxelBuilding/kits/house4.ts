@@ -11,8 +11,9 @@ import { rock, rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
 import { beam, box, cyl, type Rng } from "./hameauOutils.ts";
 import type { Profile } from "./house.ts";
-import { courses, crest, type Ends, endsOf, house3, notchCorners, outerSides, ridgeLine, rngOf, roofOver, slab } from "./house3.ts";
+import { courses, crest, type Ends, house3, notchCorners, outerSides, ridgeLine, rngOf, roofOver, slab } from "./house3.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
+import { endsOf } from "./house.ts";
 
 /** The walls' face, the roof over them: those of the tall half-timbered storey. */
 const F = 0.48, Z = 3, PITCH = 1.25, EAVE = 0.11, CAP = PITCH * (1 + EAVE);

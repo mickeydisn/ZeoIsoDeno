@@ -3,11 +3,11 @@
  * halls of rusty brick, gutted kilns of dark stone under low vaults, sheds down to their beams. Walls at x or y = ±H,
  * the same height at every edge of a tile. Each has its wing end and two tall annexes of iron and fire. Pure.
  */
+import { debrisOf, frameOf, plates } from "./dungeonsFrame.ts";
 import { COURSE, H, heap, move, pick, range, THICK, torn } from "./dungeonsRich.ts";
-import { box, cyl, type Primitive, Q, type Rng, rock, rod, spun, turned, type Vec3 } from "./homesTools.ts";
+import { box, cyl, type Primitive, Q, type Rng, rod, spun, turned, type Vec3 } from "./homesTools.ts";
 
 type P = Primitive[];
-type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, W = 3;
@@ -29,8 +29,7 @@ const HALL: Shell = { h: 1.7, posts: 2.15, bricks: ["ox", "oxB", "oxB", "oxB", "
 const KILN: Shell = { h: 1.15, posts: 0, bricks: ["quarryB", "quarryB", "quarry", "slagB"], cap: "cinderB", floor: "quarry", slab: ["soot", "slagB"], gable: 2.0 };
 const SHED: Shell = { h: 0.55, posts: 1.8, bricks: ["slag", "slagB", "quarryB"], cap: "steelB", floor: "quarry", slab: ["quarryB", "sootB"], gable: 1.3 };
 
-const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 8, roles: readonly string[] = ["oxB", "soot", "slag", "quarryB"]): P =>
-  range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.04, 0.1 + rng() * 0.1, 0.09 + rng() * 0.08, 0.08 + rng() * 0.08, rng, 0.45, 0));
+const debris = debrisOf(["oxB", "soot", "slag", "quarryB"], 8, 0.04, [0.1, 0.1, 0.09, 0.08, 0.08, 0.08]);
 
 /** Courses of bricks from x0 to x1 on the line y = -H, up to `top`; sooty toward the head. */
 function bricks(st: Shell, x0: number, x1: number, top: (x: number) => number, rng: Rng, holes: [number, number, number, number][] = []): P {
@@ -93,20 +92,7 @@ function pier(st: Shell, x: number, y: number, rng: Rng, broken = false): P {
   return out;
 }
 
-function floor(st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P {
-  return [
-    box(st.floor, x1 - x0, y1 - y0, 0.06, (x0 + x1) / 2, (y0 + y1) / 2, 0),
-    ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.2)).map(() => box(pick(rng, st.slab), 0.26, 0.22, 0.012 + rng() * 0.012, x0 + 0.15 + rng() * Math.max(0, x1 - x0 - 0.3), y0 + 0.15 + rng() * Math.max(0, y1 - y0 - 0.3), 0.06, rng() * 0.3)),
-  ];
-}
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (st: Shell, north: boolean, rng: Rng): P => [...floor(st, -H, H, -H, H, rng), ...floor(st, H, 1.5, -H, H, rng), ...floor(st, -H, H, H, 1.5, rng), ...(north ? floor(st, -H, H, -1.5, -H, rng) : [])];
-
-/** The inner angle of the corner `c` (0 NE, 1 SE): a short return on each of the two ways that go on, and their pier. */
-const angle = (st: Shell, c: number, rng: Rng): P => [
-  ...wall(st, c, H + 0.12, 1.5, "stub", rng), ...wall(st, (c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(st, c === 0 || c === 1 ? H : -H, c === 1 || c === 2 ? H : -H, rng),
-];
+const floor = (st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P => plates(st, x0, x1, y0, y1, rng, 1.2);
 
 /** A rail on its sleepers along y. */
 const rails = (x: number, y0: number, y1: number): P => [
@@ -216,44 +202,20 @@ function end(st: Shell, rng: Rng): P {
   ];
 }
 
-/** A bend (open east and south): the outer walls on the north and west, their corner, the inner angle. */
-const bend = (st: Shell, rng: Rng, corner = true): P => [
-  ...crossing(st, false, rng),
-  ...wall(st, N, -H + 0.1, -0.5, "stub", rng), ...wall(st, N, -0.5, 0.5, "window", rng), ...wall(st, N, 0.5, 1.5, st === SHED ? "breach" : "plain", rng),
-  ...wall(st, W, -1.5, -0.5, "plain", rng), ...wall(st, W, -0.5, 0.5, "window", rng), ...wall(st, W, 0.5, H - 0.1, "stub", rng),
-  ...(corner ? pier(st, -H, -H, rng) : []), ...angle(st, 1, rng),
-];
-/** A T (open north, east and south): the west wall runs through, the two inner angles. */
-const tee = (st: Shell, rng: Rng): P => [
-  ...crossing(st, true, rng),
-  ...wall(st, W, -1.5, -0.5, "window", rng), ...wall(st, W, -0.5, 0.5, "plain", rng), ...wall(st, W, 0.5, 1.5, "window", rng),
-  ...angle(st, 0, rng), ...angle(st, 1, rng),
-];
-/** The back and the sides of the end of a wing (front to -y), its front left to what stands there. */
-const bay = (st: Shell, rng: Rng): P => {
-  const out: P = [...floor(st, -H, H, -H, 1.5, rng), ...pier(st, -H, -H, rng), ...pier(st, H, -H, rng),
-    ...bricks(st, -H + 0.1, -0.45, torn(-H, -0.45, st.h, 0.4, rng), rng), ...bricks(st, 0.45, H - 0.1, torn(0.45, H, st.h, 0.5, rng), rng)];
-  // (west is seen from south to north, east from north to south)
-  for (const [a, b, look] of [[0.5, H - 0.1, "stub"], [-0.5, 0.5, "window"], [-1.5, -0.5, "plain"]] as const) out.push(...wall(st, W, a, b, look, rng));
-  for (const [a, b, look] of [[0.1 - H, -0.5, "stub"], [-0.5, 0.5, "plain"], [0.5, 1.5, "window"]] as const) out.push(...wall(st, E, a, b, look, rng));
-  return out;
-};
+const { bend, tee, bay: wingBack, partsOf } = frameOf<Shell, Look>(wall, pier, floor, () => ["window", "plain", "window"], (st) => st === SHED ? "breach" : "plain");
+/** The back of the end of a wing, what stands before it left to the caller. */
+const bay = (st: Shell, rng: Rng): P => wingBack(st, rng, () => [
+  ...bricks(st, -H + 0.1, -0.45, torn(-H, -0.45, st.h, 0.4, rng), rng), ...bricks(st, 0.45, H - 0.1, torn(0.45, H, st.h, 0.5, rng), rng),
+]);
 
-const partsOf = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts => ({
-  End: (rng) => end(st, rng),
-  Line: (rng, at) => row(at, rng),
-  Turn: (rng) => [...bend(st, rng), ...turnIn(rng)],
-  Fork: (rng) => [...tee(st, rng), ...forkIn(rng)],
-});
-
-export const FOUNDRY_PARTS = partsOf(HALL, hallRow,
+export const FOUNDRY_PARTS = partsOf(HALL, end, hallRow,
   (rng) => [...truss(0.45, 1.92, 0.5), ...ladle(-0.35, -0.3, 0.06, 1.3, false), box("slagC", 0.4, 0.24, 0.14, 0.45, -0.6, 0.07, 0.4), ...debris(0.1, 0.3, 0.4, 0.4, rng, 6)],
   // the casting floor where the ways meet: its channels and pig moulds
   (rng) => [box("soot", 0.9, 0.9, 0.05, 0, 0, 0.06), box("molten", 0.1, 0.8, 0.012, 0, 0, 0.11), ...[-0.25, 0.05, 0.3].map((y) => box("moltenB", 0.56, 0.08, 0.012, 0, y, 0.112)), ...debris(-0.6, 0.5, 0.25, 0.3, rng, 5)]);
-export const KILN_PARTS = partsOf(KILN, kilnRow,
+export const KILN_PARTS = partsOf(KILN, end, kilnRow,
   (rng) => [...dome(-0.3, -0.3, 0.6, false, rng), ...debris(0.6, -0.6, 0.25, 0.25, rng, 5)],
   (rng) => [...dome(0, 0, 0.62, true, rng), ...shaft(-0.65, -0.65, 0.06, 0.2, 1.4, "quarryB")]);
-export const SHED_PARTS = partsOf(SHED, shedRow,
+export const SHED_PARTS = partsOf(SHED, end, shedRow,
   (rng) => [rod([-H, -H, 1.8], [H, H, 1.8], 0.055, 0.055, "soot", 4), rod([0, 0, 1.8], [-H, H, 1.8], 0.045, 0.045, "steelB", 4), ...cog(-0.35, -0.35, 0.07, 0.34, "ox"), ...debris(0.2, 0.1, 0.5, 0.5, rng, 7, ["oxC", "steel", "hazard", "quarry"])],
   (rng) => [rod([-H, -H, 1.8], [H, H, 1.8], 0.055, 0.055, "soot", 4), rod([-H, H, 1.8], [0.3, -0.3, 1.8], 0.055, 0.055, "soot", 4), ...range(3).map((i) => box(i === 1 ? "steel" : "oxC", 0.8, 0.22, 0.14, -0.35, -0.3 + i * 0.3, 0.07, 0.1)), ...debris(0.4, 0.3, 0.3, 0.4, rng, 6, ["oxC", "steelB", "hazard"])]);
 

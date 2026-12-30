@@ -9,7 +9,8 @@ import { turnPrim } from "../parts.ts";
 import type { TileShape } from "../types.ts";
 import { rock, rod } from "./camp.ts";
 import { barrel, beam, box, cyl, moved, type Rng, trunk } from "./hameauOutils.ts";
-import { type Ends, endsOf, outerSides, slab } from "./house3.ts";
+import { type Ends, outerSides, slab } from "./house3.ts";
+import { endsOf } from "./house.ts";
 
 export interface HallRoof {
   /** Tiles from the front of the hall to its back. */

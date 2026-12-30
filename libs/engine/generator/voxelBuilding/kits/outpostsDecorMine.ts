@@ -3,13 +3,11 @@
  * -h/2 to h/2, fronts to -y. Listed by outpostsDecor.ts; the outpost generator does not build them. Pure.
  */
 import { box, cyl, flat, moved, type Primitive, rock, rod, type Rng, turned, type Vec3 } from "./homesTools.ts";
-import { dot, face, type P, pennant, pyramid, range } from "./outpostsCutShell.ts";
+import { dot, face, type P, pennant, pyramid, range, patch } from "./outpostsCutShell.ts";
 import { barrel, basket, blocks, cart, chimney, CRAG, lantern, logs, lump, ore, ORES, pick, rails, sack, shovel, spoil, STONES, wheel } from "./outpostsCutMine.ts";
 import type { Decor } from "./outpostsDecor.ts";
 
 const TAU = Math.PI * 2;
-/** An irregular patch of ground, round at its corners: no square slab. */
-const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
 /** Trodden gravel with its darker patches and pebbles. */
 const soil = (w: number, h: number, rng: Rng): P => [...patch("gravel", w, h, rng), ...range(w * h * 7).map((i) => flat(i % 4 ? "gravelB" : "roughB", 0.07 + rng() * 0.12, 0.014 + i * 0.00008, 0.003, 8, (rng() - 0.5) * (w - 0.4), (rng() - 0.5) * (h - 0.4))),
   ...range(w * h * 3).map((i) => rock(STONES[i % 3], (rng() - 0.5) * (w - 0.2), (rng() - 0.5) * (h - 0.2), 0.02, 0.04, 0.035, 0.03, rng, 0.3, 0))];

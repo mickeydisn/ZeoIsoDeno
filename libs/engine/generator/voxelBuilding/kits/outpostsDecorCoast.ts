@@ -3,13 +3,11 @@
  * from -h/2 to h/2, fronts to -y. Listed by outpostsDecor.ts; the outpost generator does not build them. Pure.
  */
 import { box, cyl, flat, type Primitive, rock, rod, type Rng, type Vec3 } from "./homesTools.ts";
-import { cone, dot, face, type P, pennant, pyramid, range } from "./outpostsCutShell.ts";
+import { cone, dot, face, type P, pennant, pyramid, range, patch } from "./outpostsCutShell.ts";
 import type { Decor } from "./outpostsDecor.ts";
 
 const TAU = Math.PI * 2;
 const ring = (role: string, x: number, y: number, z: number, r: number, k: number, n = 14): P => range(n).map((i) => { const p = (j: number): Vec3 => [x + Math.cos(j / n * TAU) * r, y + Math.sin(j / n * TAU) * r, z]; return rod(p(i), p(i + 1), k, k, role, 5); });
-/** An irregular patch of ground, round at its corners: no square slab. */
-const patch = (role: string, w: number, h: number, rng: Rng): P => range(w * 2).flatMap((i) => range(h * 2).map((j) => flat(role, 0.25 + rng() * 0.09, 0.001 + (i * 7 + j) * 0.00009, 0.004, 9, (-w / 2 + 0.25 + i * 0.5) * (0.9 + rng() * 0.08), (-h / 2 + 0.25 + j * 0.5) * (0.9 + rng() * 0.08), rng() * 3)));
 /** The sand of the strand with its darker patches and a few grains of salt. */
 const strand = (w: number, h: number, rng: Rng): P => [...patch("strand", w, h, rng), ...range(w * h * 7).map((i) => flat(i % 5 ? "strandB" : "saltB", 0.07 + rng() * 0.12, 0.014 + i * 0.00008, 0.003, 8, (rng() - 0.5) * (w - 0.4), (rng() - 0.5) * (h - 0.4)))];
 const tuft = (x: number, y: number, rng: Rng): P => range(9).map(() => { const a = x + (rng() - 0.5) * 0.16, b = y + (rng() - 0.5) * 0.16; return rod([a, b, 0], [a + (rng() - 0.5) * 0.14, b, 0.16 + rng() * 0.18], 0.015, 0.004, "marram", 4); });

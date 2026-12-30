@@ -6,9 +6,9 @@ import { box, cyl, type Primitive, rock, rod, type Rng, type Vec3 } from "./home
 import type { Decor } from "./outpostsDecor.ts";
 import { crates, lampAt, pipe } from "./outpostsLate.ts";
 import { face03 as face, range } from "./shapes.ts";
+import { dot } from "./outpostsCutShell.ts";
 
 type P = Primitive[];
-const dot = (role: string, x: number, y: number, z: number, r: number, h = r): Primitive => rock(role, x, y, z, r, r, h, () => 0.5, 0, 1);
 /** A ring of rods: flat, or tipped by `tilt` about x then turned by `yaw`. */
 const hoop = (role: string, x: number, y: number, z: number, r: number, k = 0.025, tilt = 0, yaw = 0, n = 20): P => {
   const at = (i: number): Vec3 => {

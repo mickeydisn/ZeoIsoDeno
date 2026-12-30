@@ -190,3 +190,8 @@ export function roofPrims(roof: ParamTree, shape: TileShape, z0: number, seed: n
   if (kind === "hip" && roof.panels === "solar") out.push(...solarPanels(shape, pitch, z1, cap, eave, 0.07, 0.02));
   return out;
 }
+
+/** The first open side, the face a shop looks out of; -1 when none is. */
+export const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
+/** Which ends of the run along side `s` are open. */
+export const endsOf = (shape: TileShape, s: number): { w: boolean; e: boolean } => ({ w: isOuter(shape.sides[(s + 3) % 4]), e: isOuter(shape.sides[(s + 1) % 4]) });

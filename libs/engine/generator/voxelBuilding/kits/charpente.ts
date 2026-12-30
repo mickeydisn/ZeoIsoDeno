@@ -14,7 +14,7 @@ import { lookOf } from "./craft.ts";
 import { farm2 } from "./farm.ts";
 import { fenceAlongN } from "./fence.ts";
 import { barrel, box, cyl, gable, moved, post, sack, trunk, turned, type Rng } from "./hameauOutils.ts";
-import { roofHulls, roofProfile } from "./house.ts";
+import { roofHulls, roofProfile, front, endsOf } from "./house.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 
 const EAVE = 0.1, DOOR = 0.69;
@@ -34,8 +34,6 @@ interface Ends {
   w: boolean;
   e: boolean;
 }
-
-const endsOf = (shape: TileShape, s: number): Ends => ({ w: isOuter(shape.sides[(s + 3) % 4]), e: isOuter(shape.sides[(s + 1) % 4]) });
 
 const window2 = (x: number, z: number, w: number, h: number, frame: string, shutter?: string, lit = false): Primitive[] => [
   box(frame, w + 0.07, 0.05, h + 0.07, x, -0.5, z - 0.035), box(lit ? "lit" : "glass", w, 0.05, h, x, -0.512, z),
@@ -184,9 +182,6 @@ const HOUSES: Record<Kind, { side: typeof cabinSide; roof: Roof }> = {
   lodge: { side: lodgeSide, roof: { z: 2, pitch: 0.95, role: "shingle", alt: "shingleB", courses: 4, battens: "" } },
   hall: { side: hallSide, roof: { z: 3, pitch: 1.05, role: "tar", alt: "tarB", courses: 1, battens: "tarShine" } },
 };
-
-/** The camera's sides first. */
-const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
 
 function houseTile(kind: Kind, shape: TileShape, v: number, rng: Rng): Primitive[] {
   const { side, roof } = HOUSES[kind], top = roof.z + roof.pitch * (0.5 + EAVE);

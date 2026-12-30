@@ -4,12 +4,12 @@
  * concrete under their slabs, an instrument field of blue screens in red frames. Walls at x or y = ±H, the same height
  * at every edge of a tile. Each has its wing end and two tall annexes. Pure.
  */
+import { debrisOf, frameOf, hoop, plates } from "./dungeonsFrame.ts";
 import { H, pick, range, THICK, torn } from "./dungeonsRich.ts";
 import { box, cyl, type Primitive, Q, type Rng, rock, rod, turned, type Vec3 } from "./homesTools.ts";
 import { face05 as face, frustum, orb } from "./shapes.ts";
 
 type P = Primitive[];
-type Parts = Readonly<Record<string, (rng: Rng, at: number) => P>>;
 
 /** Sides as quarter turns from the wall seen along -y. */
 const N = 0, E = 1, W = 3;
@@ -27,11 +27,7 @@ const LAB: Shell = { kind: "lab", h: 1.25, floor: "concC", slab: ["whiteD", "con
 const CASE: Shell = { kind: "casemate", h: 0.85, floor: "padB", slab: ["pad", "concB"] };
 const FIELD: Shell = { kind: "field", h: 1.1, floor: "concB", slab: ["conc", "padB"] };
 
-const debris = (x: number, y: number, rx: number, ry: number, rng: Rng, n = 8, roles: readonly string[] = ["concB", "whiteD", "orange7", "pad"]): P =>
-  range(n).map((i) => rock(pick(rng, roles), x + (rng() - 0.5) * 2 * rx, y + (rng() - 0.5) * 2 * ry, 0.1 + (i % 3) * 0.04, 0.09 + rng() * 0.09, 0.08 + rng() * 0.08, 0.07 + rng() * 0.07, rng, 0.45, 0));
-/** A ring of rods: flat at `z` about (x, y). */
-const hoop = (x: number, y: number, z: number, r: number, t: number, role: string, n = 12): P =>
-  range(n).map((i) => { const a = i * 6.283 / n, b = (i + 1) * 6.283 / n; return rod([x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z], t, t, role, 4); });
+const debris = debrisOf(["concB", "whiteD", "orange7", "pad"], 8, 0.04, [0.09, 0.09, 0.08, 0.08, 0.07, 0.07]);
 /** A ring standing in the face -y. */
 const eye = (x: number, y: number, z: number, r: number, t: number, role: string, n = 12): P =>
   range(n).map((i) => { const a = i * 6.283 / n, b = (i + 1) * 6.283 / n; return rod([x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], t, t, role, 6); });
@@ -138,20 +134,7 @@ function pier(st: Shell, x: number, y: number): P {
   return [box("conc", 0.4, 0.4, 0.36, x, y, 0), box("gantry", 0.22, 0.22, st.h + 0.02, x, y, 0.36), box("whiteB", 0.3, 0.3, 0.07, x, y, st.h + 0.38), orb("cyan", x, y, st.h + 0.53, 0.09)];
 }
 
-function floor(st: Shell, x0: number, x1: number, y0: number, y1: number, rng: Rng): P {
-  return [
-    box(st.floor, x1 - x0, y1 - y0, 0.06, (x0 + x1) / 2, (y0 + y1) / 2, 0),
-    ...range(Math.ceil((x1 - x0) * (y1 - y0) * 1.1)).map(() => box(pick(rng, st.slab), 0.26, 0.22, 0.012 + rng() * 0.012, x0 + 0.15 + rng() * Math.max(0, x1 - x0 - 0.3), y0 + 0.15 + rng() * Math.max(0, y1 - y0 - 0.3), 0.06, rng() * 0.3)),
-  ];
-}
-/** The floor of a whole 3x3 open to the east and south, and to the north when `north`. */
-const crossing = (st: Shell, north: boolean, rng: Rng): P => [...floor(st, -H, H, -H, H, rng), ...floor(st, H, 1.5, -H, H, rng), ...floor(st, -H, H, H, 1.5, rng), ...(north ? floor(st, -H, H, -1.5, -H, rng) : [])];
-
-/** The inner angle of the corner `c` (0 NE, 1 SE). */
-const angle = (st: Shell, c: number, rng: Rng): P => [
-  ...wall(st, c, H + 0.12, 1.5, "stub", rng), ...wall(st, (c + 1) % 4, -1.5, -H - 0.12, "stub", rng),
-  ...pier(st, c === 0 || c === 1 ? H : -H, c === 1 || c === 2 ? H : -H),
-];
+const floor = plates;
 
 /** What is left of the curved shell of a laboratory on one side (`side` -1 west, 1 east), from y = a to b. */
 const shell = (side: number, a: number, b: number, n = 3): P => {
@@ -265,47 +248,24 @@ function end(st: Shell, rng: Rng): P {
   return out;
 }
 
-/** A bend (open east and south): the outer walls on the north and west, their corner, the inner angle. */
-const bend = (st: Shell, rng: Rng, corner = true): P => [
-  ...crossing(st, false, rng),
-  ...wall(st, N, -H + 0.1, -0.5, "stub", rng), ...wall(st, N, -0.5, 0.5, "window", rng), ...wall(st, N, 0.5, 1.5, "plain", rng),
-  ...wall(st, W, -1.5, -0.5, "plain", rng), ...wall(st, W, -0.5, 0.5, "window", rng), ...wall(st, W, 0.5, H - 0.1, "stub", rng),
-  ...(corner ? pier(st, -H, -H) : []), ...angle(st, 1, rng),
-];
+const { bend, tee, bay: wingBack, partsOf } = frameOf<Shell, Look>(wall, pier, floor, (st) => TEES[st.kind]);
 // the long wall of each T is its own: glass about a door; a slit between striped flanks; a white screen, a gap, a blue one
 const TEES: Record<Shell["kind"], readonly Look[]> = { lab: ["window", "door", "window"], casemate: ["plain", "window", "plain"], field: ["plain", "breach", "window"] };
-/** A T (open north, east and south): the west wall runs through, the two inner angles. */
-const tee = (st: Shell, rng: Rng): P => [
-  ...crossing(st, true, rng),
-  ...TEES[st.kind].flatMap((l, i) => wall(st, W, -1.5 + i, -0.5 + i, l, rng)),
-  ...angle(st, 0, rng), ...angle(st, 1, rng),
-];
-/** The back and the sides of the end of a wing (front to -y), its front left to what stands there. */
-const bay = (st: Shell, rng: Rng): P => {
+/** The back of the end of a wing, what stands before it left to the caller. */
+const bay = (st: Shell, rng: Rng): P => wingBack(st, rng, () => {
   const low = st.kind === "casemate" ? blocks : panels, h = st.kind === "field" ? 0.35 : st.h * 0.75;
-  const out: P = [...floor(st, -H, H, -H, 1.5, rng), ...pier(st, -H, -H), ...pier(st, H, -H),
-    ...low(-H + 0.1, -0.6, torn(-H, -0.6, h, 0.5, rng), rng), ...low(0.6, H - 0.1, torn(0.6, H, h, 0.5, rng), rng)];
-  for (const [a, b, look] of [[0.5, H - 0.1, "stub"], [-0.5, 0.5, "window"], [-1.5, -0.5, "plain"]] as const) out.push(...wall(st, W, a, b, look, rng));
-  for (const [a, b, look] of [[0.1 - H, -0.5, "stub"], [-0.5, 0.5, "plain"], [0.5, 1.5, "window"]] as const) out.push(...wall(st, E, a, b, look, rng));
-  return out;
-};
-
-const partsOf = (st: Shell, row: (look: number, rng: Rng) => P, turnIn: (rng: Rng) => P, forkIn: (rng: Rng) => P): Parts => ({
-  End: (rng) => end(st, rng),
-  Line: (rng, at) => row(at, rng),
-  Turn: (rng) => [...bend(st, rng), ...turnIn(rng)],
-  Fork: (rng) => [...tee(st, rng), ...forkIn(rng)],
+  return [...low(-H + 0.1, -0.6, torn(-H, -0.6, h, 0.5, rng), rng), ...low(0.6, H - 0.1, torn(0.6, H, h, 0.5, rng), rng)];
 });
 
-export const LAB_PARTS = partsOf(LAB, labRow,
+export const LAB_PARTS = partsOf(LAB, end, labRow,
   (rng) => [...shell(-1, -1.0, 0.45), ...vat(-0.5, -0.55), ...vat(-0.05, -0.65), ...vat(-0.65, -0.05, true), ...bench(0.45, 0.35, -0.7), ...debris(0.2, 0.2, 0.45, 0.45, rng, 6)],
   // the table of the model, its lit globe
   (rng) => [cyl("navyB", 0.62, 0.34, 0, 0, 0.06, 12), cyl("white", 0.7, 0.07, 0, 0, 0.4, 12), cyl("cyan", 0.45, 0.02, 0, 0, 0.47, 12), orb("cyanB", 0, 0, 0.82, 0.24), ...hoop(0, 0, 0.82, 0.38, 0.025, "orange7", 12), ...bench(0.65, 0.75, 0.6), ...bench(0.65, -0.75, -0.6), ...debris(-0.65, 0.75, 0.2, 0.2, rng, 4)]);
-export const CASEMATE_PARTS = partsOf(CASE, casemateRow,
+export const CASEMATE_PARTS = partsOf(CASE, end, casemateRow,
   (rng) => [...lid(-1, -1.0, 0.4), ...crate(-0.1, -0.7, 0.06, 0.3), ...crate(0.3, -0.62, 0.06, -0.2, "whiteD"), ...crate(0.08, -0.66, 0.32, 0.8, "cyanB"), ...debris(0.3, 0.4, 0.4, 0.35, rng, 8, ["conc", "concC", "pad"])],
   // the map table of the command, its lamps
   () => [box("pad", 1.3, 1.3, 0.3, 0, 0, 0.06), box("concC", 1.45, 1.45, 0.09, 0, 0, 0.36), box("navy", 1.05, 1.05, 0.02, 0, 0, 0.45), ...[0.18, 0.36].flatMap((r) => hoop(0, 0, 0.49, r, 0.02, "cyan", 14)), orb("orange7", 0.18, 0.12, 0.54, 0.08), ...crate(-0.7, 0.9, 0.06, 0.4, "whiteD"), ...crate(0.8, -0.85, 0.06, -0.3)]);
-export const FIELD_PARTS = partsOf(FIELD, fieldRow,
+export const FIELD_PARTS = partsOf(FIELD, end, fieldRow,
   (rng) => [...solar(-0.4, -0.4, 1.0, -1, 0.95, 0.95), ...rack(0.5, -0.65, 0.65, 0.2), ...rack(-0.65, 0.5, 0.5, -0.3), ...debris(0.3, 0.3, 0.45, 0.45, rng, 6, ["whiteD", "navyB", "gantry", "conc"])],
   // where the cables of the array meet
   (rng) => [cyl("conc", 0.75, 0.12, 0, 0, 0.06, 8), cyl("white", 0.42, 0.45, 0, 0, 0.18, 8), cyl("cyan", 0.44, 0.07, 0, 0, 0.42, 8), cyl("orange7", 0.3, 0.14, 0, 0, 0.63, 8), ...[[1, 0], [0, 1], [0, -1]].map(([x, y]) => rod([x * 0.35, y * 0.35, 0.14], [x * 1.5, y * 1.5, 0.14], 0.08, 0.08, "orange7", 6)), ...rack(0.7, 0.7, 0.55), ...debris(-0.7, -0.65, 0.2, 0.2, rng, 4)]);
