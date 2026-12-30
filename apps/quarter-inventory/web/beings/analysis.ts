@@ -40,7 +40,6 @@ export function beings(rules: Rules): Thing[] {
   const trains = mono ? [
     rail("locomotive", "Locomotive du monorail", "locomotives", "Tire les wagons sur la voie.", mono.train),
     rail("wagon", "Wagon à conteneurs", "conteneurs", "Porte les marchandises."),
-    thing({ id: "etre:vieux_train", name: "Ancien train", group: "Trains", text: ["Dessins de l’ancien train, remplacé par le monorail."], pics: [{ sheet: "Train", label: "monorail_trainFront" }], unused: true }),
   ] : [];
   return [hero, ...people, ...animals, ...boats, ...carriers, ...trains];
 }
