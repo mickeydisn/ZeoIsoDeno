@@ -24,6 +24,7 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 | `history.ts` | the history kept in a save: goods over time, stocks that rise, dips, built then removed | `history.ts <save.json> [--short|--log|--item=]` | works |
 | `waits.ts` | long waits of a long game | `waits.ts <folder>` | works |
 | `roundTable.ts` | the report table of a full round | `roundTable.ts <round> [<last round>]` | works |
+| `diagnose.ts` | what blocks the rounds, short, in French (waits.ts blocks, anomalies; `--block=<n>`) | `diagnose.ts <round> [older rounds...]` | works |
 | `stages.ts` | a game against its graph (writes etapes.md) | `stages.ts <folder>...` | not tried |
 | `journal.ts` | remakes the report of a cut run | `journal.ts <folder>` | not tried |
 | `gaps.ts` | long moments with nothing new | `gaps.ts [seed] [first] [last]` | needs reference games |
