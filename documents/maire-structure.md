@@ -19,6 +19,7 @@ mayor/
 - **Ajouter une idée** : un fichier (ou une fonction) dans `wish/`, une ligne dans `wish/list.ts`.
 - **Ajouter un moyen** : un `Lever` (`lever/lever.ts`) dans un fichier de `lever/`, et son nom dans une ligne de `lever/ways.ts` (un objet manque, par cause) ou de `lever/forNeed.ts` (un besoin des habitants).
 - **Ajouter un travail des mains** : une ligne dans `act/jobs.ts`.
+- **Condition de départ d'un atelier** (premières bêtes, graines) : son travail est en tête de `act/jobs.ts` ; tant qu'elle manque, 1 personne et pas d'agrandissement (`roomOf`, `know/chain.ts`).
 - **Changer un réglage** : `know/habits.ts`, rangé par étage (`know`, `lever` et `act` dans `know/habits/`). On l'essaie sans toucher au code avec `--set=wish.links=8`.
 - Aucune décision ne lit le texte d'un libellé : elle lit des champs (`topic`, `sort`, `build`, `item`).
 

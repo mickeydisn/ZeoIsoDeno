@@ -1,7 +1,7 @@
 /** What must hold in a town that was once blocked. Each invariant asks the mayor's own functions; none copies his rules. */
 import { placesOf, wantedOf } from "../../../libs/engine/game/conf.ts";
 import type { Brain } from "../../../libs/engine/game/mayor/brain.ts";
-import { spent } from "../../../libs/engine/game/mayor/know/chain.ts";
+import { beastless, spent } from "../../../libs/engine/game/mayor/know/chain.ts";
 import { causeOf, makersOf, ordered } from "../../../libs/engine/game/mayor/know/forecast.ts";
 import { makerOf } from "../../../libs/engine/game/mayor/know/plan.ts";
 import { great, quest } from "../../../libs/engine/game/mayor/lever/goals.ts";
@@ -166,6 +166,11 @@ export const theAwaitedIsNotStuck: Invariant = (_s, { brain, start }) => {
   return out;
 };
 
+export const anAwaitedPenHasBeasts: Invariant = (_s, { brain }) => {
+  const k = brain.know;
+  return waited(brain).flatMap((item) => makersOf(k, item).filter((q) => q.built && beastless(k.p.def(q.build), q)).map((q) => ({ short: name(brain, item), why: `${name(brain, item)} attendu : enclos ${q.id} sans bête` })));
+};
+
 export const INVARIANTS: [string, Invariant][] = [
   ["bien attendu ouvert", aWaitedGoodIsNeverAllShut],
   ["minerai : acte", aMissingOreHasAnActOrAnObstacle],
@@ -174,4 +179,5 @@ export const INVARIANTS: [string, Invariant][] = [
   ["habitants", peopleWantedFollowTheWork],
   ["sans balancement", nothingSwings],
   ["attendu logé", theAwaitedIsNotStuck],
+  ["enclos peuplé", anAwaitedPenHasBeasts],
 ];

@@ -1,5 +1,7 @@
 /** What the chains are made of today: the mines that are dug out, what is waited for down to the raw things, the real pace of a trade. */
+import { placesOf } from "../../conf.ts";
 import { reachOf } from "../../goods/flows.ts";
+import { headsOf, PAIR } from "../../work/herds.ts";
 import { centerOf } from "../../roads/graph.ts";
 import { extractorOf } from "../../sites/levels.ts";
 import { POCKET } from "../../day/nourriture.ts";
@@ -25,6 +27,11 @@ export function spent(p: Hands, q: Placed): boolean {
   }
   return !!ex?.restPerMin && !!p.world.view.near && reachOf(p.s, p.rules, centerOf(q), ex, p.world.view).pieces <= 2 * POCKET;
 }
+
+/** A pen still waiting for its first pair: it cannot run. */
+export const beastless = (def: BuildDef, q: Placed): boolean => !!def.herd && headsOf(q, def.herd) < PAIR;
+/** People a post takes: one at most where the workshop cannot run yet. */
+export const roomOf = (p: Hands, q: Placed): number => beastless(p.def(q.build), q) ? 1 : placesOf(p.def(q.build), q);
 
 /** The quarters whose posts a train empties, with what it takes there. */
 export function served(s: GameState): Map<number, Set<string>> {

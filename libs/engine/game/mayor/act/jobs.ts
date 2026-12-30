@@ -29,6 +29,8 @@ export function jobs(c: Crew): Job[] {
     { name: "aside", run: () => chores.aside() },
     // with no seed left nothing grows back: a few minutes of its hands save days
     { name: "seeds", run: () => chores.seeds() },
+    // what a workshop needs to start at all (its first beasts) passes before every other job
+    { name: "herds", run: () => each(c, (q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HABITS.every.herdAgain), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))) },
     // what holds the age back and lies far away comes before the pieces of the quarters
     { name: "haul for the age", run: () => out.haul(true) },
     { name: "dig", run: () => chores.dig() },
@@ -39,7 +41,6 @@ export function jobs(c: Crew): Job[] {
     { name: "grow", run: () => chores.grow() },
     { name: "hamlets", run: () => c.hamlets.tend() },
     { name: "rises", run: () => each(c, (q) => !!q.rise?.due.length && !p.land.isOutpost(q), (q) => p.bringRise(q)) },
-    { name: "herds", run: () => each(c, (q) => !!p.def(q.build).herd && !memory.rests(`herd ${q.id}`, HABITS.every.herdAgain), (q) => (memory.mark(`herd ${q.id}`), p.herd(q))) },
     { name: "haul", run: () => out.haul() },
     { name: "sow", run: () => chores.sow() },
     { name: "rope", run: () => chores.rope() },

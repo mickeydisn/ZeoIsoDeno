@@ -13,7 +13,7 @@ import { tableBuilds } from "../../work/tableWork.ts";
 import type { BuildDef, Placed } from "../../types.ts";
 import { dist } from "../../common.ts";
 import { tradeOf } from "../place/gates.ts";
-import { gone, served, spent } from "./chain.ts";
+import { gone, roomOf, served, spent } from "./chain.ts";
 import { feeds, stretches, supplied } from "./daily.ts";
 import { makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
@@ -177,7 +177,7 @@ export class Posts {
         const rides = !!q.part && !!p.def(q.build).extractor && !!trains.get(q.part.of)?.has(p.def(q.build).extractor!.item);
         (p.land.isOutpost(q) || rides ? far : city).push(q);
       }
-      const places = city.reduce((n, q) => n + placesOf(p.def(q.build), q), 0), away = far.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
+      const places = city.reduce((n, q) => n + roomOf(p, q), 0), away = far.reduce((n, q) => n + roomOf(p, q), 0);
       const hungry = food > 0 && larder.share > 0;
       const want = !useful ? 0 : hungry ? places : Math.min(places, Math.max(1, Math.ceil(hands - away - 0.15)));
       const rank = hungry ? HUNGRY : first ? AWAITED : food ? FOOD : asked ? BILL : KEPT;
@@ -205,7 +205,7 @@ export class Posts {
       } else others += k.crew(q);
     }
 
-    let left = p.s.citizens.length - carried - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + placesOf(p.def(q.build), q), 0) : 0), 0);
+    let left = p.s.citizens.length - carried - others - fixed - trades.reduce((n, x) => n + (x.useful ? x.far.reduce((m, q) => m + roomOf(p, q), 0) : 0), 0);
     // one person for each trade first, then the rest
     for (const x of trades) if (x.want && left > 0) x.given = 1, left--;
     for (const full of [false, true]) {
@@ -218,11 +218,11 @@ export class Posts {
     for (const x of trades) {
       const crews = x.city.map(() => 0);
       for (let n = x.given, i = 0, full = 0; n > 0 && full < crews.length; i = (i + 1) % crews.length) {
-        if (crews[i] < placesOf(p.def(x.city[i].build), x.city[i])) crews[i]++, n--, full = 0;
+        if (crews[i] < roomOf(p, x.city[i])) crews[i]++, n--, full = 0;
         else full++;
       }
       x.city.forEach((q, i) => table.set(q.id, this.post(q, crews[i], x, was.get(q.id), review)));
-      for (const q of x.far) table.set(q.id, this.post(q, x.useful ? placesOf(p.def(q.build), q) : 0, x, was.get(q.id), review));
+      for (const q of x.far) table.set(q.id, this.post(q, x.useful ? roomOf(p, q) : 0, x, was.get(q.id), review));
     }
 
     const places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);

@@ -8,7 +8,7 @@ import { Next } from "./quarters/next.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { HABITS } from "../know/habits.ts";
-import { served } from "../know/chain.ts";
+import { beastless, served } from "../know/chain.ts";
 import type { Hands } from "../act/hands.ts";
 import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
@@ -27,6 +27,9 @@ export class Quarters extends Next {
    */
   more(ways: Way[], most = 1, near?: Point): Act | null {
     const { p } = this;
+    // a pen still waiting for its first beasts is not made bigger, nor doubled
+    const idle = ways.find((w) => p.s.placed.some((q) => q.build === w.kind.gives?.work?.build && q.built && beastless(p.def(q.build), q)));
+    if (idle) return { do: "wait", what: `${idle.grow.id} beasts` };
     const before = this.ahead(ways, near);
     if (before) return before;
     let wait: Act | null = null, study: Study | null = null, dear: Act | null = null, rise: Act | null = null;
