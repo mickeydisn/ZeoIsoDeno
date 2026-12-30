@@ -57,9 +57,9 @@ export class Brain {
   thought = 0;
 
   /** `config`: the wishes and jobs it has (config.ts); absent: all the usual ones. */
-  constructor(readonly p: Hands, config?: Pick<MayorConfig, "wishes" | "jobs">) {
+  constructor(readonly p: Hands, config?: Pick<MayorConfig, "wishes" | "jobs" | "goals">) {
     loadHabits(p.rules);
-    const know = this.know = new Knowledge(p);
+    const know = this.know = new Knowledge(p, config?.goals === "path");
     this.needs = new Needs(know);
     this.out = new Outposts(know);
     this.chores = new Chores(know, this.out);

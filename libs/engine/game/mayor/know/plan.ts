@@ -19,6 +19,12 @@ import { costOf } from "./ways.ts";
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
 export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
 
+/** The great works of this age that do not stand; in the last age, the launchpad. */
+export function greatWorks(p: Hands): BuildDef[] {
+  const all = p.rules.builds.filter((b) => b.ageUp === p.s.age + 1);
+  return (all.length ? all : p.rules.builds.filter((b) => b.role === "launchpad")).filter((b) => !p.all(b.id).some((q) => q.built));
+}
+
 export interface Bill {
   /** The great works of this age that do not stand, in the order they open. */
   monuments: BuildDef[];
@@ -96,9 +102,7 @@ export function makerOf(p: Hands, item: string, trades = new Set(p.s.placed.map(
 /** `extra`: what is wanted now (stacks, beyond what is held); `studies`: researches wanted now; `goals`: the quests of the age. */
 export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goals: ObjectiveDef[] = []): Bill {
   const { rules, s } = p, factor = difficultyOf(s, rules).cost, trades = new Set(s.placed.map((q) => tradeOf(p.def(q.build))));
-  const built = (b: BuildDef) => p.all(b.id).some((q) => q.built);
-  const all = rules.builds.filter((b) => b.ageUp === s.age + 1);
-  const monuments = (all.length ? all : rules.builds.filter((b) => b.role === "launchpad")).filter((b) => !built(b));
+  const monuments = greatWorks(p);
   const need = new Map<string, number>(), minutes = new Map<string, number>(), pool = new Map<string, number>(), makers = new Map<string, Maker | null>();
   const missing = new Map<string, BuildDef>(), unlocks: UnlockDef[] = [], recipes = new Map<string, Map<string, number>>();
   const times = (list: Stack[], f = factor) => list.map((x) => ({ id: x.id, n: Math.max(1, Math.round(x.n * f)) }));

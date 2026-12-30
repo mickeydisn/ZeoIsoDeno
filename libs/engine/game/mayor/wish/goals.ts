@@ -30,6 +30,6 @@ export const monuments: Wisher = function* ({ k, needs, x }) {
   // (at once when what feeds the city waits for it)
   for (const m of k.bill.monuments) {
     const feeds = m.id === needs.food.opens;
-    if (!k.p.all(m.id).length && (k.goals.length <= HABITS.wish.lastQuests || x.told > HABITS.wish.questLasts || k.age >= HABITS.wish.workFrom || feeds)) yield { topic: "monument", why: "great work", worth: feeds ? WORTH.quest(x) : WORTH.work(x), act: () => great(k, m) };
+    if (!k.p.all(m.id).length && (k.path || k.goals.length <= HABITS.wish.lastQuests || x.told > HABITS.wish.questLasts || k.age >= HABITS.wish.workFrom || feeds)) yield { topic: "monument", why: "great work", worth: feeds || k.path ? WORTH.quest(x) : WORTH.work(x), act: () => great(k, m) };
   }
 };

@@ -76,7 +76,12 @@ export class Knowledge extends City {
   /** Since when there are more people than wanted: a moment of it does not count. */
   private idleFrom = 0;
 
-  constructor(p: Hands) {
+  /** Only what the great work takes, the quests left aside; from age 2: the quests of age 1 make the first tools. */
+  get path(): boolean {
+    return this.toPath && this.p.s.age >= 2;
+  }
+
+  constructor(p: Hands, private readonly toPath = false) {
     super(p);
     this.hauls = new Hauls(p);
     this.daily = new Daily(p, () => this.bill ? this.raws() : []);

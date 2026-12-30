@@ -32,6 +32,8 @@ export interface MayorDef {
   wishes?: string[];
   jobs?: string[];
   duties: Duty[];
+  /** What it works for: the quests of the age (absent), or only what the great work takes. */
+  goals?: "quests" | "path";
   /** Habits ("floor.name": value) over `settings.mayor`. */
   set?: Record<string, number>;
 }
@@ -57,6 +59,7 @@ export function configProblems(raw: unknown, settings: Record<string, Record<str
     names(`${id}.wishes`, c.wishes, WISH_DUTY, "wish");
     names(`${id}.jobs`, c.jobs, JOB_DUTY, "job");
     names(`${id}.duties`, c.duties ?? null, Object.fromEntries(DUTIES.map((d) => [d, d])), "duty");
+    if (c.goals !== undefined && c.goals !== "quests" && c.goals !== "path") out.push(`${id}.goals: "quests" or "path" is expected`);
     for (const [key, v] of Object.entries(c.set ?? {})) {
       const [floor, name] = key.split(".");
       if (typeof settings[floor]?.[name] !== "number" || floor === "playerDay") out.push(`${id}.set: unknown setting "${key}"`);

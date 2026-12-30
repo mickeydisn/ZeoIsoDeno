@@ -17,7 +17,7 @@ import { keeps } from "./keep.ts";
 import { QUARTER } from "./hauls.ts";
 import { sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
 import { type Cause, type Link, NEVER, type Outlook } from "./outlook.ts";
-import { type Lot, type Maker, makerOf, wayTo } from "./plan.ts";
+import { type Lot, type Maker, makerOf, wayTo, greatWorks } from "./plan.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { cold } from "../place/currents.ts";
 import { chain, never, studyAge, tradeOf, waysTo } from "../place/gates.ts";
@@ -46,7 +46,9 @@ export class Gauge {
 
 /** The quests of the age still to do, in their order: they are prepared all together. */
 export function goalsOf(brain: Knowledge): ObjectiveDef[] {
-  const { p } = brain, out: ObjectiveDef[] = [], next = new Map(p.rules.objectives.map((o) => [o.id, o]));
+  const { p } = brain, out: ObjectiveDef[] = [];
+  if (brain.path && greatWorks(p).length) return out;
+  const next = new Map(p.rules.objectives.map((o) => [o.id, o]));
   for (let o = currentObjective(p.s, p.rules, "minute"); o && !out.includes(o); o = next.get(o.next ?? "") ?? null) {
     if (!ofAge(brain, o)) break;
     // (one that can never be done holds nobody back: the others and the great work go on)

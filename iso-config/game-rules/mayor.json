@@ -387,6 +387,13 @@
         "about": "Fait tout ce que fait un joueur : bâtir, ravitailler, chercher.",
         "hands": "player",
         "duties": ["layout", "research", "monument", "posts", "supply", "trade", "upkeep"]
+      },
+      "direct": {
+        "name": "Maire direct",
+        "about": "Va droit au monument : seules les recherches et les ateliers du chemin.",
+        "hands": "player",
+        "goals": "path",
+        "duties": ["layout", "research", "monument", "posts", "supply", "trade", "upkeep"]
       }
     }
   }

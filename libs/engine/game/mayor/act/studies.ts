@@ -32,13 +32,19 @@ export class Studies {
     const pays = (u: UnlockDef) => u.cost.every((c) => p.have(c.id) >= c.n - (p.s.kept?.[u.id]?.[c.id] ?? 0));
     const meanwhile = dry ? [...ready(first), ...ready(this.b.bill.unlocks)].find(pays) : undefined;
     if (meanwhile && !p.send({ type: "research", unlock: meanwhile.id }).some((e) => e.type === "refused")) this.b.stale();
-    const next = meanwhile ? undefined : ready(first)[0] ?? (held ? undefined : ready(this.b.bill.unlocks).sort((a, b) => a.cost.reduce((n, c) => n + c.n, 0) - b.cost.reduce((n, c) => n + c.n, 0))[0]);
+    const next = meanwhile ? undefined : ready(first)[0] ?? (held ? undefined : this.cheapest(ready(this.b.bill.unlocks))[0]);
     if (next && next.id !== now && !(held && first.some((u) => u.id === now) && (!studies.first.includes(next) || studies.first.some((u) => u.id === now)))) {
       const no = p.send({ type: "research", unlock: next.id }).some((e) => e.type === "refused");
       if (!no) this.b.stale();
     }
     const stuck = p.s.research ? undefined : first.find((u) => (u.needs ?? []).every((n) => p.s.unlocks.includes(n)) && !this.b.early(u));
     this.held = stuck?.cost.find((c) => p.have(c.id) < c.n)?.id;
+  }
+
+  /** The cheapest first; on the path to the great work, the order of the bill (the great work's own come first). */
+  private cheapest(list: UnlockDef[]): UnlockDef[] {
+    const price = (u: UnlockDef) => u.cost.reduce((n, c) => n + c.n, 0);
+    return this.b.path ? list : list.sort((a, b) => price(a) - price(b));
   }
 
   /** The same, then its vials brought by hand. */
