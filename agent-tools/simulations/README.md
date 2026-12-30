@@ -11,6 +11,7 @@ Run from the root of the repo with `deno run -A --no-lock --no-check --config de
 | `longGame.ts` | one long game with a journal | `longGame.ts <land> <folder>` | not tried |
 | `council.ts` | town council: barrier to barrier | `council.ts <folder>` | not tried |
 | `moments.ts` | the mayor in frozen cities | `moments.ts` | works |
+| `frozen.ts` | invariants asked on towns once blocked (`reports/games/frozen/`, `frozen/invariants.ts`) | `frozen.ts [--only=<town>]` | works |
 | `whole_game.ts` | one whole game to the rocket | `whole_game.ts [land] [iso] [last age]` | not tried |
 | `colony_run.ts` | colonies after the launch | `colony_run.ts <file of whole_game> [planet...]` | not tried |
 | `spots.ts` | where the robot would build (used by newInAge) | `spots.ts` | not tried |
