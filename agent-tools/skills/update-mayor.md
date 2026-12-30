@@ -9,15 +9,32 @@ in the game and in simulations. **An agent does one phase, then hands back.**
 
 | Phase | Who | Does | Never |
 |---|---|---|---|
+| 0. Circle check | the lead | the check below, before any change | skips it because the fix looks small |
 | 1. Diagnose | one agent, reads only | from the last round, the costliest block and its cause; first question: why did the mayor not get out of it by himself? | plays, edits |
 | 2. Code | one agent | one general rule, a wish, a lever or a setting; never an exception for one material, land or age | plays a full game |
 | 3. Round | the lead, by command | plays the round below, once | edits the mayor, adds a game |
 | 4. Report and decide | the lead | the table below, then keep, undo, or phase 1 again | |
 
+## Phase 0: are we going round in circles?
+The memory of the changes is `documents/maire-memoire.md`: one line per change of behaviour (theme, change and commit,
+problem aimed at, effect seen, verdict). Before a change:
+1. Read it. **Same theme there twice already: no third fix.** Look for the shared cause and correct that.
+2. Search who else writes the same thing (places open, stop figure, priority, people, quarters). Two writers: first make
+   one. A fix that adds "except when" to a rule, or undoes what another rule did, is the sign of a circle.
+3. A figure that goes up and down needs a brake: up at once, down slowly.
+4. Write the line, with the effect expected. After the round, write the effect seen and the verdict: gain, loss, mixed,
+   unproven. A loss is undone, not patched.
+
+Every 5 changes, or when the user asks: one agent reads the history, one reads the present code (who writes what, swings
+counted in the journals, duplicates, time spent), both without editing; the lead crosses them.
+
 ## Phase 2: checks while coding
-Once, at the end, under 3 minutes in all: `deno task check`, `deno task configs:check`, the mayor tests named in the
-task, and `agent-tools/simulations/moments.ts` only if the choices must stay the same. A script may load a save and
-advance it a few minutes. The agent says what it did not verify. Several code tasks may be gathered before one round.
+- **The frozen towns first**: `deno run -A --no-check agent-tools/simulations/frozen.ts` asks the invariants on towns that
+  were once blocked, in under a minute. A broken invariant stops the commit.
+- **One change of behaviour per round.** Only tasks that keep the same choices may be gathered.
+- Once, at the end, under 3 minutes in all: `deno task check`, `deno task configs:check`, the mayor tests named in the
+  task, and `agent-tools/simulations/moments.ts` only if the choices must stay the same. A script may load a save and
+  advance it a few minutes. The agent says what it did not verify.
 
 ## Phase 3: the round
 Three lands in parallel, one folder per round: `V-E9YTBN4U` (vallee), `M-A9HSJVBS` (montagne), `B-7KMPR4TWX` (mer).
@@ -55,11 +72,12 @@ column per city, the last round in brackets. It is printed ready to paste:
 | Trains | lines, trains, goods carried |
 | Plus longue attente | what for, how long |
 
-A figure that is missing is written "–", never guessed. After the table, five lines at most: better or worse than the
+A figure that is missing is written "–", never guessed. Complete the memory (phase 0), then, after the table, five lines at most: better or worse than the
 last round, the blocks he did not solve by himself (`agent-tools/simulations/waits.ts <folder>`), what comes next.
 Then delete the folders of older rounds; keep the last one.
 
 ## Pitfalls
 - One game more "to be sure" is how a task lasts an hour.
+- After each block solved, its town joins the frozen towns, with the invariant that would have shown it.
 - Usual signs of a block: refused orders, idle people, stores full of one good, a workshop at 0 %.
 - What was tried and dropped: `documents/maire-structure.md`.

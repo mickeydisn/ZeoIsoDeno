@@ -1,0 +1,30 @@
+# La mémoire des changements du maire
+
+Une ligne par changement de comportement, écrite avant de coder, complétée après la tournée. À lire avant tout nouveau
+changement : si le thème y est déjà deux fois, on ne corrige plus, on cherche la cause commune (skill `update-mayor`).
+Verdict : gain, perte, mixte, non prouvé.
+
+| Thème | Changement (code) | Problème visé | Effet vu ensuite | Verdict |
+|---|---|---|---|---|
+| Raisons | chaque souhait écarté dit pourquoi (2c33235b5) | blocages illisibles | les causes suivantes se lisent grâce à lui | gain |
+| Lieux | une seule règle pour placer les ateliers (e163e1c3b) | places prises par le mauvais atelier | tournée 3 : vallée et mer à l'âge 7 ; mais un quartier de mines vide interdit toutes les autres mines | gain, avec une faute |
+| Lieux | mine permise sur la place du village (1cdb6b608) | montagne bloquée à l'âge 2 | débloquée | gain |
+| Stocks | place jugée ressource par ressource (56e4cb932) | réserves pleines d'une seule chose | montagne jusqu'à l'âge 7 | gain |
+| Carte | gisements connus dès le début (ad8e35e46) | mêmes recherches refaites | pas de tournée à elle seule | non prouvé |
+| Stocks | un seul chiffre à garder (1416c604c) | trop de fer | tous le lisent, mais il bouge sans arrêt et tout bouge avec lui | non prouvé |
+| Postes | un poste seulement s'il y a du travail (1416c604c) | habitants sans travail | tournée 4 : l'atelier attendu est fermé, la ville perd la moitié de ses habitants | perte |
+| Postes | porteurs selon les transports (0eb41f529) | 100 porteurs pour 40 utiles | même nombre de quêtes, plus de gens sans travail visibles | mixte |
+| Échecs | se débloquer par quatre pas (0eb41f529) | blocages réparés un par un | tournée 4 : 72 min sans rien proposer ; fonde des quartiers vides au loin | non prouvé |
+| Vitesse | longues recherches coupées (0eb41f529) | jusqu'à 12 s de réflexion | 1,2 à 2,4 s | gain |
+| Postes | ce que l'objectif attend reste ouvert (f7d42b33d) | tournée 4 | vallée et mer à l'âge 6, montagne bloquée, gens sans travail de retour | mixte |
+
+## Thèmes qui tournent en rond (30 décembre 2026)
+
+| Thème | Fois repris | Cause commune |
+|---|---|---|
+| Habitants et postes | 8 | plusieurs règles ferment et ouvrent le même poste |
+| Où poser une mine | 7 | « quartier vide ou plein » a quatre définitions |
+| Stocks | 7 | le chiffre à garder n'a pas de frein |
+| Échecs et nouveaux essais | 6 | plusieurs mémoires, sans nouvel essai garanti |
+
+À retenir : trois gros changements sans tournée entre eux (avant la tournée 4), et plus personne ne sait lequel a cassé.
