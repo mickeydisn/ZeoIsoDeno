@@ -1,7 +1,8 @@
 /** The lines of the monorail: their kinds, what a train takes, what it empties. */
 import { SLOTS } from "../../../mono/types.ts";
-import type { GameState, Placed } from "../../../types.ts";
+import type { Placed } from "../../../types.ts";
 import type { LineKind } from "../../act/option.ts";
+export { served } from "../../know/chain.ts";
 
 /** The name of the lines between the quarters of the city. */
 export const SHUTTLE = "navette";
@@ -18,19 +19,6 @@ export interface Way {
   backs?: string[][];
   /** What it spares: pieces by tiles, or carriers. */
   worth: number;
-}
-
-/** The quarters whose posts a train empties, with what it takes there. */
-export function served(s: GameState): Map<number, Set<string>> {
-  const out = new Map<number, Set<string>>(), { mono } = s;
-  for (const line of mono?.lines ?? []) {
-    if (!mono!.trains.some((t) => t.line === line.id)) continue;
-    for (const o of line.orders) {
-      const st = Array.isArray(o.take) && mono!.stations.find((x) => x.id === o.station);
-      if (st) out.set(st.of, new Set([...out.get(st.of) ?? [], ...o.take as string[]]));
-    }
-  }
-  return out;
 }
 
 /**

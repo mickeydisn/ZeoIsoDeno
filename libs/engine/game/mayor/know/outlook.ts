@@ -5,10 +5,11 @@
  * - `nobody_makes`: nothing makes it yet; `research`: what would make it waits for a research;
  * - `site`: what makes it is ordered or under work; `input`: its workshops wait for `by`; `power`: they stand without steam or current;
  * - `carriers`: they are full, or wait for what the reserves hold; `spent`: nothing is left to take about the posts;
+ * - `cut`: what digs it stands past all the streets and no train brings it home;
  * - `enough`: they stopped, the reserves hold what they may keep of it: nothing to do but use it;
  * - `hands`: their places are empty; `places`: all is at work, there is too little of it; `room`: the reserves have no place for it.
  */
-export type Cause = "nobody_makes" | "research" | "site" | "input" | "power" | "carriers" | "spent" | "hands" | "places" | "room" | "enough";
+export type Cause = "nobody_makes" | "research" | "site" | "input" | "power" | "carriers" | "spent" | "cut" | "hands" | "places" | "room" | "enough";
 
 /** One thing still to make, and when the city will have it. */
 export interface Link {

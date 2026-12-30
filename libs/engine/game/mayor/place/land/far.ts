@@ -50,7 +50,7 @@ export class Far extends Links {
     const { p } = this, { trains, trainFrom } = HABITS.lever;
     if (!trains || p.s.age < trainFrom || !p.rules.settings.mono) return null;
     const shut = this.shut.get(item) ?? [], left = (t: Point) => p.world.around(t.x, t.y, 6).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
-    const list = [...p.world.veins?.(item) ?? []].filter((t) => this.beyond(t) && !shut.some((q) => dist(q, t) < NEXT_SEAM)).sort((a, b) => dist(a, this.camp) - dist(b, this.camp));
+    const list = [...p.world.veins?.(item) ?? []].filter((t) => this.beyond(t) && !shut.some((q) => dist(q, t) < NEXT_SEAM) && !p.s.placed.some((q) => q.grow && !q.part && dist(q, t) < NEXT_SEAM)).sort((a, b) => dist(a, this.camp) - dist(b, this.camp));
     return list.slice(0, DEPOSITS).filter((t) => left(t) >= 4 && this.pass(t)).sort((a, b) => this.pass(a)!.length - this.pass(b)!.length)[0] ?? null;
   }
 

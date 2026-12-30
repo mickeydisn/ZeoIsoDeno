@@ -8,6 +8,7 @@ import type { Steps } from "./steps.ts";
 import { HABITS, byAge } from "../know/habits.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
+import { cut } from "../know/chain.ts";
 import { addStacks } from "./stacks.ts";
 
 
@@ -17,14 +18,16 @@ export class Outposts {
   /** What the camp is short of and an outpost has ready comes first: a run of a minute, and the machines go on. `held`: only what holds the age back. */
   *haul(held = false): Steps<boolean> {
     const { p } = this.b, path = this.b.outlook?.path ?? [];
-    for (const item of this.b.raws()) {
+    // (a mine no street nor train reaches is carried home by hand: its deposit is past what `raws` looks at)
+    const far = p.s.placed.filter((q) => q.built && cut(p, q)).map((q) => p.def(q.build).extractor!.item).filter((id) => this.b.bill.need.has(id));
+    for (const item of new Set([...this.b.raws(), ...far])) {
       const need = this.b.bill.need.get(item)!;
       const back = path.includes(item) && p.have(item) < Math.min(need, HABITS.act.outpostScarce);
       if ((held || need < 40) && !back) continue;
       if (p.roomOf(item) < 60 || p.have(item) > Math.max(80, Math.min(400, need / 3)) || p.s.time - this.b.memory.at(`haul ${item}`) < HABITS.every.haulAgain) continue;
       // the outpost that holds the most, an old one too
-      const far = p.role("depot").filter((q) => p.land.isOutpost(q) && Hands.in(q.store, item) > 0);
-      const at = far.map((q) => ({ q, n: p.stored(item, p.depots(q, 20)) })).sort((a, b) => b.n - a.n)[0];
+      const full = p.role("depot").filter((q) => p.land.isOutpost(q) && Hands.in(q.store, item) > 0);
+      const at = full.map((q) => ({ q, n: p.stored(item, p.depots(q, 20)) })).sort((a, b) => b.n - a.n)[0];
       if (!at || at.n < (back ? Math.min(need, HABITS.act.outpostScarce / 2) : p.have(item) < HABITS.act.outpostScarce ? HABITS.act.outpostScarce : 100)) continue;
       this.b.memory.mark(`haul ${item}`);
       yield* p.empty();

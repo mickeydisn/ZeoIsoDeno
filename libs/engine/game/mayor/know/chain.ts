@@ -3,7 +3,7 @@ import { reachOf } from "../../goods/flows.ts";
 import { centerOf } from "../../roads/graph.ts";
 import { extractorOf } from "../../sites/levels.ts";
 import { POCKET } from "../../day/nourriture.ts";
-import type { BuildDef, Placed } from "../../types.ts";
+import type { BuildDef, GameState, Placed } from "../../types.ts";
 import { seedComing } from "../../day/nourriture.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { HABITS } from "./habits.ts";
@@ -25,6 +25,22 @@ export function spent(p: Hands, q: Placed): boolean {
   }
   return !!ex?.restPerMin && !!p.world.view.near && reachOf(p.s, p.rules, centerOf(q), ex, p.world.view).pieces <= 2 * POCKET;
 }
+
+/** The quarters whose posts a train empties, with what it takes there. */
+export function served(s: GameState): Map<number, Set<string>> {
+  const out = new Map<number, Set<string>>(), { mono } = s;
+  for (const line of mono?.lines ?? []) {
+    if (!mono!.trains.some((t) => t.line === line.id)) continue;
+    for (const o of line.orders) {
+      const st = Array.isArray(o.take) && mono!.stations.find((x) => x.id === o.station);
+      if (st) out.set(st.of, new Set([...out.get(st.of) ?? [], ...o.take as string[]]));
+    }
+  }
+  return out;
+}
+
+/** Past all the streets with no train: what it digs stays beside it, and its full pile says nothing of the city. */
+export const cut = (p: Hands, q: Placed): boolean => !!p.def(q.build).extractor && p.land.beyond(q) && !served(p.s).has(q.part?.of ?? q.id);
 
 /** Does a post give nothing more? The mark of the engine may be old: what stands about it now decides (what moves is not counted: the mark). */
 export const gone = (p: Hands, q: Placed): boolean => {

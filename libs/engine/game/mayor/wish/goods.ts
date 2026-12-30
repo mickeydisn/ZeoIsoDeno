@@ -36,7 +36,7 @@ export const late: Wisher = function* ({ k, needs }) {
   // what somebody waits for today weighs as much as the time it costs them
   for (const n of k.daily.note.needs) if (n.item && THINGS.has(n.kind)) costs.set(n.item, Math.max(costs.get(n.item) ?? 0, n.share));
   // what a whole line waits for; what stands, has its people and gives nothing: neither may wait for its turn
-  const still = (l: Link) => l.real === 0 && l.have < l.keep && ["input", "power", "carriers", "spent", "room"].includes(l.cause);
+  const still = (l: Link) => l.real === 0 && l.have < l.keep && ["input", "power", "carriers", "spent", "cut", "room"].includes(l.cause);
   const list = outlook.links.map((l) => ({ l, worth: Math.max(WORTH.late(Means.late(l, outlook.best, k.goals.length), l, free), l.cause === "enough" ? 0 : WORTH.key(l.holds ?? 0), still(l) ? WORTH.still() : 0, costs.get(l.item) ?? 0) }));
   // (all of them are weighed, wished for or not: what was done for them is judged by it)
   for (const { l, worth } of list) k.lessons.weigh(weighed({ topic: "late", why: "", item: l.item })!, worth);

@@ -21,10 +21,8 @@ const STANDS = new Set(["input_empty", "output_full", "enough_stock", "plants_re
 
 export class Crews {
   staffed = -1e9;
-  /** The trades that made enough: one worker less. */
-  private eased = new Set<string>();
-  /** What was wanted at each building at the last reviews. */
-  private asked = new Map<number, { at: number; crew: number }[]>();
+  private eased = new Set<string>(); // made enough: one worker less
+  private asked = new Map<number, { at: number; crew: number }[]>(); // wanted at the last reviews
   /** When the loads of each post were last called in. */
   private calls = new Map<number, number>();
   /** How many stood at each post with nothing to do, on the whole lately, and the crew it had work for. */
@@ -155,7 +153,10 @@ export class Crews {
       const def = p.def(q.build), t = tradeOf(def);
       if (q.built && (def.workshop || def.extractor)) (byTrade.get(t) ?? byTrade.set(t, []).get(t)!).push(q);
     }
-    for (const [trade, list] of byTrade) {
+    // the end of the slowest chain is manned first, while people are still free
+    const path = this.b.outlook?.path ?? [];
+    const depth = (list: Placed[]) => Math.max(-1, ...list.flatMap((q) => tableBuilds(p.rules, q).concat(p.def(q.build))).flatMap((b) => path.map((id, i) => outs(b, id) > 0 ? i : -1)));
+    for (const [trade, list] of [...byTrade].sort((a, b) => depth(b[1]) - depth(a[1]))) {
       const def = p.def(list[0].build), table = !!def.tableOf, minutes = this.b.bill.minutes.get(trade) ?? 0;
       const item = def.extractor?.item ?? def.workshop!.out[0].id, stock = p.have(item);
       const near = list.filter((q) => !p.land.isOutpost(q));

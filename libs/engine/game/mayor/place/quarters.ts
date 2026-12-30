@@ -8,6 +8,7 @@ import { Next } from "./quarters/next.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { HABITS } from "../know/habits.ts";
+import { served } from "../know/chain.ts";
 import type { Hands } from "../act/hands.ts";
 import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
@@ -75,7 +76,7 @@ export class Quarters extends Next {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
       const mine = this.of(w.grow.id);
       // a hamlet digs it far away: it grows by the trips of the mayor (act/hamlets.ts), one is enough
-      if (mine.some((q) => p.land.beyond(q) && (this.count(q, w.kind.id) > 0 || this.aims.get(q.id)?.kind === w.kind.id))) continue;
+      if (mine.some((q) => p.land.beyond(q) && this.enough(q, w.kind.id))) continue;
       // its quarter makes no power: the current is brought to those that stand (lever/power.ts), one more would stand in the dark too
       if (mine.length && mine.every((q) => source(p, q, w.kind) === "dark")) continue;
       const closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && (this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind))));
@@ -122,6 +123,13 @@ export class Quarters extends Next {
 
   /** A mine too far for any street (act/hamlets.ts). */
   afar?: { price: (def: BuildDef, item: string) => Stack[]; found: (def: BuildDef, item: string) => Steps<boolean> };
+
+  /** Does this quarter dig it well enough that no other is wanted? A far one that is full and whose train runs is not: another deposit. */
+  enough(q: Placed, kind: string): boolean {
+    const n = this.count(q, kind);
+    if (!n) return this.aims.get(q.id)?.kind === kind;
+    return !this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id);
+  }
 
   /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. */
   place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"], aim?: string): Act {

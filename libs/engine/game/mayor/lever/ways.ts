@@ -131,9 +131,17 @@ const moreHands: Way = function* (k) {
   yield halls(k);
 };
 
+/** Another deposit the streets reach, or another maker, while the train home is laid (lever/trains.ts). */
+const elsewhere: Way = function* (k, want) {
+  const { def, item } = want;
+  if (def!.extractor) yield camp(k, item!), yield pit(k, def!);
+  yield* otherMakers(k, want);
+};
+
 export const WAYS: Record<Cause, Way[]> = {
   site: [], // its pieces are links of their own (plan.ts counts what each order waits for)
   enough: [],
+  cut: [elsewhere],
   nobody_makes: [workshop, landIfDug, anyMaker],
   research: [research],
   input: [input],

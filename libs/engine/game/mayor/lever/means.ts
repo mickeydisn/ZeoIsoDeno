@@ -27,9 +27,10 @@ export const SAYS: Record<Cause, string> = {
   input: "ses ateliers attendent",
   power: "ses machines n'ont pas d'énergie et aucun moteur ne trouve de place",
   carriers: "ses ateliers attendent des porteurs",
-  spent: "il n'y a plus rien à prendre autour des postes, ni plus loin",
+  spent: "il n'y a plus rien à prendre autour des postes, et aucun autre gisement connu ni atteignable",
+  cut: "sa mine est loin de toute rue et aucune voie ne la relie encore",
   hands: "personne n'est libre pour ses postes",
-  places: "aucun poste de plus ne trouve de place",
+  places: "aucun poste de plus ne trouve de place, ni ici ni sur un autre gisement connu",
   enough: "ses postes ont assez produit pour l'instant",
   room: "les réserves n'ont plus de place pour lui",
 };

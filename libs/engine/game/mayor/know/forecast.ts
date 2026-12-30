@@ -11,7 +11,7 @@ import { currentObjective, holds } from "../../goals/objectives.ts";
 import type { BuildDef, GameState, ObjectiveDef, Placed } from "../../types.ts";
 import { missingInput } from "../../work/workshops.ts";
 import type { Knowledge } from "./knowledge.ts";
-import { gone, pace, spent } from "./chain.ts";
+import { cut, gone, pace, spent } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import { QUARTER } from "./hauls.ts";
 import { sequenceOf, slackOf, sourceBy, type Source } from "./ideal.ts";
@@ -117,8 +117,8 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
     const gate = wayTo(p, def)?.gates[0];
     return gate ? { cause: "research", by: gate.id } : { cause: "nobody_makes", by: def.id };
   }
-  const stand = makers.filter((q) => q.built), live = stand.filter((q) => !spent(p, q) && !gone(p, q)), ids = new Set(stand.map((q) => q.id));
-  if (!live.length) return { cause: "spent" };
+  const stand = makers.filter((q) => q.built), dug = stand.filter((q) => !spent(p, q) && !gone(p, q)), live = dug.filter((q) => !cut(p, q)), ids = new Set(stand.map((q) => q.id));
+  if (!live.length) return dug.length ? { cause: "cut", by: dug[0].build } : { cause: "spent" };
   const crew = p.s.citizens.filter((z) => z.job !== null && ids.has(z.job)), codes = new Map<string, number>();
   for (const z of crew) if (z.why) codes.set(z.why.code, (codes.get(z.why.code) ?? 0) + 1);
   const waits = (...list: string[]) => list.reduce((n, c) => n + (codes.get(c) ?? 0), 0) > HABITS.know.causeShare * crew.length;
@@ -246,8 +246,8 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
     const makers = makersOf(brain, item), stand = makers.filter((q) => q.built), def = stand[0] ? p.def(stand[0].build) : makerOf(p, item)?.def;
     // by hand: what it is made of counts for itself
     if (!def) return null;
-    const live = stand.filter((q) => !spent(p, q) && !gone(p, q)), places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-    const why = causeOf(brain, item, makers), rate = ["power", "spent"].includes(why.cause) ? Math.max(0, brain.gauge.rate(item) ?? 0) : places * pace(brain, def, item);
+    const live = stand.filter((q) => !spent(p, q) && !gone(p, q) && !cut(p, q)), places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
+    const why = causeOf(brain, item, makers), rate = ["power", "spent", "cut"].includes(why.cause) ? Math.max(0, brain.gauge.rate(item) ?? 0) : places * pace(brain, def, item);
     let minutes = rate ? need / rate : HABITS.know.setupMinutes + need / Math.max(0.1, 2 * outs(def, item) * HABITS.know.realPace);
     if (!stand.length) minutes += HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0);
     if (!rate && stand.length) minutes = NEVER;

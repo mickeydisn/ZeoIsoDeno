@@ -21,10 +21,19 @@ export class Trains extends Lay {
       const gates = this.ways().length ? chain(p, set.needs) : null;
       return gates?.length ? [{ do: "study", gates }] : [];
     }
+    // a line of comfort in hand, which may wait for what the far mine alone can give: the mine comes first
+    const cut = this.stranded(), held = k.memory.line;
+    if (cut && held && kindOf(held.name) === "shuttle" && !p.travels) this.undo(new Set(held.before)), k.memory.line = undefined;
     const lines = p.s.mono?.lines ?? [], own = lines.filter((l) => kindOf(l.name) !== "shuttle").length;
     // the long line in hand first: half of it serves nothing
     if (k.memory.line) return p.travels ? this.fill() : [...this.lengthen(), ...this.fill()];
-    return [...this.fill(), ...this.eat(), ...(own < HABITS.lever.trainLines ? this.lay(this.ways()) : []), ...(lines.length - own < HABITS.lever.shuttles ? this.lay(this.shuttles()) : [])];
+    return [...this.fill(), ...this.eat(), ...(own < HABITS.lever.trainLines ? this.lay(this.ways()) : []), ...(!cut && lines.length - own < HABITS.lever.shuttles ? this.lay(this.shuttles()) : [])];
+  }
+
+  /** Is a mine far away still without its train, with a way not yet found shut? */
+  stranded(): boolean {
+    const { p } = this.k;
+    return this.open && this.ways().some((w) => p.land.beyond(w.quarters[0]) && !String(this.plans.get(w.name)?.plan).startsWith("line"));
   }
 
   /**
@@ -38,8 +47,8 @@ export class Trains extends Lay {
       const { item } = link, short = link.have < HABITS.trains.short * link.keep || !!k.outlook?.path.includes(item);
       if (link.have >= link.keep || p.have(item) >= HABITS.lever.trainStock) continue;
       const way = allWays(p.rules).find((w) => w.grow.age <= p.s.age && w.kind.near === "ore" && p.def(w.kind.gives!.work!.build).extractor?.item === item && gatesOf(p, w)?.length === 0);
-      // one that digs it stands, or is on its way
-      if (!way || p.quarters.of(way.grow.id).some((q) => p.quarters.count(q, way.kind.id) > 0 || p.quarters.aims.get(q.id)?.kind === way.kind.id)) continue;
+      // one that digs it stands with room, or is on its way
+      if (!way || p.quarters.of(way.grow.id).some((q) => p.quarters.enough(q, way.kind.id))) continue;
       const seat = p.land.source(item, true);
       if (!seat || !p.land.beyond(seat)) continue;
       const gates = this.open ? null : chain(p, set.needs);
