@@ -30,7 +30,7 @@ Several code tasks may be gathered before one round.
 | Round | From | Length | For |
 |---|---|---|---|
 | short | the save of the blocked age (`--from=<ageN.json>`) | `--minutes=60` | one fix: does the block go? |
-| long | an empty land | `--lastAge=<n>`, `--stuck=1` | after several fixes: which age is reached, how fast |
+| long | an empty land | `--lastAge=<n>`, `--stuck=3` (days of 24 minutes with nothing new) | after several fixes: which age is reached, how fast |
 
 `deno run -A --no-check agent-tools/simulations/longGame.ts <land> agent-tools/reports/games/runs/<round>/<land name> --mayor=<config> --blocked=0 ...`
 
