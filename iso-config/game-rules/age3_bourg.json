@@ -1681,6 +1681,106 @@
           }
         ]
       }
+    },
+    {
+      "id": "deco_lanterne_bourg",
+      "name": "Lanterne du bourg",
+      "building": "deco_lanterne_bourg",
+      "look": "deco_lanterne_bourg",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "beam", "n": 1 }, { "id": "iron_ingot", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 9 },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lanterne_fer",
+      "name": "Lanterne à bannière",
+      "building": "deco_lanterne_fer",
+      "look": "deco_lanterne_fer",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "iron_ingot", "n": 2 }, { "id": "cloth", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 11 },
+      "deco": "light"
+    },
+    {
+      "id": "deco_vasque_feu",
+      "name": "Vasque de feu",
+      "building": "deco_vasque_feu",
+      "look": "deco_vasque_feu",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 4 }, { "id": "wood", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 16, "color": "#ff8a3c" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_banc_pot",
+      "name": "Banc et son pot",
+      "building": "deco_banc_pot",
+      "look": "deco_banc_pot",
+      "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 3 }, { "id": "clay", "n": 1 }],
+      "appeal": 1,
+      "deco": "seat"
+    },
+    {
+      "id": "deco_massif_rouge",
+      "name": "Massif rouge",
+      "building": "deco_massif_rouge",
+      "look": "deco_massif_rouge",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "fiber", "n": 4 }],
+      "appeal": 1,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_lavande",
+      "name": "Lavande",
+      "building": "deco_lavande",
+      "look": "deco_lavande",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "fiber", "n": 4 }],
+      "appeal": 1,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_topiaire",
+      "name": "Arbre taillé",
+      "building": "deco_topiaire",
+      "look": "deco_topiaire",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 4 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_statue_livre",
+      "name": "Statue au livre",
+      "building": "deco_statue_livre",
+      "look": "deco_statue_livre",
+      "role": "decor",
+      "age": 3,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 2,
+      "deco": "statue"
     }
   ],
   "objectives": [

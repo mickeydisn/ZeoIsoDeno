@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_massif_rouge",
+  "description": "Decor: red flowers. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_massif_rouge",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

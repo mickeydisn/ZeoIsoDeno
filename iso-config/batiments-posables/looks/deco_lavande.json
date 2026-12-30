@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_lavande",
+  "description": "Decor: lavender. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_lavande",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

@@ -14,9 +14,10 @@ const isShrub = (p: PlantSeen | null): boolean => !!p?.tree && /bush|fern|reed/.
 
 /**
  * The covered tiles are looked at again this often (ms) when nothing seems to have changed: the other towns grow too.
- * In a big town the look itself takes long: at most a two-hundredth of the time goes there.
  */
 const LOOK_AGAIN = 5000;
+/** Milliseconds a look takes from a frame, at most, and the tiles between two looks at the clock. */
+const SLICE = 1.5, STRIDE = 60;
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
 
@@ -28,7 +29,7 @@ export class PlantKeeper {
   /** What the last look at the covered tiles was made from, and when (ms). */
   private seen: unknown[] = [];
   private lookedAt = -Infinity;
-  private lookCost = 0;
+  private looking: Generator<void> | null = null;
 
   constructor(private scene: GameScene) {}
 
@@ -36,6 +37,7 @@ export class PlantKeeper {
   clear(): void {
     this.applied.clear();
     this.covered.clear();
+    this.looking = null;
     this.seen = [], this.lookedAt = -Infinity;
     this.scene.draw.forgetPlants();
   }
@@ -55,38 +57,56 @@ export class PlantKeeper {
     }
   }
 
-  /** The plants under the buildings and the paths are hidden, and come back when these go. */
+  /** The plants under the buildings and the paths are hidden, and come back when these go. A long look goes on in the next frames (`go`). */
   syncCovered(s: GameState): void {
     // nothing built, dug nor paved since the last look (these lists are replaced, never changed in place)
     const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells])], at = performance.now();
-    if (at - this.lookedAt < Math.max(LOOK_AGAIN, this.lookCost * 200) && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
+    if (at - this.lookedAt < LOOK_AGAIN && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
     this.seen = now, this.lookedAt = at;
+    this.looking = this.look(s);
+    this.go();
+  }
+
+  /** The look at the covered tiles goes on for a moment, if there is one. */
+  go(): void {
+    const end = performance.now() + SLICE;
+    while (this.looking && performance.now() < end) if (this.looking.next().done) this.looking = null;
+  }
+
+  /** Stops now and then. What it hides and shows is done at its end, all at once. */
+  private *look(s: GameState): Generator<void> {
     const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
+    yield;
     // asked with the hidden ones: one hidden here must be found again, or it comes and goes at every look
     // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
+    let n = 0;
     for (const k of [...want]) {
       const [x, y] = xy(k);
       for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(land.plantAt(ax, ay, true))) want.add(tileKey(ax, ay));
+      if (++n % STRIDE === 0) yield;
     }
     // the slabs of ore beside a paved street spread over its pavement
     for (const k of draw.streets(s)) {
       const [x, y] = xy(k);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(land.plantAt(x + dx, y + dy, true)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
+      if (++n % STRIDE === 0) yield;
     }
+    yield;
     // nor any tree inside the houses of the other towns
     for (const k of draw.covered(s)) want.add(k);
+    yield;
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
       this.covered.delete(k);
-      if (!(k in s.harvested)) draw.grow(...xy(k));
+      // not one taken meanwhile
+      if (!(k in s.harvested) && !this.applied.has(k)) draw.grow(...xy(k));
     }
     for (const k of want) {
       if (this.covered.has(k)) continue;
       this.covered.add(k);
       draw.hide(...xy(k), true);
     }
-    this.lookCost = performance.now() - at;
   }
 
   /** A gesture, a harvest or a regrowth is seen at once. */

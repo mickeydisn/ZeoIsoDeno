@@ -3,7 +3,7 @@
  * one at its step (pixelNight.ts). The light falls off a lamp in a circle lying on the ground, broken in a 4 x 4 pattern
  * tied to the land; what shines by itself is at the top step. By the graphics card, else by the processor.
  * On the card the lamps light each px by what it faces, with shadows (lampLight.ts). The processor lights everything as
- * the ground.
+ * the ground, and all lamps as warm ones.
  */
 import { Program, Target, texture } from "./glKit.ts";
 import { FACE_PX, type Faces } from "../lightFaces.ts";
@@ -11,7 +11,7 @@ import { LampLight, type LampScene } from "./lampLight.ts";
 import { isSoftware } from "./pass.ts";
 import type { Glow } from "../spritePass.ts";
 import { LEVELS, PALETTE, paletteIndex } from "@iso-engine/asset/pixelPalette.ts";
-import { dayIndexes, nightTable, TOP } from "@iso-engine/asset/pixelNight.ts";
+import { dayIndexes, nightTable, TONES, TOP } from "@iso-engine/asset/pixelNight.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -45,12 +45,16 @@ void main() {
   ivec2 p = ivec2(uv * vec2(textureSize(scene, 0)));
   ivec3 c = ivec3(texelFetch(scene, p, 0).rgb * ${N - 1}. + .5);
   int day = int(texelFetch(days, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).r * 255. + .5);
-  float f = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).r;
+  // of the light that falls here: how much of it is a fire's, and a cold lamp's
+  vec3 lit = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).rgb;
+  float f = lit.r;
   float soft = pow(f * f * (3. - 2. * f), .85);
   ivec2 q = (p - ivec2(origin)) & 3;
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] * 2.2 + .5), 0., ${TOP}.));
   if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
-  color = vec4(texelFetch(steps, ivec2(day, light), 0).rgb, 1.);
+  vec2 of = lit.gb / max(f, .01) + BAYER[q.y * 4 + q.x] * .6;
+  int tone = max(of.x, of.y) < .5 ? 0 : of.x > of.y ? 1 : 2;
+  color = vec4(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, 1.);
 }`;
 
 interface Card {
@@ -102,7 +106,7 @@ export class NightPass {
   apply(ctx: Ctx, light: NightLight): void {
     const { width: w, height: h } = ctx.canvas, card = this.card && !this.card.gl.isContextLost() ? this.card : null;
     const night = Math.round(Math.min(1, light.night) * NIGHTS), changed = night !== this.night;
-    if (changed) this.night = night, this.steps = nightTable(night / NIGHTS);
+    if (changed) this.night = night, this.steps = this.tables(night);
     const again = light !== this.drawn || this.byCard !== !!card || this.mask?.canvas.width !== w || this.mask?.canvas.height !== h;
     if (again) this.draw(light, w, h, !card), this.byCard = !!card;
     if (card && again) this.light(card, light, w, h);
@@ -119,6 +123,13 @@ export class NightPass {
     if (again && light.glows.length) give(textures.mask, this.mask!.canvas);
     program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], lead: light.faces?.lead ?? [0, 0], shines: light.glows.length ? 1 : 0 });
     ctx.drawImage(canvas, 0, 0);
+  }
+
+  /** The tables of a warm lamp, of a fire and of a cold lamp, one under the other. By hand only the first is read. */
+  private tables(night: number): Uint8Array<ArrayBuffer> {
+    const all = TONES.map((t) => nightTable(night / NIGHTS, t)), out = new Uint8Array(all[0].length * all.length);
+    all.forEach((t, i) => out.set(t, i * t.length));
+    return out;
   }
 
   /** The light of the lamps (by hand: white: none, the product of the distances to their centres) and the mask of what shines. */
@@ -156,7 +167,7 @@ export class NightPass {
   private giveSteps({ gl, textures }: Card): void {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, textures.steps);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, PALETTE.length, TOP + 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.steps);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, PALETTE.length, (TOP + 1) * TONES.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.steps);
   }
 
   private start(): Card {

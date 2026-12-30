@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Decor: twin street lantern. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "lamp4",
+    "cell": 1,
+    "fixed": 1
+  },
+  "materials": {
+    "glaK4": "lit"
+  }
+}

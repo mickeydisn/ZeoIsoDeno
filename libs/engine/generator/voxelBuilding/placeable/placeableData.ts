@@ -16,6 +16,7 @@
  */
 import type { BuildingConfig } from "../../building/types.ts";
 import type { KitConf, LookConf, ParamTree } from "../types.ts";
+import { DECOR } from "./placeables/decor.ts";
 import { LATER, LATER_COLORS } from "./placeables/index.ts";
 
 /** Une construction posable : son emprise en cases (0 = petit objet de décor, sans emprise) et son nom. */
@@ -134,6 +135,7 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "bourgade_load_crate", label: "Caisses", w: 1, h: 1 },
   { id: "bourgade_load_sacks", label: "Sacs", w: 1, h: 1 },
   { id: "bourgade_load_cask", label: "Tonneaux", w: 1, h: 1 },
+  ...DECOR.map((d) => ({ id: d.id, label: d.label, w: 1, h: 1 })),
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
@@ -350,6 +352,7 @@ const ENTRIES: Entry[] = [
   settlement("load_crate", "Crates", "Town: two plank crates, a load of a ship. 1 x 1."),
   settlement("load_sacks", "Sacks", "Town: a small pile of sacks, a load of a ship. 1 x 1."),
   settlement("load_cask", "Barrels", "Town: two barrels, a load of a ship. 1 x 1."),
+  ...DECOR.map((d) => entry(d.id, d.name, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.id, { ...kit(d.kit, `Decor: ${d.name.toLowerCase()}. 1 x 1.`, d.params), ...(d.materials && { materials: d.materials }) })),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "Single_deco_fontaine_blanche",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_deco_fontaine_blanche.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_deco_fontaine_blanche","footprint":[1,1],"anchor":[96,184]},
+    {"row":1,"label":"lit_deco_fontaine_blanche","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

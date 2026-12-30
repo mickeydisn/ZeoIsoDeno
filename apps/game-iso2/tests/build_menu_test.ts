@@ -6,7 +6,7 @@ import type { GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { buildList } from "../../../libs/web/gameUi/build/buildList.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
-import { type BuildMenu, buildModel, FAMILIES } from "../web/js/ui/strips/buildModel.ts";
+import { type BuildMenu, buildModel, FAMILIES, lightSays } from "../web/js/ui/strips/buildModel.ts";
 import { BuildStrip, openBuilds, opener, wayTo } from "../web/js/ui/strips/buildStrip.ts";
 import { El, page } from "./stand_in_page.ts";
 
@@ -84,6 +84,15 @@ Deno.test("the special ones and those sold by the unit: under their headings, in
   assertEquals(m.unit.map((g) => g.id), ["store", "craft"]);
 });
 
+Deno.test("the decor has its tab, the lights first, weak and strong, warm and cold", () => {
+  assertEquals(menu(at(7)).decor.map((g) => g.id), ["light", "seat", "plant", "statue", "thing"]);
+  const lights = (age: number) => menu(at(age)).decor[0].open;
+  assertEquals(lights(1).map((b) => b.id), ["deco_petit_feu", "deco_bol_feu"]);
+  assert(lights(2).some((b) => b.id === "street_lamp") && lights(6).some((b) => b.id === "streetlamp"));
+  const says = lights(7).map((b) => lightSays(b.light!));
+  for (const word of ["Douce", "Moyenne", "Forte", "très chaude", " chaude", "froide"]) assert(says.some((t) => t.includes(word)), word);
+});
+
 /** The strip drawn on a stand-in page; the pictures cannot be drawn there, which is told and not tested. */
 function draw(s: GameState, tool: string | null = null) {
   page();
@@ -101,7 +110,7 @@ function draw(s: GameState, tool: string | null = null) {
 
 Deno.test("the first tab opens by default: a big card for each family, the older ages and the next one as chips", () => {
   const d = draw(at(4));
-  assertEquals(d.tabs.map((t) => t.dataset.cat), ["main", "unit"]);
+  assertEquals(d.tabs.map((t) => t.dataset.cat), ["main", "decor", "unit"]);
   assert(d.tabs[0].classList.contains("on"));
   const big = d.cards.filter((c) => c.classList.contains("big")).map((c) => c.dataset.card);
   assertEquals(big, ["grow_home4", "grow_harvest1", "grow_mine2", "grow_farm2", "grow_craft4", "grow_store4", "grow_research4"]);
@@ -124,7 +133,7 @@ Deno.test("the search looks in every tab and says where each one is", () => {
   const d = draw(at(4));
   (d.strip as unknown as { search: string }).search = "a";
   const found = d.read().body.filter((e) => e.classList.contains("i2-bhead")).map((e) => e.textContent);
-  assertEquals(found, ["Principaux", "Spéciaux", "Décor", "À l'unité"]);
+  assertEquals(found, ["Principaux", "Spéciaux", "Déco", "À l'unité"]);
 });
 
 /** The strip with the taking in hand told, for what a press does. */

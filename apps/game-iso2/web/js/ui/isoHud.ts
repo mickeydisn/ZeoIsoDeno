@@ -11,6 +11,7 @@ import type { Hud, HudHandlers, Tip } from "../../../../../libs/web/gameUi/hud.t
 import { PinnedGoal } from "../../../../../libs/web/gameUi/pinned.ts";
 import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { mapOpen } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
+import { turns } from "../../../../../libs/web/gameUi/play/turns.ts";
 import type { WindowDef } from "../../../../../libs/web/gameUi/dock/windows.ts";
 import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { TownWindow, type TownTab } from "./town/townWindow.ts";
@@ -507,7 +508,7 @@ export class IsoHud implements HudFace {
     this.grow.render(s);
     this.trains.render(s);
     this.choices.render(s);
-    if (this.slowT < SLOW) return;
+    if (this.slowT < SLOW || !turns.may("hud")) return;
     this.slowT = 0;
     this.tabs.update(openTabs(s, this.rules, mapOpen(s, this.rules)));
     this.people.update(s);

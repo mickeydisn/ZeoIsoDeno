@@ -179,7 +179,11 @@ void main() {
     vec3 s = texture(scene, at).rgb;
     // the windows and the flames, not the grass they light
     float y = dot(s, vec3(.5, .42, .08));
-    c = vec3(1., .74, .42) * y * smoothstep(.62, .95, y) * smoothstep(.3, .9, more) + vec3(.16, .1, .035) * smoothstep(.1, .8, more);
+    // the colour of the lamp itself: close to it the blue of the night is gone (lampLight.ts)
+    vec3 hue = l + ambient * min(1., more * more * more);
+    hue *= hue;
+    hue /= max(.001, max(hue.r, max(hue.g, hue.b)));
+    c = hue * y * smoothstep(.62, .95, y) * smoothstep(.3, .9, more) + .16 * hue * hue * smoothstep(.1, .8, more);
   }
   color = vec4(c, texture(things, at).a);
 }`;
@@ -485,7 +489,7 @@ void main() {
   ivec2 cards = textureSize(guide, 0);
   vec4 g = texelFetch(guide, ivec2(uv * vec2(cards)), 0);
   // the light that falls here: the night, or a lamp
-  vec3 here = lit > 0. ? clamp(texture(lamps, (uv + lampLead) * lampScale).rgb, ambient, vec3(1.)) : ambient;
+  vec3 here = lit > 0. ? clamp(texture(lamps, (uv + lampLead) * lampScale).rgb, vec3(.2), vec3(1.)) : ambient;
   // ---- the edge of a path: the lawn bites it here and there
   bool lawn = g.r < .02 && g.a > .9 && stand.a < .05, trod = false;
   // most of the land has no path near: four looks around say so
@@ -707,8 +711,9 @@ void main() {
   c = mix(vec3(y), c, colour);
   c = mix(c, c * c * (3. - 2. * c), contrast);
   c *= mix(dark, light, smoothstep(.1, .75, y));
-  // the light of a lamp is warm: what it falls on too
-  c *= mix(vec3(1.), vec3(1.12, .98, .8), min(1., glow * s.r * 4.));
+  // what a lamp falls on shines a little, in its own colour
+  float shone = max(s.r, max(s.g, s.b)), near_ = min(1., glow * shone * 4.);
+  c = mix(c, luma(c) * s.rgb / max(.001, shone) * 1.25, .3 * near_) * (1. + .1 * near_);
   c += s.rgb * glow;
   if (mist > .01) {
     float thick = texture(haze, onGrid(uv, softGrid)).r * mist;

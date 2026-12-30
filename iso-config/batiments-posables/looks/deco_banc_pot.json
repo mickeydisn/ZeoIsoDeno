@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_banc_pot",
+  "description": "Decor: bench and its pot. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_banc_pot",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

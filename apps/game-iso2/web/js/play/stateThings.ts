@@ -60,7 +60,7 @@ const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[
 
 /** The flames of a fire that burns. */
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
-  p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: fxLabel("fire"), ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
+  p.built && (def.role === "fire" || def.deco && def.building === "feu_de_camp") ? [{ kind: "sprite", id: `fire-${p.id}`, label: fxLabel("fire"), ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
 
 /** The rocket on its pad (rocketOn): laid over the pad's picture, as its parts. */
 function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneSprite {
@@ -119,10 +119,12 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
 
 /** What is left where a plant was taken, within `reach` tiles of a point: a stump, then a young tree. */
 export function leftThings(s: GameState, rules: Rules, at: { x: number; y: number }, reach: number, plant: (x: number, y: number) => { sheet: string; label: string } | null): SceneSprite[] {
-  const covered = new Set([...Object.keys(s.paths), ...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y)))]);
+  let built: Set<string> | null = null;
+  // most of what was taken is far: the tiles of the town are listed only when one is near
+  const covered = (key: string) => key in s.paths || (built ??= new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))))).has(key);
   return Object.entries(s.harvested).flatMap(([key, back]): SceneSprite[] => {
     const [x, y] = key.split(",").map(Number);
-    if (Math.abs(x - at.x) > reach || Math.abs(y - at.y) > reach || covered.has(key)) return [];
+    if (Math.abs(x - at.x) > reach || Math.abs(y - at.y) > reach || covered(key)) return [];
     const p = plant(x, y), rule = p && harvestRuleFor(rules, p.sheet, p.label);
     if (!p || !rule || p.sheet === "Faune" || p.label.startsWith("vox_ore_")) return [];
     const wait = regrowOf(s, rule, key, rules), share = back === null || !wait ? 0 : Math.max(0, Math.min(0.99, 1 - (back - s.time) / wait));

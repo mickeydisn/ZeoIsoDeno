@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_mat_blanc",
+  "description": "Decor: white mast. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_mat_blanc",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

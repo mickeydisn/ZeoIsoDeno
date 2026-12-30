@@ -102,10 +102,12 @@ export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = P
   const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
   // centre de l'emprise : la case (x, y) a son centre en (x, y)
   const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
+  // `fit`: a decor a little wider than its tile, drawn smaller (placeables/decor.ts)
+  const fit = typeof plan.kit.params.fit === "number" ? plan.kit.params.fit : 1;
   return faces.map((f) => ({
     ...f,
     pts: f.pts.map((p) => {
-      const t = turnPoint(p, q);
+      const t = turnPoint(fit === 1 ? p : [p[0] * fit, p[1] * fit, p[2] * fit], q);
       return [t[0] + cx, t[1] + cy, t[2]] as Vec3;
     }),
   }));

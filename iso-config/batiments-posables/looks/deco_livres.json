@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_livres",
+  "description": "Decor: crate of books. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_livres",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_statue_livre",
+  "description": "Decor: statue with a book. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_statue_livre",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

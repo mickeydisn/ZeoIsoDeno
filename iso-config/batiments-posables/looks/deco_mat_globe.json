@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_mat_globe",
+  "description": "Decor: globe mast. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_mat_globe",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

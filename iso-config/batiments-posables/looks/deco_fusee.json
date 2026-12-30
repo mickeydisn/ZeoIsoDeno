@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_fusee",
+  "description": "Decor: model rocket. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_fusee",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

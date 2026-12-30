@@ -109,6 +109,7 @@ export function formatRules(rules: Rules): string {
       scout: b.scout,
       trader: b.trader,
       light: b.light,
+      deco: b.deco,
       planet: b.planet,
       flag: b.flag,
     })),

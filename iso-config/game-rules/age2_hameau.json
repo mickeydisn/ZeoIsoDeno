@@ -938,7 +938,7 @@
       "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
       "light": { "radius": 10 },
       "appeal": 2,
-      "hidden": true
+      "deco": "light"
     },
     {
       "id": "village_well",
@@ -2522,6 +2522,106 @@
       "cost": [{ "n": 8, "id": "wood" }, { "n": 4, "id": "rope" }, { "n": 4, "id": "stone" }],
       "places": 6,
       "hidden": true
+    },
+    {
+      "id": "deco_lanterne_mine",
+      "name": "Lanterne de mine",
+      "building": "deco_lanterne_mine",
+      "look": "deco_lanterne_mine",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 1 }],
+      "appeal": 1,
+      "light": { "radius": 5, "color": "#ffa552" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lanterne_bois",
+      "name": "Lanterne de bois",
+      "building": "deco_lanterne_bois",
+      "look": "deco_lanterne_bois",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 1 }],
+      "appeal": 1,
+      "light": { "radius": 7, "color": "#ffa552" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_brasero",
+      "name": "Brasero",
+      "building": "deco_brasero",
+      "look": "deco_brasero",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "iron_ingot", "n": 1 }, { "id": "wood", "n": 3 }],
+      "appeal": 1,
+      "light": { "radius": 13, "color": "#ff8a3c" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_banc_fleuri",
+      "name": "Banc de rondins fleuri",
+      "building": "deco_banc_fleuri",
+      "look": "deco_banc_fleuri",
+      "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 1 }],
+      "appeal": 1,
+      "deco": "seat"
+    },
+    {
+      "id": "deco_pot_fleurs",
+      "name": "Pot de fleurs",
+      "building": "deco_pot_fleurs",
+      "look": "deco_pot_fleurs",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "clay", "n": 1 }, { "id": "fiber", "n": 2 }],
+      "appeal": 1,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_massif_bleu",
+      "name": "Massif bleu",
+      "building": "deco_massif_bleu",
+      "look": "deco_massif_bleu",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "fiber", "n": 3 }],
+      "appeal": 1,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_massif_clair",
+      "name": "Massif clair",
+      "building": "deco_massif_clair",
+      "look": "deco_massif_clair",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "fiber", "n": 3 }],
+      "appeal": 1,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_tonneaux",
+      "name": "Tonneaux",
+      "building": "deco_tonneaux",
+      "look": "deco_tonneaux",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 3 }],
+      "appeal": 1,
+      "deco": "thing"
     }
   ],
   "objectives": [

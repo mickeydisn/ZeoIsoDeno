@@ -416,7 +416,7 @@
       "appeal": 1,
       "light": { "radius": 6 },
       "power": { "needs": 0.2, "grid": "electric" },
-      "hidden": true
+      "deco": "light"
     },
     {
       "id": "batteryworks",
@@ -3050,6 +3050,82 @@
           }
         ]
       }
+    },
+    {
+      "id": "deco_anneaux",
+      "name": "Lampe à anneaux",
+      "building": "deco_anneaux",
+      "look": "deco_anneaux",
+      "role": "decor",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 2 }, { "id": "bulb", "n": 2 }],
+      "appeal": 3,
+      "light": { "radius": 14, "color": "#dfeeff" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_cristaux",
+      "name": "Cristaux lumineux",
+      "building": "deco_cristaux",
+      "look": "deco_cristaux",
+      "role": "decor",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "crystal", "n": 2 }, { "id": "cutstone", "n": 2 }],
+      "appeal": 3,
+      "light": { "radius": 9, "color": "#b58cff" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_banc_abri",
+      "name": "Banc abrité",
+      "building": "deco_banc_abri",
+      "look": "deco_banc_abri",
+      "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 2 }, { "id": "bulb", "n": 1 }],
+      "appeal": 3,
+      "light": { "radius": 5, "color": "#7fd8ff" },
+      "deco": "seat"
+    },
+    {
+      "id": "deco_palmier",
+      "name": "Palmier en pot",
+      "building": "deco_palmier",
+      "look": "deco_palmier",
+      "role": "decor",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "brick", "n": 2 }, { "id": "fiber", "n": 5 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_fontaine_fleurs",
+      "name": "Bassin fleuri",
+      "building": "deco_fontaine_fleurs",
+      "look": "deco_fontaine_fleurs",
+      "role": "decor",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 4 }, { "id": "pipe", "n": 1 }, { "id": "fiber", "n": 3 }],
+      "appeal": 3,
+      "deco": "statue"
+    },
+    {
+      "id": "deco_panneaux",
+      "name": "Poteau indicateur",
+      "building": "deco_panneaux",
+      "look": "deco_panneaux",
+      "role": "decor",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 1,
+      "deco": "thing"
     }
   ],
   "objectives": [

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_haie",
+  "description": "Decor: flowered hedge. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_haie",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

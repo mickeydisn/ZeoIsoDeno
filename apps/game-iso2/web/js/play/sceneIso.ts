@@ -24,6 +24,7 @@ import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts"
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, LandPlace, Pinned, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import { solidOf } from "../../../../../libs/engine/game/daySeats.ts";
+import { turns } from "../../../../../libs/web/gameUi/play/turns.ts";
 import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
@@ -635,7 +636,7 @@ export class SceneIso implements GameScene {
     const speed = this.speed();
     this.gameNow += dt * 1000 * speed;
     this.network(s, rules, speed);
-    if ((this.slow -= dt) > 0) return;
+    if ((this.slow -= dt) > 0 || !turns.may("slow")) return;
     this.slow = SLOW;
     this.waterside(s);
     // at work: nothing stops it, and a workshop has a batch going (as the 3D)
@@ -646,7 +647,8 @@ export class SceneIso implements GameScene {
     const lights: SceneLight[] = s.placed.flatMap((p) => {
       const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
       if (!light) return [];
-      return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, r: light.radius * POOL })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, r: light.radius * POOL }];
+      const lit = { r: light.radius * POOL, ...(light.color ? { color: light.color } : {}) };
+      return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;

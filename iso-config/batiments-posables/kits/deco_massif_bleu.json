@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Decor: blue flowers. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "plants2",
+    "cell": 0,
+    "fixed": 1
+  }
+}

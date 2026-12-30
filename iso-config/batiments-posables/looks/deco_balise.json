@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_balise",
+  "description": "Decor: blue beacon. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_balise",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

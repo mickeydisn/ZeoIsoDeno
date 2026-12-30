@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Decor: white mast. 1 x 1.",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "thing7",
+    "cell": 3
+  },
+  "materials": {
+    "lit7": "lit",
+    "glow7": "lit"
+  }
+}

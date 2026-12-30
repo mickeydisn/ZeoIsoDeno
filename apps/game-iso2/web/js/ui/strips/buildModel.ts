@@ -1,5 +1,5 @@
 /** "Bâtir", sorted: the composed buildings by family, the special ones, the decor, and those a composed one already holds. Pure. */
-import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
+import { type BuildDef, DECO_KINDS, type DecoKind, type GameState, type Rules } from "@iso-engine/game/types.ts";
 import type { ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
 import { groupPieces } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 
@@ -7,7 +7,7 @@ export type TabId = "main" | "special" | "decor" | "unit";
 export const TABS: readonly { id: TabId; label: string }[] = [
   { id: "main", label: "Principaux" },
   { id: "special", label: "Spéciaux" },
-  { id: "decor", label: "Décor" },
+  { id: "decor", label: "Déco" },
   { id: "unit", label: "À l'unité" },
 ];
 
@@ -33,11 +33,13 @@ const GROUPS = {
   power: "Énergie",
   move: "Transport",
 } as const;
-export type GroupId = keyof typeof GROUPS;
+/** The headings of "Déco", in their order (BuildDef.deco). */
+const DECO: Record<DecoKind, string> = { light: "Lumières", seat: "Bancs", plant: "Fleurs et arbres", statue: "Statues et fontaines", thing: "Objets" };
+export type GroupId = keyof typeof GROUPS | DecoKind;
 /** The order of the headings in each tab. */
-const ORDER: Record<"special" | "decor" | "unit", readonly (GroupId | "decor")[]> = {
+const ORDER: Record<"special" | "decor" | "unit", readonly GroupId[]> = {
   special: ["move", "gather", "village", "home", "craft", "store", "power"],
-  decor: ["decor"],
+  decor: DECO_KINDS,
   unit: ["store", "gather", "craft", "home"],
 };
 
@@ -51,7 +53,7 @@ export interface Family {
   later: ClosedBuild[];
 }
 export interface Group {
-  id: GroupId | "decor";
+  id: GroupId;
   label: string;
   open: BuildDef[];
   later: ClosedBuild[];
@@ -78,6 +80,12 @@ export function familyOf(b: BuildDef, builds: readonly BuildDef[]): FamilyId {
 const PORTS = ["port", "caravanserai", "station", "airport"];
 /** A shipyard is written as decor, but it is a place to work: one alone, on the water. */
 const isDecor = (b: BuildDef): boolean => b.role === "decor" && !(b.needWater && b.max !== undefined);
+
+/** How a lamp lights, in two words: how far, and how warm. */
+export function lightSays({ radius, color }: NonNullable<BuildDef["light"]>): string {
+  const [r, , b] = [1, 3, 5].map((i) => parseInt((color ?? "#ffc27a").slice(i, i + 2), 16));
+  return `${radius < 8 ? "Douce" : radius < 13 ? "Moyenne" : "Forte"}, ${b > r ? "froide" : b >= 0x90 ? "claire" : b < 0x48 ? "très chaude" : "chaude"}`;
+}
 
 /** The heading of a classic building, by its use. */
 export function groupOf(b: BuildDef): GroupId {
@@ -131,9 +139,9 @@ export function buildModel(s: GameState, rules: Rules, list: { now: readonly Bui
       return void (c ? f.later.push(c) : f.open.push(b));
     }
     const tab = isDecor(b) ? "decor" : covered(b, !!c) ? "unit" : "special";
-    const id = tab === "decor" ? "decor" : tab === "unit" ? unitGroup(b) : special(b);
+    const id = tab === "decor" ? b.deco ?? "thing" : tab === "unit" ? unitGroup(b) : special(b);
     let g = groups[tab].get(id);
-    if (!g) groups[tab].set(id, g = { id, label: id === "decor" ? "Décor" : GROUPS[id], open: [], later: [] });
+    if (!g) groups[tab].set(id, g = { id, label: { ...GROUPS, ...DECO }[id], open: [], later: [] });
     c ? g.later.push(c) : g.open.push(b);
   };
   for (const b of list.now) put(b, null);

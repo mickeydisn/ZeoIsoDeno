@@ -1331,6 +1331,131 @@
           { "id": "silo6", "accepts": ["crude_oil", "fuel", "concrete"] }
         ]
       }
+    },
+    {
+      "id": "deco_mat_globe",
+      "name": "Mât à globe",
+      "building": "deco_mat_globe",
+      "look": "deco_mat_globe",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "alloy", "n": 1 }, { "id": "bulb", "n": 1 }],
+      "appeal": 3,
+      "light": { "radius": 14, "color": "#dfeeff" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_mat_blanc",
+      "name": "Mât blanc",
+      "building": "deco_mat_blanc",
+      "look": "deco_mat_blanc",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "alloy", "n": 2 }, { "id": "bulb", "n": 2 }],
+      "appeal": 3,
+      "light": { "radius": 20, "color": "#dfeeff" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_balise",
+      "name": "Balise bleue",
+      "building": "deco_balise",
+      "look": "deco_balise",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "alloy", "n": 1 }, { "id": "bulb", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#7fd8ff" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_banc_blanc",
+      "name": "Banc blanc",
+      "building": "deco_banc_blanc",
+      "look": "deco_banc_blanc",
+      "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "concrete", "n": 2 }],
+      "appeal": 2,
+      "deco": "seat"
+    },
+    {
+      "id": "deco_arbre_blanc",
+      "name": "Arbre en bac blanc",
+      "building": "deco_arbre_blanc",
+      "look": "deco_arbre_blanc",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "concrete", "n": 1 }, { "id": "fiber", "n": 5 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_fontaine_blanche",
+      "name": "Fontaine blanche",
+      "building": "deco_fontaine_blanche",
+      "look": "deco_fontaine_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "concrete", "n": 3 }, { "id": "pipe", "n": 1 }],
+      "appeal": 4,
+      "light": { "radius": 6, "color": "#7fd8ff" },
+      "deco": "statue"
+    },
+    {
+      "id": "deco_fusee",
+      "name": "Maquette de fusée",
+      "building": "deco_fusee",
+      "look": "deco_fusee",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "plastic", "n": 2 }, { "id": "alloy", "n": 1 }],
+      "appeal": 3,
+      "deco": "thing"
+    },
+    {
+      "id": "deco_drapeau",
+      "name": "Drapeau",
+      "building": "deco_drapeau",
+      "look": "deco_drapeau",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "alloy", "n": 1 }, { "id": "cloth", "n": 2 }],
+      "appeal": 2,
+      "deco": "thing"
+    },
+    {
+      "id": "deco_planete",
+      "name": "Planète à anneau",
+      "building": "deco_planete",
+      "look": "deco_planete",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "plastic", "n": 3 }],
+      "appeal": 3,
+      "deco": "thing"
+    },
+    {
+      "id": "deco_cones",
+      "name": "Cônes de chantier",
+      "building": "deco_cones",
+      "look": "deco_cones",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "plastic", "n": 1 }],
+      "appeal": 1,
+      "deco": "thing"
     }
   ],
   "objectives": [

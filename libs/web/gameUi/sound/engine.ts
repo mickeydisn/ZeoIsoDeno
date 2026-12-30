@@ -39,6 +39,8 @@ export interface Synth {
   /** Plays a piece of the Sound Workshop on the music bus; `ended` after its last echo. */
   piece?(plan: Plan, tones: Tones, files: Readonly<Record<string, unknown>>, ended: () => void): void;
   /** Gives the next notes of the piece: call it a few times a second. */
+  /** Makes ready one sound of a piece to come; false when all are. */
+  piecePrepare?(tones: Tones): boolean;
   pieceTick?(): void;
   /** Cuts the highs of the ambience (seen from high up). */
   muffle?(hz: number): void;
@@ -179,6 +181,7 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     now: () => ctx.currentTime,
     rate: ctx.sampleRate,
     piece: (plan, tones, files, ended) => stage.play(plan, tones, files, ended),
+    piecePrepare: (tones) => stage.prepare(tones),
     pieceTick: () => stage.tick(),
     track(url, ended) {
       if (typeof Audio === "undefined" || !(ctx instanceof AudioContext)) return ended();

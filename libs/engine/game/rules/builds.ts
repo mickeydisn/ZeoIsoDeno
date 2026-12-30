@@ -7,7 +7,7 @@ import { checkGrows } from "./grows.ts";
 import { choiceRule, stageRule } from "./quarters.ts";
 import { isObject } from "../../core/json.ts";
 import { checkMachines } from "../rulesMachines.ts";
-import { type BuildDef, type BuildRole, type ExtractorDef, type WorkshopDef } from "../types.ts";
+import { type BuildDef, type BuildRole, DECO_KINDS, type DecoKind, type ExtractorDef, type WorkshopDef } from "../types.ts";
 
 const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "trade", "other"];
 
@@ -170,6 +170,15 @@ export function checkBuilds(ctx: RulesCtx): void {
     }
     if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
     if (e.light !== undefined) b.light = { radius: r.num(isObject(e.light) ? e.light.radius : undefined, `${w}.light.radius`, 10, 1, 200) };
+    if (b.light && isObject(e.light) && e.light.color !== undefined) {
+      const color = r.str(e.light.color, `${w}.light.color`);
+      if (/^#[0-9a-f]{6}$/i.test(color)) b.light.color = color;
+      else r.bad(`${w}.light.color`, "expected #rrggbb");
+    }
+    if (e.deco !== undefined) {
+      if (DECO_KINDS.includes(e.deco as DecoKind)) b.deco = e.deco as DecoKind;
+      else r.bad(`${w}.deco`, `one of ${DECO_KINDS.join(", ")}`);
+    }
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.townHall === true) b.townHall = true;
     if (e.fire === true) b.fire = true;

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_arbre_brique",
+  "description": "Decor: street tree. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_arbre_brique",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

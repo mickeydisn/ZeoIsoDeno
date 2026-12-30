@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Decor: blue beacon. 1 x 1.",
+  "palette": {},
+  "params": {
+    "of": "store7",
+    "kind": "thing7",
+    "cell": 1
+  },
+  "materials": {
+    "glow7": "lit"
+  }
+}

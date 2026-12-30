@@ -3,8 +3,9 @@
  * of the scene, by what its px face (lightFaces.ts). A wall turned to a fire is bright, one turned away stays dim, and
  * what stands before a lamp throws a shadow, looked for on the way to the lamp in the map of the tops.
  * In pixel art the picture says what stays dark, the lamps multiplied (nightPass.ts); else it is the light itself, their
- * colours added to the dark of the night (`SoftLamps`, for mood.ts).
+ * colours over the dark of the night (`SoftLamps`, for mood.ts): orange round a fire, white under a cold lamp.
  */
+import { toneOf } from "@iso-engine/asset/pixelNight.ts";
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -21,7 +22,7 @@ export interface Lamp {
   /** Its place on the land (x, y, level), and its radius in tiles. */
   at: readonly [number, number, number];
   r: number;
-  /** 0..1 each; pixel art has colours of its own. */
+  /** 0..1 each; pixel art only knows a fire, a warm lamp and a cold one (toneOf). */
   rgb?: readonly [number, number, number];
 }
 export interface LampScene {
@@ -50,7 +51,7 @@ const f = (v: number) => v.toFixed(4);
 const LAMP = `
 uniform highp sampler2D faces, tops, feet, levels;
 uniform vec2 origin, size, lead;
-uniform float zoom, radius, px, squash, soft, wide;
+uniform float zoom, radius, px, squash, soft, wide, power;
 uniform vec3 lamp, color;
 // the corner of the map of the tops, its side in tiles (0: none); its level, its highest
 uniform vec3 map;
@@ -127,10 +128,13 @@ void main() {
   }
   // what stands before a fire takes some of its glow, however far it is on the ground
   float lit = max(fall(far) * facing, way == 0 ? 0. : ${f(GLOW)} * fall(flat_));
-  light = vec4(soft < .5 ? vec3(1. - lit) : color * lit, 1.);
+  // close to a lamp its colour takes the place of the blue of the night: added to it, every lamp would end white
+  light = soft < .5 ? vec4(1. - color * lit, 1.) : vec4(color * lit, lit * lit) * power;
 }`;
 
 const WHITE = [1, 1, 1] as const;
+/** What a lamp lights is paler than the lamp. */
+const PALE = .35;
 
 export class LampLight {
   private lamp: Program;
@@ -163,7 +167,7 @@ export class LampLight {
     gl.clearColor(r, g, b, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    if (soft) gl.blendFunc(gl.ONE, gl.ONE);
+    if (soft) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
     gl.enable(gl.SCISSOR_TEST);
     const textures = { faces: this.faces, tops: this.tops, feet: this.feet, levels: this.levels };
@@ -175,9 +179,10 @@ export class LampLight {
       const left = Math.max(0, Math.floor((x + X - rx) / px)), right = Math.min(w, Math.ceil((x + X + rx) / px));
       const top = Math.max(0, Math.floor((y + Y - ry - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y + Y + ry + BELOW * zoom) / px));
       if (right <= left || bottom <= top) continue;
+      const tone = toneOf(rgb);
       // the rows of the canvas are counted from its foot
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, color: rgb.map((c) => c * (soft?.strength ?? 1)) });
+      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, power: soft?.strength ?? 1, color: soft ? rgb.map((c) => c + (1 - c) * PALE) : [1, tone.fire, tone.cold] });
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);

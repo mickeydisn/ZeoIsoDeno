@@ -143,6 +143,12 @@ export class PieceStage {
     }
   }
 
+  /** Makes ready one sound of a piece to come, the first each clip plays; false when all are. */
+  prepare(tones: Tones): boolean {
+    for (const clip of tones.values()) if (!this.buffers.get(clip)?.[0]) return this.buffer(clip, 0), true;
+    return false;
+  }
+
   private buffer(clip: Clip, draw: number): AudioBuffer {
     const l = this.buffers.get(clip) ?? [];
     this.buffers.set(clip, l);

@@ -63,8 +63,15 @@ export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[
   return [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[tile.x, tile.y]], color: "#ffffff", alpha: 0.18, edge: true }];
 }
 
+/** By cells: those of a building are replaced, never changed in place. */
+const rings = new WeakMap<Point[], string[]>();
 /** The tiles that touch a group of tiles. */
-export function ringOf(cells: Point[]): string[] {
+export function ringOf(cells: Point[]): readonly string[] {
+  let ring = rings.get(cells);
+  if (!ring) rings.set(cells, ring = around(cells));
+  return ring;
+}
+function around(cells: Point[]): string[] {
   if (!cells.length) return [];
   const own = new Set(cells.map((c) => tileKey(c.x, c.y))), out = new Set<string>();
   for (const c of cells) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) out.add(tileKey(c.x + i, c.y + j));

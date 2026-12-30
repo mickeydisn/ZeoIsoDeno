@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_lunette",
+  "description": "Decor: spyglass. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_lunette",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

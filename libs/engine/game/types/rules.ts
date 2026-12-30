@@ -88,6 +88,10 @@ export interface HarvestRule {
   tool?: { item: string; speed: number; tier?: number };
 }
 
+/** The headings of the decor sold by the unit in the build menu (BuildDef.deco). */
+export const DECO_KINDS = ["light", "seat", "plant", "statue", "thing"] as const;
+export type DecoKind = typeof DECO_KINDS[number];
+
 export type BuildRole =
   | "decor" // gives appeal: citizens arrive sooner
   | "table" // a craft station
@@ -316,5 +320,7 @@ export interface BuildDef extends WorldBuildDef {
   levels?: BuildLevel[];
   reconvert?: string[];
   /** Life: gives light at night to the posts and workshops within `radius` tiles. */
-  light?: { radius: number };
+  light?: { radius: number; /** `#rrggbb` of the light it throws: orange for a fire, white for a modern lamp. Absent: a warm lamp. */ color?: string };
+  /** A decor of the build menu, sold by the unit: the heading it is under. */
+  deco?: DecoKind;
 }

@@ -28,13 +28,14 @@ const WOOD = /^(bark|cut|wood|oak|log)/, STONE = /^(stone|foot|sett|honey|cream)
 export const homes: BuildingArchetype = {
   id: "homes",
   label: "Growing homes, ages 1 to 5 (kind)",
+  // `fixed`: `cell` is that drawing, whatever the look (placeables/decor.ts)
   // `count`: the tiles its sheet holds, from `from` on (the tall houses of age 5: twelve)
   defaults: { kind: "hut", from: 0, count: 24, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
   palette: HOMES5_PALETTE,
   materials: Object.fromEntries(Object.keys(HOMES5_PALETTE).filter((r) => WOOD.test(r) || STONE.test(r)).map((r) => [r, WOOD.test(r) ? "wood" : "rock"])),
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const kind = String(params.kind), v = lookOf(ctx.seed), cell = Number(params.cell ?? -1), size = HOME_MODELS[kind]?.w ?? 1;
-    if (cell >= 0) return homeTile(kind, size > 1 ? cell : cell + v, true);
+    if (cell >= 0) return homeTile(kind, size > 1 || params.fixed ? cell : cell + v, true);
     return fromAlbum(shape.sides, (i) => i + v >= Number(params.count) ? [] : homeTile(kind, Number(params.from ?? 0) + i + v));
   },
 };

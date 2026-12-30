@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_vasque_feu",
+  "description": "Decor: fire bowl. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_vasque_feu",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Decor: stone bench. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "bench4",
+    "cell": 0,
+    "fixed": 1
+  }
+}

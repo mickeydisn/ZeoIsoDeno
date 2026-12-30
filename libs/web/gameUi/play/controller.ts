@@ -48,6 +48,7 @@ import type { Aim, GameScene } from "./scene.ts";
 import type { PlayScreen } from "./screen.ts";
 import { SoundScape } from "./soundScape.ts";
 import { siteText, Tips } from "./tips.ts";
+import { turns } from "./turns.ts";
 import { worldViewOf } from "./worldView.ts";
 
 /** The buildings are compared with the state this often (seconds). */
@@ -377,7 +378,8 @@ export class PlayController implements PlayContext, GameHost {
     }
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
     if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
-    if (events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);
+    // in a step of the clock the screen is drawn right after, in the same frame
+    if (!this.stepping && events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);
   }
 
   /** A new rank is seen: the banner, the bell, and the people who gather with their lanterns. */
@@ -404,7 +406,7 @@ export class PlayController implements PlayContext, GameHost {
     const s = this.session?.state;
     if (!s || !this.rules) return;
     this.syncIn += dt;
-    if (!now && this.syncIn < SYNC_EVERY) return;
+    if (!now && (this.syncIn < SYNC_EVERY || !turns.may("sync"))) return;
     this.syncIn = 0;
     this.scene.draw.sync(s, this.rules);
     this.plants.syncCovered(s);
@@ -412,6 +414,7 @@ export class PlayController implements PlayContext, GameHost {
 
   private frame(dt: number): void {
     const s = this.session, { rules, scene, screen } = this, playing = this.mode === "player";
+    turns.frame();
     if (s && rules) {
       const k = clockOf(s.state.time, rules.settings, s.state.clockStart);
       scene.mood.clock(lightHour(k.hour, k.rise, k.set), k.season + k.seasonT);
@@ -423,12 +426,22 @@ export class PlayController implements PlayContext, GameHost {
     if (s && rules && playing) this.play(dt, s, rules);
   }
 
+  /** The clock moves the game on: what it tells is not the player's doing. */
+  private stepping = false;
+
   /** One frame of a game played. */
   private play(dt: number, s: GameSession, rules: Rules): void {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
     scene.player.pace = paceAt(s.state, rules, Math.floor(me.x), Math.floor(me.y));
-    this.pacing.play(dt, screen.speed, (step) => s.update(step, step / screen.speed));
+    const before = s.state;
+    this.stepping = true;
+    try {
+      this.pacing.play(dt, screen.speed, (step) => s.update(step, step / screen.speed));
+    } finally {
+      this.stepping = false;
+    }
+    if (s.state !== before) turns.took();
     screen.frame({ dt, state: s.state, rules, free: this.free });
     scene.mood.fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     const { weather } = dayInfo(s.state, rules);
@@ -437,6 +450,7 @@ export class PlayController implements PlayContext, GameHost {
     sound.ambient(true);
     this.soundScape.village(dt, s.state, rules, me);
     this.syncBuilt(dt);
+    this.plants.go();
     scene.draw.update(dt, s.state, rules, me);
     this.gather.build(dt, s);
     this.point(dt, s, rules, me);

@@ -13,7 +13,7 @@ import { icon, type IconName, picture } from "../icons.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";
 import { card, missing, price } from "./card.ts";
-import { type BuildMenu, buildModel, type Family, type FamilyId, type Group, type TabId, TABS } from "./buildModel.ts";
+import { type BuildMenu, buildModel, type Family, type FamilyId, type Group, lightSays, type TabId, TABS } from "./buildModel.ts";
 
 const TAB_ICONS: Record<TabId, IconName> = { main: "town", special: "order", decor: "palette", unit: "tiles" };
 export const BUILD_TABS = TABS.map((t) => ({ ...t, icon: TAB_ICONS[t.id] }));
@@ -177,7 +177,7 @@ export class BuildStrip implements StripDef {
       const mine = (b: BuildDef) => (b.role === "totem") === tall;
       return [
         ...g.open.filter(mine).map((b) => {
-          const note = tall ? monumentNote(b) : null;
+          const note = tall ? monumentNote(b) : b.deco && b.light ? lightSays(b.light) : null;
           return this.open(v, b, tall ? "tall" : "row", b.name, h("span", { class: "i2-card-foot" }, note ? h("span", { class: "i2-card-line" }, note) : null, price(v.s, v.rules, b.cost)));
         }),
         ...later.filter((c) => mine(c.def)).map((c) => this.shut(v, c, tall ? "tall" : "row")),

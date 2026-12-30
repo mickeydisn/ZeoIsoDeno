@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_oranger",
+  "description": "Decor: potted orange tree. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_oranger",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

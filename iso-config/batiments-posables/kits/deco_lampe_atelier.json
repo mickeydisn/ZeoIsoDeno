@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Decor: works lamp. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "thing4",
+    "cell": 0,
+    "fixed": 1
+  },
+  "materials": {
+    "lit4": "lit"
+  }
+}

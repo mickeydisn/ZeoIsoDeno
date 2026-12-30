@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_colonne",
+  "description": "Decor: marble column. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_colonne",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

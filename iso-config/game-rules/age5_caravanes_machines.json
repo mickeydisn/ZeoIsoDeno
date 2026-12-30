@@ -3087,6 +3087,130 @@
           }
         ]
       }
+    },
+    {
+      "id": "deco_globes",
+      "name": "Lampadaire à globes",
+      "building": "deco_globes",
+      "look": "deco_globes",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 2 }, { "id": "glass", "n": 3 }],
+      "appeal": 3,
+      "light": { "radius": 16, "color": "#ffd9a0" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_quai",
+      "name": "Lampe de quai",
+      "building": "deco_lampe_quai",
+      "look": "deco_lampe_quai",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 2 }, { "id": "glass", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 10, "color": "#ffd9a0" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_banc_vert",
+      "name": "Banc de fer",
+      "building": "deco_banc_vert",
+      "look": "deco_banc_vert",
+      "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }, { "id": "plank", "n": 3 }],
+      "appeal": 2,
+      "deco": "seat"
+    },
+    {
+      "id": "deco_parterre",
+      "name": "Parterre de fleurs",
+      "building": "deco_parterre",
+      "look": "deco_parterre",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "brick", "n": 2 }, { "id": "fiber", "n": 4 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_oranger",
+      "name": "Oranger en caisse",
+      "building": "deco_oranger",
+      "look": "deco_oranger",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 2 }, { "id": "fiber", "n": 4 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_arbre_brique",
+      "name": "Arbre de rue",
+      "building": "deco_arbre_brique",
+      "look": "deco_arbre_brique",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "brick", "n": 3 }, { "id": "fiber", "n": 4 }],
+      "appeal": 2,
+      "deco": "plant"
+    },
+    {
+      "id": "deco_globe",
+      "name": "Globe terrestre",
+      "building": "deco_globe",
+      "look": "deco_globe",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 2 }, { "id": "paper", "n": 2 }],
+      "appeal": 2,
+      "deco": "thing"
+    },
+    {
+      "id": "deco_lunette",
+      "name": "Longue-vue",
+      "building": "deco_lunette",
+      "look": "deco_lunette",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "copper_ingot", "n": 2 }, { "id": "glass", "n": 1 }],
+      "appeal": 2,
+      "deco": "thing"
+    },
+    {
+      "id": "deco_livres",
+      "name": "Caisse de livres",
+      "building": "deco_livres",
+      "look": "deco_livres",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "crate", "n": 1 }, { "id": "book", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 4, "color": "#ffd9a0" },
+      "deco": "thing"
+    },
+    {
+      "id": "deco_charrette",
+      "name": "Charrette de caisses",
+      "building": "deco_charrette",
+      "look": "deco_charrette",
+      "role": "decor",
+      "age": 5,
+      "seconds": 3,
+      "cost": [{ "id": "crate", "n": 2 }, { "id": "wheel", "n": 1 }],
+      "appeal": 1,
+      "deco": "thing"
     }
   ],
   "objectives": [

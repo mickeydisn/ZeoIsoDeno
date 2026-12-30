@@ -23,6 +23,8 @@ const SIZES = new Map<string, { w: number; h: number }>([
   ...by(1, 1, "bourgade_well bourgade_fence bourgade_gate bourgade_scarecrow bourgade_load_crate bourgade_load_sacks bourgade_load_cask"),
   ...by(2, 1, "bourgade_stall bourgade_nets"),
   ...by(2, 2, "bourgade_quay bourgade_crane"),
+  // the decor sold by the unit
+  ...by(1, 1, "deco_bol_feu deco_lanterne_mine deco_lanterne_bois deco_brasero deco_lanterne_bourg deco_lanterne_fer deco_vasque_feu deco_reverbere deco_reverbere_double deco_lampe_atelier deco_globes deco_lampe_quai deco_anneaux deco_mat_globe deco_mat_blanc deco_balise deco_cristaux deco_banc_fleuri deco_banc_pot deco_banc_pierre deco_banc_vert deco_banc_abri deco_banc_blanc deco_rochers deco_buisson deco_pot_fleurs deco_massif_bleu deco_massif_clair deco_massif_rouge deco_lavande deco_topiaire deco_haie deco_rosier deco_vasque_fleurs deco_parterre deco_oranger deco_arbre_brique deco_palmier deco_arbre_blanc deco_totem deco_pierres_levees deco_statue_livre deco_statue_savant deco_colonne deco_fontaine_mur deco_puits_pierre deco_fontaine_fleurs deco_fontaine_blanche deco_tambour deco_mortier deco_buches deco_tonneaux deco_wagonnet deco_globe deco_lunette deco_livres deco_charrette deco_panneaux deco_fusee deco_drapeau deco_planete deco_cones"),
   ...by(5, 5, "viaduc aeroport pas_de_tir"),
 ]);
 

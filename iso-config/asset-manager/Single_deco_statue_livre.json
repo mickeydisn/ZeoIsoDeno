@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_deco_statue_livre",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_deco_statue_livre.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_deco_statue_livre","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

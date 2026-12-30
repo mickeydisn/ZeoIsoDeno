@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "deco_vasque_fleurs",
+  "description": "Decor: rose urn. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "deco_vasque_fleurs",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

@@ -110,7 +110,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
   c.events.push({ type: "built", id: p.id, build: p.build });
   if (def.ageUp !== undefined && def.ageUp > s.age && monumentsOf(rules, def.ageUp).every((m) => s.placed.some((q) => q.built && q.build === m.id))) {
     s.age = def.ageUp;
-    c.events.push({ type: "ageUp", age: s.age, builds: rules.builds.filter((b) => b.age === s.age).map((b) => b.id) });
+    c.events.push({ type: "ageUp", age: s.age, builds: rules.builds.filter((b) => b.age === s.age && !b.deco).map((b) => b.id) });
   }
 }
 

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Decor: iron bench. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "thing5",
+    "cell": 1,
+    "fixed": 1
+  }
+}

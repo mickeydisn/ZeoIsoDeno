@@ -115,7 +115,8 @@ export function hutSign(id: string, level: number, w: number, h: number): Colore
 export function isoDress(id: string, faces: ColoredFace[], w: number, h: number): ColoredFace[] {
   // drawn anew at the scale of its train (isoViaduct.ts)
   if (id === "viaduc") return isoViaduct(4);
-  const gone = unwanted(id, faces), big = BIGGER[id];
+  // a small decor keeps all its lamps
+  const gone = id.startsWith("deco_") ? new Set<number>() : unwanted(id, faces), big = BIGGER[id];
   const cx = (Math.max(1, w) - 1) / 2, cy = (Math.max(1, h) - 1) / 2;
   let out = faces.filter((f) => f.solid === undefined || !gone.has(f.solid));
   if (big) {

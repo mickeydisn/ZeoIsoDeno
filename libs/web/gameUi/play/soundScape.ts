@@ -12,6 +12,7 @@ import { GESTURE_TOOLS, type ToolTiers } from "../sound/toolHeads.ts";
 import type { Life } from "../sound/wild.ts";
 import type { GameScene } from "./scene.ts";
 import { groundKind, type MachineKind, machineKind, newCauses, type Sound, StepMeter, workshopLoudness } from "../sound.ts";
+import { turns } from "./turns.ts";
 
 /** Citizens are heard from this far, in tiles, and softly. */
 const HEAR = 6, SOFT = 0.35;
@@ -41,7 +42,7 @@ export class SoundScape {
       if (this.steps.moved(z.id, z.x, z.y) && far < HEAR) this.sound.step(this.groundUnder(state, z.x + 0.5, z.y + 0.5, winter), SOFT * (1 - far / HEAR), this.sound.side(z.x - me.x, z.y - me.y));
     }
     this.wait -= dt;
-    if (this.wait > 0) return;
+    if (this.wait > 0 || !turns.may("place")) return;
     this.wait = LOOK;
     const k = clockOf(state.time, rules.settings);
     this.sound.setNight(this.scene.mood.night(k.hour, k.season + k.seasonT));
@@ -55,7 +56,7 @@ export class SoundScape {
   /** What comes from the village, looked at now and then: a new stuck cause, a workshop at work near by. */
   village(dt: number, state: GameState, rules: Rules, me: Point): void {
     this.listenIn -= dt;
-    if (this.listenIn > 0) return;
+    if (this.listenIn > 0 || !turns.may("village")) return;
     this.listenIn = LOOK;
     const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
     if (newCauses(this.heard, stuck).length) this.sound.play("alert");

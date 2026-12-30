@@ -43,6 +43,9 @@ const everyTimer: Every = (ms, f) => {
   return () => clearInterval(id);
 };
 
+/** A moment the page has nothing to do; at once where it cannot be told. */
+const quiet = (): Promise<void> => new Promise((done) => typeof requestIdleCallback === "function" ? void requestIdleCallback(() => done(), { timeout: 400 }) : done());
+
 export class Sound {
   private synth: Synth | null = null;
   private levels: Levels = { music: 0, ambience: 0, effects: 0, interface: 0 };
@@ -187,7 +190,11 @@ export class Sound {
     if (!mine.length) return false;
     const p = mine[Math.floor(this.random() * mine.length) % mine.length], plan = planOf(p, Math.floor(this.random() * 1e6)), turn = ++this.asked;
     this.lastPiece = p.id;
-    void this.bank.tones(asksOf(plan, files, synth.rate ?? 44100)).then((tones) => {
+    void this.bank.tones(asksOf(plan, files, synth.rate ?? 44100)).then(async (tones) => {
+      // its sounds one by one, then the piece with its room, a dozen ms: when no frame waits
+      do await quiet();
+      while (turn === this.asked && synth.piecePrepare?.(tones));
+      await quiet();
       if (turn === this.asked) synth.piece!(plan, tones, files, ended);
     }).catch((e) => {
       console.warn(`Music "${p.nom}" not played:`, e);

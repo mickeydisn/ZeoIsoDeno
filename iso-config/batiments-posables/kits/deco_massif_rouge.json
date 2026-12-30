@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Decor: red flowers. 1 x 1.",
+  "palette": {},
+  "params": {
+    "kind": "plants3",
+    "cell": 2,
+    "fixed": 1
+  }
+}

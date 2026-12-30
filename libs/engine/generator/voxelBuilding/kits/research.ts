@@ -64,6 +64,7 @@ const material = (role: string) => WOOD.test(role) ? "wood" : STONE.test(role) ?
 export const research: BuildingArchetype = {
   id: "research",
   label: "Growing research buildings, ages 1 to 4 (kind)",
+  // `fixed`: `cell` is that drawing, whatever the look (placeables/decor.ts)
   // `count`: the tiles its sheet holds, from `from` on
   defaults: { kind: "circle", from: 0, count: ALBUM, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
   palette: { ...TOWERS_PALETTE, ...PLACED_PALETTE, ...MONUMENTS_PALETTE, ...KITS4_PALETTE },
@@ -71,7 +72,7 @@ export const research: BuildingArchetype = {
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const kind = String(params.kind), v = lookOf(ctx.seed);
     const cell = Number(params.cell ?? -1), size = RESEARCH_MODELS[kind]?.w ?? 1;
-    if (cell >= 0) return modelTile(kind, size > 1 ? cell : cell + v, true);
+    if (cell >= 0) return modelTile(kind, size > 1 || params.fixed ? cell : cell + v, true);
     return fromAlbum(shape.sides, (i) => i + v >= Number(params.count) ? [] : modelTile(kind, Number(params.from ?? 0) + i + v));
   },
 };

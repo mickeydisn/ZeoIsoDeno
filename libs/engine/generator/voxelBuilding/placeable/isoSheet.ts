@@ -7,6 +7,7 @@
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
+import { DECOR_SHINE } from "./placeables/decor.ts";
 import { ROCKET } from "./ruleModels.ts";
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
 import { SMOKE_PART } from "../kits/worksMoving.ts";
@@ -32,7 +33,7 @@ export const FRAMES = 4;
 /** What shines at night, and in which colour. */
 const LIGHTS: Record<string, [number, number, number]> = { fire: [1, 0.66, 0.18], lit: [1, 0.86, 0.45], glass: [1, 0.86, 0.45] };
 
-const shine = (f: CartoonFace & { material?: string }): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f);
+const shine = (f: CartoonFace & { material?: string }, own?: readonly [number, number, number]): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: own ? [...own] : LIGHTS[f.material ?? ""], glow: true } : f);
 
 /** `v` turned by `angle` about the unit of `axis` (Rodrigues). */
 function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
@@ -73,7 +74,7 @@ function totemRows(id: string): SheetRow[] {
     return off ? faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] + off, p[1] + off, p[2]]) })) : faces;
   };
   const row = (label: string, part: string, w = side, more: Partial<SheetRow> = {}): SheetRow => ({ label: `${label}_${id}`, faces: at(part, w), w, h: w, ...more });
-  const lit = (label: string, of: SheetRow): SheetRow => ({ ...of, label: `lit_${label}`, faces: of.faces.map(shine), keep: (f) => !!f.glow, over: undefined });
+  const lit = (label: string, of: SheetRow): SheetRow => ({ ...of, label: `lit_${label}`, faces: of.faces.map((f) => shine(f)), keep: (f) => !!f.glow, over: undefined });
   if (form === "props") {
     const fire = row("fire", "fire");
     return [row("bld", "thing"), row("seat", "seat"), fire, lit(`fire_${id}`, fire), row("thing", "thing"), ...BANNERS.map((c) => row(`banner_${c}`, `banner_${c}`))];
@@ -101,7 +102,7 @@ export function modelRows(id: string, dress?: Dress): SheetRow[] {
     const risen = stretched(id, made.faces, tall);
     const done = finished(id, risen as ColoredFace[]);
     // at night, the windows the last dressing has added shine too
-    return { ...made, faces: label === `lit_${id}` ? done.map(shine) : done };
+    return { ...made, faces: label === `lit_${id}` ? done.map((f) => shine(f, DECOR_SHINE[id])) : done };
   };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
@@ -130,7 +131,7 @@ export function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
 
   if (faces.some((f) => LIGHTS[f.material ?? ""])) {
-    const lit = faces.map(shine);
+    const lit = faces.map((f) => shine(f, DECOR_SHINE[id]));
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
   if (dress) {
