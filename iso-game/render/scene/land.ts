@@ -4,7 +4,7 @@
  */
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import { COAT_KINDS } from "./cartoonGround.ts";
-import { plantLabel, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { plantLabel, WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { softLevel, terrace } from "@iso-engine/iso/view.ts";
 import { turnedName, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";

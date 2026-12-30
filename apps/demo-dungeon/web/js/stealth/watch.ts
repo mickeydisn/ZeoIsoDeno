@@ -3,7 +3,7 @@
  * they are, what they notice, what they do about it. The player walks here too: the scene only draws. Pure.
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import type { Spot } from "../beasts/arena.ts";
 import { FAR, type Field, fieldTo, middle, roomAbout, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";

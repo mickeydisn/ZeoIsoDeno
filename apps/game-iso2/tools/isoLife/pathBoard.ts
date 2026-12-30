@@ -6,7 +6,7 @@
  */
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { ROADS } from "@iso-engine/asset/isoLife/track.ts";
+import { ROADS } from "@iso-engine/asset/isoLife/ways/track.ts";
 
 const root = new URL("../../../../", import.meta.url), PW = 690, PH = 360, W = 2 * PW, H = 4 * PH;
 const pieces = new Map<string, { png: string; w: number; h: number; ax: number; ay: number; anim: boolean; row: number }>();

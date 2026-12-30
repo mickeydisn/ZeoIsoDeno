@@ -3,7 +3,7 @@
 import { checkKit, defaultKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
 import type { KitConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { kitRole } from "@iso-engine/generator/building/assemble/kit2d.ts";
-import { colorSets, kit2dName } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kit2dName } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { byId } from "../../../libs/web/dom.ts";
 import { kitSets, ROLE_NAMES, ROLE_OPTIONS } from "../../../libs/web/studio/kits.ts";
 import { Studio } from "../../../libs/web/studio/studio.ts";

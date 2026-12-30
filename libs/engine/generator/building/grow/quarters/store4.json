@@ -1,5 +1,5 @@
 {
-  "about": "The storage of age 4, its yard and its things in stone and copper (voxelBuilding/kits/kits4New.ts).",
+  "about": "The storage of age 4, its yard and its things in stone and copper (voxelBuilding/kits/quarters/kits4New.ts).",
   "id": "grow_store",
   "kit": "store",
   "ages": {

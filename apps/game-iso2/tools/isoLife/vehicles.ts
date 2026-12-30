@@ -3,14 +3,14 @@
  * (their placeable models) in 8 directions: `veh_<look>`.
  */
 import { footprintSize, placeableFaces, variantOf } from "@iso-game/3d/placeable.ts";
-import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
-import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
+import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/village/hameau.ts";
+import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/industry/worksMoving.ts";
 import type { Vec3 } from "@iso-engine/asset/voxelEnv/types.ts";
 import { PX_LEVEL, PX_TILE, type Poly, yaw } from "@iso-engine/asset/isoLife/solid.ts";
 import { type Cell, headingOf } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
-import { beast, beastScale } from "@iso-engine/asset/isoLife/animals.ts";
-import { cargoPlane, porter } from "@iso-engine/asset/isoLife/machines.ts";
+import { beast, beastScale } from "@iso-engine/asset/isoLife/living/animals.ts";
+import { cargoPlane, porter } from "@iso-engine/asset/isoLife/living/machines.ts";
 import { vivid } from "@iso-engine/generator/voxelBuilding/placeable/kitPolys.ts";
 import { CARGO_SHIP, CART, PLANE, PORTER, STEAMER } from "@iso-engine/asset/isoLife/scale.ts";
 

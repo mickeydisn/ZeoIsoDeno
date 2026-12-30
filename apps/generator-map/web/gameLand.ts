@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** "Game land": the land of a game, shown from its code (lands.ts) over the open config. Nothing is written. */
 import { byId } from "../../../libs/web/dom.ts";
-import { drawCode, readCode, rich } from "@iso-engine/generator/map/lands.ts";
-import { traitsOf } from "@iso-engine/generator/map/traits.ts";
+import { drawCode, readCode, rich } from "@iso-engine/generator/map/lands/lands.ts";
+import { traitsOf } from "@iso-engine/generator/map/lands/traits.ts";
 import type { MapApp } from "./app.ts";
 
 export function bindGameLand(app: MapApp): void {

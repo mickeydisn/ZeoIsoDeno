@@ -1,5 +1,5 @@
 /**
- * The sails of the windmill of the works (voxelBuilding/kits/crafts4.ts): their pictures lie over the three tiles of its
+ * The sails of the windmill of the works (voxelBuilding/kits/crafts/crafts4.ts): their pictures lie over the three tiles of its
  * front, in four positions of a quarter turn. The building holds the first ones, still; the page shows them one after
  * another. Pure.
  */

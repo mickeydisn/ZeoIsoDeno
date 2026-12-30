@@ -1,6 +1,6 @@
 /** Without a file every building is exactly as written; an edit changes its drawing; back to the original restores it. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { emptyEdit } from "../../../libs/engine/generator/voxelBuilding/edits.ts";
+import { emptyEdit } from "../../../libs/engine/generator/voxelBuilding/model/edits.ts";
 import { editable, editedData, setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import { PLACEABLE_DATA, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { placeable } from "../../../iso-game/3d/placeable.ts";

@@ -10,10 +10,10 @@
 import { type GameId, GAMES } from "./games.ts";
 import { isLifeSheet, lifeBuildings, lifeNature } from "./lifeSheets.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
-import { plantPicture } from "../asset/isoLife/trees.ts";
+import { plantPicture } from "../asset/isoLife/land/trees.ts";
 import type { BuildDef, ItemDef } from "../game/types.ts";
 import type { MapConf } from "../generator/map/types.ts";
-import { type PlantFiles, plantKinds } from "../generator/map/plants.ts";
+import { type PlantFiles, plantKinds } from "../generator/map/plants/plants.ts";
 import { PLACEABLES } from "../generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
 import { singleGroup } from "../generator/voxelBuilding/singleSheet.ts";

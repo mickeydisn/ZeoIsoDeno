@@ -5,7 +5,7 @@ import type { GameState, Point } from "../../../libs/engine/game/types.ts";
 import { GroundHand } from "../web/js/play/groundHand.ts";
 import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
 import { GameLand } from "../../../libs/engine/generator/map/land.ts";
-import { landConf } from "../../../libs/engine/generator/map/lands.ts";
+import { landConf } from "../../../libs/engine/generator/map/lands/lands.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

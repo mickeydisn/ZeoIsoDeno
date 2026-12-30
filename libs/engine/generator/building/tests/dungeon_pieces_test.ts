@@ -1,7 +1,7 @@
 import { assert } from "jsr:@std/assert";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
-import { dungeonPieces } from "../../voxelBuilding/dungeonCatalogue.ts";
-import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../voxelBuilding/kits/dungeons.ts";
+import { dungeonPieces } from "../../voxelBuilding/places/dungeonCatalogue.ts";
+import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../voxelBuilding/kits/dungeons/dungeons.ts";
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { DUNGEONS, type DungeonId } from "../grow/dungeons/dungeonGraph.ts";
 

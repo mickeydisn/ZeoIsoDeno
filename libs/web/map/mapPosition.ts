@@ -22,7 +22,7 @@
  * Styles: css/mapView.css (.map-pos, .map-zoom).
  */
 import { typedNum } from "@iso-engine/core/num.ts";
-import { clampPixel, pixelStep } from "@iso-engine/generator/map/view.ts";
+import { clampPixel, pixelStep } from "@iso-engine/generator/map/viewer/view.ts";
 import type { BlockMap } from "./blockMap.ts";
 import { writeIdle } from "../dom.ts";
 

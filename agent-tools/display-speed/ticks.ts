@@ -4,7 +4,7 @@
  * Output: one line, ms a tick (mean, p50, p90, p99, max), events, hash (same hash before and after: same results). Writes nothing.
  */
 import { GameLand } from "../../libs/engine/generator/map/land.ts";
-import { landConf } from "../../libs/engine/generator/map/lands.ts";
+import { landConf } from "../../libs/engine/generator/map/lands/lands.ts";
 import { parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
 import { checkCityConf } from "../../libs/engine/generator/city/conf.ts";
 import { checkRules } from "../../libs/engine/game/rules.ts";

@@ -4,7 +4,7 @@
  */
 import type { GameState } from "@iso-engine/game/types.ts";
 import { playedTime } from "../../engine/saves/check.ts";
-import { LAND_TYPES, typeOf } from "../../engine/generator/map/lands.ts";
+import { LAND_TYPES, typeOf } from "../../engine/generator/map/lands/lands.ts";
 import type { Iso2Content, Land } from "../../engine/saves/format.ts";
 import { freeStore } from "../gameUi/freePlay.ts";
 import { games } from "../gameUi/games.ts";

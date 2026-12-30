@@ -11,7 +11,7 @@
  * (in tiles), z up (in levels); the origin is the centre of the tile, on the ground.
  */
 import type { ParamTree, Vec3 } from "../../asset/voxelEnv/types.ts";
-import type { Material } from "./materials.ts";
+import type { Material } from "./model/materials.ts";
 
 export type { ParamTree, ParamValue, Vec3 } from "../../asset/voxelEnv/types.ts";
 

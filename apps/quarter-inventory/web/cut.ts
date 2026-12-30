@@ -1,7 +1,7 @@
 /** The blocks cut in shapes: the role of each tile, the shapes of any length and the houses two wide. */
-import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/generator/building/grow/research/bodies.ts";
+import { type BodyTile, type Core, lineFits, shapeBodies } from "@iso-engine/generator/building/grow/research/standing/bodies.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
-import { shapeSlim, SLIM_PARTS, type SlimCell, slimExample, slimMates, type SlimPart } from "@iso-engine/generator/building/grow/research/slim.ts";
+import { shapeSlim, SLIM_PARTS, type SlimCell, slimExample, slimMates, type SlimPart } from "@iso-engine/generator/building/grow/research/standing/slim.ts";
 import { HALL_DOORS, HALL_PARTS } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
 import { cap, key, spot } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";

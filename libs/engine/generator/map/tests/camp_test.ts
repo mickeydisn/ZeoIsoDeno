@@ -1,5 +1,5 @@
 import { assert } from "@std/assert";
-import { hasCamp, hasGrove } from "../landCheck.ts";
+import { hasCamp, hasGrove } from "../lands/landCheck.ts";
 
 /** A land of 20 x 20 samples (2 tiles each); the player wakes up in its middle. */
 const SIZE = 20;

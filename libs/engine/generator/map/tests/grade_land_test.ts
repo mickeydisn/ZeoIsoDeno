@@ -6,7 +6,7 @@ import { tileOf } from "../../../game/roads.ts";
 import type { GameState, PathKind, Point } from "../../../game/types.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
-import { landConf } from "../lands.ts";
+import { landConf } from "../lands/lands.ts";
 import { earthOf, keepGrade } from "../../../game/gradeEarth.ts";
 
 const folder = (dir: string): Record<string, string> =>

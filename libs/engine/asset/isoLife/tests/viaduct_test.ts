@@ -1,5 +1,5 @@
 import { assert } from "jsr:@std/assert@1";
-import { VIADUCTS } from "../viaduct.ts";
+import { VIADUCTS } from "../ways/viaduct.ts";
 
 Deno.test("the road viaduct is paved as the stone path, the rail one is not", () => {
   const setts = (label: string) => VIADUCTS[label]().filter((f) => f.color === 0xc1c3c9).length;

@@ -1,5 +1,5 @@
 /** The map a save was made with, as the map generator opens it: #<config>, and ?land=<code> of a game. */
-import { readCode } from "@iso-engine/generator/map/lands.ts";
+import { readCode } from "@iso-engine/generator/map/lands/lands.ts";
 
 export interface SaveMap {
   /** A config of iso-config/generator-map; null: the world carries a map of its own. */

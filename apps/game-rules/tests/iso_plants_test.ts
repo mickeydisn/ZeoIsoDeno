@@ -1,9 +1,9 @@
 /** Over all the plants of the real maps: a tree is drawn as a tree, a rock as a rock, and each has its picture. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { regrowPicture } from "@iso-engine/asset/isoLife/nature.ts";
-import { plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { regrowPicture } from "@iso-engine/asset/isoLife/land/nature.ts";
+import { plantPicture } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { plantKinds } from "@iso-engine/generator/map/plants.ts";
+import { plantKinds } from "@iso-engine/generator/map/plants/plants.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

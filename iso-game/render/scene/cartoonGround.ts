@@ -1,14 +1,14 @@
 /**
- * The land in the cartoon look: the tiles of the sheet `life_ground` (@iso-engine/asset/isoLife/ground.ts), soft joins
+ * The land in the cartoon look: the tiles of the sheet `life_ground` (@iso-engine/asset/isoLife/land/ground.ts), soft joins
  * between two lands and along the water, plain sides. The levels are whole steps, so a slope reads as wide terraces.
  */
-import { FOAM, LANDS, reach, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { FOAM, LANDS, reach, type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { COATS } from "@iso-engine/game/terraform.ts";
 import type { PaintLabel } from "./groundPictures.ts";
 import type { SceneLand, TownPaint } from "./land.ts";
-import { VOID, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { VOID, WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 

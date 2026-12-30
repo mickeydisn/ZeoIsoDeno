@@ -4,18 +4,18 @@
  */
 import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../../assemble/types.ts";
 import type { Face, Phase } from "../../types.ts";
-import type { Body } from "../research/bodies.ts";
-import { SLIM_PARTS } from "../research/slim.ts";
+import type { Body } from "../research/standing/bodies.ts";
+import { SLIM_PARTS } from "../research/standing/slim.ts";
 import { pieceFace } from "../../assemble/pieces.ts";
-import { turnSides } from "../../../voxelBuilding/edges.ts";
-import { FIELD_SHAPES } from "../../../voxelBuilding/kits/blockCells.ts";
+import { turnSides } from "../../../voxelBuilding/model/edges.ts";
+import { FIELD_SHAPES } from "../../../voxelBuilding/kits/houses/blockCells.ts";
 import { cap, GROUND_SHAPES, SIDES } from "../research/researchTiles.ts";
 import { QUARTERS } from "./quarters.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, HALL_PARTS, LOOKS, type SiteKind, type SiteNames } from "./siteKinds.ts";
 
 /** The joints a tower is drawn for. */
 const jointsOf = (k: SiteKind): string[] => k.only ? [k.only] : ["Turn", "Fork"];
-/** Tiles in one kit (voxelBuilding/kits/research.ts), and its pieces in order. */
+/** Tiles in one kit (voxelBuilding/kits/research/research.ts), and its pieces in order. */
 const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
 const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number, kind = "") => of.family.kinds[kind]?.tower ? 9 * jointsOf(of.family.kinds[kind]).length : (typeof of.album === "object" ? of.album[age] : of.album) ?? ALBUM;
 const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${of.art?.[kind] ?? kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of, age, kind))]}`;

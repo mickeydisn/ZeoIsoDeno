@@ -3,7 +3,7 @@
  * manners, its kits; and the few constants its layout (research.ts) and its graph (siteGraph.ts) share. Pure.
  */
 import type { Face } from "../../types.ts";
-import type { Body, Joint } from "../research/bodies.ts";
+import type { Body, Joint } from "../research/standing/bodies.ts";
 
 /** How a tower stands on a house: the level its top begins at, over the ridge, the same drawing for each house (0: it is drawn whole), and which top. `flat`: the house is a podium with its flat roof at this height, and the tower stands there in place of what the house has on it. */
 export interface TowerHost {

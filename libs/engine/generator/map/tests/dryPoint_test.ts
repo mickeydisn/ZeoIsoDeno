@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { dryPoint } from "../dryPoint.ts";
-import { incomplete } from "../lands.ts";
+import { dryPoint } from "../lands/dryPoint.ts";
+import { incomplete } from "../lands/lands.ts";
 
 Deno.test("dry point: a dry place stays, a wet one goes to the nearest shore", () => {
   assertEquals(dryPoint({ x: 0, y: 0 }, () => true), { x: 0, y: 0 });

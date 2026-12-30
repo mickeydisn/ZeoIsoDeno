@@ -5,7 +5,7 @@
  */
 import { Raster } from "../../raster/raster.ts";
 import { subRng } from "../voxelEnv/params.ts";
-import { rgb, type Rgb } from "./ground.ts";
+import { rgb, type Rgb } from "./land/ground.ts";
 
 export const FX_CELL = { w: 96, h: 128 };
 const X = 48, Y = 88;

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** BlockMap, third layer: the height lines and steep borders of a block as paths (zoomed in). */
-import { BLOCK } from "@iso-engine/generator/map/view.ts";
+import { BLOCK } from "@iso-engine/generator/map/viewer/view.ts";
 import type { MapBlock } from "./blockTypes.ts";
 import { BlockPaint } from "./blockPaint.ts";
 import { blockKey } from "./blockQueue.ts";

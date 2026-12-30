@@ -2,7 +2,7 @@
 /** Map Generator: the listeners of the menus, the stage and the keys. */
 import { byId, isTyping } from "../../../libs/web/dom.ts";
 import { mountUndo } from "../../../libs/web/undoButtons.ts";
-import { isDirty } from "@iso-engine/generator/map/model.ts";
+import { isDirty } from "@iso-engine/generator/map/viewer/model.ts";
 import { type InspectorTab } from "./types.ts";
 import { nextLayer } from "./ui/pipeline.ts";
 import { unpin } from "./tile.ts";

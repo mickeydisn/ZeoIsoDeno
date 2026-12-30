@@ -16,7 +16,7 @@ const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
   "@iso-engine/": "libs/engine/",
 };
-const GAME_PAGES = ["apps/game-iso2", "apps/demo-quarter", "apps/demo-dungeon"];
+const GAME_PAGES = ["apps/game-iso2", "apps/demo-dungeon"];
 const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent", ".claude"];
 
 const files: string[] = [];

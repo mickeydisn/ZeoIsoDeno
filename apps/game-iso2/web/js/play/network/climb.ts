@@ -2,7 +2,7 @@
  * Where the paths go up one level: the lower tile is a way up (climbs.ts), and whoever stands on a path follows it
  * instead of jumping a level. Pure.
  */
-import { climbAt, type ClimbShape } from "../../../../../../libs/engine/asset/isoLife/climbShape.ts";
+import { climbAt, type ClimbShape } from "../../../../../../libs/engine/asset/isoLife/ways/climbShape.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { type CourtLevels, courtSides, courtsOf } from "./courtSides.ts";

@@ -16,10 +16,10 @@
  * - lvl : niveau du sol (le maillage est à y = 0, la page le monte au sommet de ce niveau).
  */
 import { planTiles, tileFaces } from "../generate.ts";
-import { turnPoint } from "../edges.ts";
-import { fillLevel } from "../kits/camp.ts";
+import { turnPoint } from "../model/edges.ts";
+import { fillLevel } from "../kits/camp/camp.ts";
 import type { ColoredFace, LookConf, ParamTree, Vec3 } from "../types.ts";
-import { movingOf } from "../kits/hameau.ts";
+import { movingOf } from "../kits/village/hameau.ts";
 import { hashName } from "../../../asset/voxelEnv/params.ts";
 import { editedData } from "./buildingEdits.ts";
 import { AGE2, AGE3, LATER_IDS, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";

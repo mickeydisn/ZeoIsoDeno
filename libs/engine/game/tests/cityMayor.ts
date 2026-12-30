@@ -1,7 +1,7 @@
 /** A small new game on a real land, for the mayor: a totem on a dry place, and a page that answers his questions and grows the quarters. */
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";
-import { landConf } from "../../generator/map/lands.ts";
+import { landConf } from "../../generator/map/lands/lands.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";

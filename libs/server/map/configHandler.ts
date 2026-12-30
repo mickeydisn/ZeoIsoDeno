@@ -1,7 +1,7 @@
 /** How the store checks and formats a map generator config (a folder of five files). */
 import { isObject } from "@iso-engine/core/json.ts";
 import { defaultMapConf, formatMapFiles, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
 import { MAP_FILES, type MapFiles } from "@iso-engine/generator/map/types.ts";
 import { joinErrors } from "../config/handler.ts";
 import type { DomainHandler } from "../config/store.ts";

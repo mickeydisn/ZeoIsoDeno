@@ -7,11 +7,11 @@
 import { iso2Store } from "./saves.ts";
 import { checkCityConf, type CityConf } from "../../../../../libs/engine/generator/city/conf.ts";
 import { parseMapFiles } from "../../../../../libs/engine/generator/map/conf.ts";
-import { dryAt, dryPoint } from "../../../../../libs/engine/generator/map/dryPoint.ts";
+import { dryAt, dryPoint } from "../../../../../libs/engine/generator/map/lands/dryPoint.ts";
 import { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
-import { landConf, MEADOW_LETTERS } from "../../../../../libs/engine/generator/map/lands.ts";
-import { landOf } from "../../../../../libs/engine/generator/map/landOf.ts";
-import type { PlantFiles } from "../../../../../libs/engine/generator/map/plants.ts";
+import { landConf, MEADOW_LETTERS } from "../../../../../libs/engine/generator/map/lands/lands.ts";
+import { landOf } from "../../../../../libs/engine/generator/map/lands/landOf.ts";
+import type { PlantFiles } from "../../../../../libs/engine/generator/map/plants/plants.ts";
 import type { MapConf, MapFiles } from "../../../../../libs/engine/generator/map/types.ts";
 import { footprintSize } from "../../../../../libs/engine/generator/voxelBuilding/placeable/placeable.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";

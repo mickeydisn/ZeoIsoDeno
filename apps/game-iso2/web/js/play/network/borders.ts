@@ -4,7 +4,7 @@
  * goes on. Pure.
  */
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
-import type { BorderPart } from "../../../../../../libs/engine/asset/isoLife/pathBorders.ts";
+import type { BorderPart } from "../../../../../../libs/engine/asset/isoLife/ways/pathBorders.ts";
 import { borderLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { type Ground, key, SIDES, xy } from "./geo.ts";
 

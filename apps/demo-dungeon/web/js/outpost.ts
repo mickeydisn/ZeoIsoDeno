@@ -1,6 +1,6 @@
 /**
  * An outpost (a mission) as a scene the page can pack, like that of a dungeon: the drawing of the game
- * (voxelBuilding/outpostScene.ts) on a ground of its people, with its relief. Nobody fights there: one only walks. Pure.
+ * (voxelBuilding/places/outpostScene.ts) on a ground of its people, with its relief. Nobody fights there: one only walks. Pure.
  */
 import { GROUND_SETS, groundAround, SET_FIRST } from "@iso-engine/game/groundSets.ts";
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
@@ -8,9 +8,9 @@ import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrow
 import { outpostGrowthOf, STEPS, untilShut } from "./growths.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { type Outpost, outpostGrowth, REACH } from "@iso-engine/generator/building/grow/outposts/outpostGraph.ts";
-import { type DungeonScene, type DungeonSceneTile, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
-import { outpostTiles } from "@iso-engine/generator/voxelBuilding/outpostScene.ts";
-import { tone } from "@iso-engine/generator/voxelBuilding/tone.ts";
+import { type DungeonScene, type DungeonSceneTile, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { outpostTiles } from "@iso-engine/generator/voxelBuilding/places/outpostScene.ts";
+import { tone } from "@iso-engine/generator/voxelBuilding/model/tone.ts";
 
 /** The trading places there are, by age; their names are those of the rules (iso-config/game-rules) and of the inventory. */
 export const MISSIONS: Record<OutpostPeople, string> = {

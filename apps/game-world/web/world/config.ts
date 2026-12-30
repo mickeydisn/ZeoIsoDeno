@@ -1,7 +1,7 @@
 /** What the games read from the server to draw their worlds: rules, maps, plants, camp, sheets. */
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
+import type { PlantFiles } from "@iso-engine/generator/map/plants/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";

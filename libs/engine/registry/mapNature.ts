@@ -9,12 +9,12 @@
  * Not counted: the towns, the wild herds, the ground itself.
  */
 import { itemAsset } from "../asset/assetLabel.ts";
-import { orePicture, regrowPicture } from "../asset/isoLife/nature.ts";
-import { rockLook } from "../asset/isoLife/rocks.ts";
-import { isSnowy, plantPicture } from "../asset/isoLife/trees.ts";
+import { orePicture, regrowPicture } from "../asset/isoLife/land/nature.ts";
+import { rockLook } from "../asset/isoLife/land/rocks.ts";
+import { isSnowy, plantPicture } from "../asset/isoLife/land/trees.ts";
 import { hslToRgb, rgbToHsl } from "../core/color.ts";
-import { compileMap } from "../generator/map/compile.ts";
-import { isOre, type PlantFiles, plantKinds } from "../generator/map/plants.ts";
+import { compileMap } from "../generator/map/terrain/compile.ts";
+import { isOre, type PlantFiles, plantKinds } from "../generator/map/plants/plants.ts";
 import type { MapConf } from "../generator/map/types.ts";
 
 /** Label -> the biomes that can place it. */

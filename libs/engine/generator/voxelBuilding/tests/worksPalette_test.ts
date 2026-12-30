@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { FORGED_PALETTE, WORKS_MATERIALS, WORKS_PALETTE } from "../kits/worksPalette.ts";
+import { FORGED_PALETTE, WORKS_MATERIALS, WORKS_PALETTE } from "../kits/industry/worksPalette.ts";
 
 /** Saturation and lightness of "#rrggbb" (HSL, 0..1). */
 function tone(hex: string): [number, number] {

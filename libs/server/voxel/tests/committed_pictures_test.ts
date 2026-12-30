@@ -9,7 +9,7 @@ import { renderSheet } from "@iso-engine/asset/voxelEnv/sheet.ts";
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { colorSets, kitEnvModels } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kitEnvModels } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { kit2dOutput, renderKitSheet } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";

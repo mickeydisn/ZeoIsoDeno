@@ -3,7 +3,7 @@
  * place to the next around their own tile. The hand draws two wings that open and close.
  */
 import type { SceneMood } from "@iso-game/protocol/scene.ts";
-import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { chance, type Fly } from "./fireflies.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";

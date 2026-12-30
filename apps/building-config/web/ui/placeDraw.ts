@@ -4,8 +4,8 @@
  */
 import { projectModel, renderMesh } from "@iso-engine/asset/voxelEnv/render.ts";
 import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
-import { sceneOf } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
-import { outpostOrigin, outpostTiles } from "@iso-engine/generator/voxelBuilding/outpostScene.ts";
+import { sceneOf } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { outpostOrigin, outpostTiles } from "@iso-engine/generator/voxelBuilding/places/outpostScene.ts";
 import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { TILE_ISO } from "@iso-engine/iso/tileForm.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";

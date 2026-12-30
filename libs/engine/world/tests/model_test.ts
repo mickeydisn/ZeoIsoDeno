@@ -10,7 +10,7 @@ import {
   nextPixel,
   PIXEL_STEPS,
   readFilters,
-} from "../../generator/map/view.ts";
+} from "../../generator/map/viewer/view.ts";
 
 Deno.test("deltaData: both shapes of Tile.applyDelta, null when empty", () => {
   assertEquals(deltaData(null), null);

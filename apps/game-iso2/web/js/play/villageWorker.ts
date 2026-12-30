@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Grows the outposts off the page: some take a quarter of a second or more each. */
-import { outpostParts } from "../../../../../libs/engine/generator/voxelBuilding/outpostSprite.ts";
+import { outpostParts } from "../../../../../libs/engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { OutpostSpec } from "../../../../../libs/engine/game/worldTypes.ts";
 
 self.onmessage = ({ data: { id, spec } }: MessageEvent<{ id: string; spec: OutpostSpec }>) => {

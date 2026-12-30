@@ -1,6 +1,6 @@
 /** The monorail drawn in game-iso2: its labels, the track, the cars, the signals. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { MONORAIL } from "../../../libs/engine/generator/voxelBuilding/kits/monorailKit.ts";
+import { MONORAIL } from "../../../libs/engine/generator/voxelBuilding/kits/monorail/monorailKit.ts";
 import { MONO_DRAWINGS, type MonoKit, monoSlices } from "../../../libs/engine/registry/monoLabels.ts";
 import type { Mono, MonoTile, MonoTrain, Side } from "../../../libs/engine/game/mono/types.ts";
 import { back, CAR_SPACE, pointOn } from "../../../libs/engine/game/mono/shape.ts";

@@ -17,10 +17,10 @@
  * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`.
  */
 import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
-import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { materialId } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
-import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
-import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
+import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/industry/worksMoving.ts";
+import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/village/hameau.ts";
 import type { BuildingMesh } from "./buildings.ts";
 import { placeableFaces, placement, type PlaceOpts, variantOf } from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
 import { PLACEABLE_DATA, type PlaceableData } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";

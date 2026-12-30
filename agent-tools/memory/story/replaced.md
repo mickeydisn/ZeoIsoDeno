@@ -11,7 +11,7 @@
 | `grow_house2/3` offered to build | only older homes in tests | from 12-25 |
 | Electric rail, big trains, train quest on the viaduct | monorail | 12-23 to 12-29 |
 | Separate block-by-block dungeons and outpost algorithm, star paths | quarter engine toward a flag | to 12-29 |
-| Quarter demo on the web | dungeon demo games (`apps/demo-quarter` still in the tree) | 12-27 to 12-29 |
+| Quarter demo (web and phone) | dungeon demo games; app deleted, in git history | 12-27 to 12-30 |
 | Mayor loop: 7 game days, one change, one run per change, then "each change measured alone" | 5 days, several changes, one common run | 12-29 |
 | "High cuts are fine" for terrain | walls only between quarters or street, max 3 | 12-29 |
 | Trial saves and "partie 3" feeding tests | deleted, to be remade | 12-28, 12-30 |

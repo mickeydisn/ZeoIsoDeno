@@ -4,7 +4,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { MATERIALS } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 
 /** The uniforms every building material shares. */
 export const PACK = {

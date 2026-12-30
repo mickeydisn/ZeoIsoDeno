@@ -4,7 +4,7 @@
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
+import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons/icons.ts";
 
 const ids = Object.keys(ICONS), COLS = 14, W = 84, H = 92;
 const out = new Raster(COLS * W, Math.ceil(ids.length / COLS) * H);

@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import type { SceneGround } from "../../../iso-game/protocol/scene.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
-import { bridge, BRIDGE_PARTS, foot } from "../../../libs/engine/asset/isoLife/bridges.ts";
-import { bridgeLook, type Carried } from "../../../libs/engine/asset/isoLife/bridgeLook.ts";
+import { bridge, BRIDGE_PARTS, foot } from "../../../libs/engine/asset/isoLife/ways/bridges.ts";
+import { bridgeLook, type Carried } from "../../../libs/engine/asset/isoLife/ways/bridgeLook.ts";
 import { liftDecks } from "../web/js/play/network/decks.ts";
 import { deckBeyond, pathThings } from "../web/js/play/network/paths.ts";
 

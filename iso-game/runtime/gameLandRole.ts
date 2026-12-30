@@ -5,10 +5,10 @@
  */
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
-import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
-import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/land/trees.ts";
+import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { GameLandWanted } from "@iso-game/protocol/sceneMessages.ts";
-import { landKind } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { landKind } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 
 type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] } | { outpost: string };

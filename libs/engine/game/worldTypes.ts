@@ -47,7 +47,7 @@ export interface NeighbourDef extends Spot {
   wants: Stack[];
   gives: Stack[];
   trust: number;
-  /** What stands at its place (generator/map/villageSite.ts); absent: nothing. */
+  /** What stands at its place (generator/map/lands/villageSite.ts); absent: nothing. */
   outpost?: OutpostSpec;
 }
 

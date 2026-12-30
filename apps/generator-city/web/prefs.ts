@@ -3,7 +3,7 @@
 import { readLocal } from "../../../libs/web/dom.ts";
 import { clampTerrain } from "@iso-engine/generator/city/model.ts";
 import { DEFAULT_TERRAIN, type TerrainParams } from "@iso-engine/generator/city/sim/terrain.ts";
-import { clampPixel, type MapFilters, readFilters } from "@iso-engine/generator/map/view.ts";
+import { clampPixel, type MapFilters, readFilters } from "@iso-engine/generator/map/viewer/view.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
 import { areaCentre } from "./ui/sidebar.ts";
 

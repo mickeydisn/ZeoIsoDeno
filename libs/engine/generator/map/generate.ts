@@ -17,9 +17,9 @@
  * Pure: runs in the web worker, the server and the tests.
  */
 import { type FieldKey, type MapConf, type MapRegion, type MapRegionRequest } from "./types.ts";
-import { type CompiledMap, compileMap } from "./compile.ts";
-import { type Grid, type NoiseGrid, noiseGrid } from "./noise.ts";
-import { tilesGrid } from "./tiles.ts";
+import { type CompiledMap, compileMap } from "./terrain/compile.ts";
+import { type Grid, type NoiseGrid, noiseGrid } from "./terrain/noise.ts";
+import { tilesGrid } from "./terrain/tiles.ts";
 
 /**
  * Old chunk class: every chunk is generated with `border` extra tiles around it,

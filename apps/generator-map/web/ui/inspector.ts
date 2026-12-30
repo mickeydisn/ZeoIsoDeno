@@ -7,14 +7,14 @@
  * structure; typing updates only the marks, so focus and cursor stay.
  */
 import { esc } from "../../../../libs/web/dom.ts";
-import { isDefaultAt, type Path } from "@iso-engine/generator/map/model.ts";
+import { isDefaultAt, type Path } from "@iso-engine/generator/map/viewer/model.ts";
 import { MAP_FILES, type MapConf, type MapFileKey } from "../types.ts";
 import type { InspectorTab } from "../types.ts";
 import { type ReliefGraphView } from "./reliefGraph.ts";
 import {
   type AssetCell,
   type LvlZone,
-} from "@iso-engine/generator/map/items.ts";
+} from "@iso-engine/generator/map/plants/items.ts";
 import { select } from "./fields.ts";
 import { noiseTab, worldTab } from "./noiseTabs.ts";
 import { reliefTab } from "./reliefTab.ts";

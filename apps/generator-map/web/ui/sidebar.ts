@@ -10,8 +10,8 @@ import {
   countClasses,
   fieldRange,
   type LayerDef,
-} from "@iso-engine/generator/map/layers.ts";
-import { isDirty, type LoadedMap } from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/layers.ts";
+import { isDirty, type LoadedMap } from "@iso-engine/generator/map/viewer/model.ts";
 import {
   type MapConf,
   type MapRegion,
@@ -28,7 +28,7 @@ import {
   levelRange,
   peakColor,
   SEA_CSS,
-} from "@iso-engine/generator/map/paint.ts";
+} from "@iso-engine/generator/map/viewer/paint.ts";
 
 export function renderConfigList(
   root: HTMLSelectElement,
@@ -46,7 +46,7 @@ export function renderConfigList(
 /** "Map size": samples per side of the area loaded around the centre of the screen. */
 export const PREVIEW_SIZES = [256, 384, 512, 768, 1024];
 /** Pixel sizes the wheel and the − / + buttons go through (shared with the World app). */
-export { PIXEL_STEPS } from "@iso-engine/generator/map/view.ts";
+export { PIXEL_STEPS } from "@iso-engine/generator/map/viewer/view.ts";
 
 /** The app's own part of the Position panel (lib/web/map/mapPosition.ts): the map size, the move pad. */
 export function previewFields(size: number): string {

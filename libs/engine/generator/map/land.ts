@@ -19,13 +19,13 @@ import type { Town } from "../../game/worldTypes.ts";
 import type { GameState, Point, WorldView } from "../../game/types.ts";
 import { campPatch, type PatchedTile } from "../city/campPatch.ts";
 import type { CityConf } from "../city/conf.ts";
-import { compileMap, type CompiledMap } from "./compile.ts";
+import { compileMap, type CompiledMap } from "./terrain/compile.ts";
 import { generateRegion } from "./generate.ts";
-import { oreAmountAt } from "./tiles.ts";
+import { oreAmountAt } from "./terrain/tiles.ts";
 import { type Corner, groundOfCells, isWetSample, refusal, type Relief, smoothTop, topOf, unitOf } from "./ground.ts";
-import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants.ts";
+import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants/plants.ts";
 import type { MapConf, MapRegion } from "./types.ts";
-import { type VillagePlan, type VillageSite, villageSite } from "./villageSite.ts";
+import { type VillagePlan, type VillageSite, villageSite } from "./lands/villageSite.ts";
 import type { GradeLand } from "../../game/gradeTypes.ts";
 
 /** The 3D game measures the heights of the world over this window before it draws: side in tiles and samples per side. */

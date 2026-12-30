@@ -1,7 +1,7 @@
 /** The voxel cast: every label the game asks has its picture, the figures stand P high on the ground, `?perso=ancien`. */
 import { assert, assertEquals } from "@std/assert";
 import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures } from "../../../libs/3d/character/isoCast.ts";
-import { astronautAnims, tradeAnims, TRADES } from "../../../libs/engine/asset/isoLife/people.ts";
+import { astronautAnims, tradeAnims, TRADES } from "../../../libs/engine/asset/isoLife/living/people.ts";
 import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
 import { castLabel, isVoxel, playerRim, VILLAGER_RIM, VOXEL, WALK } from "../web/js/play/cast.ts";

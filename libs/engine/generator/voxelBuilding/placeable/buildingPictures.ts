@@ -8,7 +8,7 @@ import { levelOf } from "../../../game/levels.ts";
 import { launchMissing } from "../../../game/ending.ts";
 import { modelOf } from "./buildingModel.ts";
 import { ROCKET } from "./ruleModels.ts";
-import { STAGED } from "./isoMonuments.ts";
+import { STAGED } from "./iso/monuments.ts";
 import { PLACEABLES } from "./placeableData.ts";
 
 /** The pictures of a site: 5 steps of its progress, for a side of 1 to 3 tiles. */

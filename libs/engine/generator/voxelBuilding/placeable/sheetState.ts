@@ -3,8 +3,8 @@
  * they never disagree: the same picture (age and dress of the rules), every row, and the whole config. Pure.
  */
 import { exportState, type ExportState } from "../../../asset/isoExport.ts";
-import type { Dress } from "./levelFaces.ts";
-import { isoSheet } from "./isoSheet.ts";
+import type { Dress } from "./levels/faces.ts";
+import { isoSheet } from "./iso/sheet.ts";
 
 /** What the rules say of a model (ruleModels): its first age, and the dress of its levels. */
 export interface SheetWish {

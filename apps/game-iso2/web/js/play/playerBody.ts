@@ -6,7 +6,7 @@ import { craftOf } from "../../../../../libs/engine/game/sailing.ts";
 import type { GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rulesLookup.ts";
 import { gesture } from "../../../../../libs/engine/game/tools.ts";
-import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
+import { hasTrunk } from "../../../../../libs/engine/generator/map/plants/plants.ts";
 import type { ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
 import type { Effects } from "./effects.ts";

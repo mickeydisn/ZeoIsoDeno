@@ -3,10 +3,10 @@
  * drawn from, for the shadows of the sun:  deno run -A iso-game/tools/plantVolumes.ts  (a few seconds; `deno task lights`
  * runs it too). To run again when one of them is drawn anew: until then its shadow is a plain round one.
  */
-import { NATURE } from "@iso-engine/asset/isoLife/nature.ts";
-import { ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
+import { NATURE } from "@iso-engine/asset/isoLife/land/nature.ts";
+import { ROCKS } from "@iso-engine/asset/isoLife/land/rocks.ts";
 import { type Poly, PX_LEVEL, PX_TILE } from "@iso-engine/asset/isoLife/solid.ts";
-import { SEASONS_OF, SHAPES_OF, SPECIES, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
+import { SEASONS_OF, SHAPES_OF, SPECIES, tree, treeLabel } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { zip } from "@iso-engine/asset/lightMask.ts";
 import { type Volumes, VOLUMES_PATH, volumeOf } from "@iso-engine/asset/plantVolume.ts";
 import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";

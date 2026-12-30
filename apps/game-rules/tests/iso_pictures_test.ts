@@ -3,13 +3,13 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { CROP_STAGES } from "@iso-engine/game/crops.ts";
 import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
 import { PATH_KINDS } from "@iso-engine/game/roads.ts";
-import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/track.ts";
-import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/trees.ts";
-import { ICONS } from "@iso-engine/asset/isoLife/icons.ts";
+import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/ways/track.ts";
+import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/land/trees.ts";
+import { ICONS } from "@iso-engine/asset/isoLife/icons/icons.ts";
 import isoPictures from "../../../libs/web/itemIconsIsoData.json" with { type: "json" };
-import { TRADES } from "@iso-engine/asset/isoLife/people.ts";
-import { FAUNA, FIELD_STAGES, orePicture } from "@iso-engine/asset/isoLife/nature.ts";
-import { BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
+import { TRADES } from "@iso-engine/asset/isoLife/living/people.ts";
+import { FAUNA, FIELD_STAGES, orePicture } from "@iso-engine/asset/isoLife/land/nature.ts";
+import { BEASTS } from "@iso-engine/asset/isoLife/living/animals.ts";
 
 const ISO_ITEM_PICTURES: Record<string, string> = isoPictures;
 

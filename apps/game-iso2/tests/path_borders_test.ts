@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { SceneGround } from "../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile } from "../../../libs/engine/game/types.ts";
-import { borderImages } from "../../../libs/engine/asset/isoLife/pathBorders.ts";
-import { climbRimImages } from "../../../libs/engine/asset/isoLife/climbs.ts";
+import { borderImages } from "../../../libs/engine/asset/isoLife/ways/pathBorders.ts";
+import { climbRimImages } from "../../../libs/engine/asset/isoLife/ways/climbs.ts";
 import { type Land, pathThings } from "../web/js/play/network/paths.ts";
 
 const flat: Land = { level: () => 0 };

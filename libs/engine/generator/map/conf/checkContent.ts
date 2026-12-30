@@ -2,7 +2,7 @@
 import { isObject } from "../../../core/json.ts";
 import { type BiomeDef, type BiomesConf, type ItemDef, type BanksConf, type DepositsConf, type ItemsConf, MAP_FILES, type MapConf, type MapFileKey, type MapFiles, SPECIAL_BIOMES } from "../types.ts";
 import { BIOME_FIELDS, CLIMATE_FIELDS } from "./fields.ts";
-import { NO_CLIMATE } from "../climate.ts";
+import { NO_CLIMATE } from "../terrain/climate.ts";
 import { DEFAULTS } from "./defaults.ts";
 import { Checker, type Raw, checkNoise, checkWorld, fields } from "./checker.ts";
 import { checkRelief } from "./checkRelief.ts";

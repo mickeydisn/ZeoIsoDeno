@@ -25,7 +25,7 @@ import {
   layerOf,
   STEP_LAYER,
   stepOfLayer,
-} from "@iso-engine/generator/map/layers.ts";
+} from "@iso-engine/generator/map/viewer/layers.ts";
 import {
   dirtyFiles,
   isDirty,
@@ -34,7 +34,7 @@ import {
   loadMap,
   MAP_TEMPLATE,
   uniqueName,
-} from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/model.ts";
 import { deleteConfig, saveConfig } from "./api.ts";
 import {
   configClient,
@@ -52,7 +52,7 @@ import { filterAssetTree } from "./ui/itemsTab.ts";
 import { FileHistories } from "../../../libs/web/history.ts";
 import { typingKey } from "../../../libs/web/undoButtons.ts";
 import { AssetThumbs } from "./ui/assetThumbs.ts";
-import { type AssetCell } from "@iso-engine/generator/map/items.ts";
+import { type AssetCell } from "@iso-engine/generator/map/plants/items.ts";
 import { renderPipeline } from "./ui/pipeline.ts";
 import { ReliefGraphEditor } from "./ui/reliefGraph.ts";
 import {
@@ -79,7 +79,7 @@ import { bindHeader, bindKeys, bindSidebar, bindStage, bindUndo } from "./bindin
 import { configFileActions, followHash, showInHash } from "../../../libs/web/configEditor.ts";
 import { bindActions } from "./actions.ts";
 import { bindGameLand } from "./gameLand.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 
 /** The config the game plays on. */
 const GAME_MAP = "bois-vallee";

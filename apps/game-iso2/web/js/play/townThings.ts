@@ -6,7 +6,7 @@ import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { fieldStage } from "../../../../../libs/engine/game/crops.ts";
 import { TOWN_KIT } from "../../../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
-import { fieldPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
+import { fieldPicture } from "../../../../../libs/engine/asset/isoLife/land/nature.ts";
 import type { Box } from "../../../../../libs/engine/game/solids.ts";
 import { cartAt, walkerAt } from "../../../../../libs/engine/game/townDay.ts";
 import { townPeople, townRank } from "../../../../../libs/engine/game/townLife.ts";

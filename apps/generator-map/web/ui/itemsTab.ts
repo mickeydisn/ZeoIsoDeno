@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Map inspector: the Items tab (the rows, the item editor, the asset picker). */
 import { esc } from "../../../../libs/web/dom.ts";
-import { isDefaultAt } from "@iso-engine/generator/map/model.ts";
+import { isDefaultAt } from "@iso-engine/generator/map/viewer/model.ts";
 import { type MapConf } from "../types.ts";
 import {
   FIELD_PATH,
@@ -19,7 +19,7 @@ import {
   type LvlZone,
   overlaps,
   rulesOverlap,
-} from "@iso-engine/generator/map/items.ts";
+} from "@iso-engine/generator/map/plants/items.ts";
 import { itemColor, itemGraphSvg } from "./itemGraph.ts";
 import {
   num,

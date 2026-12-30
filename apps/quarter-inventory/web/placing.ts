@@ -1,7 +1,7 @@
 /* How the town lays a block: the sentence, the scene and its caption. */
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
-import { slimMates } from "@iso-engine/generator/building/grow/research/slim.ts";
+import { slimMates } from "@iso-engine/generator/building/grow/research/standing/slim.ts";
 import { cap, key, spot } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";

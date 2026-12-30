@@ -7,7 +7,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { P } from "../../engine/asset/isoLife/scale.ts";
-import { PERSON_CELL, type Trade, TRADES } from "../../engine/asset/isoLife/people.ts";
+import { PERSON_CELL, type Trade, TRADES } from "../../engine/asset/isoLife/living/people.ts";
 import type { Anim, Cell } from "../../engine/asset/isoLife/sheet.ts";
 import { box, type Poly, PX_TILE } from "../../engine/asset/isoLife/solid.ts";
 import { CAST_TALLER, PLAYER_EDGE, VILLAGER_RIM } from "../../engine/registry/castLabels.ts";

@@ -3,7 +3,7 @@
  * placeable(): the 3D game, the menu photos, the Voxel Building view and its 2D export. Pure.
  */
 import { BUILDING_ARCHETYPES } from "../archetypes.ts";
-import { type BuildingEdit, isEmptyEdit } from "../edits.ts";
+import { type BuildingEdit, isEmptyEdit } from "../model/edits.ts";
 import { planTiles, planParams, tileSeed } from "../generate.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { PlaceableData } from "./placeableData.ts";

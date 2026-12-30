@@ -14,10 +14,10 @@ import { citizenTrade } from "../game/trades.ts";
 import type { GameState, PathTile, Placed, Rules } from "../game/types.ts";
 import { openViaducts, viaductParts } from "../game/viaduct.ts";
 import { buildingPicture, rocketOn } from "../generator/voxelBuilding/placeable/buildingPictures.ts";
-import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
+import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import type { Iso1Content } from "../saves/format.ts";
 import { voxLabel } from "./castLabels.ts";
-import { BORDER_PARTS } from "../asset/isoLife/pathBorders.ts";
+import { BORDER_PARTS } from "../asset/isoLife/ways/pathBorders.ts";
 import { borderLabel } from "./drawnLabels.ts";
 
 /** Label -> times used. */

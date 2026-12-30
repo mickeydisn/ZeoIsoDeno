@@ -3,7 +3,7 @@
  * Row Composer and Asset Manager configs of its sheet. The pipeline draws the sheets, now and each time the kit changes.
  */
 import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { colorSets, kit2dName, VOXEL_KIT_GEN_DIR } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kit2dName, VOXEL_KIT_GEN_DIR } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { kit2dOf, kitAssets, kitComposer, renderKitRows } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";

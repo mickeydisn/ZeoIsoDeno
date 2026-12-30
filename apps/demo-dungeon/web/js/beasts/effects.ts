@@ -4,7 +4,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { grown } from "../pack.ts";
 import { CHARGED } from "./hero.ts";
 import { ALTAR, type Seal } from "./seals.ts";

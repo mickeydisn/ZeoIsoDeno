@@ -30,7 +30,7 @@ import { IsoHud } from "../../../apps/game-iso2/web/js/ui/isoHud.ts";
 import type { HandButton } from "../../../apps/game-iso2/web/js/ui/types.ts";
 import { IsoWindows } from "../../../apps/game-iso2/web/js/ui/windows/isoWindows.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { SceneLand } from "../../../libs/web/gameUi/play/scene.ts";
 import { FakeLand, treeAt } from "./fakeLand.ts";

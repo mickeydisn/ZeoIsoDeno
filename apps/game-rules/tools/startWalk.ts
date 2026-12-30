@@ -6,9 +6,9 @@
 import { startSpot } from "@iso-engine/game/startSpot.ts";
 import { harvestRuleFor } from "@iso-engine/game/rulesLookup.ts";
 import type { Point, Rules } from "@iso-engine/game/types.ts";
-import { dryAt, dryPoint } from "@iso-engine/generator/map/dryPoint.ts";
+import { dryAt, dryPoint } from "@iso-engine/generator/map/lands/dryPoint.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 

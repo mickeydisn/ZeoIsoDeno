@@ -4,7 +4,7 @@
  * weapon (hero.ts). To make another, change the lines of FOLK.
  */
 import type { DungeonId, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import type { Arm } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import type { Arm } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import type { MoveId } from "./moves.ts";
 
 /** How strong it is, and how it comes: hunters are light, three together; a brute and a caster go in pairs. */

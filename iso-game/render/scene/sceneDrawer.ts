@@ -17,7 +17,7 @@ import { Trail } from "./effects/trail.ts";
 import { SoftLamps } from "./effects/lampLight.ts";
 import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
-import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { Butterflies } from "./butterflies.ts";
 import { Fireflies } from "./fireflies.ts";
 import { Flutter } from "./flutter.ts";
@@ -147,7 +147,7 @@ export class SceneDrawer {
     this.sprites.atlas.scale = sheets.scale;
     this.groundMarks = new GroundMarks(this.land, this.ground, this.sprites, this.marks, this.pixel);
     this.playerOver = new PlayerOver(this.list, this.sprites, this.pixel);
-    if (this.pixel) this.ground.keepLess(sheets.scale);
+    if (this.pixel) this.ground.keepLess(sheets.scale), this.sprites.whole = this.ground.whole = true;
     this.still.pixel = this.pixel;
     if (sheets.art) this.sprites.art = this.marks.art = true, this.sprites.atlas.holds = false, this.ground.pixelArt(sheets.scale * SHEET_SCALE);
     if (palette) this.palette = new PalettePass();

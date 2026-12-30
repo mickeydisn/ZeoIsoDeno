@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { defaultMapConf } from "../conf.ts";
-import { assetIndex, isItemMod, itemRule, type ItemRule, lvlZone, overlaps, ruleRows, rulesOverlap } from "../items.ts";
+import { assetIndex, isItemMod, itemRule, type ItemRule, lvlZone, overlaps, ruleRows, rulesOverlap } from "../plants/items.ts";
 import type { ItemDef } from "../types.ts";
 
 const rule = (mod: number, eqs: number[], lvl: [number, number] = [0, 256], flore: [number, number] = [0, 256]): ItemRule => ({ mod, eqs, lvl, flore });

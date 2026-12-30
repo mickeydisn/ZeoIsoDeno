@@ -2,14 +2,14 @@
  * The state of one run (`Site`), read back from what is asked: what stands, the start and the side its gate is on, the
  * local places (u along the front, v from the gate inward), the flag. Pure.
  */
-import { standOf } from "./stands.ts";
+import { standOf } from "./standing/stands.ts";
 import type { GrowCell } from "../../../../game/growTypes.ts";
-import type { Core } from "./bodies.ts";
-import { Earth, Fixed } from "./earth.ts";
+import type { Core } from "./standing/bodies.ts";
+import { Earth, Fixed } from "./ground/earth.ts";
 import { CORE_SIZES, coreOf, COURT_SIZE, type Family } from "../quarters/siteKinds.ts";
 import { around, cap, hash, key, type Placed, SIDES, type Spot, spot } from "./researchTiles.ts";
-import type { Stand } from "./stand.ts";
-import type { Street } from "./streets.ts";
+import type { Stand } from "./standing/stand.ts";
+import type { Street } from "./ground/streets.ts";
 import { type Ask, AVENUE, type Cell, LANE_U, NONE, type Stamp, START_V } from "./types.ts";
 
 export const turned = (x: number, y: number, q: number): [number, number] => {

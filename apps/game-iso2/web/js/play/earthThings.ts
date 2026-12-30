@@ -1,11 +1,11 @@
 /** The relief drawn on the 2D page: the banks and low walls of the graded land, and the sizes a town needs. Pure. */
-import { LANDS } from "../../../../../libs/engine/asset/isoLife/ground.ts";
-import { landKind } from "../../../../../libs/engine/asset/isoLife/landKinds.ts";
+import { LANDS } from "../../../../../libs/engine/asset/isoLife/land/ground.ts";
+import { landKind } from "../../../../../libs/engine/asset/isoLife/land/landKinds.ts";
 import type { SceneGround } from "../../../../../iso-game/protocol/scene.ts";
 import { footprintOf } from "../../../../../libs/engine/game/footprints.ts";
 import type { SizeOf } from "../../../../../libs/engine/game/townPlan.ts";
 import type { Rules } from "../../../../../libs/engine/game/types.ts";
-import { isSnowy } from "../../../../../libs/engine/asset/isoLife/trees.ts";
+import { isSnowy } from "../../../../../libs/engine/asset/isoLife/land/trees.ts";
 import type { LandIso } from "./landIso.ts";
 import { xy } from "./network/geo.ts";
 import { type Earthworks, earthSides } from "./network/paths.ts";
@@ -20,7 +20,7 @@ function coverOf(land: LandIso, x: number, y: number): "stone" | "dirt" | "sand"
 const around = (x: number, y: number) => [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => `${x + dx},${y + dy}`);
 
 /**
- * A stone bank under a raised tile, the wall of earth above a dug one (pictures of libs/engine/asset/isoLife/relief.ts).
+ * A stone bank under a raised tile, the wall of earth above a dug one (pictures of libs/engine/asset/isoLife/ways/relief.ts).
  * `banks`: the ground of the canals, eased in grass. Kept by moved tile: in a big city they are tens of thousands, and
  * only those about a change are worked out again.
  */

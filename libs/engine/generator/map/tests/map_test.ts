@@ -15,7 +15,7 @@ import {
   inline,
   parseMapFiles,
 } from "../conf.ts";
-import { compileCurve, compileMap, curveLevel } from "../compile.ts";
+import { compileCurve, compileMap, curveLevel } from "../terrain/compile.ts";
 import { generateRegion, gridOf, newNoiseCache } from "../generate.ts";
 import { MAP_FILES } from "../types.ts";
 

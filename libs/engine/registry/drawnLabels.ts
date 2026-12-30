@@ -3,22 +3,22 @@
  * names the page builds them with, and every one it can ask for with these rules. The page draws with these same
  * functions, so what the Asset Manager looks for cannot drift from what is drawn. Pure.
  */
-import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/pathBorders.ts";
-import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/bridgeLook.ts";
+import { BORDER_PARTS, type BorderPart } from "../asset/isoLife/ways/pathBorders.ts";
+import { bridgeLook, type BridgePart, bridgePart } from "../asset/isoLife/ways/bridgeLook.ts";
 import { BOAT_LOOKS_AGES, boatOf } from "../game/boatWays.ts";
 import type { Outing } from "../game/outings.ts";
 import { PATH_KINDS } from "../game/roads.ts";
 import type { Rules, Stack } from "../game/types.ts";
-import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
+import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { voxLabel } from "./castLabels.ts";
 
 // ---------- roads, rails, belts ----------
 
 /** The tile by its joins (a bit for each side: 1 NE, 2 NW, 4 SW, 8 SE), or painted whole. */
 export const wayLabel = (kind: string, joins: number | "fill"): string => `path_${kind}_${joins}`;
-/** Where a path meets the court of a growing building (libs/engine/asset/isoLife/pathEnds.ts). */
+/** Where a path meets the court of a growing building (libs/engine/asset/isoLife/ways/pathEnds.ts). */
 export const endLabel = (kind: string, part: "spill" | "edge" | "corner"): string => `path_${kind}_${part}`;
-/** A quarter of the border of a wide road (libs/engine/asset/isoLife/pathBorders.ts). */
+/** A quarter of the border of a wide road (libs/engine/asset/isoLife/ways/pathBorders.ts). */
 export const borderLabel = (kind: string, part: BorderPart): string => `path_${kind}_border_${part}`;
 /** The rim of a wide way up, on the side where the tile is low (0) or high (1) across. */
 export const climbRimLabel = (kind: string, high: 0 | 1): string => `path_${kind}_climb_rim${high}`;

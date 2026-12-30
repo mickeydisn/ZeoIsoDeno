@@ -1,13 +1,13 @@
 /** The squares the worker draws in a game are the land the rules see. */
 import { assert, assertEquals } from "@std/assert";
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
-import { plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
-import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { plantPicture } from "@iso-engine/asset/isoLife/land/trees.ts";
+import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import { packGameSquare } from "@iso-game/runtime/gameLandRole.ts";
-import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { LAND_SIDE } from "@iso-game/render/scene/land.ts";
 
 Deno.test("a square has the level, the colour and the plants of its tiles, taken ones included", () => {

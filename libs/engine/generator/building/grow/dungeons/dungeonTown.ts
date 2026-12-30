@@ -1,6 +1,6 @@
 /**
  * The dungeons built up by the engine of the quarters (research.ts), as the knowledge quarter: a family of
- * its own for each, whose buildings are its three cut ones (voxelBuilding/kits/dungeonsCut.ts) with their wing ends and
+ * its own for each, whose buildings are its three cut ones (voxelBuilding/kits/dungeons/cut/dungeonsCut.ts) with their wing ends and
  * angle annexes, and whose other kinds are places and pieces that stand alone. The engine is asked as the game asks it:
  * once for the start, once for the units, the ways of the dungeon given as ways already laid. Only the ground is the
  * dungeon's (dungeonGraph.ts). Its halls, works and pieces are those of its file (dungeons/*.json). Pure.

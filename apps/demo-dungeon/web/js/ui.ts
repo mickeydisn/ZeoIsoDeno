@@ -2,7 +2,7 @@
  * What lies over the picture: the menus (meta/app.ts) until a place is chosen, then the place while it is built, what
  * each of the six games shows while it is played, the pause and the end.
  */
-import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { BOOST_TIME } from "./beasts/hero.ts";
 import type { Packed } from "./pack.ts";
 import type { Fight } from "./scene.ts";

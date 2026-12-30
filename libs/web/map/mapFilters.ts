@@ -22,7 +22,7 @@ import {
   type FilterToggle,
   type MapFilters,
   STEEP_DIFF,
-} from "@iso-engine/generator/map/view.ts";
+} from "@iso-engine/generator/map/viewer/view.ts";
 import { esc } from "../dom.ts";
 
 /** A toggle of the app's own, shown after the shared ones and before the height lines. */

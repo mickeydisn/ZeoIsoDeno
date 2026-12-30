@@ -6,7 +6,7 @@ import {
   PEAK_FIELDS,
   RELIEF_FIELDS,
 } from "@iso-engine/generator/map/conf.ts";
-import { defaultAt } from "@iso-engine/generator/map/model.ts";
+import { defaultAt } from "@iso-engine/generator/map/viewer/model.ts";
 import { reliefGraphSvg, typeColor } from "./reliefGraph.ts";
 import { edited, fieldGrid, num, pathAttr, section } from "./fields.ts";
 import { type InspectorView } from "./inspector.ts";

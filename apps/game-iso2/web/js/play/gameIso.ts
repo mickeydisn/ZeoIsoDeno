@@ -4,7 +4,7 @@
  * screen of the page under the iso interface (js/ui/), and what this page adds: the buttons of the tool in hand.
  */
 import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
-import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
+import { kindRefused } from "../../../../../libs/engine/generator/map/lands/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { WaysTool } from "./waysTool.ts";
 import { brushMax, groundItem } from "../../../../../libs/engine/game/terraform.ts";

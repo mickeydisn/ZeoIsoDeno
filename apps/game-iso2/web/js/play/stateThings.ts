@@ -5,13 +5,13 @@
 import { fxLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { BuildDef, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
-import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
+import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/land/nature.ts";
 import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rulesLookup.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { buildingPicture, rocketOn } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingPictures.ts";
-import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
-import { STAGED } from "../../../../../libs/engine/generator/voxelBuilding/placeable/isoMonuments.ts";
+import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/village/hameau.ts";
+import { STAGED } from "../../../../../libs/engine/generator/voxelBuilding/placeable/iso/monuments.ts";
 import { isTownTotem, totemParts } from "../../../../../libs/engine/game/totem.ts";
 import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";

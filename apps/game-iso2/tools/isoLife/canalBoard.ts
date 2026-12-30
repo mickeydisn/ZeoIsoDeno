@@ -5,10 +5,10 @@
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { astronautAnims } from "@iso-engine/asset/isoLife/people.ts";
+import { astronautAnims } from "@iso-engine/asset/isoLife/living/people.ts";
 import { renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Poly } from "@iso-engine/asset/isoLife/solid.ts";
-import { type Bank, CANAL, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
+import { type Bank, CANAL, waterAnims } from "@iso-engine/asset/isoLife/ways/canal.ts";
 
 const CELL = { w: 192, h: 224 }, W = 1800, H = 1200, out = new Raster(W, H);
 const [flow, foam] = waterAnims(), person = astronautAnims()[0].draw(0);

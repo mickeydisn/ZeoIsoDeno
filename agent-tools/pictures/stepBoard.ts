@@ -5,7 +5,7 @@
  */
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { ROADS } from "@iso-engine/asset/isoLife/track.ts";
+import { ROADS } from "@iso-engine/asset/isoLife/ways/track.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { pathThings } from "../../apps/game-iso2/web/js/play/network/paths.ts";
 

@@ -6,7 +6,7 @@
  */
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { quarterRecipe } from "@iso-engine/generator/building/grow/quarters/siteGraph.ts";
-import { QUARTER7_MODELS } from "@iso-engine/generator/voxelBuilding/kits/quarters7.ts";
+import { QUARTER7_MODELS } from "@iso-engine/generator/voxelBuilding/kits/age7/quarters7.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { syncKits2d } from "../../libs/server/building/kit2d.ts";
 

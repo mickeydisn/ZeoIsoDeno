@@ -2,7 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import { growDungeon, type GrowingDungeon, growSteps, startDungeon } from "../grow/dungeons/dungeonGrowing.ts";
 import { type DungeonId, type DungeonRelief, DUNGEONS } from "../grow/dungeons/dungeonConfig.ts";
 import type { DungeonLayout, DungeonThing } from "../grow/dungeons/dungeonGraph.ts";
-import { sceneOf } from "../../voxelBuilding/dungeonScene.ts";
+import { sceneOf } from "../../voxelBuilding/places/dungeonScene.ts";
 import { seeds } from "./seeds.ts";
 
 const key = ([x, y]: readonly [number, number]) => `${x},${y}`;

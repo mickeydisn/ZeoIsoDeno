@@ -22,7 +22,7 @@ export function hexColor(hex: string): Vec3 {
 
 /**
  * A tone suffix on a role: "log^-2" is the colour of "log" two steps darker, "log^2" two steps lighter.
- * Kits add it to shade hollows and light edges (see shadeHollows in kits/rustique.ts); the palette needs no extra entry.
+ * Kits add it to shade hollows and light edges (see shadeHollows in kits/drawing/rustique.ts); the palette needs no extra entry.
  */
 export const TONE_SEP = "^";
 

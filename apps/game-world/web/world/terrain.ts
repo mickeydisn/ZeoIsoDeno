@@ -2,7 +2,7 @@
  * The land of a saved world, block by block, from the map generator: colours and plants. For a game of Iso game 2
  * the near blocks come from its own `GameLand` (camp, earthworks, canals), so the map is the game's.
  */
-import { compileMap } from "@iso-engine/generator/map/compile.ts";
+import { compileMap } from "@iso-engine/generator/map/terrain/compile.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
 import { COATS } from "../../../../libs/engine/game/terraform.ts";

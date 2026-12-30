@@ -4,7 +4,7 @@
  * hundreds of them. What stays is each cell drawn, cut to what it holds.
  */
 import type { CellOutline } from "@iso-engine/iso/pick.ts";
-import { OUTPOST_SHEET, type OutpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { OUTPOST_SHEET, type OutpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { SceneDir } from "@iso-game/protocol/scene.ts";
 import { type Cell, CellCutter } from "./cellCut.ts";
 import { OutpostCells } from "./outpostCells.ts";

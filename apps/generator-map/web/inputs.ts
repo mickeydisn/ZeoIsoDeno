@@ -8,11 +8,11 @@ import {
   parseNumber,
   type Path,
   setIn,
-} from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/model.ts";
 import { type MapConf, type MapFileKey, sortedPoints } from "./types.ts";
 import { refreshMarks } from "./ui/inspector.ts";
 import { filterAssetTree } from "./ui/itemsTab.ts";
-import { isItemMod } from "@iso-engine/generator/map/items.ts";
+import { isItemMod } from "@iso-engine/generator/map/plants/items.ts";
 import {
   groupItems,
   groupValue,

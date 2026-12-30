@@ -8,7 +8,7 @@ import { supplyAround } from "../supply.ts";
 import type { Action, GameState, WorldView } from "../types.ts";
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";
-import { landConf } from "../../generator/map/lands.ts";
+import { landConf } from "../../generator/map/lands/lands.ts";
 import { R } from "./hameau.ts";
 
 const WILD: Record<string, [string, string]> = { "0,0": ["VoxRock", "vox_rockLarge"], "1,0": ["VoxTree", "vox_tree_oak"], "0,1": ["VoxTree", "vox_bush"], "1,1": ["VoxRock", "vox_ore_stone"], "2,0": ["VoxRock", "vox_rockLarge"] };

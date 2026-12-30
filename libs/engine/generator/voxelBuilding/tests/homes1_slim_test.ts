@@ -2,8 +2,8 @@
 import { assert } from "@std/assert";
 import type { HullPrim, Primitive } from "../../../asset/voxelEnv/types.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
-import { SLIM_CELL_COUNT, slimShape } from "../kits/blockCells.ts";
-import { HOMES1_SLIM, homes1Slim } from "../kits/homes1Slim.ts";
+import { SLIM_CELL_COUNT, slimShape } from "../kits/houses/blockCells.ts";
+import { HOMES1_SLIM, homes1Slim } from "../kits/homes/homes1Slim.ts";
 
 const draw = (kind: string, cell: number): Primitive[] => homes1Slim.generate({ ...homes1Slim.defaults, kind, cell }, slimShape(cell, "H"), { seed: 3 + cell, envModels: {} });
 /** The top of the hulls above (x, y); the bodies are hulls, what lies on them is not. */

@@ -12,11 +12,11 @@ import { ASSET_CELL_H, ASSET_CELL_W, ASSET_DIRS_4 } from "@iso-engine/config/pat
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { renderKitRows } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { checkEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
+import { checkEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
 import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
-import { modelRows } from "@iso-engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { modelRows } from "@iso-engine/generator/voxelBuilding/placeable/iso/sheet.ts";
 import { ruleModels } from "@iso-engine/generator/voxelBuilding/placeable/ruleModels.ts";
-import { colorSets, kit2dName, kitEnvModels } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kit2dName, kitEnvModels } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import type { Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { cellAnchor } from "@iso-engine/iso/cell.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";

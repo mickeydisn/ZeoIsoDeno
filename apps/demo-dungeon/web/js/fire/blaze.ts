@@ -4,7 +4,7 @@
  * the seed, so that a second try begins as the first one did. Pure.
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { FAR, type Field, fieldTo, follow, middle, tileAt } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
 import type { Packed } from "../pack.ts";

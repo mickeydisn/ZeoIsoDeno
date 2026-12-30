@@ -11,7 +11,7 @@ import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { VIEW_SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import { renderDetails } from "./ui/details.ts";
 import { SingleExports } from "./exports.ts";
-import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
+import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
 import type { ruleModels } from "@iso-engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import type { GameUse } from "@iso-engine/registry/gameUse.ts";

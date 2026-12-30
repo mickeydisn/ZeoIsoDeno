@@ -1,10 +1,10 @@
 /** The outposts: they grow step by step, all is walked to from one gate, the kits draw every name of their files, the rules' ones stand. */
 import { assert, assertEquals } from "jsr:@std/assert";
 import type { NeighbourDef } from "../../../game/worldTypes.ts";
-import { OUTPOST_CUTS } from "../../voxelBuilding/kits/outpostsCut.ts";
-import { OUTPOST_DECOR } from "../../voxelBuilding/kits/outpostsDecor.ts";
-import { outpostScene, outpostThing } from "../../voxelBuilding/outpostScene.ts";
-import { hasOutpost } from "../../voxelBuilding/outpostSprite.ts";
+import { OUTPOST_CUTS } from "../../voxelBuilding/kits/outposts/outpostsCut.ts";
+import { OUTPOST_DECOR } from "../../voxelBuilding/kits/outposts/outpostsDecor.ts";
+import { outpostScene, outpostThing } from "../../voxelBuilding/places/outpostScene.ts";
+import { hasOutpost } from "../../voxelBuilding/places/outpostSprite.ts";
 import { OUTPOSTS, type OutpostPeople } from "../grow/outposts/outpostConfig.ts";
 import { lastStep, type Outpost, outpostLayout, outpostSteps, pieceTiles, type Tile } from "../grow/outposts/outpostGraph.ts";
 import { readConf } from "./buildings.ts";

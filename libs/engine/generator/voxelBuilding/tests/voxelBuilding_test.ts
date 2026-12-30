@@ -2,11 +2,11 @@ import { assert, assertEquals } from "@std/assert";
 import type { BuildingConfig, Face, TileDef } from "../../building/types.ts";
 import { BUILDING_ARCHETYPES } from "../archetypes.ts";
 import { checkKit, checkLook, defaultKit, defaultLook, formatKit, formatLook } from "../conf.ts";
-import { tileShape, turnPoint } from "../edges.ts";
+import { tileShape, turnPoint } from "../model/edges.ts";
 import { facesTop, planTiles, sliceCount, sliceFaces, SLICE_OVERLAP, tileFaces, type TilePlan } from "../generate.ts";
-import { kitFields } from "../fields.ts";
+import { kitFields } from "../model/fields.ts";
 import { lookSheetRows } from "../sheet.ts";
-import { autoStoreys } from "../storeys.ts";
+import { autoStoreys } from "../model/storeys.ts";
 import type { KitConf, ParamTree } from "../types.ts";
 
 const tile = (name: string, layer: string, face: Face, assets: { key: string; h?: number }[] = []): TileDef => ({

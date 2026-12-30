@@ -2,8 +2,8 @@
 /** Map Generator: what the page remembers (the open config, the view, the tab). */
 import { readLocal } from "../../../libs/web/dom.ts";
 import { typedNum } from "@iso-engine/core/num.ts";
-import { layerOf } from "@iso-engine/generator/map/layers.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { layerOf } from "@iso-engine/generator/map/viewer/layers.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
 import {
   clampPixel,
   type InspectorTab,
@@ -13,7 +13,7 @@ import {
   type PreviewArea,
   readFilters,
 } from "./types.ts";
-import { LVL_ZONES, type LvlZone } from "@iso-engine/generator/map/items.ts";
+import { LVL_ZONES, type LvlZone } from "@iso-engine/generator/map/plants/items.ts";
 import { PREVIEW_SIZES } from "./ui/sidebar.ts";
 
 export const PREFS_KEY = "generator-map";

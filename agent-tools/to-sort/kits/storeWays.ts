@@ -1,17 +1,17 @@
 /**
  * The "storeway" kit, put aside: no config names it. The ways of the storages and the goods outside, on the grass
- * (parameters `kind`: `way` or `pile`, and `age`). Its ground helpers stay in libs, kits/storeWays.ts.
+ * (parameters `kind`: `way` or `pile`, and `age`). Its ground helpers stay in libs, kits/stores/storeWays.ts.
  */
 import type { Primitive } from "../../../libs/engine/asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../../../libs/engine/generator/voxelBuilding/types.ts";
-import { basket } from "../../../libs/engine/generator/voxelBuilding/kits/age1More.ts";
-import { rock } from "../../../libs/engine/generator/voxelBuilding/kits/camp.ts";
-import { lookOf } from "../../../libs/engine/generator/voxelBuilding/kits/craft.ts";
-import { barrel, box, cyl, type Rng, sack } from "../../../libs/engine/generator/voxelBuilding/kits/hameauOutils.ts";
-import { harvest } from "../../../libs/engine/generator/voxelBuilding/kits/harvest.ts";
-import { outerSides } from "../../../libs/engine/generator/voxelBuilding/kits/house3.ts";
+import { basket } from "../../../libs/engine/generator/voxelBuilding/kits/camp/age1More.ts";
+import { rock } from "../../../libs/engine/generator/voxelBuilding/kits/camp/camp.ts";
+import { lookOf } from "../../../libs/engine/generator/voxelBuilding/kits/crafts/craft.ts";
+import { barrel, box, cyl, type Rng, sack } from "../../../libs/engine/generator/voxelBuilding/kits/drawing/hameauOutils.ts";
+import { harvest } from "../../../libs/engine/generator/voxelBuilding/kits/harvest/harvest.ts";
+import { outerSides } from "../../../libs/engine/generator/voxelBuilding/kits/village/house3.ts";
 import type { BuildingArchetype, KitContext } from "../../../libs/engine/generator/voxelBuilding/kits/kit.ts";
-import { setts, soil, worn } from "../../../libs/engine/generator/voxelBuilding/kits/storeWays.ts";
+import { setts, soil, worn } from "../../../libs/engine/generator/voxelBuilding/kits/stores/storeWays.ts";
 
 /** Blades of grass at the foot of the edge. */
 const tufts = (n: number, rng: Rng): Primitive[] => Array.from({ length: n }, () => box("tuft", 0.025, 0.07, 0.04, rng() * 0.9 - 0.45, rng() * 0.9 - 0.45, 0.01, rng() * 3));

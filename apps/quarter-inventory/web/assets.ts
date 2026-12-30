@@ -5,14 +5,14 @@
 import { h } from "../../../libs/web/dom.ts";
 import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
-import { dungeonPieces, type Piece, pieceFaces, pieceSoil } from "@iso-engine/generator/voxelBuilding/dungeonCatalogue.ts";
-import type { CutSet, CutShape } from "@iso-engine/generator/voxelBuilding/kits/cutKit.ts";
-import { CUT_RUINS, DUNGEON_CUT } from "@iso-engine/generator/voxelBuilding/kits/dungeonsCut.ts";
-import { OUTPOST_CUTS } from "@iso-engine/generator/voxelBuilding/kits/outpostsCut.ts";
-import { type OutpostPiece, outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/outpostCatalogue.ts";
-import { splitTiles } from "@iso-engine/generator/voxelBuilding/outpostScene.ts";
-import { outpostPicture } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
-import { framedPicture } from "@iso-engine/generator/voxelBuilding/pieceFrame.ts";
+import { dungeonPieces, type Piece, pieceFaces, pieceSoil } from "@iso-engine/generator/voxelBuilding/places/dungeonCatalogue.ts";
+import type { CutSet, CutShape } from "@iso-engine/generator/voxelBuilding/kits/drawing/cutKit.ts";
+import { CUT_RUINS, DUNGEON_CUT } from "@iso-engine/generator/voxelBuilding/kits/dungeons/cut/dungeonsCut.ts";
+import { OUTPOST_CUTS } from "@iso-engine/generator/voxelBuilding/kits/outposts/outpostsCut.ts";
+import { type OutpostPiece, outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/places/outpostCatalogue.ts";
+import { splitTiles } from "@iso-engine/generator/voxelBuilding/places/outpostScene.ts";
+import { outpostPicture } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
+import { framedPicture } from "@iso-engine/generator/voxelBuilding/places/pieceFrame.ts";
 import type { ColoredFace } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { icon, sortIcon } from "./icons.ts";
 import { hallRole, PART_NAMES, type Role, ROLES, type Sort, SORTS } from "./inventory.ts";
@@ -26,7 +26,7 @@ const SEED = 3, TURNS = ["De face", "Un quart de tour", "Demi-tour", "Trois quar
 
 /**
  * The places outside the town are made of plain blocks ("Bloc isolé"); only the blocks of the cut ruins
- * (kits/dungeonsCut.ts) and of the cut outposts (kits/outpostsCut.ts) are laid case by case, and take the words of the quarters. A block is one row, whatever the
+ * (kits/dungeons/cut/dungeonsCut.ts) and of the cut outposts (kits/outposts/outpostsCut.ts) are laid case by case, and take the words of the quarters. A block is one row, whatever the
  * shapes it is laid in: those are in its detail.
  */
 const USE = { building: ["home", "Bâtiment"], court: ["court", "Cour"], path: ["path", "Chemin"] } as const;

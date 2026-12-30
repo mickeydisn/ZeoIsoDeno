@@ -205,7 +205,7 @@ function entry(id: string, name: string, desc: string, kitName: string, k: KitCo
 }
 
 /** Les variantes de couleur du bois, du chaume et de la pierre de l'âge 2 (3 teintes par rôle, une par variante). */
-const GREY_VOLUMES = false; // gate 1 of the 3D method: shapes only, same flag as in kits/hameau.ts
+const GREY_VOLUMES = false; // gate 1 of the 3D method: shapes only, same flag as in kits/village/hameau.ts
 const AGE2_COLORS_REAL: LookConf["layers"][string]["palette"] = {
   log: ["#6c5539", "#634d34", "#765e41"], logB: ["#5f4c35", "#574630", "#6c563c"],
   plank: ["#7a5f3f", "#6f5638", "#866a46"], plankB: ["#6a5136", "#604a31", "#745a3c"], wall: ["#7a6040", "#6e5638", "#86694a"],

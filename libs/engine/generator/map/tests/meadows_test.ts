@@ -2,10 +2,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { parseMapFiles } from "../conf.ts";
 import { generateRegion } from "../generate.ts";
-import { CHECK, checkLand } from "../landCheck.ts";
-import { drawLand } from "../landPicture.ts";
-import { drawCode, landConf, MEADOW_LETTERS, readCode } from "../lands.ts";
-import { meadowsNear } from "../meadows.ts";
+import { CHECK, checkLand } from "../lands/landCheck.ts";
+import { drawLand } from "../lands/landPicture.ts";
+import { drawCode, landConf, MEADOW_LETTERS, readCode } from "../lands/lands.ts";
+import { meadowsNear } from "../plants/meadows.ts";
 
 const read = (k: string) => Deno.readTextFileSync(new URL(`../../../../../iso-config/generator-map/bois-vallee/${k}.json`, import.meta.url));
 const { conf } = parseMapFiles(Object.fromEntries(["world", "noise", "relief", "biomes", "items"].map((k) => [k, read(k)])));

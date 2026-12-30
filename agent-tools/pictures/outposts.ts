@@ -12,9 +12,9 @@ import { lastStep, type Outpost, outpostLayout } from "../../libs/engine/generat
 import type { OutpostPeople } from "../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { facesMesh } from "../../libs/engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace } from "../../libs/engine/generator/voxelBuilding/types.ts";
-import { rock } from "../../libs/engine/generator/voxelBuilding/kits/homesTools.ts";
-import { pine } from "../../libs/engine/generator/voxelBuilding/kits/outposts.ts";
-import { outpostOrigin, outpostPaint as paint, outpostScene } from "../../libs/engine/generator/voxelBuilding/outpostScene.ts";
+import { rock } from "../../libs/engine/generator/voxelBuilding/kits/homes/homesTools.ts";
+import { pine } from "../../libs/engine/generator/voxelBuilding/kits/outposts/outposts.ts";
+import { outpostOrigin, outpostPaint as paint, outpostScene } from "../../libs/engine/generator/voxelBuilding/places/outpostScene.ts";
 import { encodePng } from "../../libs/engine/raster/png.ts";
 import { Raster } from "../../libs/engine/raster/raster.ts";
 

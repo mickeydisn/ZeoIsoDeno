@@ -4,9 +4,9 @@
  * each planet its own map. The animals are not placed by biomes (nourriture.ts). Pure.
  */
 import { checkModel, checkSheet } from "../asset/voxelEnv/conf.ts";
-import { landConf } from "../generator/map/lands.ts";
-import type { PlantFiles } from "../generator/map/plants.ts";
-import { type MapSpread, mapSpread, type Sampling, type SpreadBiome } from "../generator/map/spread.ts";
+import { landConf } from "../generator/map/lands/lands.ts";
+import type { PlantFiles } from "../generator/map/plants/plants.ts";
+import { type MapSpread, mapSpread, type Sampling, type SpreadBiome } from "../generator/map/plants/spread.ts";
 import type { MapConf } from "../generator/map/types.ts";
 import { HOME, rulesOn } from "../game/planets.ts";
 import { harvestRuleFor } from "../game/rulesLookup.ts";

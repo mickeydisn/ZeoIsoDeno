@@ -4,7 +4,7 @@
  */
 import type { KitConf, LookConf } from "../../voxelBuilding/types.ts";
 import { VOXEL_BUILDING_CONF_VERSION } from "../../voxelBuilding/conf.ts";
-import { canStack, kit2dName } from "../../voxelBuilding/relations.ts";
+import { canStack, kit2dName } from "../../voxelBuilding/model/relations.ts";
 import { CONFIG_VERSION, normalizeConfig } from "../config/normalize.ts";
 import type { BuildingConfig, TileDef } from "../types.ts";
 import { pieceOf, turnAsset } from "./pieces.ts";

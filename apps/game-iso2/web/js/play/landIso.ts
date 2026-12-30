@@ -2,8 +2,8 @@
  * The land of the game as the iso scene reads it: `GameLand` (the one of the rules), the plants taken away, and the
  * ground made flat under what is built. The worker draws the same land (iso-game/runtime/gameLandRole.ts). Pure.
  */
-import { isSnowy } from "../../../../../libs/engine/asset/isoLife/trees.ts";
-import { isOre } from "../../../../../libs/engine/generator/map/plants.ts";
+import { isSnowy } from "../../../../../libs/engine/asset/isoLife/land/trees.ts";
+import { isOre } from "../../../../../libs/engine/generator/map/plants/plants.ts";
 import { GameLand, type LandPlant } from "../../../../../libs/engine/generator/map/land.ts";
 import { CHUNK_SIZE } from "../../../../../libs/engine/core/const.ts";
 import { terrace } from "../../../../../libs/engine/iso/view.ts";

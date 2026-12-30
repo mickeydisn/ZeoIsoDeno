@@ -6,7 +6,7 @@
  * their ramps), their night versions (the multiply of mood.ts), then the buildings and people. K-means in OKLab, fixed
  * seed; 128 colours, and a few greens more for the grass.
  */
-import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { darkOf } from "@iso-game/render/scene/mood.ts";
 import { toOklab } from "@iso-engine/asset/pixelPalette.ts";

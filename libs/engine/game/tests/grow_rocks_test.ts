@@ -9,7 +9,7 @@ import type { GameState, Placed, WorldView } from "../types.ts";
 import { readOldHousesText } from "./oldHouses.ts";
 import { parseMapFiles } from "../../generator/map/conf.ts";
 import { GameLand } from "../../generator/map/land.ts";
-import { landConf } from "../../generator/map/lands.ts";
+import { landConf } from "../../generator/map/lands/lands.ts";
 import { newGrow } from "../growLookup.ts";
 
 const rules = checkRules(JSON.parse(await readOldHousesText())).rules;

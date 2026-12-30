@@ -12,7 +12,7 @@ import { h } from "../dom.ts";
 
 const FPS = 6;
 
-/** The label a picture is laid over (libs/engine/generator/voxelBuilding/placeable/isoSheet.ts), or "". */
+/** The label a picture is laid over (libs/engine/generator/voxelBuilding/placeable/iso/sheet.ts), or "". */
 export function underOf(image: Pick<TypeAssetImageConfig, "label" | "whole">): string {
   const [, what, id] = /^(fill|lit|lvl|part)_(.+?)(?:_\d)?$/.exec(image.label) ?? [];
   return !what || image.whole ? "" : `${what === "part" ? "base" : "bld"}_${id}`;

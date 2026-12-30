@@ -1,8 +1,8 @@
 /** The towers that are the bend or the crossing of a house (`Body.tower`, grow/bodies.ts), on the graph alone: in the homes and the research of each age that grows them. */
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer } from "../../../game/growTypes.ts";
-import { HOME_MODELS } from "../../voxelBuilding/kits/homes.ts";
-import { RESEARCH_MODELS } from "../../voxelBuilding/kits/research.ts";
+import { HOME_MODELS } from "../../voxelBuilding/kits/homes/homes.ts";
+import { RESEARCH_MODELS } from "../../voxelBuilding/kits/research/research.ts";
 import { grow } from "../grow/grow.ts";
 import { cap, hash, key, SIDES } from "../grow/research/researchTiles.ts";
 import { familyOf } from "../grow/quarters/quarters.ts";

@@ -3,7 +3,7 @@
  * and go out. Each keeps its place on the land, told by chance from its tile alone.
  */
 import type { SceneMood } from "@iso-game/protocol/scene.ts";
-import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 

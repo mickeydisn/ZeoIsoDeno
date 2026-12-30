@@ -42,13 +42,13 @@
  */
 import type { GrowAnswer } from "../../../game/growTypes.ts";
 import type { Family } from "./quarters/siteKinds.ts";
-import { close } from "./research/close.ts";
+import { close } from "./research/ground/close.ts";
 import { readSite } from "./research/site.ts";
-import { reshape } from "./research/standing.ts";
-import { layStart } from "./research/start.ts";
+import { reshape } from "./research/standing/standing.ts";
+import { layStart } from "./research/ground/start.ts";
 import type { Ask } from "./research/types.ts";
-import { placeUnits } from "./research/units.ts";
-import { layWays, streetPlan } from "./research/ways.ts";
+import { placeUnits } from "./research/place/units.ts";
+import { layWays, streetPlan } from "./research/ground/ways.ts";
 
 export type { Stamp } from "./research/types.ts";
 

@@ -3,8 +3,8 @@
  * sheet. Pure.
  */
 import type { BuildDef, ItemDef } from "../../../game/types.ts";
-import type { Dress } from "./levelFaces.ts";
-import { familyOf } from "./levelPlace.ts";
+import type { Dress } from "./levels/faces.ts";
+import { familyOf } from "./levels/place.ts";
 import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
 import { isTownTotem, TOTEM_STAGES, totemProps, totemSmall, totemSquare } from "../../../game/totem.ts";
 import { modelOf } from "./buildingModel.ts";

@@ -7,7 +7,7 @@
  * `--check` writes nothing and lists what would be written. `--part` cuts a long bake in parts.
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { checkEdit } from "../../../libs/engine/generator/voxelBuilding/edits.ts";
+import { checkEdit } from "../../../libs/engine/generator/voxelBuilding/model/edits.ts";
 import { setEdit } from "../../../libs/engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import { sheetState, wantedSheet } from "../../../libs/engine/generator/voxelBuilding/placeable/sheetState.ts";
 import { ruleModels } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";

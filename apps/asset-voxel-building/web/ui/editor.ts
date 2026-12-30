@@ -2,8 +2,8 @@
 /** The edits of the building shown: colour and material of each role, the numbers of its kit, undo, save. */
 import { PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { editable } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
-import { emptyEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
-import { type Material, MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { emptyEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
+import { type Material, MATERIALS } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import type { VoxelBuildingApp } from "../app.ts";
 

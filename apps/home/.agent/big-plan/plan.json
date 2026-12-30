@@ -1211,7 +1211,7 @@
           "where": [
             "libs/web/gameUi/packedStore.ts",
             "libs/web/gameUi/pack.ts",
-            "libs/engine/generator/map/lands.ts"
+            "libs/engine/generator/map/lands/lands.ts"
           ],
           "detail": "storage_test.ts et lands_test.ts : parties compressées, joueur prévenu, carte neuve."
         },
@@ -2757,7 +2757,7 @@
       ],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "libs/engine/generator/map/deposits.ts",
+        "libs/engine/generator/map/terrain/deposits.ts",
         "libs/engine/game/rules.ts"
       ],
       "tasks": [

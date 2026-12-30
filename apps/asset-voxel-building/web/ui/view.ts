@@ -12,7 +12,7 @@ import { footprintSize, placeable } from "@iso-game/3d/placeable.ts";
 import { addWallTexture } from "@iso-game/3d/wallFx.ts";
 import { WALL_NIGHT } from "@iso-game/3d/night.ts";
 import { TOP_FOV, TOP_PITCH } from "@iso-game/3d/topview.ts";
-import { isoFaces } from "@iso-engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { isoFaces } from "@iso-engine/generator/voxelBuilding/placeable/iso/sheet.ts";
 import { MovingParts } from "../../../../libs/3d/movingParts.ts";
 import { byId } from "../../../../libs/web/dom.ts";
 

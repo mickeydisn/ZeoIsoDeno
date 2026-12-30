@@ -1,5 +1,5 @@
 /** Ce que contient un gisement de chaque minerai, avec le vrai calcul de la carte. */
-import { compileDeposits, depositAmount, depositAt } from "../../libs/engine/generator/map/deposits.ts";
+import { compileDeposits, depositAmount, depositAt } from "../../libs/engine/generator/map/terrain/deposits.ts";
 const ROOT = new URL("../../", import.meta.url).pathname;
 export function patches(deposits?: any): Record<string, { start: number; near: number }> {
   const items = JSON.parse(Deno.readTextFileSync(`${ROOT}iso-config/generator-map/bois-vallee/items.json`)), out: any = {};

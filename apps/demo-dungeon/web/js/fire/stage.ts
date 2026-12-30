@@ -17,11 +17,11 @@ import type { Family } from "@iso-engine/generator/building/grow/quarters/siteKi
 import { cap } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 import { researchGrow } from "@iso-engine/generator/building/grow/research.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
-import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { turnPoint } from "@iso-engine/generator/voxelBuilding/model/edges.ts";
 import { planTiles, tileFaces } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace, KitConf, LookConf } from "@iso-engine/generator/voxelBuilding/types.ts";
-import { tone } from "@iso-engine/generator/voxelBuilding/tone.ts";
+import { tone } from "@iso-engine/generator/voxelBuilding/model/tone.ts";
 import { STEPS, stepsOf } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";

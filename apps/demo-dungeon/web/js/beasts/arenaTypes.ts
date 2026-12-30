@@ -2,7 +2,7 @@
  * What an arena holds (arena.ts): the shapes of its things, the shapes of its blows and the figures of its rules. Imports
  * no other part of the fight at play, so that the moves may read it.
  */
-import type { Boost } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import type { Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import type { Kind, Role } from "./catalog.ts";
 import type { Weapon } from "./hero.ts";
 

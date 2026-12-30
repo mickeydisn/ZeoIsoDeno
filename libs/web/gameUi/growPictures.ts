@@ -14,8 +14,8 @@ import { decodePngStrips, pngHeaderSize } from "@iso-engine/raster/png.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
-import { type Core, shapeBodies } from "@iso-engine/generator/building/grow/research/bodies.ts";
-import { shapeSlim, slimExample } from "@iso-engine/generator/building/grow/research/slim.ts";
+import { type Core, shapeBodies } from "@iso-engine/generator/building/grow/research/standing/bodies.ts";
+import { shapeSlim, slimExample } from "@iso-engine/generator/building/grow/research/standing/slim.ts";
 import { cap } from "@iso-engine/generator/building/grow/research/researchTiles.ts";
 import { drawingsOf } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
 import { familyOf } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
@@ -304,7 +304,7 @@ export function growPicture(def: BuildDef, arrived: () => void): string | null {
 }
 
 /** The kind pictures being made, and whom to tell: the latest who asked. */
-const coming = new Map<string, { made: Promise<unknown>; told?: () => void }>();
+const coming = new Map<string, { told?: () => void }>();
 
 function makeKind(config: string, target: string): void {
   const key = `${config}:${target}`;
@@ -312,12 +312,10 @@ function makeKind(config: string, target: string): void {
   pictures.set(key, null);
   // one picture after the other, so the window stays light
   const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
-  const job: { made: Promise<unknown>; told?: () => void } = { made };
+  const job: { told?: () => void } = {};
   coming.set(key, job);
   last = made;
   made.then((url) => {
-    // forgotten meanwhile
-    if (coming.get(key) !== job) return;
     coming.delete(key);
     pictures.set(key, url);
     if (url) job.told?.();
@@ -331,20 +329,6 @@ export function kindPicture(config: string, target: string, arrived: () => void)
   const job = coming.get(key);
   if (job) job.told = arrived;
   return pictures.get(key) ?? null;
-}
-
-/** Makes that picture ahead of whoever shows it; over once it is there, or has failed. */
-export async function kindPictureAhead(config: string, target: string): Promise<void> {
-  makeKind(config, target);
-  await coming.get(`${config}:${target}`)?.made.catch(() => {});
-}
-
-/** Lets go of the kind pictures of a config, but those of the targets still shown. */
-export function forgetKindPictures(config: string, shown: ReadonlySet<string>): void {
-  for (const key of [...pictures.keys()]) {
-    const [id, target] = key.split(":");
-    if (id === config && !shown.has(target)) pictures.delete(key), coming.delete(key);
-  }
 }
 
 /** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */

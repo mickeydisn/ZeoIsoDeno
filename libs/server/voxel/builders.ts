@@ -10,7 +10,7 @@ import { renderSheet as renderVoxelSheet } from "@iso-engine/asset/voxelEnv/shee
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { colorSets, kitEnvModels } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kitEnvModels } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { kit2dOutput, renderKitSheet } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { type Builder, type BuildResult, output, RENDER_VERSION } from "../config/builder.ts";
 

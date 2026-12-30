@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** BlockMap, second layer: the pixels of a block (layer colours, height lines and steep borders when zoomed out). */
-import { paintLayer } from "@iso-engine/generator/map/paint.ts";
-import { BLOCK } from "@iso-engine/generator/map/view.ts";
+import { paintLayer } from "@iso-engine/generator/map/viewer/paint.ts";
+import { BLOCK } from "@iso-engine/generator/map/viewer/view.ts";
 import type { MapBlock } from "./blockTypes.ts";
 import { BlockQueue } from "./blockQueue.ts";
 

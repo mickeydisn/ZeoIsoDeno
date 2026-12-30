@@ -6,7 +6,7 @@ import type { GameState } from "../../../game/types.ts";
 import type { Town } from "../../../game/worldTypes.ts";
 import { parseMapFiles } from "../conf.ts";
 import { GameLand } from "../land.ts";
-import { landConf } from "../lands.ts";
+import { landConf } from "../lands/lands.ts";
 
 const folder = (dir: string): Record<string, string> =>
   Object.fromEntries([...Deno.readDirSync(dir)].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(`${dir}/${e.name}`)]));

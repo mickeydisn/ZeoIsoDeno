@@ -77,12 +77,3 @@ export function paletteTable(palette: readonly number[] = PALETTE): Uint8Array<A
   }
   return out;
 }
-
-/** Gives each px its colour of the palette; its alpha stays. */
-export function snapColours(rgba: Uint8Array | Uint8ClampedArray, table: Uint8Array = paletteTable()): void {
-  for (let i = 0; i < rgba.length; i += 4) {
-    if (!rgba[i + 3]) continue;
-    const at = paletteIndex(rgba[i], rgba[i + 1], rgba[i + 2]) * 4;
-    rgba[i] = table[at], rgba[i + 1] = table[at + 1], rgba[i + 2] = table[at + 2];
-  }
-}

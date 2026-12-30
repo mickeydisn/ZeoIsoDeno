@@ -5,10 +5,10 @@
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
-import { astronautAnims } from "@iso-engine/asset/isoLife/people.ts";
+import { astronautAnims } from "@iso-engine/asset/isoLife/living/people.ts";
 import { renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { type Poly, shift } from "@iso-engine/asset/isoLife/solid.ts";
-import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/bridges.ts";
+import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/ways/bridges.ts";
 
 const person = astronautAnims()[0].draw(0), CELL = { w: 192, h: 320 };
 const W = 1900, H = 1500, out = new Raster(W, H);

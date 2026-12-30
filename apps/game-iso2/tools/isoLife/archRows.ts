@@ -1,7 +1,7 @@
-/** The pictures of the great viaduct, tile by tile (generator/voxelBuilding/placeable/isoViaduct.ts). */
+/** The pictures of the great viaduct, tile by tile (generator/voxelBuilding/placeable/iso/viaduct.ts). */
 import { type Cell, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { type Poly, PX_TILE, shift } from "@iso-engine/asset/isoLife/solid.ts";
-import { VIADUCT_FEET, viaductSpan, viaductStop } from "@iso-engine/generator/voxelBuilding/placeable/isoViaduct.ts";
+import { VIADUCT_FEET, viaductSpan, viaductStop } from "@iso-engine/generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import type { Row } from "./rows.ts";
 

@@ -1,15 +1,15 @@
 import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1";
 import { assetCellName, assetImageCells } from "../../sheetConfig.ts";
 import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
-import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
-import { NATURE, orePicture, regrowPicture } from "../nature.ts";
-import { ROCK_CELL, rockLook, rockPicture, ROCKS } from "../rocks.ts";
-import { cargoPlane, porter } from "../machines.ts";
-import { beltCell, BELTS, railCell, roadCell, ROADS, GAUGE, RIM, ROAD_HALF } from "../track.ts";
-import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../relief.ts";
+import { BEAST_CELL, beastAnims, BEASTS } from "../living/animals.ts";
+import { NATURE, orePicture, regrowPicture } from "../land/nature.ts";
+import { ROCK_CELL, rockLook, rockPicture, ROCKS } from "../land/rocks.ts";
+import { cargoPlane, porter } from "../living/machines.ts";
+import { beltCell, BELTS, railCell, roadCell, ROADS, GAUGE, RIM, ROAD_HALF } from "../ways/track.ts";
+import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../ways/relief.ts";
 import { Raster } from "../../../raster/raster.ts";
-import { arm } from "../works.ts";
-import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../people.ts";
+import { arm } from "../ways/works.ts";
+import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../living/people.ts";
 import { type Anim, type Cell, headingOf, lifeGroup, onlyNew, renderCell } from "../sheet.ts";
 
 /** Every frame draws something that stays inside its cell. */

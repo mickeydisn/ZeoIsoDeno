@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { type VillagePlan, villageSite } from "../villageSite.ts";
+import { type VillagePlan, villageSite } from "../lands/villageSite.ts";
 import type { LayoutTile } from "../../building/villageLayout.ts";
 
 /** A house of 3 x 3 in a fence with one gate to the south. */

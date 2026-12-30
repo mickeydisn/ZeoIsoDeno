@@ -2,8 +2,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
-import { drawLand } from "@iso-engine/generator/map/landPicture.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
+import { drawLand } from "@iso-engine/generator/map/lands/landPicture.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { startWalk } from "../tools/startWalk.ts";
 

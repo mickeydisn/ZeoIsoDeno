@@ -9,7 +9,6 @@
     "test": "deno test -A --no-check --parallel",
     "check": "deno run --allow-read --allow-run --allow-env ./apps/home/tools/checkApps.ts",
     "pages": "deno run -A ./apps/home/essai/pages.ts",
-    "demo": "deno run -A ./apps/demo-quarter/phone.ts",
     "demo-dungeon": "deno run -A ./apps/demo-dungeon/serve.ts",
     "lights": "deno run -A ./apps/game-iso2/tools/lightMasks.ts && deno run -A ./iso-game/tools/plantVolumes.ts",
     "configs:check": "deno run --allow-read ./libs/server/config/validateAll.ts",

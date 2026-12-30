@@ -3,7 +3,7 @@
  *   deno run -A --no-check --config deno.json agent-tools/pictures/dungeons.ts [out.png] [seed] [width] [ids,…]
  */
 import { DUNGEONS } from "../../libs/engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { dungeonPicture } from "../../libs/engine/generator/voxelBuilding/dungeonScene.ts";
+import { dungeonPicture } from "../../libs/engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { encodePng } from "../../libs/engine/raster/png.ts";
 import { Raster } from "../../libs/engine/raster/raster.ts";
 

@@ -2,7 +2,7 @@
  * The scale of Iso game 2, written once: every figure and picture takes its size from here (the sheets of
  * people, animals, carts and loads, and whoever draws a person elsewhere, a viaduct's picture for one). Everything is counted in P, the height of an inhabitant. Sheet px, as the figures are
  * drawn: a tile is 128 by 64 on the ground, and 78 px high. The buildings and the plants keep their size.
- * (The 3D game has its own scale: generator/voxelBuilding/kits/scaleTable.ts.)
+ * (The 3D game has its own scale: generator/voxelBuilding/kits/drawing/scaleTable.ts.)
  */
 export const TILE_HIGH = 78;
 /** An inhabitant, feet to top of head: 0.8 tile. */

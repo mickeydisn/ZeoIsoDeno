@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** BlockMap, fourth layer: everything drawn on the canvas, blocks then filters then overlays. */
-import { itemColor } from "@iso-engine/generator/map/paint.ts";
-import { BLOCK } from "@iso-engine/generator/map/view.ts";
+import { itemColor } from "@iso-engine/generator/map/viewer/paint.ts";
+import { BLOCK } from "@iso-engine/generator/map/viewer/view.ts";
 import type { WorldTransform } from "../worldView.ts";
 import type { MapBlock } from "./blockTypes.ts";
 import { BlockLines } from "./blockLines.ts";

@@ -8,8 +8,6 @@ import { type IsoView, toLand, type Window2D } from "./view.ts";
 
 export const ZOOM_MIN = 0.25;
 export const ZOOM_MAX = 2.5;
-/** One notch of the wheel. */
-export const ZOOM_NOTCH = 1.15;
 
 /** Speeds of the soft moves: the part of the way done in one second is 1 - e^-speed. */
 const FOLLOW = 9, ZOOM = 14;

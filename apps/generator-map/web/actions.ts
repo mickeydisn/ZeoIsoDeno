@@ -6,7 +6,7 @@ import {
   formatMapFile,
   NOISE_INFO,
 } from "@iso-engine/generator/map/conf.ts";
-import { type Path, resetAt, setIn } from "@iso-engine/generator/map/model.ts";
+import { type Path, resetAt, setIn } from "@iso-engine/generator/map/viewer/model.ts";
 import {
   type CurvePoint,
   type InspectorTab,
@@ -16,7 +16,7 @@ import {
   sortedPoints,
 } from "./types.ts";
 import { biomeIndex } from "./ui/biomesTab.ts";
-import { type LvlZone } from "@iso-engine/generator/map/items.ts";
+import { type LvlZone } from "@iso-engine/generator/map/plants/items.ts";
 import { groupItems, newItemGroup, setGroupField } from "./ui/itemGroups.ts";
 import { setReliefType } from "./relief.ts";
 import { type MapApp } from "./app.ts";

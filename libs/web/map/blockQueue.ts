@@ -4,7 +4,7 @@
  * generation by the workers and what a world tile holds.
  */
 import type { MapConf, MapRegion } from "@iso-engine/generator/map/types.ts";
-import { BLOCK, type MapFilters, pixelStep } from "@iso-engine/generator/map/view.ts";
+import { BLOCK, type MapFilters, pixelStep } from "@iso-engine/generator/map/viewer/view.ts";
 import { type GenJob, GenPool } from "./mapGenPool.ts";
 import { WorldView } from "../worldView.ts";
 import type { Tile, MapBlock, MapSample, MapLoadInfo, BlockMapHooks } from "./blockTypes.ts";

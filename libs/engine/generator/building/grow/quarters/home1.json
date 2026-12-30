@@ -1,5 +1,5 @@
 {
-  "about": "The homes of ages 1 to 4 (voxelBuilding/kits/homes.ts): huts apart from each other, then timber wings and stone houses, ways that wander. `beds`: the rules say the same (game-rules/).",
+  "about": "The homes of ages 1 to 4 (voxelBuilding/kits/homes/homes.ts): huts apart from each other, then timber wings and stone houses, ways that wander. `beds`: the rules say the same (game-rules/).",
   "id": "grow_home",
   "kit": "home",
   "ages": {

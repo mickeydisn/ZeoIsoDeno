@@ -1,6 +1,6 @@
 /** The paths of the player beside a growing building: they open on its court, not on its walls. */
 import { assert, assertEquals } from "@std/assert";
-import { pathEndImages } from "../../../libs/engine/asset/isoLife/pathEnds.ts";
+import { pathEndImages } from "../../../libs/engine/asset/isoLife/ways/pathEnds.ts";
 import type { GrowCell } from "../../../libs/engine/game/growTypes.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { pathThings, spillThings } from "../web/js/play/network/paths.ts";

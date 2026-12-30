@@ -1,7 +1,7 @@
 import { assert } from "jsr:@std/assert@1";
-import { climbCell } from "../climbs.ts";
-import { FAR_HEADS, WAYS_UP } from "../waysUp.ts";
-import { ROADS } from "../track.ts";
+import { climbCell } from "../ways/climbs.ts";
+import { FAR_HEADS, WAYS_UP } from "../ways/waysUp.ts";
+import { ROADS } from "../ways/track.ts";
 
 /** The mean light of the drawn pixels. */
 function light(data: Uint8ClampedArray | Uint8Array): number {

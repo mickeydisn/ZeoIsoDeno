@@ -1,13 +1,13 @@
 /** The roofs of the houses two tiles wide meet: the same heights along every edge two tiles of one roof group may share, whatever covers them. */
 import { assert } from "@std/assert";
 import type { HullPrim } from "../../../asset/voxelEnv/types.ts";
-import { SLIM_CELL_COUNT, slimShape } from "../kits/blockCells.ts";
-import { atelier2, atelier3, ATELIER2_TRADES, ATELIER3_TRADES } from "../kits/atelierHouses.ts";
-import { farmHouses } from "../kits/farmHouses.ts";
-import { harvestHouses } from "../kits/harvestHouses.ts";
-import { STORE_TRADES, type StoreAge, STOREHOUSES } from "../kits/storeHouses.ts";
-import { ROOF_OF } from "../kits/slimHouse.ts";
-import { roofTile, slopeHulls } from "../kits/slimRoofs.ts";
+import { SLIM_CELL_COUNT, slimShape } from "../kits/houses/blockCells.ts";
+import { atelier2, atelier3, ATELIER2_TRADES, ATELIER3_TRADES } from "../kits/houses/atelierHouses.ts";
+import { farmHouses } from "../kits/farm/farmHouses.ts";
+import { harvestHouses } from "../kits/harvest/harvestHouses.ts";
+import { STORE_TRADES, type StoreAge, STOREHOUSES } from "../kits/stores/storeHouses.ts";
+import { ROOF_OF } from "../kits/houses/slimHouse.ts";
+import { roofTile, slopeHulls } from "../kits/houses/slimRoofs.ts";
 
 const FARM = ["kitchen", "smokehouse", "henhouse", "stable", "goat", "sheep", "reaper", "sower", "nursery"];
 /** The harvest and farm trades whose houses end in a gable (a workshop says it itself). */

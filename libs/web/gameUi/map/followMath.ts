@@ -5,7 +5,7 @@
  * The map is turned like the iso view: up on the map is up on the screen (+x and +y together), its right is +x and -y.
  * It is not flattened, so a step is as long in every direction.
  */
-import { type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import type { GameState, Placed, Point } from "@iso-engine/game/types.ts";
 import { turnPoint } from "@iso-engine/iso/turn.ts";
 

@@ -4,9 +4,9 @@ import {
   countClasses,
   fieldRange,
   layerOf,
-} from "@iso-engine/generator/map/layers.ts";
+} from "@iso-engine/generator/map/viewer/layers.ts";
 import { type MapConf, type MapRegion } from "./types.ts";
-import { joinRegions, levelRange } from "@iso-engine/generator/map/paint.ts";
+import { joinRegions, levelRange } from "@iso-engine/generator/map/viewer/paint.ts";
 import { renderLegend, renderStats } from "./ui/sidebar.ts";
 import { updateReliefGraph } from "./relief.ts";
 import { type Block, type MapApp } from "./app.ts";

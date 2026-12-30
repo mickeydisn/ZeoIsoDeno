@@ -7,7 +7,7 @@ import { placeOf } from "../../../../../libs/engine/game/parts.ts";
 import type { GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { NeighbourDef } from "../../../../../libs/engine/game/worldTypes.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
-import type { VillagePlan, VillageSite } from "../../../../../libs/engine/generator/map/villageSite.ts";
+import type { VillagePlan, VillageSite } from "../../../../../libs/engine/generator/map/lands/villageSite.ts";
 import type { LandChange, SceneLight, SceneMark } from "../../../../../iso-game/protocol/scene.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 

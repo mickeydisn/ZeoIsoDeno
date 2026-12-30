@@ -6,7 +6,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { DEFAULT_LIGHT, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { SoftRise } from "@iso-engine/iso/softRise.ts";
 import { Herd } from "./beasts/herd.ts";
 import { Clouds } from "./clouds.ts";
@@ -14,7 +14,7 @@ import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
 import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon, WEAPONS } from "./beasts/hero.ts";
 import type { Arena } from "./beasts/arena.ts";
 import type { Seal } from "./beasts/seals.ts";
-import type { Boost } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import type { Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { type Held, Player } from "./player.ts";
 import { Relic, relicSpot } from "./meta/relic.ts";
 import { FINE } from "./stealth/light.ts";

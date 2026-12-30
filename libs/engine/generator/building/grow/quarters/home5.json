@@ -1,5 +1,5 @@
 {
-  "about": "The home of age 5 (voxelBuilding/kits/homes5.ts): blocks that join in rows about courtyards, a covered passage through them, the things of the square apart.",
+  "about": "The home of age 5 (voxelBuilding/kits/homes/age5/homes5.ts): blocks that join in rows about courtyards, a covered passage through them, the things of the square apart.",
   "id": "grow_home",
   "kit": "home",
   "ages": {

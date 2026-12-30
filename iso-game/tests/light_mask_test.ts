@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { HEIGHTS, LightMasks, maskOf, MaskShapes, packMasks, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
 import { freshRuns } from "@iso-game/render/scene/effects/glKit.ts";
 import { LightFaces } from "@iso-game/render/scene/lightFaces.ts";
-import { tree } from "@iso-engine/asset/isoLife/trees.ts";
+import { tree } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { PX_LEVEL, PX_TILE } from "@iso-engine/asset/isoLife/solid.ts";
 import { columnsOf, volumeOf } from "@iso-engine/asset/plantVolume.ts";
 import type { Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";

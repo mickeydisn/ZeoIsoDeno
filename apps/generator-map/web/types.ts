@@ -29,4 +29,4 @@ export {
   pixelScale,
   pixelStep,
   readFilters,
-} from "@iso-engine/generator/map/view.ts";
+} from "@iso-engine/generator/map/viewer/view.ts";

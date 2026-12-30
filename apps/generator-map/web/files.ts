@@ -1,35 +1,18 @@
 /// <reference lib="dom" />
 /** Map Generator: reading the configs, and what changed elsewhere. */
 import { setStatusLine } from "../../../libs/web/dom.ts";
-import { loadMap, MAP_TEMPLATE, isDirty } from "@iso-engine/generator/map/model.ts";
-import { assetIndex } from "@iso-engine/generator/map/items.ts";
+import { loadMap, MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
+import { assetIndex } from "@iso-engine/generator/map/plants/items.ts";
 import { type ConfigChange } from "../../../libs/web/configClient.ts";
 import { pickName, readMessage } from "../../../libs/web/configEditor.ts";
 import { fetchState } from "./api.ts";
 import { type MapApp } from "./app.ts";
 
-/**
- * Changes made elsewhere (another app or tab, a hand edit): the assets are
- * read again at once; the map configs too, unless one has unsaved changes.
- */
+export const isMapChange = (c: ConfigChange) => c.domain === "generator-map" || c.kind === "resync";
+
+/** Changes made elsewhere (another app or tab, a hand edit): the map configs are read again, or only the assets. */
 export async function onConfigChanges(app: MapApp, changes: ConfigChange[]): Promise<void> {
-  const maps = changes.filter((c) =>
-    c.domain === "generator-map" || c.kind === "resync"
-  );
-  if (maps.length) {
-    if ([...app.configs.values()].some(isDirty)) {
-      const names = [...new Set(maps.map((c) => c.name).filter(Boolean))]
-        .join(", ");
-      setStatusLine(
-        app.status,
-        `Map configs changed elsewhere${
-          names ? ` (${names})` : ""
-        }: Reload to see them (unsaved changes here)`,
-        "error",
-      );
-    } else await app.load();
-    return;
-  }
+  if (changes.some(isMapChange)) return app.load();
   try {
     app.assets = assetIndex((await fetchState()).assets ?? []);
     app.thumbs.reset(app.assets);

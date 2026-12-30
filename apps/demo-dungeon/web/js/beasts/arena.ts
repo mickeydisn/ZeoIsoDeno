@@ -3,8 +3,8 @@
  * player takes. What each decides is in minds.ts; nothing is drawn here. Pure but for its own clock.
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
-import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, HALF, levelAt, open, stands, walk } from "../walk.ts";

@@ -1,5 +1,5 @@
 /** Where one stands before a house: the free tile beside it that is seen, by a street, away from the others. Pure. */
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { FAR, type Field, middle, tileAt } from "./beasts/field.ts";
 import { type Grid, levelAt } from "./walk.ts";
 

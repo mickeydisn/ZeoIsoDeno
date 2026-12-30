@@ -9,7 +9,7 @@ import { gameWays } from "./gameWays.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";
 import { contentBounds, type Entity, type World } from "./model.ts";
 import type { Terrain } from "./terrain.ts";
-import type { VillageSite } from "@iso-engine/generator/map/villageSite.ts";
+import type { VillageSite } from "@iso-engine/generator/map/lands/villageSite.ts";
 import type { Citizen, GameState, Point, Rules } from "@iso-engine/game/types.ts";
 
 const dot = (p: Point) => ({ x: p.x - 0.5, y: p.y - 0.5, w: 1, h: 1 });

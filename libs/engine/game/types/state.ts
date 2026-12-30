@@ -464,7 +464,7 @@ export interface WorldView {
   plot?(cells: Point[], s: GameState, r?: number): Plot;
   /** Why no village can stand at this place, or null (plot.ts `gradeTown`). */
   town?(site: Point, s: GameState): string | null;
-  /** Where one trades with this village, when its buildings stand (generator/map/villageSite.ts). */
+  /** Where one trades with this village, when its buildings stand (generator/map/lands/villageSite.ts). */
   tradeAt?(id: string): Point | null;
   /** The canal dug (`on`) or filled along `tiles` (canal.ts). Only a page that grades its land gives it. */
   canal?(tiles: Point[], s: GameState, on: boolean): CanalPlan;

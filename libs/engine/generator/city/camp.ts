@@ -5,7 +5,7 @@
  */
 import type { CampConf } from "./conf.ts";
 import type { MapCityWorld } from "./mapWorld.ts";
-import type { LayoutCell } from "../voxelBuilding/building.ts";
+import type { LayoutCell } from "../voxelBuilding/model/building.ts";
 
 /** A piece the camp puts down: a hut grown from its look, or one tile of the camp (the fire, the rack). */
 export interface CampPiece {

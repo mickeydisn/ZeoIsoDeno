@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { isoSheet } from "../isoSheet.ts";
+import { isoSheet } from "../iso/sheet.ts";
 
 /** Opaque pixels of row `r` of a sheet. */
 function drawn(sheet: ReturnType<typeof isoSheet>, label: string): number {

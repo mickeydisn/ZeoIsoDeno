@@ -2,7 +2,7 @@
 /**
  * The patterns of the buildings' materials, computed in the shader from the
  * world position, the normal and the material of the face (no texture to load).
- * The material comes from the kit (@iso-engine/generator/voxelBuilding/materials.ts)
+ * The material comes from the kit (@iso-engine/generator/voxelBuilding/model/materials.ts)
  * through the vertex attribute `aFx` (its number, a random number of the face,
  * where the face looks).
  * A face with no material (0), and the preview blocks, keep the first look:
@@ -15,7 +15,7 @@
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 import { WALL_NIGHT } from "./night.ts";
-import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { MATERIALS } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 import { WORKS_PATTERNS } from "./wallFxWorks.ts";
 import { PACK_COMMON, PACK_FRAGMENT } from "./wallFxPack.ts";
 import { PACK } from "./texturePack.ts";

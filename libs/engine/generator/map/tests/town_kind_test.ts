@@ -1,6 +1,6 @@
 /** A town goes where the land suits its kind, else the nearest good place is shown. */
 import { assert, assertEquals } from "@std/assert";
-import { type KindLand, kindRefused, suits } from "../townKind.ts";
+import { type KindLand, kindRefused, suits } from "../lands/townKind.ts";
 
 /** Forest west of x = 0, bare mountain east of x = 100, flat plain between. */
 const land: KindLand = {

@@ -2,7 +2,7 @@
 import type { LandChange } from "../../../../../iso-game/protocol/scene.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
-import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
+import { plantPicture } from "../../../../../libs/engine/asset/isoLife/land/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import type { PlantSeen } from "../../../../../libs/web/gameUi/play/scene.ts";
 import { Banks2D } from "./earthThings.ts";

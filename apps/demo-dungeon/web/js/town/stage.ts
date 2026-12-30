@@ -4,7 +4,7 @@ import type { DungeonRelief } from "@iso-engine/generator/building/grow/dungeons
 import { landOf } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { researchGrow } from "@iso-engine/generator/building/grow/research.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { REACH } from "../fire/quarters.ts";
 import { type Drawings, inOrder, laySite } from "../fire/stage.ts";
 import type { OutpostStage } from "../outpost.ts";

@@ -1,10 +1,10 @@
 /** The cartoon land of the scene (render/scene/cartoonGround.ts): kinds, joins, soft steps and cliffs. deno test -A iso-game/tests */
 import { assert, assertEquals } from "@std/assert";
-import { groundImages, LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { groundImages, LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import { paintCartoonTile } from "../render/scene/cartoonGround.ts";
 import type { SceneLand } from "../render/scene/land.ts";
-import { landKind, plantLabel, WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { landKind, plantLabel, WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 
 const kind = (name: string) => name === "water" ? WATER : LANDS.indexOf(name as never);
 

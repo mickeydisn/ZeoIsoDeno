@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Map Generator: the relief graph of the Relief tab (shown type, its marker, its points). */
-import { setIn } from "@iso-engine/generator/map/model.ts";
+import { setIn } from "@iso-engine/generator/map/viewer/model.ts";
 import { type CurvePoint } from "./types.ts";
 import { reliefGraphSvg, type ReliefGraphView } from "./ui/reliefGraph.ts";
 import { sampleAt } from "./tile.ts";

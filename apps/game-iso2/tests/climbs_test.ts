@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "https://deno.land/std/assert/mod.ts";
-import { climbImages } from "../../../libs/engine/asset/isoLife/climbs.ts";
+import { climbImages } from "../../../libs/engine/asset/isoLife/ways/climbs.ts";
 import { footLift, lifted } from "../web/js/play/network/climb.ts";
 import { levelAt } from "../web/js/play/network/geo.ts";
 import { steps } from "../web/js/play/network/paths.ts";

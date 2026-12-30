@@ -3,7 +3,7 @@ import { cellAnchor, type CellShape } from "@iso-engine/iso/cell.ts";
 import { cutBox, reduceCell, reducedCell, STEP } from "@iso-engine/asset/pixelCells.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { type CellOutline, outlineOf } from "@iso-engine/iso/pick.ts";
-import type { OutpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import type { OutpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import { colorVariation } from "../asset/assetUtils.ts";
 import { drawRect, type Sheet } from "./sheetFile.ts";
 import type { Label } from "./sheetLabels.ts";

@@ -8,7 +8,7 @@
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { CellOutline } from "@iso-engine/iso/pick.ts";
 import type { CityConf } from "@iso-engine/generator/city/conf.ts";
-import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
+import type { PlantFiles } from "@iso-engine/generator/map/plants/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import type { LandChange, SceneChange, SceneDir } from "./scene.ts";
 

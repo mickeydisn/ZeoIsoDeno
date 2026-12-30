@@ -1,6 +1,6 @@
 /** The map config the game generates its terrain with: read from the server (the Map Generator's API). */
 import { defaultMapConf, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
 import { MAP_FILES, type MapConf, type MapFiles } from "@iso-engine/generator/map/types.ts";
 import { log } from "@iso-engine/core/log.ts";
 

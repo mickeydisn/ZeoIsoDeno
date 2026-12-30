@@ -1,7 +1,7 @@
 /** The exchange buildings: the villages of the map the merchants go to, by age, as the rules place them. */
 import { h } from "../../../libs/web/dom.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
-import { hasOutpost, outpostPicture, outpostStep } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { hasOutpost, outpostPicture, outpostStep } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { NeighbourDef, OutpostSpec } from "@iso-engine/game/worldTypes.ts";
 import { outpostAssets } from "./assets.ts";
 import type { Guide } from "./guide.ts";

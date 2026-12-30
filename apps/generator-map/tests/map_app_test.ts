@@ -17,7 +17,7 @@ import {
   ALL_LAYERS,
   MAP_STEPS,
   STEP_LAYER,
-} from "@iso-engine/generator/map/layers.ts";
+} from "@iso-engine/generator/map/viewer/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -29,11 +29,11 @@ import {
   resetAt,
   setIn,
   uniqueName,
-} from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/model.ts";
 import { DEFAULT_FILTERS, MAP_FILES } from "../web/types.ts";
 import { formatNum } from "../web/ui/fields.ts";
 import { FileHistories } from "../../../libs/web/history.ts";
-import { paintLayer } from "@iso-engine/generator/map/paint.ts";
+import { paintLayer } from "@iso-engine/generator/map/viewer/paint.ts";
 import {
   DIRS,
   groupItems,

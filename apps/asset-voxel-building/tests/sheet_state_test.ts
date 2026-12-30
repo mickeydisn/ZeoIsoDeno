@@ -1,6 +1,6 @@
 /** The panel and bakeSheets.ts read a sheet on disk the same way: levels dressed, any order of keys, an edit seen. */
 import { assertEquals } from "jsr:@std/assert@1";
-import { checkEdit, emptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
+import { checkEdit, emptyEdit } from "@iso-engine/generator/voxelBuilding/model/edits.ts";
 import { sheetState, wantedSheet } from "@iso-engine/generator/voxelBuilding/placeable/sheetState.ts";
 import { encodePalettePng } from "@iso-engine/raster/png.ts";
 

@@ -6,7 +6,7 @@ import { ARCH_STOP, archLabel, viaductFoot } from "../../../../../libs/engine/re
 import type { SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Placed } from "../../../../../libs/engine/game/types.ts";
 import { deckAlongX, deckTiles, openViaducts, viaductState } from "../../../../../libs/engine/game/viaduct.ts";
-import { VIADUCT_FEET, VIADUCT_UP } from "../../../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
+import { VIADUCT_FEET, VIADUCT_UP } from "../../../../../libs/engine/generator/voxelBuilding/placeable/iso/viaduct.ts";
 import { boxOf, turnDir } from "./marks.ts";
 import { DECK_BACK } from "./network/decks.ts";
 import { key } from "./network/geo.ts";

@@ -6,9 +6,9 @@ import {
   defaultAt,
   isDefaultAt,
   type Path,
-} from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/model.ts";
 import { type MapConf, SPECIAL_BIOMES } from "../types.ts";
-import { classColor, cssRgb } from "@iso-engine/generator/map/paint.ts";
+import { classColor, cssRgb } from "@iso-engine/generator/map/viewer/paint.ts";
 import { groupItems } from "./itemGroups.ts";
 import {
   changedCls,

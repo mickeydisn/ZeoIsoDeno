@@ -2,7 +2,7 @@
  * The pictures of the texture pack over the drawn patterns: projected on the three planes of the
  * part, tinted by the palette, with their relief and occlusion. WebGL2 only.
  */
-import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { MATERIALS } from "@iso-engine/generator/voxelBuilding/model/materials.ts";
 
 export const PACK_COMMON = /* glsl */ `
 #if __VERSION__ >= 300

@@ -3,7 +3,7 @@
  *   deno run -A --no-check --no-lock --config deno.json agent-tools/pictures/demo-dungeon.ts [ids,…]
  */
 import { DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { dungeonPicture, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { dungeonPicture, LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { projectModel, renderMesh } from "@iso-engine/asset/voxelEnv/render.ts";
 import { facesToMesh } from "@iso-engine/asset/voxelEnv/stylize.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";

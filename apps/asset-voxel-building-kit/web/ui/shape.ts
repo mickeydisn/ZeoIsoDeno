@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The shape: every parameter of the recipe, by part (wall, roof, windows...). Only what differs from the default is saved. */
-import { type EnvField, getParam, kitFields, setParam } from "@iso-engine/generator/voxelBuilding/fields.ts";
+import { type EnvField, getParam, kitFields, setParam } from "@iso-engine/generator/voxelBuilding/model/fields.ts";
 import type { KitConf, ParamValue } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { button, help, section, select } from "../../../../libs/web/studio/controls.ts";

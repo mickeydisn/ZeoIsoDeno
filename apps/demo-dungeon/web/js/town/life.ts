@@ -1,7 +1,7 @@
 /** What lives in a town: people who stroll in its streets, the flag that says where to build, the fireworks of its feast, its lights by night. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import type { Packed } from "../pack.ts";
 import { Player } from "../player.ts";
 import { levelAt } from "../walk.ts";

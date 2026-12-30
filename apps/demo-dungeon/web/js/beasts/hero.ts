@@ -1,5 +1,5 @@
 /** What the player is in a fight: its life, its blow, the boosts it carries. Numbers of the fight are here and in LIFE. Pure. */
-import type { Arm, Boost } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import type { Arm, Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import type { Role } from "./catalog.ts";
 
 export type Level = "easy" | "normal" | "hard";

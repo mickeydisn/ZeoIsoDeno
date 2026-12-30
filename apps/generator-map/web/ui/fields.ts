@@ -6,7 +6,7 @@ import {
   getIn,
   isDefaultAt,
   type Path,
-} from "@iso-engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/viewer/model.ts";
 import { type MapConf } from "../types.ts";
 import { type InspectorView } from "./inspector.ts";
 

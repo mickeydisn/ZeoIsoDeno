@@ -7,7 +7,7 @@
  *   in:  { id, confId, conf?: MapConf, req: MapRegionRequest }  (conf only when confId changes)
  *   out: { id, region: MapRegion } (buffers transferred) | { id, error }
  */
-import { type CompiledMap, compileMap } from "@iso-engine/generator/map/compile.ts";
+import { type CompiledMap, compileMap } from "@iso-engine/generator/map/terrain/compile.ts";
 import {
   generateRegion,
   newNoiseCache,

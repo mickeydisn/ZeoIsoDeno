@@ -1,5 +1,5 @@
 {
-  "about": "The works of age 5 (voxelBuilding/kits/crafts5.ts): most trades end a wing of the halls; the offices of plans and the saw, too wide for a wing, stand apart.",
+  "about": "The works of age 5 (voxelBuilding/kits/crafts/age5/crafts5.ts): most trades end a wing of the halls; the offices of plans and the saw, too wide for a wing, stand apart.",
   "id": "grow_craft",
   "kit": "craft",
   "ages": {

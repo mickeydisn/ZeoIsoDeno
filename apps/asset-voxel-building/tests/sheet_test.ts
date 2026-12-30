@@ -1,6 +1,6 @@
 /** The iso sheet of a building: the game's cell for 1 x 1, larger cells for larger ones, nothing cut, 4 directions. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { isoSheet } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { isoSheet } from "../../../libs/engine/generator/voxelBuilding/placeable/iso/sheet.ts";
 
 Deno.test("sheets keep the game's cells and cut nothing", () => {
   for (const [id, width] of [["pierre_plate", 192], ["grenier", 384]] as const) {

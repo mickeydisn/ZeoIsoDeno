@@ -62,7 +62,7 @@ export type TypeAssetImageConfig = {
   anim?: { base: string; part: string; frames: number; speed: number };
   /** An overlay stored as a whole picture: draw it in place of the building, not over it. */
   whole?: boolean;
-  /** Its sheet also exists made smaller for pixel art, at one px for these (reducedSrcPath): written by the site (demo-quarter/pages.ts). */
+  /** Its sheet also exists made smaller for pixel art, at one px for these (reducedSrcPath): read by the game; nothing in the repo writes them. */
   reduced?: number[];
 };
 

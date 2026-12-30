@@ -4,7 +4,7 @@ import type { SceneMood } from "@iso-game/protocol/scene.ts";
 import { DEEP, LandTexture, packSquare } from "../render/scene/effects/landTexture.ts";
 import { type Look, lookAt, toneAt } from "../render/scene/effects/look.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "../render/scene/land.ts";
-import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { grid } from "../render/scene/effects/grid.ts";
 import { GroundPictures } from "../render/scene/groundPictures.ts";
 import { SceneScreen } from "../render/scene/screen.ts";

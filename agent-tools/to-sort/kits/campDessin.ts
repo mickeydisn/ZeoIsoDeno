@@ -12,8 +12,8 @@ import { pick, subRng } from "../../../libs/engine/asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../libs/engine/asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../../../libs/engine/generator/voxelBuilding/types.ts";
 import type { BuildingArchetype, KitContext } from "../../../libs/engine/generator/voxelBuilding/kits/kit.ts";
-import { bentStick } from "../../../libs/engine/generator/voxelBuilding/kits/hut.ts";
-import { boulder, earthPatch, roughSlab, tuft, type Rng } from "../../../libs/engine/generator/voxelBuilding/kits/dessinOutils.ts";
+import { bentStick } from "../../../libs/engine/generator/voxelBuilding/kits/tiles/hut.ts";
+import { boulder, earthPatch, roughSlab, tuft, type Rng } from "../../../libs/engine/generator/voxelBuilding/kits/drawing/dessinOutils.ts";
 
 export const CAMP_DESSIN_DEFAULTS: ParamTree = {
   piece: "totem",

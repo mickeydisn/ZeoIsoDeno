@@ -2,7 +2,7 @@
 /** The 2D version of the kit, in each of its colours; then what the kit is. */
 import { BUILDING_ARCHETYPES, buildingArchetypeIds } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
 import type { KitConf } from "@iso-engine/generator/voxelBuilding/types.ts";
-import { colorSets, kit2dName } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kit2dName } from "@iso-engine/generator/voxelBuilding/model/relations.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { field, help, link, note, section, select, text } from "../../../../libs/web/studio/controls.ts";
 import { stepHref } from "../../../../libs/web/studio/steps.ts";

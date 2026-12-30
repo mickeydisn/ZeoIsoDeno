@@ -5,7 +5,7 @@
  * back to bed. Some hide in the nooks, and gifts lie there too. Everything comes from the seed. Pure.
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { FAR, type Field, fieldTo, follow, middle, roomAbout, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
 import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";

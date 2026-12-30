@@ -7,7 +7,7 @@
 import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import type { GrowAnswer, GrowAsk } from "../../../../game/growTypes.ts";
 import { type Family, familyWith, type SiteKind } from "../quarters/siteKinds.ts";
-import type { Body } from "../research/bodies.ts";
+import type { Body } from "../research/standing/bodies.ts";
 import { cap } from "../research/researchTiles.ts";
 import { researchGrow } from "../research.ts";
 import { type Growth, growWords, type Place } from "./placeConfig.ts";

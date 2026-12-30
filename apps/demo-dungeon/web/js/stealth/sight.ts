@@ -1,5 +1,5 @@
 /** What a guard covers is flat, at the height of its eyes: a wall, or ground higher than that, cuts it. The rules and the picture read the same. Pure. */
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import type { Spot } from "../beasts/arena.ts";
 import { type Grid, levelAt, open } from "../walk.ts";
 

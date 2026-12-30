@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert";
 import { DUNGEONS, type DungeonId, dungeonLayout } from "../grow/dungeons/dungeonGraph.ts";
-import { dungeonScene } from "../../voxelBuilding/dungeonScene.ts";
+import { dungeonScene } from "../../voxelBuilding/places/dungeonScene.ts";
 import { seeds } from "./seeds.ts";
 
 type P = { x: number; y: number };

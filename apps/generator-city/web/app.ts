@@ -13,10 +13,8 @@ import {
 import {
   byId,
   setStatusLine,
-  warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
 import {
   type BuildingType,
   deleteConfig,
@@ -36,8 +34,8 @@ import {
   type TerrainParams,
 } from "@iso-engine/generator/city/sim/terrain.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
-import { layerOf } from "@iso-engine/generator/map/layers.ts";
-import { loadMap } from "@iso-engine/generator/map/model.ts";
+import { layerOf } from "@iso-engine/generator/map/viewer/layers.ts";
+import { loadMap } from "@iso-engine/generator/map/viewer/model.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import { SimClient } from "./simClient.ts";
@@ -148,19 +146,7 @@ export class CityApp {
     this.map.setConf(this.mapConf(), true);
     this.renderMapConf();
     renderStats(this.statsRoot, null, "");
-    warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     followHash(this);
-    // A city config, a map or a building changed elsewhere: read again, unless edits would be lost.
-    configClient.onSettled({ affecting: "generator-city" }, (changes) => {
-      if (!changes.some((c) => c.kind !== "run")) return;
-      if ([...this.configs.values()].some(isDirty)) {
-        setStatusLine(
-          this.status,
-          "Configs changed elsewhere: Reload to see them (drops the unsaved changes).",
-          "error",
-        );
-      } else void this.load();
-    }, { others: true });
     void this.load();
   }
 

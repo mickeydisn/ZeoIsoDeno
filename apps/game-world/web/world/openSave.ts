@@ -4,13 +4,13 @@
  */
 import { parse } from "@iso-engine/game/save.ts";
 import { placeOf } from "@iso-engine/game/parts.ts";
-import { outpostParts } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { outpostParts } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import { checkCityConf } from "@iso-engine/generator/city/conf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
-import { landOf } from "@iso-engine/generator/map/landOf.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
+import { landOf } from "@iso-engine/generator/map/lands/landOf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
 import { useGrowConfigs } from "../../../../libs/web/gameUi/map/growShape.ts";
 import { ISO2_MAP } from "../../../../libs/web/saves/browserIso2.ts";
 import type { SaveContent, SaveSource } from "../saves/source.ts";

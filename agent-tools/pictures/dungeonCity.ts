@@ -9,12 +9,12 @@ import { projectModel, renderMesh } from "../../libs/engine/asset/voxelEnv/rende
 import { facesToMesh, modelFaces } from "../../libs/engine/asset/voxelEnv/stylize.ts";
 import { checkCity, CITY_FENCED, CITY_IDS, cityLayout, gradeCity } from "../../libs/engine/generator/building/grow/dungeons/cityGraph.ts";
 import { type Cell, cell, type DungeonLayout, key, SIDES } from "../../libs/engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { wholeFaces } from "../../libs/engine/generator/voxelBuilding/dungeonScene.ts";
-import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../libs/engine/generator/voxelBuilding/kits/dungeons.ts";
+import { wholeFaces } from "../../libs/engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { DUNGEON_PALETTE, DUNGEON_STYLES } from "../../libs/engine/generator/voxelBuilding/kits/dungeons/dungeons.ts";
 import type { ColoredFace } from "../../libs/engine/generator/voxelBuilding/types.ts";
 import { parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
 import { generateRegion } from "../../libs/engine/generator/map/generate.ts";
-import { landConf } from "../../libs/engine/generator/map/lands.ts";
+import { landConf } from "../../libs/engine/generator/map/lands/lands.ts";
 import { encodePng } from "../../libs/engine/raster/png.ts";
 import { Raster } from "../../libs/engine/raster/raster.ts";
 

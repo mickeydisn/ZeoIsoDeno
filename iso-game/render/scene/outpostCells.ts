@@ -1,5 +1,5 @@
 /** The tiles of the outposts have no sheet: they are drawn, by another worker or here a few between two pictures. */
-import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/outpostSprite.ts";
+import { type OutpostCell, outpostCell } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { Cell } from "./cellCut.ts";
 
 /** Milliseconds spent drawing outpost tiles between two pictures. */

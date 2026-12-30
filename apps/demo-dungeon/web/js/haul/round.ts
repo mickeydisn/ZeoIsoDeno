@@ -7,7 +7,7 @@
  */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { type Field, fieldTo, follow, middle, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
 import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";

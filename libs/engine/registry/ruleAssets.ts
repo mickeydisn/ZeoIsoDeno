@@ -8,8 +8,8 @@ import { itemAsset } from "../asset/assetLabel.ts";
 import { imageAtRow, rowOutside, slotRows } from "../asset/manager/model.ts";
 import type { SheetInfo } from "../asset/manager/types.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
-import { orePicture, regrowPicture } from "../asset/isoLife/nature.ts";
-import { plantPicture } from "../asset/isoLife/trees.ts";
+import { orePicture, regrowPicture } from "../asset/isoLife/land/nature.ts";
+import { plantPicture } from "../asset/isoLife/land/trees.ts";
 import { WILD_KINDS } from "../game/nourriture.ts";
 import { drawnLabels, vehicleLabel } from "./drawnLabels.ts";
 import { CRAFTS } from "../game/sailing.ts";
@@ -17,9 +17,9 @@ import { tradeOf } from "../game/trades.ts";
 import type { Rules } from "../game/types.ts";
 import { tilesOf } from "../generator/building/assets/model.ts";
 import type { BuildingConfig } from "../generator/building/types.ts";
-import { isOre } from "../generator/map/plants.ts";
+import { isOre } from "../generator/map/plants/plants.ts";
 import { ROCKET, ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
-import { STAGED } from "../generator/voxelBuilding/placeable/isoMonuments.ts";
+import { STAGED } from "../generator/voxelBuilding/placeable/iso/monuments.ts";
 import { voxLabel } from "./castLabels.ts";
 
 /** Label (or config name) -> what asks for it. */

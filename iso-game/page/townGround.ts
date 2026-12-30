@@ -5,7 +5,7 @@
  * in one earth, with the land's soft join. Pure.
  */
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { rgb } from "@iso-engine/asset/isoLife/ground.ts";
+import { rgb } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { key, spot } from "@iso-engine/game/tileKeys.ts";
 
 export type TownKind = "path" | "building" | "garden";

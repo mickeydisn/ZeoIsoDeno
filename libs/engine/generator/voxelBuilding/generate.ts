@@ -14,10 +14,10 @@ import { facesToMesh, hexColor, MISSING_COLOR, modelFaces, splitTone, toneColor 
 import type { EnvMesh, ModelConf } from "../../asset/voxelEnv/types.ts";
 import type { BuildingConfig, TileDef } from "../building/types.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
-import { tileShape } from "./edges.ts";
+import { tileShape } from "./model/edges.ts";
 import { MAX_VARIANTS } from "./conf.ts";
-import { envMaterial } from "./materials.ts";
-import { autoStoreys } from "./storeys.ts";
+import { envMaterial } from "./model/materials.ts";
+import { autoStoreys } from "./model/storeys.ts";
 import type { ColoredFace, KitConf, LookConf, LookPalette, ParamTree, TileShape, Vec3 } from "./types.ts";
 
 /** What one tile type of a look draws. */

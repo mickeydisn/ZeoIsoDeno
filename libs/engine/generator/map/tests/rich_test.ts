@@ -2,8 +2,8 @@ import { assert, assertEquals } from "@std/assert";
 import { checkBiomes, parseMapFiles } from "../conf.ts";
 import { formatMapFiles } from "../conf.ts";
 import { generateRegion } from "../generate.ts";
-import { drawCode, landConf } from "../lands.ts";
-import { traitsOf } from "../traits.ts";
+import { drawCode, landConf } from "../lands/lands.ts";
+import { traitsOf } from "../lands/traits.ts";
 
 const read = (k: string) => Deno.readTextFileSync(new URL(`../../../../../iso-config/generator-map/bois-vallee/${k}.json`, import.meta.url));
 const { conf } = parseMapFiles(Object.fromEntries(["world", "noise", "relief", "biomes", "items"].map((k) => [k, read(k)])));

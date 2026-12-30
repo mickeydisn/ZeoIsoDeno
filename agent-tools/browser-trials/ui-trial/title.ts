@@ -3,7 +3,7 @@
  * The screens before the game on the fake land: gameUi's `mountMenus` with a stage and a host of the trial.
  * The saves are those of the memory store given; `saved`: a game is already there.
  */
-import { drawLand, SIDE } from "@iso-engine/generator/map/landPicture.ts";
+import { drawLand, SIDE } from "@iso-engine/generator/map/lands/landPicture.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";

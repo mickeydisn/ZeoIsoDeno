@@ -1,11 +1,11 @@
 /** "Include the map's nature": every plant the game generates on the map of a save is in the list (saves only read). */
 import { assert, assertEquals } from "@std/assert";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
-import { plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { plantPicture } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { generateRegion } from "@iso-engine/generator/map/generate.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import { gameNature, itemNature } from "@iso-engine/registry/mapNature.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { readVoxelEnvState } from "../../../libs/server/voxel/voxelFiles.ts";

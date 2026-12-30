@@ -3,11 +3,11 @@
  * browser. The square around the start is generated once (about 5 s) and answers the questions of the
  * rules the way the page does (gameView.ts, works.ts): plants, ore amounts, water, ground to build on.
  */
-import { landConf } from "../../../../libs/engine/generator/map/lands.ts";
+import { landConf } from "../../../../libs/engine/generator/map/lands/lands.ts";
 import { parseMapFiles } from "../../../../libs/engine/generator/map/conf.ts";
-import { compileMap } from "../../../../libs/engine/generator/map/compile.ts";
+import { compileMap } from "../../../../libs/engine/generator/map/terrain/compile.ts";
 import { generateRegion } from "../../../../libs/engine/generator/map/generate.ts";
-import { oreAmountAt } from "../../../../libs/engine/generator/map/tiles.ts";
+import { oreAmountAt } from "../../../../libs/engine/generator/map/terrain/tiles.ts";
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
 import { MAP_CONFIG_DIR } from "../../../../libs/server/map/mapConfigs.ts";
 import { tileKey } from "../../../../libs/engine/game/field.ts";

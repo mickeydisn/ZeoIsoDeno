@@ -4,7 +4,7 @@ import { halves } from "../../../game/quarterHeights.ts";
 import { HALL_DOORS } from "../grow/quarters/siteKinds.ts";
 import type { Family } from "../grow/quarters/siteKinds.ts";
 import { around, cap, key } from "../grow/research/researchTiles.ts";
-import { SLIM_PARTS } from "../grow/research/slim.ts";
+import { SLIM_PARTS } from "../grow/research/standing/slim.ts";
 
 type Grown = Extract<GrowAnswer, { ok: true }>;
 const turned = (x: number, y: number, q: number): [number, number] => {

@@ -5,8 +5,8 @@ import { lookAt, mistAt } from "../render/scene/effects/look.ts";
 import { fliesOf, fliesOut, shine } from "../render/scene/fireflies.ts";
 import { Flutter, stirred } from "../render/scene/flutter.ts";
 import { wingsOf, wingsOut } from "../render/scene/butterflies.ts";
-import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
-import { LANDS } from "@iso-engine/asset/isoLife/ground.ts";
+import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
+import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { LAND_SIDE } from "../render/scene/land.ts";
 
 const mood = (more = {}) => ({ kind: "mood" as const, night: 0, lights: [], ...more });

@@ -8,7 +8,7 @@ import { R } from "../../../libs/engine/game/tests/hameau.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { History, type LaidLine } from "../../../libs/web/gameUi/undo.ts";
-import { WATER } from "../../../libs/engine/asset/isoLife/landKinds.ts";
+import { WATER } from "../../../libs/engine/asset/isoLife/land/landKinds.ts";
 import { SceneLand } from "../../../iso-game/render/scene/land.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
 import { canalThings } from "../web/js/play/network/canals.ts";

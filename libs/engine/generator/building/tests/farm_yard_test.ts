@@ -6,7 +6,7 @@ import { FAMILIES } from "../grow/quarters/quarters.ts";
 import { quarterGraph } from "../grow/quarters/siteGraph.ts";
 import type { Family } from "../grow/quarters/siteKinds.ts";
 import { cap, around, key } from "../grow/research/researchTiles.ts";
-import { shapeSlim, SLIM_PARTS, SLIM_UNITS, type SlimCell, slimFault, slimHouses, slimShape } from "../grow/research/slim.ts";
+import { shapeSlim, SLIM_PARTS, SLIM_UNITS, type SlimCell, slimFault, slimHouses, slimShape } from "../grow/research/standing/slim.ts";
 import { graphConfig } from "../assemble/assemble.ts";
 import { LIBRARY } from "./buildings.ts";
 import { faultsOf } from "./quarterChecks.ts";

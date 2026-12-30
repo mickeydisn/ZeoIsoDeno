@@ -6,9 +6,9 @@
 import { fromFileUrl } from "jsr:@std/path@1";
 const R = fromFileUrl(new URL("../..", import.meta.url)).replace(/\/$/, ""), K = `${R}/libs/engine/generator/voxelBuilding/kits`;
 const tables: [string, Record<string, unknown>][] = [];
-const { QUARTER_MODELS } = await import(`${K}/quarters.ts`);
+const { QUARTER_MODELS } = await import(`${K}/quarters/quarters.ts`);
 for (const [n, t] of Object.entries(QUARTER_MODELS)) tables.push([n, t as Record<string, unknown>]);
-tables.push(["home", (await import(`${K}/homes.ts`)).HOME_MODELS], ["research", (await import(`${K}/research.ts`)).RESEARCH_MODELS], ["craft", (await import(`${K}/crafts.ts`)).CRAFT_MODELS]);
+tables.push(["home", (await import(`${K}/homes/homes.ts`)).HOME_MODELS], ["research", (await import(`${K}/research/research.ts`)).RESEARCH_MODELS], ["craft", (await import(`${K}/crafts/crafts.ts`)).CRAFT_MODELS]);
 let text = "";
 async function walk(d: string) {
   for await (const e of Deno.readDir(d)) {

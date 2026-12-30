@@ -1,9 +1,9 @@
 /** Every piece of the exchange buildings holds faces on its tiles, whole and cut tile by tile. */
 import { assert } from "@std/assert";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
-import { outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/outpostCatalogue.ts";
-import { splitTiles } from "@iso-engine/generator/voxelBuilding/outpostScene.ts";
-import { framedPicture } from "@iso-engine/generator/voxelBuilding/pieceFrame.ts";
+import { outpostPieces, outpostSoil } from "@iso-engine/generator/voxelBuilding/places/outpostCatalogue.ts";
+import { splitTiles } from "@iso-engine/generator/voxelBuilding/places/outpostScene.ts";
+import { framedPicture } from "@iso-engine/generator/voxelBuilding/places/pieceFrame.ts";
 
 Deno.test("exchange pieces: each one of each people is drawn", () => {
   for (const people of Object.keys(OUTPOSTS) as OutpostPeople[]) {

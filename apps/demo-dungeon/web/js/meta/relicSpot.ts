@@ -1,5 +1,5 @@
 /** Where the relic of a place lies. Pure. */
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import { FAR, fieldTo, middle, roomAbout } from "../beasts/field.ts";
 import type { Grid } from "../walk.ts";

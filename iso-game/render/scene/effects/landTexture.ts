@@ -4,7 +4,7 @@
  */
 import type { LandSquare, SceneLand, Ways } from "../land.ts";
 import { LAND_SIDE } from "../land.ts";
-import { WATER } from "@iso-engine/asset/isoLife/landKinds.ts";
+import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import type { SceneScreen } from "../screen.ts";
 
 /** Tiles on a side: more than the widest view shows. */

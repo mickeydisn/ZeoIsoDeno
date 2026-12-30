@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** The land of a new game: its small map, its sort, another one, and its code to share or to type. */
 import { h } from "../../dom.ts";
-import { traitsOf } from "@iso-engine/generator/map/traits.ts";
-import { LAND_TYPES, type LandType, incomplete, readCode, rich } from "@iso-engine/generator/map/lands.ts";
+import { traitsOf } from "@iso-engine/generator/map/lands/traits.ts";
+import { LAND_TYPES, type LandType, incomplete, readCode, rich } from "@iso-engine/generator/map/lands/lands.ts";
 import { segment } from "../menus/pieces.ts";
 import { button, row, stack } from "../kit/pieces.ts";
 

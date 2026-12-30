@@ -2,8 +2,8 @@ import { assert } from "jsr:@std/assert";
 import { groundAround, REACH } from "../../../game/groundSets.ts";
 import { dungeonLayout, DUNGEONS, type DungeonId } from "../grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS } from "../grow/outposts/outpostConfig.ts";
-import { dungeonScene } from "../../voxelBuilding/dungeonScene.ts";
-import { outpostScene } from "../../voxelBuilding/outpostScene.ts";
+import { dungeonScene } from "../../voxelBuilding/places/dungeonScene.ts";
+import { outpostScene } from "../../voxelBuilding/places/outpostScene.ts";
 import { seeds } from "./seeds.ts";
 
 /** Every tile as near as REACH to one of `cells`. */

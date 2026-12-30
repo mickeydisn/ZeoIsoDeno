@@ -3,7 +3,7 @@
  * tile size (128 x 64), in the iso cartoon look (asset/cartoon/). A 1 x 1 building takes the standard 192 x 224
  * cell; a larger one a larger cell, its footprint's bottom corner kept 8 px above the cell's bottom, centred.
  * And the Asset Manager group that names it: each image entry tells its footprint in tiles and its anchor, where
- * the footprint's middle is in the cell. Pure. (Which pictures a placeable model has: placeable/isoSheet.ts.)
+ * the footprint's middle is in the cell. Pure. (Which pictures a placeable model has: placeable/iso/sheet.ts.)
  */
 import { ASSET_CELL_H, ASSET_CELL_W, ASSET_CONF_VERSION, ASSET_DIRS_4 } from "../../config/paths.ts";
 import { DIR_TURNS } from "../../asset/tileIso/tileIsoConfig.ts";

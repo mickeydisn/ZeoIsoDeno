@@ -4,7 +4,7 @@ import { layoutPictures, type Shot } from "../../../libs/web/gameUi/growPictures
 import { eraModel } from "@iso-engine/game/eraLook.ts";
 import { isTownTotem } from "@iso-engine/game/totem.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
-import { STAGED } from "@iso-engine/generator/voxelBuilding/placeable/isoMonuments.ts";
+import { STAGED } from "@iso-engine/generator/voxelBuilding/placeable/iso/monuments.ts";
 import type { Guide, GuideBlock } from "./guide.ts";
 import { cardLayout, type Entry, entryLayout, loneLayout } from "./inventory.ts";
 

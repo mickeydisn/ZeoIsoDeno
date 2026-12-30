@@ -2,7 +2,7 @@
  * The layout of a dungeon, one an age: a great walled place in the mountains, grown as a town by the engine of the
  * quarters (dungeonTown.ts): from a middle court, ways to one centre after the other, courts made of blocks of 2x2 and
  * 3x3 tiles, so the outline is ragged and the wall follows it. Every tile has a level: terraces, one small step at most
- * between neighbours. Tiles only; drawn by voxelBuilding/dungeonScene.ts. Pure, the same for the same (id, seed). Not
+ * between neighbours. Tiles only; drawn by voxelBuilding/places/dungeonScene.ts. Pure, the same for the same (id, seed). Not
  * in the rules, not in the game yet. What a dungeon is made of is said in dungeons/*.json (dungeonConfig.ts).
  */
 import { subRng } from "../../../../asset/voxelEnv/params.ts";

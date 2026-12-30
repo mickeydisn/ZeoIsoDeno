@@ -3,7 +3,7 @@
  * The page's side of landWorker.ts: asks for a small map and makes its picture. `start` opens the worker: each page
  * serves its own entry, one line that imports landWorker.ts. `letters`: the length of the codes it draws (lands.ts).
  */
-import { SIDE } from "@iso-engine/generator/map/landPicture.ts";
+import { SIDE } from "@iso-engine/generator/map/lands/landPicture.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import type { LandPicture, LandWanted } from "../start/landPicker.ts";
 import type { LandIn, LandOut } from "./landWorker.ts";

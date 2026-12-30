@@ -2,7 +2,7 @@
  * The way to the player from every tile at once: one field of distances spread from its tile, read by all the beasts.
  * Down the field is the way to the player, up it the way out. Also what is seen in a straight line. Pure.
  */
-import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { type Grid, levelAt, open, stands } from "../walk.ts";
 
 /** Ten for each tile of way, a little more along walls and cliffs; FAR: no way. */

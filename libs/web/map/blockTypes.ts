@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** What the endless block map (blockMap.ts) works with: tiles, blocks, samples and the app's hooks. */
-import type { LayerDef } from "@iso-engine/generator/map/layers.ts";
+import type { LayerDef } from "@iso-engine/generator/map/viewer/layers.ts";
 import type { MapConf, MapRegion } from "@iso-engine/generator/map/types.ts";
 import type { WorldTransform } from "../worldView.ts";
 

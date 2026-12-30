@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The games of this browser: the small map of each, its age and time; play it, or erase it after a yes. */
 import { h } from "../../dom.ts";
-import { LAND_TYPES, typeOf } from "@iso-engine/generator/map/lands.ts";
+import { LAND_TYPES, typeOf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { GameLands } from "../stage.ts";
 import { button, say, stack } from "../kit/pieces.ts";

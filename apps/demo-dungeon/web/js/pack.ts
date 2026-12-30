@@ -1,16 +1,16 @@
 /**
- * A dungeon made ready for the page: its faces (voxelBuilding/dungeonScene.ts) as the arrays of one mesh, already
+ * A dungeon made ready for the page: its faces (voxelBuilding/places/dungeonScene.ts) as the arrays of one mesh, already
  * lit and without those the fixed camera never sees, and the grid one walks on. Pure; made in packWorker.ts.
  */
 import { DEFAULT_LIGHT, shadeFace, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
 import type { DungeonId, DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type GrowingDungeon } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import { STEPS } from "./growths.ts";
-import { type DungeonScene, dungeonScene, LEVEL_Z, sceneOf } from "@iso-engine/generator/voxelBuilding/dungeonScene.ts";
+import { type DungeonScene, dungeonScene, LEVEL_Z, sceneOf } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import type { Outpost } from "@iso-engine/generator/building/grow/outposts/outpostGraph.ts";
 import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import type { GrowMaterial } from "@iso-engine/generator/building/growEffect/mod.ts";
-import { type BoostSpot, dressDungeon } from "@iso-engine/generator/voxelBuilding/dungeonDressing.ts";
+import { type BoostSpot, dressDungeon } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { FOLK } from "./beasts/catalog.ts";
 import { outpostStage, type OutpostStage } from "./outpost.ts";
 import { type Change, planSites, type Puff } from "./sites.ts";

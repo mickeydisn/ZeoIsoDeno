@@ -7,10 +7,10 @@
 import { byId, h, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import { landConf } from "@iso-engine/generator/map/lands.ts";
-import { landOf } from "@iso-engine/generator/map/landOf.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
-import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
+import { landOf } from "@iso-engine/generator/map/lands/landOf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/viewer/model.ts";
+import type { PlantFiles } from "@iso-engine/generator/map/plants/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import { gameNature, itemNature, type NatureAssets } from "@iso-engine/registry/mapNature.ts";
 import type { Entry } from "../../../../libs/web/saves/entries.ts";

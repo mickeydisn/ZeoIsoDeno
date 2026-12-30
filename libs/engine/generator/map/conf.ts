@@ -13,4 +13,4 @@ export { checkWorld, checkNoise } from "./conf/checker.ts";
 export { checkRelief } from "./conf/checkRelief.ts";
 export { checkColorExpr, checkBiomes, checkItems, checkMapConf, parseMapFiles } from "./conf/checkContent.ts";
 export { inline, formatMapFile, formatMapFiles } from "./conf/format.ts";
-export { NO_CLIMATE } from "./climate.ts";
+export { NO_CLIMATE } from "./terrain/climate.ts";
