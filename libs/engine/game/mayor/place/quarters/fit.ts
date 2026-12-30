@@ -17,9 +17,10 @@ import { powerOf, source } from "../currents.ts";
 import { kindOf } from "../../../growing/lookup.ts";
 import { gatesOf } from "../gates.ts";
 import { growRoom, type GrowWhy } from "../../../growing/room.ts";
+import { toward } from "../../../quarters/pick.ts";
 
 export abstract class Fit {
-  protected abstract next(q: Placed, kind: string, goal?: string): Act | null;
+  protected abstract next(q: Placed, kind: string): Act | null;
   /** Pieces that found no room: "id kind", and when. */
   readonly failed = new Map<string, number>();
 
@@ -34,21 +35,6 @@ export abstract class Fit {
 
   constructor(protected p: Hands) {}
 
-  /**
-   * Does the quarter keep a trade slot for each wanted block that asks for what it holds? Else a helper of another
-   * chain takes the last one, and the block (a glassworks beside its sand washer) never has a place.
-   */
-  protected spares(q: Placed, kind: string): boolean {
-    const g = this.p.def(q.build).grows!, max = this.room(q).quarter?.trades?.max;
-    const trade = (k: GrowKind) => k.role ? undefined : k.gives?.work?.build;
-    const mine = g.kinds.filter((k) => k.id === kind || this.count(q, k.id)), has = new Set(mine.flatMap((k) => trade(k) ?? []));
-    const added = trade(kindOf(g, kind)!);
-    // the wanted block itself, beside what it asks for, is never held back
-    if (max === undefined || !added || (this.wanted.has(added) && kindOf(g, kind)!.asks)) return true;
-    const kept = g.kinds.filter((k) => this.wanted.has(trade(k) ?? "") && !has.has(trade(k)!) && k.asks?.some((a) => mine.some((m) => m.id === a)) && !this.of(q.build).some((x) => this.count(x, k.id)));
-    return has.size + kept.length <= max;
-  }
-
   /** The trades and the branches of `kind` with all that it asks for, one block after the other, beside what stands (`held`). */
   protected line(g: GrowsDef, kind: string, held: Set<string>, seen: string[] = []): { trades: Set<string>; branches: Set<string> } {
     const k = kindOf(g, kind)!, trades = new Set<string>(), branches = new Set<string>();
@@ -61,19 +47,6 @@ export abstract class Fit {
     for (const x of least?.trades ?? []) trades.add(x);
     for (const x of least?.branches ?? []) branches.add(x);
     return { trades, branches };
-  }
-
-  /** Would its branches bear those of `kind` and all that it asks for? Then only trades lack, and a level brings some. */
-  protected suits(q: Placed, kind: string): boolean {
-    const g = this.p.def(q.build).grows!, held = g.kinds.filter((k) => this.count(q, k.id)), { branches } = this.line(g, kind, new Set(held.map((k) => k.id)));
-    for (const k of held) if (k.branch) branches.add(k.branch);
-    return this.agree(q, branches);
-  }
-
-  /** Does its next level bear more branches? */
-  protected widens(q: Placed): boolean {
-    const max = this.room(q).quarter?.branches?.max;
-    return max === undefined || (this.p.def(q.build).grows!.levels?.[q.level ?? 1]?.branches ?? 0) > max;
   }
 
   /** Has this quarter the trades and the branches left for `kind` and all that it asks for, once `plus` stands there? */
@@ -97,16 +70,11 @@ export abstract class Fit {
     return list.length <= room.max && (!pairs || list.every((a, i) => list.slice(i + 1).every((b) => pairs.some((x) => x.includes(a) && x.includes(b)))));
   }
 
-  /**
-   * Does a block on the way to `goal` take the last quarter where something else, wanted and made nowhere yet, still
-   * finds room for its whole line of trades (a sleeper yard beside its framer beside its carpenter)? The longest line
-   * goes first, so that two of them never wait for each other.
-   */
-  protected crowds(q: Placed, kind: string, goal: string): boolean {
-    const g = this.p.def(q.build).grows!, long = (id: string) => this.line(g, id, new Set()).trades.size;
-    const before = (id: string) => long(id) > long(goal) || (long(id) === long(goal) && id < goal);
-    return g.kinds.some((k) => k.id !== goal && !k.role && this.wanted.has(k.gives?.work?.build ?? "") && long(k.id) > 1 && before(k.id) && gatesOf(this.p, { grow: this.p.def(q.build), kind: k })?.length === 0 &&
-      this.hosts(q, k.id) && !this.hosts(q, k.id, kind) && !this.of(q.build).some((x) => x !== q && this.hosts(x, k.id)));
+  /** Wanted blocks, made nowhere yet, that find their line in this quarter only and no longer would beside `kind`: a preference, never a refusal. */
+  protected takesFrom(q: Placed, kind: string): number {
+    const g = this.p.def(q.build).grows!;
+    return g.kinds.filter((k) => k.id !== kind && !k.role && this.wanted.has(k.gives?.work?.build ?? "") && !this.of(q.build).some((x) => this.count(x, k.id)) &&
+      this.hosts(q, k.id) && !this.hosts(q, k.id, kind) && !this.of(q.build).some((x) => x !== q && this.hosts(x, k.id))).length;
   }
 
   /** A machine that would stand in the dark: no power for it here, and no place left for what makes it. */
@@ -114,8 +82,7 @@ export abstract class Fit {
     const { p } = this, first = source(p, q, kind);
     if (!first || first === "dark" || !q.grow?.grown.length) return first === "dark";
     // what makes its power finds no place either: no block, no level
-    // (asked for this block: a quarter kept for it is not closed to its engine)
-    if (!this.next(q, first.id, kind.id)) return true;
+    if (!this.next(q, first.id)) return true;
     const size = growSize(p.s, p.rules, q), trades = this.room(q).quarter?.trades;
     if (size?.next && !size.next.why) return false; // larger, it has more trades
     return !!trades && trades.used + [first, kind].filter((k) => !k.role && !this.count(q, k.id)).length > trades.max;
@@ -169,27 +136,10 @@ export abstract class Fit {
     return n >= HABITS.lever.sortsTried;
   }
 
-  /**
-   * Would one more of what stands here already take the last places from a wanted block made nowhere yet, that this
-   * quarter only can bear (a seventh radio workshop in the one laboratory with current, and no studio)?
-   */
-  protected full(q: Placed, kind: string, goal: string): boolean {
-    const { p } = this, def = p.def(q.build), g = def.grows!;
-    // the places of its trades run out before its size does
-    const free = (x: Placed) => {
-      const at = this.room(x).quarter?.places, ordered = (x.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0);
-      return Math.min(sizeOf(def, x) - this.units(x) - ordered, at?.max === undefined ? Infinity : at.max - at.used);
-    }, left = free(q);
-    if (left > 2 || !this.count(q, kind)) return false;
-    const bears = (x: Placed, k: GrowKind) => this.hosts(x, k.id) && free(x) > 0 && source(p, x, k) !== "dark";
-    return g.kinds.some((k) => k.id !== goal && k.id !== kind && !k.role && this.wanted.has(k.gives?.work?.build ?? "") && !!gatesOf(p, { grow: def, kind: k }) &&
-      !this.of(q.build).some((x) => this.count(x, k.id)) && left <= (k.asks?.some((a) => this.count(q, a)) || !k.asks ? 1 : 2) && bears(q, k) && !this.of(q.build).some((x) => x !== q && bears(x, k)));
-  }
-
   /** What the quarter could take after its order. */
-  protected room(q: Placed) {
+  protected room(q: Placed, more: string[] = []) {
     const { p } = this, def = p.def(q.build);
-    return growRoom(def.grows!, q.grow!.done, q.grow!.order?.units ?? [], p.s.unlocks, sizeOf(def, q), roomContext(p.s, p.rules, q, p.world.view));
+    return growRoom(def.grows!, q.grow!.done, [...q.grow!.order?.units ?? [], ...more.map((kind) => ({ kind, n: 1 }))], p.s.unlocks, sizeOf(def, q), roomContext(p.s, p.rules, q, p.world.view));
   }
 
   protected why = (q: Placed, kind: string): GrowWhy | undefined => this.room(q).kinds.find((k) => k.id === kind)?.why;
@@ -223,53 +173,27 @@ export abstract class Fit {
     return !plants && p.land.standing(centerOf(q), ex.radius + 2, ex.item) < ex.need;
   }
 
-  /** The block each new quarter was founded for: no other trade takes its place there before it, for a while. */
-  readonly aims = new Map<number, { kind: string; at: number }>();
-
-  /** Founded for this block and without it yet, with room for its line: no second one for the same block. */
-  protected awaits(q: Placed, kind: GrowKind): boolean {
-    const aim = this.aims.get(q.id);
-    return aim?.kind === kind.id && this.p.s.time - aim.at < HABITS.lever.aim && !this.count(q, kind.id) && !this.p.land.beyond(q) && !this.noRoom(q, kind.id) && this.hosts(q, kind.id) && !this.dark(q, kind);
-  }
-
-  /** Is this quarter kept for another block than `goal`? */
-  protected aimed(q: Placed, goal: string): boolean {
-    const aim = this.aims.get(q.id), g = this.p.def(q.build).grows!;
-    // what it asks for, or what asks for it, is of the same line
-    const leads = (from: string, to: string, deep = 3): boolean => from === to || (deep > 0 && !!kindOf(g, to)?.asks?.some((a) => leads(from, a, deep - 1)));
-    if (aim && (leads(goal, aim.kind) || leads(aim.kind, goal))) return false;
-    if (!aim || this.p.s.time - aim.at >= HABITS.lever.aim || this.count(q, aim.kind)) return false;
-    if (this.stalled(g, aim.kind)) return false;
-    const role = kindOf(g, goal)?.role;
-    // a court or a key may lead to it; bonuses, decor and the current of others would take its ground
-    return !role || ["bonus", "decor", "rest"].includes(role) || this.foreign(kindOf(g, goal)!, kindOf(g, aim.kind));
-  }
-
   /**
-   * Does a block, or what it asks for, or the machine of its power, cost a thing that is out and that nobody makes yet?
-   * It cannot come before the trade that makes it: its ground is not kept, or that trade finds none (empty quarters for
-   * the engine and the tool room, and no boiler shop that they both wait for).
+   * The blocks to order so that `kinds` stand here, each taken by the game's own check after those before it: the
+   * whole line, or nothing and why.
    */
-  protected stalled(g: GrowsDef, kind: string, seen: string[] = []): boolean {
-    const { p } = this, k = kindOf(g, kind);
-    if (!k || seen.includes(kind)) return false;
-    const made = (id: string) => p.s.placed.some((x) => x.built && !x.conf?.off && (p.def(x.build).workshop?.out.some((c) => c.id === id) || p.def(x.build).extractor?.item === id));
-    if ((k.cost ?? []).some((c) => p.have(c.id) < c.n && p.rules.builds.some((b) => b.workshop?.out.some((o) => o.id === c.id)) && !made(c.id))) return true;
-    const grid = powerOf(p, k)?.needs ? powerOf(p, k)!.grid : undefined, engine = grid && g.kinds.find((x) => powerOf(p, x)?.gives && powerOf(p, x)!.grid === grid);
-    return [...k.asks ?? [], ...engine ? [engine.id] : []].some((id) => this.stalled(g, id, [...seen, kind]));
+  protected blocks(q: Placed, kinds: string[]): { units: string[] } | { study: string } | { why: string } {
+    const g = this.p.def(q.build).grows!, units: string[] = [];
+    for (const kind of kinds) {
+      while (!units.includes(kind)) {
+        const room = this.room(q, units), step = toward(g, room, kind);
+        if (step && "study" in step) return step;
+        if (!step || units.length > g.kinds.length) return { why: room.kinds.find((k) => k.id === kind)?.why ?? "no place in any quarter" };
+        units.push(step.order);
+      }
+    }
+    return { units };
   }
 
-  /** Does it still wait for the block it was founded for? */
-  protected keptFor(q: Placed): boolean {
-    const aim = this.aims.get(q.id);
-    return !!aim && this.p.s.time - aim.at < HABITS.lever.aim && !this.count(q, aim.kind) && !this.stalled(this.p.def(q.build).grows!, aim.kind);
-  }
-
-  /** Does this block make or carry a power the machine `aim` does not use? */
-  protected foreign(k: GrowKind, aim?: GrowKind): boolean {
-    const build = k.gives?.work && this.p.def(k.gives.work.build), grid = build?.pole ? "electric" : build?.power?.gives ? build.power.grid : undefined;
-    const own = aim && powerOf(this.p, aim);
-    return !!grid && !(own?.needs && own.grid === grid);
+  /** Does its price hold a thing that is out and that nobody makes yet? */
+  protected unmade(k: GrowKind): boolean {
+    const { p } = this, made = (id: string) => p.s.placed.some((x) => x.built && !x.conf?.off && (p.def(x.build).workshop?.out.some((c) => c.id === id) || p.def(x.build).extractor?.item === id));
+    return (k.cost ?? []).some((c) => p.have(c.id) < c.n && p.rules.builds.some((b) => b.workshop?.out.some((o) => o.id === c.id)) && !made(c.id));
   }
 
   /** Was no place found lately for this quarter (memory.ts)? */

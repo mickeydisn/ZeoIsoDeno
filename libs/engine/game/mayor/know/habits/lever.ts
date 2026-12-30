@@ -5,12 +5,6 @@ const N = NaN;
 
 /** What it does about it. */
 export const LEVER = {
-  /** 1: a quarter keeps its last trades for the longest line of blocks that is wanted and stands nowhere yet; 0: first come, first served. */
-  lines: N,
-  /** Seconds a new quarter is kept for the block it was founded for (0: for nobody). */
-  aim: N,
-  /** 1: nothing of a line of blocks is begun in a quarter that has no room for all of it. */
-  whole: N,
   /** Seconds before a new quarter that found no place is looked for again, when those that stand have another way (0: at once). */
   retry: N,
   /** The age from which a new quarter of workshops stands near what its first block works with (0: near the centre), and how much a reserve holds to count as a place where that is found. */

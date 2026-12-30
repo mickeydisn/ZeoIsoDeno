@@ -73,11 +73,11 @@ export class Hamlets {
     return false;
   }
 
-  /** What this mine was founded for: what it digs, or the richest thing beside it. */
+  /** What this mine is for: what it digs or has ordered, or the richest thing beside it. */
   private takes(q: Placed): string | undefined {
-    const { p } = this.k, dug = p.parts(q.id).map((x) => p.def(x.build).extractor?.item).find((x) => x), aim = p.quarters.aims.get(q.id)?.kind;
+    const { p } = this.k, dug = p.parts(q.id).map((x) => p.def(x.build).extractor?.item).find((x) => x), ordered = q.grow?.order?.units[0]?.kind;
     const kinds = p.def(q.build).grows!.kinds, of = (id?: string) => p.def(kinds.find((k) => k.id === id)?.gives?.work?.build ?? "")?.extractor?.item;
-    return dug ?? of(aim) ?? kinds.flatMap((k) => k.near === "ore" ? of(k.id) ?? [] : []).sort((a, b) => count(b) - count(a))[0];
+    return dug ?? of(ordered) ?? kinds.flatMap((k) => k.near === "ore" ? of(k.id) ?? [] : []).sort((a, b) => count(b) - count(a))[0];
     function count(item: string) {
       return p.world.around(q.x, q.y, 24).filter((z) => z.item === item && p.world.view.amount?.(z.x, z.y) !== undefined).length;
     }
@@ -124,7 +124,6 @@ export class Hamlets {
     if (!q) {
       if (!(yield* p.raise(def.id, undefined, true, undefined, item))) return p.note?.(`hamlet ${item}: no place at ${at.x},${at.y}`), yield* this.back(), false;
       q = p.s.placed.filter((x) => x.build === def.id && !x.part).at(-1)!;
-      p.quarters.aims.set(q.id, { kind: kind.id, at: p.s.time });
       k.memory.mark(`hamlet ${q.id}`);
     }
     yield* this.grow(q, kind.id, HABITS.lever.hamletPosts);

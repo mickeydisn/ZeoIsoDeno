@@ -91,9 +91,6 @@
         "students": 7
       },
       "lever": {
-        "lines": 1,
-        "aim": 2400,
-        "whole": 1,
         "retry": 900,
         "feeds": 1,
         "feedsHeld": 40,

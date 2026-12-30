@@ -69,8 +69,8 @@ Deno.test("mayor: two orders of one round to the same quarter are both kept", ()
   let q = { id: 1, build: "craft", grow: { done: [], grown: [1], order: null as { units: { kind: string; n: number }[] } | null } };
   // (the game gives a new state at each order, as reduce does)
   const p = { def: () => def, at: () => q, send: (a: { units: { kind: string; n: number }[] }) => (q = { ...q, grow: { ...q.grow, order: { units: a.units } } }, [{ type: "growOrdered" }]) };
-  const quarters = new Quarters(p as never) as unknown as { order(q: unknown, kind: string): { run(): Iterator<unknown> } };
-  const acts = kinds.map((k) => quarters.order(q, k.id));
+  const quarters = new Quarters(p as never) as unknown as { order(q: unknown, kinds: string[]): { run(): Iterator<unknown> } };
+  const acts = kinds.map((k) => quarters.order(q, [k.id]));
   for (const act of acts) act.run().next();
   assertEquals(q.grow.order?.units.map((u) => u.kind), ["pulley", "bonus"]);
 });

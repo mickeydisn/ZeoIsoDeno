@@ -14,7 +14,7 @@ import { nets, powerOf, source } from "./currents.ts";
 import type { Act, Study } from "../act/option.ts";
 import { type Steps } from "../act/steps.ts";
 import { kindOf, unitsOf } from "../../growing/lookup.ts";
-import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
+import { type Way, chain, gatesOfBuild, gatesOf, waysTo } from "./gates.ts";
 import { growMissing } from "../../growing/pay.ts";
 
 /** Blocks given back that are remembered. */
@@ -26,7 +26,9 @@ export class Quarters extends Next {
    */
   more(ways: Way[], most = 1, near?: Point): Act | null {
     const { p } = this;
-    let wait: Act | null = null, study: Study | null = null, dear: Act | null = null;
+    const before = this.ahead(ways, near);
+    if (before) return before;
+    let wait: Act | null = null, study: Study | null = null, dear: Act | null = null, rise: Act | null = null;
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0);
     // where there is something to take; when there are quarters enough, wherever the kind has room
     const all = live.flatMap((w) => this.of(w.grow.id).filter((q) => !p.land.beyond(q) && !this.dark(q, w.kind)).map((q) => ({ w, q }))), full = live.every((w) => this.of(w.grow.id).length >= most);
@@ -42,7 +44,12 @@ export class Quarters extends Next {
       return !w.kind.branch || taken?.includes(w.kind.branch) ? 0 : taken?.length ? 2 : 1;
     };
     const off = ({ q }: { q: Placed }) => near ? Math.hypot(q.x - near.x, q.y - near.y) : 0;
-    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b));
+    // then the one that leaves the others their place, then the one with the least trades to spare
+    const fit = new Map(ready.map(({ w, q }) => {
+      const trades = this.room(q).quarter?.trades;
+      return [q, { takes: w.kind.gives?.work ? this.takesFrom(q, w.kind.id) : 0, spare: trades ? trades.max - trades.used : 0 }];
+    }));
+    ready.sort((a, b) => apart(a) - apart(b) || fit.get(a.q)!.takes - fit.get(b.q)!.takes || off(a) - off(b) || fit.get(a.q)!.spare - fit.get(b.q)!.spare);
     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
     for (const direct of [true, false]) {
       for (const x of ready) {
@@ -62,21 +69,19 @@ export class Quarters extends Next {
         }
         if (act.do === "pay" && busy(x)) wait ??= { do: "wait", what: `${x.w.grow.id} grows` };
         else if (act.do === "pay" && p.lacks(act.cost)) dear ??= act;
+        // a level only when no other quarter takes it as it is
+        else if (act.do === "pay" && act.sort === "level") rise ??= act;
         else return act;
       }
       if (wait && !surge) return wait;
     }
+    if (rise) return rise;
     // the first idea waits for its price or for a level that rises, and no other can be paid now
     const later = wait ?? dear;
     // (a camp or a mine costs little: a new one rather than a level nobody can pay)
     const camps = (!wait || (wait.do === "wait" && wait.level)) && ways.every((w) => ["harvest", "mine"].includes(w.grow.grows!.family ?? ""));
     if (later && (camps ? false : !surge || fresh)) return later;
     if (study && this.ready(study.gates) && !later) return study;
-    const held = surge ? undefined : live.flatMap((w) => this.of(w.grow.id).filter((q) => this.awaits(q, w.kind)).map((q) => ({ w, q })))[0];
-    if (held) {
-      this.refuse(held.q, held.w.kind.id, "awaited, no other quarter founded");
-      return later ?? { do: "wait", what: `${held.w.grow.id} takes ${held.w.kind.id}` };
-    }
     // another quarter, the newest sort first
     for (const w of [...live].sort((a, b) => b.grow.age - a.grow.age)) {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
@@ -95,7 +100,7 @@ export class Quarters extends Next {
       const beside = near && w.kind.gives?.beds && p.s.age < HABITS.from.young && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= HABITS.from.youngReach ? near : undefined;
       // a machine whose quarter makes no current: by a pole, never in the dark (lever/power.ts)
       if (this.lights && powerOf(p, w.kind)?.needs && powerOf(p, w.kind)!.grid === "electric" && !w.grow.grows!.kinds.some((k) => powerOf(p, k)?.gives)) return later ?? this.lights(w.grow.id);
-      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow), undefined, w.kind.gives?.work ? w.kind.id : undefined);
+      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow));
       return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
     }
     if (later) return later;
@@ -104,6 +109,37 @@ export class Quarters extends Next {
     const price = (g: UnlockDef[]) => g.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);
     gated.sort((a, b) => price(a) - price(b));
     return gated[0] ? { do: "study", gates: gated[0] } : study;
+  }
+
+  /** Workshops looked at before the one asked for, in this search (no circle). */
+  private readonly sought = new Set<string>();
+
+  /**
+   * Of the workshops wanted and made nowhere yet, the one this one waits for first: what it makes is in its price or
+   * in what it eats, directly or not, and its own price can be had now.
+   */
+  private ahead(ways: Way[], near?: Point): Act | null {
+    const { p } = this, build = ways[0]?.kind.gives?.work?.build;
+    if (!build || !this.wanted.has(build)) return null;
+    const seen = new Set<string>(), made = (def: BuildDef, id: string) => def.extractor?.item === id || !!def.workshop?.out.some((c) => c.id === id);
+    const stands = (id: string) => p.s.placed.some((q) => q.build === id || (!!q.grow && [...q.grow.done, ...q.grow.order?.units ?? []].some((u) => kindOf(p.def(q.build).grows!, u.kind)?.gives?.work?.build === id)));
+    const look = (items: string[]): Act | null => {
+      for (const id of items) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const makers = p.rules.builds.filter((d) => made(d, id)), there = makers.filter((d) => stands(d.id));
+        for (const d of there.length ? [] : makers.filter((d) => this.wanted.has(d.id) && !this.sought.has(d.id))) {
+          this.sought.add(build);
+          const act = this.more(waysTo(p.rules, d), 1, near);
+          this.sought.delete(build);
+          if (act?.do === "pay" && !p.lacks(act.cost)) return act;
+        }
+        const deeper = look(there.flatMap((d) => d.workshop?.in.map((c) => c.id) ?? []));
+        if (deeper) return deeper;
+      }
+      return null;
+    };
+    return look([...ways[0].kind.cost, ...p.def(build).workshop?.in ?? []].map((c) => c.id));
   }
 
   /** Where a new quarter is wanted when nothing else says it. */
@@ -133,12 +169,13 @@ export class Quarters extends Next {
   /** Does this quarter dig it well enough that no other is wanted? A far one that is full and whose train runs is not: another deposit. */
   enough(q: Placed, kind: string): boolean {
     const n = this.count(q, kind);
-    if (!n) return this.aims.get(q.id)?.kind === kind;
+    // (one just founded far away, with nothing in it yet: its people are on their way)
+    if (!n) return this.p.land.beyond(q) && !this.units(q);
     return !this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id);
   }
 
-  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. */
-  place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"], aim?: string): Act {
+  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. (`_unused`: still passed by lever/trains.ts.) */
+  place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"], _unused?: string): Act {
     const { p } = this;
     const run = function* (): Steps<boolean> {
       // nothing left of it round the city: far away, with its homes and all it needs
@@ -148,8 +185,6 @@ export class Quarters extends Next {
       p.land.lit = lit;
       try {
         const ok = yield* p.raise(def.id, undefined, false, undefined, item);
-        const last = p.s.placed.filter((q) => q.build === def.id).at(-1);
-        if (ok && aim && last) p.quarters.aims.set(last.id, { kind: aim, at: p.s.time });
         if (lit && !ok) for (const at of lit.poles) p.quarters.unlit.add(`${def.id} ${at.x},${at.y}`);
         return ok;
       } finally {
