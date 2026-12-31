@@ -5,7 +5,7 @@
  */
 import { capacityOf, itemAge } from "@iso-engine/game/sites/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, stacksTotal, stacksUsed, STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
+import { ageWhy, chosenItems, misplaced, placesByAge, placesName, refuses, roomFor, stacksTotal, stacksUsed, STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar, button, choices, note, plural, title, toggle } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
@@ -24,7 +24,7 @@ export function refusal(v: Win, item: string): string {
   if (age) return say(v.rules, age.code, age.vars);
   if (v.def.archive && !v.def.archive.includes(item)) return "pas pour la recherche";
   const only = chosenItems(v.p);
-  if (only && !only.includes(item)) return "les filtres la refusent";
+  if (refuses(v.p, item) || only && !only.includes(item)) return "les filtres la refusent";
   const max = v.p.conf?.stacks?.[item];
   return max && (v.p.store.find((x) => x.id === item)?.n ?? 0) >= max * STORE_STACK ? "la quantité maximum est atteinte" : "il n'y a plus de place";
 }

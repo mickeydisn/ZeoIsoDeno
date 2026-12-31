@@ -44,3 +44,15 @@ Deno.test("stacks: the filter of an older save becomes equal shares", () => {
   const n = Math.max(1, Math.floor(h.total / 2));
   assertEquals(at(sim(back, { type: "tick", dt: 0.25 }).state, h.id.near).conf, { stacks: { wood: n, stone: n } });
 });
+
+Deno.test("a refused item is brought by nobody, the others keep all the room, and a save keeps it", () => {
+  const h = camp(), free = roomFor(R, at(h.s, h.id.near), "wood");
+  let s = conf(h.s, h.id.near, { refuse: ["fiber"] }).state;
+  assertEquals([roomFor(R, at(s, h.id.near), "wood"), roomFor(R, at(s, h.id.near), "fiber")], [free, 0]);
+  s = pass(s, 240);
+  assertEquals(amountOf(at(s, h.id.near).store, "fiber"), 0);
+  assert(amountOf(at(s, h.id.far).store, "fiber") > 0, "carried to the other storage");
+  assertEquals(at(parse(serialize(s)).state!, h.id.near).conf?.refuse, ["fiber"]);
+  assertEquals(at(conf(s, h.id.near, { stacks: { wood: 1 } }).state, h.id.near).conf, { stacks: { wood: 1 } });
+  assertEquals(at(conf(s, h.id.near, { refuse: null }).state, h.id.near).conf?.refuse, undefined);
+});

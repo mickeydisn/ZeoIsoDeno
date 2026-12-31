@@ -116,6 +116,14 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     if (entries.length) conf.stacks = Object.fromEntries(entries);
     else delete conf.stacks;
   }
+  // what is not among chosen stacks is refused already
+  if (def.role === "depot" && conf.stacks && (set.only || set.stacks)) delete conf.refuse;
+  if ("refuse" in set && set.refuse !== undefined) {
+    if (def.role !== "depot") return notFor(def);
+    if (set.refuse !== null && (!Array.isArray(set.refuse) || !set.refuse.every(known))) return { code: "unknown", vars: {} };
+    if (set.refuse?.length) conf.refuse = [...new Set(set.refuse)];
+    else delete conf.refuse;
+  }
   if ("keep" in set && set.keep !== undefined) {
     if (def.role !== "depot") return notFor(def);
     if (set.keep === null) delete conf.keep;
@@ -212,6 +220,10 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
     const stacks: Record<string, number> = {};
     for (const [id, n] of Object.entries(r.stacks)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) stacks[id] = Math.floor(n);
     if (Object.keys(stacks).length) conf.stacks = stacks;
+  }
+  if (Array.isArray(r.refuse)) {
+    const refuse = r.refuse.filter((x): x is string => typeof x === "string" && itemIds(x));
+    if (refuse.length) conf.refuse = [...new Set(refuse)];
   }
   if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 200) conf.crew = r.crew;
   if (typeof r.beds === "number" && Number.isInteger(r.beds) && r.beds >= 0) conf.beds = r.beds;
