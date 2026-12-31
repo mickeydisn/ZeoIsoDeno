@@ -1,4 +1,4 @@
-import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, volumesOf } from "../games/settings.ts";
+import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, shown, volumesOf } from "../games/settings.ts";
 import { sound } from "../sound/sound.ts";
 import { type MenuCtx, type View } from "./context.ts";
 import { listen } from "../events.ts";
@@ -11,6 +11,7 @@ export function installShell(ctx: MenuCtx): void {
     sound.setVolumes(volumesOf(ctx.settings), ctx.settings.muted);
     ctx.stage.apply(ctx.settings);
     useKeys(ctx.settings.keys);
+    shown.perf = ctx.settings.perf;
     document.documentElement.classList.toggle("calm", ctx.settings.calm);
     document.documentElement.classList.toggle("shapes", ctx.settings.shapes);
     ctx.research.setScale(ctx.settings.textScale);
@@ -111,6 +112,13 @@ export function installShell(ctx: MenuCtx): void {
     if (ctx.stage.mode !== "player" || typing(e.target) || ctx.view !== "none" || ctx.modal || ctx.leaving) return;
     if (down && action === "recherche" && !e.repeat && !e.ctrlKey) {
       ctx.research.toggle();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (down && action === "perf" && !e.repeat && !e.ctrlKey) {
+      ctx.settings = { ...ctx.settings, perf: !ctx.settings.perf };
+      commit();
       e.preventDefault();
       e.stopImmediatePropagation();
       return;

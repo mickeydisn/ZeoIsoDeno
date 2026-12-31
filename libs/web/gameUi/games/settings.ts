@@ -78,12 +78,13 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Fenêtres", "ciel", "KeyG", "Vue du ciel"),
   act("Fenêtres", "sac", "KeyE", "Sac"),
   act("Fenêtres", "recherche", "KeyT", "Recherche"),
-  act("Fenêtres", "commandes", "KeyO", "Commandes de la capsule"),
+  act("Fenêtres", "commandes", "KeyO", "Demandes de la capsule"),
   act("Fenêtres", "production", "KeyP", "Production"),
   act("Fenêtres", "carte", "KeyM", "Carte"),
-  act("Fenêtres", "livre", "KeyL", "Livre"),
+  act("Fenêtres", "livre", "KeyL", "Trouvailles"),
   act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
+  act("Fenêtres", "perf", "Backquote", "Afficher les performances"),
 ];
 
 export const FIXED_KEYS = { close: "Escape" } as const;
@@ -140,7 +141,7 @@ const CODE = /^([A-Za-z][A-Za-z0-9]{1,19}|Ctrl\+[a-z])$/;
 
 export type Layout = { get(code: string): string | undefined };
 /** Les lettres d'un clavier français, quand le navigateur ne dit pas celles du vrai. */
-export const AZERTY: Layout = new Map([["KeyW", "Z"], ["KeyZ", "W"], ["KeyA", "Q"], ["KeyQ", "A"], ["Semicolon", "M"]]);
+export const AZERTY: Layout = new Map([["KeyW", "Z"], ["KeyZ", "W"], ["KeyA", "Q"], ["KeyQ", "A"], ["Semicolon", "M"], ["Backquote", "²"]]);
 
 /** Le nom d'une touche à montrer. `layout` (facultatif) donne la lettre réelle du clavier de la personne. */
 export function keyLabel(code: string, layout?: Layout): string {
@@ -161,6 +162,8 @@ export function keyLabel(code: string, layout?: Layout): string {
 
 let live = defaultKeys();
 let liveLayout: Layout = AZERTY;
+/** What the player wants to see, read by the screen of the game. */
+export const shown = { perf: false };
 export const liveKeys = (): Keys => live;
 export const useKeys = (keys: Keys): void => void (live = keys);
 export const useLayout = (layout: Layout): void => void (liveLayout = layout);
@@ -209,6 +212,8 @@ export interface Settings {
   /** Less movement; signs drawn with a shape besides their colour. */
   calm: boolean;
   shapes: boolean;
+  /** The performance figures in the corner of the screen: a work tool, off for players. */
+  perf: boolean;
   wood: WoodStyle;
   keys: Keys;
 }
@@ -231,7 +236,7 @@ let firstFps: FpsLimit = 60;
 export const useFirstFps = (fps: FpsLimit): void => void (firstFps = fps);
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, perf: false, wood: "planches", keys: defaultKeys() };
 }
 
 function number(v: unknown, lim: { min: number; max: number; step: number }, fallback: number): number {
@@ -265,6 +270,7 @@ export function normalizeSettings(raw: unknown): Settings {
     muted: r.muted === true,
     calm: r.calm === true,
     shapes: r.shapes !== false,
+    perf: r.perf === true,
     wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,
   };

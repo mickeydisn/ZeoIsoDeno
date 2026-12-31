@@ -15,7 +15,7 @@ export function installSettings(ctx: MenuCtx): void {
   let tab: Tab = "image";
   const keysBox = h("div", { class: "keys" });
   /** An on/off setting, kept in the settings at once. */
-  function onOff(key: "calm" | "shapes" | "muted", label: string): HTMLElement {
+  function onOff(key: "calm" | "shapes" | "muted" | "perf", label: string): HTMLElement {
     return setting(label, "", switcher(label, ctx.settings[key], (on) => {
       ctx.settings = { ...ctx.settings, [key]: on };
       ctx.commit();
@@ -57,6 +57,7 @@ export function installSettings(ctx: MenuCtx): void {
           setting("Bois des chemins", "", pick("wood", "Bois des chemins", WOOD_STYLES, (w) => ({ paves: "Pavés", refendus: "Rondins", planches: "Planches" })[w])),
         ]),
         ...own,
+        onOff("perf", "Afficher les performances"),
       ],
       son: () => [
         slider("Musique", "musicVolume", percent),

@@ -6,6 +6,7 @@ import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
 import { VISIT_EVERY, VISIT_FIRST, visitNow } from "../../../libs/engine/game/towns/visits.ts";
 import type { Action, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { shown } from "../../../libs/web/gameUi/games/settings.ts";
 import { alertsOf, MAX_ALERTS } from "../../../libs/web/gameUi/messages/alerts.ts";
 import { TutorialView } from "../../../libs/web/gameUi/messages/tutorialView.ts";
 import { COLUMN_KEY } from "../web/js/ui/hud/block.ts";
@@ -180,8 +181,11 @@ Deno.test("à faire: the line is kept between two looks, found again as soon as 
   assert(c.view.todo !== first);
 });
 
-Deno.test("performance: the first line, always there, folded; opened, the spikes and Copier, kept open", () => {
+Deno.test("performance: hidden unless asked for; then the first line, folded; opened, the spikes and Copier, kept open", () => {
   const c = column(), now = { at: 1000, fps: 30, followed: 30, wait: 17, late: 20, page: 5, heap: 400, drawing: 200, context: "hors bâtiment" };
+  c.col.perf.hear(now, ["détail"]);
+  assert(c.perf.hidden, "off unless asked for");
+  shown.perf = true;
   c.col.perf.hear(now, ["détail"]);
   const head = () => find(c.perf, "fold");
   assert(!c.perf.hidden && c.perf.textContent.includes("30 img/s · 20 ms · jeu 400 Mo · images 200 Mo"));
@@ -192,4 +196,5 @@ Deno.test("performance: the first line, always there, folded; opened, the spikes
   assert(c.perf.textContent.includes("page bloquée 180 ms (souris sur un bâtiment)"));
   assert(!!find(c.perf, "copy") && c.col.perf.report().endsWith("détail"));
   assert(JSON.parse(stored.get(COLUMN_KEY)!).perf);
+  shown.perf = false;
 });
