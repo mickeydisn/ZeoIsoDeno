@@ -30,7 +30,7 @@ window.A = (() => {
     H().frames.closeAll();
     // the lines of the left column left open would push the next ones off the screen
     for (const s of document.querySelectorAll("section.block.open:not([data-block=offer])")) s.querySelector(":scope > div > button")?.click();
-    H().showStrip(null);
+    H().nav.showBar(null);
     H().shell.drop?.();
     H().tip(null);
     // a window may have sent the camera far away: back over the player
