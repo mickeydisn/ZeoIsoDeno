@@ -10,6 +10,7 @@ import { HABITS } from "./habits.ts";
 /** What was done for a thing that lacks: when, and how much of it came then (lever/means.ts). */
 export interface Try {
   what: string;
+  quarter?: number;
   at: number;
   rate: number;
 }

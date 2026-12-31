@@ -6,6 +6,7 @@ import type { GrowKind } from "../../growing/types.ts";
 import type { GameState, Placed, Point } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 import { dist } from "../../common.ts";
+import { centerOf } from "../../roads/graph.ts";
 
 /** Poles that touch, the quarters in their reach, and what is left of their current once all have theirs. */
 export interface Net {
@@ -23,7 +24,7 @@ export function nets(p: Hands): Net[] {
   list = [];
   const poles = p.s.placed.flatMap((q) => {
     const pole = q.built ? p.def(q.build).pole : undefined;
-    return pole ? [{ at: middle(q), radius: pole.radius }] : [];
+    return pole ? [{ at: centerOf(q), radius: pole.radius }] : [];
   });
   while (poles.length) {
     const net = poles.splice(0, 1);
@@ -34,8 +35,6 @@ export function nets(p: Hands): Net[] {
   kept.set(p.s, list);
   return list;
 }
-
-const middle = (q: Placed): Point => ({ x: q.cells.reduce((n, c) => n + c.x + 0.5, 0) / q.cells.length, y: q.cells.reduce((n, c) => n + c.y + 0.5, 0) / q.cells.length });
 
 export const powerOf = (p: Hands, k: GrowKind) => k.gives?.work ? p.def(k.gives.work.build).power : undefined;
 

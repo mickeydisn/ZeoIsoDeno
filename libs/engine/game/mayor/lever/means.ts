@@ -94,7 +94,9 @@ export class Means {
     if (act.do !== "pay") return true;
     const { b } = this, now = b.p.s.time;
     if (b.memory.barred(act)) return false;
-    const list = this.tries[item] = (this.tries[item] ?? []).filter((t) => now - t.at < HABITS.lever.proof + HABITS.lever.aside), last = list.filter((t) => t.what === act.what).at(-1);
+    const list = this.tries[item] = (this.tries[item] ?? []).filter((t) => now - t.at < HABITS.lever.proof + HABITS.lever.aside);
+    // (what only helps those who make it, power say, is judged for its own quarter)
+    const last = list.filter((t) => t.what === act.what && (t.quarter === act.at || this.adds(act, item))).at(-1);
     if (!last || now - last.at < HABITS.lever.proof) return true;
     // (nothing makes it, stands or is ordered: the last order came to nothing, and nothing can be judged by it)
     if (now - last.at > HABITS.lever.lostAfter && this.adds(act, item) && !makersOf(b, item).length) return true;
@@ -125,7 +127,7 @@ export class Means {
     const { b, tries } = this;
     const run = function* () {
       const done = yield* act.run();
-      if (done) (tries[item] ??= []).push({ what: act.what, at: b.p.s.time, rate: b.gauge.rate(item) ?? 0 });
+      if (done) (tries[item] ??= []).push({ what: act.what, quarter: act.at, at: b.p.s.time, rate: b.gauge.rate(item) ?? 0 });
       return done;
     };
     return { ...act, run };
