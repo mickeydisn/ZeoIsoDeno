@@ -63,5 +63,5 @@ export function lineCard(v: Panel, l: MonoLine): HTMLElement {
   const m = monoOf(v.s), n = m.trains.filter((t) => t.line === l.id).length;
   const goods = [...new Set(l.orders.flatMap((o) => Array.isArray(o.take) ? o.take : []))].filter((id) => id !== ANY).slice(0, 3);
   return pickButton({ dataset: { mono: `line:${l.id}`, part: `line-${l.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "line", line: l.id, sub: "stops", adding: false }) },
-    stack(row(chip(m, l), grow(h("b", {}, lineName(v.rules, l))), ...goods.map(itemPicture), h("small", {}, plural(n, "train")), lineState(m, l)), ribbon(v, l)));
+    stack(row(chip(m, l), grow(h("b", {}, lineName(v.rules, m, l))), ...goods.map(itemPicture), h("small", {}, plural(n, "train")), lineState(m, l)), ribbon(v, l)));
 }

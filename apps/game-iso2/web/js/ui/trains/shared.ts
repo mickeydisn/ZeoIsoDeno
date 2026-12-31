@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** What the window of the trains and the trains of a quarter share: the state read, the words, a few small pieces. */
 import { lineOfTrain, orderOf } from "../../../../../../libs/engine/game/mono/run.ts";
-import type { Mono, MonoLine, MonoOp, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
+import { ANY, type Mono, type MonoLine, type MonoOp, type MonoStation, type MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
@@ -70,8 +70,20 @@ export function lookTrain(host: { look(x: number, y: number): void }, m: Mono, t
   host.look(x, y);
 }
 
-/** A line's name as shown: the mayor names a goods line with the id of the good (`train iron_ore 147-682`). */
-export const lineName = (rules: Rules, l: MonoLine): string => l.name.replace(/^train (\S+) (?=\d)/, (_, item) => `train ${nameOf(rules, item)} `);
+/** A name nobody typed: given by the rules or the mayor. */
+const AUTO = /^Ligne \d+$|^(navette|train|comptoir)\b.*\d+-\d+/;
+
+/** A line's name as shown: what it carries and where it stops, unless somebody named it. The stored name stays. */
+export function lineName(rules: Rules, m: Mono, l: MonoLine): string {
+  if (!AUTO.test(l.name)) return l.name;
+  const stops = [...new Set(l.orders.flatMap((o) => m.stations.find((x) => x.id === o.station)?.name ?? []))];
+  if (!stops.length) return l.name;
+  const made = /^train (\S+) \d/.exec(l.name)?.[1];
+  const goods = [...new Set([...(made ? [made] : []), ...l.orders.flatMap((o) => Array.isArray(o.take) ? o.take : [])])].filter((id) => id !== ANY);
+  const what = goods.slice(0, 2).map((id) => nameOf(rules, id)).join(", ") + (goods.length > 2 ? "…" : "");
+  const where = stops.slice(0, 3).join(", ") + (stops.length > 3 ? "…" : "");
+  return what ? `${what} : ${where}` : where;
+}
 
 /** A small button named `data-mono`. */
 export const act = (text: string, what: string, press: () => void, off = false): HTMLButtonElement =>

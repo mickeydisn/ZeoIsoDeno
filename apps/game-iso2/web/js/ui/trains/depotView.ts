@@ -19,7 +19,7 @@ function idleCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
     wagonsOf(v, t),
     h("small", {}, m.lines.length ? "Mettre sur un trajet" : "Crée un trajet pour l'envoyer."),
     h("div", { class: "ui-row wrap" }, ...m.lines.map((l) => {
-      const b = button({ text: lineName(v.rules, l), mini: true, data: { mono: `put:${t.id}:${l.id}`, part: `put-${l.id}` }, press: () => void v.send({ op: "assign", id: t.id, line: l.id }) });
+      const b = button({ text: lineName(v.rules, m, l), mini: true, data: { mono: `put:${t.id}:${l.id}`, part: `put-${l.id}` }, press: () => void v.send({ op: "assign", id: t.id, line: l.id }) });
       b.insertBefore(dot(l), b.firstChild);
       return b;
     })))));

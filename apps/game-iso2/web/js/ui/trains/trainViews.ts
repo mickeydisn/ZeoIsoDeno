@@ -42,7 +42,7 @@ export function trainList(v: Panel): HTMLElement {
     const l = m.lines.find((x) => x.id === t.line);
     // line name above its state, both readable in one column
     return bareButton({ title: t.name, dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
-      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", {}, l ? lineName(v.rules, l) : "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
+      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", {}, l ? lineName(v.rules, m, l) : "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
   })));
 }
 
@@ -60,7 +60,7 @@ export function trainView(v: Panel, t: MonoTrain): Page {
       title("Son trajet"),
       l ? lineCard(v, l) : part("no-line", note("Sans trajet.")),
       t.depot !== undefined && m.lines.length
-        ? choices([...m.lines.map((x) => ({ id: `assign:${x.id}`, label: lineName(v.rules, x) })), { id: "assign:none", label: "Aucun" }], l ? `assign:${l.id}` : "assign:none", assign, "mono")
+        ? choices([...m.lines.map((x) => ({ id: `assign:${x.id}`, label: lineName(v.rules, m, x) })), { id: "assign:none", label: "Aucun" }], l ? `assign:${l.id}` : "assign:none", assign, "mono")
         : null,
     ],
     foot: [...orders(v, t), sell(v, t)],
