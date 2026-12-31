@@ -55,13 +55,9 @@ export function current(p: Hands, build: string): Act | null {
   const near = (q: Placed) => plants.filter((x) => by(x, q));
   const hosted = (q: Placed) => nets(p).some((n) => n.hosts.has(q.id));
   const ground = (q: Placed) => !q.cells.every((c) => p.quarters.unlit.has(`${way.grow.id} ${c.x},${c.y}`));
-  const lightable = (q: Placed) => near(q).filter((x) => p.quarters.count(x, way.kind.id)).length < (hosted(q) ? HABITS.lever.plants : 1) || near(q).some((x) => !p.quarters.count(x, way.kind.id)) || (!near(q).length && ground(q));
-  const unpowered = short(p).filter((x) => x.grid === "electric").map((x) => x.q.id), waiting = users.filter((q) => unpowered.includes(q.id));
-  const hosts = users.filter((q) => kinds.some((k) => p.quarters.accepts(q, k.id)) && (!dark(q) || lightable(q))).sort((a, b) => p.quarters.units(a) - p.quarters.units(b));
-  const shut = [...waiting, ...hosts].find((q) => dark(q) && lightable(q));
-  if (!waiting.length && hosts.some((q) => !dark(q))) return null;
-  if (shut) {
-    for (const x of near(shut)) {
+  // what can still be done now for a dark quarter: equip a plant quarter near it, else one more beside it
+  const tend = (q: Placed): Act | null => {
+    for (const x of near(q)) {
       // nothing else is decided before it stands with its pole
       if (!x.built || !x.grow?.grown.length) return { do: "wait", what: `${way.grow.id} stands` };
       for (const kind of [pole.id, way.kind.id]) {
@@ -70,8 +66,16 @@ export function current(p: Hands, build: string): Act | null {
       }
       if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
     }
-    return ground(shut) ? p.quarters.place(way.grow, undefined, shut, { poles: shut.cells, radius, kinds: [pole.id, way.kind.id] }) : null;
-  }
+    const full = near(q).filter((x) => p.quarters.count(x, way.kind.id)).length >= (hosted(q) ? HABITS.lever.plants : 1);
+    return full || !ground(q) ? null : p.quarters.place(way.grow, undefined, q, { poles: q.cells, radius, kinds: [pole.id, way.kind.id] });
+  };
+  const cures = new Map<Placed, Act | null>();
+  const cure = (q: Placed) => (cures.has(q) ? cures : cures.set(q, tend(q))).get(q)!;
+  const unpowered = short(p).filter((x) => x.grid === "electric").map((x) => x.q.id), waiting = users.filter((q) => unpowered.includes(q.id));
+  // a dark quarter nothing can be done for is no host
+  const hosts = users.filter((q) => kinds.some((k) => p.quarters.accepts(q, k.id)) && (!dark(q) || cure(q))).sort((a, b) => p.quarters.units(a) - p.quarters.units(b));
+  if (!waiting.length && hosts.some((q) => !dark(q))) return null;
+  for (const q of [...waiting, ...hosts]) if (dark(q) && cure(q)) return cure(q);
   if (hosts.length || (!awaited.length && users.length >= 2 * HABITS.lever.plants)) return null;
   const all = nets(p).flatMap((n) => n.poles);
   if (!users.length && !all.length) return p.quarters.place(way.grow);
