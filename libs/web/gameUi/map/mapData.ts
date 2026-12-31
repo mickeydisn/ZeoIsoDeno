@@ -12,7 +12,7 @@ export interface MapData {
   area: number;
   /** Corner of each area seen (all of them without fog). */
   seen: Point[];
-  /** Found, or in an area seen. */
+  /** Found, in an area seen, or a village. */
   marks: Mark[];
   /** The nearest part not seen yet: only its direction is told. */
   hint: Mark | null;

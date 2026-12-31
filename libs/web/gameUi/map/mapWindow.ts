@@ -19,7 +19,7 @@ import { TurnedMap } from "./turnedMap.ts";
 export const MINI_KEY = "zeoiso-minicarte";
 export const miniOn = (): boolean => !globalThis.localStorage || gameStore().getItem(MINI_KEY) !== "0";
 
-export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && partsAt(s, rules).some((m) => m.known || m.kind === "part"));
+export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || partsAt(s, rules).some((m) => m.kind === "village" || (s.age >= 2 && (m.known || m.kind === "part")));
 
 /** What is picked on the map: a mark, or a place to found a town on. */
 const pick: Pick = { picked: null, selected: null };
@@ -67,7 +67,7 @@ export const mapWindow: WindowDef = {
   visible: ({ state, rules }) => mapOpen(state, rules),
   stamp: ({ state, rules }) => {
     const d = mapData(state, rules);
-    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.keys(state.tradeRoads ?? {}), pick.picked, pick.selected?.id, layer, state.placed.length, growStamp(state.placed), shapeVersion, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
+    return [d.seen.length, d.marks.map((m) => [m.found, m.from]), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.keys(state.tradeRoads ?? {}), pick.picked, pick.selected?.id, layer, state.placed.length, growStamp(state.placed), shapeVersion, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
   },
   body(host, again) {
     redraw = again;

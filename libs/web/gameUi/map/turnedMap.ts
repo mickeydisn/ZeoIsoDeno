@@ -18,6 +18,8 @@ import type { MapData } from "./mapData.ts";
 
 /** Px of a tile at the closest, and how far a click still finds a place (px). */
 const CLOSE = 12, REACH = 16;
+/** Tiles kept in sight round a place out of the land known. */
+const ROUND = 16;
 const LINK = "#e09a35", CUT = "#ee5a4a";
 /** Below this many px a tile, the buildings are too small for a picture of their resources. */
 const ICONS_FROM = 5;
@@ -54,7 +56,7 @@ export class TurnedMap {
     this.root.addEventListener("pointerup", (e) => {
       if (this.fingers.size === 1 && !this.moved) {
         const p = this.at(e), t = this.near(p), on = this.tileAt(p);
-        this.pick(t, Math.round(on.x), Math.round(on.y));
+        if (!t?.from) this.pick(t, Math.round(on.x), Math.round(on.y));
       }
       this.fingers.delete(e.pointerId);
     });
@@ -102,14 +104,17 @@ export class TurnedMap {
 
   /** The tile under the pointer stays there. */
   private zoomAt(p: Point, by: number): void {
-    const { w, h } = this.size, least = Math.min(CLOSE, fit(this.sheet.seen, w - 8, h - 8).k), k = Math.max(least, Math.min(CLOSE, this.view.k * by)), tile = this.tileAt(p), d = fromMap(p.x, p.y, k);
+    const { w, h } = this.size, least = Math.min(CLOSE, fit(this.reach(), w - 8, h - 8).k), k = Math.max(least, Math.min(CLOSE, this.view.k * by)), tile = this.tileAt(p), d = fromMap(p.x, p.y, k);
     this.view = { x: tile.x - d.x, y: tile.y - d.y, k };
     this.hold();
   }
 
+  /** The land known, and the places told of beyond it. */
+  private reach = (): typeof this.sheet.seen => [...this.sheet.seen, ...(this.shown?.data.marks ?? []).map((m) => ({ x: m.x - ROUND, y: m.y - ROUND, side: 2 * ROUND }))];
+
   /** The land known cannot be lost: the farther the view, the nearer its middle stays. */
   private hold(): void {
-    const { w, h } = this.size, all = fit(this.sheet.seen, w - 8, h - 8), room = Math.max(0, this.view.k / all.k - 1) * Math.max(w, h) / 2, off = this.on(all);
+    const { w, h } = this.size, all = fit(this.reach(), w - 8, h - 8), room = Math.max(0, this.view.k / all.k - 1) * Math.max(w, h) / 2, off = this.on(all);
     const way = fromMap(off.x - Math.max(-room, Math.min(room, off.x)), off.y - Math.max(-room, Math.min(room, off.y)), this.view.k);
     this.view.x += way.x;
     this.view.y += way.y;

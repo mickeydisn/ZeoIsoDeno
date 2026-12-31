@@ -64,12 +64,20 @@ export class Villages {
     return gone;
   }
 
+  /** All of them stand from the start of the game; the age each opens at. */
+  private opens = new Map<string, number>();
+  private age = 1;
+  /** The age this village waits for, or 0: it is open. */
+  private waits = (id: string): number => (this.opens.get(id) ?? 1) > this.age ? this.opens.get(id)! : 0;
+
   /** Sites the villages near `me` whose buildings are grown, asks for the others, and grows those whose size changed. True: one changed. */
   update(s: GameState, rules: Rules, me: Point): boolean {
     let more = false;
     if (s.planet) return more;
+    this.age = s.age;
     for (const def of rules.neighbours ?? []) {
-      if (!def.outpost || def.age > s.age) continue;
+      this.opens.set(def.id, def.age);
+      if (!def.outpost) continue;
       const size = s.neighbours?.[def.id]?.size ?? 1, old = this.done.get(def.id);
       if (old === null || old && old.size === Math.min(size, old.most)) continue;
       const at = placeOf(s, rules, def);
@@ -122,24 +130,24 @@ export class Villages {
     return [...tileBoxes(whole, 0.12), ...fences];
   }
 
-  /** The village on whose ground this tile is, or null. */
+  /** The open village on whose ground this tile is, or null. */
   at(x: number, y: number): VillageSite | null {
     const tx = Math.floor(x), ty = Math.floor(y);
-    return this.sites.find((v) => v.tiles.some((t) => t.x === tx && t.y === ty)) ?? null;
+    return this.sites.find((v) => !this.waits(v.id) && v.tiles.some((t) => t.x === tx && t.y === ty)) ?? null;
   }
 
-  /** The village whose trading house the player (or a tile) is at, or null. */
+  /** The open village whose trading house the player (or a tile) is at, or null. */
   atDoor(p: Point): VillageSite | null {
-    return this.sites.find((v) => v.tradeTiles.some((k) => {
+    return this.sites.find((v) => !this.waits(v.id) && v.tradeTiles.some((k) => {
       const [x, y] = k.split(",").map(Number);
       return Math.abs(x + 0.5 - p.x) <= DOOR && Math.abs(y + 0.5 - p.y) <= DOOR;
     })) ?? null;
   }
 
-  /** Its name over each trading house, with the key when the player is at it. */
+  /** Its name over each trading house, with the key when the player is at it, or the age it opens at. */
   marks(me: Point, key: string): SceneMark[] {
     const here = this.atDoor(me);
-    return this.sites.map((v) => ({ kind: "mark", id: `village-${v.id}`, shape: "text", x: v.trade.x, y: v.trade.y, w: 1, h: 1, up: 100, text: v === here ? `${v.name} · ${key} : commercer` : v.name }));
+    return this.sites.map((v) => ({ kind: "mark", id: `village-${v.id}`, shape: "text", x: v.trade.x, y: v.trade.y, w: 1, h: 1, up: 100, text: v === here ? `${v.name} · ${key} : commercer` : this.waits(v.id) ? `${v.name} · âge ${this.waits(v.id)}` : v.name }));
   }
 
   /** A lamp in each building, lit with the night. */

@@ -3461,7 +3461,7 @@
       "exchanges": [
         { "want": { "id": "meat", "n": 8 }, "give": { "id": "wood", "n": 10 } },
         { "want": { "id": "peg", "n": 4 }, "give": { "id": "fiber", "n": 10 } },
-        { "want": { "id": "basket", "n": 3 }, "give": { "id": "cutstone", "n": 6 }, "size": 2 }
+        { "want": { "id": "basket", "n": 3 }, "give": { "id": "stone", "n": 11 }, "size": 2 }
       ],
       "road": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
       "trust": 3,

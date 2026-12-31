@@ -1,6 +1,7 @@
 /** Checks across the whole rules file: conditions, chains, no dead end, no circle of knowledge. */
 import { isObject } from "../../core/json.ts";
 import { type Condition, type ObjectiveDef, OBJECTIVE_LINES, type Rules, type Stack } from "../types.ts";
+import { itemAge } from "../sites/levels.ts";
 import type { Reader } from "./reader.ts";
 
 export interface CondCtx {
@@ -196,6 +197,19 @@ export function checkKnowledgeCircle(r: Reader, rules: Rules) {
     }
     for (const st of u.cost) {
       if (!have.has(st.id)) r.bad(`unlock ${u.id}`, `asks for "${st.id}", which cannot be made without this research (a circle)`);
+    }
+  }
+}
+
+/** A village of an age asks and gives only what that age has. */
+export function checkVillageAges(r: Reader, rules: Rules) {
+  // (a copy: the ages of the items are kept by rules, and these are not finished)
+  const now = { ...rules };
+  for (const v of rules.neighbours ?? []) {
+    for (const x of v.exchanges) {
+      for (const { id } of [x.want, x.give]) {
+        if (itemAge(now, id) > v.age) r.bad(`neighbours "${v.id}"`, `exchanges "${id}" of age ${itemAge(now, id)}, but the village is of age ${v.age}`);
+      }
     }
   }
 }

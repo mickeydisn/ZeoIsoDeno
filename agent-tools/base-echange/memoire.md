@@ -84,6 +84,10 @@ undoes. No browser, no long game. One or two named test files, run once. Report 
 - Checked by script on 4 saved towns (ages 5 to 7), with the real ground of the outposts: every line laid traded and unloaded at home; the train goes and comes back with the exchange. Some outposts find no way for a track.
 - For a round to confirm: outposts chosen at the right time, wagons not changing too often, the way to the village found on rough ground, thinking time.
 
+## Rules of the user, 2026-12-31
+- Every outpost is on the map and stands on the land from the start, its age written after its name; a click or the key does nothing before that age.
+- An exchange never asks or gives a good of a later age than the village (`checkVillageAges`, rules/checks.ts). Three were replaced at about the same value: torch→wood, basket→stone, lamp→rope. The table above is the older one for these three.
+
 ## Left to do
 - Balance: every number above, and the rank that multiplies; the owner sends figures.
 - A train line to an outpost was checked by the engine tests only, never pictured in the page.

@@ -11,9 +11,10 @@ const world = () => ({
   neighbours: [{ id: "v1", name: "Val", age: 9, biome: "x", text: "Des voisins.", exchanges: [], road: [], trust: 1, distance: [1, 2] as [number, number] }],
 });
 
-Deno.test("map: the marks of the age reached, framed with the camp", () => {
+Deno.test("map: the marks of the age reached and every village, closed until its age, framed with the camp", () => {
   const d = mapData(game(), world());
-  assertEquals(d.marks.map((m) => m.id), ["p1"]);
+  assertEquals(d.marks.map((m) => [m.id, m.from]), [["p1", undefined], ["v1", 9]]);
+  assertEquals(mapData({ ...game(), age: 9 }, world()).marks.find((m) => m.id === "v1")!.from, undefined);
   const m = d.marks[0];
   assert(Math.abs(m.x - d.home.x) <= d.half && Math.abs(m.y - d.home.y) <= d.half);
 });

@@ -27,7 +27,7 @@ import type { Rules } from "./types.ts";
 import { lifeRules } from "./rules/life.ts";
 import { DEFAULT_SETTINGS } from "./rules/defaults.ts";
 import { Reader } from "./rules/reader.ts";
-import { checkChains, checkNoDeadEnd, checkKnowledgeCircle } from "./rules/checks.ts";
+import { checkChains, checkNoDeadEnd, checkKnowledgeCircle, checkVillageAges } from "./rules/checks.ts";
 import type { RulesCtx } from "./rules/context.ts";
 import { checkSettings, checkAges, checkItems, checkRecipes, checkHarvest } from "./rules/basics.ts";
 import { checkBuilds } from "./rules/builds.ts";
@@ -92,6 +92,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const planet of new Set(rules.objectives.map((o) => o.planet))) checkChains(r, rules.objectives.filter((o) => o.planet === planet));
   lifeRules(r, src, rules);
   checkNoDeadEnd(r, rules);
+  checkVillageAges(r, rules);
   checkKnowledgeCircle(r, rules);
   checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
   addTableWork(rules); // last: these builds are made, not written, and no check is for them

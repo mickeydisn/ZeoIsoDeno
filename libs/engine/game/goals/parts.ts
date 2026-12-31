@@ -46,9 +46,11 @@ export interface Mark {
   angle: number;
   found: boolean;
   known: boolean;
+  /** A village seen before its time: the age it opens at. */
+  from?: number;
 }
 
-/** What the map shows now: parts, relics and villages of the ages reached. */
+/** What the map shows now: parts and relics of the ages reached, and every village from the start of the game. */
 export function partsAt(s: GameState, rules: Rules): Mark[] {
   const home = homeOf(s);
   const mark = (spot: Spot, kind: Mark["kind"], name: string, found: boolean): Mark => {
@@ -60,7 +62,11 @@ export function partsAt(s: GameState, rules: Rules): Mark[] {
   return [
     ...reached(rules.parts).map((p) => mark(p, "part", p.name, s.found?.[p.id] !== undefined)),
     ...reached(rules.relics).map((r) => mark(r, r.kind, r.name, s.found?.[r.id] !== undefined)),
-    ...reached(rules.neighbours).map((n) => mark(n, "village", n.name, (s.neighbours?.[n.id]?.trades ?? 0) > 0)),
+    ...(s.planet ? [] : rules.neighbours ?? []).map((n): Mark => ({
+      ...mark(n, "village", n.name, (s.neighbours?.[n.id]?.trades ?? 0) > 0),
+      known: true,
+      ...(n.age > s.age ? { from: n.age } : {}),
+    })),
   ];
 }
 

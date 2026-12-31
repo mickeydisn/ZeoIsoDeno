@@ -30,6 +30,8 @@ b{color:#2f6b2f}em{color:#8a6d3b}
 <h2>Les choix, et pourquoi</h2>
 <ul>
 <li><strong>La route s’ouvre depuis l’avant-poste</strong>, pas depuis le comptoir : on voit chez qui on va et ce qu’on y gagne. Sans route, le comptoir liste les villages connus, avec un bouton pour y aller.</li>
+<li><strong>Tous les villages sont sur la carte dès le début</strong>, avec leur âge. On ne peut cliquer dessus qu’à partir de cet âge.</li>
+<li><strong>Un village ne demande et ne donne rien d’un âge plus avancé que le sien.</strong> La vérification des règles le contrôle.</li>
 <li><strong>Un échange, c’est un produit contre un autre.</strong> C’est plus clair que deux listes à croiser.</li>
 <li><strong>La place est choisie pour la plus grande taille</strong> : un avant-poste ne bouge jamais quand il grandit.</li>
 <li><strong>Le premier marchand part tout seul</strong> dès que la route est ouverte et qu’un comptoir a une place libre.</li>
@@ -40,10 +42,10 @@ b{color:#2f6b2f}em{color:#8a6d3b}
 
 <h2>Les 14 villages (deux par âge)</h2>
 <div class="t"><table><tr><th>Âge</th><th>Village</th><th>Échanges</th><th>Prix de la route</th></tr>
-<tr><td>1</td><td>Les Gens de l'Ocre <b>nouveau</b></td><td>8 Racines et champignons → 10 Pierre<br>4 Peau → 2 Fiole d'ocre<br>4 Torche → 10 Minerai de cuivre <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
-<tr><td>1</td><td>Le Camp de la Rivière <b>nouveau</b></td><td>8 Viande → 10 Bois<br>4 Piquet → 10 Fibres<br>3 Panier → 6 Pierre taillée <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
+<tr><td>1</td><td>Les Gens de l'Ocre <b>nouveau</b></td><td>8 Racines et champignons → 10 Pierre<br>4 Peau → 2 Fiole d'ocre<br>4 Torche → 8 Bois <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
+<tr><td>1</td><td>Le Camp de la Rivière <b>nouveau</b></td><td>8 Viande → 10 Bois<br>4 Piquet → 10 Fibres<br>3 Panier → 11 Pierre <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
 <tr><td>2</td><td>Les Pêcheurs des Roseaux</td><td>6 Blé → 8 Argile<br>4 Corde → 10 Bois<br>4 Pot d'argile → 10 Minerai de fer <em>(taille moyenne)</em></td><td>40 Bois, 20 Pierre, 6 Corde</td></tr>
-<tr><td>2</td><td>Les Gens de la Forêt</td><td>6 Poisson fumé → 16 Bois<br>6 Chaume → 5 Planche<br>3 Lampe à huile → 2 Poutre <em>(taille moyenne)</em></td><td>40 Bois, 20 Pierre, 6 Corde</td></tr>
+<tr><td>2</td><td>Les Gens de la Forêt</td><td>6 Poisson fumé → 16 Bois<br>6 Chaume → 5 Planche<br>3 Lampe à huile → 5 Corde <em>(taille moyenne)</em></td><td>40 Bois, 20 Pierre, 6 Corde</td></tr>
 <tr><td>3</td><td>Les Mineurs du Haut-Col</td><td>6 Pain → 14 Pierre<br>4 Torche → 8 Minerai de cuivre<br>3 Seau → 6 Lingot de fer <em>(taille moyenne)</em></td><td>20 Planche, 20 Pierre taillée</td></tr>
 <tr><td>3</td><td>Les Bergers des Crêtes <b>nouveau</b></td><td>3 Charnière → 8 Clous<br>4 Pot d'argile → 4 Toile<br>2 Roue → 3 Poutre <em>(taille moyenne)</em></td><td>20 Planche, 20 Pierre taillée</td></tr>
 <tr><td>4</td><td>Les Sauniers de la Côte</td><td>6 Poisson fumé → 10 Sel<br>3 Toile → 14 Bois<br>3 Lampe à huile → 4 Verre <em>(taille moyenne)</em></td><td>40 Planche, 40 Pierre taillée, 20 Clous</td></tr>
@@ -65,7 +67,7 @@ b{color:#2f6b2f}em{color:#8a6d3b}
 <li><strong>Il choisit au moins cher.</strong> Quand un produit manque, il compare l’avant-poste avec une mine ou un atelier : travail par pièce, prix de la route, attente. Il n’ouvre que si c’est mieux.</li>
 <li><strong>Il règle le débit.</strong> Plus il manque de pièces, plus il envoie de marchands. Il en retire au bilan.</li>
 <li><strong>Les limites suivent ses besoins</strong> : il garde ce que la ville va utiliser, et ne reçoit pas plus que ce qu’elle peut garder.</li>
-<li><strong>Il pose un train</strong> quand il faudrait beaucoup de marchands. Il agrandit d’abord l’avant-poste, puis ajoute ou retire des wagons. Un seul train par ligne, car la voie est unique.</li>
+<li><strong>Il pose un train</strong> quand il faudrait beaucoup de marchands. Il agrandit d’abord l’avant-poste, puis ajoute ou retire des wagons. Un seul train par ligne, car la voie est unique. La ligne part d’une réserve qui accepte les deux produits ; sinon, les marchands continuent.</li>
 <li><strong>S’il échoue</strong>, il s’en souvient et ne réessaie que si le terrain a changé.</li>
 <li><strong>Tes réglages à la main ne bougent jamais.</strong> Son journal dit pourquoi il ouvre une route ou une ligne.</li>
 <li><strong>Attention :</strong> seul le « Maire complet » échange. L’aide de ville, choisie au départ, n’échange plus toute seule.</li>

@@ -385,8 +385,9 @@ export class IsoHud implements HudFace {
     this.grow.close();
     this.building.open(id);
   }
-  /** The window of an outpost; `look`: asked from afar, the camera goes there. */
+  /** The window of an outpost whose age is reached; `look`: asked from afar, the camera goes there. */
   openOutpost(id: string, look = false): void {
+    if (this.state && (this.rules.neighbours?.find((v) => v.id === id)?.age ?? 1) > this.state.age) return;
     this.frames.close("map");
     this.outpost.open(id);
     const at = look && this.state && villageDoor(this.state, this.rules, id, this.outpost.land);

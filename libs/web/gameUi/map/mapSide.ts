@@ -29,13 +29,13 @@ function select(label: string, mark: string, options: [string, string][]): HTMLS
 /** The founding form: shown, the land chosen in it, and what the page said against the last place. */
 let founding = false, chosen = "", advice = "";
 
-/** One line per village, the open routes first; its exchanges are in the window of its outpost. */
+/** One line per village, the open routes first, those of later ages last; its exchanges are in the window of its outpost. */
 function villages({ state, rules }: WindowHost, pick: Pick): HTMLElement[] {
   if (!rules.settings.trade) return [];
   const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && (!pick.selected || pick.selected.id === m.id));
   const open = (id: string) => !!state.tradeRoads?.[id];
-  return known.sort((a, b) => Number(open(b.id)) - Number(open(a.id))).map((m) =>
-    say(rules.neighbours!.find((n) => n.id === m.id)!.name, open(m.id) ? "Route ouverte" : "Route fermée", { actions: [outpostButton(m.id)] }));
+  return known.sort((a, b) => Number(open(b.id)) - Number(open(a.id)) || (a.from ?? 0) - (b.from ?? 0)).map((m) =>
+    m.from ? say(m.name, `À partir de l’âge ${m.from}`) : say(m.name, open(m.id) ? "Route ouverte" : "Route fermée", { actions: [outpostButton(m.id)] }));
 }
 
 /** Its own button as soon as the research is known; a place clicked on the map opens the form too. */
