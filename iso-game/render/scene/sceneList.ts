@@ -8,8 +8,6 @@ import { Roofs } from "./light/roofs.ts";
 
 export interface SceneThingState extends Moving {
   s: SceneSprite;
-  /** Alpha while the player is hidden behind it, going softly from 1 to FADED. */
-  fade: number;
   /** The picture last drawn of it. */
   cell?: Cell;
 }
@@ -58,7 +56,7 @@ export class SceneList {
     if (t.kind === "sprite") {
       if (old) this.roofs.count(old.s, -1);
       this.roofs.count(t, 1);
-      this.sprites.set(t.id, { s: t, since: now, fade: old?.fade ?? 1, cell: old?.cell });
+      this.sprites.set(t.id, { s: t, since: now, cell: old?.cell });
     } else if (t.kind === "mark") this.marks.set(t.id, t);
     else {
       const old = this.grounds.get(t.id);

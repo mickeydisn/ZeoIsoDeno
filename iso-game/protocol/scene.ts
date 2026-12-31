@@ -90,8 +90,6 @@ export interface SceneSprite {
   depth?: number;
   move?: SceneMove;
   beam?: SceneBeam;
-  /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
-  fades?: boolean;
   clear?: boolean;
   /** `#rrggbb` of a thin line round the picture (the player, on any ground). */
   outline?: string;

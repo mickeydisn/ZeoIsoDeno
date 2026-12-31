@@ -113,7 +113,6 @@ interface Placed extends Drawing {
   x: number;
   y: number;
   behind: number;
-  fades?: boolean;
 }
 
 /** The sprites of a drawing, one a slice. */
@@ -122,7 +121,7 @@ export function sprites(d: Placed): SceneSprite[] {
     const lift = d.up + DECK_LEVELS * slice;
     return {
       kind: "sprite", id: `${d.id}:${slice}`, label, x: d.x, y: d.y, w: 1, h: 1, dir: SIDES[quarter(d.r)].dir,
-      behind: d.behind - slice / 1000, ...(lift ? { lift } : {}), ...(d.fades ? { fades: true } : {}), ...(d.roof && lift >= DECK_LEVELS ? { roof: true as const } : {}),
+      behind: d.behind - slice / 1000, ...(lift ? { lift } : {}), ...(d.roof && lift >= DECK_LEVELS ? { roof: true as const } : {}),
     };
   });
 }
@@ -212,7 +211,7 @@ export function stationThings(s: MonoState, ground: Ground): SceneThing[] {
   return (s.mono?.stations ?? []).flatMap((st): SceneThing[] => {
     const closed = isTerminus(s.mono!, st);
     return hallDrawings(st.kind, st.x, st.y, st.turn, closed).flatMap((d) =>
-      sprites({ ...d, up: st.level - ground.level(d.x, d.y), id: `net:mono:station:${st.id}:${d.x},${d.y}${d.part}`, fades: true })
+      sprites({ ...d, up: st.level - ground.level(d.x, d.y), id: `net:mono:station:${st.id}:${d.x},${d.y}${d.part}` })
     );
   });
 }

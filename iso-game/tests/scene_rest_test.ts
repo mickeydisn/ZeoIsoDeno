@@ -179,7 +179,7 @@ Deno.test("the clouds of the unknown map are drawn only when one is on the scree
 
 Deno.test("sails: a picture at each step of their pace and none between; still without a pace", () =>
   scene(async (d, at, _c, frames) => {
-    const sail = (more: Partial<SceneSprite>): SceneSprite => ({ kind: "sprite", id: "sail", label: "man", cycle: ["man", "house", "", "man"], x: 0, y: 0, w: 1, h: 1, dir: "NE", fades: false, lift: 2, ...more });
+    const sail = (more: Partial<SceneSprite>): SceneSprite => ({ kind: "sprite", id: "sail", label: "man", cycle: ["man", "house", "", "man"], x: 0, y: 0, w: 1, h: 1, dir: "NE", lift: 2, ...more });
     d.change({ put: [sail({ fps: 2 })] }, at.now);
     // their sheets are fetched
     for (let i = 0; i < 20; i++) frames(50), await new Promise((r) => setTimeout(r));

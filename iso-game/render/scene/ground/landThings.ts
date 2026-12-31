@@ -9,7 +9,6 @@ import { keyX, keyY, type Mend } from "./mend.ts";
 import type { Patch } from "./patches.ts";
 import type { Pictures } from "../sheets/pictures.ts";
 import { SceneScreen } from "../camera/screen.ts";
-import { covers, FADED, type PlayerSpot } from "../light/seeThrough.ts";
 import type { SceneSheets } from "../sheets/sheets.ts";
 import { BEHIND_HILL, type Veil } from "../light/veil.ts";
 
@@ -31,16 +30,16 @@ export class LandThings {
   ) {}
 
   /** Those of the squares that no picture holds. */
-  queue(screen: SceneScreen, player: PlayerSpot | undefined): void {
+  queue(screen: SceneScreen): void {
     for (const [cx, cy] of screen.eachSquare(LAND_SIDE)) {
       if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
       if (this.ground.holds(cx, cy)) continue;
-      for (const t of this.land.square(cx, cy)?.things ?? []) this.one(screen, t, player);
+      for (const t of this.land.square(cx, cy)?.things ?? []) this.one(screen, t);
     }
   }
 
   /** What stands on the tiles before the sprites, from the squares held in pictures (the others are drawn already), in the order of these pictures. */
-  again(screen: SceneScreen, player: PlayerSpot | undefined): void {
+  again(screen: SceneScreen): void {
     const squares = new Map<number, [number, number]>(), { before, patches } = this.mend;
     for (const key of before.keys()) {
       const cx = Math.floor(keyX(key) / LAND_SIDE), cy = Math.floor(keyY(key) / LAND_SIDE);
@@ -50,7 +49,7 @@ export class LandThings {
       for (const t of this.land.square(cx, cy)?.things ?? []) {
         const inPatches = before.get(tileKey(Math.round(t.x), Math.round(t.y))), first = this.jobs.count;
         if (!inPatches) continue;
-        this.one(screen, t, player, true);
+        this.one(screen, t, true);
         this.jobs.keepInside(first, inPatches.map((i) => patches[i]));
       }
     }
@@ -63,7 +62,7 @@ export class LandThings {
     this.whole = true;
     for (const [cx, cy] of screen.eachSquare(LAND_SIDE)) {
       if (!this.ground.holds(cx, cy) || !screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
-      for (const t of this.land.square(cx, cy)?.things ?? []) this.one(screen, t, undefined, true);
+      for (const t of this.land.square(cx, cy)?.things ?? []) this.one(screen, t, true);
     }
     this.whole = false;
     if (part) this.jobs.keepTouching(part);
@@ -82,7 +81,7 @@ export class LandThings {
         const x0 = p.cx * LAND_SIDE, y0 = p.cy * LAND_SIDE, at = { zoom: q, ox: p.ox * q - (x0 - y0) * SX * q, oy: p.oy * q + (x0 + y0) * SY * q };
         const own = new SceneScreen(screen.view, canvas.width, canvas.height, 1, at);
         this.pictures.lit = null, this.jobs.clear(), this.whole = true, this.pictures.halveAll();
-        for (const t of this.land.square(p.cx, p.cy)?.things ?? []) this.one(own, t, undefined, true);
+        for (const t of this.land.square(p.cx, p.cy)?.things ?? []) this.one(own, t, true);
         this.whole = false;
         this.jobs.paint(on, own);
         this.ground.stood(p, { canvas, less });
@@ -94,7 +93,7 @@ export class LandThings {
   }
 
   /** `again`: it is in the picture of the land already, drawn once more before a sprite. */
-  private one(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined, again = false): void {
+  private one(screen: SceneScreen, t: LandThing, again = false): void {
     const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
@@ -102,9 +101,8 @@ export class LandThings {
     const pictures = this.pictures, level = t.z + t.up / LEVEL_PX;
     pictures.thing = t, pictures.level = level, pictures.faint = false;
     if (t.full) {
-      const alpha = player && covers(this.land, cell, t.x, t.y, level, 1, 1, player) ? FADED : 1;
-      if (t.floor) pictures.floor(screen, cell, x, y, t.x + t.y, alpha, again);
-      else pictures.picture(screen, cell, x, y, 1, 1, t.x + t.y, alpha, false);
+      if (t.floor) pictures.floor(screen, cell, x, y, t.x + t.y, 1, again);
+      else pictures.picture(screen, cell, x, y, 1, 1, t.x + t.y, 1, false);
     } else {
       const tx = Math.round(t.x), ty = Math.round(t.y);
       // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole

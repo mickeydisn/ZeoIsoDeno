@@ -60,13 +60,13 @@ const still = (tiles: LayoutTile[]): GrowPlan => ({ seconds: 0, removal: false, 
 const spritesOf = (t: LayoutTile, id: string, tint: string): SceneSprite[] =>
   t.items.map((i, n) => {
     const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key.replace(/#.*$/, "")), lift = Math.round(i.up * ITEM_PX / LEVEL_PX * 100) / 100;
-    return { kind: "sprite", id: `${id}:${t.x},${t.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE", x: t.x + i.ox, y: t.y + i.oy, w: 1, h: 1, fades: false, tint, ...(lift ? { lift } : {}) };
+    return { kind: "sprite", id: `${id}:${t.x},${t.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE", x: t.x + i.ox, y: t.y + i.oy, w: 1, h: 1, tint, ...(lift ? { lift } : {}) };
   });
 
 const turningOf = (tiles: readonly LayoutTile[], id: number): SceneSprite[] =>
   tiles.flatMap((t) => {
     const over = t.items.flatMap((i) => sailsOver(i.key) ?? [])[0];
-    return over?.levels.map(({ up, labels }): SceneSprite => ({ kind: "sprite", id: `sails-${id}:${t.x},${t.y}:${up}`, label: labels.find(Boolean)!, cycle: labels, fps: SAILS.fps, dir: over.dir, x: t.x, y: t.y, w: 1, h: 1, fades: false, lift: Math.round(up * ITEM_PX / LEVEL_PX * 100) / 100 })) ?? [];
+    return over?.levels.map(({ up, labels }): SceneSprite => ({ kind: "sprite", id: `sails-${id}:${t.x},${t.y}:${up}`, label: labels.find(Boolean)!, cycle: labels, fps: SAILS.fps, dir: over.dir, x: t.x, y: t.y, w: 1, h: 1, lift: Math.round(up * ITEM_PX / LEVEL_PX * 100) / 100 })) ?? [];
   });
 
 /** Grows off the page; `done` is called once, or never if it failed. */

@@ -5,7 +5,7 @@
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
-import type { SceneMood, SceneSprite } from "@iso-game/protocol/scene.ts";
+import type { MarkGhost, SceneMood, SceneSprite } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import type { Atlas } from "./sheets/atlas.ts";
 import type { Slip } from "./camera/slip.ts";
@@ -26,12 +26,10 @@ import { groundLevel, Pictures } from "./sheets/pictures.ts";
 import type { Roofs } from "./light/roofs.ts";
 import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./camera/screen.ts";
-import { covers, FADED, fadeTo, type PlayerSpot } from "./light/seeThrough.ts";
+import { SeeThrough } from "./light/seeThrough.ts";
 import type { Cell, SceneSheets } from "./sheets/sheets.ts";
 import { Tints } from "./sheets/tints.ts";
 import { Veil } from "./light/veil.ts";
-
-export type { PlayerSpot };
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -88,6 +86,7 @@ export class SpritePass {
   sun = false;
   /** Where the walkers leave their steps in this picture; null: nowhere. */
   trail: Trail | null = null;
+  private through = new SeeThrough();
   private dark = false;
   private who: string | undefined;
   private roofs: Roofs | undefined;
@@ -149,15 +148,13 @@ export class SpritePass {
     this.mend.clear();
     this.pictures.begin(screen, now);
     this.hills.begin(this.pictures.sight(screen));
-    const who = player ? list.sprites.get(player) : undefined;
-    const spot = who && { ...placeAt(who, now) };
-    const inSight = spot && who.s.clear ? [{ ...spot, w: 1, h: 1 }] : [];
+    const inSight: MarkGhost[] = [];
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
-    this.things.queue(screen, spot);
+    this.things.queue(screen);
     if (this.sun && lit && this.ground.far) this.heldLight.sunlight(screen, lit);
     if (this.dark && lit && this.ground.far) this.heldLight.lamplight(screen, lit, lights, beams);
-    for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
+    for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, list.mood.night, now);
     this.growths.begin();
     for (const m of list.marks.values()) {
       if (m.shape === "ghost") this.growing.ghost(screen, m);
@@ -165,15 +162,17 @@ export class SpritePass {
         if (this.growing.growth(screen, m, now)) this.moving = true;
       } else if (m.shape === "wire") this.jobs.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
-    this.things.again(screen, spot);
-    this.jobs.paint(ctx, screen, apart, this.dark ? lit : null);
+    this.things.again(screen);
+    this.through.begin(screen, this.feet, dt);
+    this.jobs.paint(ctx, screen, apart, this.dark ? lit : null, this.through);
+    if (this.through.moving) this.moving = true;
   }
 
   /** One sprite by itself, nothing of the land with it (after `draw`, whose picture it belongs to). */
   alone(ctx: Ctx, screen: SceneScreen, t: SceneThingState, night: number, now: number): void {
     this.pictures.lit = null;
     this.jobs.clear();
-    this.sprite(screen, t, undefined, night, now, 0);
+    this.sprite(screen, t, night, now);
     // the hills queued with it are left out
     this.jobs.dropHills();
     this.jobs.paint(ctx, screen);
@@ -189,7 +188,7 @@ export class SpritePass {
     this.things.held(ctx, screen, less);
   }
 
-  private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
+  private sprite(screen: SceneScreen, t: SceneThingState, night: number, now: number): void {
     const s = t.s, pictures = this.pictures;
     if (isMoving(t, now) && onWay(screen, s)) this.moving = true;
     const { x, y } = placeAt(t, now);
@@ -222,7 +221,7 @@ export class SpritePass {
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.jobs.count, patch = this.mend.patches.push(NOWHERE) - 1;
     if (s.id === this.who) this.feet = { x: x + 0.5, y: y + 0.5, z };
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
-    const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
+    const alpha = s.alpha ?? 1;
     if (!pictures.art && screen.w * screen.h < SMALL && (x % 1 || y % 1)) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
     const mine = s.id === this.who && this.slip;
     if (mine) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
@@ -249,10 +248,7 @@ export class SpritePass {
       if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, seen);
       pictures.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, seen, whole);
     }
-    if (mine && shown) {
-      const patch = this.jobs.patchSince(first);
-      this.jobs.who = { from: first, to: this.jobs.count, patch, on: mine.begin(patch, -pictures.snapX, -pictures.snapY) };
-    }
+    if (s.id === this.who && shown) this.jobs.isWho(first, (patch) => mine ? mine.begin(patch, -pictures.snapX, -pictures.snapY) : null);
     pictures.snapX = pictures.snapY = 0;
     if (shown && this.ground.far) {
       this.mend.patches[patch] = this.jobs.patchSince(first);
@@ -288,17 +284,5 @@ export class SpritePass {
 
   groundLevel(x: number, y: number, w: number, h: number): number {
     return groundLevel(this.land, x, y, w, h);
-  }
-
-  /** The alpha of a building, faded when it hides the player. */
-  private fade(t: SceneThingState, cell: Cell, x: number, y: number, z: number, player: PlayerSpot | undefined, dt: number): number {
-    const s = t.s;
-    const hides = !!player && (s.fades ?? s.w * s.h > 1) && covers(this.land, cell, x, y, z, s.w, s.h, player);
-    const goal = hides ? FADED : 1;
-    if (t.fade !== goal) {
-      t.fade = fadeTo(t.fade, goal, dt);
-      this.moving = true;
-    }
-    return t.fade;
   }
 }

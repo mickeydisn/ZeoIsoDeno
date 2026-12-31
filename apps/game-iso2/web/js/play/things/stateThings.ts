@@ -71,7 +71,7 @@ function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, d
 function totemThings(s: GameState, rules: Rules, p: Placed): SceneThing[] {
   return totemParts(s, rules, p).map((t): SceneThing => ({
     kind: "sprite", id: `bld-${p.id}-${t.key}`, label: t.label, x: t.x, y: t.y, w: t.w, h: t.h, dir: turnDir(p.r, t.w, t.h), clear: !t.floor,
-    ...(t.floor ? { behind: FLOOR_BEHIND, fades: false } : {}), ...(t.over.length ? { over: t.over.map((o): ScenePart => ({ dx: 0, dy: 0, ...o })) } : {}),
+    ...(t.floor ? { behind: FLOOR_BEHIND } : {}), ...(t.over.length ? { over: t.over.map((o): ScenePart => ({ dx: 0, dy: 0, ...o })) } : {}),
   }));
 }
 

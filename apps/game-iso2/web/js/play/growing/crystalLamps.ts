@@ -13,6 +13,6 @@ export function crystalLamps(s: GameState, rules: Rules, rising: ReadonlySet<str
     const model = def && modelOf(def, p.id, Math.max(s.age, def.age));
     if (!model) return [];
     const over = [{ label: `lit_${model}`, dx: 0, dy: 0, glow: true }];
-    return p.cells.filter((c) => !rising.has(`${c.x},${c.y}`)).map((c, i): SceneThing => ({ kind: "sprite", id: `crystal-${p.id}-${i}`, label: `bld_${model}`, x: c.x, y: c.y, w: 1, h: 1, dir: "NE", fades: false, over }));
+    return p.cells.filter((c) => !rising.has(`${c.x},${c.y}`)).map((c, i): SceneThing => ({ kind: "sprite", id: `crystal-${p.id}-${i}`, label: `bld_${model}`, x: c.x, y: c.y, w: 1, h: 1, dir: "NE", over }));
   });
 }

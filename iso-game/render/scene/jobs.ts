@@ -7,6 +7,7 @@ import type { LightFaces, Stand } from "./light/lightFaces.ts";
 import { inside, type Patch } from "./ground/patches.ts";
 import type { SceneScreen } from "./camera/screen.ts";
 import { paintWire } from "./life/wire.ts";
+import type { SeeThrough } from "./light/seeThrough.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -38,8 +39,8 @@ export class Jobs {
   count = 0;
   /** For the lamps, of the jobs queued from now. */
   stand: Stand | null = null;
-  /** The jobs of the player, and where what is seen of him is painted too. */
-  who: { from: number; to: number; on: Ctx; patch: Patch } | null = null;
+  /** The jobs of the player, how many are pictures of him, and where what is seen of him is painted too (null: nowhere). */
+  who: { from: number; to: number; own: number; on: Ctx | null; patch: Patch } | null = null;
   /** Jobs of the last picture painted. */
   drawn = 0;
 
@@ -78,6 +79,22 @@ export class Jobs {
     let n = 0;
     for (const o of order) if (this.jobs[o % 0x100000].image) order[n++] = o;
     this.count = n;
+  }
+
+  /** The jobs queued since `first` are the player's. */
+  isWho(first: number, on: (patch: Patch) => Ctx | null): void {
+    const patch = this.patchSince(first);
+    let own = 0;
+    for (let i = first; i < this.count; i++) if (this.jobs[i].image) own++;
+    this.who = { from: first, to: this.count, own, on: on(patch), patch };
+  }
+
+  /** What is nearer than the player: may it hide him? */
+  private nearer(through: SeeThrough, screen: SceneScreen, j: Job): void {
+    if (j.wire || j.shape || (j.image && !j.dw)) return;
+    if (j.image) return through.before(j.dx, j.dy, j.dx + j.dw, j.dy + j.dh);
+    const { dx: x, dy: y } = j;
+    through.before(screen.x(x, y + 1), screen.y(x + 1, y + 1, this.land.level(x, y)), screen.x(x + 1, y), Infinity);
   }
 
   /** What comes before the player hides him. */
@@ -130,9 +147,9 @@ export class Jobs {
    * `apart`: on a canvas that holds only what stands, laid later on the picture of the land. The hills and the held plants
    * before a sprite are in that picture already: they take away what they hide of it. Painted again they would be things
    * too, a rectangle without shadow nor grass that follows the walker.
-   * `lamps`: of a picture of the night.
+   * `lamps`: of a picture of the night. `through`: the player is seen through what is in front of him.
    */
-  paint(ctx: Ctx, screen: SceneScreen, apart = false, lamps: LightFaces | null = null): void {
+  paint(ctx: Ctx, screen: SceneScreen, apart = false, lamps: LightFaces | null = null, through: SeeThrough | null = null): void {
     let out = false;
     const hides = (on: boolean) => {
       if (on === out) return;
@@ -141,11 +158,16 @@ export class Jobs {
     };
     const order = this.order.subarray(0, this.count).sort();
     const { who } = this;
-    let alpha = 1, passed = false;
+    let alpha = 1, left = who ? who.own : 0;
     for (let i = 0; i < order.length; i++) {
       const n = order[i] % 0x100000, j = this.jobs[n];
-      if (who && j.image && n >= who.from && n < who.to) passed = true, who.on.globalAlpha = j.alpha, who.on.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
-      else if (passed) this.hideWho(who!.on, screen, j);
+      const his = !!who && !!j.image && n >= who.from && n < who.to;
+      if (his && who.on) who.on.globalAlpha = j.alpha, who.on.drawImage(j.image!, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+      else if (who && !his && left < who.own) {
+        if (!left && through) this.nearer(through, screen, j);
+        // seen through, he is taken whole
+        if (who.on && !(through && through.open > 0.5)) this.hideWho(who.on, screen, j);
+      }
       hides(apart && !j.wire && !j.shape && (!j.image || j.held));
       if (j.wire) {
         if (alpha !== 1) ctx.globalAlpha = alpha = 1;
@@ -164,13 +186,16 @@ export class Jobs {
         continue;
       }
       // nothing of it is in a patch
-      if (j.dw === 0) continue;
-      if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
-      ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
-      if (j.stand) lamps?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
+      if (j.dw !== 0) {
+        if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
+        ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+        if (j.stand) lamps?.lay(j.stand, screen.zoom, j.dx, j.dy, j.dw, j.dh);
+      }
+      if (his && !--left) through?.keep(ctx);
     }
     hides(false);
     ctx.globalAlpha = 1;
+    through?.lay(ctx, apart);
     this.drawn = this.count;
   }
 }

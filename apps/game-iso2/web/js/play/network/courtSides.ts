@@ -49,7 +49,7 @@ const OVER_FLOOR = -0.02;
 export const spills = (courts: CourtLevels, x: number, y: number, z: number, kind: string): SceneSprite[] =>
   courtSides(courts, x, y, z).filter((c) => c.level === z).map(({ side }) => {
     const s = SIDES[side], dir = SIDES[(side + 2) % 4].dir;
-    return { kind: "sprite", id: `net:${x},${y}:spill${s.dir}`, x: x + s.dx, y: y + s.dy, w: 1, h: 1, label: endLabel(kind, "spill"), dir, behind: OVER_FLOOR, fades: false };
+    return { kind: "sprite", id: `net:${x},${y}:spill${s.dir}`, x: x + s.dx, y: y + s.dy, w: 1, h: 1, label: endLabel(kind, "spill"), dir, behind: OVER_FLOOR };
   });
 
 /** The ground of the growing buildings that nothing solid stands on, with its level: courts, and tiles of a bush too. */
