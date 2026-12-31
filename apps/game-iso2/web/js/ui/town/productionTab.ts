@@ -130,5 +130,5 @@ export function productionTab(town: Town): TownTabDef {
     return [root];
   };
 
-  return { id: "production", label: "Production", body, pick, stamp: () => [asked, Math.floor(town.host().state.time), filter, selected] };
+  return { id: "production", label: "Production", body, pick, stamp: ({ state }) => [asked, Math.floor(state.time), filter, selected] };
 }

@@ -40,6 +40,8 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
   const host = { rules, state: s, act: () => "", arm() {}, tool() {}, ghost() {}, look: (x: number) => calls.push(["look", x]) };
   let root: El;
   const draw = () => {
+    // the page asks the stamp first, even of a window just opened
+    town.def.stamp(host as never);
     root = town.def.body(host as never, draw)[0] as unknown as El;
   };
   draw();
