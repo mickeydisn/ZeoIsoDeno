@@ -82,7 +82,8 @@ export class Tips {
     if (ex) {
       const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.play.view), r = ex.radius;
       area.push(...tilesWithin(mid, r));
-      marks = found.tiles;
+      // what is there to take is marked while one looks for a place, not each time a building is pointed at
+      if (!p) marks = found.tiles;
       // a part of a growing building: its zone is drawn in its kind's colour (growZones.ts)
       if (p?.part && this.play.scene.draw.kindZones) area.length = 0;
       lines.push(say(rules, "ui_reach", { n: r }), say(rules, "ui_reach_has", { n: found.tiles.length, pieces: found.pieces.toLocaleString("fr-FR"), item: nameOf(rules, ex.item) }));
@@ -92,8 +93,8 @@ export class Tips {
       if (!(p?.part && this.play.scene.draw.kindZones)) area.push(...tilesWithin(zone!.mid, zone!.radius));
     } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
       const near = this.linkedTo(s, rules, p);
-      if (this.play.scene.draw.lightLinks) links.push(p.cells);
-      else links.push(...near.map((id) => s.placed.find((q) => q.id === id)!.cells));
+      // the scene covers the building pointed at by itself
+      if (!this.play.scene.draw.lightLinks) links.push(...near.map((id) => s.placed.find((q) => q.id === id)!.cells));
       lines.push(say(rules, "ui_linked", { n: near.length }));
     }
     const places = placesOf(def, p ?? undefined);

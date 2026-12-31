@@ -256,15 +256,14 @@ export class GrowChoice {
   }
 
   /** The colours of the tiles; `kind`: a line of the window pointed at, all its units are lit. */
-  colors(kind: string | null): Map<string, string> {
+  colors(): Map<string, string> {
     const out = new Map<string, string>(), p = this.placed;
-    if (!p?.grow || !(kind || this.units.length || this.picking && this.over !== null)) return out;
-    const of = this.owners(p), all = settledOf(p), s = this.host.state()!, rules = this.host.rules()!;
+    if (!p?.grow || !(this.units.length || this.picking && this.over !== null)) return out;
+    const of = this.owners(p), s = this.host.state()!, rules = this.host.rules()!;
     const held = this.over !== null && this.picking && !this.units.includes(this.over) && !!cutLoss(s, rules, p, [...this.units, this.over]).why;
     for (const [k, unit] of of) {
       if (this.units.includes(unit)) out.set(k, CHOICE_COLORS.gone);
       else if (this.picking && unit === this.over) out.set(k, held ? CHOICE_COLORS.held : CHOICE_COLORS.over);
-      else if (this.over === null && kind && all[unit] === kind) out.set(k, CHOICE_COLORS.over);
     }
     if (this.shown?.answer) {
       for (const k of this.shown.again) out.set(k, CHOICE_COLORS.again);

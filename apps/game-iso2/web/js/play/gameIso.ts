@@ -163,9 +163,10 @@ export class GameIso extends PlayController {
       const p = !this.hand.tool && scene.player.top && tile && s ? buildingAt(s, tile.x, tile.y) : undefined;
       return p && this.rules ? growOwner(this.rules, p) : null;
     };
-    scene.quarterOf = (quarters) => {
-      const tile = this.aim.tile;
-      return !this.hand.tool && scene.player.top && this.mouse.inside && tile ? quarters.at(tile.x, tile.y) : null;
+    scene.coverOf = (quarters) => {
+      const tile = this.aim.tile, s = this.session?.state;
+      if (this.hand.tool || !scene.player.top || !this.mouse.inside || !tile || !s) return null;
+      return quarters.at(tile.x, tile.y) ?? buildingAt(s, tile.x, tile.y)?.id ?? null;
     };
     scene.tradeOf = () => this.isoHud?.tradeFocus() ?? null;
     scene.growFailed = (id, units) => this.isoHud?.growRefused(id, units);

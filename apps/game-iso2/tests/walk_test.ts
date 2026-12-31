@@ -1,6 +1,7 @@
 /** The player's walk and the people drawn: the keys follow the screen, nobody walks through a trunk, a thing is sent only when it changes. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
+import { paceAt, playerPace } from "../../../libs/engine/game/roads/roads.ts";
 import { LandIso } from "../web/js/play/land/landIso.ts";
 import { People } from "../web/js/play/people/people.ts";
 import { dirOf, Walk, type WalkGround } from "../web/js/play/people/walk.ts";
@@ -16,12 +17,22 @@ Deno.test("the keys follow the screen: up goes away, right goes right, and he lo
   const w = new Walk(ground());
   go(w, 1, "KeyW");
   assertAlmostEquals(w.pos.x, w.pos.y, 1e-9);
-  assertAlmostEquals(Math.hypot(w.pos.x, w.pos.y), 4.2, 0.1);
+  assertAlmostEquals(Math.hypot(w.pos.x, w.pos.y), 4.62, 0.1);
   assertEquals(w.dir, "N");
   w.place(0, 0);
   go(w, 1, "KeyD");
   assert(w.pos.x > 2.9 && w.pos.y < -2.9);
   assertEquals([w.dir, dirOf(1, 0), dirOf(0, 1), dirOf(-1, -1)], ["E", "NE", "NW", "S"]);
+});
+
+Deno.test("the player takes a tenth of what a road gives, and 7 % more at each age", () => {
+  const rules = { settings: { pathKinds: { stone: { speed: 1.5 } } } } as unknown as Rules;
+  const at = (age: number, x: number) => playerPace({ age, paths: { "1,0": "stone" } } as unknown as GameState, rules, x, 0);
+  assertAlmostEquals(at(1, 0), 1);
+  assertAlmostEquals(at(1, 1), 1.05);
+  assertAlmostEquals(at(2, 0), 1.07);
+  assertAlmostEquals(at(3, 1), 1.05 * 1.07 ** 2);
+  assertEquals(paceAt({ paths: { "1,0": "stone" } } as unknown as GameState, rules, 1, 0), 1.5);
 });
 
 Deno.test("a trunk is walked round, a deep water and a cliff stop him, the bank is waded", () => {

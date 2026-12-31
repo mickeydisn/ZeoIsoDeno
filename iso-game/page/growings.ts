@@ -5,7 +5,7 @@ import { jointTiles } from "@iso-engine/game/people/courts.ts";
 import type { PathLevel } from "@iso-engine/game/roads/joints.ts";
 import { withJoints } from "./jointPaving.ts";
 import type { GrowAnswer, GrowAsk } from "@iso-engine/game/growing/types.ts";
-import type { Solids } from "@iso-engine/game/people/solids.ts";
+import { type Solids, tileBoxes } from "@iso-engine/game/people/solids.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { levelsOf } from "@iso-engine/game/growing/growing.ts";
@@ -307,13 +307,13 @@ export class Growings {
   }
 
   solids(x: number, y: number): Solids["boxes"] {
-    const out: Solids["boxes"] = [], m = 0.12;
+    const near: { x: number; y: number }[] = [];
     for (const { tiles } of this.shown.values()) {
       for (const t of tiles) {
-        if (!t.walk && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
+        if (!t.walk && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) near.push(t);
       }
     }
-    return out;
+    return tileBoxes(near, 0.12);
   }
 
   yards(): Set<string> {

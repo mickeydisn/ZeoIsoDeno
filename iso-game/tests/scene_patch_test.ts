@@ -3,6 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { SceneScreen } from "@iso-game/render/scene/camera/screen.ts";
 import { inside, lyingPart, type Patch } from "../render/scene/ground/patches.ts";
 import { SpritePass } from "../render/scene/spritePass.ts";
+import { sidesOf } from "@iso-game/render/scene/marks.ts";
 
 const W = 640, H = 480, ZOOM = 0.5;
 interface Px {
@@ -131,4 +132,10 @@ Deno.test("the part of the picture the marks on the ground touch: around the til
   }
   assert(p.r - p.l < 100 && p.b - p.t < 60);
   assertEquals([of(200, 200), lyingPart(screen, land, [])], [null, null]);
+});
+
+Deno.test("the line round a group of tiles: its outer sides only", () => {
+  const sides = sidesOf([[0, 0], [1, 0]]);
+  assertEquals(sides.length, 6);
+  assert(!sides.some(([x, , i]) => (x === 0 && i === 1) || (x === 1 && i === 3)), "none between the two");
 });

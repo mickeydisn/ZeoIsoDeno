@@ -50,15 +50,43 @@ export function ghostThings(label: string, cells: Point[], r: number, ok: boolea
 export function zoneThings(zone: ZoneShown | null): SceneThing[] {
   if (!zone) return [];
   return [
-    ...tiles("zone-area", zone.area, ZONE, true),
+    // how far it reaches: its line only, the ground stays as it is
+    ...(zone.area.length ? [{ kind: "mark", id: "zone-area", shape: "tiles", tiles: pairs(zone.area), color: ZONE, rim: true } as SceneThing] : []),
     ...tiles("zone-marks", zone.marks, GOOD),
     ...tiles("zone-links", zone.links.flat(), LINK, true),
   ];
 }
 
-/** The white cover of the quarter under the mouse. */
-export function quarterCover(cells: readonly Point[]): SceneThing[] {
-  return tiles("quarter-cover", [...cells], LINK, true, 0.12);
+/** Seconds the cover of a building takes to come, and to go. */
+const COMES = 0.16, GOES = 0.12;
+/** The cover comes and goes by so many steps: each is a picture to draw. */
+const STEPS = 6;
+
+/**
+ * The white cover of the building under the mouse, the same for all: a light veil on its ground and a line round it,
+ * that come and go softly. The one just left goes while the next one comes.
+ */
+export class Covers {
+  private shown = new Map<number, { tiles: [number, number][]; stamp: number; k: number }>();
+
+  /** `key`: the building, null: none. `stamp`: another one when its ground may have changed. The things to draw, or null: as they were. */
+  update(key: number | null, stamp: number, cells: () => readonly Point[], dt: number, calm = false): SceneThing[] | null {
+    let changed = false;
+    const here = key === null ? undefined : this.shown.get(key);
+    // one that grows under the mouse keeps its cover, over its new ground
+    if (key !== null && here?.stamp !== stamp) this.shown.set(key, { tiles: pairs([...cells()]), stamp, k: here?.k ?? 0 }), changed = true;
+    for (const [id, c] of this.shown) {
+      const was = Math.round(c.k * STEPS);
+      c.k = calm ? Number(id === key) : id === key ? Math.min(1, c.k + dt / COMES) : c.k - dt / GOES;
+      if (c.k <= 0 && id !== key) this.shown.delete(id), changed = true;
+      else changed ||= Math.round(c.k * STEPS) !== was;
+    }
+    if (!changed) return null;
+    return [...this.shown].flatMap(([id, c]): SceneThing[] => {
+      const fade = Math.round(c.k * STEPS) / STEPS;
+      return fade > 0 ? [{ kind: "mark", id: `cover-${id}`, shape: "tiles", tiles: c.tiles, color: LINK, alpha: 0.12, edge: true, veil: true, ...(fade < 1 ? { fade } : {}) }] : [];
+    });
+  }
 }
 
 export function routeThings(route: RouteShown | null): SceneThing[] {

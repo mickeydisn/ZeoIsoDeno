@@ -2,6 +2,7 @@ import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/pl
 import type { SceneMark } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
 import type { SceneScreen } from "../camera/screen.ts";
+import { sidesOf } from "../marks.ts";
 
 /**
  * Where the land's picture is mended round the sprites drawn over it (spritePass.ts): what stands before a sprite is
@@ -41,7 +42,7 @@ export function lyingPart(screen: SceneScreen, land: Pick<SceneLand, "level">, m
   // with room for its edge
   const tile = (x: number, y: number) => add(screen.at(x + .5, y + .5, land.level(x, y)), SX * q + 4, SY * q + 4);
   for (const m of marks) {
-    if (m.shape === "tiles") for (const [x, y] of m.tiles) tile(x, y);
+    if (m.shape === "tiles") for (const [x, y] of m.rim ? sidesOf(m.tiles) : m.tiles) tile(x, y);
     else if (m.shape === "ghost") for (let i = 0; i < m.w * m.h; i++) tile(m.x + i % m.w, m.y + Math.floor(i / m.w));
     else if (m.shape === "radius") add(screen.at(m.x, m.y, land.level(Math.floor(m.x), Math.floor(m.y))), m.r * SX * Math.SQRT2 * q + 4, m.r * SY * Math.SQRT2 * q + 4);
     // its line and its arrow are wide

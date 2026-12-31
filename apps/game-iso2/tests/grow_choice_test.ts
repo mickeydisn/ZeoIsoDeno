@@ -53,7 +53,7 @@ Deno.test("a click chooses the unit of the tile, another click gives it back; it
   const unit = choice.unitAt(10 + x, 10 + y)!;
   assertEquals(unit, 1);
   choice.hover(unit);
-  assertEquals([...choice.colors(null).values()].filter((c) => c === CHOICE_COLORS.over).length, g.tiles![1]);
+  assertEquals([...choice.colors().values()].filter((c) => c === CHOICE_COLORS.over).length, g.tiles![1]);
   choice.toggle(unit), choice.toggle(unit);
   assertEquals(choice.view().units, []);
   choice.toggle(unit), choice.update();
@@ -61,7 +61,7 @@ Deno.test("a click chooses the unit of the tile, another click gives it back; it
   const v = choice.view(), before = new Set(at().map((t) => `${t.x},${t.y}`));
   assertEquals([v.state, v.units, v.loss!.kinds], ["ready", [1], [{ kind: "rooms", n: 1 }]]);
   assert(v.gone > 0 && v.loss!.beds > 0 && v.loss!.back.length > 0);
-  const red = choice.freed().map(([a, b]) => `${a},${b}`), colors = choice.colors(null);
+  const red = choice.freed().map(([a, b]) => `${a},${b}`), colors = choice.colors();
   for (const k of red) assertEquals([before.has(k), colors.get(k)], [true, CHOICE_COLORS.gone]);
   act(choice.confirm()!);
   tick(choice);
@@ -70,7 +70,7 @@ Deno.test("a click chooses the unit of the tile, another click gives it back; it
   const after = new Set(at().map((t) => `${t.x},${t.y}`));
   assertEquals([...before].filter((k) => !after.has(k)).sort(), red.sort());
   choice.update();
-  assertEquals([choice.view().units, choice.colors(null).size], [[], 0]);
+  assertEquals([choice.view().units, choice.colors().size], [[], 0]);
 });
 
 Deno.test("several at once, by their kind too; what cannot leave says why and cannot be confirmed", async () => {

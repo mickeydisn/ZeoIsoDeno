@@ -121,6 +121,12 @@ export interface MarkTiles {
   alpha?: number;
   edge?: boolean;
   dashed?: boolean;
+  /** Only a strong line round them, nothing over the tiles. */
+  rim?: boolean;
+  /** A light veil that must show the same on every ground: stronger in pixel art, whose palette would swallow it here and there. */
+  veil?: boolean;
+  /** 0..1, all of it: for what comes and goes softly. */
+  fade?: number;
 }
 /** A circle on the ground, `r` tiles around the point (x, y). */
 export interface MarkRadius {

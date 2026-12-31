@@ -4,7 +4,7 @@ import { revealed } from "@iso-engine/game/land/fog.ts";
 import { type Outing, outingNow } from "@iso-engine/game/towns/outings.ts";
 import { settle } from "@iso-engine/game/goals/parts.ts";
 import { copiedFrom, HOME, planetOf, rulesOn } from "@iso-engine/game/land/planets.ts";
-import { paceAt } from "@iso-engine/game/roads/roads.ts";
+import { playerPace } from "@iso-engine/game/roads/roads.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { startSpot } from "@iso-engine/game/land/startSpot.ts";
 import { citizenTrade } from "@iso-engine/game/people/trades.ts";
@@ -391,7 +391,7 @@ export class PlayController implements PlayContext, GameHost {
   private play(dt: number, s: GameSession, rules: Rules): void {
     const { scene, screen } = this, me = this.me();
     s.move(me.x, me.y, dt);
-    scene.player.pace = paceAt(s.state, rules, Math.floor(me.x), Math.floor(me.y));
+    scene.player.pace = playerPace(s.state, rules, Math.floor(me.x), Math.floor(me.y));
     if (scene.later) scene.later(() => {
       this.owed += dt;
       // not in a frame that was long already

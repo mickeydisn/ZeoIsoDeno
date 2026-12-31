@@ -5,6 +5,7 @@
 import type { SceneItems, SceneMood as MoodShown } from "../../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";
 import { toLand } from "../../../../../../libs/engine/iso/view.ts";
+import { solidOf } from "../../../../../../libs/engine/game/day/seats.ts";
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
 import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../../libs/engine/game/day/weather.ts";
@@ -138,7 +139,7 @@ export class SceneIso implements GameScene {
   });
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
   private readonly quarters = new QuarterIndex();
-  quarterOf: (quarters: QuarterIndex) => number | null = () => null;
+  coverOf: (quarters: QuarterIndex) => number | null = () => null;
   tradeOf: () => { post: number; village: string | null } | null = () => null;
   inHand: () => BuildDef | undefined = () => undefined;
   grown: (id: number, answer: GrowAnswer) => void = () => {};
@@ -192,7 +193,7 @@ export class SceneIso implements GameScene {
       state: () => this.state(),
       rules: () => this.rules,
       zoneOf: () => this.zoneOf(),
-      quarterOf: (quarters) => this.quarterOf(quarters),
+      coverOf: (quarters) => this.coverOf(quarters),
       inHand: () => this.inHand(),
     });
     this.camera = sceneCamera(parts, (mouse, me, reach, walls) => this.pick(mouse, me, reach, walls), (seconds) => void (this.body.staying = seconds));
@@ -319,7 +320,9 @@ export class SceneIso implements GameScene {
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
-      this.list.set("aim", aimThings(aim, tool));
+      // a building has its cover, not the square of the tile under the mouse as well
+      const built = !!aim.tile && solidOf(this.state()?.placed ?? []).has(tileKey(aim.tile.x, aim.tile.y));
+      this.list.set("aim", aimThings(aim, tool || built));
     },
     ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => this.growDraw.ghost(model, cells, r, ok, earth),
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
@@ -426,12 +429,12 @@ export class SceneIso implements GameScene {
 
   readonly mood: SceneMood = {
     clock: (hour) => {
+      this.hourNow = hour;
       const lit = skyHour(this.sky, hour);
       this.shown = { ...this.shown, night: Math.round(nightAt(lit) * 50) / 50, ...(this.tellHour ? { hour: Math.round(lit * 20) / 20 } : { hour: undefined }),
         // without the effects no hour is told: the pink of a forced dusk is a veil
         dusk: this.sky === "dusk" && !this.tellHour ? { color: "#ff8a70", strength: 0.5 } : undefined };
     },
-      this.hourNow = hour;
     night: (hour) => nightAt(hour),
     storm: (on) => void (this.storm = on),
     fog: (key, seen) => this.explore(key, seen),

@@ -1,16 +1,18 @@
 /**
  * The walk of the player in the iso world: the keys follow the screen (up goes away), he slides along what stops him,
- * wades near the bank and climbs no cliff. Same numbers as the 3D game (iso-game/3d/player.ts). Pure.
+ * wades near the bank and climbs no cliff. Pure.
  */
-import { pushOut, type Solids } from "../../../../../../libs/engine/game/people/solids.ts";
+import { depthIn, pushOut, type Solids } from "../../../../../../libs/engine/game/people/solids.ts";
 import type { Point } from "../../../../../../libs/engine/game/types.ts";
 import type { SceneDir } from "../../../../../../iso-game/protocol/scene.ts";
 import { turnPoint } from "../../../../../../libs/engine/iso/turn.ts";
 
 /** Tiles per second, how much faster he runs, and the share left in shallow water. */
-const SPEED = 4.2, RUN = 1.7, WADE = 0.55;
+const SPEED = 4.62, RUN = 1.7, WADE = 0.55;
 /** The body, in tiles. */
 export const BODY = 0.17;
+/** The longest move at once, in tiles: a longer one (a slow frame, a run) is cut, so that no wall is jumped. */
+const STRIDE = 0.12;
 /** Highest step, in levels of the land (about a man's height, as in 3D). */
 const STEP = 2.8;
 const HALF = Math.SQRT1_2;
@@ -33,7 +35,7 @@ export interface WalkGround {
 export class Walk {
   readonly pos: Point = { x: 0, y: 0 };
   dir: SceneDir = "S";
-  /** The speed of the ground under the feet (a path). */
+  /** How much faster he goes: his age and the path under his feet (`playerPace`). */
   pace = 1;
   /** Moved in the last frame. */
   moving = false;
@@ -44,6 +46,8 @@ export class Walk {
   private keys = new Set<string>();
   /** Led by somebody else in this frame (the mayor). */
   private led = false;
+  /** What is in the way, read once a frame. */
+  private near: Solids = { discs: [], boxes: [] };
 
   constructor(public ground: WalkGround) {}
 
@@ -84,11 +88,37 @@ export class Walk {
     // the screen's up is +x and +y together, its right +x and -y
     const len = Math.hypot(up, side), [dx, dy] = turnPoint(-this.turn, (up + side) * HALF / len, (up - side) * HALF / len);
     this.wading = this.wet(this.pos.x, this.pos.y);
-    const step = SPEED * dt * this.pace * (this.running ? RUN : 1) * (this.wading ? WADE : 1);
+    this.near = this.ground.solids(this.pos.x, this.pos.y);
+    this.leave();
+    const long = SPEED * dt * this.pace * (this.running ? RUN : 1) * (this.wading ? WADE : 1);
     this.dir = dirOf(dx, dy);
-    this.moving = this.go(dx * step, dy * step) || this.go(dx * step, 0) || this.go(0, dy * step) ||
+    const times = Math.max(1, Math.ceil(long / STRIDE));
+    for (let i = 0; i < times && this.stride(dx, dy, long / times); i++) this.moving = true;
+  }
+
+  /** One short move: straight on, else along what stops him. False: he stays where he is. */
+  private stride(dx: number, dy: number, step: number): boolean {
+    return this.go(dx * step, dy * step) || this.go(dx * step, 0) || this.go(0, dy * step) ||
       // face to face with a trunk: round it, by the side that is free
       [0.9, -0.9, 1.35, -1.35].some((a) => this.go((dx * Math.cos(a) - dy * Math.sin(a)) * step, (dx * Math.sin(a) + dy * Math.cos(a)) * step));
+  }
+
+  /** Shut inside a building (it grew over him, or an old place): he is put at the nearest free place. */
+  private leave(): void {
+    const { x, y } = this.pos;
+    // half a body deep: on the seam of two tiles, no box alone holds him deeper than a body
+    if (depthIn({ discs: [], boxes: this.near.boxes }, x, y, BODY) <= BODY / 2) return;
+    for (let r = 0.25; r <= 12; r += 0.25) {
+      for (let i = 0, n = Math.ceil(r * 16); i < n; i++) {
+        const a = i / n * 2 * Math.PI, px = x + r * Math.cos(a), py = y + r * Math.sin(a);
+        if (this.wet(px, py)) continue;
+        const near = this.ground.solids(px, py);
+        // with room to spare: not in a crack between two buildings
+        if (depthIn(near, px, py, BODY + 0.08)) continue;
+        this.pos.x = px, this.pos.y = py, this.near = near;
+        return;
+      }
+    }
   }
 
   private wet = (x: number, y: number): boolean => this.ground.wet(Math.floor(x), Math.floor(y));
@@ -100,8 +130,10 @@ export class Walk {
 
   private go(dx: number, dy: number): boolean {
     if (!dx && !dy) return false;
-    const { x, z: y } = pushOut(this.ground.solids(this.pos.x, this.pos.y), this.pos.x + dx, this.pos.y + dy, BODY);
+    const { x, z: y } = pushOut(this.near, this.pos.x + dx, this.pos.y + dy, BODY);
     if (Math.hypot(x - this.pos.x, y - this.pos.y) < Math.hypot(dx, dy) * 0.25) return false;
+    // between two walls the push out of one goes into the other: he never goes deeper
+    if (depthIn(this.near, x, y, BODY) > depthIn(this.near, this.pos.x, this.pos.y, BODY) + 1e-4) return false;
     const wet = this.wet(x, y);
     if (wet && !this.shallow(x, y)) return false;
     const rise = this.ground.level(Math.floor(x), Math.floor(y)) - this.ground.level(Math.floor(this.pos.x), Math.floor(this.pos.y));

@@ -9,7 +9,7 @@ import { count } from "@iso-engine/game/goods/inventory.ts";
 import { wordOf, openBuilds } from "@iso-engine/game/rules/lookup.ts";
 import { inQuarter } from "@iso-engine/game/quarters/open.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
-import { route } from "@iso-engine/game/roads/graph.ts";
+import { linkedTo } from "@iso-engine/game/roads/graph.ts";
 import { firesOf, isFire } from "@iso-engine/game/people/arrivals.ts";
 import { dist } from "@iso-engine/game/common.ts";
 import { homeAway } from "@iso-engine/game/sites/placeAdvice.ts";
@@ -114,8 +114,10 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
     return trail; // somebody is free and asked for, yet does not come
   }
   // a far post, over a river maybe: a hut then a reserve next to it, and it works alone there
-  const homes = s.placed.filter((q) => q.built && rules.builds.find((b) => b.id === q.build)?.houses && route(s, q.id, p.id, rules));
-  const lodged = code === "no_path_home" ? s.citizens.filter((z) => homes.some((q) => q.id === z.home)) : [];
+  // the ways of a big town are long to read: once, and only when the reason asks for them
+  const linked = code === "no_path_home" ? linkedTo(s, p.id, rules) : null;
+  const homes = linked ? s.placed.filter((q) => q.built && rules.builds.find((b) => b.id === q.build)?.houses && linked.has(q.id)) : [];
+  const lodged = linked ? s.citizens.filter((z) => homes.some((q) => q.id === z.home)) : [];
   if (code === "no_path_depot" || lodged.some((z) => z.why?.code === "no_path_depot")) {
     const near = s.placed.some((q) => rules.builds.find((b) => b.id === q.build)?.role === "depot" && dist(q, p) <= FAR_POST);
     return near ? trail : place("Poser une réserve à côté", (b) => b.role === "depot" && !b.archive) ?? trail;
@@ -149,7 +151,8 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
   // one who carries something puts it down first (far, or into a full reserve): the click would seem to do nothing
   const atOnce = (p: Placed) => !s.citizens.some((z) => z.job === p.id && (z.carry?.n ?? 0) > 0);
   // and the one who leaves must have a path from his home to here, or he stays idle
-  const reaches = (p: Placed) => !s.paths || s.citizens.every((z) => z.job !== p.id || z.home == null || route(s, z.home, to.id, rules) !== null);
+  const linked = s.paths && linkedTo(s, to.id, rules);
+  const reaches = (p: Placed) => !linked || s.citizens.every((z) => z.job !== p.id || z.home == null || linked.has(z.home));
   const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
     .sort((a, b) => Number(reaches(b)) - Number(reaches(a)) || Number(atOnce(b)) - Number(atOnce(a)) || Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
   if (!from) return null;

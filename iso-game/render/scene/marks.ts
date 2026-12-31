@@ -10,6 +10,21 @@ const TAU = Math.PI * 2;
 /** Signs and texts keep a readable size: their scale stays between these. */
 const signScale = (zoom: number): number => Math.max(0.7, Math.min(1.6, zoom));
 
+/** How much stronger a veil is in pixel art: under this, about one colour of the palette in four does not move. */
+const VEIL_ART = 2;
+/** The sides round a group of tiles: x, y and which of the four. A mark is replaced, never changed in place: kept from one picture to the next. */
+const SIDES = new WeakMap<MarkTiles["tiles"], [number, number, number][]>();
+const BESIDE = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+export function sidesOf(tiles: MarkTiles["tiles"]): readonly [number, number, number][] {
+  let out = SIDES.get(tiles);
+  if (!out) {
+    const all = new Set(tiles.map(([x, y]) => tileKey(x, y)));
+    out = tiles.flatMap(([x, y]) => BESIDE.flatMap(([dx, dy], i): [number, number, number][] => all.has(tileKey(x + dx, y + dy)) ? [] : [[x, y, i]]));
+    SIDES.set(tiles, out);
+  }
+  return out;
+}
+
 export class Marks {
   moving = false;
   /** Pixel art: signs keep their size on the page, not in px of the small canvas. */
@@ -63,32 +78,40 @@ export class Marks {
   }
 
   private tiles(ctx: Ctx, screen: SceneScreen, m: MarkTiles): void {
-    const all = new Set(m.edge ? m.tiles.map(([x, y]) => tileKey(x, y)) : []);
-    const inside = new Path2D(), edge = new Path2D();
-    for (const [x, y] of m.tiles) {
-      if (!screen.sees(x, y, 1, 1, 30, 30)) continue;
+    const fade = m.fade ?? 1, seen = (x: number, y: number) => screen.sees(x, y, 1, 1, 30, 30);
+    const corners = (x: number, y: number) => {
       const z = this.land.level(x, y);
-      const c = [this.corner(screen, x, y, z), this.corner(screen, x + 1, y, z), this.corner(screen, x + 1, y + 1, z), this.corner(screen, x, y + 1, z)];
-      inside.moveTo(...c[0]);
-      for (let i = 1; i < 4; i++) inside.lineTo(...c[i]);
-      inside.closePath();
-      if (!m.edge) continue;
-      [[x, y - 1], [x + 1, y], [x, y + 1], [x - 1, y]].forEach(([nx, ny], i) => {
-        if (all.has(tileKey(nx, ny))) return;
-        edge.moveTo(...c[i]);
-        edge.lineTo(...c[(i + 1) % 4]);
-      });
+      return [this.corner(screen, x, y, z), this.corner(screen, x + 1, y, z), this.corner(screen, x + 1, y + 1, z), this.corner(screen, x, y + 1, z)];
+    };
+    if (!m.rim) {
+      const inside = new Path2D();
+      for (const [x, y] of m.tiles) {
+        if (!seen(x, y)) continue;
+        const c = corners(x, y);
+        inside.moveTo(...c[0]);
+        for (let i = 1; i < 4; i++) inside.lineTo(...c[i]);
+        inside.closePath();
+      }
+      ctx.globalAlpha = (m.alpha ?? 0.35) * (m.veil && this.art ? VEIL_ART : 1) * fade;
+      ctx.fillStyle = m.color;
+      ctx.fill(inside);
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = m.alpha ?? 0.35;
-    ctx.fillStyle = m.color;
-    ctx.fill(inside);
-    ctx.globalAlpha = 1;
-    if (!m.edge) return;
+    if (!m.edge && !m.rim) return;
+    const edge = new Path2D();
+    for (const [x, y, i] of sidesOf(m.tiles)) {
+      if (!seen(x, y)) continue;
+      const c = corners(x, y);
+      edge.moveTo(...c[i]);
+      edge.lineTo(...c[(i + 1) % 4]);
+    }
+    ctx.globalAlpha = fade;
     ctx.strokeStyle = m.color;
-    ctx.lineWidth = Math.max(1.5, 2 * screen.zoom);
+    ctx.lineWidth = m.rim ? Math.max(2, 3.5 * screen.zoom) : Math.max(1.5, 2 * screen.zoom);
     ctx.setLineDash(m.dashed ? [6 * screen.zoom, 5 * screen.zoom] : []);
     ctx.stroke(edge);
     ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
   }
 
   private radius(ctx: Ctx, screen: SceneScreen, m: MarkRadius): void {

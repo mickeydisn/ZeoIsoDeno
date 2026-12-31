@@ -12,7 +12,7 @@ import { pathLevels } from "../../../../../../libs/engine/game/people/courts.ts"
 import { nextAsk, startAsk } from "../../../../../../libs/engine/game/growing/land.ts";
 import { growZones, zoneTiles } from "../../../../../../libs/web/gameUi/pictures/growZones.ts";
 import { CHOICE_COLORS, type GrowChoice } from "./growChoice.ts";
-import { type Earth, ghostThings, quarterCover } from "../hand/marks.ts";
+import { Covers, type Earth, ghostThings } from "../hand/marks.ts";
 import type { QuarterIndex } from "./quarterUnder.ts";
 import type { SceneIsoParts } from "../scene/sceneIso.ts";
 import type { StationPlace } from "../things/stationPlace.ts";
@@ -35,7 +35,8 @@ export interface GrowDrawFrom {
   state(): GameState | null;
   rules(): Rules | null;
   zoneOf(): { id: number; kind: string | null } | null;
-  quarterOf(quarters: QuarterIndex): number | null;
+  /** The quarter, else the building, under the mouse. */
+  coverOf(quarters: QuarterIndex): number | null;
   inHand(): BuildDef | undefined;
 }
 
@@ -43,7 +44,7 @@ export class GrowDraw {
   /** The starts asked for the ghost, and how to draw the one in hand again. */
   private starts = new Map<string, LayoutTile[] | null>();
   private startWanted: (() => void) | null = null;
-  private coverKey = "";
+  private covers = new Covers();
   private zonesKey = "";
   private siteWait = 0;
 
@@ -53,12 +54,13 @@ export class GrowDraw {
   draw(s: GameState, rules: Rules, dt: number, middle: Point): void {
     const { parts, list, growings, choice } = this.from;
     this.drawZones(s, rules);
-    this.drawCover(s, rules);
+    this.drawCover(s, rules, dt);
     growings.levels = (now) => pathLevels(now, parts.land.land.view);
     growings.update(s, dt);
     choice.update();
-    const { id } = choice, kind = this.from.zoneOf()?.kind ?? null;
-    if (id !== null) growings.lit(id, choice.colors(kind));
+    const { id } = choice;
+    // only what is about to be taken down is coloured, never a block because it is pointed at
+    if (id !== null) growings.lit(id, choice.colors());
     else growings.lit(-1, null);
     const freed = choice.freed();
     list.set("freed", freed.length ? [{ kind: "mark", id: "grow-freed", shape: "tiles", tiles: freed, color: CHOICE_COLORS.gone, alpha: 0.3, edge: true, dashed: true }] : []);
@@ -92,11 +94,12 @@ export class GrowDraw {
     }
   }
 
-  private drawCover(s: GameState, rules: Rules): void {
-    const index = this.from.quarters.update(s, rules), id = this.from.quarterOf(index), key = id === null ? "" : `${id}|${index.version}`;
-    if (key === this.coverKey) return;
-    this.coverKey = key;
-    this.from.list.set("quarter-cover", id === null ? [] : quarterCover(index.cells(id)));
+  /** The ground of the building under the mouse, a whole quarter or a single one. */
+  private drawCover(s: GameState, rules: Rules, dt: number): void {
+    const index = this.from.quarters.update(s, rules), id = this.from.coverOf(index);
+    const cells = () => index.cells(id!).length ? index.cells(id!) : s.placed.find((p) => p.id === id)?.cells ?? [];
+    const things = this.covers.update(id, index.version, cells, dt, this.from.growings.calm());
+    if (things) this.from.list.set("quarter-cover", things);
   }
 
   /** The harvest zones of the growing building shown (pointed at, or in its window). */
@@ -105,7 +108,7 @@ export class GrowDraw {
     const key = JSON.stringify(zones);
     if (key === this.zonesKey) return;
     this.zonesKey = key;
-    this.from.list.set("growzone", zones.map((z, i): SceneThing => ({ kind: "mark", id: `growzone-${i}`, shape: "tiles", tiles: zoneTiles(z), color: z.color, alpha: z.dashed ? 0.04 : 0.12, edge: true, dashed: z.dashed })));
+    this.from.list.set("growzone", zones.map((z, i): SceneThing => ({ kind: "mark", id: `growzone-${i}`, shape: "tiles", tiles: zoneTiles(z), color: z.color, rim: true, dashed: z.dashed })));
   }
 
   /** The building in hand, where it would stand. */

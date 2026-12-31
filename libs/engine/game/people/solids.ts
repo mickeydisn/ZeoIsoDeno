@@ -19,6 +19,12 @@ export interface Solids {
   boxes: Box[];
 }
 
+/** The boxes of built tiles, `m` inside their edges; tiles side by side make one wall, with no crack to slip into. */
+export function tileBoxes(tiles: { x: number; y: number }[], m: number): Box[] {
+  const at = new Set(tiles.map((t) => `${t.x},${t.y}`)), gap = (x: number, y: number) => at.has(`${x},${y}`) ? 0 : m;
+  return tiles.map(({ x, y }) => ({ x0: x + gap(x - 1, y), z0: y + gap(x, y - 1), x1: x + 1 - gap(x + 1, y), z1: y + 1 - gap(x, y + 1) }));
+}
+
 /** How deep a disc at (x, z) of radius r is in the solids: 0 when it touches nothing. */
 export function depthIn(s: Solids, x: number, z: number, r: number): number {
   let deep = 0;

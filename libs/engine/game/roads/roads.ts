@@ -25,6 +25,12 @@ export function paceAt(s: GameState, rules: Rules, x: number, y: number): number
   return v ? rules.settings.pathKinds[kindOf(v)].speed : 1;
 }
 
+/** The player's share of what a path gives (crossing a road must not feel like a jolt), and how much faster he goes at each new age. */
+const PLAYER_ROAD = 0.1, PLAYER_AGE = 1.07;
+/** The player's own pace on the tile x,y, walking or running (1 off the paths at age 1). The citizens keep `paceAt`. */
+export const playerPace = (s: GameState, rules: Rules, x: number, y: number): number =>
+  (1 + (paceAt(s, rules, x, y) - 1) * PLAYER_ROAD) * PLAYER_AGE ** (s.age - 1);
+
 /** What one tile of a path costs, pile by pile (nothing for bare earth). */
 export const tileCost = (def: Rules["settings"]["pathKinds"][PathKind]): Stack[] => [...(def.item ? [{ id: def.item, n: def.n ?? 1 }] : []), ...(def.also ?? [])];
 

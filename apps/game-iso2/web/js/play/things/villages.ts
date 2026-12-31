@@ -9,7 +9,7 @@ import type { NeighbourDef } from "../../../../../../libs/engine/game/types/worl
 import type { GameLand } from "../../../../../../libs/engine/generator/map/land.ts";
 import type { VillagePlan, VillageSite } from "../../../../../../libs/engine/generator/map/lands/villageSite.ts";
 import type { LandChange, SceneLight, SceneMark } from "../../../../../../iso-game/protocol/scene.ts";
-import type { Solids } from "../../../../../../libs/engine/game/people/solids.ts";
+import { type Solids, tileBoxes } from "../../../../../../libs/engine/game/people/solids.ts";
 
 /** A village is made when the player is this near its place: farther than anything he can build. */
 const NEAR = 110;
@@ -99,13 +99,12 @@ export class Villages {
 
   /** The walls near a point. A house tile is taken whole, unless a path runs on it; an outpost fence stands whatever. */
   solids(x: number, y: number, paths: GameState["paths"]): Solids["boxes"] {
-    const out: Solids["boxes"] = [], fences: Solids["boxes"] = [], m = 0.12, i = WALL_IN, o = WALL_OUT;
+    const whole: { x: number; y: number }[] = [], fences: Solids["boxes"] = [], i = WALL_IN, o = WALL_OUT;
     for (const v of this.sites) {
       if (Math.abs(v.at.x - x) > 40 || Math.abs(v.at.y - y) > 40) continue;
       for (const t of v.tiles) {
         if (Math.abs(t.x + 0.5 - x) >= 2 || Math.abs(t.y + 0.5 - y) >= 2) continue;
-        const whole = t.solid === "house" || (t.solid && !t.walls);
-        if (whole && !paths[tileKey(t.x, t.y)]) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
+        if ((t.solid === "house" || (t.solid && !t.walls)) && !paths[tileKey(t.x, t.y)]) whole.push(t);
         const w = t.walls ?? 0;
         // a little past both ends, so that two sides close their corner
         if (w & 1) fences.push({ x0: t.x + 1 - i, z0: t.y - i, x1: t.x + 1 + o, z1: t.y + 1 + i });
@@ -115,7 +114,7 @@ export class Villages {
       }
     }
     // the fences last: they have the last word in `pushOut`
-    return [...out, ...fences];
+    return [...tileBoxes(whole, 0.12), ...fences];
   }
 
   /** The village whose trading house the player (or a tile) is at, or null. */

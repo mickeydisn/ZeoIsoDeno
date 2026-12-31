@@ -151,7 +151,7 @@ export interface ScenePlayer {
   readonly grounded: boolean;
   /** Seen from above, with the mouse free: always true in 2D; false on foot in 3D, where the look aims. */
   readonly top: boolean;
-  /** Its speed on the ground it walks on, 1 on grass (the paths). */
+  /** Its speed from the age and the ground it walks on, 1 on grass at age 1. */
   pace: number;
   spawn(x: number, y: number): void;
   goTop(): void;
