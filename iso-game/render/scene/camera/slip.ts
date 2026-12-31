@@ -37,21 +37,31 @@ export class Slip {
     return mask;
   }
 
-  /** Over the picture `from` enlarged on `to` (its px (`x`, `y`) at the corner, `kx`, `ky` px for one): takes him to his place. */
-  lay(from: OffscreenCanvas, to: Ctx, x: number, y: number, kx: number, ky: number): void {
+  /** Over the picture `from` enlarged on `to` (its px (`x`, `y`) at the corner, `kx`, `ky` px for one): he is taken away, what lies beside him in his place. */
+  leave(from: OffscreenCanvas, to: Ctx, x: number, y: number, kx: number, ky: number): void {
     const { body, cut } = this;
     if (!body) return;
-    const { width: w, height: h } = body.mask, dx = Math.round((body.x + body.dx - x) * kx) - (body.x - x) * kx, dy = Math.round((body.y + body.dy - y) * ky) - (body.y - y) * ky;
+    const { width: w, height: h } = body.mask;
     if (cut.canvas.width !== w || cut.canvas.height !== h) cut.canvas.width = w, cut.canvas.height = h;
-    const put = (sx: number, sy: number, ox: number, oy: number) => {
-      cut.globalCompositeOperation = "copy";
-      cut.drawImage(from, body.x - sx, body.y - sy, w, h, 0, 0, w, h);
-      cut.globalCompositeOperation = "destination-in";
-      cut.drawImage(body.mask, 0, 0);
-      to.drawImage(cut.canvas, 0, 0, w, h, (body.x - x) * kx + ox, (body.y - y) * ky + oy, w * kx, h * ky);
-    };
-    // where he no longer is, what lies beside
-    put(Math.sign(dx), Math.sign(dy), 0, 0);
-    put(0, 0, dx, dy);
+    this.take(from, body, Math.sign(body.dx), Math.sign(body.dy));
+    to.drawImage(cut.canvas, 0, 0, w, h, (body.x - x) * kx, (body.y - y) * ky, w * kx, h * ky);
+    this.take(from, body, 0, 0);
+  }
+
+  /** After `leave`, once the picture was moved by `slide`: he is put where he truly is, on whole px. */
+  lay(to: Ctx, x: number, y: number, kx: number, ky: number, slide: readonly [number, number]): void {
+    const { body, cut } = this;
+    if (!body) return;
+    const { width: w, height: h } = body.mask;
+    to.drawImage(cut.canvas, 0, 0, w, h, Math.round((body.x + body.dx - x) * kx + slide[0]), Math.round((body.y + body.dy - y) * ky + slide[1]), w * kx, h * ky);
+  }
+
+  /** The px of the picture `sx`, `sy` beside him, in his shape. */
+  private take(from: OffscreenCanvas, body: Slipped, sx: number, sy: number): void {
+    const { cut } = this, { width: w, height: h } = body.mask;
+    cut.globalCompositeOperation = "copy";
+    cut.drawImage(from, body.x - sx, body.y - sy, w, h, 0, 0, w, h);
+    cut.globalCompositeOperation = "destination-in";
+    cut.drawImage(body.mask, 0, 0);
   }
 }

@@ -20,6 +20,8 @@ export class SceneScreen {
   readonly oy: number;
   /** The zoom as the eye sees it, for what is left out when small. */
   readonly sight: number;
+  /** What is left of a px between that place and the camera's, canvas px. */
+  readonly left: readonly [number, number] = [0, 0];
   private placed: boolean;
 
   /** `at`: the scale and the origin are given (`artWindow`, `fineWindow`). `sight`: absent in pixel art, whose scale does not follow the zoom of the view. */
@@ -34,6 +36,7 @@ export class SceneScreen {
     const o = toScreen({ ...view, zoom: this.zoom }, { w, h }, 0, 0, 0);
     this.ox = Math.round(o.sx);
     this.oy = Math.round(o.sy);
+    this.left = [o.sx - this.ox, o.sy - this.oy];
   }
 
   /** The same picture `n` times smaller. */
@@ -95,22 +98,18 @@ export interface ArtWindow {
   screen: SceneScreen;
   /** Its top left corner and its size, px of the buffer, not whole. */
   from: [number, number];
+  /** The nearest corner that sets the land on whole px of the page's canvas. */
+  whole: [number, number];
   span: [number, number];
 }
 
 /**
  * The buffer of pixel art, `zoom` px for one at zoom 1 whatever the zoom of the view: the land's origin is at a whole px
  * of it, so all pieces stand at the same places from one another; what is left of a px is given to the enlargement to
- * the window of `w` x `h` px of the page.
+ * the window of `w` x `h` px of the page, a canvas `width` px wide.
  */
-export function artWindow(view: IsoView, w: number, h: number, zoom: number, sight?: number): ArtWindow {
+export function artWindow(view: IsoView, w: number, h: number, zoom: number, width: number, sight?: number): ArtWindow {
   const per = zoom / view.zoom, o = toScreen(view, { w, h }, 0, 0, 0), x = o.sx * per, y = o.sy * per, ox = Math.ceil(x) + 1, oy = Math.ceil(y) + 1;
-  const span: [number, number] = [w * per, h * per], size = (v: number) => Math.ceil((v + 3) / ROUND) * ROUND;
-  return { screen: new SceneScreen(view, size(span[0]), size(span[1]), 1, { zoom, ox, oy, sight }), from: [ox - x, oy - y], span };
-}
-
-/** The buffer of a picture coarser than its canvas, `ratio` px for one of the page, each `finer` px of the canvas wide: it slides by whole px of the canvas. */
-export function fineWindow(view: IsoView, w: number, h: number, ratio: number, finer: number): ArtWindow {
-  const zoom = view.zoom * ratio, window = artWindow(view, w, h, zoom, zoom), [x, y] = window.from;
-  return { ...window, from: [Math.round(x * finer) / finer, Math.round(y * finer) / finer] };
+  const span: [number, number] = [w * per, h * per], size = (v: number) => Math.ceil((v + 3) / ROUND) * ROUND, times = width / span[0], snap = (o: number, at: number) => o - Math.round(at * times) / times;
+  return { screen: new SceneScreen(view, size(span[0]), size(span[1]), 1, { zoom, ox, oy, sight }), from: [ox - x, oy - y], whole: [snap(ox, x), snap(oy, y)], span };
 }

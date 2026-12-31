@@ -99,18 +99,23 @@ export class PalettePass {
     ctx.drawImage(card.canvas, 0, 0);
   }
 
-  /** Puts the window of the pixel art of `from` (`corner`, `span`, its px) over the whole of `to`, in these colours. */
-  enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, corner: [number, number], span: [number, number], night = false, him: Slipped | null = null): void {
+  /**
+   * Puts the window of the pixel art of `from` (`corner`, `span`, its px) over the whole of `to`, in these colours, `slide`
+   * px of `to` aside: a part of a px, which the px lying across two of the art take.
+   */
+  enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, at: [number, number], span: [number, number], slide: [number, number], night = false, him: Slipped | null = null): void {
     const { width: w, height: h } = to.canvas, card = this.card;
     if (!card || card.gl.isContextLost()) {
       if (!night) this.byHand(from, from.canvas.width, from.canvas.height);
       to.imageSmoothingEnabled = false;
-      to.drawImage(from.canvas, corner[0], corner[1], span[0], span[1], 0, 0, w, h);
+      // by whole px: each block would round by itself, and shift by one px against the next
+      to.drawImage(from.canvas, at[0], at[1], span[0], span[1], 0, 0, w, h);
       return;
     }
-    // by whole px of the page, like the land
-    const times = w / span[0], place = (at: number, by: number, from: number) => Math.round((at + by - from) * times) / times + from - at;
-    const slip: [number, number] = him ? [place(him.x, him.dx, corner[0]), place(him.y, him.dy, corner[1])] : [0, 0];
+    const times = w / span[0], corner = [at[0] - slide[0] / times, at[1] - slide[1] / times];
+    // on whole px of the page when the land is
+    const place = (at: number, by: number, from: number, slide: number) => slide ? by : Math.round((at + by - from) * times) / times + from - at;
+    const slip: [number, number] = him ? [place(him.x, him.dx, corner[0], slide[0]), place(him.y, him.dy, corner[1], slide[1])] : [0, 0];
     if (him) upload(card.gl, card.body, him.mask);
     this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])], at: him ? [him.x, him.y, him.mask.width, him.mask.height] : [0, 0, 0, 0], slip, asIs: night ? 1 : 0 }, { body: card.body });
     to.drawImage(card.canvas, 0, 0);

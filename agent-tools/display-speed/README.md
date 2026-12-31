@@ -10,6 +10,7 @@ Method and lessons: [../skills/measure-speed.md](../skills/measure-speed.md). `<
 | `stutter.py` | late pictures, back-and-forths, jolts of a walk | `stutter.py <out> <case>...` | works |
 | `flicker.py` | flicker between captures of `FLICK=1` | `flicker.py <out> <case>...` | works |
 | `dungeonWalk.ts` | the same walk in the dungeon demo (server running) | `dungeonWalk.ts <out> [url]` | not tried |
+| `scroll.ts` | is the scrolling even: px of each step, land and player, walking and running (about 40 s a look) | `scroll.ts <save.json> [--look=extra,fine] [--zoom=1] [--go=run-side] [--keep=<file>] [--worker=<file>]` | works |
 | `lateCalls.ts` | draw loops with late calls, no browser | `lateCalls.ts [old drawLoop.ts]` | works |
 | `ticks.ts` | ms a rules tick on a save, hash of the result | `ticks.ts <save> [ticks]` | works |
 | `profile.py` | sums a `.cpuprofile` by function (rules stacks only) | `profile.py <folder> <ticks>` | not tried |

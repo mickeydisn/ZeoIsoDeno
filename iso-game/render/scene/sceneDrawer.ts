@@ -379,7 +379,7 @@ export class SceneDrawer {
     const goes = more || beaming || this.glide.moving(now) || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
     const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
-    this.at = this.followed ? 0 : Math.min(later, this.art.due, this.sprites.atlas.due);
+    this.at = this.followed ? 0 : Math.min(later, this.art.due, this.picture.due, this.sprites.atlas.due);
   }
 
   private body(screen: SceneScreen): [number, number, number, number] | null {

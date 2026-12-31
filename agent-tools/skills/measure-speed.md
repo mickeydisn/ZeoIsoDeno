@@ -11,6 +11,7 @@ description: Use when the task is about smoothness, frame rate, stutter, flicker
 | Command (`deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/...`) | Does |
 |---|---|
 | `lag.ts <out> <save.json> <light\|extra\|empty> <walk\|still> [tag]` | **display speed**: late pictures of a save and what ran in them, headless browser, about 100 s |
+| `scroll.ts <save.json> [--look=] [--zoom=] [--go=]` | **scrolling that jumps** without lag: `uneven` must stay near 0; `--keep` then `--worker` compare before and after |
 | `ticks.ts <save> [ticks]` | ms a rules tick, hash of the final state (seconds) |
 | `lateCalls.ts [old drawLoop.ts]` | page and worker loops with late calls, no browser |
 | `walk.ts <out> pixel:off:60:1 ...` | walk in the real page (opens a browser, only when asked) |
@@ -31,6 +32,7 @@ Traps met:
 - Hiding the panels hides the canvas too unless it is set visible again; the small map moves on its own, hide it.
 - The screen ratio of the capture must give one px of it for one of the canvas (`canvasRatio`), else it resamples.
 - Effects off and reduced motion, or light and swaying trees drown the measure. The game is not paused: people move.
+- The picture slides by parts of a px: blocks are placed to a part of a px, and a straight edge says nothing along itself.
 - Finding each block's move by itself (on every third px) gave false alarms: take the move of the whole picture first.
 
 ## Lessons

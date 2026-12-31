@@ -26,7 +26,7 @@ export class ArtZoom {
    */
   screen(now: number, view: IsoView, css: { w: number; h: number }, ratio: number, full: number, width: number): ArtWindow {
     const { w, h } = css;
-    const window = (n: number) => artWindow(view, w, h, full / 2 ** n), per = (n: number) => full / 2 ** n / view.zoom / ratio;
+    const window = (n: number) => artWindow(view, w, h, full / 2 ** n, width), per = (n: number) => full / 2 ** n / view.zoom / ratio;
     if (view.zoom !== this.zoom) this.zoom = view.zoom, this.zoomedAt = now;
     this.due = Infinity;
     if (this.halved < 0) { for (this.halved = 0; per(this.halved) > MOST;) this.halved++; }
@@ -40,11 +40,6 @@ export class ArtZoom {
       else if (this.ground.prepare(window(n).screen)) this.halved = n;
       else this.due = 0;
     }
-    // the picture slides by whole px of the canvas: else, enlarged by a factor not whole, its blocks round one by one
-    // to the canvas's px and shift by 1 px against one another while walking
-    const at = window(this.halved), { screen: { ox, oy }, from, span } = at, times = width / span[0];
-    const snap = (o: number, f: number) => o - Math.round((o - f) * times) / times;
-    at.from = [snap(ox, from[0]), snap(oy, from[1])];
-    return at;
+    return window(this.halved);
   }
 }

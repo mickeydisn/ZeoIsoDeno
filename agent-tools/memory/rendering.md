@@ -3,8 +3,16 @@
 How to measure and its pitfalls: `../skills/measure-speed.md`.
 
 ## How the picture is built
-- In light, medium and pixel art the picture is made of large px then slid by screen px (snap: `onPx` in `iso-game/render/scene/camera/screen.ts`). Anything snapped
+- In light, medium and pixel art the picture is made of large px (snap: `onPx` in `iso-game/render/scene/camera/screen.ts`), then enlarged. Anything snapped
   to large px beside it trembles; the player is laid apart (`iso-game/render/scene/camera/slip.ts`).
+- **Rounding judder** (saccade d'arrondi; 12-31): the finished picture was laid on whole px of the canvas, so an even walk went
+  3.33, 3.33, 3.33, 2.67 px. Rule: pieces are placed on whole px of the picture, never the camera; the px part left moves the
+  *finished* picture, all of it at once (`slide` in `sheets/pictureCanvas.ts`; in the shader of `effects/palette.ts` for pixel
+  art, which only mixes the px across two of the art). A view still for 150 ms goes back on whole px, sharp.
+  Never round the camera, nor blocks one by one after the slide: the first jumps, the second shifts them apart.
+  Proof: `display-speed/scroll.ts` (`uneven` near 0) and `checks/pixelShift.ts` (`OK`).
+- **Player behind something**: one soft window round him (`light/seeThrough.ts`), whatever is in front and in every look:
+  what was painted before him is laid back over the rest. No block is chosen, none has an alpha for it. Only he opens it.
 - Camera and player are sent with their time and drawn about one picture later, between two known places
   (`iso-game/render/scene/camera/glide.ts`).
 - Long page work (rules tick, to-do line) goes after the picture is sent, one per frame (`libs/web/gameUi/play/screen/turns.ts`).

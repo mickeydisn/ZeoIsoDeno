@@ -2,7 +2,7 @@
  * Do blocks shift against one another while walking? Walks a save in headless Chrome, takes consecutive frames, and
  * compares the still blocks of each pair with the one move of the whole picture (pixelShift.py, needs numpy and Pillow).
  * Command: deno run -A --no-lock --no-check --config deno.json agent-tools/checks/pixelShift.ts <save.json>
- *          [--look=extra,light] [--zoom=0.5,0.75,1] [--seconds=3] [--out=<folder outside the repo>]
+ *          [--look=extra,light] [--zoom=0.5,0.75,1] [--seconds=3] [--out=<folder outside the repo>] [--worker=<drawing worker kept by scroll.ts --keep>]
  * Output: one line per look and zoom, "OK" or "SHIFT ... by (dx,dy) px"; exit code 1 if not all OK. Frames in <out>.
  */
 import { fromFileUrl } from "jsr:@std/path@1";
@@ -16,6 +16,7 @@ if (!save) throw new Error("usage: pixelShift.ts <save.json> [--look=extra,light
 const looks = option("look", "extra,light").split(","), zooms = option("zoom", "0.5,0.75,1").split(",").map(Number), seconds = Number(option("seconds", "3"));
 const out = option("out", "") || await Deno.makeTempDir({ prefix: "pixelShift-" });
 Deno.mkdirSync(out, { recursive: true });
+const worker = option("worker", "") && Deno.readTextFileSync(option("worker", ""));
 
 const file = JSON.parse(Deno.readTextFileSync(save)), kept = file.save ?? file.content.save;
 const text = typeof kept === "string" ? kept : JSON.stringify(kept);
@@ -38,6 +39,13 @@ try {
     const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
     // one px of the screenshot for one of the page's canvas, on a screen of ratio 2: else the capture resamples
     await page.setViewport({ width: 1200, height: 800, deviceScaleFactor: canvasRatio(definition, 2) });
+    if (worker) {
+      await page.setRequestInterception(true);
+      page.on("request", (r) => {
+        if (!new URL(r.url()).pathname.endsWith("/sceneWorker.ts")) return void r.continue();
+        r.respond({ status: 200, contentType: "text/javascript", headers: { "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Opener-Policy": "same-origin" }, body: worker });
+      });
+    }
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await page.evaluateOnNewDocument((id: string, code: string, text: string, look: string) => {
       if (sessionStorage.getItem("shift")) return;
