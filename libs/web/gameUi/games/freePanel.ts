@@ -24,7 +24,7 @@ export function freePanel(host: HTMLElement, session: () => GameSession | null, 
     return "";
   });
   const root = h("div", { class: "free-panel ui ui-box", hidden: true },
-    h("b", { class: "gold" }, "Tout débloqué "), items,
+    h("b", {}, "Tout débloqué "), items,
     act("+ 5 habitants", (s) => (welcome(s, 5) ? "" : "Pose d'abord un bâtiment.")),
     h("div", {}, note), list);
   host.append(root);

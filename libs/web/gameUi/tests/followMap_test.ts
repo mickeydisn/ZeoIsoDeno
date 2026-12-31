@@ -4,7 +4,7 @@ import type { Placed } from "@iso-engine/game/types.ts";
 import { areaSize, revealed, sight } from "@iso-engine/game/land/fog.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 import { toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { fit, footprint, fromMap, groundColor, groundUnder, landOf, marksOf, nextZoom, onEdge, oreColor, plateKey, toMap, zoomOf } from "../map/followMath.ts";
+import { around, fit, footprint, frameOn, fromMap, groundColor, groundUnder, landOf, mainGroup, marksOf, nextZoom, onEdge, oreColor, plateKey, toMap, zoomOf } from "../map/followMath.ts";
 
 const close = (a: { x: number; y: number }, x: number, y: number) => (assertAlmostEquals(a.x, x, 1e-6), assertAlmostEquals(a.y, y, 1e-6));
 
@@ -82,4 +82,15 @@ Deno.test("small map: the fog read once says the same as asked point by point", 
 
 Deno.test("maps: a click gives back the tile drawn there", () => {
   for (const k of [0.4, 3, 12]) for (const [x, y] of [[0, 0], [31, -8], [-120, 45]]) close(fromMap(toMap(x, y, k).x, toMap(x, y, k).y, k), x, y);
+});
+
+Deno.test("maps: framed on the box of the main land, a far spot not counted", () => {
+  const land = [{ x: 64, y: 0, side: 32 }, { x: 96, y: 0, side: 32 }], far = { x: 960, y: 0, side: 32 };
+  const view = frameOn(around([...land, far], { x: 70, y: 5 }), 800, 600, 12, 0);
+  assertEquals(view, fit(land, 800, 600));
+  const edge = [[64, 0], [128, 32], [128, 0], [64, 32]].map(([x, y]) => toMap(x - view.x, y - view.y, view.k));
+  assertAlmostEquals(Math.max(...edge.map((p) => p.x)), -Math.min(...edge.map((p) => p.x)), 1e-6);
+  assertEquals(frameOn([{ x: 3, y: 3, side: 1 }], 800, 600, 8).k, 8);
+  // the buildings: the town, not the post far away
+  assertEquals(mainGroup([{ x: 900, y: 0 }, { x: 0, y: 0 }, { x: 70, y: 3 }]).map((a) => a.x), [0, 70]);
 });

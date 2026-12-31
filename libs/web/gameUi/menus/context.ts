@@ -9,7 +9,7 @@ import type { Store } from "../games/session.ts";
 
 /** The state and the functions the screens of the menus share (menus/*.ts). Filled by mountMenus. */
 export type View = "loading" | "title" | "story" | "pause" | "none";
-export type Modal = "settings" | "livre" | "saves" | "games" | "page" | null;
+export type Modal = "settings" | "livre" | "saves" | "page" | null;
 
 export interface MenuCtx {
   askLoad: (text: string, what: string, back?: () => void) => void;
@@ -20,6 +20,8 @@ export interface MenuCtx {
   direct: boolean;
   drawKeys: () => void;
   endStory: () => void;
+  /** "Exporter" and "Importer"; `back`: where a file the player does not load returns. */
+  filesRow: (back: () => void) => HTMLElement;
   enterGame: () => void;
   fromGame: boolean;
   head: (text: string) => HTMLElement;
@@ -71,5 +73,7 @@ export interface MenuCtx {
   toast: HTMLElement;
   view: View;
   wanted: boolean;
+  /** Runs `then` once the rules are read. */
+  withRules: (then: () => void) => void;
   worldId: () => string;
 }

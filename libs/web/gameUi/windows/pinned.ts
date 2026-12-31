@@ -5,6 +5,7 @@
  */
 import { h } from "../../dom.ts";
 import { itemPicture } from "../kit/goods.ts";
+import { bareButton } from "../kit/pieces.ts";
 
 export const GOALS = [20, 50, 100, 200, 500, 1000, 5000];
 
@@ -14,7 +15,7 @@ export function nextGoal(have: number, now = 0): number {
 }
 
 export class PinnedGoal {
-  readonly root = h("button", { type: "button", class: "pinned ui-box", hidden: true, title: "Clic : viser plus haut · Clic droit : retirer" });
+  readonly root = bareButton({ class: "pinned ui-box", hidden: true, title: "Clic : viser plus haut · Clic droit : retirer" });
   private item = "";
   private name = "";
   private goal = 0;

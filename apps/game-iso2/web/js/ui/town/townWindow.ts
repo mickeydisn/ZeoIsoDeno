@@ -14,7 +14,7 @@ import { Keeper, type Town, type TownHooks } from "./common.ts";
 import { productionTab } from "./productionTab.ts";
 import { rankTab } from "./rankTab.ts";
 import { summaryTab } from "./summaryTab.ts";
-import { EXTRA_TABS, type TownTabDef } from "./tabs.ts";
+import { extraTabs, type TownTabDef } from "./tabs.ts";
 import { townsTab } from "./townsTab.ts";
 
 export type { TownHooks } from "./common.ts";
@@ -34,7 +34,7 @@ export class TownWindow implements Town {
   private forced = true;
   private root: HTMLElement;
 
-  constructor(readonly hooks: TownHooks, extra: TownTabDef[] = EXTRA_TABS) {
+  constructor(readonly hooks: TownHooks, extra: TownTabDef[] = extraTabs((ids) => hooks.send(ids))) {
     this.defs = [summaryTab(this), ...extra, productionTab(this), rankTab(this), townsTab(this)];
     for (const { id } of this.defs) this.panels.set(id, h("div", { class: "ui-stack", dataset: { panel: id }, attrs: { role: "tabpanel" } }));
     this.root = h("div", { class: "town" }, this.tabs, ...this.panels.values(), this.foot);

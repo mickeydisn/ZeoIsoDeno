@@ -5,7 +5,7 @@ import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { HOME, planetOf } from "@iso-engine/game/land/planets.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { itemPicture } from "../kit/goods.ts";
-import { button, cols, note, row, table, title } from "../kit/pieces.ts";
+import { button, cols, note, pickButton, row, table, textField, title } from "../kit/pieces.ts";
 import { campLacks, cargoSize, firstCargo, reserves, worldCards } from "./travelData.ts";
 
 let chosen = "";
@@ -32,14 +32,14 @@ export const travelWindow: WindowDef = {
     return [
       title("Partir vers..."),
       cols(2, ...cards.map((c) =>
-        h("button", { type: "button", class: `ui-pick${c.id === chosen ? " on" : ""}`, disabled: c.here, dataset: { choose: c.id }, onclick: () => (chosen = c.id, again()) },
-          h("b", {}, c.name), h("small", {}, c.text), ...c.notes.map((n) => h("small", { class: "gold" }, n)), c.here ? h("small", { class: "ok" }, "Tu es ici") : null))),
+        pickButton({ class: c.id === chosen ? "on" : "", disabled: c.here, dataset: { choose: c.id }, onclick: () => (chosen = c.id, again()) },
+          h("b", {}, c.name), h("small", {}, c.text), ...c.notes.map((n) => h("small", { class: "warn" }, n)), c.here ? h("small", { class: "ok" }, "Tu es ici") : null))),
       title(`La soute (${cargoSize(cargo)} / ${t.cargo} pièces)`),
       first && to ? button({ text: "Charger un premier camp", data: { k: "travel:kit" }, press: () => (load.clear(), firstCargo(state, rules, to.id).forEach((x) => load.set(x.id, x.n)), again()) }) : null,
-      lacks.length ? note(`Pour un premier camp, il manque : ${lacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ")}.`, "bad") : null,
+      lacks.length ? note(`Pour un premier camp, il manque : ${lacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ")}.`, "warn") : null,
       note("Prises dans tes réserves et le pas de tir."),
       table("calc(22 * var(--u)) minmax(0, 1fr) auto calc(70 * var(--u))", ["", "Bien", "En réserve", "Emporter"], ...reserves(state, rules).map((st) => {
-        const box = h("input", { type: "number", class: "ui-field", value: String(load.get(st.id) ?? 0), attrs: { min: "0", max: String(st.n), "aria-label": nameOf(rules, st.id) }, dataset: { item: st.id } }) as HTMLInputElement;
+        const box = textField({ type: "number", value: String(load.get(st.id) ?? 0), attrs: { min: "0", max: String(st.n), "aria-label": nameOf(rules, st.id) }, dataset: { item: st.id } });
         box.addEventListener("change", () => {
           load.set(st.id, Math.max(0, Math.min(st.n, Math.floor(Number(box.value) || 0))));
           box.blur();

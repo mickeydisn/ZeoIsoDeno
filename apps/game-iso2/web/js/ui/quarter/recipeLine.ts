@@ -11,17 +11,18 @@ import { tickedBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/types.ts";
 import { missingInput, outputRoom } from "@iso-engine/game/work/workshops.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
+import { levelOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { limitText } from "./growOrder.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { bar, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, bareButton, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "../parts/win.ts";
 import { recipePicker } from "./workControls.ts";
 
-const COLOR: Record<Tone, string> = { run: "ok", full: "gold", miss: "bad", off: "off" };
+const COLOR: Record<Tone, string> = { run: "ok", full: "dim", miss: "warn", off: "off" };
 
-/** Green: it works. Gold: enough in the reserves. Red: the player has to act. Grey: switched off. */
+/** Green: it works. Grey: enough in the reserves, or switched off. Amber: the player has to act. */
 export type Tone = "run" | "full" | "miss" | "off";
 
 export interface Line extends ProductLimit {
@@ -43,6 +44,8 @@ export interface PartModel {
   /** Said when it makes nothing that has a line (a school, a relay, a shop). */
   words: string;
   fix: Repair | null;
+  /** Its reason only waits (grey, as in the troubles): it is not stopped. */
+  waits: boolean;
   /** What it holds that no line shows: still to be taken. */
   left: Stack[];
 }
@@ -68,8 +71,8 @@ export function partModel(v: Win, q: Placed): PartModel {
     // the batch that runs has taken its materials already
     if (tone === "run" && w && !(now && q.cycle !== undefined)) {
       const lack = missingInput(q, w);
-      if (lack) tone = "miss", words = `Manque : ${nameOf(rules, lack).toLowerCase()}`;
-      else if (!outputRoom(q, w)) tone = "miss", words = "Sortie pleine";
+      if (lack) tone = "miss", words = `Il manque : ${nameOf(rules, lack).toLowerCase()}`;
+      else if (!outputRoom(q, w)) tone = "miss", words = "Plus de place pour ranger";
     }
     return { ...l, out: w?.out[0] ?? { id: item, n: 1 }, in: w?.in ?? [], by: w && w.byCap !== undefined ? w.out.slice(1) : [], w, tone, words, fix: null };
   });
@@ -78,10 +81,10 @@ export function partModel(v: Win, q: Placed): PartModel {
   const fix = stuck && f?.why ? repairOf(s, rules, f, q) : null;
   if (blocked) blocked.fix = fix;
   const shown = new Set(lines.flatMap((l) => [l.out.id, ...l.by.map((o) => o.id)]));
-  return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
+  return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, waits: !nobody && !!why && levelOf(f!.why!.code) === "grey", left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
 }
 
-function fixButton(v: Win, fix: Repair): HTMLElement {
+export function fixButton(v: Win, fix: Repair): HTMLElement {
   return button({ text: fix.label, mini: true, kind: "go", press: () => {
     runFix(fix.fix, v.on);
     // what is now in hand is used on the ground: the window leaves the way
@@ -108,8 +111,8 @@ function line(v: Win, q: Placed, l: Line): HTMLElement {
     h("span", { class: "bw-ins" }, ...inputs),
     h("span", { class: "ui-arrow" }, l.in.length ? "→" : ""),
     square({ id: l.item, title: made, n: l.out.n > 1 ? l.out.n : undefined, data: { do: `more:${l.item}` } }),
-    h("button", { type: "button", class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
-      h("b", { class: l.tone === "full" ? "ui-num gold" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
+    bareButton({ class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
+      h("b", { class: l.tone === "full" ? "ui-num dim" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
     said(v, l.words, l.fix));
 }
 

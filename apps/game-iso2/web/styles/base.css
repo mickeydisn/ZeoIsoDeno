@@ -4,7 +4,7 @@ body {
   height: 100vh;
   overflow: hidden;
   margin: 0;
-  background-color: #3a3a3a;
+  background-color: var(--pg-c-3a3a3a);
   color: white;
   display: flex;
 
@@ -29,7 +29,7 @@ ul, li {
 
 pre {
   text-wrap-mode: wrap;
-  font-size: 0.8rem;
+  font-size: var(--pg-fs-0p8rem);
 }
 
 /* ------------------ */
@@ -46,11 +46,11 @@ pre {
   position: fixed;
   top: 10px;
   right: 10px;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--pg-rgb-rgba-0-0-0-0-7);
   color: white;
   padding: 5px 10px;
   font-family: monospace;
-  font-size: 11px;
+  font-size: var(--pg-fs-11px);
 }
 
 /* The map is wider than a phone: it is clipped, so it never widens the page (panels stay on screen). */

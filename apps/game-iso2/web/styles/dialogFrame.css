@@ -34,7 +34,7 @@ dialog {
       gap: .2rem;
     }
     > div {
-      background-color: #3A3A3AAA;
+      background-color: var(--pg-c-3a3a3aaa);
     }
 
      ul > li {

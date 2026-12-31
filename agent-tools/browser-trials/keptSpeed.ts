@@ -64,7 +64,7 @@ try {
     await wait(1200);
     save.world.id = await p.ask("__jeu.worldId()");
     await Deno.writeTextFile(file, JSON.stringify(save));
-    await p.click("Sauvegardes");
+    await p.click("Parties");
     await wait(300);
     await (await p.page.$("[data-do=file]")).uploadFile(file);
     await wait(600);

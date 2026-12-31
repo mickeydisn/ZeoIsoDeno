@@ -7,6 +7,7 @@
  */
 
 import { dialogs } from "../../dialog.ts";
+import { assetPreviewLoader } from "../assetPreview.ts";
 import type { BuildingTileConf } from "@iso-game/protocol/index.ts";
 import { fetchFullConfig } from "./fetch.ts";
 import { syntaxHighlightJson } from "./utils.ts";
@@ -31,28 +32,12 @@ export async function openJsonDialog(configId: string): Promise<void> {
 
   // Load Image Previews for Assets
 
-  let currentBlobUrl: string | null = null;
+  const loadPreview = state.handler && assetPreviewLoader(state.handler);
 
   faceContainer.querySelectorAll("li.images-item").forEach((item) => {
     const imageName = item.getAttribute("data-image-name") || "";
-    if (!state.handler) return;
-    state.handler.sendMessageWithResponse({
-      action: "getAsset",
-      assetId: imageName + "_NE",
-    }).then((data: any) => {
-      const newUrl = data?.result?.blobUrl;
-      if (!newUrl) return;
-
-      const img = new Image();
-      img.onload = () => {
-        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-        currentBlobUrl = newUrl;
-      };
-      img.src = newUrl;
-      img.classList.add("asset-preview-img");
-      item.innerHTML = "";
-      item.appendChild(img);
-    });
+    if (!loadPreview) return;
+    loadPreview(item, imageName);
     /*
     item.addEventListener("click", () => {
       gameWorker.postMessage(msgToWorker.setActiveAsset({

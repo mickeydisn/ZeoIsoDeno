@@ -9,7 +9,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { depotFor, type Page, type Panel, stationAt, stopsList } from "./panel.ts";
 import { pickStation } from "./newLine.ts";
 import { lineState, ribbon } from "./ribbon.ts";
-import { act, colourOf, lookAt, monoOf, part, rename } from "./shared.ts";
+import { act, colourOf, lineName, lookAt, monoOf, part, rename } from "./shared.ts";
 import { goodsAt, held, stationPicture } from "./stationGoods.ts";
 import { places } from "./places.ts";
 import { trainCard } from "./trainViews.ts";
@@ -92,7 +92,7 @@ export function lineView(v: Panel, l: MonoLine): Page {
   ];
   return {
     body: [
-      part("top", row(act("‹ Trajets", "back", () => v.set({ view: "depot", tab: "lines" })), rename(v, "line", l.id, l.name), lineState(m, l))),
+      part("top", row(act("‹ Trajets", "back", () => v.set({ view: "depot", tab: "lines" })), rename(v, "line", l.id, lineName(v.rules, m, l)), lineState(m, l))),
       part("rib", h("div", { class: "ui-well", style: { "--c": colourOf(l) } }, ribbon(v, l))),
       title("Où est la marchandise"), ...stock(v, l),
       choices([{ id: "stops", label: "Arrêts" }, { id: "its", label: `Trains (${trains.length})` }], ui.sub === "stops" ? "stops" : "its", (id) => v.set({ sub: id === "stops" ? "stops" : "trains" }), "tab"),

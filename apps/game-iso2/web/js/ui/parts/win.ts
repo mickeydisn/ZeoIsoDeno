@@ -21,11 +21,11 @@ export interface Ui {
   /** The blocks of a quarter shown, and how many one gesture orders. */
   filter: "" | "u" | "c" | "b" | "d";
   lot: number;
-  /** The closed blocks of a quarter are unfolded. */
-  shut: boolean;
+  /** The folded lines the player unfolded (quarter/foldBlock.ts). */
+  open: string[];
 }
 
-export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, names: false, filter: "", lot: 1, shut: false });
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, kindAge: null, item: null, sure: null, names: false, filter: "", lot: 1, open: [] });
 
 export interface Win {
   s: GameState;

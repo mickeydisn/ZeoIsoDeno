@@ -6,12 +6,12 @@ import { buildResearch } from "@iso-engine/game/rules/lookup.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
-import { type GroupPieces, groupPieces, piecesLine, studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
+import { type GroupPieces, bringsLine, groupPieces, studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import { canPlace } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { button, choices, note, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, choices, note, row, stack, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";
@@ -54,10 +54,10 @@ const monumentNote = (b: BuildDef): string | null =>
 /** The most open pieces named: the closed ones are all told. */
 const NAMES = 8;
 
-/** The pieces of the quarter in hand: the open ones, then those that wait for a research, greyed. */
+/** The buildings of the quarter in hand: the open ones, then those that wait for a research, greyed. */
 function piecesList(rules: Rules, { open, shut }: GroupPieces): HTMLElement {
   const item = (text: string, more: Record<string, unknown> = {}) => h("span", { attrs: { role: "listitem" }, ...more }, text);
-  return h("div", { class: "ui-key pieces", attrs: { role: "list", "aria-label": "Morceaux" } },
+  return h("div", { class: "ui-key pieces", attrs: { role: "list", "aria-label": "Bâtiments" } },
     ...open.slice(0, NAMES).map((k) => item(k.name)),
     ...(open.length > NAMES ? [item(`et ${open.length - NAMES} autres`, { title: open.slice(NAMES).map((k) => k.name).join(", ") })] : []),
     ...shut.map((k) => h("span", { class: "unsearched", title: `${k.name} : ${studyText(rules, k.unlock!)}`, attrs: { role: "listitem" } }, icon("lock"), k.name)));
@@ -103,7 +103,7 @@ export class BuildStrip implements StripDef {
       if (line) line.scrollLeft = line.scrollTop = 0;
     }, "cat");
     have.forEach((t, i) => ((tabs.children[i] as HTMLElement).dataset.holds = shown(m, t.id).join(" ")));
-    const find = h("input", { type: "text", class: "ui-field find", value: this.search, attrs: { placeholder: "Chercher", "aria-label": "Nom du bâtiment" }, oninput: (e: Event) => {
+    const find = textField({ type: "text", class: "find", value: this.search, attrs: { placeholder: "Chercher", "aria-label": "Nom du bâtiment" }, oninput: (e: Event) => {
       this.search = (e.target as HTMLInputElement).value;
       again();
     } });
@@ -117,9 +117,9 @@ export class BuildStrip implements StripDef {
 
   /** An open building: what it asks, what it is for, all of it on hover. */
   private open(v: StripView, b: BuildDef, shape: "big" | "line", said: string | null, press = () => v.on.build(b.id)): HTMLElement {
-    const { s, rules } = v, lacks = missing(s, rules, b.cost), pieces = groupPieces(b, s.unlocks), line = piecesLine(pieces);
-    const about = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, monumentNote(b), line || null, line ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
-    return tile({ name: b.name, picture: picture(buildPicture(b, s.age)), note: line || said, cost: price(rules, b.cost, { s, most: 4 }), data: { card: b.id }, on: v.tool === b.id, title: about, shape, press });
+    const { s, rules } = v, lacks = missing(s, rules, b.cost), pieces = groupPieces(b, s.unlocks), brings = bringsLine(pieces);
+    const about = [b.name, b.grows ? `Âge ${b.age}, peut grandir` : null, monumentNote(b), brings ? `Apporte : ${brings}` : null, pieces.shut.length ? `À rechercher : ${pieces.shut.map((k) => k.name).join(", ")}` : null, lacks, lacks && "Les villageois apporteront le reste"].filter(Boolean).join(". ");
+    return tile({ name: b.name, picture: picture(buildPicture(b, s.age)), note: brings || said, cost: price(rules, b.cost, { s, most: 4 }), data: { card: b.id }, on: v.tool === b.id, title: about, shape, press });
   }
 
   /** The event opens the researches (menus.ts), which closes this bar; nowhere to go: the reason is said. */
@@ -154,10 +154,10 @@ export class BuildStrip implements StripDef {
     };
     const held = v.tool === big?.id ? groupPieces(big!, v.s.unlocks) : null;
     return h("section", { class: "fam", dataset: { family: f.id, holds: all.map((x) => x.b.id).join(" ") } },
-      row(h("b", { class: "gold" }, f.label), h("small", { class: "ui-cut", title: f.purpose }, f.purpose)),
+      row(h("b", {}, f.label), h("small", { class: "ui-cut", title: f.purpose }, f.purpose)),
       big ? this.open(v, big, "big", monumentNote(big)) : this.shut(v, next, "big"),
       all.length < 2 ? note(`Âge ${all[0].b.age}`) : h("div", { class: "ages" }, ...all.map(age)),
-      held && piecesLine(held) ? piecesList(v.rules, held) : null);
+      held?.shut.length ? piecesList(v.rules, held) : null);
   }
 
   /** A group of a tab: lying tiles, the monuments first with what they are for. */

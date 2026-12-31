@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** Goods: a square with its picture and its count, as in a bag; and prices, green when the bag holds them, red when not. */
+/** Goods: a square with its picture and its count, as in a bag; and prices, green when the bag holds them, dimmed with held/asked when not. */
 import { h } from "../../dom.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
@@ -18,7 +18,7 @@ export interface Square {
   /** Top left. */
   badge?: string;
   on?: boolean;
-  /** off (grey), yes (taken), short (red count), down (the stock falls). */
+  /** off (grey), yes (taken), short (not enough: dimmed), down (the stock falls). */
   cls?: string;
   disabled?: boolean;
   data?: Record<string, string>;
@@ -61,7 +61,7 @@ export function price(rules: Rules, cost: Stack[], o: PriceOptions = {}): HTMLEl
   const list = o.most && cost.length > o.most ? [...cost].sort((a, b) => Number(short(b)) - Number(short(a))).slice(0, o.most - 1) : cost;
   return h("span", { class: "ui-price" }, o.text ? h("span", {}, o.text) : null, ...list.map((c) => {
     const said = `${nameOf(rules, c.id)} : ${owned ? `${owned(c.id)} sur ` : ""}${c.n}`;
-    return h("span", { class: !owned ? "" : short(c) ? "bad" : "ok", title: said, attrs: { role: "img", "aria-label": said } }, itemPicture(c.id), String(c.n));
+    return h("span", { class: !owned ? "" : short(c) ? "short" : "ok", title: said, attrs: { role: "img", "aria-label": said } }, itemPicture(c.id), short(c) ? `${owned!(c.id)}/${c.n}` : String(c.n));
   }), list.length < cost.length ? h("span", {}, `+${cost.length - list.length}`) : null);
 }
 

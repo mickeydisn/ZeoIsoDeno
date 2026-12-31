@@ -8,7 +8,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { closeButton } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
-import { type Box, inside, isSmall, placeNew } from "./place.ts";
+import { besideColumn, type Box, inside, isSmall, placeNew } from "./place.ts";
 
 /** Small (one thing), medium, large (a table), whole: all the room between the bars. */
 export type FrameSize = "s" | "m" | "l" | "whole";
@@ -17,8 +17,6 @@ export interface FrameOptions {
   title: string;
   icon: IconName | HTMLElement;
   size: FrameSize;
-  /** Opens at that edge, so that what it speaks of stays in sight. */
-  aside?: "left" | "right";
   onClose?: () => void;
 }
 
@@ -66,7 +64,7 @@ export class Frames {
   changed: (id: string, open: boolean) => void = () => {};
 
   /** `area`: the room between the bars, in the page. */
-  constructor(private area: () => Box) {
+  constructor(private area: () => Box & { clear?: number }) {
     this.root.addEventListener("pointerdown", (e) => this.press(e));
     // the world under a window hears nothing
     for (const type of ["pointerdown", "mousedown", "wheel", "contextmenu"]) this.root.addEventListener(type, (e) => e.stopPropagation());
@@ -92,7 +90,7 @@ export class Frames {
     this.root.append(frame.root);
     const { w, h: high } = frame.measure(), kept = this.left.get(id);
     frame.moved = !!kept;
-    frame.put(whole || isSmall(area) ? area : kept ? inside({ ...kept, w, h: high }, area) : placeNew(w, high, area, this.open_.map((f) => f.box), options.aside), area);
+    frame.put(whole || isSmall(area) ? area : kept ? inside({ ...kept, w, h: high }, area) : placeNew(w, high, besideColumn(area, w), this.open_.map((f) => f.box)), area);
     this.open_.push(frame);
     this.order();
     this.changed(id, true);
@@ -125,7 +123,7 @@ export class Frames {
     for (const f of this.open_) {
       const { w, h: high } = f.measure();
       const alone = !f.moved && this.open_.length === 1;
-      f.put(f.options.size === "whole" || isSmall(area) ? area : alone ? placeNew(w, high, area, [], f.options.aside) : inside({ ...f.box, w, h: high }, area), area);
+      f.put(f.options.size === "whole" || isSmall(area) ? area : alone ? placeNew(w, high, besideColumn(area, w), []) : inside({ ...f.box, w, h: high }, area), area);
     }
   }
 

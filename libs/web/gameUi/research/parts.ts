@@ -16,20 +16,19 @@ const SHAPES: Record<Gives | Brings, string> = {
   path: "000010000/000101000/001000100/010010010/100111001/010010010/001000100/000101000/000010000",
   better: "000010000/000111000/001101100/011000110/110000011",
 };
-const COLOUR: Record<Gives, string> = { home: "blue", work: "bad", store: "gold", decor: "dim", global: "ok", quarter: "ok" };
 /** The frame that says "part of a quarter" when nothing else is known. */
 const FRAME = "111111111/100000001/100000001/100000001/100000001/100000001/100000001/100000001/111111111";
 
-function mark(shape: string, colour: string, cls: string, title: string): HTMLElement {
+function mark(shape: string, colour: string, cls: string, title: string, back = "line"): HTMLElement {
   const d = shape.split("/").map((line, y) => [...line].map((c, x) => c === "1" ? `M${x} ${y}h1v1h-1z` : "").join("")).join("");
-  return h("i", { class: cls, title, innerHTML: `<svg class="ui-px" viewBox="-1 -1 11 11" aria-hidden="true"><path fill="var(--line)" d="M-1-1h11v11h-11z"/><path fill="var(--${colour})" d="${d}"/></svg>` });
+  return h("i", { class: cls, title, innerHTML: `<svg class="ui-px" viewBox="-1 -1 11 11" aria-hidden="true"><path fill="var(--${back})" d="M-1-1h11v11h-11z"/><path fill="var(--${colour})" d="${d}"/></svg>` });
 }
 
-/** What a research is: building, path or improvement; gold when it is part of a quarter. */
+/** What a research is: building, path or improvement; dark on light when it is part of a quarter. No hue: those say the state. */
 export const sign = (k: Brings | null, quarter = false): HTMLElement =>
-  mark(k ? SHAPES[k] : quarter ? FRAME : "", quarter ? "gold" : "ink", `kn-sign${k ? ` ${k}` : ""}${quarter ? " inq" : ""}`, [k ? markName(k) : "", quarter ? markName("quarter") : ""].filter(Boolean).join(" · "));
+  mark(k ? SHAPES[k] : quarter ? FRAME : "", quarter ? "line" : "ink", `kn-sign${k ? ` ${k}` : ""}${quarter ? " inq" : ""}`, [k ? markName(k) : "", quarter ? markName("quarter") : ""].filter(Boolean).join(" · "), quarter ? "ink" : "line");
 
 /** The second mark: what it gives. */
-export const givesSign = (g: Gives): HTMLElement => mark(SHAPES[g], COLOUR[g], "kn-gives", givesName(g));
+export const givesSign = (g: Gives): HTMLElement => mark(SHAPES[g], "ink", "kn-gives", givesName(g));
 
 export const chip = (kind: Kind | "plain", text: string): HTMLElement => h("span", { class: `kn-chip st-${kind}` }, text);

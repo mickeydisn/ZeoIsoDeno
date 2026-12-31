@@ -2,222 +2,45 @@
  * `GameScene` for iso: the page keeps land, player and camera and sends the drawing to the worker.
  * A place of the rules is drawn in the middle of its tile (`shift` 0.5).
  */
-import type { SceneItems, SceneMood as MoodShown } from "../../../../../../iso-game/protocol/scene.ts";
-import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";
+import { SceneBase, type SceneIsoParts, type SceneView } from "./sceneBase.ts";
 import { toLand } from "../../../../../../libs/engine/iso/view.ts";
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
-import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
+import type { Citizen, GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../../libs/engine/game/day/weather.ts";
-import type { GameLand } from "../../../../../../libs/engine/generator/map/land.ts";
-import type { Aim, GameScene, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../../libs/web/gameUi/play/world/scene.ts";
+import type { Aim, GameScene, SceneDrawing, SceneMood } from "../../../../../../libs/web/gameUi/play/world/scene.ts";
 import { turns } from "../../../../../../libs/web/gameUi/play/screen/turns.ts";
 import { beastsOf } from "../../../../../../libs/web/gameUi/play/world/beasts.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
-import type { StageMode } from "../../../../../../libs/web/gameUi/menus/stage.ts";
-import { DrawList } from "../../../../../../iso-game/page/drawList.ts";
-import { Effects } from "./effects.ts";
 import { CLIMB } from "../launch/timeline.ts";
 import type { LandIso } from "../land/landIso.ts";
-import { landShown } from "../land/landIso.ts";
 import { aimThings, ringOf } from "../hand/aim.ts";
-import { BeastsIso } from "../people/beasts.ts";
 import { boxOf, brushThings, type Earth, routeThings, squareThings, zoneThings } from "../hand/marks.ts";
 import { nightAt } from "./night.ts";
-import { type Sky, skyHour } from "./skyChoice.ts";
-import { OutingIso } from "../things/outing.ts";
-import { NetworkScene } from "../network/network.ts";
+import { skyHour } from "./skyChoice.ts";
 import { lifted } from "../network/climb.ts";
 import { withRoute } from "../hand/paths.ts";
 import { aimAt, pieceUnder } from "../hand/pointing.ts";
-import { QuarterIndex } from "../growing/quarterUnder.ts";
-import { MayorIso } from "../people/mayorThings.ts";
-import { MayorDrive } from "../../../../../../iso-game/page/mayorPlans.ts";
-import { People } from "../people/people.ts";
-import { Traders } from "../people/traders.ts";
 import { onTrip } from "../../../../../../libs/engine/game/trade/routes.ts";
 import { smokeThings } from "../people/folk.ts";
 import { clockOf } from "../../../../../../libs/engine/game/day/clock.ts";
 import { buildingThings, leftThings } from "../things/stateThings.ts";
-import { Towns, WALK_STEP } from "../things/townThings.ts";
-import { growInWorker, Villages } from "../things/villages.ts";
-import { GrowBlocks } from "../growing/growBlocks.ts";
-import { GrowChoice } from "../growing/growChoice.ts";
-import { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
-import { Growings, growOffPage } from "../../../../../../iso-game/page/growings.ts";
-import { growConfigs } from "../../../../../../libs/web/growConfigs.ts";
-import type { GrowAnswer } from "../../../../../../libs/engine/game/growing/types.ts";
+import { WALK_STEP } from "../things/townThings.ts";
 import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
-import { Walk } from "../people/walk.ts";
 import { deckView } from "../network/decks.ts";
 import type { MonoState } from "../network/mono.ts";
 import { MONO_PICTURES } from "../../../../../../libs/engine/registry/monoLabels.ts";
-import { StationPlace } from "../things/stationPlace.ts";
 import { mapTurn } from "../../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "../hand/groundHand.ts";
-import { TrainLines, type TrainsShown } from "../network/trainLines.ts";
-import { GrowDraw } from "../growing/growDraw.ts";
-import { LandEdits, type TileLevel } from "../land/landEdits.ts";
-import { LandSync } from "../land/landSync.ts";
+import { type TileLevel } from "../land/landEdits.ts";
 import { xy } from "../network/geo.ts";
-import { PlayerBody } from "../people/playerBody.ts";
-import { sceneCamera } from "./sceneCamera.ts";
-import { AREA, AREAS, explored, lampLights, TotemRise } from "./sceneAir.ts";
-import { Underfoot } from "../land/underfoot.ts";
-
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn" | "preload">> & { player: string | undefined };
-
-export interface SceneIsoParts {
-  land: LandIso;
-  models: SceneModels;
-  view: SceneView;
-  box(): { left: number; top: number; width: number; height: number };
-  now?: () => number;
-}
+import { AREA, AREAS, explored, lampLights } from "./sceneAir.ts";
 
 const LEFT_REACH = 40;
 const SLOW = 0.5;
 
-export class SceneIso implements GameScene {
-  mode: StageMode = "free";
-  readonly shift = 0.5;
-  tellHour = false;
-  /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
-  private skyNow: Sky = "normal";
-  private hourNow?: number;
-  get sky(): Sky {
-    return this.skyNow;
-  }
-  /** Lit at once: a paused game (the window of the settings) calls no clock. */
-  set sky(s: Sky) {
-    this.skyNow = s;
-    if (this.hourNow !== undefined) this.mood.clock(this.hourNow, 0);
-  }
-  onFrame: (dt: number) => void = () => {};
-  private works: (() => void)[] = [];
-  later = (work: () => void): void => void this.works.push(work);
-  /** What the window of the trains shows, set by the page; null: closed. */
-  trainsShown: () => TrainsShown | null = () => null;
-  private trainLines = new TrainLines();
+export type { SceneIsoParts, SceneView };
 
-  readonly walk: Walk;
-  private list = new DrawList();
-  private effects = new Effects();
-  private totem = new TotemRise(this.effects);
-  private people = new People();
-  private traders = new Traders();
-  private mayor = new MayorIso();
-  readonly mayorDrive = new MayorDrive(() => new Worker(new URL("/game-iso2/js/play/people/mayorWorker.ts", import.meta.url), { type: "module" }));
-  /** How fast the game goes (0: paused), and its own clock (ms): the trains and boats go by it. */
-  speed: () => number = () => 1;
-  private gameNow = 0;
-  private beasts = new BeastsIso((x, y) => this.underfoot.open(x, y));
-  private outing = new OutingIso();
-  readonly towns = new Towns({
-    wet: (x, y) => this.parts.land.land.wetTile(x, y),
-    level: (x, y) => this.parts.land.levelAt(x, y),
-    dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
-  });
-  private townWait = 0;
-  readonly villages = new Villages(() => this.gradedLand, growInWorker());
-  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, growConfigs);
-  private growOff = growOffPage(() => new Worker(new URL("/game-iso2/js/play/growing/growWorker.ts", import.meta.url), { type: "module" }));
-  readonly choice = new GrowChoice({
-    state: () => this.state(),
-    rules: () => this.rules,
-    ground: (s) => this.gradedLand.view.growLand?.(s),
-    config: (build) => this.growings.config(build),
-    tiles: (id) => this.growings.tiles(id),
-    layout: (config, a) => this.growings.layout(config, a),
-    grow: (ask, done) => this.growOff(ask, done),
-  });
-  readonly blocks = new GrowBlocks({
-    state: () => this.state(),
-    rules: () => this.rules,
-    ground: (s) => this.gradedLand.view.growLand?.(s),
-    grow: (ask, done) => this.growOff(ask, done),
-  });
-  zoneOf: () => { id: number; kind: string | null } | null = () => null;
-  private readonly quarters = new QuarterIndex();
-  coverOf: (quarters: QuarterIndex) => number | null = () => null;
-  tradeOf: () => { post: number; village: string | null } | null = () => null;
-  inHand: () => BuildDef | undefined = () => undefined;
-  grown: (id: number, answer: GrowAnswer) => void = () => {};
-  growFailed: (id: number, units?: { kind: string; n: number }[]) => void = () => {};
-  cutFailed: (id: number, code: string, vars?: Record<string, string | number>) => void = () => {};
-  growRefunded: (id: number, units: { kind: string; n: number }[]) => void = () => {};
-  private middle: Point = { x: 0, y: 0 };
-  private state: () => GameState | null = () => null;
-  private rules: Rules | null = null;
-  private shown: MoodShown = { kind: "mood", night: 0, lights: [] };
-  private sentMood = "";
-  private route: RouteShown | null = null;
-  /** The flags toward which the quarters grow. */
-  readonly flag = new GrowFlag();
-  readonly station = new StationPlace();
-  private net = this.newNetwork();
-  private busy = new Set<number>();
-  private goods: SceneItems | null = null;
-  private slow = 0;
-  private fogKey = "";
-  private storm = false;
-  private tool = false;
-  private now: () => number;
-  private edits: LandEdits;
-  private landSync: LandSync;
-  private underfoot: Underfoot;
-  private body: PlayerBody;
-  private growDraw: GrowDraw;
-
-  constructor(private parts: SceneIsoParts) {
-    parts.view.onDrawn = () => this.camera.pinned?.onPicture();
-    this.now = parts.now ?? (() => performance.now());
-    const { land } = parts;
-    this.land = landShown(() => this.parts.land);
-    this.edits = new LandEdits(parts, this.effects);
-    this.landSync = new LandSync(parts, this.edits, this.list, this.villages, this.towns);
-    this.underfoot = new Underfoot(parts, { state: () => this.state(), rules: () => this.rules, now: () => this.now(), towns: this.towns, villages: this.villages, growings: this.growings, people: this.people });
-    this.walk = new Walk({ level: land.groundAt, wet: this.underfoot.wet, solids: (x, y) => this.underfoot.solids(x, y) });
-    this.body = new PlayerBody(parts, this.walk, this.list, this.effects, (x, y) => this.underfoot.deck(x, y));
-    this.player = this.body.player;
-    this.growDraw = new GrowDraw({
-      parts,
-      list: this.list,
-      growings: this.growings,
-      growOff: this.growOff,
-      choice: this.choice,
-      flag: this.flag,
-      station: this.station,
-      walk: this.walk,
-      quarters: this.quarters,
-      state: () => this.state(),
-      rules: () => this.rules,
-      zoneOf: () => this.zoneOf(),
-      coverOf: (quarters) => this.coverOf(quarters),
-      inHand: () => this.inHand(),
-    });
-    this.camera = sceneCamera(parts, (mouse, me, reach, walls) => this.pick(mouse, me, reach, walls), (seconds) => void (this.body.staying = seconds));
-  }
-
-  readonly player: ScenePlayer;
-  readonly camera: SceneCamera;
-
-  /** Always the land shown now: the controller keeps this very object when the map changes. */
-  readonly land: SceneLand;
-  /** The land with the levels its paths and rails gave it. */
-  get gradedLand(): GameLand {
-    return this.parts.land.land;
-  }
-  cold(at: Point): boolean {
-    return this.parts.land.cold(at);
-  }
-  get models(): SceneModels {
-    return this.parts.models;
-  }
-
-  watch(state: () => GameState | null): void {
-    this.state = state;
-  }
-
+export class SceneIso extends SceneBase implements GameScene {
   /** The view turns by quarter turns round its middle, the player: the world itself does not move. */
   turnView(step: number): void {
     const turn = (this.walk.turn + step + 4) % 4;
@@ -264,10 +87,6 @@ export class SceneIso implements GameScene {
     for (const work of this.works.splice(0)) work();
   }
 
-  private newNetwork(): NetworkScene {
-    return new NetworkScene({ level: (x, y) => this.parts.land.naturalAt(x, y), water: (x, y) => this.parts.land.wetTile(x, y) }, false); // its banks: Banks2D
-  }
-
   /** The page moves something itself, step by step: it must step often. */
   get lively(): boolean {
     return this.effects.playing || this.body.working;
@@ -276,7 +95,6 @@ export class SceneIso implements GameScene {
   act(name: string, seconds: number, at?: Point): void {
     this.body.act(name, seconds, at);
   }
-
 
   readonly draw: SceneDrawing = {
     frame: () => {},
@@ -423,7 +241,6 @@ export class SceneIso implements GameScene {
     this.edits.setLevels(owner, tiles);
   }
 
-
   readonly mood: SceneMood = {
     clock: (hour) => {
       this.hourNow = hour;
@@ -453,7 +270,7 @@ export class SceneIso implements GameScene {
     return this.parts.view.tileUnder(x - box.left, y - box.top);
   }
 
-  private pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim {
+  protected pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim {
     const { view, land } = this.parts;
     return aimAt({
       view,

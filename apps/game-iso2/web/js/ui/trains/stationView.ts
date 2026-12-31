@@ -3,7 +3,7 @@
 import { orderOf } from "../../../../../../libs/engine/game/mono/run.ts";
 import type { Mono, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { platformsOf } from "../../../../../../libs/engine/game/mono/way.ts";
-import { apart, button, grow, note, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, button, grow, note, pickButton, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { type Page, type Panel, stationAt } from "./panel.ts";
@@ -33,7 +33,7 @@ export function stationView(v: Panel, st: MonoStation): Page {
   const goods = goodsAt(v, st), lines = m.lines.filter((l) => l.orders.some((o) => here.has(o.station)));
   const next = coming(v, m, st).map(({ t, said }) => {
     const l = m.lines.find((x) => x.id === t.line);
-    return h("button", { type: "button", class: "ui-pick", dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
+    return pickButton({ dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
       stack(row(dot(l), grow(h("b", {}, t.name)), h("span", { class: "dim" }, said)), drawnTrain(v, t, true)));
   });
   return {

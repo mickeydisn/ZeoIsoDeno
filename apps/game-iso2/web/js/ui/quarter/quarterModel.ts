@@ -44,7 +44,7 @@ export function meters(v: GrowView): Meter[] {
   const q = v.room.quarter!, set = settings(v), { done } = counts(v), family = v.g.family;
   const useful = [...done].reduce((n, [id, m]) => n + (kindOf(v, id) && !kindOf(v, id)!.role && !kindOf(v, id)!.way ? m : 0), 0);
   const court = v.g.kinds.find((k) => k.role === "court" && k.places);
-  const places: Meter = { label: "Places", value: `${q.places.used} / ${q.places.max}`, pips: pips(q.places.max, useful, q.places.used - useful), note: court ? `${court.name} : ${court.places} places de plus` : "" };
+  const places: Meter = { label: "Bâtiments", value: `${q.places.used} / ${q.places.max}`, pips: pips(q.places.max, useful, q.places.used - useful), note: court ? `${court.name} : ${court.places} bâtiments de plus` : "" };
 
   const comfort = v.s.age >= set.from.comfort, cap = family === "harvest" || family === "mine" || family === "farm" ? set.caps.land : set.caps.bonus;
   const sums = new Map<BonusOn, number>(), from: string[] = [];
@@ -57,7 +57,7 @@ export function meters(v: GrowView): Meter[] {
   const best = [...sums].sort((a, b) => b[1] - a[1])[0], worth = best ? Math.min(cap, best[1]) : 0;
   const bonus: Meter = {
     label: "Bonus", value: comfort && best ? `+ ${worth} % ${BONUS_WORDS[best[0]].word}` : "0 %", pips: pips(3, comfort ? Math.ceil(worth / cap * 3) : 0),
-    note: !comfort ? `Les bonus comptent à partir de l’âge ${set.from.comfort}` : from.length ? `${from.join(", ")} · ${cap} % au plus` : `Aucun bloc bonus · ${cap} % au plus`,
+    note: !comfort ? `Les bonus comptent à partir de l’âge ${set.from.comfort}` : from.length ? `${from.join(", ")} · ${cap} % au plus` : `Aucun bâtiment bonus · ${cap} % au plus`,
   };
 
   const need = Math.floor(useful / set.decorPer), have = [...done].reduce((n, [id, m]) => n + (kindOf(v, id)?.role === "decor" ? m : 0), 0);

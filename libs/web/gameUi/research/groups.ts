@@ -77,6 +77,6 @@ export const isOpened = (s: GameState, m: Member): boolean => m.build ? m.build.
 export function groupRule(s: GameState, g: Group): string {
   if (!g.members.length) return "Pas de pièce à part : la recherche ouvre le bâtiment.";
   if (!g.choice) return "Il faut toutes ses pièces.";
-  if (s.unlocks.includes(g.id)) return "Chaque recherche du groupe ajoute ses morceaux.";
+  if (s.unlocks.includes(g.id)) return "Chaque recherche du groupe ajoute ses bâtiments.";
   return g.asksOne ? "Un seul atelier suffit pour l’ouvrir. Le reste est au choix." : "Pas besoin de tout chercher : les pièces sont au choix.";
 }

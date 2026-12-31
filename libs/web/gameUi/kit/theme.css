@@ -21,13 +21,14 @@
   /* texts */
   --ink: #f3ebda;
   --dim: #a5a9b3;
-  --off: #5a6272;
+  --off: #8b93a5;
   --on-gold: #1b1408;
-  /* meanings */
+  /* meanings: gold is the current choice alone, bad a loss or a deletion, warn something to look at; what the player wanted is dim */
   --gold: #eaa53c;
   --gold-well: #33291a;
   --ok: #93cf5e;
   --bad: #f0715a;
+  --warn: #e8d04f;
   --blue: #6db1e8;
   --go: #4c8a3a;
   --go-hi: #74b758;

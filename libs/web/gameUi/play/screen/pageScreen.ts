@@ -20,7 +20,6 @@ import { EndScreen } from "../../launch/endScreen.ts";
 import { launchWindow } from "../../launch/launchWindow.ts";
 import { mapWindow } from "../../map/mapWindow.ts";
 import { FollowMap } from "../../map/followMap.ts";
-import { oneBox } from "../../messages/oneBox.ts";
 import { OutingView } from "../../windows/outingView.ts";
 import { rankBanner } from "../../messages/rankBanner.ts";
 import type { GameSession, SaveTrouble, Store } from "../../games/session.ts";
@@ -151,7 +150,6 @@ export class PageScreen implements PlayScreen {
     this.windows.update(later);
     this.ending.update(state, rules);
     this.cards.update(state, rules, dt, !free && !state.planet && !!this.tutorial?.on);
-    oneBox(this.learning);
   }
 
   outing(o: Outing | null, spot: ReturnType<Spot>, held: number, reward: string): void {

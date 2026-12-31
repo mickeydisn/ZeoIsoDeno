@@ -27,6 +27,9 @@ card per panel: pictures (tabs folded), how to open, files, kit pieces, styles, 
 - "Panneau qui ne s'ouvre pas": the reason is said; run `--only=<id>` to see if it happens again.
 - "Absent du catalogue" / "rattaché à aucun panneau": add it to the catalog.
 
+- "Avis UI/UX" (top, and a note on each card): written once by hand, in `ux-review.json`; the tool never updates it.
+  Delete that file when its changes are done. Its full-screen pictures are in `out/ux/` (not in Git).
+
 ## Add a panel
 One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written part): `id`, `name`, `use`, `files`
 (`U/` = `apps/game-iso2/web/js/ui/`, `G/` = `libs/web/gameUi/`), `how`, `age`, `covers` (`frame:x`, `window:x`,

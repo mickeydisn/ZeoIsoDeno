@@ -14,6 +14,8 @@ export interface MapData {
   seen: Point[];
   /** Found, in an area seen, or a village. */
   marks: Mark[];
+  /** The villages whose route is open: outposts. */
+  routes: string[];
   /** The nearest part not seen yet: only its direction is told. */
   hint: Mark | null;
   towns: { id: number; name: string; x: number; y: number; level: number }[];
@@ -21,8 +23,11 @@ export interface MapData {
 }
 
 /** Signs by kind: a shape as well as a colour. */
-export const MARK_SIGN: Record<Mark["kind"], string> = { part: "■", ruin: "▲", cave: "◆", village: "●" };
-export const MARK_NAME: Record<Mark["kind"], string> = { part: "Pièce de capsule", ruin: "Ruine", cave: "Grotte", village: "Village" };
+export type PlaceKind = Mark["kind"] | "outpost";
+export const MARK_SIGN: Record<PlaceKind, string> = { part: "■", ruin: "▲", cave: "◆", village: "●", outpost: "⬢" };
+export const MARK_NAME: Record<PlaceKind, string> = { part: "Pièce de capsule", ruin: "Ruine", cave: "Grotte", village: "Village", outpost: "Avant-poste" };
+/** One colour a kind, from the theme. */
+export const KIND_COLOR: Record<PlaceKind | "camp" | "town", string> = { camp: "var(--ink)", town: "var(--dim)", part: "var(--day)", ruin: "var(--bad)", cave: "var(--blue)", village: "var(--gold)", outpost: "var(--ok)" };
 
 export function mapData(s: GameState, rules: Rules): MapData {
   const home = homeOf(s), area = areaSize(rules);
@@ -43,5 +48,5 @@ export function mapData(s: GameState, rules: Rules): MapData {
   }
   const at = (id: number) => id === 0 ? home : towns.find((t) => t.id === id) ?? home;
   const on = townTransport(rules);
-  return { home, half, area, seen, marks, hint, towns, links: (on ? s.links ?? [] : []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
+  return { home, half, area, seen, marks, routes: Object.keys(s.tradeRoads ?? {}), hint, towns, links: (on ? s.links ?? [] : []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
 }

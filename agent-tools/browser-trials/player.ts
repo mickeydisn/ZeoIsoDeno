@@ -61,15 +61,13 @@ export class Player {
 
   async newGame(): Promise<void> {
     await this.click("Nouvelle partie");
-    await wait(300);
-    await this.click("Partie normale");
     await wait(600);
     await this.click("Commencer");
     await wait(600);
     await this.click("Jouer");
     await this.playing();
   }
-  /** A kept game (.json.gz of the robot), brought in like a player does: "Sauvegardes", its file, "Oui, charger". */
+  /** A kept game (.json.gz of the robot), brought in like a player does: "Parties", its file, "Oui, charger". */
   async importGame(kept: string, change?: (game: Record<string, unknown>) => void): Promise<void> {
     const file = await Deno.makeTempFile({ suffix: ".json" }), zipped = await Deno.open(kept);
     const { save } = await new Response(zipped.readable.pipeThrough(new DecompressionStream("gzip"))).json();
@@ -77,7 +75,7 @@ export class Player {
     game.world.id = await this.ask("__jeu.worldId()");
     change?.(game);
     await Deno.writeTextFile(file, JSON.stringify(game));
-    await this.click("Sauvegardes");
+    await this.click("Parties");
     await wait(400);
     await (await this.page.$("[data-do=file]")).uploadFile(file);
     await wait(800);

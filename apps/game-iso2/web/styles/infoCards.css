@@ -35,13 +35,13 @@
     .itemsbox-card {
       font-family: monospace;
       font-weight: bold;
-      color: #ffd700;
-      background: rgba(0, 0, 0, 0.7);
-      border: 1px solid #ffd700;
+      color: var(--pg-c-ffd700);
+      background: var(--pg-rgb-rgba-0-0-0-0-7);
+      border: 1px solid var(--pg-c-ffd700);
       border-radius: 4px;
       padding: 4px 8px;
       white-space: nowrap;
-      font-size: 1.2rem;
+      font-size: var(--pg-fs-1p2rem);
       user-select: none;
       min-width: 60px;
       text-align: left;

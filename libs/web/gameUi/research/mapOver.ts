@@ -9,13 +9,14 @@ import { PANEL_NAME } from "./panels.ts";
 import { pieceOf } from "./pieces.ts";
 import { KIND_NAME, statusOf } from "./status.ts";
 import type { Box, Cards } from "./treeLayout.ts";
+import { pickButton } from "../kit/pieces.ts";
 
 export const ageName = (rules: Rules, age: number): string =>
   (rules.ages.find((a) => a.id === age)?.name.replace(/^Âge \d+ : /, "") ?? "").replace(/^./, (c) => c.toUpperCase());
 
-/** The researches of an age: found, and in all. */
-export function found(rules: Rules, s: GameState, age: number): [number, number] {
-  const list = rules.unlocks.filter((u) => ageOf(rules, u) === age);
+/** The researches of an age (none: of all): found, and in all. What is known from the start is not counted. */
+export function found(rules: Rules, s: GameState, age?: number): [number, number] {
+  const list = rules.unlocks.filter((u) => !u.start && (age === undefined || ageOf(rules, u) === age));
   return [list.filter((u) => s.unlocks.includes(u.id)).length, list.length];
 }
 
@@ -32,8 +33,8 @@ export function overview(rules: Rules, s: GameState, tree: Cards, open: (age: nu
   };
   return tree.bands.map((b) => {
     const [have, all] = found(rules, s, b.age);
-    return h("button", { type: "button", class: `ui-pick${b.age === s.age ? " on" : ""}`, dataset: { over: String(b.age) }, onclick: () => open(b.age) },
-      h("b", { class: "gold" }, `Âge ${b.age}`), h("small", {}, ageName(rules, b.age)), h("b", {}, `${have} / ${all}`),
+    return pickButton({ class: b.age === s.age ? "on" : "", dataset: { over: String(b.age) }, onclick: () => open(b.age) },
+      h("b", {}, `Âge ${b.age}`), h("small", {}, ageName(rules, b.age)), h("b", {}, `${have} / ${all}`),
       ...b.panels.filter((p) => !p.empty).flatMap((p) => [
         h("small", {}, PANEL_NAME[p.id]),
         h("span", { class: "dots" }, ...Object.entries(tree.nodes).filter(([, n]) => inside(n, p)).map(([id]) => dot(id))),

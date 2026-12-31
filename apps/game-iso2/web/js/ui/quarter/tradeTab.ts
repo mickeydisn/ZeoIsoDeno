@@ -26,7 +26,7 @@ function routeCard(v: GrowView, host: DealHost, post: Placed, o: OutpostView): H
   }));
   const road = mine?.away
     ? h("small", { class: "ok" }, `${mine.away} en route · retour dans ${duration(mine.next!)}`)
-    : o.why ? h("small", { class: "gold" }, tradeWhy(o.why)) : null;
+    : o.why ? h("small", { class: "warn" }, tradeWhy(o.why)) : null;
   return h("div", { class: "ui-stack", dataset: { village: o.id, part: o.id } },
     apart(h("b", {}, o.name), outpostButton(o.id)), merchants, road, ...dealCards(host, o));
 }

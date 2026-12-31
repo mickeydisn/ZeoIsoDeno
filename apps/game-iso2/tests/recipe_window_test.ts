@@ -38,9 +38,11 @@ function open(more: Partial<Placed> = {}, bag: { id: string; n: number }[] = [])
     (b as unknown as { onclick?(): void }).onclick?.();
     root.fire("click", { target: b, shiftKey: false });
   };
+  /* what a line says, not the state of the whole building */
+  const said = () => all((e) => e.classList.contains("ui-say") && !e.classList.contains("bw-state"))[0];
   const gauge = () => press((e) => e.classList.contains("bw-lim"));
-  const line = () => [one("bw-line").className.split(" ").find((c) => c.startsWith("is-"))!.slice(3), one("ui-say")?.all().find((e) => e.tag === "b")?.textContent ?? ""];
-  return { d, sent, draw, state, all, one, press, gauge, line, field: () => all((e) => e.tag === "input")[0], pop: () => one("bw-pop") };
+  const line = () => [one("bw-line").className.split(" ").find((c) => c.startsWith("is-"))!.slice(3), said()?.all().find((e) => e.tag === "b")?.textContent ?? ""];
+  return { d, sent, draw, state, all, one, said, press, gauge, line, field: () => all((e) => e.tag === "input")[0], pop: () => one("bw-pop") };
 }
 const word = (code: string) => rules.items.find((i) => i.id === code)!.name.toLowerCase();
 const fed = { input: w.in.map((i) => ({ id: i.id, n: i.n })) };
@@ -51,10 +53,10 @@ Deno.test("the line says how it goes by its colour, and in words only when there
   // without a reserve, that is what is to be done first
   assertEquals(open().line(), ["miss", "Il faut une réserve."]);
   // a batch that runs has taken its materials: it works
-  assertEquals(open({ cycle: 1 }).one("ui-say")?.textContent, undefined);
+  assertEquals(open({ cycle: 1 }).said()?.textContent, undefined);
   assertEquals(open({ ...fed, conf: { off: true } }).line(), ["off", ""]);
   assertEquals(open({ ...fed, conf: { stopAt: 10 }, enough: true, store: [{ id: made, n: 12 }] }).line(), ["full", ""]);
-  assertEquals(open({ ...fed, store: [{ id: made, n: w.outCap }] }).line(), ["miss", "La sortie est pleine."]);
+  assertEquals(open({ ...fed, store: [{ id: made, n: w.outCap }] }).line(), ["miss", "Plus de place pour ranger."]);
   assertEquals(open({ ...fed, conf: { crew: 0 } }).line(), ["miss", "Personne n'y travaille"]);
 });
 
@@ -66,7 +68,7 @@ Deno.test("a recipe that waits for a material says which, while the one whose tu
   const lines = t.all((e) => e.classList.contains("bw-line"));
   assertEquals(lines.map((l) => l.dataset.item), [a, b].map((x) => x.workshop!.out[0].id));
   assert(lines[0].classList.contains("is-run") && lines[1].classList.contains("is-miss"));
-  assert(lines[1].textContent.includes("Manque : "), lines[1].textContent);
+  assert(lines[1].textContent.includes("Il manque : "), lines[1].textContent);
   assertEquals(t.all((e) => e.dataset.recipe !== undefined && e.attrs["aria-pressed"] === "true").length, 2);
 });
 

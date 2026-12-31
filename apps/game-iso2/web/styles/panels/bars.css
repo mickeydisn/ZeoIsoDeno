@@ -25,6 +25,11 @@
 
 .bag { display: grid; grid-template-columns: calc(270 * var(--u)) minmax(0, 1fr); gap: 12px; align-items: start; }
 .bag-list { max-height: 55vh; }
+.bag-list .ui-table, .bag-list > .ui-stack > .ui-fold { flex: none; }
+/* "×5" waits for the pointer or the keyboard on its line; a finger has no hover */
+.bag .ui-table [data-many] { opacity: 0; }
+.bag .ui-table > :is(:hover, :focus-within) [data-many] { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .bag .ui-table [data-many] { opacity: 1; } }
 .ui .choice-art { --s: calc(48 * var(--u)); }
 .ui .ui-say .choice-art { --s: calc(30 * var(--u)); }
 .ui .bonus small { color: var(--ok); }

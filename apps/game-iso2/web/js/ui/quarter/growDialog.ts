@@ -46,8 +46,6 @@ export class GrowDialog {
   private village: string | null = null;
   private key = "";
   private state: GameState | null = null;
-  /** The edge away from the building, as the page sees it. */
-  side: (p: Placed) => "left" | "right" = () => "right";
   private failed = "";
   /** What the player wants to take down; set by the page that draws the building. */
   choice: GrowChoice | null = null;
@@ -157,7 +155,7 @@ export class GrowDialog {
     this.village = null;
     this.toPost(id, kind);
     this.tabs.reset();
-    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", aside: this.side(p!), onClose: () => this.closed() });
+    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", onClose: () => this.closed() });
     this.render(this.state!);
   }
   /** The tab of the monument `build`, in the quarter that has it. False: no such quarter stands. */
@@ -243,7 +241,7 @@ export class GrowDialog {
     frame.root.classList.toggle("is-aiming", this.flag?.waiting === p.id);
     const stuck = this.blocks?.start;
     const said = [this.failed, stuck ? `Pas encore de place pour sa cour (7 × 7 cases environ, au même niveau). ${BLOCKED_TEXT[stuck]}.` : ""];
-    const failed = said.filter(Boolean).map((text) => h("p", { class: "bw-failed bad", attrs: { role: "alert" } }, text));
+    const failed = said.filter(Boolean).map((text) => h("p", { class: "bw-failed warn", attrs: { role: "alert" } }, text));
     this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
     this.pop.update(s);
     if (this.reveal) {

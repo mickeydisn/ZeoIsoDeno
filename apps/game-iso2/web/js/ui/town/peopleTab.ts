@@ -8,7 +8,7 @@ import { say as sayOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { bar, choices, cols, say as line, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, choices, cols, pickButton, say as line, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { Keeper, write } from "./common.ts";
 import type { Say } from "./model.ts";
 import { peopleTop } from "./peopleModel.ts";
@@ -27,17 +27,19 @@ export interface Page {
   host(): WindowHost;
   say: Say;
   redraw(): void;
+  /** "Envoyer du monde". */
+  send(ids: number[]): void;
 }
 
-export function peopleTab(clock: () => number = () => performance.now()): TownTabDef {
+export function peopleTab(clock: () => number = () => performance.now(), send: (ids: number[]) => void = () => {}): TownTabDef {
   // its elements are made when it is first shown
   let draw: TownTabDef["body"] | undefined;
-  return { id: "habitants", label: "Habitants", body: (...a) => (draw ??= drawer(clock))(...a) };
+  return { id: "habitants", label: "Habitants", body: (...a) => (draw ??= drawer(clock, send))(...a) };
 }
 
-function drawer(clock: () => number): TownTabDef["body"] {
+function drawer(clock: () => number, send: (ids: number[]) => void): TownTabDef["body"] {
   let host: WindowHost, again: () => void = () => {}, last = -Infinity, view: View = "work", need = "";
-  const page: Page = { host: () => host, say: (code, vars) => sayOf(host.rules, code, vars), redraw: () => (last = -Infinity, again()) };
+  const page: Page = { host: () => host, say: (code, vars) => sayOf(host.rules, code, vars), redraw: () => (last = -Infinity, again()), send };
   const work = peopleWork(page), people = peopleList(page), keeper = new Keeper();
   const needs = stack(), wants = stack();
   const views = choices<View>([{ id: "work", label: "Travail" }, { id: "people", label: "Habitants" }, { id: "wants", label: "Ce qu'ils veulent" }], view, (id) => (view = id, page.redraw()), "view");
@@ -47,8 +49,8 @@ function drawer(clock: () => number): TownTabDef["body"] {
     const shown = t.gauges.find((g) => g.id === need) ?? [...t.gauges].sort((a, b) => (a.share ?? 1) - (b.share ?? 1))[0];
     keeper.part(needs, [t.gauges, shown?.id], () => !shown ? [] : [
       cols(t.gauges.length, ...t.gauges.map((g) => {
-        const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "gold";
-        return h("button", { type: "button", class: `ui-pick${g.id === shown.id ? " on" : ""}`, dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
+        const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "warn";
+        return pickButton({ class: g.id === shown.id ? "on" : "", dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
           h("div", { class: "ui-row" }, icon(PICTURE[g.id as keyof typeof PICTURE] ?? "info"), h("span", { class: "ui-grow" }, g.label), h("b", { class: tone }, `${Math.round(part * 100)} %`)),
           bar(part, g.label, tone));
       })),
@@ -56,7 +58,7 @@ function drawer(clock: () => number): TownTabDef["body"] {
     ]);
     keeper.part(wants, t.kinds, () => [
       table(WANTS, ["Qui", "Il leur manque", "Contents, ils donnent"], ...t.kinds.map((k) => h("div", { dataset: { kind: k.id } },
-        h("b", {}, k.text), h("span", { class: k.lacks.length ? "gold" : "dim" }, k.lacks.join(", ") || "rien"), h("span", { class: "dim" }, `${k.bonus}.`)))),
+        h("b", {}, k.text), h("span", { class: k.lacks.length ? "warn" : "dim" }, k.lacks.join(", ") || "rien"), h("span", { class: "dim" }, `${k.bonus}.`)))),
     ]);
   }
 

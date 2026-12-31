@@ -58,6 +58,8 @@ export interface GameLands {
 /** The game that runs in the world. */
 export interface GameHost {
   readonly rules: Rules | null;
+  /** Resolves once the rules are read: a fast click may come before. */
+  readonly ready?: Promise<unknown>;
   readonly session: GameSession | null;
   readonly tutorial: TutorialView | null;
   /** The "Tout débloqué" mode. */

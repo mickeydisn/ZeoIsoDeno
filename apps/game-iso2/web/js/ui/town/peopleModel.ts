@@ -16,6 +16,7 @@ import { spotsOf } from "@iso-engine/game/people/seats.ts";
 import { GRADE_NAMES, GRADE_SPEED, gradeOf } from "@iso-engine/game/research/skills.ts";
 import { shownNames } from "@iso-engine/game/towns/townNames.ts";
 import { type BuildDef, type Citizen, DWELLERS, type GameState, type Placed, type Rules } from "@iso-engine/game/types.ts";
+import { sayWhy } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
 import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/gameUi/messages/dwellerText.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
@@ -166,7 +167,7 @@ export function workOf(s: GameState, rules: Rules, say: Say): { groups: WorkGrou
     if (!places) continue;
     const root = placed.get(p.part?.of ?? p.id) ?? p, top = builds.get(root.build)!, crew = crews.get(p.id) ?? [];
     const off = isOff(p), wanted = off ? 0 : askedOf(rules, def!, p, crew.length), f = flows.get(p.id)?.why;
-    const why = off ? "À l'arrêt" : p.conf?.crew === 0 && !crew.length ? "Personne demandé" : f ? say(f.code, f.vars) : "";
+    const why = off ? "À l'arrêt" : p.conf?.crew === 0 && !crew.length ? "Personne demandé" : f ? sayWhy(say, f) : "";
     const g = groups.get(root.id) ?? { id: root.id, def: top, rows: [], now: 0, places: 0, short: 0 };
     groups.set(root.id, g);
     g.rows.push({ id: p.id, name: p.part ? top.grows?.kinds.find((k) => k.id === p.part!.kind)?.name ?? def!.name : def!.name, now: crew.length, away: crew.filter(onBreak).length, wanted, places, off, why, age: tradeAge(rules, def!.id), fit: crew.filter((z) => homeGift(rules, z, tradeAge(rules, def!.id)) === HOME_SPEED[0]).length, better: betterCrew(s, rules, p).length });
@@ -275,7 +276,7 @@ export function doingText(s: GameState, rules: Rules, z: Citizen, say: Say): str
     case "toSite":
       return "Va au chantier";
   }
-  if (z.why) return say(z.why.code, z.why.vars);
+  if (z.why) return sayWhy(say, z.why);
   if (z.carry?.n) return `Porte ${z.carry.n} ${rules.items.find((i) => i.id === z.carry!.id)?.name.toLowerCase() ?? ""}`;
   return z.job === null ? "Cherche du travail" : z.phase === "toPost" ? "Va au travail" : "Travaille";
 }
@@ -322,7 +323,7 @@ export function peopleOf(s: GameState, rules: Rules, say: Say): Person[] {
       bonusWhy: parts.filter(([, n]) => n > 0.004).map(([word, n]) => `${word} +${pc(n)}`).join(", "),
       better: best?.name ?? "",
       doing: doingText(s, rules, z, say),
-      stop: z.why ? say(z.why.code, z.why.vars) : "",
+      stop: z.why ? sayWhy(say, z.why) : "",
       lacks: [z.homeless !== undefined ? "un lit" : "", z.day?.hungry ? "à manger" : "", far ? "une maison près du travail" : "", !far && z.homeless === undefined && (z.day?.rest ?? 1) < 0.7 ? "du sommeil" : ""].filter(Boolean),
       free: z.job === null,
       far,

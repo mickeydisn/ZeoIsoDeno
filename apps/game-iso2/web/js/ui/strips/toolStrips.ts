@@ -12,7 +12,7 @@ import type { GameState, PathKind, Rules, Stack } from "@iso-engine/game/types.t
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { button, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, row, selectField } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { swatch } from "../../../../../../libs/web/gameUi/kit/swatch.ts";
 import { tile } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
@@ -97,8 +97,7 @@ export const groundStrip: StripDef = {
       tile({ name, picture, data: { card: `coat${id}` }, on: now.coat === id, press: () => (shell.pickCoat?.(id), again()) });
     // the set shown is that of the colour in hand: the plain grounds, else one outpost's or dungeon's shades
     const set = COATS.find((c) => c.id === now.coat)?.set;
-    const palette = () => h("select", {
-      class: "ui-field",
+    const palette = () => selectField({
       attrs: { "aria-label": "Palette" },
       onchange: (e: Event) => {
         const picked = (e.target as HTMLSelectElement).value || undefined;

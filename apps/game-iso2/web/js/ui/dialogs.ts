@@ -20,6 +20,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   const bag = new BagDialog(frames, rules, say, on, () => s.building.id);
   const building = new BuildingDialog(frames, rules, say, on);
   building.onBuilt = (id) => s.openDepot(id);
+  building.openTown = () => s.openTown("apercu");
   const journal = new QuestDialog(frames, rules, say);
   const grow = new GrowDialog(frames, rules, say, on);
   grow.look = look;
@@ -28,6 +29,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   const trains = new MonoWindow(frames, rules, on, () => grow.station, look);
   const outpost = new OutpostDialog(frames, rules, say, on);
   outpost.station = () => grow.station;
+  outpost.look = look;
   outpost.openTrains = (at) => s.openTrains(at);
   const town = new TownWindow({
     say,
@@ -36,8 +38,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     pin: (item, name) => pinned.pin(item, name, stockOf(s.state!, rules, item)),
     open: (what) => (what === "bag" ? s.togglePanel() : journal.toggle()),
     others: () => s.townOthers(),
-    move: (id) => on.move?.(id),
-    remove: (id) => on.remove?.(id),
+    send: (ids) => s.sendPeople(ids),
     close: () => void frames.close("city"),
   });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));

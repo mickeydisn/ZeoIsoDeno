@@ -46,16 +46,16 @@ export function landPicture(home: Point, half: number): HTMLCanvasElement | null
 /** The colour of a tile from its colour on the map, whether it is water, how high it stands above the tile beside it, and whether something grows there. */
 type Paint = (map: readonly number[], wet: boolean, rise: number, plant: boolean) => readonly number[];
 
-/** The square of `size` tiles from (x, y), a px for a tile, in other colours; null when the page gave no map. */
-export function landBlock(x: number, y: number, size: number, paint: Paint): HTMLCanvasElement | null {
+/** The square of `size` px from the tile (x, y), a px for `step` tiles, in other colours; null when the page gave no map. */
+export function landBlock(x: number, y: number, size: number, paint: Paint, step = 1): HTMLCanvasElement | null {
   if (!conf) return null;
   compiled ??= compileMap(conf);
-  const { fields: { lvl, fLvl }, rgb, item, peakType } = generateRegion(conf, { x, y, size, step: 1 }, undefined, compiled);
+  const { fields: { lvl, fLvl }, rgb, item, peakType } = generateRegion(conf, { x, y, size, step }, undefined, compiled);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const g = canvas.getContext("2d")!, img = g.createImageData(size, size);
   for (let i = 0; i < size * size; i++) {
-    const wet = Math.floor(fLvl[i]) < conf.world.waterLvl || peakType[i] === 1, rise = i + size < size * size ? lvl[i] - lvl[i + size] : 0;
+    const wet = Math.floor(fLvl[i]) < conf.world.waterLvl || peakType[i] === 1, rise = i + size < size * size ? (lvl[i] - lvl[i + size]) / step : 0;
     img.data.set([...paint([rgb[3 * i], rgb[3 * i + 1], rgb[3 * i + 2]], wet, rise, item[i] >= 0), 255], 4 * i);
   }
   g.putImageData(img, 0, 0);

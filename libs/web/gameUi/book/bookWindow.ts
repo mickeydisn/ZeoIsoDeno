@@ -56,7 +56,7 @@ const card = (c: BookPage["cards"][number]) =>
 
 export const bookWindow: WindowDef = {
   id: "book",
-  label: "Livre",
+  label: "Trouvailles",
   action: "livre",
   // from the second age: the first minutes stay simple
   visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,

@@ -50,7 +50,7 @@ export class Messages {
 /** What is pointed at: its name, what it gives, the gesture; and the bar that fills while the click is held. */
 export class AimCard {
   readonly tip = h("div", { class: "aim ui-box ui-row", hidden: true });
-  readonly hold = h("div", { class: "aim-hold", hidden: true }, bar(0, "", "gold"));
+  readonly hold = h("div", { class: "aim-hold", hidden: true }, bar(0, "", "ink"));
   private key = "";
 
   show(t: Tip | null, x: number, y: number): void {
@@ -59,10 +59,10 @@ export class AimCard {
     const key = JSON.stringify(t);
     if (key !== this.key) {
       this.key = key;
-      const bad = t.far || t.blocked ? "bad" : "";
+      const bad = t.far || t.blocked ? "warn" : "";
       this.tip.replaceChildren(...[
         t.item ? picture(iconUrl(t.item)) : null,
-        h("div", {}, h("b", {}, t.name, t.mark ? h("span", { class: "gold" }, ` ${t.mark}`) : null), t.goods
+        h("div", {}, h("b", {}, t.name, t.mark ? h("span", {}, ` ${t.mark}`) : null), t.goods
           ? h("span", { class: "ui-price" }, h("span", {}, t.goods.label), ...t.goods.list.map((g) => h("span", {}, picture(iconUrl(g.id)), g.text)))
           : t.gives ? h("span", { class: bad || "ok" }, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("small", { class: bad }, t.hint) : null),
       ].filter((e): e is HTMLElement => !!e));

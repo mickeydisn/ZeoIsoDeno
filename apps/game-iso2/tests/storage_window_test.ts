@@ -6,7 +6,7 @@ import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
-import { filtersTab } from "../web/js/ui/quarter/filtersTab.ts";
+import { carriersPart, filtersTab } from "../web/js/ui/quarter/filtersTab.ts";
 import { inventoryTab } from "../web/js/ui/quarter/inventoryTab.ts";
 import { newUi, type Win } from "../web/js/ui/parts/win.ts";
 import type { BuildDef, GameState, Rules } from "../../../libs/engine/game/types.ts";
@@ -54,8 +54,9 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   // what is always left: the next step up
   press("more", 1).onclick();
   assertEquals((sent[2] as { set: unknown }).set, { keep: { stone: 10 } });
-  // the carriers and the place in line are three buttons each, read by the window as anywhere
-  const sets = all(draw(), (e) => !!e.dataset.set).map((e) => e.dataset.set);
+  // the carriers and the place in line are in the tab of transport, read by the window as anywhere
+  assertEquals(all(draw(), (e) => !!e.dataset.set), []);
+  const sets = all(box(carriersPart(v)), (e) => !!e.dataset.set).map((e) => e.dataset.set);
   assertEquals(sets, ["flow:normal", "flow:in", "flow:out", "priority:0", "priority:1", "priority:2"]);
   const text = draw().textContent;
   assert(!text.includes("Servi") && !text.includes("Échanges"), text);

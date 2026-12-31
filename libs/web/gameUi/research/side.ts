@@ -77,7 +77,7 @@ function folded(label: string, on: SideActions, ...body: (HTMLElement | null)[])
 function groupFold(s: GameState, rules: Rules, g: Group, on: SideActions, extra: HTMLElement[]): HTMLElement | null {
   if (!g.members.length && !extra.length) return null;
   const open = g.members.filter((m) => isOpened(s, m)).length;
-  return folded(g.members.length ? `Le groupe · ${open} / ${g.members.length} ouvertes` : "Nouveaux morceaux", on,
+  return folded(g.members.length ? `Le groupe · ${open} / ${g.members.length} ouvertes` : "Nouveaux bâtiments", on,
     g.members.length ? tiles(g.members.map((m) => member(s, rules, m, on))) : null,
     g.members.length ? note(groupRule(s, g)) : null, ...extra);
 }
@@ -86,14 +86,14 @@ function groupFold(s: GameState, rules: Rules, g: Group, on: SideActions, extra:
 export function runningBlock(s: GameState, rules: Rules): HTMLElement[] {
   const w = researchWait(s, rules);
   if (!w) return [];
-  const { text, bad } = waitText(w, relayWords(s, rules));
+  const { text } = waitText(w, relayWords(s, rules));
   return [
     ...w.colours.map((c) => {
       const line = row(itemPicture(c.id), bar(c.need ? c.used / c.need : 1, nameOf(rules, c.id), "blue"), h("b", {}, `${c.used} / ${c.need}`));
       line.title = `sac ${c.bag} · études ${c.school} · réserves ${c.depot}`;
       return line;
     }),
-    note(text, bad ? "bad" : "dim"),
+    note(text),
   ];
 }
 
@@ -126,18 +126,18 @@ function reason(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTML
   const st = statusOf(s, rules, u);
   if (st.kind === "line") {
     const before = unlockOf(rules, (st.line === 1 ? s.research?.unlock : s.studies[st.line! - 2]) ?? "")?.name;
-    return note(`En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`, "gold");
+    return note(`En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`);
   }
   if (st.kind !== "blocked") return null;
   const stage = st.later ? null : waitsStage(s, rules, u);
   if (stage) {
-    return row(h("span", { class: "gold" }, "Attend la fin de l’étape ", String(stage.n), " :"),
+    return row(h("span", { class: "dim" }, "Attend la fin de l’étape ", String(stage.n), " :"),
       button({ text: stage.name, kind: "link", data: { monument: stage.build }, press: () => showMonument(stage.build) }));
   }
-  if (st.later) return note(`S’ouvre à l’âge ${st.later}.`, "gold");
-  if (u.auto) return note(`Elle vient toute seule : ${st.reason}`, "gold");
+  if (st.later) return note(`S’ouvre à l’âge ${st.later}.`);
+  if (u.auto) return note(`Elle vient toute seule : ${st.reason}`);
   const needs = blockers(s, rules, u).flatMap((b) => "need" in b ? [b.need] : []);
-  if (!needs.length) return note(st.reason || "Pas encore possible.", "gold");
+  if (!needs.length) return note(st.reason || "Pas encore possible.");
   return stack(title(u.needsAny && !u.needs?.some((n) => !known(s, n)) ? "Cherche d’abord l’une de" : "Cherche d’abord"),
     ...needs.map((n) => main(n.name, () => on.pick(n.id), { pick: n.id })));
 }
@@ -212,8 +212,8 @@ function pieceSide(s: GameState, rules: Rules, p: Piece, on: SideActions): Side 
   const open = known(s, p.quarter.id), told = gives(rules, p);
   return {
     body: [
-      head(piecePicture(rules, p), p.kind.name, chip(open ? "known" : "blocked", open ? `Morceau de ${p.build.name}` : `S’ouvre avec ${p.build.name}`)),
-      row(mark && sign(mark, true), h("small", {}, "Un morceau de quartier, sans recherche")),
+      head(piecePicture(rules, p), p.kind.name, chip(open ? "known" : "blocked", open ? `Bâtiment de ${p.build.name}` : `S’ouvre avec ${p.build.name}`)),
+      row(mark && sign(mark, true), h("small", {}, "Un bâtiment de quartier, sans recherche")),
       givesLine(givesOfKind(rules, p.kind)),
       p.kind.text ? h("p", { title: p.kind.text }, sentence(p.kind.text)) : null,
       p.kind.cost.length ? squares(p.kind.cost.map((c) => square({ id: c.id, n: c.n, title: `${nameOf(rules, c.id)} : ${c.n}` })), { across: "line" }) : null,
@@ -237,7 +237,7 @@ export function sidePanel(s: GameState, rules: Rules, id: string, on: SideAction
   const made = researchPiece(rules, u.id)?.kind.name, other = !!made && made.toLowerCase() !== shortName(u.name).toLowerCase();
   // a thing placed alone or grown in its quarter says both
   const where = !grown ? "" : !grown.alone ? `Fait partie de : ${grown.build.name}` : grown.alone.hidden ? `Pousse dans ${grown.build.name}.` : `Se pose seul, ou pousse dans ${grown.build.name}.`;
-  const pieces = piecesOf(rules, u).map((t) => note(`Nouveaux morceaux, ${t}`));
+  const pieces = piecesOf(rules, u).map((t) => note(`Nouveaux bâtiments, ${t}`));
   return {
     body: [
       head(unlockPicture(rules, u), other ? made! : u.name, chip(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
@@ -250,7 +250,7 @@ export function sidePanel(s: GameState, rules: Rules, id: string, on: SideAction
       before(s, rules, u, age),
       ...(st.kind === "running" ? runningBlock(s, rules) : st.kind === "known" ? [] : [title("Il faut"), costSquares(s, rules, u)]),
       opens(s, rules, u, on),
-      own ? groupFold(s, rules, own, on, pieces) : pieces.length ? folded("Nouveaux morceaux", on, ...pieces) : null,
+      own ? groupFold(s, rules, own, on, pieces) : pieces.length ? folded("Nouveaux bâtiments", on, ...pieces) : null,
     ].filter((x) => !!x),
     foot: footer(s, rules, u, on),
   };

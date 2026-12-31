@@ -90,7 +90,7 @@
 
     background-color: var(--menu-color-back);
     border-radius: 1rem;
-    font-size: 1.2rem;
+    font-size: var(--pg-fs-1p2rem);
 
     border: none;
     color: white;

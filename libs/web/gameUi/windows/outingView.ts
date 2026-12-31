@@ -4,6 +4,7 @@ import { h } from "../../dom.ts";
 import type { Outing, OutingKind, OutingVerb } from "@iso-engine/game/towns/outings.ts";
 import { flyToBag } from "./flyReward.ts";
 import { itemPicture } from "../kit/goods.ts";
+import { bareButton } from "../kit/pieces.ts";
 
 export const OUTING_TEXT: Record<OutingKind, string> = {
   wreck: "Épave qui fume",
@@ -25,7 +26,7 @@ const VERB_TEXT: Record<OutingVerb, string> = {
 };
 
 export class OutingView {
-  readonly root = h("button", { type: "button", class: "outing ui-box", hidden: true });
+  readonly root = bareButton({ class: "outing ui-box", hidden: true });
   private key = "";
   /** Where the reward leaves from. */
   private from: { x: number; y: number } | null = null;
@@ -48,7 +49,7 @@ export class OutingView {
     if (text + o.reward.id !== this.key) {
       this.key = text + o.reward.id;
       this.root.title = `Clique pour voir. Tu gagnes : ${o.reward.n} ${reward}`;
-      this.root.replaceChildren(itemPicture(o.reward.id), h("span", {}, text), h("b", { class: "gold" }, `+${o.reward.n}`));
+      this.root.replaceChildren(itemPicture(o.reward.id), h("span", {}, text), h("b", { class: "ok" }, `+${o.reward.n}`));
     }
     const box = this.root.getBoundingClientRect();
     this.from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

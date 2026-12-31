@@ -7,7 +7,9 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { monoClosed } from "@iso-engine/game/mono/look.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
+import { bareButton, cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 
 export interface TabDef {
   id: string;
@@ -15,6 +17,8 @@ export interface TabDef {
   icon: IconName;
   /** It opens this window (a dialog of frames.ts, or "research"); none: its bar at the bottom. */
   window?: string;
+  /** The action of its key (games/settings.ts), said on hover. */
+  key?: string;
 }
 
 export class Tabs {
@@ -23,12 +27,16 @@ export class Tabs {
   active: string | null = null;
   private shown: string[] | null = null;
   private fresh = new Set<string>();
+  /** The keys written on the hovers: drawn again when the player changes one. */
+  private keys = "";
 
   constructor(private defs: TabDef[], pick: (id: string) => void) {
     this.root.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
       if (!b) return;
-      pick(b.dataset.tab!);
+      // the settings have no bar: their window of the menus opens at once
+      if (b.dataset.tab === "view") emit("zeoiso-settings");
+      else pick(b.dataset.tab!);
       b.blur();
     });
   }
@@ -41,9 +49,16 @@ export class Tabs {
     this.draw();
   }
 
+  /** The game has this tab. */
+  has(id: string): boolean {
+    return !!this.shown?.includes(id);
+  }
+
   /** The tabs open now; those that come during the game get a dot. */
   update(open: string[]): void {
-    if (this.shown && open.join() === this.shown.join()) return;
+    const keys = this.defs.map((d) => d.key && keyName(d.key)).join();
+    if (this.shown && keys === this.keys && open.join() === this.shown.join()) return;
+    this.keys = keys;
     if (this.shown) for (const id of open) if (!this.shown.includes(id)) this.fresh.add(id);
     this.shown = open;
     this.draw();
@@ -51,21 +66,21 @@ export class Tabs {
 
   private draw(): void {
     this.root.replaceChildren(...this.defs.filter((d) => this.shown?.includes(d.id)).map((d) =>
-      h("button", { type: "button", class: cls("tab", d.id === this.active && "on", this.fresh.has(d.id) && "fresh"), dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.label } },
+      bareButton({ class: cls("tab", d.id === this.active && "on", this.fresh.has(d.id) && "fresh"), dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.key ? `${d.label} (${keyName(d.key)})` : d.label } },
         icon(d.icon), h("span", {}, d.label))));
   }
 }
 
 export const TAB_DEFS: TabDef[] = [
-  { id: "build", label: "Bâtir", icon: "build" },
-  { id: "path", label: "Chemins", icon: "path" },
-  { id: "mono", label: "Trains", icon: "train" },
-  { id: "ground", label: "Terrain", icon: "terrain" },
-  { id: "bag", label: "Sac", icon: "bag", window: "bag" },
-  { id: "know", label: "Savoir", icon: "know", window: "research" },
-  { id: "town", label: "Ville", icon: "town", window: "city" },
-  { id: "map", label: "Carte", icon: "map", window: "map" },
-  { id: "view", label: "Réglages", icon: "gear" },
+  { id: "build", label: "Bâtir", icon: "build", key: "construire" },
+  { id: "path", label: "Chemins", icon: "path", key: "sentier" },
+  { id: "mono", label: "Trains", icon: "train", key: "trains" },
+  { id: "ground", label: "Terrain", icon: "terrain", key: "terrain" },
+  { id: "bag", label: "Sac", icon: "bag", window: "bag", key: "sac" },
+  { id: "know", label: "Savoir", icon: "know", window: "research", key: "recherche" },
+  { id: "town", label: "Ville", icon: "town", window: "city", key: "ville" },
+  { id: "map", label: "Carte", icon: "map", window: "map", key: "carte" },
+  { id: "view", label: "Paramètres", icon: "gear" },
 ];
 
 /** The tabs the player needs now. `map`: the game has opened the map. */

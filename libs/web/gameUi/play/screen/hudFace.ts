@@ -59,6 +59,8 @@ export interface HudFace {
   toggleJournal(): void;
   closeJournal(): void;
   toggleHelp(): void;
+  /** The key of a head tab: as a click on it, once the game has that tab. */
+  keyTab(id: string): void;
   openDepot(id: number): void;
   closePanel(): void;
   /** Escape: false when nothing was open. */

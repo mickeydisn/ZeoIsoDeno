@@ -10,7 +10,7 @@ export const WOOD_STYLES = ["paves", "refendus", "planches"] as const;
 export type WoodStyle = typeof WOOD_STYLES[number];
 
 export const SETTINGS_KEY = "zeoiso-reglages";
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 import type { DetailMode } from "@iso-engine/game/goods/shownResources.ts";
 import { FPS_LIMITS, type FpsLimit } from "@iso-engine/core/pace.ts";
@@ -67,6 +67,7 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Se déplacer", "casque", "KeyK", "Casque : mettre, ôter"),
   act("Construire", "construire", "KeyB", "Liste des bâtiments"),
   act("Construire", "sentier", "KeyC", "Tracer un sentier"),
+  act("Construire", "terrain", "Digit1", "Terrain"),
   act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
   act("Construire", "pipette", "KeyQ", "Pipette"),
   act("Construire", "copier", "KeyX", "Copier les réglages"),
@@ -77,13 +78,17 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Construire", "refaire", "Ctrl+y", "Refaire"),
   act("Fenêtres", "ciel", "KeyG", "Vue du ciel"),
   act("Fenêtres", "sac", "KeyE", "Sac"),
+  act("Fenêtres", "ville", "KeyV", "Ville"),
+  act("Fenêtres", "trains", "KeyY", "Trains"),
   act("Fenêtres", "recherche", "KeyT", "Recherche"),
-  act("Fenêtres", "commandes", "KeyO", "Commandes de la capsule"),
+  act("Fenêtres", "commandes", "KeyO", "Demandes de la capsule"),
   act("Fenêtres", "production", "KeyP", "Production"),
   act("Fenêtres", "carte", "KeyM", "Carte"),
-  act("Fenêtres", "livre", "KeyL", "Livre"),
+  act("Fenêtres", "livre", "KeyL", "Trouvailles"),
+  act("Fenêtres", "civilisation", "Digit2", "Livre de la civilisation"),
   act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
+  act("Fenêtres", "perf", "Backquote", "Afficher les performances"),
 ];
 
 export const FIXED_KEYS = { close: "Escape" } as const;
@@ -140,7 +145,7 @@ const CODE = /^([A-Za-z][A-Za-z0-9]{1,19}|Ctrl\+[a-z])$/;
 
 export type Layout = { get(code: string): string | undefined };
 /** Les lettres d'un clavier français, quand le navigateur ne dit pas celles du vrai. */
-export const AZERTY: Layout = new Map([["KeyW", "Z"], ["KeyZ", "W"], ["KeyA", "Q"], ["KeyQ", "A"], ["Semicolon", "M"]]);
+export const AZERTY: Layout = new Map([["KeyW", "Z"], ["KeyZ", "W"], ["KeyA", "Q"], ["KeyQ", "A"], ["Semicolon", "M"], ["Backquote", "²"]]);
 
 /** Le nom d'une touche à montrer. `layout` (facultatif) donne la lettre réelle du clavier de la personne. */
 export function keyLabel(code: string, layout?: Layout): string {
@@ -161,10 +166,14 @@ export function keyLabel(code: string, layout?: Layout): string {
 
 let live = defaultKeys();
 let liveLayout: Layout = AZERTY;
+/** What the player wants to see, read by the screen of the game. */
+export const shown = { perf: false };
 export const liveKeys = (): Keys => live;
 export const useKeys = (keys: Keys): void => void (live = keys);
 export const useLayout = (layout: Layout): void => void (liveLayout = layout);
-export const keyName = (id: string): string => keyLabel(live[id], liveLayout);
+/** The name of the key of an action. The map also answers the letter M (a French M is not KeyM): that one is shown. */
+export const actionKey = (id: string, code: string, layout: Layout): string => id === "carte" && code === "KeyM" ? "M" : keyLabel(code, layout);
+export const keyName = (id: string): string => actionKey(id, live[id], liveLayout);
 
 export function duplicates(keys: Keys, actions: readonly ActionDef[] = ACTIONS): Record<string, string[]> {
   const by: Record<string, string[]> = {};
@@ -209,6 +218,8 @@ export interface Settings {
   /** Less movement; signs drawn with a shape besides their colour. */
   calm: boolean;
   shapes: boolean;
+  /** The performance figures in the corner of the screen: a work tool, off for players. */
+  perf: boolean;
   wood: WoodStyle;
   keys: Keys;
 }
@@ -221,6 +232,19 @@ export const LIMITS = {
   volume: { min: 0, max: 1, step: 0.05 },
 } as const;
 
+/** `textScale` while the player has not chosen a size: the screen says it. */
+export const AUTO_SCALE = 0;
+/** Screen pixels the interface keeps at least once scaled: an automatic size never takes more. */
+export const ROOM = { w: 1280, h: 720 } as const;
+
+/** The automatic size for a window: bigger on a high screen, only while ROOM stays. */
+export function autoScale(w: number, h: number): number {
+  const wanted = h >= 1260 ? 1.5 : h > 900 ? 1.25 : 1;
+  return [wanted, 1.25].find((z) => z <= wanted && w / z >= ROOM.w && h / z >= ROOM.h) ?? 1;
+}
+/** The size in use: the player's, else the screen's. */
+export const scaleOf = (s: Settings, w = globalThis.innerWidth ?? 0, h = globalThis.innerHeight ?? 0): number => s.textScale || autoScale(w, h);
+
 export const VOLUME_KEYS = ["musicVolume", "ambienceVolume", "effectsVolume", "uiVolume"] as const;
 export type VolumeKey = typeof VOLUME_KEYS[number];
 
@@ -231,7 +255,7 @@ let firstFps: FpsLimit = 60;
 export const useFirstFps = (fps: FpsLimit): void => void (firstFps = fps);
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: AUTO_SCALE, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, perf: false, wood: "planches", keys: defaultKeys() };
 }
 
 function number(v: unknown, lim: { min: number; max: number; step: number }, fallback: number): number {
@@ -257,7 +281,8 @@ export function normalizeSettings(raw: unknown): Settings {
     quality: QUALITIES.includes(r.quality as Quality) ? (r.quality as Quality) : d.quality,
     fps: FPS_LIMITS.includes(r.fps as FpsLimit) ? (r.fps as FpsLimit) : d.fps,
     brightness: round(number(r.brightness, LIMITS.brightness, d.brightness)),
-    textScale: round(number(r.textScale, LIMITS.textScale, d.textScale)),
+    // version 1 kept 100 % for who had never chosen
+    textScale: r.textScale === AUTO_SCALE || r.textScale === 1 && r.version !== SETTINGS_VERSION ? AUTO_SCALE : round(number(r.textScale, LIMITS.textScale, d.textScale)),
     cameraSpeed: round(number(r.cameraSpeed, LIMITS.cameraSpeed, d.cameraSpeed)),
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
     // an old save had one `volume`: it becomes the start of the four
@@ -265,6 +290,7 @@ export function normalizeSettings(raw: unknown): Settings {
     muted: r.muted === true,
     calm: r.calm === true,
     shapes: r.shapes !== false,
+    perf: r.perf === true,
     wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,
   };

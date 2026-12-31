@@ -87,7 +87,7 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   const first = ageView(s, rules)!.goal.researches.find((r) => r.state === "startable")!;
   assertEquals(ui.chosen, first.id);
   assert(byClass(win, "kn-side").textContent.includes(first.name));
-  for (const text of ["Savoir", "connues", "Âge 2 → 3", "Lancer : ", "Ça ouvre"]) assert(win.textContent.includes(text), text);
+  for (const text of ["Savoir", "trouvées", "Âge 2 → 3", "Lancer : ", "Ça ouvre"]) assert(win.textContent.includes(text), text);
   // the detail of the age lies over the tree, Escape closes it before the window
   click(byData(win, "detail"));
   assert(byClass(win, "kn-sheet").textContent.includes("Totem du clan") || byClass(win, "kn-sheet").textContent.includes("Grande halle"));

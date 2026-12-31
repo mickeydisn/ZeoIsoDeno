@@ -58,7 +58,7 @@ try {
   await wait(1500);
   const file = await Deno.makeTempFile({ suffix: ".json" });
   await Deno.writeTextFile(file, JSON.stringify(s));
-  await p.click("Sauvegardes");
+  await p.click("Parties");
   await wait(400);
   await (await page.$<"input">("[data-do=file]" as "input"))!.uploadFile(file);
   await wait(800);

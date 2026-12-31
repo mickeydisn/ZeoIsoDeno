@@ -1,14 +1,16 @@
 /// <reference lib="dom" />
 /**
- * The first line of the left column: pictures per second, the worst one of the last second, the memory. Opened, the last
+ * The first line of the left column, when the player asks for it (Paramètres > Image): pictures per second, the worst one of
+ * the last second, the memory. Opened, the last
  * spikes and "Copier", which gives them with the detailed figures (perfMeter.ts).
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { lineOf, type PerfSample, remember, type Spike, spikesOf } from "../../play/speed/perfSpikes.ts";
 import { fold, grow } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { shown } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
 
-const TONE: Record<string, string> = { ok: "ok", warn: "gold", bad: "bad" };
+const TONE: Record<string, string> = { ok: "ok", warn: "warn", bad: "bad" };
 
 export class PerfBlock extends Block {
   private spikes: Spike[] = [];
@@ -40,6 +42,7 @@ export class PerfBlock extends Block {
   }
 
   private show(): void {
+    if (!shown.perf) return this.draw(null, () => []);
     const s = this.last!, line = lineOf(s, this.spikes), open = this.folds.isOpen("perf"), lines = open ? this.said(s) : [];
     this.draw([line, lines, this.copied], () => {
       const head = fold(open, `Performance : ${line.text}, ${line.word}`, () => (this.folds.flip("perf"), this.copied = false, this.show()), grow(line.text), h("b", { class: TONE[line.tone] ?? "" }, line.word));

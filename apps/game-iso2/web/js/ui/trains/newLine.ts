@@ -3,7 +3,7 @@
 import { stationRoute } from "../../../../../../libs/engine/game/mono/route.ts";
 import type { MonoStation } from "../../../../../../libs/engine/game/mono/types.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { button, grow, note, plural, row, stack, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, grow, note, pickButton, plural, row, stack, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { depotFor, type Page, type Panel, stationAt, stopsList } from "./panel.ts";
 import { places } from "./places.ts";
@@ -13,7 +13,7 @@ import { lacks, trainPrice, wagonPicker } from "./wagons.ts";
 
 /** A station to pick in a list. */
 export function pickStation(v: Panel, st: MonoStation, what: string, under: string, off: boolean, press: () => void): HTMLElement {
-  return h("button", { type: "button", class: `ui-pick${off ? " dim" : ""}`, disabled: off, dataset: { mono: what, part: what }, onclick: press },
+  return pickButton({ class: off ? "dim" : "", disabled: off, dataset: { mono: what, part: what }, onclick: press },
     row(stationPicture(v, st), grow(h("b", {}, st.name), h("small", {}, ` ${under}`))));
 }
 

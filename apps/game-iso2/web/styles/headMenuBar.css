@@ -3,11 +3,11 @@
 
   --menu-opacity-hover: 0.9;
   --menu-opacity-disabled: 0.25;
-  --menu-color-back-tranp : rgba(0, 0, 0, 0);
-  --menu-color-back-white: rgba(255, 255, 255, 0.5);
+  --menu-color-back-tranp : var(--pg-rgb-rgba-0-0-0-0);
+  --menu-color-back-white: var(--pg-rgb-rgba-255-255-255-0-5);
   /* --menu-color-back: rgba(0, 0, 0, 0.5); */
-  --menu-color-back: #3A3A3A;
-  --menu-color-active: rgba(0, 0, 0, 1);
+  --menu-color-back: var(--pg-c-3a3a3a);
+  --menu-color-active: var(--pg-rgb-rgba-0-0-0-1);
 
   /* touch: minimum finger target, icon size, selected-icon zoom */
   --menu-hit: 48px;
@@ -95,7 +95,7 @@
     background-color: var(--menu-color-active);
 }
 @media (hover: hover) {
-  .hm-label.nav:hover { background: rgba(64, 64, 64, 0.9); }
+  .hm-label.nav:hover { background: var(--pg-rgb-rgba-64-64-64-0-9); }
 }
 
 .hm-label.nav.left { margin-right: 2rem;  margin-left: .5rem; }
@@ -116,7 +116,7 @@
 /* display states (tool icons and nav arrows) */
 .hm-label.hm-disabled {
   opacity: 0.1;
-  background-color: #900;
+  background-color: var(--pg-c-900);
   cursor: default;
   pointer-events: none;
 }

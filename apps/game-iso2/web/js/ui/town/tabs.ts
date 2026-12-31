@@ -1,5 +1,5 @@
 /**
- * The tabs of the window "Ville" that come from elsewhere. Add one to `EXTRA_TABS`: it takes its place between
+ * The tabs of the window "Ville" that come from elsewhere. Add one to `extraTabs`: it takes its place between
  * "Aperçu" and "Production", in the order of the list. townWindow.ts draws them.
  */
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
@@ -21,4 +21,5 @@ export interface TownTabDef {
   visible?(host: WindowHost): boolean;
 }
 
-export const EXTRA_TABS: TownTabDef[] = [peopleTab(), mayorTab()];
+/** `send`: "Envoyer du monde" to these posts. */
+export const extraTabs = (send: (ids: number[]) => void): TownTabDef[] => [peopleTab(undefined, send), mayorTab()];

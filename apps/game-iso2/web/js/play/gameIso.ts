@@ -212,16 +212,19 @@ export class GameIso extends PlayController {
     this.ready.then(() => {
       this.isoHud = hud;
       if (hud) hud.growChoice = scene.choice, hud.growStation = scene.station, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;
-      if (hud) hud.shell = this.shell(effects);
-      // a building's window opens on the side of the screen the building is not
-      if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth * 0.42 ? "left" : "right";
+      if (hud) hud.shell = this.shell();
     });
   }
 
   /** What the interface can ask besides the handlers of the hud. */
-  private shell(effects: NiceEffects): ShellHost {
+  private shell(): ShellHost {
     const { camera } = this.client;
     return {
+      // a building under its window slides to the left of it
+      keepInSight: (p, win) => {
+        const at = this.scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + this.scene.camera.box().left;
+        if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0);
+      },
       hand: () => handButtons(this.hand),
       pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
@@ -241,9 +244,6 @@ export class GameIso extends PlayController {
       openTrains: () => this.isoHud?.openTrains(),
       edits: () => editButtons(this.trail, this.hand),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
-      zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
-      menu: () => emit("zeoiso-pause"),
-      effects: { on: () => effects.on, toggle: () => effects.toggle() },
       keys: [[`${keyName("tourner")} (mains vides), Maj + ${keyName("tourner")}`, "Tourner la vue d'un quart de tour"], [SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]],
       options: () => emit("zeoiso-settings"),
     };

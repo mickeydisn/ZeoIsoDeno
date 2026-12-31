@@ -6,7 +6,7 @@ export type UiEvents = {
   "zeoiso-research-close": undefined;
   /** Research window -> HUD: it opened (true) or closed (false). */
   "zeoiso-research-shown": boolean;
-  /** "Voir l'avant-poste" button (build/tradeText.ts) -> HUD: open this outpost. */
+  /** A button or a row that leads to an outpost (quarter, map, window "Ville") -> HUD: open this outpost. */
   "zeoiso-outpost": string;
   /** showChoice (story/choiceArt.ts) -> HUD: open the choices (on this building). */
   "zeoiso-choice": string | undefined;
@@ -14,7 +14,9 @@ export type UiEvents = {
   "zeoiso-monument": string;
   /** openBuilding (messages/repair.ts) -> HUD: the window of this standing building. */
   "zeoiso-building": number;
-  /** HUD "Commandes" -> menus/shell.ts: toggle the orders. */
+  /** HUD "À faire" -> menus/shell.ts: open the book of the civilisation. */
+  "zeoiso-book": undefined;
+  /** HUD "À faire" -> menus/shell.ts: toggle the capsule's demands. */
   "zeoiso-orders": undefined;
   /** Game keys (play/gameIso.ts) -> menus/shell.ts: pause. */
   "zeoiso-pause": undefined;

@@ -2,13 +2,13 @@
 /** Who lives in a home: the beds, one line for each kind of inhabitant, who to send away. */
 import { lacks } from "@iso-engine/game/towns/cityNeeds.ts";
 import { bedGroups } from "@iso-engine/game/people/dwellers.ts";
-import { HOMELESS, lodgedAt } from "@iso-engine/game/people/homes.ts";
+import { evictions, HOMELESS, lodgedAt } from "@iso-engine/game/people/homes.ts";
 import type { Dweller } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
 import { DWELLER_NAMES, giftText } from "../../../../../../libs/web/gameUi/messages/dwellerText.ts";
 import { waitText } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
-import { apart, bar, button, cap, fold, grow, note, say, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, bar, button, cap, fold, grow, note, row, say, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { stepper } from "../parts/stepper.ts";
 import type { Win } from "../parts/win.ts";
 
@@ -47,7 +47,7 @@ export function homeTab(v: Win): HTMLElement[] {
       actions: [button({ text: "−", mini: true, on: asked, title: said, attrs: { "aria-label": said }, data: { away: kind }, off: !here.some((z) => !z.robot) && "personne à faire partir", press: sure(kind, 1, () => v.on.act({ type: "sendAway", id: p.id, kind, n: 1 })) })],
     });
   });
-  const more = view.living - view.open, going = living.filter((z) => !z.robot).length;
+  const more = view.living - view.open;
   const idle = living.filter((z) => z.job === null).length;
   return [
     apart(h("span", {}, "Lits occupés"), h("b", {}, `${view.living} / ${view.all}`)),
@@ -62,16 +62,37 @@ export function homeTab(v: Win): HTMLElement[] {
       less: view.open > 0 ? () => {} : null, more: view.open < view.all ? () => {} : null,
       data: (way) => ({ beds: String(view.open + (way === "less" ? -1 : 1)) }),
     }),
-    button({
-      text: ui.sure === "empty" ? LAST : "Vider la maison", kind: "no", title: "Fermer tous les lits et faire partir tout le monde : tu peux ensuite la démolir",
-      off: !view.open && !lodgedAt(s, p.id) && "la maison est déjà vide",
-      press: sure("empty", going, () => {
-        // the beds first: nobody takes them again
-        v.on.set(p.id, { beds: 0 });
-        if (going) v.on.act({ type: "sendAway", id: p.id, n: going });
-      }),
-    }),
-    ...(view.empty ? [note(`Vider : ${view.empty.replace(/finir(a|ont) par partir/, (_, n) => n === "a" ? "quittera le village" : "quitteront le village")}.`, "bad")] : []),
     ...(more > 0 ? [note(`${more} de trop : ${more > 1 ? "ils déménagent" : "il déménage"}, ou ${more > 1 ? "restent" : "reste"} sans maison ${waitText(HOMELESS)} avant de partir.`, "bad")] : []),
   ].filter((e) => e !== null);
+}
+
+/** « Vider la maison », where one takes down: a second click as soon as someone would leave the village. */
+export function emptyHome(v: Win): HTMLElement[] {
+  const { s, rules, p, ui } = v, view = homeView(s, rules, p);
+  if (!view) return [];
+  const going = s.citizens.filter((z) => z.home === p.id && z.homeless === undefined && !z.robot).length;
+  const people = s.citizens.filter((z) => !z.robot).length;
+  const out = view.open > 0 ? evictions(s, rules, p, 0).leave : 0, risky = out > 0 || going > 0 && going >= people;
+  const asked = risky && ui.sure === "empty";
+  const gone = out || going, leave = gone > 1 ? `${gone} habitants quitteront` : "1 habitant quittera";
+  const empty = () => {
+    if (risky && !asked) ui.sure = "empty";
+    else {
+      ui.sure = null;
+      // the beds first: nobody takes them again
+      v.on.set(p.id, { beds: 0 });
+      if (going) v.on.act({ type: "sendAway", id: p.id, n: going });
+    }
+    v.redraw();
+  };
+  return [
+    row(
+      button({
+        text: asked ? "Confirmer : vider la maison" : "Vider la maison", kind: "no", mini: true, data: { home: "empty" },
+        title: "Fermer tous les lits et faire partir tout le monde : tu peux ensuite la démolir",
+        off: !view.open && !lodgedAt(s, p.id) && "la maison est déjà vide", press: empty,
+      }),
+      asked ? button({ text: "Garder", mini: true, data: { home: "keep" }, press: () => (ui.sure = null, v.redraw()) }) : null),
+    ...(asked ? [h("p", { class: "bad", attrs: { role: "alert" } }, `${leave} le village. Touche encore pour confirmer.`)] : []),
+  ];
 }

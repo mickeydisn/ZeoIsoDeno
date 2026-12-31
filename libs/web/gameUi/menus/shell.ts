@@ -1,4 +1,4 @@
-import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, volumesOf } from "../games/settings.ts";
+import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, shown, volumesOf, ROOM, scaleOf } from "../games/settings.ts";
 import { sound } from "../sound/sound.ts";
 import { type MenuCtx, type View } from "./context.ts";
 import { listen } from "../events.ts";
@@ -11,10 +11,19 @@ export function installShell(ctx: MenuCtx): void {
     sound.setVolumes(volumesOf(ctx.settings), ctx.settings.muted);
     ctx.stage.apply(ctx.settings);
     useKeys(ctx.settings.keys);
+    shown.perf = ctx.settings.perf;
     document.documentElement.classList.toggle("calm", ctx.settings.calm);
     document.documentElement.classList.toggle("shapes", ctx.settings.shapes);
-    ctx.research.setScale(ctx.settings.textScale);
+    applyScale();
   }
+  /** The size of the texts, again when the window changes. `narrow`: too few scaled pixels for the names of the tabs. */
+  function applyScale(): void {
+    const z = scaleOf(ctx.settings), root = document.documentElement;
+    root.style.setProperty("--zt", String(z));
+    root.classList.toggle("narrow", innerWidth / z < ROOM.w);
+    ctx.research.setScale(z);
+  }
+  window.addEventListener("resize", applyScale);
   function setView(v: View): void {
     ctx.view = v;
     ctx.loading.hidden = v !== "loading";
@@ -33,13 +42,15 @@ export function installShell(ctx: MenuCtx): void {
   listen("zeoiso-research-close", () => ctx.research.isOpen && ctx.research.close());
   listen("zeoiso-orders", () => ctx.view === "none" && !ctx.modal && ctx.orders.toggle());
   listen("zeoiso-pause", () => ctx.view === "none" && !ctx.modal && ctx.stage.mode === "player" && ctx.openPause());
-  /** The settings asked for from the game: paused meanwhile, and back to it when closed. */
-  listen("zeoiso-settings", () => {
+  /** A window of the menus asked for from the game: paused meanwhile, and back to it when closed. */
+  const overGame = (m: "settings" | "livre") => {
     if (ctx.view !== "none" || ctx.modal || ctx.stage.mode !== "player") return;
     ctx.openPause();
-    ctx.openModal("settings");
     ctx.fromGame = true;
-  });
+    ctx.openModal(m);
+  };
+  listen("zeoiso-settings", () => overGame("settings"));
+  listen("zeoiso-book", () => overGame("livre"));
   const blocking = () => ctx.leaving || ctx.view !== "none" || ctx.modal !== null || ctx.research.isOpen || ctx.orders.isOpen;
 
 
@@ -98,6 +109,12 @@ export function installShell(ctx: MenuCtx): void {
     }
     const inside = ctx.root.contains(e.target as Node);
     const action = actionOf(ctx.settings.keys, e);
+    if (down && action === "civilisation" && ctx.modal === "livre" && !e.repeat) {
+      ctx.closeModal(); // its key shuts it too
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (down && blocking()) {
       const open = action === "recherche" && ctx.research.isOpen ? ctx.research : action === "commandes" && ctx.orders.isOpen ? ctx.orders : null;
       if (open && !ctx.modal && ctx.view === "none" && !ctx.leaving) {
@@ -111,6 +128,19 @@ export function installShell(ctx: MenuCtx): void {
     if (ctx.stage.mode !== "player" || typing(e.target) || ctx.view !== "none" || ctx.modal || ctx.leaving) return;
     if (down && action === "recherche" && !e.repeat && !e.ctrlKey) {
       ctx.research.toggle();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (down && action === "perf" && !e.repeat && !e.ctrlKey) {
+      ctx.settings = { ...ctx.settings, perf: !ctx.settings.perf };
+      commit();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (down && action === "civilisation" && !e.repeat && !e.ctrlKey) {
+      overGame("livre");
       e.preventDefault();
       e.stopImmediatePropagation();
       return;

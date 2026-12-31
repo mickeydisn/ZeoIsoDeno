@@ -1,10 +1,13 @@
 import { h } from "../../dom.ts";
 import { saveIdKey, saveKey } from "../games/session.ts";
-import { newGameScreen } from "../start/newGameScreen.ts";
+import { keyName } from "../games/settings.ts";
+import { freeStore } from "../games/freePlay.ts";
+import { type NewGameChoice, newGameScreen } from "../start/newGameScreen.ts";
 import { landPicker } from "../start/landPicker.ts";
 import { readLook, writeLook } from "../start/heroLook.ts";
 import { type MenuCtx } from "./context.ts";
-import { wide } from "./pieces.ts";
+import { body, foot, head, sheet, wide } from "./pieces.ts";
+import { button, note } from "../kit/pieces.ts";
 
 /** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans age1_prehistoire.json). */
 const STORY_FALLBACK = [
@@ -20,26 +23,51 @@ export function installFlow(ctx: MenuCtx): void {
 
   const setup = h("div", { class: "layer veil", hidden: true });
   ctx.root.append(setup);
+  /** A fast click may come before the rules are read. */
+  const withRules = (then: () => void): void => ctx.jeu.rules ? then() : void ctx.jeu.ready?.then(() => ctx.jeu.rules && then());
+  const backHome = () => (setup.hidden = true, ctx.showTitle());
+
   function openSetup(): void {
+    setup.hidden = false;
+    ctx.title.hidden = true;
+    if (!ctx.jeu.rules) {
+      // the difficulties and the skills are in the rules: the screen waits for them
+      setup.replaceChildren(sheet("wide", head("Nouvelle partie"), body(note("Je prépare la partie…")),
+        foot(button({ text: "Retour", data: { do: "back" }, press: backHome }))));
+      return withRules(() => setup.hidden || openSetup());
+    }
     setup.replaceChildren(newGameScreen({
-      difficulties: ctx.jeu.rules?.difficulties ?? [],
-      skills: ctx.jeu.rules?.skills,
+      difficulties: ctx.jeu.rules.difficulties ?? [],
+      skills: ctx.jeu.rules.skills,
       look: readLook(ctx.store, ctx.worldId()),
       land: ctx.jeu.lands && ((chosen) => landPicker({ draw: (w) => ctx.jeu.lands!.draw(w), taken: (c) => ctx.jeu.lands!.taken(c), chosen })),
       bodies: ctx.jeu.bodies,
       portrait: (look) => ctx.jeu.portrait(look),
-      back: () => (setup.hidden = true, ctx.showTitle()),
+      back: backHome,
       done: (choice) => {
         setup.hidden = true;
+        if (choice.free) return beginFree(choice);
         if (choice.land) ctx.jeu.setFree(false), ctx.jeu.lands!.open(choice.land);
         writeLook(ctx.store, ctx.worldId(), choice.look);
         ctx.jeu.prepare(choice);
         beginStory();
       },
     }));
-    setup.hidden = false;
-    ctx.title.hidden = true;
     setup.querySelector<HTMLElement>("[data-do=go]")?.focus({ preventScroll: true });
+  }
+
+  /** A game with everything unlocked: no story, and only the free save is erased (the free game before it goes). */
+  function beginFree(choice: NewGameChoice): void {
+    const { lands } = ctx.jeu;
+    const old = lands ? ctx.worldId().replace(lands.shown(), lands.freeCurrent()) : ctx.worldId();
+    ctx.jeu.setFree(true);
+    ctx.jeu.forget();
+    freeStore(ctx.store).removeItem(saveKey(old));
+    freeStore(ctx.store).removeItem(saveIdKey(old));
+    if (choice.land) lands!.open(choice.land, true);
+    writeLook(ctx.store, ctx.worldId(), choice.look);
+    ctx.jeu.prepare(choice);
+    play();
   }
 
   /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
@@ -98,13 +126,13 @@ export function installFlow(ctx: MenuCtx): void {
     ctx.pauseMenu.replaceChildren(
       wide("Reprendre", () => resume(), "go"),
       ...ctx.own("pause"),
-      wide("Sauvegardes", () => ctx.openModal("saves")),
+      ...(ctx.page.ownGames ? [] : [wide("Parties", () => ctx.openModal("saves"))]),
       wide("Paramètres", () => ctx.openModal("settings")),
       ...(ctx.jeu.tutorial && !ctx.jeu.tutorial.on ? [wide("Reprendre le tuto", () => {
         ctx.jeu.tutorial?.restart();
         resume();
       })] : []),
-      wide("Livre de la civilisation", () => ctx.openModal("livre")),
+      button({ text: "Livre de la civilisation", wide: true, key: keyName("civilisation"), press: () => ctx.openModal("livre") }),
       wide("Sauver et revenir au titre", () => backToTitle()),
       ...ctx.own("pause", true),
     );
@@ -137,15 +165,16 @@ export function installFlow(ctx: MenuCtx): void {
   function playGame(code: string, free: boolean): void {
     ctx.closeModal();
     if (playing(code, free)) return ctx.view === "pause" ? resume() : play();
-    const apply = () => {
+    const apply = () => withRules(() => {
       ctx.showTitle();
       ctx.jeu.setFree(free);
       ctx.jeu.lands!.open(code, free);
       play();
-    };
+    });
     if (ctx.view !== "pause") return apply();
     backToTitle(apply);
   }
+  ctx.withRules = withRules;
   ctx.backToTitle = backToTitle;
   ctx.endStory = endStory;
   ctx.openPause = openPause;

@@ -45,7 +45,7 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
     h("small", {}, complete ? `${plural(n, "étape")} sur ${n}` : `Étape ${now + 1} sur ${n}`)], "", { picture: picture(buildPicture(def, s.age)) });
   const list = stages.map((st, i) => {
     const over = i < done || complete;
-    return say([h("b", { class: over ? "ok" : i === now ? "gold" : "dim" }, `${over ? "✓ " : ""}${st.name}`),
+    return say([h("b", { class: over ? "ok" : i === now ? "" : "dim" }, `${over ? "✓ " : ""}${st.name}`),
       h("small", {}, over ? "Terminée" : st.people ? `Demande ${plural(st.people, "habitant")}` : "À venir")]);
   });
   const out: (HTMLElement | null)[] = [hero, h("h3", {}, "Les étapes"), ...list];
@@ -65,7 +65,7 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
   else if (ordered && !mon) out.push(note("Commandé : les porteurs apportent les matériaux."));
   else {
     out.push(h("h3", {}, `Pour : ${stage.name}`), price(rules, asked, { have: (id) => asked.find((c) => c.id === id)!.have }),
-      people ? h("div", { class: "ui-row" }, icon("people"), h("span", {}, "Habitants"), h("b", { class: s.citizens.length >= people ? "ok" : "bad" }, `${Math.min(s.citizens.length, people)} / ${people}`)) : null);
+      people ? h("div", { class: "ui-row" }, icon("people"), h("span", {}, "Habitants"), h("b", { class: s.citizens.length >= people ? "ok" : "warn" }, `${Math.min(s.citizens.length, people)} / ${people}`)) : null);
   }
 
   // what this stage brings once finished

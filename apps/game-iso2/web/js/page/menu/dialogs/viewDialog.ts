@@ -83,7 +83,7 @@ export function openViewDialog(): void {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = layer.get();
-    checkbox.style.cssText = "width:24px;height:24px;cursor:pointer;accent-color:#4a7;";
+    checkbox.style.cssText = "width:24px;height:24px;cursor:pointer;accent-color:var(--pg-c-4a7);";
 
     checkbox.addEventListener("change", () => {
       const value = checkbox.checked;

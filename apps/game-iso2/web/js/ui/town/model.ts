@@ -17,12 +17,11 @@ import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-en
 import { amountOf } from "@iso-engine/game/goods/piles.ts";
 import { bedsOf } from "@iso-engine/game/research/effects.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { alertsOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
-import { rowsOf } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
-import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
+import { sayWhy } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
+import { flowsNow, rowsOf } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { bedFree, type Fix, type Repair, repairOf, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
-import { lookOf } from "../../../../../../libs/web/gameUi/messages/status.ts";
 import { todoOf } from "../../../../../../libs/web/gameUi/messages/todo.ts";
+import { troubledIds, troublesNow } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
 import { townTransport } from "../../../../../../libs/engine/game/towns/townTransport.ts";
 
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -54,7 +53,7 @@ export function townSummary(s: GameState, rules: Rules) {
   };
 }
 
-/** One thing to do now, and what its button does (none: nothing to press). */
+/** One thing to do next, and what its button does (none: nothing to press). */
 export type Action =
   | { label: string; fix: Fix }
   | { label: string; look: number }
@@ -63,45 +62,32 @@ export type Action =
   | { label: string; open: "bag" | "quest" };
 export interface Doing {
   text: string;
-  bad: boolean;
   action: Action | null;
 }
 
-export const MAX_DOING = 3;
-
-/** At most three: what is stopped first, then the next step towards the goal. */
-export function doingNow(s: GameState, rules: Rules, say: Say): Doing[] {
+/** After the troubles: the next step towards the goal, and the gift the city waits for. */
+export function nextSteps(s: GameState, rules: Rules, say: Say): Doing[] {
   if (!s.placed.length) return [];
-  const flows = flowsNow(s, rules).buildings, out: Doing[] = [], seen = new Set<number>();
-  for (const a of alertsOf(s, rules, say)) {
-    if (a.level !== "stuck" && !a.nobody) continue;
-    const id = a.ids[0], p = s.placed.find((q) => q.id === id), f = flows.find((q) => q.id === id);
-    const repair = p && f ? repairOf(s, rules, f, p) : null;
-    for (const i of a.ids) seen.add(i);
-    const action: Action | null = repair ?? (p ? { label: "Y aller", look: id } : null);
-    // no button: the line keeps what to do
-    out.push({ text: action ? a.text.split(" → ")[0] : a.text, bad: a.level === "stuck", action });
-    if (out.length === MAX_DOING - 1) break;
-  }
-  const t = todoOf(s, rules, say);
-  if (t.place === undefined || !seen.has(t.place)) {
+  const out: Doing[] = [], t = todoOf(s, rules, say);
+  if (t.place === undefined || !troubledIds(troublesNow(s, rules, say)).bad.has(t.place)) {
     const build = t.marks.map((m) => /^\[data-build=(.+)\]$/.exec(m)?.[1]).find(Boolean);
     const action: Action = t.place !== undefined ? { label: "Y aller", look: t.place }
       : t.research ? { label: "Chercher", research: t.research }
       : build ? { label: "Poser", build }
       : t.key === "sac" ? { label: "Ouvrir le sac", open: "bag" }
       : { label: "Quêtes", open: "quest" };
-    out.push({ text: t.line, bad: false, action });
+    out.push({ text: t.line, action });
   }
   const o = orderNow(s.city?.order);
-  if (out.length < MAX_DOING && o && count(s.inventory, o.want.id) >= o.want.n) out.push({ text: "La ville attend ton cadeau (onglet Rang).", bad: false, action: null });
-  return out.slice(0, MAX_DOING);
+  if (o && count(s.inventory, o.want.id) >= o.want.n) out.push({ text: "La ville attend ton cadeau (onglet Rang).", action: null });
+  return out;
 }
 
 /** shortWhy, with the full words of the rules where it has none of its own. */
-function whyWords(rules: Rules, def: BuildDef, flow: BuildingFlow, say: Say): string {
-  const short = shortWhy(rules, def, flow);
-  return short === "Quelque chose coince." && flow.why ? say(flow.why.code, flow.why.vars) : short;
+function whyWords(rules: Rules, o: One, say: Say): string {
+  if (o.nobody) return "Personne au travail";
+  const short = shortWhy(rules, o.def, o.flow);
+  return short === "Quelque chose coince." && o.flow.why ? sayWhy(say, o.flow.why) : short;
 }
 
 /** The buildings of one kind that make, or use, a good. */
@@ -131,42 +117,41 @@ export interface Good {
   from: "post" | "workshop" | null;
   why: string;
   repair: Repair | null;
+  /** Nobody at work at the stopped maker: "Envoyer du monde" to these posts. */
+  send?: number[];
   makers: Place[];
   users: Place[];
 }
 
-/** The causes of a stop that pass by themselves, or that the player asked for. */
-const PASSING = new Set(["plants_regrow", "input_empty", "post_taken", "research_wait", "enough_stock"]);
-
-type One = { def: BuildDef; flow: BuildingFlow; placed: Placed; stuck: boolean };
+type One = { def: BuildDef; flow: BuildingFlow; placed: Placed; stuck: boolean; nobody: boolean };
+/** One function for all the looks: the troubles are then worked out once. */
+const asCode: Say = (code) => code;
 
 function placesFor(rules: Rules, list: One[], say: Say): Place[] {
   const by = new Map<string, One[]>();
   for (const o of list) by.set(o.def.id, [...by.get(o.def.id) ?? [], o]);
   return [...by.values()].map((all) => {
     all.sort((a, b) => Number(b.stuck) - Number(a.stuck));
-    return { def: all[0].def, ids: all.map((o) => o.placed.id), stopped: all.filter((o) => o.stuck).length, word: whyWords(rules, all[0].def, all[0].flow, say) };
+    return { def: all[0].def, ids: all.map((o) => o.placed.id), stopped: all.filter((o) => o.stuck).length, word: whyWords(rules, all[0], say) };
   }).sort((a, b) => b.stopped - a.stopped);
 }
 
-function placedFlows(s: GameState, rules: Rules): One[] {
+function placedFlows(s: GameState, rules: Rules, say: Say): One[] {
   const builds = new Map(rules.builds.map((b) => [b.id, b])), placed = new Map(s.placed.map((p) => [p.id, p]));
+  const { bad, nobody } = troubledIds(troublesNow(s, rules, say));
   return flowsNow(s, rules).buildings.flatMap((flow) => {
     const def = builds.get(flow.build), p = placed.get(flow.id);
     if (!def || !p || flow.status === "building") return [];
-    const mood = lookOf(flow, def, rules)?.mood;
-    // nobody at work is a wait for the signs of the world, a stop for the town: the player can act
-    const stuck = flow.status === "blocked" && (mood === "stuck" || !PASSING.has(flow.why?.code ?? ""));
-    return [{ def, flow, placed: p, stuck }];
+    return [{ def, flow, placed: p, stuck: flow.status === "blocked" && bad.has(p.id), nobody: nobody.has(p.id) }];
   });
 }
 
 const ORDER = { stopped: 0, falling: 1, ok: 2, idle: 3 } as const;
 
 /** Every good that moves or is in stock, the problems first. */
-export function goodsOf(s: GameState, rules: Rules, say: Say = (code) => code): Good[] {
+export function goodsOf(s: GameState, rules: Rules, say: Say = asCode): Good[] {
   if (!s.placed.length && !s.inventory.slots.length) return [];
-  const all = placedFlows(s, rules);
+  const all = placedFlows(s, rules, say);
   const makes = (o: One, id: string) => o.def.extractor?.item === id || !!o.def.workshop?.out.some((x) => x.id === id);
   const stores = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "depot");
   return rowsOf(s, rules).map((r): Good => {
@@ -186,8 +171,9 @@ export function goodsOf(s: GameState, rules: Rules, say: Say = (code) => code): 
       cap: held + room,
       state: stuck ? "stopped" : balance < 0 ? "falling" : r.producedPerMin || r.consumedPerMin || makers.length ? "ok" : "idle",
       from: makers.some((o) => o.def.workshop) ? "workshop" : makers.length ? "post" : null,
-      why: stuck ? whyWords(rules, stuck.def, stuck.flow, say) : "",
-      repair: stuck ? repairOf(s, rules, stuck.flow, stuck.placed) : null,
+      why: stuck ? whyWords(rules, stuck, say) : "",
+      repair: stuck && !stuck.nobody ? repairOf(s, rules, stuck.flow, stuck.placed) : null,
+      ...(stuck?.nobody ? { send: makers.filter((o) => o.nobody).map((o) => o.placed.id) } : {}),
       makers: placesFor(rules, makers, say),
       users: placesFor(rules, all.filter((o) => o.def.workshop?.in.some((x) => x.id === r.item)), say),
     };
@@ -209,10 +195,10 @@ export const filterGoods = (list: Good[], f: GoodFilter): Good[] => list.filter(
   (!f.age || g.age === f.age) && (!f.search.trim() || plain(g.name).includes(plain(f.search.trim()))));
 
 /** The relays that stand still: they make no good, so no line of the table would say it. */
-export function stoppedRelays(s: GameState, rules: Rules, say: Say = (code) => code) {
+export function stoppedRelays(s: GameState, rules: Rules, say: Say = asCode) {
   if (!s.placed.length) return [];
-  return placedFlows(s, rules).filter((o) => o.def.role === "relay" && o.flow.status === "blocked")
-    .map((o) => ({ id: o.placed.id, name: o.def.name, why: whyWords(rules, o.def, o.flow, say), repair: repairOf(s, rules, o.flow, o.placed) }));
+  return placedFlows(s, rules, say).filter((o) => o.def.role === "relay" && o.stuck)
+    .map((o) => ({ id: o.placed.id, name: o.def.name, why: whyWords(rules, o, say), nobody: o.nobody, repair: o.nobody ? null : repairOf(s, rules, o.flow, o.placed) }));
 }
 
 export interface AskLine {

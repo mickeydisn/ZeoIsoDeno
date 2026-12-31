@@ -2,13 +2,13 @@
 #infoCell {
   display: flex;
   font-family: monospace;
-  font-size: 0.85rem;
-  color: #fff;
+  font-size: var(--pg-fs-0p85rem);
+  color: var(--pg-c-fff);
   min-width: 220px;
 }
 #infoCell .inspect-empty {
   opacity: 0.5;
-  font-size: 0.8rem;
+  font-size: var(--pg-fs-0p8rem);
 }
 #infoCell .inspect-info {
   display: flex;
@@ -30,7 +30,7 @@
 #infoCell .inspect-section {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px solid rgba(255,255,255,0.15);
+  border-top: 1px solid var(--pg-rgb-rgba-255-255-255-0-15);
   opacity: 0.8;
   font-weight: bold;
 }

@@ -42,7 +42,7 @@ export function statusLine(s: GameState, rules: Rules, say: Say, p: Placed): HTM
     return line(no ?? SHOP_GAIN[def.shop], "", { picture: dot(no ? "wait" : "work") });
   }
   // five words here; the whole sentence of the rules when the mouse stays on it
-  return line(shortWhy(rules, def, f), "", { picture: dot(look?.mood ?? "work"), title: f.why ? say(f.why.code, f.why.vars) : "" });
+  return line(shortWhy(rules, def, f), "", { picture: dot(f.why?.code === "switched_off" ? "wait" : look?.mood ?? "work"), title: f.why ? say(f.why.code, f.why.vars) : "" });
 }
 
 /** The items worth offering: seen in the game, or already picked. */

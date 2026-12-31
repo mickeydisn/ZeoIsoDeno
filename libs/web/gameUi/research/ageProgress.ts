@@ -11,7 +11,7 @@ import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { picture } from "../kit/icons.ts";
-import { apart, bar, button, note, row, say, stack, title as heading } from "../kit/pieces.ts";
+import { apart, bar, bareButton, button, note, pickButton, row, say, stack, title as heading } from "../kit/pieces.ts";
 import { type Act, type AgeView, ageView, makerOf, monumentSays, researchSays } from "./ageModel.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
 import { fromText, placeText, showMonument } from "./text.ts";
@@ -56,8 +56,8 @@ const title = (v: AgeView) => v.title.replace("→ Âge ", "→ ");
 function compact(v: AgeView, on: AgeActions): HTMLElement {
   const n = v.next;
   return h("section", { class: "age-strip ui-row wrap" },
-    h("button", { type: "button", class: "ui-pick", title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, row(h("b", { class: "gold" }, title(v)), progress(v))),
-    h("span", { class: `ui-grow ui-cut${n.bad ? " bad" : ""}`, title: n.sub }, n.title),
+    pickButton({ title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, row(h("b", {}, title(v)), progress(v))),
+    h("span", { class: "ui-grow ui-cut", title: n.sub }, n.title),
     // the panel beside already has this button
     n.act && n.act.id !== on.shown ? act(on, n.act) : null);
 }
@@ -65,7 +65,7 @@ function compact(v: AgeView, on: AgeActions): HTMLElement {
 /** A thing still to do: its picture, its name, a few words, and a button when it can be done from here. */
 function line(url: string, name: string, sub: string, doing: HTMLElement | null, open?: () => void, data: Record<string, string> = {}): HTMLElement {
   const words = [h("b", {}, name), sub ? h("small", {}, sub) : null];
-  return say(open ? [h("button", { type: "button", class: "age-open", dataset: { k: `sv:row:${name}`, ...data }, onclick: open }, ...words)] : words, "", { picture: picture(url), actions: [doing], data });
+  return say(open ? [bareButton({ class: "age-open", dataset: { k: `sv:row:${name}`, ...data }, onclick: open }, ...words)] : words, "", { picture: picture(url), actions: [doing], data });
 }
 
 const stateWord = ({ monument: m }: AgeGoal): string => m.state === "done" ? "Bâti" : m.stage ? "En chantier" : m.state === "closed" ? "Fermé" : m.place.ok ? m.block ? "À commander" : "Prêt à poser" : "À préparer";

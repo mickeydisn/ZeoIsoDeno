@@ -59,8 +59,8 @@ const SHORT: Record<string, string> = {
   store_age_full: "Les places de cet âge sont pleines.",
   store_no_kind: "Aucune place pour ce bien.",
   store_kind_full: "Les places de ce bien sont pleines.",
-  output_full: "La sortie est pleine.",
-  byproduct_full: "La sortie est pleine.",
+  output_full: "Plus de place pour ranger.",
+  byproduct_full: "Plus de place pour ranger.",
   enough_stock: "Tu en as assez.",
   switched_off: "Il est en pause.",
   no_power: "Pas de courant.",
@@ -106,7 +106,7 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   const trail: Repair = { label: "Tracer un sentier", fix: { do: "path" } };
   const code = f.why?.code;
   if (!code) return free && crew >= wanted && wanted < placesOf(def, p) ? more : null;
-  if (code === "switched_off") return { label: "Rallumer", fix: { do: "set", id: p.id, set: { off: false } } };
+  if (code === "switched_off") return { label: "Envoyer du monde", fix: { do: "set", id: p.id, set: { off: false } } };
   // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
   const hut = () => bedFree(s, rules) ? firesOf(s, rules).length ? null : place("Bâtir un feu", isFire) : place("Poser une hutte", (b) => !!b.houses);
   if (code === "crew_short" || code === "no_citizen") {

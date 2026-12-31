@@ -37,6 +37,8 @@ export class BuildingDialog {
   private site = false;
   /** A site shown here stands now, and has another window (composed, town hall): the page opens it. */
   onBuilt: (id: number) => void = () => {};
+  /** From the totem to the window "Ville"; set by the screen. */
+  openTown: () => void = () => {};
 
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
     this.pop = new LimitPopover(frames.root);
@@ -108,7 +110,7 @@ export class BuildingDialog {
       this.tabs.reset();
       frame.body.replaceChildren();
       morph(frame.foot, []);
-      if (def.grows || def.townHall) return this.onBuilt(p.id);
+      if (def.grows) return this.onBuilt(p.id);
     }
     const key = JSON.stringify([Math.floor(s.time), p.rise, p.store, p.input, p.worker, p.conf, p.level, p.heads, p.built, p.gear, homeView(s, this.rules, p), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, s.research, s.studies, this.ui, this.wait.waiting()?.left, picturesStamp()]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
@@ -116,7 +118,7 @@ export class BuildingDialog {
     if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
     this.key = key;
     const v: Win = { s, rules: this.rules, say: this.say, on: this.on, p, def, ui: this.ui, redraw: () => this.redraw(), close: () => this.close() };
-    this.tabs.draw(frame.body, classicTabs(v, this.wait), this.ui, () => this.redraw(), [], () => morph(frame.foot, waitLine(this.wait, () => this.redraw())));
+    this.tabs.draw(frame.body, classicTabs(v, this.wait, () => this.openTown()), this.ui, () => this.redraw(), [], () => morph(frame.foot, waitLine(this.wait, () => this.redraw())));
     this.pop.update(s);
   }
 

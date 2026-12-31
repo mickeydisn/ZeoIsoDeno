@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-/** The entries Iso game 2 adds to the menus: save under a name, "Mes parties" (every game and save of this browser), and the creation page. */
-import type { PageMenus } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
+/** The entries Iso game 2 adds to the menus: "Parties" (every game and save of this browser, save under a name, export and import), and the creation page. */
+import type { PageMenus, PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import { freeStore } from "../../../../../../libs/web/gameUi/games/freePlay.ts";
 import type { KeyedStore } from "../../../../../../libs/web/gameUi/games/packedStore.ts";
 import type { Menus } from "../../../../../../libs/web/gameUi/menus/menus.ts";
@@ -33,26 +33,26 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
     return "";
   }
 
+  /** "Parties": the list; from it, a game in progress is saved under a name. */
+  const openList = (win: PageWindow): void =>
+    void listWindow(win, saves, {
+      playing: () => (jeu.session ? land() : null),
+      shown: () => iso2Land(jeu.worldId(), jeu.free),
+      current: () => jeu.lands!.current(),
+      picture: async (code) => (await jeu.lands!.draw({ code })).picture,
+      load: (save, copy) => load(save.name, saves, save.id, copy),
+      restore: (name, at, content, copy) => load(name, { load: () => saves.put(at, content, copy) }, "", copy),
+      saveAs: () => void saveWindow(win, saves, { land, write: () => jeu.session?.save() ?? true, back: () => openList(win) }),
+    });
+
   return {
     ownGames: true,
     gameName: (worldId) => iso2Name(browserContext(), iso2Land(worldId)),
     entries: [{
-      label: "Sauvegarder sous…",
-      title: "Sauvegarder sous…",
-      where: ["pause"],
-      open: (win) => void saveWindow(win, saves, { land, write: () => jeu.session?.save() ?? true }),
-    }, {
-      label: "Mes parties",
-      title: "Mes parties",
+      label: "Parties",
+      title: "Parties",
       where: ["pause", "title"],
-      open: (win) => void listWindow(win, saves, {
-        playing: () => (jeu.session ? land() : null),
-        shown: () => iso2Land(jeu.worldId(), jeu.free),
-        current: () => jeu.lands!.current(),
-        picture: async (code) => (await jeu.lands!.draw({ code })).picture,
-        load: (save, copy) => load(save.name, saves, save.id, copy),
-        restore: (name, at, content, copy) => load(name, { load: () => saves.put(at, content, copy) }, "", copy),
-      }),
+      open: openList,
     }, {
       label: "Mode création",
       title: "Mode création",

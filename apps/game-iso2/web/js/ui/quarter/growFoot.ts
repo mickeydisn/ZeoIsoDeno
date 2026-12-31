@@ -55,7 +55,7 @@ export function cutLines(v: GrowView, choice: GrowChoice | null): HTMLElement[] 
     const no = state === "refused" ? say(v.rules, loss.why!.code, loss.why!.vars) : state === "no_shape" ? say(v.rules, "grow_cut_shape", {}) : "";
     return [
       status(h("b", {}, no ? `Démolir ${what} : impossible` : left ? `Démolition de ${what} dans ${left} s` : `Démolition de ${what}…`), small("unpick", "Annuler", "Annuler", "go")),
-      ...(no ? [note(no, "bad")] : [...(lost.length ? [note(`Perdu : ${lost.join(", ")}`)] : []), ...stacks("Rendu :", loss.back), ...stacks("À ranger ailleurs :", loss.goods)]),
+      ...(no ? [note(no)] : [...(lost.length ? [note(`Perdu : ${lost.join(", ")}`)] : []), ...stacks("Rendu :", loss.back), ...stacks("À ranger ailleurs :", loss.goods)]),
     ];
   }
   if (!pending) return [];
@@ -75,7 +75,7 @@ function nothing(v: GrowView, code: string): string {
 /** The queue; empty: nothing is ordered. */
 export function foot(v: GrowView): HTMLElement[] {
   if (!v.units.length) {
-    if (v.starting) return [note("Les premières pièces se montent…")];
+    if (v.starting) return [note("Les premiers bâtiments se montent…")];
     // what is left waits for researches: they are named
     const full = counted(v.g, v.p.grow!.done) >= v.room.max;
     const shut = v.room.next.length || full ? [] : v.g.kinds.filter((k) => k.unlock && !v.final.has(k.id) && v.room.kinds.find((x) => x.id === k.id)?.locked);
@@ -88,7 +88,7 @@ export function foot(v: GrowView): HTMLElement[] {
   // the unit of now: what it has of its price, then its seconds
   const due = now.cost.map((c) => {
     const here = count(v.s.inventory, c.id), still = c.n - c.has;
-    return row(itemPicture(c.id), bar(c.has / c.n, nameOf(v.rules, c.id)), h("small", { class: still ? "bad" : "ok" }, `${c.has} / ${c.n}`),
+    return row(itemPicture(c.id), bar(c.has / c.n, nameOf(v.rules, c.id)), h("small", { class: still ? "dim" : "ok" }, `${c.has} / ${c.n}`),
       still && here ? small(`bring:${c.id}`, "donner", `Donner ${nameOf(v.rules, c.id)} du sac`, "go") : null);
   });
   // those to come, as ordered; the one that grows is not taken out
@@ -103,7 +103,7 @@ export function foot(v: GrowView): HTMLElement[] {
   return [
     h("div", { class: "ui-row wrap" }, h("b", {}, name(now.kind)), ...due, held ? null : small("less:0", "×", `Retirer : ${name(now.kind)}`)),
     row(bar(now.seconds ? now.since / now.seconds : 0, "Travaux"), h("small", {}, `${left} s`)),
-    note(held ? "Cette partie se construit, puis la suivante." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? nothing(v, why.code) : "Les porteurs l'apportent."),
+    note(held ? "Ce bâtiment se construit, puis le suivant." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? nothing(v, why.code) : "Les porteurs l'apportent."),
     h("div", { class: "ui-row wrap" }, h("span", {}, "Ensuite"), ...(chips.length ? chips : [h("small", {}, "rien d'autre")]), later.length ? price(v.rules, later, { text: "il manque" }) : null,
       !held || chips.length ? small("cancel", "Tout annuler", "Tout annuler", "no") : null),
   ];

@@ -9,7 +9,7 @@ import { goodsOf, isShaped, middleTile } from "./growShape.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { detailMode } from "../games/settings.ts";
 import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
-import { fit, fromMap, toMap } from "./followMath.ts";
+import { around, fit, frameOn, fromMap, mainGroup, toMap } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { LandSheet } from "./landSheet.ts";
@@ -18,9 +18,13 @@ import type { MapData } from "./mapData.ts";
 
 /** Px of a tile at the closest, and how far a click still finds a place (px). */
 const CLOSE = 12, REACH = 16;
+/** The closest the buildings are framed: the streets round them stay in sight. */
+const TOWN = 8;
 /** Tiles kept in sight round a place out of the land known. */
 const ROUND = 16;
 const LINK = "#e09a35", CUT = "#ee5a4a";
+/** Which names are kept when two would meet: the smallest first. */
+const RANK: Record<Thing["kind"], number> = { camp: 0, town: 1, train: 1, part: 2, outpost: 3, cave: 4, ruin: 4, village: 5 };
 /** Below this many px a tile, the buildings are too small for a picture of their resources. */
 const ICONS_FROM = 5;
 const icons = new Map<string, HTMLImageElement>();
@@ -68,7 +72,11 @@ export class TurnedMap {
   show(data: MapData, state: GameState, rules: Rules, layer: LayerId, picked: Point | null): void {
     const first = !this.shown;
     this.shown = { data, state, rules, layer, picked };
-    if (first) requestAnimationFrame(this.frame);
+    if (first) this.reframe(), requestAnimationFrame(this.frame);
+  }
+  /** At the next drawing, framed again: the discovered land, or the buildings under a layer. */
+  reframe(): void {
+    this.view.x = Number.NaN;
   }
   /** Looks at a tile, `k` px for each. */
   focus(x: number, y: number, k = this.view.k): void {
@@ -148,7 +156,12 @@ export class TurnedMap {
   private draw(dt: number): void {
     const { data, state, rules, layer, picked } = this.shown!, { w, h, ratio } = this.size, g = this.root.getContext("2d")!;
     this.sheet.look(dt, this.land!, state, rules);
-    if (Number.isNaN(this.view.x)) this.view = fit(this.sheet.seen, w - 8, h - 8);
+    if (Number.isNaN(this.view.x)) {
+      const built = mainGroup(state.placed.flatMap((p) => p.cells));
+      this.view = layer === "none"
+        ? frameOn(around(this.sheet.seen, data.home), w, h, CLOSE)
+        : frameOn(built.length ? built : [{ ...data.home, side: 1 }], w, h, TOWN, 32);
+    }
     this.sheet.draw(g, { ...this.view, w, h, ratio }, state, rules);
     for (const spot of layerSpots(layer, state, rules)) this.drawSpot(g, spot);
     for (const l of data.links) {
@@ -169,7 +182,8 @@ export class TurnedMap {
     if (this.view.k > 1.5) drawDots(g, townWalkers(state, rules, performance.now() / 1000, (x, y) => this.land!.wetTile(x, y)).map(this.on), Math.min(3, this.view.k * 0.5), TOWN_FOLK);
     if (state.player) drawPlayer(g, this.on(state.player), -Math.PI / 2);
     // the names: the one under the mouse, then those that have room
-    for (const t of [...things].sort((a, b) => Number(b.id === this.tip) - Number(a.id === this.tip))) {
+    const rank = (t: Thing) => t.id === this.tip ? -1 : t.from ? 6 : RANK[t.kind];
+    for (const t of [...things].sort((a, b) => rank(a) - rank(b))) {
       const p = this.on(t), y = p.y + 21, half = drawName(g, t.name, p.x, y, true);
       if (t.id !== this.tip && taken.some((b) => Math.abs(b.x - p.x) < b.half + half + 4 && Math.abs(b.y - y) < 18)) continue;
       taken.push({ x: p.x, y, half });

@@ -13,13 +13,11 @@ export interface TownHooks {
   /** Pins a good on the screen. */
   pin(item: string, name: string): void;
   open(what: "bag" | "quest"): void;
-  /** Takes the town totem in hand, to set it elsewhere. */
-  move(id: number): void;
-  /** Takes the town totem down (confirmed). */
-  remove(id: number): void;
-  /** The other windows of the town, and the orders of the capsule. */
+  /** The other windows of the town. */
   others(): { id: string; label: string; go(): void }[];
   close(): void;
+  /** "Envoyer du monde" to these posts. */
+  send(ids: number[]): void;
 }
 
 /** The window as its tabs see it. */

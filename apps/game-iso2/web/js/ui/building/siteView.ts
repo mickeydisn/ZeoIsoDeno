@@ -9,7 +9,7 @@ import { dismantleWhy, refundOf } from "@iso-engine/game/sites/takeDown.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { adviceLine, amount, helperDoes, peopleLine } from "../../../../../../libs/web/gameUi/build/siteWords.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { apart, bar, button, note, say as line, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, bar, button, note, pickButton, say as line, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { siteText } from "../../../../../../libs/web/gameUi/play/screen/tips.ts";
 import type { Delayed } from "../parts/delayed.ts";
 import type { Win } from "../parts/win.ts";
@@ -33,7 +33,7 @@ export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
 /** The switch that puts this site before the others. */
 function priority(v: Win): HTMLElement {
   const on = !!v.p.first;
-  return h("button", { type: "button", class: `ui-pick${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, dataset: { change: "site-first" }, onclick: () => {
+  return pickButton({ class: on ? "on" : "", attrs: { "aria-pressed": String(on) }, dataset: { change: "site-first" }, onclick: () => {
     v.on.act({ type: "siteFirst", id: v.p.id, on: !on });
     v.redraw();
   } }, h("b", { class: on ? "gold" : "" }, on ? "★ Prioritaire : oui" : "☆ Priorité : non"), h("small", {}, "Les habitants libres viennent ici d'abord."));

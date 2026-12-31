@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The left column of the play screen: the performance line, "À faire", the visitor's offer, the alerts, the help. */
+/** The left column of the play screen: the performance line, "À faire", the alerts, the visitor's offer, the help. */
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
@@ -13,8 +13,10 @@ import { TodoBlock } from "./todoBlock.ts";
 
 export interface ColumnAsks {
   goTo(id: number): void;
-  /** "Envoyer": people to the switched off posts. */
+  /** "Envoyer du monde": people to the switched off posts. */
   send(ids: number[]): void;
+  /** "Tout voir": the whole list of the troubles. */
+  all(): void;
   /** "Non merci" to the visitor `n`. */
   decline(n: number): void;
 }
@@ -36,12 +38,17 @@ export class LeftColumn {
   constructor(say: Say, asks: ColumnAsks) {
     this.todo = new TodoBlock(say, this.folds);
     this.offer = new OfferBlock((n) => asks.decline(n));
-    this.alerts = new AlertsBlock(say, this.folds, (id) => asks.goTo(id), (ids) => asks.send(ids));
+    this.alerts = new AlertsBlock(say, this.folds, (id) => asks.goTo(id), (ids) => asks.send(ids), () => asks.all());
   }
 
   /** The blocks, from the top: each is a box of its own, that no mark over the map may cover. */
   get blocks(): HTMLElement[] {
-    return [this.perf.root, this.todo.root, this.offer.root, this.alerts.root, this.help.root];
+    return [this.perf.root, this.todo.root, this.alerts.root, this.offer.root, this.help.root];
+  }
+
+  /** Where the outing of the moment stands, in "À faire". */
+  get outing(): HTMLElement {
+    return this.todo.outing;
   }
 
   /** Under "À faire" when it is open. */

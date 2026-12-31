@@ -25,21 +25,23 @@ import type { Delayed } from "../parts/delayed.ts";
 import { gainLines, kindGains, type Line, lossLines } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import { CHECKING, closedWhy, type GrowView, kindAge } from "./growView.ts";
 import { demolishCard, improvements, levelNotes } from "../building/improve.ts";
+import { buildGroups, waitPicture } from "./buildGroups.ts";
 import { bonusLines, quarterBuild, quarterTop } from "./quarterTab.ts";
+import { emptyHome } from "./homeTab.ts";
 
 /** The picture of a kind of piece: the building whose work it does, else what it gives. */
 function art(v: GrowView, k: GrowKind): HTMLElement {
   const work = v.rules.builds.find((b) => b.id === k.gives?.work?.build);
   if (work) return picture(buildPicture(work, v.s.age));
   const g = k.gives ?? {};
-  const name: IconName = g.beds ? "town" : g.capacity ? "bag" : g.hands ? "people" : isCourtTarget(k.target) ? "terrain" : "build";
-  return icon(name);
+  const name: IconName | null = g.beds ? "town" : g.capacity ? "bag" : g.hands ? "people" : isCourtTarget(k.target) ? "terrain" : null;
+  return name ? icon(name) : waitPicture();
 }
 
 /** How many units it has, of those its level allows. */
 function size(v: GrowView): HTMLElement[] {
   const done = counted(v.g, v.p.grow!.done), ordered = counted(v.g, v.units), cap = sizeOf(v.def, v.p);
-  return [apart(h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} morceaux`)), gauge((done + ordered) / cap)];
+  return [apart(h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} bâtiments`)), gauge((done + ordered) / cap)];
 }
 
 /** Which of these ages are shown, and the buttons that choose one (none when all are the same). */
@@ -59,26 +61,27 @@ function build(v: GrowView): HTMLElement[] {
   const all = v.g.kinds.filter((k) => !k.free && !v.final.has(k.id)), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
   const { shown: inAge, bar } = byAge(v, all.map(age)), kinds = all.filter((k) => inAge(age(k)));
   const at = (id: string) => v.room.kinds.find((x) => x.id === id)!;
-  const open = kinds.filter((k) => !at(k.id).locked), shut = kinds.filter((k) => at(k.id).locked);
   if (!kinds.length) return [note("Agrandi au maximum")];
-  // as many pieces as its level allows: the cards lead to the level
+  // as many buildings as its level allows: the cards lead to the level
   const full = v.p.built && v.room.max < v.g.max && v.room.total >= v.room.max;
-  return [
-    ...bar,
-    ...(open.length ? [h("h3", {}, "Disponibles"), tiles(open.map((k) => {
-      const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
-      const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
-      const shown = { name: k.name, picture: art(v, k), corner: `Âge ${age(k)}`, gains: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: price(v.rules, k.cost, { s: v.s }) };
-      if (full && !k.way && !k.free) return tile({ ...shown, why: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
-      return tile({
-        ...shown, why,
-        cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id },
-      });
-    }))] : []),
-    ...(shut.length ? [h("h3", {}, "À rechercher"), tiles(shut.map((k) =>
-      // the click is read by the window (`data-study`)
-      tile({ name: k.name, picture: art(v, k), shut: closedWhy(v.rules, v.g, v.room, k.id), data: { study: k.unlock!, kind: k.id }, press: () => {} })))] : []),
-  ];
+  return [...bar, ...buildGroups(v, kinds.map((k) => {
+    // the click of a card to research is read by the window (`data-study`)
+    if (at(k.id).locked) {
+      const shut = closedWhy(v.rules, v.g, v.room, k.id);
+      return { why: shut, card: tile({ name: k.name, picture: art(v, k), shut, data: { study: k.unlock!, kind: k.id }, press: () => {} }) };
+    }
+    const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
+    const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
+    const shown = { name: k.name, picture: art(v, k), corner: `Âge ${age(k)}`, gains: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: price(v.rules, k.cost, { s: v.s }) };
+    if (full && !k.way && !k.free) {
+      const better = "Améliore le bâtiment pour continuer";
+      return { why: better, card: tile({ ...shown, why: better, title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) }) };
+    }
+    return {
+      why: why === CHECKING ? "" : why,
+      card: tile({ ...shown, why, cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id } }),
+    };
+  }))];
 }
 
 /** One card for each kind that stands, with how many; then the whole building. */
@@ -133,6 +136,7 @@ function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElemen
       });
     })),
     ...(v.def.removable ? [] : [tiles(demolishCard(v, wait, "Tout le bâtiment"))]),
+    ...(v.def.houses ? emptyHome(v) : []),
   ];
 }
 
@@ -141,7 +145,7 @@ function flagLine(v: GrowView, flag: GrowFlag | null): HTMLElement[] {
   if (!flag || v.starting || !followsGround(v.g.config) || counted(v.g, v.p.grow!.done) >= v.g.max) return [];
   const small = (what: string, text: string, title: string) => button({ text, mini: true, title, data: { do: `flag:${what}` } });
   if (flag.waiting === v.p.id) {
-    const line = apart(h("b", { class: "gold" }, "Touche la carte : le quartier grandira plutôt de ce côté."), small("keep", "Annuler", "Ne rien changer"));
+    const line = apart(h("b", {}, "Touche la carte : le quartier grandira plutôt de ce côté."), small("keep", "Annuler", "Ne rien changer"));
     line.setAttribute("role", "status");
     line.classList.add("bw-flag");
     return [line];

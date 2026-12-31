@@ -6,7 +6,7 @@ import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { filterGoods, goodsOf, MAX_DOING, doingNow, rankView, townsView, townSummary } from "../web/js/ui/town/model.ts";
+import { filterGoods, goodsOf, nextSteps, rankView, townsView, townSummary } from "../web/js/ui/town/model.ts";
 import { TownWindow } from "../web/js/ui/town/townWindow.ts";
 import type { TownTabDef } from "../web/js/ui/town/tabs.ts";
 import { IsoHud } from "../web/js/ui/isoHud.ts";
@@ -33,9 +33,8 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
     fixer: { build: (id) => calls.push(["build", id]), path: () => {}, set: () => {}, deposit: () => {} },
     pin: (item) => calls.push(["pin", item]),
     open: () => {},
-    move: (id) => calls.push(["move", id]),
-    remove: (id) => calls.push(["remove", id]),
-    others: () => [{ id: "orders", label: "Commandes", go: () => calls.push("orders") }],
+    others: () => [{ id: "travel", label: "Voyage", go: () => calls.push("travel") }],
+    send: (ids) => calls.push(["send", ids]),
     close: () => calls.push("close"),
   }, extra);
   const host = { rules, state: s, act: () => "", arm() {}, tool() {}, ghost() {}, look: (x: number) => calls.push(["look", x]) };
@@ -51,13 +50,12 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
   return { s, town, calls, find, click, tabs, panel, draw, host };
 }
 
-Deno.test("the summary counts the inhabitants and the beds; at most three things to do", () => {
+Deno.test("the summary counts the inhabitants and the beds, and says what comes next", () => {
   const s = camp(), sum = townSummary(s, rules);
   assertEquals([sum.total, sum.employed + sum.free], [s.citizens.length, s.citizens.length]);
   assert(sum.freeBeds > 0 && sum.beds >= sum.freeBeds);
-  const doing = doingNow(s, rules, say);
-  assert(doing.length > 0 && doing.length <= MAX_DOING);
-  assertEquals(doingNow(newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), rules, say).length <= MAX_DOING, true);
+  assert(nextSteps(s, rules, say).length > 0);
+  assertEquals(nextSteps(newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), rules, say).length <= 2, true);
 });
 
 Deno.test("the goods: stopped first, then the falling ones; filtered by name and family", () => {
@@ -142,7 +140,7 @@ function screen(s: GameState) {
     rules,
     town: { tab: "apercu", show(tab: string) { this.tab = tab; } },
     windows: { isShown: (id: string) => shown.has(id), toggle: (id: string) => void (shown.delete(id) || shown.add(id)) },
-    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id) },
+    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id), get: () => undefined },
     bag: { close() {} },
     trains: { close() {} },
     building: { close() {}, open: (id: number) => opened.push(id) },
@@ -154,26 +152,20 @@ function screen(s: GameState) {
   return { hud, shown, opened };
 }
 
-Deno.test("the built totem, the tab Ville and the key P open the window of the town", () => {
+Deno.test("the built totem has its own window; the tab Ville and the key P open the window of the town", () => {
   const s = camp();
-  s.placed.push({ ...s.placed[0], id: 200, build: "totem", built: true }, { ...s.placed[0], id: 201, build: "totem", built: false, progress: 0 });
+  s.placed.push({ ...s.placed[0], id: 200, build: "totem", built: true });
   const { hud, shown, opened } = screen(s);
-  hud.openDepot(201); // a site is not the town hall yet
-  assertEquals([shown.has("city"), opened], [false, [201]]);
   hud.openDepot(200);
-  assertEquals([shown.has("city"), hud.town.tab], [true, "apercu"]);
-  hud.openDepot(200); // it stays open
+  assertEquals([shown.has("city"), opened], [false, [200]]);
+  hud.toggleTab("town");
   assert(shown.has("city"));
   hud.toggleTab("town");
   assertEquals(shown.has("city"), false);
-  hud.toggleTab("town");
-  assert(shown.has("city"));
   hud.toggleFlows(); // key P: from "Aperçu" to "Production", then closed
   assertEquals([shown.has("city"), hud.town.tab], [true, "production"]);
   hud.toggleFlows();
   assertEquals(shown.has("city"), false);
-  hud.toggleFlows();
-  assertEquals([shown.has("city"), hud.town.tab], [true, "production"]);
 });
 
 Deno.test("Aperçu: the state of the age, whole; production says what reserves hold", () => {

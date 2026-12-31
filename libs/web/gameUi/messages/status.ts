@@ -13,8 +13,8 @@ import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 
 export type Mood = "work" | "wait" | "stuck" | "site";
 
-/** Dull colours, to sit in the dark worn look of the world. */
-export const MOOD_COLOR: Record<Mood, string> = { work: "#7f9c5a", wait: "#c79a45", stuck: "#b5533c", site: "#7390a6" };
+/** The dot of a panel. Grey while it only waits; stopped is something to look at, not a loss. */
+export const MOOD_COLOR: Record<Mood, string> = { work: "var(--ok)", wait: "var(--off)", stuck: "var(--warn)", site: "var(--blue)" };
 
 export interface Look {
   mood: Mood;

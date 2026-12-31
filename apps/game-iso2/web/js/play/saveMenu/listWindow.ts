@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
 /**
- * "Mes parties": the games in progress, the named saves and the autosaves of this browser. The rows are those
+ * "Parties": the games in progress, the named saves and the autosaves of this browser. The rows are those
  * of the "Iso game 2" table of Game World (libs/web/saves/entries.ts): same saves, names and order.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { button, note, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, cls, note, pickButton, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { wide } from "../../../../../../libs/web/gameUi/menus/pieces.ts";
 import { remove } from "../../../../../../libs/web/saves/manage.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import { contentHash, type Iso2Content, type Land, type SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
@@ -27,6 +28,8 @@ export interface GamesNow {
   load(save: SaveMeta, copy: string): Promise<string>;
   /** The same for a content that is no named save. */
   restore(name: string, land: Land, content: Iso2Content, copy: string): Promise<string>;
+  /** Saves the game in progress under a name. */
+  saveAs(): void;
 }
 
 const KINDS: Partial<Record<Entry["kind"], string>> = { play: "En cours", named: "Sauvegarde", auto: "Auto" };
@@ -108,7 +111,7 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
       landWords(land),
       now ? "partie actuelle" : "",
     ].filter(Boolean).join(" · ");
-    const main = h("button", { type: "button", class: `ui-pick ui-grow${now ? " on" : ""}`, dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
+    const main = pickButton({ class: cls("ui-grow", now && "on"), dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
       h("b", {}, e.name),
       h("small", {}, h("span", { class: "gold" }, KINDS[e.kind] ?? ""), ` · ${details}`));
     const trash = button({ icon: "erase", kind: "no", title: `Effacer «\u00a0${e.name}\u00a0»`, data: { do: "erase" }, press: () => askErase(e) });
@@ -117,6 +120,7 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
 
   const list = stack(...entries.map(row), entries.length ? null : note("Aucune partie pour l'instant."));
   const bad = [problem, refused ? NO_STORAGE : "", problems.length ? "Une sauvegarde automatique est illisible." : ""].filter(Boolean);
-  if (!win.fill(...bad.map((text) => h("p", { class: "bad", attrs: { role: "alert" } }, text)), list, whereLine(WHERE_LIST))) return;
+  const keep = game.playing() ? wide("Sauvegarder sous…", () => game.saveAs(), "go", { do: "save-as" }) : null;
+  if (!win.fill(...bad.map((text) => h("p", { class: "bad", attrs: { role: "alert" } }, text)), keep, list, win.files(), whereLine(WHERE_LIST))) return;
   list.querySelector<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
 }

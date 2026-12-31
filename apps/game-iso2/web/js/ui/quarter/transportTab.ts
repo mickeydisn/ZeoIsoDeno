@@ -18,7 +18,7 @@ const carterKinds = (v: GrowView): GrowKind[] => v.g.kinds.filter((k) => !!v.rul
 export const hasTransport = (v: GrowView): boolean =>
   carterKinds(v).some((k) => v.rules.builds.find((b) => b.id === k.gives!.work!.build)!.age <= v.s.age);
 
-/** The block to build, or the research that opens it. */
+/** The building to order, or the research that opens it. */
 function offer(v: GrowView, k: GrowKind): HTMLElement {
   const at = v.room.kinds.find((x) => x.id === k.id)!, work = v.rules.builds.find((b) => b.id === k.gives!.work!.build)!;
   const why = at.locked ? closedWhy(v.rules, v.g, v.room, k.id) : v.blocked.get(k.id) ?? (at.can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
@@ -33,7 +33,7 @@ export function transportTab(v: GrowView): HTMLElement[] {
   const ordered = v.units.some((u) => kinds.some((k) => k.id === u.kind));
   const boxes = seats.map((c) => {
     return h("div", { class: "ui-stack", dataset: { carter: String(c.part.id) } },
-      title("Transporteur", h("span", { class: c.who ? "gold" : "dim", title: c.who?.name ?? "Place libre" }, icon("person"))),
+      title("Transporteur", h("span", { class: c.who ? "ok" : "dim", title: c.who?.name ?? "Place libre" }, icon("person"))),
       facts([
         ["Qui", c.who ? c.who.name : "Place libre : il faut un habitant sans travail"],
         ["Réserve", c.depot ? `${v.rules.builds.find((b) => b.id === c.depot!.build)!.name}, ${c.tiles} cases` : "Aucune : trace un chemin"],
@@ -44,7 +44,7 @@ export function transportTab(v: GrowView): HTMLElement[] {
   const items = [...new Set(waiting.map((w) => w.item))];
   return [
     ...boxes,
-    ...(seats.length ? [] : [note(ordered ? "Le bloc est en chantier." : "Personne ne transporte : les ouvriers portent eux-mêmes.")]),
+    ...(seats.length ? [] : [note(ordered ? "Le bâtiment est en chantier." : "Personne ne transporte : les ouvriers portent eux-mêmes.")]),
     h("h3", {}, "À porter"),
     items.length ? squares(items.map((id) => {
       const n = waiting.filter((w) => w.item === id).reduce((a, w) => a + w.n, 0);

@@ -1,5 +1,5 @@
 import { h } from "../../dom.ts";
-import { saveIdKey, saveKey } from "../games/session.ts";
+import { saveKey } from "../games/session.ts";
 import { freeStore } from "../games/freePlay.ts";
 import { readLook } from "../start/heroLook.ts";
 import { whereIWas } from "../start/summary.ts";
@@ -65,7 +65,7 @@ export function installTitle(ctx: MenuCtx): void {
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
     const where = s && ctx.jeu.rules ? whereIWas(s, ctx.jeu.rules, readLook(ctx.store, ctx.worldId()).name) : [];
     const short = s ? `${minutes} min de jeu, âge ${s.age}, ${plural(s.citizens.length, "habitant")}.` : "";
-    const name = h("p", { class: "gold" });
+    const name = h("p");
     ctx.titleMeta.replaceChildren(...(s
       ? [title("Partie en cours"), name, ...(where.length ? where : [short]).map((text) => note(text))]
       : [note("Aucune partie en cours.")]));
@@ -74,13 +74,12 @@ export function installTitle(ctx: MenuCtx): void {
     ctx.titleMenu.replaceChildren(
       ctx.titleMeta,
       wide("Continuer", () => (ctx.jeu.setFree(false), ctx.jeu.lands && onLand(ctx.jeu.lands.current()), ctx.play()), "go"),
-      ...(freeSaved() ? [wide("Continuer « Tout débloqué »", () => (ctx.jeu.setFree(true), ctx.jeu.lands && onLand(ctx.jeu.lands.freeCurrent(), true), ctx.play()))] : []),
-      wide("Nouvelle partie", () => askKind(!!s)),
-      ...(!ctx.page.ownGames && ctx.jeu.lands && ctx.jeu.lands.list().length ? [wide("Mes parties", () => ctx.openModal("games"))] : []),
+      ...(freeSaved() ? [wide("Continuer « Tout débloqué »", () => ctx.withRules(() => (ctx.jeu.setFree(true), ctx.jeu.lands && onLand(ctx.jeu.lands.freeCurrent(), true), ctx.play())))] : []),
+      wide("Nouvelle partie", () => askNew(!!s)),
+      // the page may have its own "Parties" among its entries
+      ...(ctx.page.ownGames ? [] : [wide("Parties", () => ctx.openModal("saves"))]),
       ...own("title"),
-      wide("Sauvegardes", () => ctx.openModal("saves")),
       wide("Paramètres", () => ctx.openModal("settings")),
-      wide("Livre de la civilisation", () => ctx.openModal("livre")),
       ...own("title", true),
     );
     (ctx.titleMenu.querySelector("button") as HTMLButtonElement).disabled = !s && !(ctx.jeu.session && !ctx.jeu.free);
@@ -88,36 +87,6 @@ export function installTitle(ctx: MenuCtx): void {
   }
 
   const focusSafe = () => ctx.titleMenu.querySelector<HTMLElement>(".go")?.focus({ preventScroll: true });
-
-  function askKind(exists: boolean): void {
-    ctx.titleMenu.replaceChildren(
-      wide("Partie normale", () => askNew(exists), "go"),
-      wide("Tout débloqué (pour tester)", () => beginFree()),
-      wide("Retour", () => showTitle()),
-    );
-    focusSafe();
-  }
-
-  /** A new free game: no story, and only the free save is erased. */
-  async function beginFree(): Promise<void> {
-    if (ctx.jeu.lands) {
-      // a new free game has a new land too; the free game before it goes
-      ctx.titleMenu.replaceChildren(title("Je dessine la carte…"));
-      const { code } = await ctx.jeu.lands.draw({ type: "?" });
-      const old = ctx.worldId().replace(ctx.jeu.lands.shown(), ctx.jeu.lands.freeCurrent());
-      ctx.jeu.setFree(true);
-      ctx.jeu.forget();
-      freeStore(ctx.store).removeItem(saveKey(old));
-      freeStore(ctx.store).removeItem(saveIdKey(old));
-      ctx.jeu.lands.open(code, true);
-    } else {
-      ctx.jeu.setFree(true);
-      ctx.jeu.forget();
-      freeStore(ctx.store).removeItem(saveKey(ctx.worldId()));
-      freeStore(ctx.store).removeItem(saveIdKey(ctx.worldId()));
-    }
-    ctx.play();
-  }
 
   function askNew(exists: boolean): void {
     // with lands, a new game has its own: the game in progress is kept

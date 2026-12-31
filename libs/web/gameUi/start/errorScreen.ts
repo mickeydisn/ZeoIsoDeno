@@ -10,7 +10,7 @@ export type ProblemKind = "webgl" | "save" | "crash" | "full" | "tabs";
 export const PROBLEMS: Record<ProblemKind, { title: string; text: string }> = {
   webgl: { title: "La 3D ne démarre pas", text: "Ton navigateur ou ta carte graphique ne permet pas WebGL 2. Essaie un navigateur récent (Edge, Chrome, Firefox) et vérifie que l'accélération graphique est activée." },
   save: { title: "Sauvegarde abîmée", text: "La partie gardée dans ce navigateur ne peut pas être lue. Elle n'est pas effacée : garde-la dans un fichier avant de commencer une nouvelle partie." },
-  full: { title: "La partie n'est pas enregistrée", text: "Le navigateur n'a plus de place. Ta dernière sauvegarde est intacte. Garde la partie dans un fichier, ou efface une vieille partie dans « Mes parties »." },
+  full: { title: "La partie n'est pas enregistrée", text: "Le navigateur n'a plus de place. Ta dernière sauvegarde est intacte. Garde la partie dans un fichier, ou efface une vieille partie dans « Parties »." },
   tabs: { title: "Jeu ouvert deux fois", text: "Cette partie a été enregistrée dans un autre onglet. Ferme-le, ou recharge ici pour reprendre sa partie." },
   crash: { title: "Le jeu a rencontré un problème", text: "Recharge la page pour reprendre. Ta partie est gardée dans ce navigateur." },
 };

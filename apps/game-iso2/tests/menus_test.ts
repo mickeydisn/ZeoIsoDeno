@@ -12,7 +12,7 @@ import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import {
   ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, actionOf, capture, refusal, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
-  saveSettings, SETTINGS_KEY, type SettingsStore,
+  saveSettings, SETTINGS_KEY, type SettingsStore, AUTO_SCALE, autoScale, scaleOf,
 } from "../../../libs/web/gameUi/games/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/messages/keyTexts.ts";
 import { ageOf, ancestorsOf, boxOf, cardStatus, directParents, layoutTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/research/window/researchTree.ts";
@@ -65,7 +65,7 @@ Deno.test("paramètres abîmés : texte cassé, mauvais types, valeurs hors limi
 
 Deno.test("paramètres : les nombres sont arrondis à leur pas, NaN et l'infini refusés", () => {
   assertEquals(normalizeSettings({ brightness: 1.0123 }).brightness, 1);
-  assertEquals(normalizeSettings({ textScale: Infinity }).textScale, 1);
+  assertEquals(normalizeSettings({ textScale: Infinity }).textScale, AUTO_SCALE);
   assertEquals(normalizeSettings({ cameraSpeed: NaN }).cameraSpeed, 1);
   assertEquals(normalizeSettings({ startZoom: 65 }).startZoom, 66); // pas de 2 à partir de 24
   assertEquals(normalizeSettings({ startZoom: 1000 }).startZoom, 90);
@@ -312,4 +312,13 @@ Deno.test("livre : une trouvaille s'inscrit une fois, par monde ; un id inconnu 
 
 Deno.test("menus: a text that names a key keeps its numbers", () => {
   assertEquals(keyText("ui_site", "", { n: 40 }), "Tiens le clic sur le chantier pour bâtir (40 %)");
+});
+
+Deno.test("the size of the texts follows the screen until the player chooses one", () => {
+  const sizes = [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [900, 1400]].map(([w, h]) => autoScale(w, h));
+  assertEquals(sizes, [1, 1, 1.25, 1.5, 1]);
+  assertEquals(scaleOf(defaultSettings(), 1920, 960), 1.25);
+  // the player's choice wins; the 100 % that version 1 kept by itself was not one
+  assertEquals(scaleOf(normalizeSettings({ version: 2, textScale: 1 }), 2560, 1440), 1);
+  assertEquals(normalizeSettings({ version: 1, textScale: 1 }).textScale, AUTO_SCALE);
 });

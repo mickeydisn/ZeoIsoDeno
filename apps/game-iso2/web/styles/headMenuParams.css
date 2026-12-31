@@ -13,8 +13,8 @@
   overflow-y: hidden;
   scrollbar-width: none;
   padding: 0 .25rem;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
-          mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--pg-c-000) var(--fade-l), var(--pg-c-000) calc(100% - var(--fade-r)), transparent);
+          mask-image: linear-gradient(to right, transparent, var(--pg-c-000) var(--fade-l), var(--pg-c-000) calc(100% - var(--fade-r)), transparent);
 }
 .hm-params::-webkit-scrollbar { display: none; }
 
@@ -75,7 +75,7 @@
 .hm-param input[type="range"]::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--pg-rgb-rgba-255-255-255-0-3);
 }
 .hm-param input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -89,7 +89,7 @@
 .hm-param input[type="range"]::-moz-range-track {
   height: 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--pg-rgb-rgba-255-255-255-0-3);
 }
 .hm-param input[type="range"]::-moz-range-thumb {
   width: 28px;
@@ -133,7 +133,7 @@
   background-color: var(--menu-color-active);
   color: white;
   font-family: monospace;
-  font-size: 1rem;
+  font-size: var(--pg-fs-1rem);
   cursor: pointer;
   touch-action: manipulation;
   transition: scale 0.12s ease;

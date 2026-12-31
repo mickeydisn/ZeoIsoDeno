@@ -17,5 +17,8 @@ export function groupPieces(def: BuildDef, unlocks: readonly string[]): GroupPie
   return { open: kinds.filter((k) => !shut.includes(k)), shut };
 }
 
-/** "4 morceaux sur 9 ouverts"; empty when nothing is closed. */
-export const piecesLine = ({ open, shut }: GroupPieces): string => shut.length ? `${open.length} morceau${open.length > 1 ? "x" : ""} sur ${open.length + shut.length} ouvert${open.length > 1 ? "s" : ""}` : "";
+/** What a composed building brings, by the names of what can be built in it now; empty: nothing to name. */
+export function bringsLine({ open }: GroupPieces): string {
+  const names = open.filter((k) => !k.role && !k.way).map((k) => k.name);
+  return names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : "");
+}

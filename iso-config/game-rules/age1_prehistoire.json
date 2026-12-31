@@ -2498,7 +2498,7 @@
     "tuto_knife_do": "Près de la pierre plate, appuie sur {key}, clique sur le couteau. L'herbe se coupe 2 fois plus vite.",
     "tuto_hold": "Tiens le clic",
     "tuto_vials": "Des fioles d'ocre",
-    "tuto_vials_do": "Près de la pierre plate, appuie sur {key}, onglet Savoir. Clique 5 fois sur la fiole. Elles servent à apprendre.",
+    "tuto_vials_do": "Près de la pierre plate, appuie sur {key}, onglet Fioles. Clique 5 fois sur la fiole. Elles servent à apprendre.",
     "tuto_research": "Ta première recherche",
     "tuto_research_do": "Appuie sur {key}, puis clique sur « Chercher » (La hotte). Tu porteras plus de choses.",
     "tuto_school": "Bâtir le cercle des anciens",
