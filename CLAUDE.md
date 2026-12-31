@@ -9,6 +9,7 @@ Architecture and import rules are in `AGENT.md`. Read it only if your task needs
 1. `agent-tools/skills/main.md`: the job → its skill → its first command. Read the one skill of your job in full and follow it.
 2. `agent-tools/memory/README.md`: what the owner wants, by subject. Read the note of your subject only.
 3. `agent-tools/README.md`: every folder and command (`shared`, `display`, `mayor`, `panels`, `dungeon`, `pictures`, `checks`).
+For the owner, the same guide as a page: `agent-tools/index.html` (skills, keywords, how to ask, why it is sorted so).
 
 | Work on | Read first |
 |---|---|

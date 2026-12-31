@@ -61,6 +61,14 @@ for (const file of files.filter((f) => f.startsWith(`${HOME}skills/`) && !f.ends
   if (!main.includes(file.slice(`${HOME}skills/`.length))) say(`${HOME}skills/main.md`, `does not name ${file}`);
 }
 
+// the page for people: every skill and every memory note is named in it
+if (exists(`${HOME}index.html`)) {
+  const page = read(`${HOME}index.html`);
+  for (const file of files.filter((f) => /^agent-tools\/(skills|memory)\/[^/]+\.md$/.test(f))) {
+    if (!page.includes(file.slice(HOME.length))) say(`${HOME}index.html`, `does not link ${file}`);
+  }
+} else say(`${HOME}index.html`, "missing: the page for people");
+
 const all = [...new Set(wrong)];
 console.log([...all, `${files.length} files read, ${scripts.length} scripts: ${all.length ? `${all.length} to mend` : "all in order"}`].join("\n"));
 Deno.exit(all.length ? 1 : 0);
