@@ -18,8 +18,11 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
    plus un, car ces objets dorment en stock). Exception : ce qui ouvre la science d'un âge ne peut pas encore la demander.
 3. Bois de l'âge 4 : non baissé en soi ; ce sont les poutres (planches, clous) qui sont allégées, et le moulin à sciure prend du bois.
 4. Deux bases de temps : les 12 villes recomptées (`lib/rejeu.ts`, 497 -> 493 min, âges 2 à 6) et le graphe complet (595 -> 622 min).
-5. Échanges : valeur rendue = travail apporté + temps du marchand, plafond 1,6 ; 30 % au plus de l'usage d'un bien avec des
-   marchands ; 2 marchands par route, 4 par comptoir, arrêt de 20 s. La pile de 60 reste le vrai frein.
+5. Échanges : valeur rendue = travail apporté + temps du marchand, plafond 1,4 à tous les âges ; marchands : 30 % au plus de l'usage d'un
+   bien à l'ouverture, 50 % visés pour un village plein ; 2 marchands par route, 4 par comptoir, arrêt de 20 s. La pile de 60 reste le frein.
+   Corrigé le 2026-12-31 : le moteur multiplie ce qui est donné par rang (1 à 4) x 1,5 (Métiers), oublié au premier calcul (`rangs.ts`,
+   `lib/bonus.ts`). Proposé, à faire dans `libs/` par le propriétaire : +10 % par rang, +10 % Métiers, arrondi vers le bas. Au plus 2,1.
+   Un village n'est compté plein (rang 3 et 4) qu'un âge après son ouverture : il faut 8 groupes, à 4 minutes d'écart.
 6. Suppositions (à confirmer par une tournée) : moitié des réserves dormantes utilisable, moitié de la sciure libre brûlée (31 % mesurés),
    route ouverte 60 % de l'âge, âge 7 au rythme de l'âge 6.
 

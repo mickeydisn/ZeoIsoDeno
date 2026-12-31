@@ -3519,9 +3519,9 @@
       "biome": "forest",
       "distance": [5, 7],
       "exchanges": [
-        { "want": { "id": "canned_food", "n": 3 }, "give": { "id": "wire", "n": 14 } },
-        { "want": { "id": "battery", "n": 2 }, "give": { "id": "copper_ingot", "n": 9 } },
-        { "want": { "id": "chart", "n": 1 }, "give": { "id": "gear", "n": 6 }, "size": 2 }
+        { "want": { "id": "canned_food", "n": 1 }, "give": { "id": "wire", "n": 4 } },
+        { "want": { "id": "battery", "n": 1 }, "give": { "id": "copper_ingot", "n": 4 } },
+        { "want": { "id": "chart", "n": 1 }, "give": { "id": "gear", "n": 5 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }, { "id": "sleeper", "n": 6 }],
       "trust": 3,
@@ -3535,9 +3535,9 @@
       "biome": "coast",
       "distance": [5, 7],
       "exchanges": [
-        { "want": { "id": "sleeper", "n": 3 }, "give": { "id": "steel", "n": 9 } },
-        { "want": { "id": "tar", "n": 2 }, "give": { "id": "glass", "n": 6 } },
-        { "want": { "id": "compass", "n": 1 }, "give": { "id": "brick", "n": 11 }, "size": 2 }
+        { "want": { "id": "sleeper", "n": 3 }, "give": { "id": "steel", "n": 7 } },
+        { "want": { "id": "tar", "n": 1 }, "give": { "id": "glass", "n": 2 } },
+        { "want": { "id": "compass", "n": 1 }, "give": { "id": "brick", "n": 10 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }, { "id": "sleeper", "n": 6 }],
       "trust": 3,

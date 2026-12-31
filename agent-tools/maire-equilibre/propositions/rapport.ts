@@ -4,7 +4,8 @@
  */
 import { barres, C, M, n0, n1, page, paires, replie, S, signe, table, tuiles } from "./rapport/blocs.ts";
 import { AGES, BASES, D, fins, nom, premiers } from "./rapport/donnees.ts";
-import { changements, echanges, science } from "./rapport/regles.ts";
+import { echanges } from "./rapport/avantpostes.ts";
+import { changements, science } from "./rapport/regles.ts";
 import { ICI } from "./lib/regles.ts";
 
 type L = Record<string, number>;
@@ -85,12 +86,13 @@ const suite = `<h2 id="suite">10. Ce qui devrait changer en jouant, et les risqu
 <li><strong>Le maire doit garder un peu de chaque ancienne science.</strong> Je n'ai pas testé qu'il le fait bien.</li>
 <li><strong>Les piquets se font à la table de pierre.</strong> Le travail est faible (moins d'un quart de poste à l'âge 4), mais le maire doit penser à le lancer : sinon les poutres attendent.</li>
 <li><strong>L'âge 7</strong> n'a été joué dans aucune des 12 parties : ses chiffres sont tous calculés.</li>
-<li><strong>Les échanges</strong> n'ont jamais eu lieu dans la tournée 15 : leurs effets sont des plafonds, pas des prévisions.</li></ul>
+<li><strong>Les échanges</strong> n'ont jamais eu lieu dans la tournée 15 : leurs effets sont des plafonds, pas des prévisions.</li>
+<li><strong>Les valeurs des avant-postes vont avec un changement du moteur</strong> (partie 9). Sans lui, un village plein rend jusqu'à 8 fois ce qu'on lui donne.</li></ul>
 <h3>Ce que j'ai supposé ${S}</h3>
 <ul><li>La moitié des réserves dormantes peut payer les nouveaux usages.</li><li>La moitié de la sciure en trop est brûlée à la place du charbon, contre 31 % mesurés avec les seuls fours à briques.</li><li>Une route d'échange est ouverte pendant 60 % de l'âge.</li><li>Un train roule à 5 cases par seconde et s'arrête 20 secondes.</li></ul>
 <h3>Contrôles passés ${C}</h3>
 <ul><li>Contrôle des règles : aucun problème. Analyse des règles : 0 erreur, et les 2 mêmes remarques qu'aujourd'hui.</li><li>Aucune recette ne tourne en rond, et aucun bien n'est demandé avant de pouvoir être fait.</li><li>Chaque recherche peut être payée avant d'être faite.</li></ul>
-<h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>propositions/regles/</code>. Le script <code>appliquer.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges.</p>`;
+<h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>propositions/regles/</code>. Le script <code>appliquer.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges, une fois le bonus des villages corrigé dans le moteur.</p>`;
 
 Deno.writeTextFileSync(`${ICI}rapport.html`, page("Équilibre des ressources", [resume, verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
 console.log(`rapport.html : ${n0(min[0])} -> ${n0(min[1])} min ; graphe ${T[0].predicted} -> ${T[1].predicted} ; objets ${n0(part(utile[0], faits[0]))} -> ${n0(part(utile[1], faits[1]))} %`);

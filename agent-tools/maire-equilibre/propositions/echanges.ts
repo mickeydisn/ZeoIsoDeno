@@ -4,7 +4,7 @@
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/maire-equilibre/propositions/echanges.ts [--regles=<folder>] [--label=apres]
  */
 import { STORE_STACK } from "../../../libs/engine/game/goods/stacks.ts";
-import { LIMITE, MARCHANDS, OUVERT, trajet, usage } from "./proposer/villages.ts";
+import { LIMITE, MARCHANDS, OUVERT, TRAIN_QUAI, TRAIN_VITESSE, trajet, usage } from "./proposer/villages.ts";
 import { ACTUELLES, ICI, reglesDe } from "./lib/regles.ts";
 import { bilan, rejeu, REJOUES } from "./lib/rejeu.ts";
 import { deplier } from "./lib/graphe.ts";
@@ -13,8 +13,6 @@ import { ecrire } from "./lib/villes.ts";
 
 const drapeau = (nom: string, sinon: string) => Deno.args.find((a) => a.startsWith(`--${nom}=`))?.split("=")[1] ?? sinon;
 const label = drapeau("label", "apres"), rules = await reglesDe(drapeau("regles", label === "apres" ? `${ICI}regles/` : ACTUELLES)), base = await reglesDe(ACTUELLES);
-/** Assumed (with OUVERT, the share of the age the route is open): a train goes 5 tiles a second and stands 20 s at each end. */
-const TRAIN = 5, QUAI = 40;
 const b = bilan(), T = rules.settings.trade!, equipe = label === "apres" ? MARCHANDS : T.most, pct = (n: number) => Math.round(100 * n), jeux = (rejeu(base, base), rejeu(base, rules));
 
 const lignes = rules.neighbours!.filter((v) => v.exchanges.length).flatMap((v) => {
@@ -25,7 +23,7 @@ const lignes = rules.neighbours!.filter((v) => v.exchanges.length).flatMap((v) =
     const taille = x.size ?? 1, partage = taille === 1 ? n1 : v.exchanges.length, stock = b.ages[age].biens[x.want.id];
     const fait = Math.max(j.faits[x.give.id] ?? 0, usage(debut, x.give.id)), reste = Math.max(0, (stock?.fait ?? 0) - (stock?.consomme ?? 0) - (stock?.bati ?? 0));
     // a good nobody makes today is made for the village: the merchants set the limit, not the stock
-    const surplus = reste > 1 ? reste : Infinity, tours = equipe * minutes * 60 / secondes / partage, tourTrain = minutes * 60 / (2 * (v.distance as number[]).reduce((p, q) => p + q, 0) / 2 * 32 / TRAIN + QUAI);
+    const surplus = reste > 1 ? reste : Infinity, tours = equipe * minutes * 60 / secondes / partage, tourTrain = minutes * 60 / (2 * (v.distance as number[]).reduce((p, q) => p + q, 0) / 2 * 32 / TRAIN_VITESSE + TRAIN_QUAI);
     const marchands = Math.min(tours * x.give.n * taille, surplus * x.give.n / x.want.n), seuls = tours * x.give.n * taille;
     const train = Math.min(tourTrain * T.stacks * STORE_STACK / partage, surplus * x.give.n / x.want.n, fait);
     const rapport = x.give.n * val(x.give.id) / (x.want.n * val(x.want.id)), gagne = (n: number) => 100 * n * val(x.give.id) * (1 - 1 / rapport) / j.travail;

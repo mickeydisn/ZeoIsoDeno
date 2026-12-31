@@ -2614,8 +2614,8 @@
       "biome": "coast",
       "distance": [4, 6],
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 4 }, "give": { "id": "salt", "n": 4 } },
-        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 14 } },
+        { "want": { "id": "smoked_fish", "n": 3 }, "give": { "id": "salt", "n": 2 } },
+        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 12 } },
         { "want": { "id": "lamp", "n": 1 }, "give": { "id": "glass", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
@@ -2630,9 +2630,9 @@
       "biome": "desert",
       "distance": [5, 6],
       "exchanges": [
-        { "want": { "id": "bread", "n": 3 }, "give": { "id": "sand", "n": 5 } },
-        { "want": { "id": "pot", "n": 4 }, "give": { "id": "stone", "n": 20 } },
-        { "want": { "id": "wool", "n": 6 }, "give": { "id": "paper", "n": 8 }, "size": 2 }
+        { "want": { "id": "bread", "n": 3 }, "give": { "id": "sand", "n": 3 } },
+        { "want": { "id": "pot", "n": 2 }, "give": { "id": "stone", "n": 12 } },
+        { "want": { "id": "wool", "n": 4 }, "give": { "id": "paper", "n": 5 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
       "trust": 3,

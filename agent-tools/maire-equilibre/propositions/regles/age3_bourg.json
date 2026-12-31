@@ -2215,9 +2215,9 @@
       "biome": "mountain",
       "distance": [4, 5],
       "exchanges": [
-        { "want": { "id": "bread", "n": 8 }, "give": { "id": "stone", "n": 18 } },
-        { "want": { "id": "lamp", "n": 1 }, "give": { "id": "copper_ore", "n": 8 } },
-        { "want": { "id": "bucket", "n": 1 }, "give": { "id": "iron_ingot", "n": 5 }, "size": 2 }
+        { "want": { "id": "bread", "n": 7 }, "give": { "id": "stone", "n": 10 } },
+        { "want": { "id": "lamp", "n": 1 }, "give": { "id": "coal", "n": 7 } },
+        { "want": { "id": "bucket", "n": 1 }, "give": { "id": "iron_ingot", "n": 4 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
       "trust": 3,
@@ -2231,9 +2231,9 @@
       "biome": "meadow",
       "distance": [4, 5],
       "exchanges": [
-        { "want": { "id": "hinge", "n": 1 }, "give": { "id": "nail", "n": 4 } },
-        { "want": { "id": "pot", "n": 2 }, "give": { "id": "cloth", "n": 4 } },
-        { "want": { "id": "wheel", "n": 1 }, "give": { "id": "beam", "n": 3 }, "size": 2 }
+        { "want": { "id": "hinge", "n": 2 }, "give": { "id": "nail", "n": 6 } },
+        { "want": { "id": "pot", "n": 2 }, "give": { "id": "cloth", "n": 3 } },
+        { "want": { "id": "wheel", "n": 1 }, "give": { "id": "beam", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
       "trust": 3,
@@ -2243,17 +2243,17 @@
     {
       "id": "ochre_folk",
       "exchanges": [
-        { "want": { "id": "root", "n": 4 }, "give": { "id": "stone", "n": 8 } },
-        { "want": { "id": "hide", "n": 1 }, "give": { "id": "tablet", "n": 1 } },
-        { "want": { "id": "torch", "n": 1 }, "give": { "id": "copper_ore", "n": 3 }, "size": 2 }
+        { "want": { "id": "root", "n": 5 }, "give": { "id": "stone", "n": 8 } },
+        { "want": { "id": "hide", "n": 4 }, "give": { "id": "wood", "n": 11 } },
+        { "want": { "id": "torch", "n": 1 }, "give": { "id": "copper_ore", "n": 2 }, "size": 2 }
       ]
     },
     {
       "id": "forest_folk",
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 8 }, "give": { "id": "wood", "n": 12 } },
-        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 6 } },
-        { "want": { "id": "leather", "n": 1 }, "give": { "id": "beam", "n": 2 }, "size": 2 }
+        { "want": { "id": "smoked_fish", "n": 8 }, "give": { "id": "wood", "n": 10 } },
+        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 5 } },
+        { "want": { "id": "leather", "n": 1 }, "give": { "id": "beam", "n": 1 }, "size": 2 }
       ]
     }
   ],

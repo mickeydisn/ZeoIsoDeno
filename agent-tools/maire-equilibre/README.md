@@ -82,6 +82,7 @@ Order: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then
 | `appliquer.ts` | puts the changes on the rules of today, into `regles/` | `propositions/appliquer.ts` | works |
 | `comparer.ts` | the games of the round counted again with the new rules | `propositions/comparer.ts` | works |
 | `echanges.ts` | the most each exchange can bring | `propositions/echanges.ts [--label=avant]` | works |
+| `rangs.ts` | value and share of each exchange at every size, rank and choice of its village | `propositions/rangs.ts` | works |
 | `controle.ts` | goods reachable, used, no loop, researches payable | `propositions/controle.ts` | works |
 | `rapport.ts` | writes `rapport.html` | `propositions/rapport.ts` | works |
 

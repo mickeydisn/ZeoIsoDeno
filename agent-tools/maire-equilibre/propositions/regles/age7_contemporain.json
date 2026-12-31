@@ -1965,8 +1965,8 @@
       "biome": "desert",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "canned_food", "n": 2 }, "give": { "id": "alloy", "n": 4 } },
-        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "circuit", "n": 3 } },
+        { "want": { "id": "canned_food", "n": 2 }, "give": { "id": "alloy", "n": 3 } },
+        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "circuit", "n": 2 } },
         { "want": { "id": "radio", "n": 1 }, "give": { "id": "chip", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
@@ -1981,9 +1981,9 @@
       "biome": "coast",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "plastic", "n": 12 } },
-        { "want": { "id": "machine_part", "n": 3 }, "give": { "id": "steel", "n": 12 } },
-        { "want": { "id": "piston", "n": 1 }, "give": { "id": "concrete", "n": 3 }, "size": 2 }
+        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "steel", "n": 12 } },
+        { "want": { "id": "machine_part", "n": 1 }, "give": { "id": "plastic", "n": 3 } },
+        { "want": { "id": "piston", "n": 1 }, "give": { "id": "concrete", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
       "trust": 3,

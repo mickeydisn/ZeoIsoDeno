@@ -3429,9 +3429,9 @@
       "biome": "marsh",
       "distance": [3, 4],
       "exchanges": [
-        { "want": { "id": "grain", "n": 1 }, "give": { "id": "clay", "n": 2 } },
-        { "want": { "id": "pot", "n": 4 }, "give": { "id": "wood", "n": 18 } },
-        { "want": { "id": "rope", "n": 1 }, "give": { "id": "iron_ore", "n": 6 }, "size": 2 }
+        { "want": { "id": "grain", "n": 1 }, "give": { "id": "clay", "n": 1 } },
+        { "want": { "id": "pot", "n": 4 }, "give": { "id": "wood", "n": 17 } },
+        { "want": { "id": "rope", "n": 1 }, "give": { "id": "iron_ore", "n": 4 }, "size": 2 }
       ],
       "road": [{ "id": "wood", "n": 40 }, { "id": "stone", "n": 20 }, { "id": "rope", "n": 6 }],
       "trust": 3,
@@ -3445,8 +3445,8 @@
       "biome": "forest",
       "distance": [3, 5],
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 8 }, "give": { "id": "wood", "n": 12 } },
-        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 6 } }
+        { "want": { "id": "smoked_fish", "n": 8 }, "give": { "id": "wood", "n": 10 } },
+        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 5 } }
       ],
       "road": [{ "id": "wood", "n": 40 }, { "id": "stone", "n": 20 }, { "id": "rope", "n": 6 }],
       "trust": 3,
@@ -3460,8 +3460,8 @@
       "biome": "hills",
       "distance": [3, 4],
       "exchanges": [
-        { "want": { "id": "root", "n": 4 }, "give": { "id": "stone", "n": 8 } },
-        { "want": { "id": "hide", "n": 1 }, "give": { "id": "tablet", "n": 1 } }
+        { "want": { "id": "root", "n": 5 }, "give": { "id": "stone", "n": 8 } },
+        { "want": { "id": "hide", "n": 4 }, "give": { "id": "wood", "n": 11 } }
       ],
       "road": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
       "trust": 3,
@@ -3475,8 +3475,8 @@
       "biome": "meadow",
       "distance": [3, 4],
       "exchanges": [
-        { "want": { "id": "meat", "n": 1 }, "give": { "id": "cutstone", "n": 1 } },
-        { "want": { "id": "peg", "n": 5 }, "give": { "id": "fiber", "n": 8 } },
+        { "want": { "id": "meat", "n": 2 }, "give": { "id": "cutstone", "n": 2 } },
+        { "want": { "id": "peg", "n": 4 }, "give": { "id": "fiber", "n": 5 } },
         { "want": { "id": "basket", "n": 2 }, "give": { "id": "wood", "n": 20 }, "size": 2 }
       ],
       "road": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
