@@ -19,9 +19,15 @@ export class Studies {
     // the research the quest or the first wish waits for comes before the others, even one that runs
     const first = [...studies.first, ...studies.list.filter((u) => !studies.first.includes(u))].filter((u) => !p.s.unlocks.includes(u.id));
     // one whose price nothing here can make yet would stop all the others
+    const made = (id: string, path: string[] = []): boolean => {
+      if (p.world.of(id).length > 0 || p.s.placed.some((q) => q.built && outs(p.def(q.build), id) > 0 && !p.land.isOutpost(q))) return true;
+      // (by hand: only with what it is made of)
+      const r = path.includes(id) ? undefined : p.recipe(id);
+      return !!r && r.in.every((c) => p.have(c.id) >= c.n || made(c.id, [...path, id]));
+    };
     const can = (u: UnlockDef) => {
       const fed = p.s.research?.unlock === u.id ? p.s.research.fed : p.s.kept?.[u.id] ?? {};
-      return u.cost.every((c) => p.have(c.id) >= c.n - (fed[c.id] ?? 0) || p.recipe(c.id) || p.world.of(c.id).length > 0 || p.s.placed.some((q) => q.built && outs(p.def(q.build), c.id) > 0 && !p.land.isOutpost(q)));
+      return u.cost.every((c) => p.have(c.id) >= c.n - (fed[c.id] ?? 0) || made(c.id));
     };
     const run0 = p.rules.unlocks.find((u) => u.id === now), held = !!run0 && can(run0);
     const ready = (list: UnlockDef[]) => list.filter((u) => u.id !== now && !this.b.early(u) && can(u)).filter((u) => !p.s.unlocks.includes(u.id) && (u.needs ?? []).every((n) => p.s.unlocks.includes(n)));
