@@ -114,6 +114,8 @@ export class Trades {
 
   /** Pieces in a minute the city can give away: what it holds over what it keeps, and what its makers can do over what the goals take. */
   spare = (item: string): number => this.kept(`spare ${item}`, () => this.over(item));
+  /** Pieces in a minute that only sleep in the reserves: neither kept nor asked by the goals. Their work is done: given away, they cost no more. */
+  private asleep = (item: string): number => this.kept(`asleep ${item}`, () => this.lack(item) || this.k.low(item) ? 0 : Math.max(0, this.k.p.stored(item) - this.k.keep(item)) / HABITS.demand.minutes);
   private over(item: string): number {
     const { k } = this, { p } = k;
     if (k.low(item)) return 0;
@@ -134,12 +136,14 @@ export class Trades {
     const { want, give } = dealAmounts(p.s, p.rules, village.id, x), load = give.n * size / now, pays = want.n * size / now;
     const tiles = HABITS.know.straight * dist(villageDoor(p.s, p.rules, village.id, view)!, p.land.camp), rail = this.rail(village.id);
     const minutes = tripSeconds(p.s, set, village.id, tradeWay(p.s, p.rules, null, village.id, view) ?? { points: [], tiles, dirt: tiles }) / 60;
-    const each = this.work(want.id), walked = rail ? Infinity : set.most * HABITS.know.awake / minutes * load, given = this.spare(want.id) * load / pays;
+    const walked = rail ? Infinity : set.most * HABITS.know.awake / minutes * load, given = this.spare(want.id) * load / pays;
+    // (what sleeps goes first, only the rest is to be made again)
+    const flow = Math.min(walked, given), again = flow > 0 ? Math.max(0, 1 - this.asleep(want.id) * load / pays / flow) : 1, each = this.work(want.id) * again;
     return {
       village, deal: dealKey(x), give: give.id, want: want.id, size, now, load, pays, minutes,
       // (what nobody can make again is only left over: it cost what it cost)
       work: (rail ? 0 : minutes / HABITS.know.awake / load) + (each < Infinity ? each * pays / load : 0),
-      flow: Math.min(walked, given), crowded: walked < given,
+      flow, crowded: walked < given,
     };
   }
 
