@@ -104,7 +104,7 @@ export function monumentSays(s: GameState, rules: Rules, g: AgeGoal): string {
   if (m.block.ordered) return "Commandé : les porteurs apportent les matériaux.";
   if (why?.code === "quarter") return `Bâtis d’abord « ${why.name} ».`;
   if (why?.code === "people") return `Il faut ${why.need} habitants : il y en a ${why.have}.`;
-  return `C’est un bloc de « ${m.block.name} ».`;
+  return `C’est un bâtiment de « ${m.block.name} ».`;
 }
 
 export function ageView(s: GameState, rules: Rules): AgeView | null {
