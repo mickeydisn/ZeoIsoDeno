@@ -50,7 +50,8 @@ body:has(.move-ghost) { user-select: none; }
 .calm .ui .ui-sq.ui-got { animation: none; box-shadow: inset 0 0 0 2px var(--ok); }
 .store-setting { outline: 2px dashed var(--known-hi); outline-offset: 2px; }
 /* while a good is carried: who takes it */
-.wins [data-drop=no] { opacity: .45; }
+.wins [data-drop=no] { opacity: .75; }
+.wins [data-drop=no] [data-drop=no] { opacity: 1; }
 .wins [data-drop=yes] { outline: 2px dashed var(--ok); outline-offset: -2px; }
 .wins [data-drop=yes][data-over] { outline-style: solid; }
 .ui.move-ghost { position: fixed; z-index: 30; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }

@@ -126,10 +126,9 @@ export function storeShare(v: Win): HTMLElement {
 export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElement {
   const { rules, p, def } = v, stacks = p.conf?.stacks, mine = stacks?.[item] ?? 0;
   const fits = holdsAge(rules, p, item), taken = fits && (!stacks || mine > 0), sole = taken && !!stacks && Object.keys(stacks).length === 1;
-  const over = taken || !stacks ? null : overAge(rules, p, { ...stacks, [item]: 1 });
   const none = !fits ? noStack(v, item) : "", rest = holdable(v).filter((id) => id !== item);
   const rule = choices([
-    { id: "take", label: "Prendre", off: none || (over ? noStack(v, item) : "") },
+    { id: "take", label: "Prendre", off: none },
     { id: "refuse", label: "Refuser", off: none || taken && sole && !rest.length && "rien d'autre à prendre" },
     { id: "only", label: "Seulement ça", off: none },
   ], !taken ? "refuse" : sole ? "only" : "take", (id) => {
@@ -160,7 +159,7 @@ export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElem
     ...more,
     h("div", { class: "ui-row wrap" },
       button({ text: "Remettre comme avant", mini: true, off: !back && "rien de réglé", data: { share: "reset" }, press: reset }),
-      twice(v, `clear:${p.id}`, "Tout prendre", "Confirmer : effacer les règles", () => configure(v, { stacks: null, keep: null }), !stacks && !p.conf?.keep && "aucune règle")));
+      twice(v, `clear:${p.id}`, "Effacer les règles", "Confirmer : tout reprendre", () => configure(v, { stacks: null, keep: null }), !stacks && !p.conf?.keep && "aucune règle")));
 }
 
 /** The goods known so far (made, carried, stored or already chosen) that this storage could hold. */

@@ -17,7 +17,7 @@ import { MonoWindow } from "./trains/trainsWindow.ts";
 export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   const { frames, rules, say, on } = s;
   const look = (x: number, y: number) => s.shell.look?.(x, y);
-  const bag = new BagDialog(frames, rules, say, on, () => s.building.id);
+  const bag = new BagDialog(frames, rules, say, on, () => s.building.id ?? s.grow.id);
   const building = new BuildingDialog(frames, rules, say, on);
   building.onBuilt = (id) => s.openDepot(id);
   building.openTown = () => s.openTown("apercu");

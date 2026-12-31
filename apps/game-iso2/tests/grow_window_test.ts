@@ -1,4 +1,5 @@
 /** The window of a growing building, drawn over a small stand-in for the page: rows, recipes, limits, crew. */
+import { growClick } from "../web/js/ui/quarter/growActions.ts";
 import { itemAge } from "@iso-engine/game/sites/levels.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules, say } from "../../../libs/engine/game/rules.ts";
@@ -403,4 +404,13 @@ Deno.test("« Bâtir ici »: four folds at most, the rare reasons together; the 
   assertEquals(folds(list).map((f) => f.label), ["a (2)", "b (2)", "c (2)", "Autres raisons (2)"]);
   assertEquals(folds(list.slice(0, 7)).map((f) => f.label), ["a (2)", "b (2)", "c (2)", "d (1)"]);
   assertEquals([familiesSaid(1, 2), familiesSaid(3, 2)], ["1 famille de métiers sur 2", "3 familles de métiers, 2 au plus"]);
+});
+
+Deno.test("a button with its own press never touches the order of the building", () => {
+  const { s } = setup(), p = s.placed.find((q) => q.id === 100)!, sent: unknown[] = [];
+  const on = { act: (a: unknown) => sent.push(a) };
+  for (const what of ["fill", "takeall", "rules"]) {
+    growClick({ host: { s, rules, on, limit() {} }, p, on, choice: null, flag: null } as never, { dataset: { do: what }, closest: () => null } as never, { type: "click" } as MouseEvent);
+  }
+  assertEquals(sent, []);
 });

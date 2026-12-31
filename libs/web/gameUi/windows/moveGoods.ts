@@ -26,6 +26,7 @@ export const FAR = "Trop loin pour déplacer des objets : approche-toi";
 /** Px a press moves before it is a drag; ms a finger is held before it drags. */
 export const SLOP = 6;
 export const HOLD_MS = 250;
+const SETTLE_MS = 700;
 
 export const gripOf = (shift: boolean, right: boolean): Grip => right ? "one" : shift ? "all" : "stack";
 
@@ -196,6 +197,8 @@ function light(root: HTMLElement, s: GameState, host: MoveHost, from: End, item:
   for (const el of root.querySelectorAll<HTMLElement>("[data-dialog=building], [data-dialog=grow], [data-dialog=bag], .bw-part, .bag-row")) {
     const bag = el.matches(".bag-row, [data-dialog=bag]");
     const ids = bag ? [] : el.matches(".bw-part") ? [Number(el.dataset.part)] : windowIds(s, host, el);
+    // the place it comes from is neither lit nor dimmed
+    if (bag ? from === "bag" : from !== "bag" && ids.includes(from)) continue;
     const ok = bag ? from !== "bag" && !moveWhy(s, host.rules, "bag", from, item) : from === "bag" && ids.length > 0 && !destination(s, host.rules, ids, item).why;
     el.dataset.drop = ok ? "yes" : "no";
     if (el === over) el.dataset.over = "1";
@@ -207,6 +210,8 @@ function light(root: HTMLElement, s: GameState, host: MoveHost, from: End, item:
 export function installMover(root: HTMLElement, host: MoveHost): void {
   /** A drag ended: the click that follows is not one. */
   let swallow = false;
+  /** The last click: once its good is gone the next one slides under the mouse, and a quick click there is not for it. */
+  let last = { x: 0, y: 0, item: "", at: -Infinity };
   /** Drops what is being carried. */
   let cancel: (() => void) | null = null;
   host.escapes.push(() => {
@@ -222,7 +227,13 @@ export function installMover(root: HTMLElement, host: MoveHost): void {
       const sq = squareOf(e), s = host.state(), m = e as MouseEvent;
       if (!sq || !s) return;
       if (type === "contextmenu") e.preventDefault();
-      const from = fromOf(sq), item = sq.dataset.mitem!, grip = gripOf(m.shiftKey, type === "contextmenu");
+      const from = fromOf(sq), item = sq.dataset.mitem!, grip = gripOf(m.shiftKey, type === "contextmenu"), at = performance.now();
+      if (m.detail && item !== last.item && at - last.at < SETTLE_MS && !isDrag(last, { x: m.clientX, y: m.clientY })) {
+        last.at = at;
+        e.stopPropagation();
+        return;
+      }
+      last = { x: m.clientX, y: m.clientY, item, at };
       if (sq.closest("[data-dialog=bag]")) {
         // the bag window has no listener of its own: moved from here
         const ids = windowIds(s, host, sq);

@@ -11,10 +11,13 @@ import { El, page } from "./stand_in_page.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 const def = rules.builds.find((b) => b.id === "carpenter")!, w = def.workshop!, made = w.out[0].id, need = w.in[0];
 
+/** A game of its own each time: the flows of one are kept a moment (messages/flowsNow.ts). */
+let seed = 0;
+
 /** A carpenter alone; `more` changes it, `bag` fills the inventory. */
 function open(more: Partial<Placed> = {}, bag: { id: string; n: number }[] = []) {
   page();
-  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  const s = newGame(rules, { seed: ++seed, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const p: Placed = { id: 5, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more };
   Object.assign(s, { age: 4, placed: [p], citizens: [{ id: 1, name: "Ada", home: 5, job: p.conf?.crew === 0 ? null : 5, x: 0, y: 0, phase: "work" }], inventory: { ...s.inventory, slots: bag }, player: { ...s.player, x: 0, y: 0 } });
   const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
