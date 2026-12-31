@@ -40,6 +40,7 @@ root of the repo.
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `agent-tools/pictures/building.ts` |
 | bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py` |
+| see every panel of the game, its code and what is wrong on it | [check-panels](check-panels.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/browser-trials/serveur.ts .` |
 | work on the dungeon games, show them on the phone (Wi-Fi, 8098) | [demo-dungeon](demo-dungeon.md) | `bash agent-tools/browser-trials/dungeonWifi.sh` |
 | put the dungeon page on the web (only when asked) | [publish-dungeon-page](publish-dungeon-page.md) | read the skill first: it pushes on `gh-pages` |
