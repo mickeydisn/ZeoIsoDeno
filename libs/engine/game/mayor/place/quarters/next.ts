@@ -117,6 +117,9 @@ export abstract class Next extends Fit {
     return this.units(q) + (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= g.max - 1;
   }
 
+  /** The quarter whose order under way goes to its flag. */
+  leaning?: number;
+
   protected order(q: Placed, kinds: string[]): Act {
     const { p } = this, g = p.def(q.build).grows!, units = q.grow!.order?.units ?? [], [kind] = kinds;
     // a line with a price nobody makes yet is asked for whole: never begun by halves, what it lacks is brought first
@@ -131,7 +134,11 @@ export abstract class Next extends Fit {
       what: `${q.build}.${kind}`,
       cost: growCost(g, asked.map((k) => ({ kind: k, n: 1 })), [...q.grow!.done, ...units]),
       // (the quarter as it is then: another order of the same round may have changed it, and would be written over)
-      run: () => done(p.send({ type: "growOrder", id: q.id, units: this.queued(p.at(q.id) ?? q, kinds) }).some((e) => e.type === "growOrdered")),
+      run: () => {
+        // (a flag is only for the pieces that bring the current: lever/power.ts)
+        if (p.at(q.id)?.grow?.flag && this.leaning !== q.id) p.send({ type: "growFlag", id: q.id, at: null });
+        return done(p.send({ type: "growOrder", id: q.id, units: this.queued(p.at(q.id) ?? q, kinds) }).some((e) => e.type === "growOrdered"));
+      },
     };
   }
 
@@ -156,6 +163,9 @@ export abstract class Next extends Fit {
       if (better && JSON.stringify(better) !== JSON.stringify(units.map(({ kind, n }) => ({ kind, n })))) p.send({ type: "growOrder", id: q.id, units: better });
     }
   }
+
+  /** A small piece only to grow, or null. */
+  stretch = (q: Placed): Act | null => !q.built || q.grow?.order ? null : this.filler(q);
 
   /** The cheapest small piece that makes the quarter bigger: a hall for the hands, a yard, then what costs least. */
   protected filler(q: Placed): Act | null {

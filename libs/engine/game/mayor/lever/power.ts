@@ -1,5 +1,5 @@
 /** The mayor and the power: an engine for the machines that stand without, and the current brought beside the quarters that make none. */
-import type { BuildDef, Placed } from "../../types.ts";
+import type { BuildDef, Placed, Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Hands } from "../act/hands.ts";
 import { balance, nets, powerOf, source } from "../place/currents.ts";
@@ -7,9 +7,31 @@ import { allWays, gatesOf, type Way, waysTo } from "../place/gates.ts";
 import { dist } from "../../common.ts";
 import { HABITS } from "../know/habits.ts";
 
+/** Tiles a quarter may still grow to come in reach of a pole. */
+const CLOSE = 5;
+
 /** The blocks that make this power, the poles that carry it. */
 const makers = (p: Hands, grid: string): Way[] => allWays(p.rules).filter((w) => powerOf(p, w.kind)?.gives && powerOf(p, w.kind)!.grid === grid && gatesOf(p, w));
 const poleOf = (p: Hands, grow: BuildDef) => grow.grows!.kinds.find((k) => k.gives?.work && p.def(k.gives.work.build).pole);
+
+/** This piece grows on the side of `to`: the flag of its quarter is put there, as a player would. */
+const toward = (p: Hands, act: Act | null, to: readonly Point[]): Act | null => {
+  const q = act?.do === "pay" && act.at !== undefined ? p.at(act.at) : undefined;
+  if (act?.do !== "pay" || !q) return act;
+  const far = (at: Point) => Math.min(...q.cells.map((c) => dist(c, at))), at = [...to].sort((a, b) => far(a) - far(b))[0];
+  return {
+    ...act,
+    *run() {
+      p.send({ type: "growFlag", id: q.id, at: { x: Math.round(at.x), y: Math.round(at.y) } });
+      p.quarters.leaning = q.id;
+      try {
+        return yield* act.run();
+      } finally {
+        p.quarters.leaning = undefined;
+      }
+    },
+  };
+};
 
 /** The quarters whose machines ask for more than they are given, with how much lacks. */
 export function short(p: Hands): { q: Placed; grid: string; lacks: number }[] {
@@ -61,11 +83,17 @@ export function current(p: Hands, build: string): Act | null {
       // nothing else is decided before it stands with its pole
       if (!x.built || !x.grow?.grown.length) return { do: "wait", what: `${way.grow.id} stands` };
       for (const kind of [pole.id, way.kind.id]) {
-        const act = p.quarters.count(x, kind) ? null : p.quarters.within(x, [kind]);
+        const act = p.quarters.count(x, kind) ? null : toward(p, p.quarters.within(x, [kind]), q.cells);
         if (act) return act;
       }
       if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
     }
+    // it stands with both, and its pole is a few tiles too far: the dark quarter grows that way
+    const poles = near(q).filter((x) => p.quarters.count(x, way.kind.id)).flatMap((x) => nets(p).filter((n) => n.hosts.has(x.id) && !n.hosts.has(q.id)).flatMap((n) => n.poles));
+    const close = poles.filter((at) => q.cells.some((c) => dist(c, at) <= radius + CLOSE));
+    if (close.length && q.grow?.order) return { do: "wait", what: `${q.build} grows` };
+    const lean = close.length ? toward(p, p.quarters.stretch(q), close) : null;
+    if (lean) return lean;
     const full = near(q).filter((x) => p.quarters.count(x, way.kind.id)).length >= (hosted(q) ? HABITS.lever.plants : 1);
     const found = full || !ground(q) ? null : p.quarters.place(way.grow, undefined, q, { poles: q.cells, radius, kinds: [pole.id, way.kind.id] });
     return found?.do === "pay" && p.quarters.missed?.(found) ? null : found;
