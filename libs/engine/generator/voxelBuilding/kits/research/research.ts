@@ -8,6 +8,7 @@
  */
 import { turnSides } from "../../model/edges.ts";
 import { turnPrim } from "../../model/parts.ts";
+import { SAWDUST_MODELS, SAWDUST_PALETTE } from "../crafts/sawdustMill.ts";
 import { BONUS_MODELS } from "../harvest/bonus.ts";
 import { KITS4_NEW, KITS4_PALETTE } from "../quarters/kits4New.ts";
 import { MINE2_MODELS } from "../harvest/mine2.ts";
@@ -27,7 +28,7 @@ import { groundModel, TREES } from "./researchGrounds.ts";
 import { RESEARCH_TOWERS, TOWERS_PALETTE } from "./researchTowers.ts";
 import { type Model, PALETTE, type Primitive, tilesFrom } from "./researchTools.ts";
 
-export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
+export const RESEARCH_MODELS: Record<string, Model> = { ...RESEARCH1, ...RESEARCH2, ...RESEARCH3, ...RESEARCH3_HEADS, ...RESEARCH4, ...RESEARCH_TOWERS, ...RESEARCH_TOWERS_STYLE, ...CORES_RESEARCH, ...PLACED_MODELS, ...MONUMENT_MODELS, ...KITS4_NEW, ...MINE2_MODELS, ...BONUS_MODELS, ...SAWDUST_MODELS, trees: { w: 1, d: 1, parts: TREES }, ...Object.fromEntries([1, 2, 3, 4].map((a) => [`ground${a}`, groundModel(a)])) };
 
 /** The pieces of a house kit by their sides, in the order of the album. */
 const ORDER: [piece: string, sides: string][] = [
@@ -58,7 +59,7 @@ export const research: BuildingArchetype = {
   // `fixed`: `cell` is that drawing, whatever the look (core/placed/decor.ts)
   // `count`: the tiles its sheet holds, from `from` on
   defaults: { kind: "circle", from: 0, count: ALBUM, cell: -1, shade: { faceJitter: 0, heightAO: 0 } },
-  palette: { ...TOWERS_PALETTE, ...PLACED_PALETTE, ...MONUMENTS_PALETTE, ...KITS4_PALETTE },
+  palette: { ...TOWERS_PALETTE, ...PLACED_PALETTE, ...MONUMENTS_PALETTE, ...KITS4_PALETTE, ...SAWDUST_PALETTE },
   materials: { ...PLACED_MATERIALS, ...MONUMENTS_MATERIALS, ...Object.fromEntries(Object.keys(PALETTE).filter((r) => !PAINT.test(r) && !LEAF.test(r)).flatMap((r) => material(r) ? [[r, material(r)!]] : [])) },
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const kind = String(params.kind), v = lookOf(ctx.seed);

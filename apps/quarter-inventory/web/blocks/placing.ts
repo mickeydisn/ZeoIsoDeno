@@ -34,6 +34,8 @@ export function placingOf(cfg: BuildingConfig, b: Placed, nameOf: (target: strin
     case "head":
       return `Termine une aile de ${named(k.roof!)} (${shape}) sur ${k.head} rangées ; si aucune aile n’a de place, il en commence une courte.`;
     case "nook": {
+      // a whole building of its own: glued to the slim houses (place/nook.ts)
+      if (!k.how) return "Se colle au mur d’un atelier déjà bâti, le dos contre lui et la porte vers l’extérieur ; il ne tient jamais seul.";
       const joint = k.only === "Turn" ? "l’angle (L)" : k.only === "Fork" ? "la croisée (T)" : "l’angle (L) ou la croisée (T)", hosts = Object.keys(k.tower!).filter((t) => familyTiles(cfg, t).length > 0);
       return `C’est ${joint} d’${shape} de ${hosts.map(named).join(" ou ")} : la tour monte là où la maison tourne ou se croise déjà, ou la maison pousse une aile courte pour elle. Sans maison qui ait la place, elle en commence une petite.`;
     }
@@ -77,6 +79,11 @@ function neighboursOf(cfg: BuildingConfig, target: string): { before: string[]; 
   if (k.how === "slim") {
     const mates = slimMates(family, target).filter(has);
     return { before: mates.slice(0, 1), with: mates };
+  }
+  // glued to a slim house of its hosts: `tower` names their roofs
+  if (k.tower && !k.how) {
+    const hosts = Object.keys(family.kinds).filter((t) => has(t) && family.kinds[t].how === "slim" && k.tower![family.kinds[t].roof!]);
+    return { before: hosts.slice(0, 1), with: hosts };
   }
   if (k.roof) return { before: [k.roof, k.roof], with: [k.roof], ...(k.between ? { opposite: true } : {}) };
   if (k.how === "field") return k.beside ? { before: [k.beside], with: [k.beside] } : { before: [], with: [] };
@@ -133,7 +140,7 @@ export function captionOf(cfg: BuildingConfig, b: Placed, scene: Scene, nameOf: 
   const there: Partial<Record<Sort, string>> = {
     passage: "au milieu d’une maison",
     head: "au bout d’une aile",
-    nook: k?.tower ? k.only === "Turn" ? "à l’angle d’une maison" : k.only === "Fork" ? "à la croisée d’une maison" : "à l’angle ou à la croisée d’une maison" : "adossé à une forme découpée",
+    nook: k?.tower && !k.how ? "collé à un atelier" : k?.tower ? k.only === "Turn" ? "à l’angle d’une maison" : k.only === "Fork" ? "à la croisée d’une maison" : "à l’angle ou à la croisée d’une maison" : "adossé à une forme découpée",
     slim: "dans la même maison qu’un autre métier",
     garden: beside ? `contre « ${nameOf(beside)} »` : "",
   };

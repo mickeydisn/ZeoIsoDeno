@@ -12,6 +12,7 @@
     "forge": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "iron3", "gives": "work", "work": "forge", "habit": "U" },
     "framer": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "iron3", "gives": "work", "work": "framer" },
     "bakery": { "age": 3, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "brick3", "gives": "work", "work": "bakery" },
+    "sawdustmill": { "age": 3, "w": 2, "d": 2, "tall": 4, "gives": "work", "work": "sawdustmill", "tower": { "iron3": { "at": 0 }, "brick3": { "at": 0 } } },
     "waterwheel": { "age": 3, "w": 2, "d": 3, "tall": 3, "gives": "boost" },
     "patio3": { "age": 3, "w": 3, "d": 3, "tall": 1, "gives": "seats" },
     "worker": { "age": 3, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }

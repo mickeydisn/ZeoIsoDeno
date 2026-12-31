@@ -13,7 +13,7 @@ export const NOW_AND_THEN = { forge: 0.7, steam: 0.3, robot: 0.4 } as const;
 const KINDS: readonly (readonly [MachineKind, RegExp])[] = [
   ["campfire", /^campfire$/],
   ["forge", /^(forge|smelter_.+|steelworks|steamfoundry|toolroom|alloyfurnace)$/],
-  ["saw", /^(carpenter|steamsaw|framer|sleeperyard|wagonworks)$/],
+  ["saw", /^(carpenter|steamsaw|framer|sawdustmill|sleeperyard|wagonworks)$/],
   ["furnace", /^(kiln|lime_kiln|lens_oven|bakery|smokehouse|glassworks|stoneware)$/],
   ["press", /^(cannery|canworks|papermill|bindery|steammill|hullworks|plasticworks|batteryworks)$/],
   ["steam", /^(steamengine|boilershop|refinery)$/],

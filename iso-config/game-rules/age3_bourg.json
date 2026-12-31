@@ -260,6 +260,26 @@
       }
     },
     {
+      "id": "sawdustmill",
+      "tags": ["workshop"],
+      "name": "Moulin à sciure",
+      "building": "charpenterie",
+      "look": "charpenterie",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 8,
+      "cost": [{ "id": "plank", "n": 18 }, { "id": "cutstone", "n": 8 }, { "id": "iron_ingot", "n": 4 }],
+      "places": 2,
+      "hidden": true,
+      "workshop": {
+        "in": [{ "id": "plank", "n": 1 }],
+        "out": [{ "id": "sawdust", "n": 3 }],
+        "seconds": 6,
+        "inCap": 12,
+        "outCap": 24
+      }
+    },
+    {
       "id": "timberhouse",
       "name": "Maison à colombages",
       "building": "maison_colombages",
@@ -647,7 +667,18 @@
             "most": 1,
             "bonus": [{ "on": "capacity", "n": 20, "for": ["materials"] }]
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_bois" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_neutre_bois" } }
+          }
         ],
         "family": "store",
         "levels": [
@@ -922,7 +953,18 @@
             "places": 4,
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_bois" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_chaude_bois" } }
+          }
         ],
         "family": "home",
         "levels": [{ "start": 2 }, { "start": 2 }, { "start": 3 }]
@@ -1018,6 +1060,21 @@
             "branch": "wood"
           },
           {
+            "id": "sawdustmill",
+            "name": "Moulin à sciure",
+            "text": "Se colle à un atelier et broie les planches en sciure. Chaque agrandissement donne une place de travail de plus.",
+            "cost": [
+              { "id": "plank", "n": 12 },
+              { "id": "cutstone", "n": 6 },
+              { "id": "iron_ingot", "n": 2 }
+            ],
+            "seconds": 16,
+            "unlock": "moulin_sciure",
+            "gives": { "work": { "build": "sawdustmill", "speed": 0.25 } },
+            "branch": "wood",
+            "asks": ["smelter", "alchemist", "forge", "framer", "bakery"]
+          },
+          {
             "id": "bakery",
             "name": "Four à pain",
             "text": "Cuit le pain. Chaque agrandissement donne une place de travail de plus.",
@@ -1055,7 +1112,18 @@
             "most": 1,
             "bonus": [{ "on": "yield", "n": 15, "for": ["main"] }]
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_bois" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_froide_bois" } }
+          }
         ],
         "family": "craft",
         "levels": [
@@ -1284,7 +1352,18 @@
             "role": "monument",
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_bois" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_magenta_bois" } }
+          }
         ],
         "family": "research",
         "levels": [{ "start": 3 }, { "start": 5 }, { "start": 7 }]
@@ -1615,6 +1694,13 @@
       "line": "minute",
       "text": "Recherche « Les poutres », puis ajoute un charpentier de poutres à ta Manufacture.",
       "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "framer" },
+      "next": "m_sawdust_part"
+    },
+    {
+      "id": "m_sawdust_part",
+      "line": "minute",
+      "text": "Recherche « Le moulin à sciure », puis ajoute-le à ta Manufacture : tes planches en trop deviennent de la sciure.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "sawdustmill" },
       "next": "g_longere"
     },
     {
@@ -1697,6 +1783,16 @@
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["framer"] }
+    },
+    {
+      "id": "moulin_sciure",
+      "name": "Le moulin à sciure",
+      "text": "Tes planches en trop, broyées en sciure : pour les fours, puis le papier.",
+      "cost": [{ "id": "scroll", "n": 6 }, { "id": "soot", "n": 6 }],
+      "needs": ["poutres"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["sawdustmill"] }
     },
     {
       "id": "grand_sac",
@@ -1840,7 +1936,7 @@
       "name": "La manufacture",
       "text": "Une manufacture qui grandit : ses ateliers s’y ajoutent avec leurs recherches.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
-      "group": ["four_cuivre", "forge_clous", "poutres", "pain"],
+      "group": ["four_cuivre", "forge_clous", "poutres", "moulin_sciure", "pain"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_craft3"] },

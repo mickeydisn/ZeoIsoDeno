@@ -7,6 +7,7 @@ import { LOOKS, type SiteKind } from "../../quarters/siteKinds.ts";
 import { around, hash, key, SIDES, type Spot, spot } from "../researchTiles.ts";
 import { placeBody } from "./body.ts";
 import { placeField } from "./field.ts";
+import { gluedTo, hostsOf } from "./nook.ts";
 import { placeSlim } from "./slim.ts";
 import { beforeHeads, bounds, cheapestOf, groundOf, laterOf, openGround, search, slimGrowth, wayRoom, whereCost } from "./search.ts";
 import { type Site, turned } from "../site.ts";
@@ -48,7 +49,7 @@ function placeOnto(site: Site, kind: string): Stamp | null {
 /** A whole building, or a small thing: its drawing turned any way, on its rectangle. */
 function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[], against?: ReadonlySet<string>): Stamp | null {
   const { KINDS, ask, stamps, cellsOf, doorsOf, hasDoor, seat, shore, first, before, free } = site;
-  const k = KINDS[kind], { full, shape: standing, houses, room } = standIn(site), thing = k.how === "thing";
+  const k = KINDS[kind], { full, shape: standing, houses, room } = standIn(site), thing = k.how === "thing", hosts = hostsOf(site, k);
   const things = thingCells(site);
   const kept = new Set([...passed(standing), ...beforeHeads(site, standing), ...standing.doors.filter((d) => thing || d.slim).map((d) => d.front), ...stamps.flatMap((s) => hasDoor(s) ? doorsOf(s).slice(0, 2) : [])]);
   const { box, larger } = bounds(site, full), same = stamps.filter((s) => s.kind === kind), look = LOOKS[(Math.floor(3 * hash(ask.seed, n, 9)) + group.length) % 3], found: Found[] = [];
@@ -65,9 +66,12 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
     if (!cells.every((p) => { const by = beside(key(p.x, p.y)); by?.forEach((r) => rim.add(r)); return by; })) return;
     if (against && !cells.some((p) => around(key(p.x, p.y)).some((b) => against.has(b)))) return;
     if (on && !cells.some((p) => on.has(key(p.x, p.y)))) return;
+    if (hosts && !gluedTo(hosts, cells, turn)) return;
+    // what it is glued to may touch it
+    hosts?.forEach((r) => rim.delete(r));
     if (wet && !cells.some((p) => around(key(p.x, p.y)).some((b) => wet.has(b)))) return;
     const cost = thing ? thingCost(site, about, s) : buildingCost(site, about, s, cells, rim);
-    if (cost !== null) found.push({ s, cost });
+    if (cost !== null) found.push({ s, cost: cost + (hosts && (turn === 1 || turn === 2) ? HIDDEN_DOOR : 0) });
   };
   const TURNS = [0, 1, 2, 3];
   const further = (half?: number) => thing ? undefined : laterOf(site, [x0, y0, x1, y1], k.tall, TURNS.map((q) => { const [x, y] = turned((k.w - 1) / 2, (k.d - 1) / 2, q); return { x, y, least: -BY_WIDE }; }), find, half);
@@ -83,6 +87,8 @@ function placeWhole(site: Site, kind: string, n: number, group: readonly Stamp[]
     return over === null ? null : best.cost + over;
   }, further);
 }
+/** What a tower glued to a house costs more when the camera cannot see its door: it would stand behind its host. */
+const HIDDEN_DOOR = 8;
 /** What a building is worth more with its door on a wide way. */
 const BY_WIDE = 2.5;
 /** What the places of one whole building are weighed against. */

@@ -614,7 +614,18 @@
             "asks": ["rocket_cabin"],
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_blanche" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_magenta_blanche" } }
+          }
         ],
         "family": "research",
         "levels": [{ "start": 4 }]
@@ -811,7 +822,18 @@
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_blanche" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_froide_blanche" } }
+          }
         ],
         "family": "craft",
         "levels": [{ "start": 5, "branches": 2, "trades": 3 }]
@@ -907,7 +929,18 @@
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_blanche" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_neutre_blanche" } }
+          }
         ],
         "family": "store",
         "levels": [{ "start": 3, "branches": 1, "trades": 3 }]
@@ -1005,7 +1038,18 @@
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_blanche" } } }
+          {
+            "id": "crystal",
+            "name": "Lampes de cristal",
+            "text": "Deux lampes le long des allées : elles se posent toutes seules avec le troisième bâtiment, et on travaille la nuit autour.",
+            "cost": [],
+            "seconds": 6,
+            "group": 3,
+            "free": true,
+            "most": 4,
+            "role": "decor",
+            "gives": { "work": { "build": "deco_lampe_chaude_blanche" } }
+          }
         ],
         "family": "home",
         "levels": [{ "start": 4 }]
@@ -1256,7 +1300,7 @@
       "seconds": 3,
       "cost": [{ "id": "steel", "n": 1 }],
       "appeal": 2,
-      "light": { "radius": 8, "color": "#ffd7a3" },
+      "light": { "radius": 8, "color": "#ff9a5c" },
       "deco": "light"
     },
     {

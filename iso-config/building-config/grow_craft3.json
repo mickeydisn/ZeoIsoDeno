@@ -11,6 +11,7 @@
     "forge": { "kit3d": { "kit": "atelier3_forge" } },
     "framer": { "kit3d": { "kit": "atelier3_framer" } },
     "bakery": { "kit3d": { "kit": "atelier3_bakery" } },
+    "sawdustmill": { "kit3d": { "kit": "craft3_sawdustmill" } },
     "waterwheel": { "kit3d": { "kit": "craft3_waterwheel" } },
     "patio3": { "kit3d": { "kit": "research3_garth" } },
     "worker": { "kit3d": { "kit": "craft3_worker" } },
@@ -883,6 +884,72 @@
         ]
       },
       "look3d": { "kit": "atelier3_bakery", "overrides": { "cell": 7 } }
+    },
+    "SawdustmillLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft3_sawdustmill_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft3_sawdustmill_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft3_sawdustmill_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft3_sawdustmill_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft3_sawdustmill", "overrides": { "cell": 0 } }
+    },
+    "SawdustmillLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft3_sawdustmill_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft3_sawdustmill_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft3_sawdustmill_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft3_sawdustmill_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft3_sawdustmill", "overrides": { "cell": 1 } }
+    },
+    "SawdustmillLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft3_sawdustmill_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft3_sawdustmill_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft3_sawdustmill_wall_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft3_sawdustmill_wall_2_3", "keyR": 0, "h": 3 },
+              { "key": "3d-craft3_sawdustmill_wall_2_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft3_sawdustmill", "overrides": { "cell": 2 } }
+    },
+    "SawdustmillLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-craft3_sawdustmill_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-craft3_sawdustmill_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-craft3_sawdustmill_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-craft3_sawdustmill_door_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-craft3_sawdustmill_door_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "craft3_sawdustmill", "overrides": { "cell": 3 } }
     },
     "WaterwheelLone0": {
       "draw": {

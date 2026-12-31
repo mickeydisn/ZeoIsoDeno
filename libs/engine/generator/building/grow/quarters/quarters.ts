@@ -76,7 +76,10 @@ function check(name: string, f: QuarterFile, kinds: Kinds): void {
     must([k.age, k.w, k.d, k.tall].every((n) => typeof n === "number" && n > 0) && k.gives, `kinds.${id}: age, w, d, tall and gives`);
     must(HOWS.includes(k.how), `kinds.${id}.how: "${k.how}"`);
     must(k.how !== "slim" || k.roof, `kinds.${id}: a slim house has a roof`);
-    must(!(k.head || k.between || k.tower) || (k.how === "hall" && kinds[k.roof!]?.how === "hall"), `kinds.${id}.roof: "${k.roof}" is no hall`);
+    // a whole building with a tower is glued to the slim houses of these roofs (place/nook.ts)
+    const nook = k.tower && !k.how, roofs = Object.values(kinds).flatMap((o) => o.how === "slim" ? [o.roof!] : []);
+    must(!(k.head || k.between || (k.tower && !nook)) || (k.how === "hall" && kinds[k.roof!]?.how === "hall"), `kinds.${id}.roof: "${k.roof}" is no hall`);
+    must(!nook || Object.keys(k.tower!).every((r) => roofs.includes(r)), `kinds.${id}.tower: no slim house of such a roof`);
     for (const other of [k.with, k.onto?.kind, k.beside]) must(!other || kinds[other], `kinds.${id}: no kind "${other}"`);
   }
   for (const [age, { does }] of Object.entries(f.ages)) must(kinds[does], `ages.${age}.does: no kind "${does}"`);

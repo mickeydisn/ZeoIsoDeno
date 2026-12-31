@@ -17,7 +17,7 @@ import { CORE_SIZES, coreOf, COURT_SIZE, HALL_PARTS, LOOKS, type SiteKind, type 
 const jointsOf = (k: SiteKind): string[] => k.only ? [k.only] : ["Turn", "Fork"];
 /** Tiles in one kit (voxelBuilding/kits/research/research.ts), and its pieces in order. */
 const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
-const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number, kind = "") => of.family.kinds[kind]?.tower ? 9 * jointsOf(of.family.kinds[kind]).length : (typeof of.album === "object" ? of.album[age] : of.album) ?? ALBUM;
+const SHEETS = ["", "_b", "_c", "_d", "_e", "_f", "_g", "_h"], albumOf = (of: SiteNames, age: number, kind = "") => of.family.kinds[kind]?.tower && of.family.kinds[kind].how ? 9 * jointsOf(of.family.kinds[kind]).length : (typeof of.album === "object" ? of.album[age] : of.album) ?? ALBUM;
 const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${of.art?.[kind] ?? kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of, age, kind))]}`;
 
 const phases = (target: string): Phase[] => [{ kind: "grow", count: 0, target, bias: "reach", targetFirst: true }, { kind: "close", maxSteps: 750, select: "nearestToNull", margin: 3, repairs: 50, repairRadius: 4 }];
@@ -89,7 +89,7 @@ function models(site: SiteNames, age: number): One[] {
   for (const [kind, k] of Object.entries(kinds)) {
     if (k.age > age || Object.values(courts).includes(kind)) continue;
     // a slim house: one tile of each part, in the order of its kit
-    if (k.tower) addTower(kind, k);
+    if (k.tower && k.how) addTower(kind, k);
     else if (k.how === "slim") add(kind, k.age, 1, 1, SLIM_PARTS.map((p) => p.part));
     else add(kind, k.age, k.w, k.d, k.head ? ["Head"] : k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
     // the tiles of a field by their neighbours, one of each shape in its kit

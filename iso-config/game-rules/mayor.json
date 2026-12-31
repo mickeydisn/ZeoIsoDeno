@@ -251,11 +251,7 @@
         "tuned": 240,
         "worthy": 4
       },
-      "stock": {
-        "ahead": 10,
-        "floor": [60, 25],
-        "study": [20, 20]
-      },
+      "stock": { "ahead": 10, "floor": [60, 25], "study": [20, 20] },
       "bonus": {
         "speed": 0.4,
         "yield": 0.4,
