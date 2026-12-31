@@ -15,7 +15,7 @@ const deal = dealKey(def.exchanges[0]);
 const rules: Rules = {
   ...base,
   neighbours: [def],
-  settings: { ...base.settings, trade: { stacks: 1, most: 4, postMost: 6, speed: 2, stay: 10, growFrom: 3, grow: [], railRest: 600 } },
+  settings: { ...base.settings, trade: { stacks: 1, most: 4, postMost: 6, rankMore: 0.1, craftMore: 0.1, speed: 2, stay: 10, growFrom: 3, grow: [], railRest: 600 } },
   builds: [...base.builds, { ...base.builds.find((b) => b.role === "depot")!, id: "bigpile", capacity: 1000 }, { ...base.builds.find((b) => b.role === "depot")!, id: "tradepost", name: "Comptoir", role: "trade" }],
 };
 const view: WorldView = { tradeAt: () => ({ x: 30, y: 0 }), water: () => [] };

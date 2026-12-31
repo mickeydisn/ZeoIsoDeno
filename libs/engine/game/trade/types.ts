@@ -118,6 +118,9 @@ export interface TradeSettings {
   /** Merchants at most on a route, and at a trading post. */
   most: number;
   postMost: number;
+  /** What a village gives more, as a share of its goods: for each of its ranks, and for the choice "craft". */
+  rankMore: number;
+  craftMore: number;
   /** Tiles a second on a dirt path, and the seconds spent at the village. */
   speed: number;
   stay: number;

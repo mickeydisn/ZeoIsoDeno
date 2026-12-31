@@ -5,6 +5,7 @@
  */
 import { inReserve } from "@iso-engine/game/towns/cityNeeds.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { dealAmounts } from "@iso-engine/game/trade/deals.ts";
 import { groupAt } from "@iso-engine/game/roads/trips.ts";
 import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/towns/settlers.ts";
 import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/towns/townLife.ts";
@@ -71,7 +72,7 @@ export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement
     const rank = town ? townRank(town) : villageRank(d.people);
     // what comes back
     const spec = town && SPECIALITY[town.biome];
-    const gifts = village ? villageGoods(village, Math.max(1, rank)).map((g) => gift(g.id, g.n)) : spec ? [gift(spec.item)] : [];
+    const gifts = village && trade ? village.exchanges.filter((x) => (x.size ?? 1) === 1).map((x) => dealAmounts(state, rules, village.id, x).give).map((g) => gift(g.id, g.n)) : village ? villageGoods(village, Math.max(1, rank)).map((g) => gift(g.id, g.n)) : spec ? [gift(spec.item)] : [];
     const every = village && !trade ? ` · toutes les ${Math.round(giftSeconds(rules) / 60)} min` : village ? " · par voyage" : "";
     const status = away ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
     return say([

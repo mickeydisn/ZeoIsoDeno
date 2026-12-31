@@ -390,10 +390,9 @@
         { "id": "beam", "n": 100 },
         { "id": "brick", "n": 180 },
         { "id": "cutstone", "n": 80 },
-        { "id": "copper_ingot", "n": 20 },
+        { "id": "copper_ingot", "n": 40 },
         { "id": "scroll", "n": 80 },
         { "id": "torch", "n": 10 },
-        { "id": "bronze_ingot", "n": 20 },
         { "id": "hinge", "n": 15 },
         { "id": "lamp", "n": 10 }
       ],
@@ -410,7 +409,7 @@
           "cost": [
             { "id": "beam", "n": 100 },
             { "id": "brick", "n": 80 },
-            { "id": "bronze_ingot", "n": 20 },
+            { "id": "copper_ingot", "n": 20 },
             { "id": "hinge", "n": 15 }
           ],
           "families": 9
@@ -1363,10 +1362,9 @@
               { "id": "beam", "n": 100 },
               { "id": "brick", "n": 180 },
               { "id": "cutstone", "n": 80 },
-              { "id": "copper_ingot", "n": 20 },
+              { "id": "copper_ingot", "n": 40 },
               { "id": "scroll", "n": 80 },
               { "id": "torch", "n": 10 },
-              { "id": "bronze_ingot", "n": 20 },
               { "id": "hinge", "n": 15 },
               { "id": "lamp", "n": 10 }
             ],
@@ -1983,7 +1981,7 @@
         { "id": "scroll", "n": 14 },
         { "id": "bark", "n": 3 },
         { "id": "tablet", "n": 3 },
-        { "id": "bronze_ingot", "n": 2 }
+        { "id": "copper_ingot", "n": 2 }
       ],
       "needs": ["ecritoire"],
       "seconds": 3,

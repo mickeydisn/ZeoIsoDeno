@@ -223,7 +223,8 @@
         "out": [{ "id": "glass", "n": 2 }],
         "seconds": 14,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
       }
     },
     {
@@ -277,29 +278,48 @@
       "age": 4,
       "seconds": 25,
       "cost": [
-        { "id": "cutstone", "n": 55 },
-        { "id": "brick", "n": 40 },
-        { "id": "steel", "n": 26 },
-        { "id": "glass", "n": 43 },
-        { "id": "book", "n": 36 },
-        { "id": "paper", "n": 24 }
+        { "id": "cutstone", "n": 120 },
+        { "id": "brick", "n": 100 },
+        { "id": "steel", "n": 150 },
+        { "id": "glass", "n": 260 },
+        { "id": "book", "n": 130 },
+        { "id": "paper", "n": 120 },
+        { "id": "beam", "n": 100 },
+        { "id": "wheel", "n": 10 },
+        { "id": "hinge", "n": 25 },
+        { "id": "lamp", "n": 10 }
       ],
       "max": 1,
       "ageUp": 5,
       "stages": [
         {
           "name": "Fondations",
-          "cost": [{ "id": "cutstone", "n": 55 }, { "id": "brick", "n": 40 }],
+          "cost": [
+            { "id": "cutstone", "n": 120 },
+            { "id": "brick", "n": 100 },
+            { "id": "beam", "n": 50 },
+            { "id": "wheel", "n": 10 }
+          ],
           "families": 20
         },
         {
           "name": "Coupole",
-          "cost": [{ "id": "steel", "n": 26 }, { "id": "glass", "n": 24 }, { "id": "book", "n": 24 }],
+          "cost": [
+            { "id": "steel", "n": 150 },
+            { "id": "glass", "n": 135 },
+            { "id": "beam", "n": 50 },
+            { "id": "hinge", "n": 25 }
+          ],
           "families": 20
         },
         {
           "name": "Lunettes",
-          "cost": [{ "id": "glass", "n": 19 }, { "id": "book", "n": 12 }, { "id": "paper", "n": 24 }],
+          "cost": [
+            { "id": "glass", "n": 125 },
+            { "id": "book", "n": 130 },
+            { "id": "paper", "n": 120 },
+            { "id": "lamp", "n": 10 }
+          ],
           "families": 20
         }
       ],
@@ -329,7 +349,7 @@
       "role": "house",
       "age": 4,
       "seconds": 12,
-      "cost": [{ "id": "cutstone", "n": 11 }, { "id": "brick", "n": 8 }, { "id": "beam", "n": 3 }],
+      "cost": [{ "id": "cutstone", "n": 17 }, { "id": "brick", "n": 12 }, { "id": "beam", "n": 5 }],
       "houses": 4,
       "dweller": "townsman",
       "dwellerAge": 4,
@@ -367,10 +387,10 @@
             "name": "Maison de ville",
             "text": "Pierre et brique, trois niveaux : 6 lits de citadins.",
             "cost": [
-              { "id": "cutstone", "n": 12 },
-              { "id": "brick", "n": 6 },
-              { "id": "beam", "n": 2 },
-              { "id": "glass", "n": 2 }
+              { "id": "cutstone", "n": 18 },
+              { "id": "brick", "n": 9 },
+              { "id": "beam", "n": 3 },
+              { "id": "glass", "n": 3 }
             ],
             "seconds": 60,
             "gives": { "beds": 3, "dweller": "townsman", "dwellerAge": 4 }
@@ -380,10 +400,10 @@
             "name": "Maison à pignon",
             "text": "Un pignon en escalier sur la place : 9 lits de citadins.",
             "cost": [
-              { "id": "cutstone", "n": 14 },
-              { "id": "brick", "n": 14 },
-              { "id": "beam", "n": 4 },
-              { "id": "glass", "n": 4 }
+              { "id": "cutstone", "n": 21 },
+              { "id": "brick", "n": 21 },
+              { "id": "beam", "n": 6 },
+              { "id": "glass", "n": 6 }
             ],
             "seconds": 80,
             "unlock": "piece_step4",
@@ -394,10 +414,10 @@
             "name": "Grande maison",
             "text": "Cinq niveaux de pierre sous un toit d’ardoise : 12 lits de citadins.",
             "cost": [
-              { "id": "cutstone", "n": 24 },
-              { "id": "beam", "n": 6 },
-              { "id": "glass", "n": 6 },
-              { "id": "hinge", "n": 4 }
+              { "id": "cutstone", "n": 36 },
+              { "id": "beam", "n": 9 },
+              { "id": "glass", "n": 9 },
+              { "id": "hinge", "n": 6 }
             ],
             "seconds": 110,
             "unlock": "piece_tall4",
@@ -409,10 +429,10 @@
             "name": "Passage voûté",
             "text": "Une voûte sous la maison, entre deux autres : 2 lits de citadins, et elle ouvre la Grande maison.",
             "cost": [
-              { "id": "cutstone", "n": 14 },
-              { "id": "brick", "n": 8 },
-              { "id": "beam", "n": 3 },
-              { "id": "glass", "n": 2 }
+              { "id": "cutstone", "n": 21 },
+              { "id": "brick", "n": 12 },
+              { "id": "beam", "n": 5 },
+              { "id": "glass", "n": 3 }
             ],
             "seconds": 70,
             "unlock": "piece_gate4",
@@ -424,7 +444,7 @@
             "id": "terrace4",
             "name": "Toit-terrasse",
             "text": "Une maison basse et sa terrasse plantée : ceux qui habitent ici travaillent mieux.",
-            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 2 }],
+            "cost": [{ "id": "cutstone", "n": 15 }, { "id": "beam", "n": 3 }, { "id": "glass", "n": 3 }],
             "seconds": 45,
             "unlock": "piece_terrace4",
             "gives": { "dweller": "townsman", "dwellerAge": 4 },
@@ -436,7 +456,7 @@
             "id": "turret4",
             "name": "Tourelle de pierre",
             "text": "Une tourelle ronde contre une maison : 1 lit de citadin.",
-            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 1 }],
+            "cost": [{ "id": "cutstone", "n": 15 }, { "id": "beam", "n": 3 }, { "id": "glass", "n": 1 }],
             "seconds": 45,
             "unlock": "piece_turret4",
             "gives": { "dweller": "townsman", "dwellerAge": 4 },
@@ -448,7 +468,7 @@
             "id": "cafe4",
             "name": "Terrasse de café",
             "text": "Des tables sous une toile : on y mange et on y parle à deux.",
-            "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 6 }],
             "seconds": 12,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_cafe4",
@@ -459,7 +479,7 @@
             "id": "garden4",
             "name": "Jardin de ville",
             "text": "Des haies, des fleurs et un banc.",
-            "cost": [{ "id": "cutstone", "n": 2 }, { "id": "wood", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 3 }, { "id": "wood", "n": 6 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_garden4",
@@ -471,7 +491,7 @@
             "name": "Lampe, banc ou fleurs",
             "text": "De petites choses sur la place.",
             "group": 4,
-            "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+            "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 3 }],
             "seconds": 6,
             "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
             "role": "decor"
@@ -481,9 +501,9 @@
             "name": "Aile à colombages",
             "text": "Une aile basse sur son pied de pierre : 4 lits d’artisans.",
             "cost": [
-              { "id": "beam", "n": 2 },
-              { "id": "brick", "n": 4 },
-              { "id": "plank", "n": 4 },
+              { "id": "beam", "n": 3 },
+              { "id": "brick", "n": 6 },
+              { "id": "plank", "n": 6 },
               { "id": "hinge", "n": 1 }
             ],
             "seconds": 40,
@@ -495,10 +515,10 @@
             "text": "Deux étages en saillie sous un toit raide : 7 lits d’artisans.",
             "unlock": "colombages",
             "cost": [
-              { "id": "beam", "n": 4 },
-              { "id": "brick", "n": 6 },
-              { "id": "plank", "n": 6 },
-              { "id": "hinge", "n": 2 }
+              { "id": "beam", "n": 6 },
+              { "id": "brick", "n": 9 },
+              { "id": "plank", "n": 9 },
+              { "id": "hinge", "n": 3 }
             ],
             "seconds": 60,
             "gives": { "beds": 4, "dweller": "craftsman", "dwellerAge": 3 }
@@ -508,10 +528,10 @@
             "name": "Maison d’artisan",
             "text": "Une échoppe au rez-de-chaussée, des chambres au-dessus : 4 lits d’artisans.",
             "cost": [
-              { "id": "beam", "n": 4 },
-              { "id": "brick", "n": 8 },
-              { "id": "plank", "n": 4 },
-              { "id": "hinge", "n": 2 }
+              { "id": "beam", "n": 6 },
+              { "id": "brick", "n": 12 },
+              { "id": "plank", "n": 6 },
+              { "id": "hinge", "n": 3 }
             ],
             "seconds": 50,
             "unlock": "piece_work3",
@@ -522,7 +542,7 @@
             "id": "turret3",
             "name": "Tourelle",
             "text": "Une tourelle contre une maison : 1 lit d’artisan.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "beam", "n": 2 }, { "id": "plank", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 12 }, { "id": "beam", "n": 3 }, { "id": "plank", "n": 6 }],
             "seconds": 35,
             "unlock": "piece_turret3",
             "gives": { "dweller": "craftsman", "dwellerAge": 3 },
@@ -534,7 +554,7 @@
             "id": "orchard3",
             "name": "Verger",
             "text": "Des arbres fruitiers dans l’herbe : on s’y repose.",
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 6 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_orchard3",
@@ -545,7 +565,7 @@
             "id": "cabin2",
             "name": "Cabane de rondins",
             "text": "Une cabane de rondins sous la paille : 3 lits d’habitants.",
-            "cost": [{ "id": "wood", "n": 10 }, { "id": "plank", "n": 6 }],
+            "cost": [{ "id": "wood", "n": 15 }, { "id": "plank", "n": 9 }],
             "seconds": 25,
             "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 2 }
           },
@@ -554,7 +574,7 @@
             "name": "Grande maison de bois",
             "text": "Deux niveaux de rondins sous les bardeaux : 5 lits d’habitants.",
             "unlock": "grande_cabane",
-            "cost": [{ "id": "wood", "n": 14 }, { "id": "plank", "n": 10 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 21 }, { "id": "plank", "n": 15 }, { "id": "rope", "n": 3 }],
             "seconds": 35,
             "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 2 }
           },
@@ -564,10 +584,10 @@
             "text": "Une longue halle de rondins sous le cèdre : 6 lits d’habitants.",
             "unlock": "piece_hall2",
             "cost": [
-              { "id": "wood", "n": 20 },
-              { "id": "plank", "n": 14 },
-              { "id": "rope", "n": 4 },
-              { "id": "cutstone", "n": 2 }
+              { "id": "wood", "n": 30 },
+              { "id": "plank", "n": 21 },
+              { "id": "rope", "n": 6 },
+              { "id": "cutstone", "n": 3 }
             ],
             "seconds": 45,
             "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 2 }
@@ -576,7 +596,7 @@
             "id": "porch2",
             "name": "Table couverte",
             "text": "Une table sous un toit de paille : on y mange et on y parle à deux.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "fiber", "n": 6 }, { "id": "thatch", "n": 2 }],
             "seconds": 10,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_porch2",
@@ -586,7 +606,7 @@
             "id": "garden2",
             "name": "Potager",
             "text": "Des choux, des haricots et des fleurs.",
-            "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 5 }, { "id": "fiber", "n": 6 }],
             "seconds": 10,
             "unlock": "piece_garden2",
             "seats": { "n": 1, "does": ["rest", "chat"] },
@@ -598,7 +618,7 @@
             "id": "orchard2",
             "name": "Petit verger",
             "text": "Des fruitiers et une ruche : on s’y repose.",
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 6 }],
             "seconds": 12,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_orchard2",
@@ -610,7 +630,7 @@
             "name": "Banc ou billots",
             "text": "De petites choses de bois dans la cour.",
             "group": 3,
-            "cost": [{ "id": "wood", "n": 3 }],
+            "cost": [{ "id": "wood", "n": 5 }],
             "seconds": 5,
             "seats": { "n": 2, "does": ["sit", "rest", "chat"] },
             "role": "decor"
@@ -619,7 +639,7 @@
             "id": "hut",
             "name": "Grande hutte de chaume",
             "text": "Une hutte ronde sous un grand toit de chaume : 2 lits d’habitants.",
-            "cost": [{ "id": "wood", "n": 8 }, { "id": "fiber", "n": 6 }],
+            "cost": [{ "id": "wood", "n": 12 }, { "id": "fiber", "n": 9 }],
             "seconds": 15,
             "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
@@ -627,7 +647,7 @@
             "id": "oval",
             "name": "Dôme de mammouth",
             "text": "Des peaux tendues sur des os de mammouth : 3 lits d’habitants.",
-            "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 8 }, { "id": "hide", "n": 1 }],
+            "cost": [{ "id": "wood", "n": 15 }, { "id": "fiber", "n": 12 }, { "id": "hide", "n": 1 }],
             "seconds": 20,
             "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
           },
@@ -635,7 +655,7 @@
             "id": "twin",
             "name": "Butte de terre",
             "text": "Une maison sous l’herbe, murs de terre et de pierre : 4 lits d’habitants.",
-            "cost": [{ "id": "wood", "n": 14 }, { "id": "thatch", "n": 4 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 21 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 25,
             "unlock": "piece_twin",
             "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
@@ -644,7 +664,7 @@
             "id": "longhut",
             "name": "Hutte d’écorce",
             "text": "Un toit d’écorce autour d’un feu, pour toute une famille : 5 lits d’habitants.",
-            "cost": [{ "id": "wood", "n": 18 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
+            "cost": [{ "id": "wood", "n": 27 }, { "id": "thatch", "n": 9 }, { "id": "rope", "n": 5 }],
             "seconds": 30,
             "unlock": "piece_longhut",
             "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
@@ -653,7 +673,7 @@
             "id": "patch",
             "name": "Carré de plantes",
             "text": "Un petit carré de plantes près des huttes.",
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 6 }],
             "seconds": 8,
             "role": "bonus",
             "most": 1,
@@ -663,7 +683,7 @@
             "id": "shade",
             "name": "Abri de peaux",
             "text": "Un toit de peaux, des nattes : on s’y repose à deux.",
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 6 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
             "role": "rest"
@@ -672,7 +692,7 @@
             "id": "square",
             "name": "Grande place",
             "text": "Un grand square de ville, avec ses bancs.",
-            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "beam", "n": 6 }, { "id": "glass", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 36 }, { "id": "beam", "n": 9 }, { "id": "glass", "n": 6 }],
             "seconds": 60,
             "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
             "role": "court",
@@ -704,7 +724,7 @@
       "role": "depot",
       "age": 4,
       "seconds": 20,
-      "cost": [{ "id": "cutstone", "n": 22 }, { "id": "beam", "n": 6 }, { "id": "nail", "n": 6 }],
+      "cost": [{ "id": "cutstone", "n": 33 }, { "id": "beam", "n": 9 }, { "id": "nail", "n": 9 }],
       "capacity": 900,
       "storeAge": 4,
       "grows": {
@@ -740,7 +760,7 @@
             "name": "Cour",
             "text": "Une cour pavée : il en faut pour ranger davantage.",
             "target": "FP",
-            "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 1 }],
+            "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }],
             "seconds": 6,
             "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
             "role": "court",
@@ -751,7 +771,7 @@
             "name": "Tas couverts",
             "text": "Des tas sur un plancher de rondins : 120 pièces (2 piles) de plus pour les choses de l’âge 1.",
             "steps": 2,
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "gives": { "capacity": 120, "storeAge": 1 },
             "perYard": 5,
@@ -763,7 +783,7 @@
             "name": "Réserve",
             "text": "Une petite réserve en bois : 180 pièces (3 piles) de plus pour les choses de l’âge 2.",
             "steps": 2,
-            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 1 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
             "gives": { "capacity": 180, "storeAge": 2 },
             "perYard": 5,
@@ -803,7 +823,7 @@
             "text": "Un grenier : 300 pièces (5 piles) de plus pour les choses de l’âge 2.",
             "unlock": "grenier",
             "steps": 2,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
             "gives": { "capacity": 300, "storeAge": 2 },
             "perYard": 5,
@@ -816,7 +836,7 @@
             "text": "Une halle à charpente, ouverte aux charrettes : 540 pièces (9 piles) de plus pour les choses de l’âge 3.",
             "unlock": "entrepot",
             "steps": 2,
-            "cost": [{ "id": "plank", "n": 10 }, { "id": "beam", "n": 3 }],
+            "cost": [{ "id": "plank", "n": 15 }, { "id": "beam", "n": 5 }],
             "seconds": 30,
             "gives": { "capacity": 540, "storeAge": 3 },
             "perYard": 5,
@@ -829,7 +849,7 @@
             "text": "Un magasin aux murs épais : 540 pièces (9 piles) de plus pour les choses de l’âge 3.",
             "unlock": "piece_strong",
             "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "nail", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "nail", "n": 6 }],
             "seconds": 34,
             "gives": { "capacity": 540, "storeAge": 3 },
             "perYard": 5,
@@ -842,7 +862,7 @@
             "text": "Une haute grange : 780 pièces (13 piles) de plus pour les choses de l’âge 3.",
             "unlock": "piece_barn",
             "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 6 }, { "id": "nail", "n": 6 }],
+            "cost": [{ "id": "cutstone", "n": 15 }, { "id": "beam", "n": 9 }, { "id": "nail", "n": 9 }],
             "seconds": 50,
             "gives": { "capacity": 780, "storeAge": 3 },
             "perYard": 5,
@@ -855,7 +875,13 @@
             "text": "Une halle de pierre et de verre : 960 pièces (16 piles) de plus pour les choses de l’âge 4.",
             "unlock": "piece_market",
             "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 4 }, { "id": "glass", "n": 2 }],
+            "cost": [
+              { "id": "cutstone", "n": 27 },
+              { "id": "beam", "n": 6 },
+              { "id": "glass", "n": 3 },
+              { "id": "basket", "n": 2 },
+              { "id": "wheel", "n": 2 }
+            ],
             "seconds": 60,
             "gives": { "capacity": 960, "storeAge": 4 },
             "perYard": 5,
@@ -868,7 +894,7 @@
             "text": "Un grenier à sel au toit géant : 960 pièces (16 piles) de plus pour les choses de l’âge 4.",
             "unlock": "piece_salt",
             "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 10 }, { "id": "nail", "n": 8 }],
+            "cost": [{ "id": "cutstone", "n": 15 }, { "id": "beam", "n": 15 }, { "id": "nail", "n": 12 }],
             "seconds": 60,
             "gives": { "capacity": 960, "storeAge": 4 },
             "perYard": 5,
@@ -881,7 +907,7 @@
             "text": "Un entrepôt à étages, avec ses palans : 1320 pièces (22 piles) de plus pour les choses de l’âge 4.",
             "unlock": "piece_ware",
             "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "steel", "n": 4 }, { "id": "beam", "n": 6 }],
+            "cost": [{ "id": "cutstone", "n": 36 }, { "id": "steel", "n": 6 }, { "id": "beam", "n": 9 }],
             "seconds": 80,
             "gives": { "capacity": 1320, "storeAge": 4 },
             "perYard": 5,
@@ -893,7 +919,7 @@
             "id": "relay",
             "name": "Relais de porteurs",
             "text": "Deux porteurs de plus qui partent d’ici.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
             "bonus": [{ "on": "carry", "n": 30 }]
@@ -903,7 +929,7 @@
             "name": "Banc",
             "text": "Un banc : les habitants arrivent plus tôt.",
             "group": 3,
-            "cost": [{ "id": "plank", "n": 3 }],
+            "cost": [{ "id": "plank", "n": 5 }],
             "seconds": 6,
             "gives": { "work": { "build": "banc" } },
             "role": "rest"
@@ -914,7 +940,7 @@
             "text": "Un lampadaire : on travaille la nuit autour.",
             "unlock": "lampes",
             "group": 4,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 3 }],
             "seconds": 6,
             "gives": { "work": { "build": "street_lamp" } },
             "role": "decor"
@@ -923,7 +949,7 @@
             "id": "well",
             "name": "Puits",
             "text": "Un puits : les habitants arrivent plus tôt.",
-            "cost": [{ "id": "cutstone", "n": 6 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "cutstone", "n": 9 }, { "id": "rope", "n": 3 }],
             "seconds": 10,
             "unlock": "piece_well",
             "gives": { "work": { "build": "village_well" } },
@@ -933,7 +959,7 @@
             "id": "trade",
             "name": "Comptoir",
             "text": "Ses marchands vont échanger avec les villages reliés par un chemin.",
-            "cost": [{ "n": 12, "id": "plank" }, { "n": 6, "id": "cutstone" }, { "n": 2, "id": "basket" }],
+            "cost": [{ "n": 18, "id": "plank" }, { "n": 9, "id": "cutstone" }, { "n": 3, "id": "basket" }],
             "seconds": 20,
             "gives": { "work": { "build": "tradepost" } },
             "role": "bonus",
@@ -943,7 +969,7 @@
             "id": "crane4",
             "name": "Grue",
             "text": "Une grue et ses caisses : on s’y repose entre deux charges.",
-            "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 9 }, { "id": "beam", "n": 6 }],
             "seconds": 20,
             "unlock": "piece_crane4",
             "role": "key",
@@ -953,7 +979,7 @@
             "id": "pit",
             "name": "Fosse à provisions",
             "text": "Une fosse couverte, avec ses paniers.",
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 3 }],
             "seconds": 8,
             "role": "bonus",
             "most": 1,
@@ -963,7 +989,7 @@
             "id": "shed2",
             "name": "Bûcher",
             "text": "Le bois fendu, à l’abri sous ses bardeaux.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "plank", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "plank", "n": 3 }],
             "seconds": 10,
             "role": "bonus",
             "most": 1,
@@ -1011,7 +1037,7 @@
       "role": "depot",
       "age": 4,
       "seconds": 20,
-      "cost": [{ "id": "cutstone", "n": 28 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 6 }],
+      "cost": [{ "id": "cutstone", "n": 42 }, { "id": "beam", "n": 12 }, { "id": "nail", "n": 9 }],
       "capacity": 300,
       "storeAge": 4,
       "archive": ["tablet", "bark", "soot", "scroll", "book", "paper"],
@@ -1049,9 +1075,9 @@
             "name": "Hutte des anciens",
             "text": "Deux places pour chercher, un métier de l’âge 1.",
             "cost": [
-              { "id": "wood", "n": 8 },
-              { "id": "fiber", "n": 4 },
-              { "id": "rope", "n": 2 },
+              { "id": "wood", "n": 12 },
+              { "id": "fiber", "n": 6 },
+              { "id": "rope", "n": 3 },
               { "id": "tablet", "n": 1 }
             ],
             "seconds": 20,
@@ -1062,9 +1088,9 @@
             "name": "Maison longue",
             "text": "Deux places pour chercher, un métier de l’âge 2. Deux maisons voisines se rejoignent.",
             "cost": [
-              { "id": "plank", "n": 12 },
-              { "id": "cutstone", "n": 6 },
-              { "id": "rope", "n": 2 },
+              { "id": "plank", "n": 18 },
+              { "id": "cutstone", "n": 9 },
+              { "id": "rope", "n": 3 },
               { "id": "lamp", "n": 1 }
             ],
             "seconds": 30,
@@ -1076,10 +1102,10 @@
             "name": "Salle des copistes",
             "text": "Deux places pour chercher, un métier de l’âge 3. Deux salles voisines se rejoignent.",
             "cost": [
-              { "id": "cutstone", "n": 14 },
-              { "id": "beam", "n": 4 },
-              { "id": "nail", "n": 4 },
-              { "id": "cloth", "n": 2 }
+              { "id": "cutstone", "n": 21 },
+              { "id": "beam", "n": 6 },
+              { "id": "nail", "n": 6 },
+              { "id": "cloth", "n": 3 }
             ],
             "seconds": 45,
             "gives": { "work": { "build": "study3" } },
@@ -1090,8 +1116,8 @@
             "name": "Tour de l’alchimiste",
             "text": "De la toile et du cuivre deviennent des fioles de métal.",
             "cost": [
-              { "id": "cutstone", "n": 12 },
-              { "id": "brick", "n": 8 },
+              { "id": "cutstone", "n": 18 },
+              { "id": "brick", "n": 12 },
               { "id": "copper_ingot", "n": 1 }
             ],
             "seconds": 45,
@@ -1102,7 +1128,13 @@
             "id": "wing",
             "name": "Aile des cours",
             "text": "Deux places pour chercher, un métier de l’âge 4. Deux ailes voisines se rejoignent.",
-            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 4 }, { "id": "nail", "n": 6 }],
+            "cost": [
+              { "id": "cutstone", "n": 27 },
+              { "id": "beam", "n": 6 },
+              { "id": "nail", "n": 2 },
+              { "id": "hinge", "n": 4 },
+              { "id": "lamp", "n": 2 }
+            ],
             "seconds": 60,
             "gives": { "work": { "build": "study4" } },
             "asks": ["script"]
@@ -1111,7 +1143,7 @@
             "id": "niche",
             "name": "Niches à fioles",
             "text": "Des archives : 120 pièces (2 piles) de plus pour le savoir de l’âge 1.",
-            "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "cost": [{ "id": "stone", "n": 12 }, { "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
             "gives": { "capacity": 120, "storeAge": 1 },
             "accepts": ["tablet"]
@@ -1120,7 +1152,7 @@
             "id": "tablets",
             "name": "Abri aux tablettes",
             "text": "Des archives : 180 pièces (3 piles) de plus pour le savoir de l’âge 2.",
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "clay", "n": 6 }],
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "clay", "n": 9 }],
             "seconds": 16,
             "unlock": "piece_tablets",
             "gives": { "capacity": 180, "storeAge": 2 },
@@ -1130,7 +1162,7 @@
             "id": "loft",
             "name": "Grenier à rouleaux",
             "text": "Des archives : 300 pièces (5 piles) de plus pour le savoir de l’âge 3.",
-            "cost": [{ "id": "beam", "n": 4 }, { "id": "cutstone", "n": 8 }, { "id": "nail", "n": 3 }],
+            "cost": [{ "id": "beam", "n": 6 }, { "id": "cutstone", "n": 12 }, { "id": "nail", "n": 5 }],
             "seconds": 30,
             "unlock": "piece_scrolls",
             "gives": { "capacity": 300, "storeAge": 3 },
@@ -1141,10 +1173,10 @@
             "name": "Bibliothèque",
             "text": "Des archives : 720 pièces (12 piles) de plus pour le savoir de l’âge 3.",
             "cost": [
-              { "id": "cutstone", "n": 18 },
-              { "id": "beam", "n": 6 },
-              { "id": "cloth", "n": 4 },
-              { "id": "nail", "n": 6 }
+              { "id": "cutstone", "n": 27 },
+              { "id": "beam", "n": 9 },
+              { "id": "cloth", "n": 6 },
+              { "id": "nail", "n": 9 }
             ],
             "seconds": 60,
             "unlock": "piece_library",
@@ -1156,10 +1188,10 @@
             "name": "Bibliothèque au dôme",
             "text": "Des archives : 1800 pièces (30 piles) de plus pour le savoir de l’âge 4.",
             "cost": [
-              { "id": "cutstone", "n": 40 },
-              { "id": "glass", "n": 8 },
-              { "id": "steel", "n": 6 },
-              { "id": "book", "n": 4 }
+              { "id": "cutstone", "n": 60 },
+              { "id": "glass", "n": 12 },
+              { "id": "steel", "n": 9 },
+              { "id": "book", "n": 6 }
             ],
             "seconds": 100,
             "unlock": "piece_dome",
@@ -1171,7 +1203,12 @@
             "name": "Coupole d'observation",
             "text": "Une coupole de cuivre et sa lunette.",
             "unlock": "piece_scope",
-            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "glass", "n": 6 }, { "id": "steel", "n": 3 }],
+            "cost": [
+              { "id": "cutstone", "n": 18 },
+              { "id": "glass", "n": 9 },
+              { "id": "steel", "n": 5 },
+              { "id": "wheel", "n": 1 }
+            ],
             "seconds": 50,
             "seats": { "n": 2, "does": ["rest", "chat"] },
             "role": "bonus",
@@ -1182,7 +1219,7 @@
             "id": "theatre",
             "name": "Amphithéâtre",
             "text": "Des gradins de pierre : on y écoute les savants.",
-            "cost": [{ "id": "cutstone", "n": 24 }, { "id": "paper", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 36 }, { "id": "paper", "n": 6 }],
             "seconds": 50,
             "seats": { "n": 8, "does": ["sit", "chat", "rest"] },
             "unlock": "piece_theatre",
@@ -1193,7 +1230,7 @@
             "id": "glass",
             "name": "Serre",
             "text": "Des plantes sous le verre : les habitants arrivent plus tôt.",
-            "cost": [{ "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }, { "id": "cutstone", "n": 6 }],
+            "cost": [{ "id": "glass", "n": 15 }, { "id": "steel", "n": 6 }, { "id": "cutstone", "n": 9 }],
             "seconds": 40,
             "unlock": "piece_glass",
             "gives": { "work": { "build": "jardin" } },
@@ -1205,7 +1242,7 @@
             "id": "herbs",
             "name": "Jardin de simples",
             "text": "Des plantes qui soignent : les habitants arrivent plus tôt.",
-            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }],
+            "cost": [{ "id": "cutstone", "n": 6 }, { "id": "plank", "n": 5 }, { "id": "pot", "n": 2 }],
             "seconds": 12,
             "unlock": "piece_herbs",
             "gives": { "work": { "build": "jardin" } },
@@ -1217,7 +1254,7 @@
             "id": "gallery4",
             "name": "Colonnade",
             "text": "Des colonnes le long de la cour.",
-            "cost": [{ "id": "cutstone", "n": 14 }, { "id": "beam", "n": 2 }],
+            "cost": [{ "id": "cutstone", "n": 21 }, { "id": "beam", "n": 3 }],
             "seconds": 24,
             "seats": { "n": 2, "does": ["rest", "chat"] },
             "unlock": "piece_gallery4",
@@ -1230,7 +1267,7 @@
             "name": "Statues et lampadaires",
             "text": "Une statue, une lampe, un globe.",
             "group": 3,
-            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }],
+            "cost": [{ "id": "cutstone", "n": 6 }, { "id": "steel", "n": 1 }],
             "seconds": 8,
             "role": "decor"
           },
@@ -1238,7 +1275,7 @@
             "id": "court",
             "name": "Cour du savoir",
             "text": "La grande cour d’honneur et ses colonnades.",
-            "cost": [{ "id": "cutstone", "n": 30 }, { "id": "glass", "n": 6 }, { "id": "steel", "n": 4 }],
+            "cost": [{ "id": "cutstone", "n": 45 }, { "id": "glass", "n": 9 }, { "id": "steel", "n": 6 }],
             "seconds": 80,
             "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
             "role": "court",
@@ -1250,12 +1287,16 @@
             "name": "Observatoire",
             "text": "La grande lunette de l’Académie. La régler ouvre l’âge 5.",
             "cost": [
-              { "id": "cutstone", "n": 55 },
-              { "id": "brick", "n": 40 },
-              { "id": "steel", "n": 26 },
-              { "id": "glass", "n": 43 },
-              { "id": "book", "n": 36 },
-              { "id": "paper", "n": 24 }
+              { "id": "cutstone", "n": 120 },
+              { "id": "brick", "n": 100 },
+              { "id": "steel", "n": 150 },
+              { "id": "glass", "n": 260 },
+              { "id": "book", "n": 130 },
+              { "id": "paper", "n": 120 },
+              { "id": "beam", "n": 100 },
+              { "id": "wheel", "n": 10 },
+              { "id": "hinge", "n": 25 },
+              { "id": "lamp", "n": 10 }
             ],
             "seconds": 20,
             "unlock": "observatoire",
@@ -1288,7 +1329,7 @@
       "role": "other",
       "age": 4,
       "seconds": 20,
-      "cost": [{ "id": "brick", "n": 15 }, { "id": "cutstone", "n": 12 }, { "id": "beam", "n": 5 }],
+      "cost": [{ "id": "brick", "n": 23 }, { "id": "cutstone", "n": 18 }, { "id": "beam", "n": 8 }],
       "grows": {
         "config": "grow_craft4",
         "first": "hall4",
@@ -1322,7 +1363,12 @@
             "id": "hall4",
             "name": "Halle",
             "text": "Une halle de brique et de verre : une place de plus pour l’atelier de ton choix. Deux halles voisines se rejoignent.",
-            "cost": [{ "id": "brick", "n": 12 }, { "id": "cutstone", "n": 10 }, { "id": "beam", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 18 },
+              { "id": "cutstone", "n": 15 },
+              { "id": "beam", "n": 3 },
+              { "id": "hinge", "n": 2 }
+            ],
             "seconds": 40,
             "role": "court",
             "places": 2
@@ -1331,7 +1377,12 @@
             "id": "paper4",
             "name": "Papeterie",
             "text": "Le papier, de toile et de sciure. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 8 }, { "id": "beam", "n": 6 }],
+            "cost": [
+              { "id": "brick", "n": 21 },
+              { "id": "cutstone", "n": 12 },
+              { "id": "beam", "n": 5 },
+              { "id": "bucket", "n": 2 }
+            ],
             "seconds": 50,
             "gives": { "work": { "build": "papermill" } },
             "branch": "fibre"
@@ -1340,7 +1391,12 @@
             "id": "book4",
             "name": "Atelier du relieur",
             "text": "Les feuilles cousues deviennent des livres. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 12 }, { "id": "beam", "n": 8 }, { "id": "paper", "n": 6 }],
+            "cost": [
+              { "id": "brick", "n": 18 },
+              { "id": "beam", "n": 6 },
+              { "id": "paper", "n": 9 },
+              { "id": "lamp", "n": 2 }
+            ],
             "seconds": 45,
             "gives": { "work": { "build": "bindery" } },
             "branch": "fibre",
@@ -1351,7 +1407,12 @@
             "name": "Lavoir à sable",
             "text": "Le sable lavé dans ses bacs. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "lavoir_sable",
-            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "beam", "n": 6 }, { "id": "bucket", "n": 2 }],
+            "cost": [
+              { "id": "cutstone", "n": 18 },
+              { "id": "beam", "n": 9 },
+              { "id": "bucket", "n": 3 },
+              { "id": "wheel", "n": 1 }
+            ],
             "seconds": 45,
             "gives": { "work": { "build": "sandwasher" } },
             "branch": "earth"
@@ -1361,7 +1422,7 @@
             "name": "Saunerie",
             "text": "Le sel de l’eau qui bout. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "saunerie",
-            "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 8 }, { "id": "pot", "n": 3 }],
+            "cost": [{ "id": "brick", "n": 21 }, { "id": "cutstone", "n": 12 }, { "id": "pot", "n": 5 }],
             "seconds": 50,
             "gives": { "work": { "build": "saltworks" } },
             "branch": "chemistry"
@@ -1371,7 +1432,13 @@
             "name": "Verrerie",
             "text": "Un grand cône de brique où fond le verre. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "verrerie",
-            "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 14 }, { "id": "sand", "n": 8 }],
+            "cost": [
+              { "id": "brick", "n": 33 },
+              { "id": "cutstone", "n": 21 },
+              { "id": "sand", "n": 12 },
+              { "id": "bucket", "n": 2 },
+              { "id": "torch", "n": 2 }
+            ],
             "seconds": 70,
             "gives": { "work": { "build": "glassworks" } },
             "branch": "earth",
@@ -1382,7 +1449,13 @@
             "name": "Aciérie",
             "text": "Le haut fourneau : du fer et du charbon, puis de l’acier. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "acier",
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }, { "id": "glass", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 45 },
+              { "id": "cutstone", "n": 30 },
+              { "id": "glass", "n": 6 },
+              { "id": "torch", "n": 2 },
+              { "id": "bucket", "n": 2 }
+            ],
             "seconds": 80,
             "gives": { "work": { "build": "steelworks" } },
             "branch": "metal",
@@ -1394,10 +1467,10 @@
             "text": "Ses ailes font tourner tous les ateliers du bâtiment, et ceux à 6 cases autour, 50 % plus vite. Deux moulins ne s’ajoutent pas.",
             "unlock": "moulin_vent",
             "cost": [
-              { "id": "beam", "n": 20 },
-              { "id": "cloth", "n": 15 },
-              { "id": "cutstone", "n": 24 },
-              { "id": "wheel", "n": 2 }
+              { "id": "beam", "n": 30 },
+              { "id": "cloth", "n": 23 },
+              { "id": "cutstone", "n": 36 },
+              { "id": "wheel", "n": 3 }
             ],
             "seconds": 90,
             "gives": { "work": { "build": "windmill" } },
@@ -1409,7 +1482,7 @@
             "id": "canteen4",
             "name": "Cantine",
             "text": "Une verrière et ses tables : on y mange et on y bavarde.",
-            "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
+            "cost": [{ "id": "brick", "n": 9 }, { "id": "beam", "n": 6 }],
             "seconds": 20,
             "seats": { "n": 4, "does": ["eat", "sit", "chat"] },
             "unlock": "piece_canteen4",
@@ -1420,7 +1493,7 @@
             "name": "Lampes et chariots",
             "text": "Une lampe, un chariot de charbon, une pompe : le décor des ateliers.",
             "group": 3,
-            "cost": [{ "id": "cutstone", "n": 2 }],
+            "cost": [{ "id": "cutstone", "n": 3 }],
             "seconds": 8,
             "seats": { "n": 2, "does": ["sit", "eat"] },
             "role": "decor"
@@ -1429,7 +1502,7 @@
             "id": "smelter3",
             "name": "Fourneau à cuivre",
             "text": "Fond le cuivre. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 12 }, { "id": "cutstone", "n": 9 }, { "id": "torch", "n": 1 }],
             "seconds": 16,
             "unlock": "four_cuivre",
             "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } },
@@ -1439,7 +1512,7 @@
             "id": "alchemist3",
             "name": "Atelier d’essai",
             "text": "On y essaie, on y corrige : chaque lot rend plus.",
-            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
+            "cost": [{ "id": "plank", "n": 18 }, { "id": "brick", "n": 12 }, { "id": "pot", "n": 2 }],
             "seconds": 16,
             "role": "bonus",
             "most": 1,
@@ -1449,7 +1522,7 @@
             "id": "forge3",
             "name": "Forge",
             "text": "Forge les clous. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "brick", "n": 10 }],
+            "cost": [{ "id": "cutstone", "n": 15 }, { "id": "brick", "n": 15 }],
             "seconds": 16,
             "unlock": "forge_clous",
             "gives": { "work": { "build": "forge", "speed": 0.25 } },
@@ -1460,7 +1533,7 @@
             "id": "framer3",
             "name": "Charpentier de poutres",
             "text": "Assemble les poutres. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 6 }],
+            "cost": [{ "id": "plank", "n": 21 }, { "id": "cutstone", "n": 9 }],
             "seconds": 16,
             "unlock": "poutres",
             "gives": { "work": { "build": "framer", "speed": 0.25 } },
@@ -1471,7 +1544,7 @@
             "id": "bakery3",
             "name": "Four à pain",
             "text": "Cuit le pain. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 12 }, { "id": "plank", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 18 }, { "id": "plank", "n": 9 }],
             "seconds": 16,
             "unlock": "pain",
             "gives": { "work": { "build": "bakery", "speed": 0.25 } },
@@ -1481,7 +1554,7 @@
             "id": "carpenter2",
             "name": "Charpentier",
             "text": "Charpentier : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "wood", "n": 7 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 11 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "gives": { "work": { "build": "carpenter", "speed": 0.25 } },
             "branch": "wood"
@@ -1490,7 +1563,7 @@
             "id": "ropewalk2",
             "name": "Cordier",
             "text": "Cordier : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 3 }],
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "stone", "n": 5 }],
             "seconds": 12,
             "gives": { "work": { "build": "ropewalk", "speed": 0.25 } },
             "branch": "fibre"
@@ -1499,7 +1572,7 @@
             "id": "stonecutter2",
             "name": "Tailleur de pierre",
             "text": "Tailleur de pierre : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 5 }, { "id": "stone", "n": 3 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 5 }],
             "seconds": 12,
             "gives": { "work": { "build": "stonecutter", "speed": 0.25 } },
             "branch": "earth"
@@ -1508,7 +1581,7 @@
             "id": "engraver2",
             "name": "Loge du compagnon",
             "text": "Le compagnon montre les bons gestes : les ateliers vont plus vite.",
-            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 5 }],
             "seconds": 12,
             "role": "bonus",
             "most": 1,
@@ -1518,7 +1591,7 @@
             "id": "loom2",
             "name": "Métier à tisser",
             "text": "Métier à tisser : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 2 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "unlock": "tissage",
             "gives": { "work": { "build": "loom", "speed": 0.25 } },
@@ -1529,7 +1602,7 @@
             "id": "kiln2",
             "name": "Four à briques",
             "text": "Four à briques : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 5 }, { "id": "cutstone", "n": 4 }],
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
             "seconds": 12,
             "unlock": "four_briques",
             "gives": { "work": { "build": "kiln", "speed": 0.25 } },
@@ -1540,7 +1613,7 @@
             "id": "grinder2",
             "name": "Mortier",
             "text": "Mortier : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "stone", "n": 3 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
             "unlock": "mortier",
             "gives": { "work": { "build": "grinder", "speed": 0.25 } },
@@ -1550,7 +1623,7 @@
             "id": "tarpit2",
             "name": "Fosse à goudron",
             "text": "Fosse à goudron : chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "plank", "n": 4 }, { "id": "cutstone", "n": 3 }, { "id": "bucket", "n": 1 }],
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 5 }, { "id": "bucket", "n": 1 }],
             "seconds": 12,
             "unlock": "fosse_goudron",
             "gives": { "work": { "build": "tarpit", "speed": 0.25 } },
@@ -1562,10 +1635,10 @@
             "name": "Bas fourneau",
             "text": "Bas fourneau : chaque agrandissement donne une place de travail de plus.",
             "cost": [
-              { "id": "plank", "n": 5 },
-              { "id": "cutstone", "n": 4 },
-              { "id": "rope", "n": 2 },
-              { "id": "brick", "n": 5 }
+              { "id": "plank", "n": 8 },
+              { "id": "cutstone", "n": 6 },
+              { "id": "rope", "n": 3 },
+              { "id": "brick", "n": 8 }
             ],
             "seconds": 12,
             "unlock": "bas_fourneau",
@@ -1584,7 +1657,7 @@
             "id": "hearth1",
             "name": "Foyer",
             "text": "Un foyer : un travailleur y cuit la viande à moitié de ta vitesse. Il faut la lui apporter.",
-            "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
+            "cost": [{ "id": "stone", "n": 3 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "hearth", "worked": 0.5 } }
           },
@@ -1592,7 +1665,7 @@
             "id": "works",
             "name": "Place des ateliers",
             "text": "La grande place des ateliers, pour la pause.",
-            "cost": [{ "id": "beam", "n": 12 }, { "id": "cutstone", "n": 20 }],
+            "cost": [{ "id": "beam", "n": 18 }, { "id": "cutstone", "n": 30 }],
             "seconds": 60,
             "seats": { "n": 10, "does": ["chat", "rest", "eat"] },
             "role": "court",
@@ -2045,7 +2118,12 @@
       "id": "lavoir_sable",
       "name": "Le lavoir à sable",
       "text": "La pierre lavée donne du sable : un lavoir pour tes Ateliers de la cité.",
-      "cost": [{ "id": "book", "n": 5 }],
+      "cost": [
+        { "id": "book", "n": 8 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2055,7 +2133,12 @@
       "id": "saunerie",
       "name": "La saunerie",
       "text": "L’eau qui bout laisse le sel : une saunerie pour tes Ateliers de la cité.",
-      "cost": [{ "id": "book", "n": 5 }],
+      "cost": [
+        { "id": "book", "n": 8 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2065,7 +2148,12 @@
       "id": "verrerie",
       "name": "Le verre",
       "text": "Le sable et le sel fondent : une verrerie pour tes Ateliers de la cité.",
-      "cost": [{ "id": "book", "n": 6 }],
+      "cost": [
+        { "id": "book", "n": 11 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["glassworks"] },
@@ -2075,7 +2163,13 @@
       "id": "moulin_vent",
       "name": "Le moulin à vent",
       "text": "Un moulin à vent pour tes Ateliers de la cité : les ateliers à 6 cases vont 50 % plus vite.",
-      "cost": [{ "id": "book", "n": 10 }],
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "wheel", "n": 2 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2085,7 +2179,13 @@
       "id": "acier",
       "name": "L'acier",
       "text": "Le fer recuit au charbon, plus dur que tout : une aciérie pour tes Ateliers de la cité.",
-      "cost": [{ "id": "book", "n": 20 }],
+      "cost": [
+        { "id": "book", "n": 33 },
+        { "id": "scroll", "n": 3 },
+        { "id": "soot", "n": 3 },
+        { "id": "tablet", "n": 3 },
+        { "id": "hinge", "n": 3 }
+      ],
       "needs": ["moulin_vent"],
       "age": 4,
       "seconds": 3,
@@ -2095,7 +2195,13 @@
       "id": "essieux_acier",
       "name": "Les essieux d'acier",
       "text": "Les porteurs prennent 60 pièces par trajet.",
-      "cost": [{ "id": "book", "n": 15 }],
+      "cost": [
+        { "id": "book", "n": 25 },
+        { "id": "scroll", "n": 3 },
+        { "id": "soot", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "wheel", "n": 3 }
+      ],
       "needs": ["acier"],
       "age": 4,
       "seconds": 3,
@@ -2106,7 +2212,13 @@
       "id": "besace",
       "name": "La besace des savants",
       "text": "Ton sac s'agrandit.",
-      "cost": [{ "id": "book", "n": 14 }],
+      "cost": [
+        { "id": "book", "n": 25 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "leather", "n": 2 }
+      ],
       "needs": ["verrerie"],
       "age": 4,
       "seconds": 3,
@@ -2117,7 +2229,12 @@
       "id": "observatoire",
       "name": "L'observatoire",
       "text": "Des lentilles pour regarder loin, très loin.",
-      "cost": [{ "n": 16, "id": "book" }],
+      "cost": [
+        { "id": "book", "n": 28 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 }
+      ],
       "needs": ["ateliers_cite"],
       "age": 4,
       "seconds": 3,
@@ -2127,7 +2244,7 @@
       "id": "ateliers_cite",
       "name": "Les ateliers de la cité",
       "text": "De grands ateliers autour d’une tour d’horloge. Le verre, l’acier et le moulin y ajoutent leurs morceaux.",
-      "cost": [{ "id": "scroll", "n": 20 }],
+      "cost": [{ "id": "scroll", "n": 13 }, { "id": "bark", "n": 2 }, { "id": "tablet", "n": 2 }],
       "needs": ["manufacture", "academie"],
       "group": ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"],
       "age": 4,
@@ -2138,7 +2255,7 @@
       "id": "magasins_cite",
       "name": "Les magasins de la cité",
       "text": "De grands magasins autour d’une cour. Ceux de l’âge 4 s’y ajoutent avec le verre et l’acier.",
-      "cost": [{ "n": 16, "id": "scroll" }],
+      "cost": [{ "id": "scroll", "n": 11 }, { "id": "bark", "n": 2 }, { "id": "tablet", "n": 1 }],
       "needs": ["maconnerie", "academie"],
       "age": 4,
       "seconds": 3,
@@ -2148,7 +2265,13 @@
       "id": "cite_pierre",
       "name": "La cité de pierre",
       "text": "Des maisons de pierre et de brique autour d’une place, à agrandir, pour les citadins.",
-      "cost": [{ "n": 16, "id": "book" }],
+      "cost": [
+        { "id": "book", "n": 28 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "torch", "n": 3 }
+      ],
       "needs": ["pan_de_bois", "verrerie"],
       "age": 4,
       "seconds": 3,
@@ -2158,7 +2281,7 @@
       "id": "academie",
       "name": "L’académie",
       "text": "Des ailes de cours, un dôme plein de livres et un amphithéâtre pour les savants de la cité.",
-      "cost": [{ "id": "scroll", "n": 20 }],
+      "cost": [{ "id": "scroll", "n": 13 }, { "id": "bark", "n": 2 }, { "id": "tablet", "n": 2 }],
       "needs": ["grand_scriptorium"],
       "age": 4,
       "seconds": 3,
@@ -2168,7 +2291,12 @@
       "id": "piece_gallery4",
       "name": "Colonnade",
       "text": "Des colonnes autour de la cour de l’académie.",
-      "cost": [{ "id": "book", "n": 6 }],
+      "cost": [
+        { "id": "book", "n": 11 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2178,7 +2306,12 @@
       "id": "piece_glass",
       "name": "Serre",
       "text": "Une serre où poussent les plantes rares.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2188,7 +2321,13 @@
       "id": "piece_theatre",
       "name": "Amphithéâtre",
       "text": "Des gradins pour écouter les savants.",
-      "cost": [{ "id": "book", "n": 12 }],
+      "cost": [
+        { "id": "book", "n": 21 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "lamp", "n": 2 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2198,7 +2337,13 @@
       "id": "piece_dome",
       "name": "Bibliothèque au dôme",
       "text": "La grande bibliothèque sous son dôme de verre.",
-      "cost": [{ "id": "book", "n": 20 }],
+      "cost": [
+        { "id": "book", "n": 33 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 3 },
+        { "id": "tablet", "n": 3 },
+        { "id": "wheel", "n": 1 }
+      ],
       "needs": ["academie"],
       "age": 4,
       "seconds": 3,
@@ -2208,7 +2353,13 @@
       "id": "piece_garden4",
       "name": "Jardin de ville",
       "text": "Un jardin entre les maisons de pierre.",
-      "cost": [{ "id": "book", "n": 4 }],
+      "cost": [
+        { "id": "book", "n": 8 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "bucket", "n": 1 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2219,7 +2370,13 @@
       "id": "piece_cafe4",
       "name": "Terrasse de café",
       "text": "Des tables dehors pour les habitants.",
-      "cost": [{ "id": "book", "n": 5 }],
+      "cost": [
+        { "id": "book", "n": 8 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "pot", "n": 1 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2230,7 +2387,12 @@
       "id": "piece_step4",
       "name": "Maison à pignon",
       "text": "Une maison au pignon à degrés.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2241,7 +2403,12 @@
       "id": "piece_gate4",
       "name": "Passage voûté",
       "text": "Une maison qui enjambe la rue.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2252,7 +2419,13 @@
       "id": "piece_terrace4",
       "name": "Toit-terrasse",
       "text": "Un toit plat où l’on se repose.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "lamp", "n": 2 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2263,7 +2436,12 @@
       "id": "piece_turret4",
       "name": "Tourelle de pierre",
       "text": "Une tourelle de pierre au coin de la cité.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2274,7 +2452,13 @@
       "id": "piece_tall4",
       "name": "Grande maison",
       "text": "Une haute maison pour beaucoup de citadins.",
-      "cost": [{ "id": "book", "n": 12 }],
+      "cost": [
+        { "id": "book", "n": 21 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "hinge", "n": 2 }
+      ],
       "needs": ["cite_pierre"],
       "age": 4,
       "seconds": 3,
@@ -2285,7 +2469,13 @@
       "id": "piece_canteen4",
       "name": "Cantine",
       "text": "On y mange près des ateliers.",
-      "cost": [{ "id": "book", "n": 6 }],
+      "cost": [
+        { "id": "book", "n": 11 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "pot", "n": 2 }
+      ],
       "needs": ["ateliers_cite", "academie"],
       "age": 4,
       "seconds": 3,
@@ -2295,7 +2485,13 @@
       "id": "piece_crane4",
       "name": "Grue",
       "text": "Une grue pour lever les charges de tes réserves.",
-      "cost": [{ "id": "book", "n": 8 }],
+      "cost": [
+        { "id": "book", "n": 13 },
+        { "id": "scroll", "n": 2 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "bucket", "n": 2 }
+      ],
       "needs": ["magasins_cite"],
       "age": 4,
       "seconds": 3,
@@ -2305,7 +2501,13 @@
       "id": "piece_market",
       "name": "Halle marchande",
       "text": "Une halle vitrée pour les marchands.",
-      "cost": [{ "id": "book", "n": 12 }],
+      "cost": [
+        { "id": "book", "n": 21 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "basket", "n": 2 }
+      ],
       "needs": ["magasins_cite", "verrerie"],
       "age": 4,
       "seconds": 3,
@@ -2315,7 +2517,13 @@
       "id": "piece_salt",
       "name": "Grenier à sel",
       "text": "Le sel y reste au sec.",
-      "cost": [{ "id": "book", "n": 10 }],
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "pot", "n": 3 }
+      ],
       "needs": ["magasins_cite", "verrerie"],
       "age": 4,
       "seconds": 3,
@@ -2326,7 +2534,13 @@
       "id": "piece_ware",
       "name": "Grand entrepôt",
       "text": "Des poutres d'acier portent un très grand toit.",
-      "cost": [{ "id": "book", "n": 15 }],
+      "cost": [
+        { "id": "book", "n": 25 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 2 },
+        { "id": "tablet", "n": 2 },
+        { "id": "hinge", "n": 3 }
+      ],
       "needs": ["magasins_cite", "acier", "piece_crane4"],
       "age": 4,
       "seconds": 3,
@@ -2337,7 +2551,12 @@
       "id": "piece_scope",
       "name": "Coupole d'observation",
       "text": "Une coupole dans la cour de l'académie.",
-      "cost": [{ "id": "book", "n": 10 }],
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["academie", "observatoire"],
       "age": 4,
       "seconds": 3,
@@ -2348,7 +2567,13 @@
       "id": "seconde_ville",
       "name": "Une seconde ville",
       "text": "Au loin, une autre terre peut t'attendre et grandir.",
-      "cost": [{ "n": 20, "id": "book" }],
+      "cost": [
+        { "id": "book", "n": 33 },
+        { "id": "scroll", "n": 3 },
+        { "id": "bark", "n": 3 },
+        { "id": "tablet", "n": 3 },
+        { "id": "wheel", "n": 3 }
+      ],
       "age": 4,
       "seconds": 3,
       "effects": { "towns": true },
@@ -2358,7 +2583,13 @@
       "id": "outils_acier",
       "name": "L’outillage d’acier",
       "text": "Ouvre la carriole et la serre à semis du camp, la forge de mine et la grange à foin.",
-      "cost": [{ "n": 10, "id": "book" }],
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "bronze_ingot", "n": 2 }
+      ],
       "needs": ["acier", "verrerie"],
       "age": 4,
       "seconds": 3,
@@ -2369,7 +2600,13 @@
       "id": "monorail",
       "name": "Le monorail",
       "text": "Des trains entre tes mines, tes fermes, tes ateliers et tes magasins. Ouvre les lignes, les gares, les feux et les dépôts.",
-      "cost": [{ "id": "book", "n": 10 }],
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "wheel", "n": 2 }
+      ],
       "needs": ["ateliers_cite", "magasins_cite"],
       "age": 4,
       "seconds": 3,
@@ -2434,11 +2671,11 @@
       "biome": "coast",
       "distance": [4, 6],
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 6 }, "give": { "id": "salt", "n": 10 } },
-        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 14 } },
-        { "want": { "id": "lamp", "n": 3 }, "give": { "id": "glass", "n": 4 }, "size": 2 }
+        { "want": { "id": "cooked_fish", "n": 4 }, "give": { "id": "salt", "n": 5 } },
+        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 13 } },
+        { "want": { "id": "lamp", "n": 2 }, "give": { "id": "glass", "n": 4 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 40 }, { "id": "cutstone", "n": 40 }, { "id": "nail", "n": 20 }],
+      "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
       "trust": 3,
       "text": "Ils ont le sel et le bois flotté, et rien pour se vêtir.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2450,11 +2687,11 @@
       "biome": "desert",
       "distance": [5, 6],
       "exchanges": [
-        { "want": { "id": "bread", "n": 8 }, "give": { "id": "sand", "n": 14 } },
-        { "want": { "id": "pot", "n": 4 }, "give": { "id": "stone", "n": 14 } },
-        { "want": { "id": "wool", "n": 6 }, "give": { "id": "paper", "n": 5 }, "size": 2 }
+        { "want": { "id": "smoked_fish", "n": 5 }, "give": { "id": "sand", "n": 6 } },
+        { "want": { "id": "egg", "n": 6 }, "give": { "id": "stone", "n": 11 } },
+        { "want": { "id": "wool", "n": 6 }, "give": { "id": "paper", "n": 8 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 40 }, { "id": "cutstone", "n": 40 }, { "id": "nail", "n": 20 }],
+      "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2486,5 +2723,15 @@
       "cap": 300
     }
   ],
-  "levelCosts": [{ "id": "4", "cost": [{ "id": "beam", "n": 6 }, { "id": "brick", "n": 10 }] }]
+  "levelCosts": [
+    {
+      "id": "4",
+      "cost": [
+        { "id": "beam", "n": 10 },
+        { "id": "brick", "n": 20 },
+        { "id": "hinge", "n": 4 },
+        { "id": "lamp", "n": 1 }
+      ]
+    }
+  ]
 }

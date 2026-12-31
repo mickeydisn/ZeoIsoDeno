@@ -20,7 +20,7 @@ const rules: Rules = {
   neighbours: [def],
   settings: {
     ...base.settings,
-    trade: { stacks: 1, most: 4, postMost: 6, speed: 2, stay: 10, growFrom: 3, grow: [], railRest: 600 },
+    trade: { stacks: 1, most: 4, postMost: 6, rankMore: 0.1, craftMore: 0.1, speed: 2, stay: 10, growFrom: 3, grow: [], railRest: 600 },
     mono: { needs: "mono", ground: one, raised: one, signal: one, station: one, stop: one, depot: one, depotAway: 3, train: one, wagon: one, maxWagons: 4, wagonCap: 20, loadRate: 4, speed: 3, reach: 6, perQuarter: 2 },
   },
   builds: [...base.builds, { ...depot, id: "store", capacity: 1000, grows: { config: "store", family: "store", reach: 8, kinds: [] } } as unknown as BuildDef, { ...depot, id: "tradepost", role: "trade" }],

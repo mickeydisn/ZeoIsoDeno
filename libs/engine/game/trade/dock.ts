@@ -9,7 +9,7 @@ import type { Stop } from "../mono/cargo.ts";
 import { space } from "../mono/slots.ts";
 import type { MonoOrder, MonoTrain } from "../mono/types.ts";
 import { PLACES } from "../mono/types.ts";
-import { coming, held, linkedStores, onDeals, onTheWay } from "./deals.ts";
+import { coming, held, linkedStores, onDeals, onTheWay, whole } from "./deals.ts";
 import { roomFor } from "../machines/beltEnds.ts";
 import type { GameState, Placed, Stack } from "../types.ts";
 import type { NeighbourState } from "../types/world.ts";
@@ -24,13 +24,13 @@ const dockOf = (s: GameState, village: string): Stack[] => (s.neighbours?.[villa
 function swap(c: Ctx, village: string): void {
   for (const d of onDeals(c.s, c.rules, village)) {
     const dock = dockOf(c.s, village), room = d.limit - amountIn(linkedStores(c, null), d.give.id) - coming(c.s, c.rules, d.give.id);
-    const n = Math.min(Math.floor(amountOf(dock, d.want.id) / d.want.n), Math.floor(room / d.give.n));
+    const n = Math.min(Math.floor(amountOf(dock, d.want.id) / d.want.n), whole(room / d.give.n)), got = whole(n * d.give.n);
     if (n <= 0) continue;
     takeFrom(dock, d.want.id, n * d.want.n);
-    addTo(dock, d.give.id, n * d.give.n);
+    addTo(dock, d.give.id, got);
     patch(c.s, village, { dock });
     used(c, d.want.id, n * d.want.n);
-    traded(c, d.give.id, n * d.give.n);
+    traded(c, d.give.id, got);
   }
 }
 
@@ -92,7 +92,7 @@ export function trainWants(c: Ctx, village: string, item: string, home: readonly
   for (const d of onDeals(c.s, c.rules, village)) {
     if (d.want.id !== item || !home.some((p) => roomFor(c.s, c.rules, p, d.give.id) > 0)) continue;
     const room = d.limit - amountIn(stores, d.give.id) - coming(c.s, c.rules, d.give.id);
-    most += Math.max(0, Math.floor(room / d.give.n)) * d.want.n;
+    most += Math.max(0, whole(room / d.give.n)) * d.want.n;
     keep = Math.min(keep, d.keep);
   }
   return most ? Math.max(0, Math.min(most - onTheWay(c.s, village, item), amountIn(stores, item) - held(stores, item) - keep)) : 0;

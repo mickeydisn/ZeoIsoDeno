@@ -131,7 +131,7 @@ export class Trades {
   /** An exchange counted; `size`: that of its outpost, at least what it asks for. */
   offer(village: NeighbourDef, x: ExchangeDef, size: OutpostSize = Math.max(x.size ?? 1, outpostSize(this.k.p.s, village.id)) as OutpostSize): Offer {
     const { k } = this, { p } = k, set = p.rules.settings.trade!, view = p.world.view, now = outpostSize(p.s, village.id);
-    const { want, give } = dealAmounts(p.s, village.id, x), load = give.n * size / now, pays = want.n * size / now;
+    const { want, give } = dealAmounts(p.s, p.rules, village.id, x), load = give.n * size / now, pays = want.n * size / now;
     const tiles = HABITS.know.straight * dist(villageDoor(p.s, p.rules, village.id, view)!, p.land.camp), rail = this.rail(village.id);
     const minutes = tripSeconds(p.s, set, village.id, tradeWay(p.s, p.rules, null, village.id, view) ?? { points: [], tiles, dirt: tiles }) / 60;
     const each = this.work(want.id), walked = rail ? Infinity : set.most * HABITS.know.awake / minutes * load, given = this.spare(want.id) * load / pays;

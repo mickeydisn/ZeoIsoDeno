@@ -72,8 +72,7 @@ export const PRIX: Voulu[] = [
   p("grow_store5", "caravanserai", { chart: 4, preserves: 6 }, "Les caravanes suivent des cartes et emportent des conserves."),
   p("grow_store5", "dock5", { chart: 2 }, "Le quai affiche ses cartes."),
   p("grow_craft6", "hall6", { sleeper: 1, crate: 1 }, "Un plancher de traverses, une caisse d'outils."),
-  p("*", "powerplant", { sleeper: 6, blueprint: 1, boiler_part: 3, dynamo: 6 }, "Les turbines reposent sur des traverses."),
-  p("*", "power6", { battery: 2 }, "Un poste électrique garde du courant en réserve."),
+  p("*", "powerplant", { blueprint: 1, boiler_part: 3, dynamo: 6 }, "Les turbines se montent d'après un plan, avec des pièces de chaudière et des dynamos."),
   p("*", "radio6", { dispatch: 2 }, "La radio lit les dépêches."),
   p("grow_store5", "rack6", { crate: 3, preserves: 2 }, "Un rayon se remplit de caisses."),
   p("*", "tape6", { battery: 2, dispatch: 2 }, "Le studio enregistre les dépêches, sur batterie."),
@@ -85,7 +84,6 @@ export const PRIX: Voulu[] = [
   p("*", "bulb6", { piston: 1 }, "Le vide se fait à la pompe."),
   p("*", "belt6", { dynamo: 1 }, "Un tapis roulant a son moteur."),
   p("*", "gate6", { pulley: 2, cheese: 2 }, "Une porte à poulies, et un buffet d'accueil."),
-  p("*", "lab6", { battery: 2 }, "Le laboratoire a ses batteries."),
   p("*", "basin5", { bucket: 2 }, "On remplit le bassin au seau."),
 ];
 
@@ -101,15 +99,15 @@ export const NIVEAUX: Voulu[] = [
   niveau(2, { plank: 4, cutstone: 3 }, "L'âge 2 est le plus long : agrandir y coûte un tiers de moins."),
   niveau(4, { beam: 10, brick: 20, hinge: 4, lamp: 1 }, "Agrandir un quartier demande plus de travail à l'âge 4, le plus court, avec des charnières et une lampe."),
   niveau(5, { beam: 6, crate: 2 }, "Des caisses au lieu d'une partie des poutres."),
-  niveau(6, { steel: 12, sleeper: 3, pulley: 1, battery: 1 }, "Des traverses, une poulie et une batterie au lieu d'une partie de l'acier."),
+  niveau(6, { steel: 12, sleeper: 3, pulley: 1 }, "Des traverses et une poulie au lieu d'une partie de l'acier."),
 ];
 
 /** The great works, stage by stage: the price of the building and of its piece is their sum (written by proposer.ts). */
 export const OEUVRES: { id: string; etapes: L[]; raison: string }[] = [
   { id: "hall", raison: "Le premier goudron et le premier fer arrivent à la toute fin de l'âge 2, et la halle les attendait : elle prend de la pierre taillée, du chaume, de la corde et du tissu, et moins de briques. Le fer et le goudron servent dès l'âge 3.",
     etapes: [{ cutstone: 60, plank: 30 }, { plank: 60, rope: 20, thatch: 15 }, { plank: 20, bark: 40, cloth: 20, brick: 10 }] },
-  { id: "belfry", raison: "Une cloche se coule en bronze (même cuivre), se pend à des charnières, et on monte à la torche et à la lampe.",
-    etapes: [{ cutstone: 80, brick: 100, torch: 10 }, { beam: 100, brick: 80, bronze_ingot: 20, hinge: 15 }, { copper_ingot: 20, scroll: 80, lamp: 10 }] },
+  { id: "belfry", raison: "Une cloche se coule en cuivre, se pend à des charnières, et on monte à la torche et à la lampe.",
+    etapes: [{ cutstone: 80, brick: 100, torch: 10 }, { beam: 100, brick: 80, copper_ingot: 20, hinge: 15 }, { copper_ingot: 20, scroll: 80, lamp: 10 }] },
   { id: "observatory", raison: "L'âge 4 était le plus court : l'observatoire devient un grand chantier, avec un dôme qui tourne sur des roues.",
     etapes: [{ cutstone: 120, brick: 100, beam: 50, wheel: 10 }, { steel: 150, glass: 135, beam: 50, hinge: 25 }, { glass: 125, book: 130, paper: 120, lamp: 10 }] },
   { id: "lighthouse", raison: "Le phare prend ce que l'âge 5 fabrique et n'utilisait pas : caisses, conserves, cartes, seaux et lampes.",

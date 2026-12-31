@@ -17,7 +17,7 @@ export const ETUDES: Record<string, Record<string, number>> = {
   charpente: { peg: 3 }, brouette: { basket: 1 }, outils_fer: { hinge: 2 }, toits_goudron: { tar: 2 }, 
   // age 3
   grand_sac: { leather: 2 }, entrepot: { basket: 2 }, route_pavee: { wheel: 1 }, charrette: { wheel: 2 }, roue_eau: { bucket: 2 }, outils_cuivre: { bronze_ingot: 2 },
-  batisseurs: { hinge: 3 }, beffroi: { bronze_ingot: 2 }, piece_desks: { lamp: 1 }, piece_library: { leather: 2 }, piece_barn: { hinge: 2 }, piece_strong: { hinge: 2 },
+  batisseurs: { hinge: 3 }, beffroi: { copper_ingot: 2 }, piece_desks: { lamp: 1 }, piece_library: { leather: 2 }, piece_barn: { hinge: 2 }, piece_strong: { hinge: 2 },
   // age 4
   moulin_vent: { wheel: 2 }, acier: { hinge: 3 }, essieux_acier: { wheel: 3 }, besace: { leather: 2 }, piece_theatre: { lamp: 2 },
   piece_market: { basket: 2 }, piece_salt: { pot: 3 }, piece_ware: { hinge: 3 }, piece_canteen4: { pot: 2 }, piece_cafe4: { pot: 1 }, seconde_ville: { wheel: 3 }, outils_acier: { bronze_ingot: 2 }, monorail: { wheel: 2 }, piece_crane4: { bucket: 2 },

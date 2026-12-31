@@ -8,7 +8,7 @@ import { reachable } from "../roads/links.ts";
 import { amountIn, amountOf } from "../goods/piles.ts";
 import { roomFor, STORE_STACK } from "../goods/stacks.ts";
 import { nameOf } from "../rules/lookup.ts";
-import { CRAFT_MORE, TRADE_SOONER, villagePeople, villageRank } from "../towns/settlers.ts";
+import { TRADE_SOONER, villagePeople, villageRank } from "../towns/settlers.ts";
 import type { TradeWay } from "./path.ts";
 import type { DealSet, DealView, TradeSettings } from "./types.ts";
 import type { ExchangeDef, OutpostSize } from "../types/world.ts";
@@ -24,15 +24,20 @@ export function servedByTrain(s: GameState, rules: Rules, village: string): bool
   return rail !== undefined && !!rules.settings.trade && s.time - rail <= rules.settings.trade.railRest;
 }
 
-/** What an exchange pays and brings `size` times over; a village of rank, or of crafts, gives more. */
-function amounts(s: GameState, village: string, x: ExchangeDef, size: number): { want: Stack; give: Stack } {
-  const rank = Math.max(1, villageRank(villagePeople(s, village)));
-  const craft = s.neighbours?.[village]?.choice === "craft" ? CRAFT_MORE : 1;
-  return { want: { id: x.want.id, n: x.want.n * size }, give: { id: x.give.id, n: Math.ceil(x.give.n * size * rank * craft) } };
+/** Whole pieces: never one more than what is due. */
+export const whole = (n: number): number => Math.floor(n + 1e-9);
+
+/** How many times its goods a village gives: more with its rank, and with the choice of crafts. */
+function bonus(s: GameState, rules: Rules, village: string): number {
+  const { rankMore, craftMore } = rules.settings.trade!;
+  return 1 + rankMore * villageRank(villagePeople(s, village)) + (s.neighbours?.[village]?.choice === "craft" ? craftMore : 0);
 }
 
 /** What one trip pays and brings: more for a larger outpost. */
-export const dealAmounts = (s: GameState, village: string, x: ExchangeDef): { want: Stack; give: Stack } => amounts(s, village, x, outpostSize(s, village));
+export function dealAmounts(s: GameState, rules: Rules, village: string, x: ExchangeDef): { want: Stack; give: Stack } {
+  const size = outpostSize(s, village);
+  return { want: { id: x.want.id, n: x.want.n * size }, give: { id: x.give.id, n: whole(x.give.n * size * bonus(s, rules, village)) } };
+}
 
 export const tripSeconds = (s: GameState, settings: TradeSettings, village: string, way: TradeWay): number =>
   Math.ceil((2 * way.dirt / settings.speed + settings.stay) * (s.neighbours?.[village]?.choice === "trade" ? TRADE_SOONER : 1));
@@ -72,7 +77,7 @@ export function possible(c: Ctx, stores: Placed[], village: string, x: ExchangeD
   const { s, rules } = c, set = setOf(s, rules, village, x), size = x.size ?? 1;
   if (size > outpostSize(s, village)) return { why: { code: "trade_small", vars: { n: size } } };
   if (!set.on) return { why: { code: "trade_no_deal" } };
-  const { want, give } = dealAmounts(s, village, x);
+  const { want, give } = dealAmounts(s, rules, village, x);
   if (amountIn(stores, want.id) - held(stores, want.id) - set.keep < want.n) {
     return { why: { code: "trade_no_wants", vars: { item: nameOf(rules, want.id), need: want.n + set.keep } } };
   }
@@ -83,12 +88,12 @@ export function possible(c: Ctx, stores: Placed[], village: string, x: ExchangeD
   return n > 0 ? { pay: { id: want.id, n: Math.ceil(want.n * n / give.n) }, load: [{ id: give.id, n }] } : { why: { code: "trade_full_store" } };
 }
 
-/** The exchanges that are on and open, one at a time (no size factor): what the trains serve. */
+/** The exchanges that are on and open, one at a time (no size factor): what the trains serve. What is given is not rounded: many go at once. */
 export function onDeals(s: GameState, rules: Rules, village: string): { want: Stack; give: Stack; keep: number; limit: number }[] {
   const def = rules.neighbours?.find((v) => v.id === village);
   return (def?.exchanges ?? []).flatMap((x) => {
     const { on, keep, limit } = setOf(s, rules, village, x);
-    return on && (x.size ?? 1) <= outpostSize(s, village) ? [{ ...amounts(s, village, x, 1), keep, limit }] : [];
+    return on && (x.size ?? 1) <= outpostSize(s, village) ? [{ want: x.want, give: { id: x.give.id, n: x.give.n * bonus(s, rules, village) }, keep, limit }] : [];
   });
 }
 
@@ -97,7 +102,7 @@ export function dealsOf(s: GameState, rules: Rules, village: string, stores?: Pl
   if (!def) return [];
   const c: Ctx = { s, rules, events: [] }, list = stores ?? linkedStores(c, null);
   return def.exchanges.map((x) => {
-    const { hand: _, ...set } = setOf(s, rules, village, x), { want, give } = dealAmounts(s, village, x), size = x.size ?? 1;
+    const { hand: _, ...set } = setOf(s, rules, village, x), { want, give } = dealAmounts(s, rules, village, x), size = x.size ?? 1;
     const open = size <= outpostSize(s, village), next = possible(c, list, village, x);
     const why = "why" in next && !(open && !set.on) ? next.why : null;
     return { key: dealKey(x), want, give, size, open, ...set, haveWant: amountIn(list, want.id), haveGive: amountIn(list, give.id), why };

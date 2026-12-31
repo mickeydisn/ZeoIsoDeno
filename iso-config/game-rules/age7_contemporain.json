@@ -294,7 +294,12 @@
       "cost": [{ "id": "steel", "n": 30 }, { "id": "alloy", "n": 20 }, { "id": "machine_part", "n": 10 }],
       "places": 2,
       "workshop": {
-        "in": [{ "id": "alloy", "n": 4 }, { "id": "pipe", "n": 2 }, { "id": "machine_part", "n": 2 }],
+        "in": [
+          { "id": "alloy", "n": 4 },
+          { "id": "pipe", "n": 1 },
+          { "id": "piston", "n": 1 },
+          { "id": "machine_part", "n": 2 }
+        ],
         "out": [{ "id": "engine", "n": 1 }],
         "seconds": 40,
         "inCap": 12,
@@ -314,7 +319,11 @@
       "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 10 }, { "id": "plastic", "n": 8 }],
       "places": 2,
       "workshop": {
-        "in": [{ "id": "canned_food", "n": 1 }, { "id": "plastic", "n": 1 }, { "id": "fruit", "n": 1 }],
+        "in": [
+          { "id": "canned_food", "n": 1 },
+          { "id": "preserves", "n": 1 },
+          { "id": "plastic", "n": 1 }
+        ],
         "out": [{ "id": "ration", "n": 2 }],
         "seconds": 12,
         "inCap": 12,
@@ -407,19 +416,20 @@
       "age": 7,
       "seconds": 240,
       "cost": [
-        { "id": "cutstone", "n": 60 },
+        { "id": "cutstone", "n": 30 },
         { "id": "steel", "n": 50 },
         { "id": "alloy", "n": 45 },
         { "id": "wire", "n": 50 },
         { "id": "circuit", "n": 32 },
         { "id": "plastic", "n": 40 },
-        { "id": "chip", "n": 10 }
+        { "id": "chip", "n": 10 },
+        { "id": "concrete", "n": 30 }
       ],
       "max": 1,
       "stages": [
         {
           "name": "Socle",
-          "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }],
+          "cost": [{ "id": "cutstone", "n": 30 }, { "id": "steel", "n": 25 }, { "id": "concrete", "n": 30 }],
           "families": 10
         },
         {
@@ -559,13 +569,14 @@
             "name": "Pas de tir",
             "text": "Le socle, la tour et le bras. Les morceaux de la fusée se posent ensuite dessus, un par un.",
             "cost": [
-              { "id": "cutstone", "n": 60 },
+              { "id": "cutstone", "n": 30 },
               { "id": "steel", "n": 50 },
               { "id": "alloy", "n": 45 },
               { "id": "wire", "n": 50 },
               { "id": "circuit", "n": 32 },
               { "id": "plastic", "n": 40 },
-              { "id": "chip", "n": 10 }
+              { "id": "chip", "n": 10 },
+              { "id": "concrete", "n": 30 }
             ],
             "seconds": 20,
             "unlock": "pas_de_tir",
@@ -630,7 +641,19 @@
         "family": "research",
         "levels": [{ "start": 4 }]
       },
-      "archive": ["chip"]
+      "archive": [
+        "tablet",
+        "bark",
+        "soot",
+        "scroll",
+        "book",
+        "paper",
+        "chart",
+        "blueprint",
+        "dispatch",
+        "tape",
+        "chip"
+      ]
     },
     {
       "id": "grow_craft7",
@@ -1566,7 +1589,16 @@
       "id": "petrole",
       "name": "Le pétrole",
       "text": "Une huile noire sous la terre : un puits.",
-      "cost": [{ "id": "tape", "n": 5 }],
+      "cost": [
+        { "id": "tape", "n": 2 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "machine_part", "n": 8 },
+        { "id": "pipe", "n": 11 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["oilwell"], "ores": ["crude_oil"] }
@@ -1575,7 +1607,15 @@
       "id": "raffinerie",
       "name": "La raffinerie",
       "text": "L’huile noire devient carburant et plastique.",
-      "cost": [{ "id": "tape", "n": 5 }],
+      "cost": [
+        { "id": "tape", "n": 2 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "boiler_part", "n": 8 }
+      ],
       "needs": ["petrole", "usines_ciel"],
       "age": 7,
       "seconds": 3,
@@ -1585,7 +1625,14 @@
       "id": "plastiques",
       "name": "Le plastique",
       "text": "Une matière légère qui prend toutes les formes.",
-      "cost": [{ "id": "tape", "n": 15 }],
+      "cost": [
+        { "id": "tape", "n": 8 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["plasticworks"] },
@@ -1595,7 +1642,15 @@
       "id": "circuits",
       "name": "Les circuits",
       "text": "Des chemins minuscules pour des machines qui pensent.",
-      "cost": [{ "id": "tape", "n": 10 }],
+      "cost": [
+        { "id": "tape", "n": 3 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "battery", "n": 8 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["circuitfab"] },
@@ -1605,7 +1660,15 @@
       "id": "calcul",
       "name": "Le centre de calcul",
       "text": "Les circuits deviennent des puces qui calculent.",
-      "cost": [{ "id": "tape", "n": 10 }],
+      "cost": [
+        { "id": "tape", "n": 3 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "radio", "n": 8 }
+      ],
       "needs": ["circuits"],
       "age": 7,
       "seconds": 3,
@@ -1615,7 +1678,16 @@
       "id": "alliages",
       "name": "Les alliages",
       "text": "Deux métaux fondus en un, léger et très dur.",
-      "cost": [{ "id": "chip", "n": 10 }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "magnet", "n": 8 }
+      ],
       "age": 7,
       "needs": ["calcul"],
       "seconds": 3,
@@ -1625,7 +1697,15 @@
       "id": "tapis",
       "name": "Le tapis roulant",
       "text": "Les objets avancent seuls, sans porteur.",
-      "cost": [{ "id": "chip", "n": 10 }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "age": 7,
       "needs": ["calcul"],
       "seconds": 3,
@@ -1635,7 +1715,16 @@
       "id": "solaire",
       "name": "Le solaire",
       "text": "Le soleil donne du courant, sans charbon.",
-      "cost": [{ "id": "chip", "n": 10 }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "battery", "n": 8 }
+      ],
       "age": 7,
       "needs": ["calcul"],
       "seconds": 3,
@@ -1645,7 +1734,16 @@
       "id": "immeubles",
       "name": "Les jardins du ciel",
       "text": "Des tours claires, avec des arbres à chaque étage.",
-      "cost": [{ "id": "chip", "n": 12 }],
+      "cost": [
+        { "id": "chip", "n": 8 },
+        { "id": "tape", "n": 1 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "pulley", "n": 11 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["grow_home7"] },
@@ -1655,7 +1753,17 @@
       "id": "robots",
       "name": "Les robots",
       "text": "Des porteurs de métal qui ne dorment jamais.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [
+        { "id": "chip", "n": 10 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "machine_part", "n": 11 },
+        { "id": "battery", "n": 8 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["robothub"] },
@@ -1665,7 +1773,16 @@
       "id": "coque",
       "name": "La coque",
       "text": "La peau de la fusée, plaque après plaque.",
-      "cost": [{ "id": "chip", "n": 18 }],
+      "cost": [
+        { "id": "chip", "n": 11 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "machine_part", "n": 8 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["hullworks"] },
@@ -1675,7 +1792,16 @@
       "id": "moteurs",
       "name": "Les moteurs",
       "text": "Un coeur de feu pour quitter la terre.",
-      "cost": [{ "id": "chip", "n": 9 }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "piston", "n": 15 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["engineworks"] },
@@ -1685,7 +1811,15 @@
       "id": "carburant",
       "name": "L’usine de carburant",
       "text": "Ce que boit le coeur de la fusée.",
-      "cost": [{ "id": "chip", "n": 9 }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 }
+      ],
       "needs": ["raffinerie", "alliages", "rations"],
       "age": 7,
       "seconds": 3,
@@ -1695,7 +1829,17 @@
       "id": "rations",
       "name": "Les rations",
       "text": "Manger loin de la maison, pendant des mois.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [
+        { "id": "chip", "n": 10 },
+        { "id": "tape", "n": 1 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "canned_food", "n": 11 },
+        { "id": "preserves", "n": 8 }
+      ],
       "age": 7,
       "needs": ["calcul", "usines_ciel", "coque"],
       "seconds": 3,
@@ -1705,7 +1849,16 @@
       "id": "pas_de_tir",
       "name": "Le pas de tir",
       "text": "Le dernier chantier : de là, on repart.",
-      "cost": [{ "n": 12, "id": "chip" }],
+      "cost": [
+        { "id": "chip", "n": 8 },
+        { "id": "tape", "n": 1 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "dynamo", "n": 8 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["launchpad"] },
@@ -1715,7 +1868,15 @@
       "id": "cite_fusee",
       "name": "Le quartier de la fusée",
       "text": "Le savoir vise le ciel : on fonde le quartier d’où elle partira.",
-      "cost": [{ "n": 8, "id": "tape" }],
+      "cost": [
+        { "id": "tape", "n": 3 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "compass", "n": 8 }
+      ],
       "age": 7,
       "seconds": 3,
       "effects": { "builds": ["grow_research7"] }
@@ -1724,7 +1885,15 @@
       "id": "usines_ciel",
       "name": "Les usines du ciel",
       "text": "Des ateliers propres et clairs, pour le pétrole, les circuits et les alliages.",
-      "cost": [{ "n": 8, "id": "tape" }],
+      "cost": [
+        { "id": "tape", "n": 3 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "dynamo", "n": 3 }
+      ],
       "needs": ["cite_fusee"],
       "age": 7,
       "seconds": 3,
@@ -1734,7 +1903,15 @@
       "id": "port_ciel",
       "name": "Les magasins du ciel",
       "text": "De la place pour les pièces de la fusée.",
-      "cost": [{ "n": 8, "id": "tape" }],
+      "cost": [
+        { "id": "tape", "n": 3 },
+        { "id": "chart", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "bark", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "crate", "n": 11 }
+      ],
       "needs": ["cite_fusee"],
       "age": 7,
       "seconds": 3,
@@ -1744,7 +1921,16 @@
       "id": "machines_seules",
       "name": "Les machines autonomes",
       "text": "Ouvre les drones de semis, la foreuse automatique et les robots des champs.",
-      "cost": [{ "n": 10, "id": "chip" }],
+      "cost": [
+        { "id": "chip", "n": 6 },
+        { "id": "tape", "n": 1 },
+        { "id": "blueprint", "n": 1 },
+        { "id": "book", "n": 1 },
+        { "id": "scroll", "n": 1 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "machine_part", "n": 8 }
+      ],
       "needs": ["calcul"],
       "age": 7,
       "seconds": 3,
@@ -1779,11 +1965,11 @@
       "biome": "desert",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "ration", "n": 6 }, "give": { "id": "alloy", "n": 6 } },
-        { "want": { "id": "tape", "n": 2 }, "give": { "id": "chip", "n": 2 } },
-        { "want": { "id": "radio", "n": 2 }, "give": { "id": "circuit", "n": 4 }, "size": 2 }
+        { "want": { "id": "canned_food", "n": 5 }, "give": { "id": "steel", "n": 11 } },
+        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "coal", "n": 20 } },
+        { "want": { "id": "radio", "n": 1 }, "give": { "id": "iron_ore", "n": 21 }, "size": 2 }
       ],
-      "road": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 30 }],
+      "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
       "trust": 3,
       "text": "Derrière un mur éclairé, au milieu des sables, on fabrique des puces et on manque de rations.",
       "outpost": { "seed": 7, "size": "small" }
@@ -1795,11 +1981,11 @@
       "biome": "coast",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "plastic", "n": 8 } },
-        { "want": { "id": "machine_part", "n": 1 }, "give": { "id": "steel", "n": 10 } },
-        { "want": { "id": "piston", "n": 2 }, "give": { "id": "concrete", "n": 10 }, "size": 2 }
+        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "stone", "n": 28 } },
+        { "want": { "id": "machine_part", "n": 2 }, "give": { "id": "brick", "n": 14 } },
+        { "want": { "id": "piston", "n": 1 }, "give": { "id": "concrete", "n": 2 }, "size": 2 }
       ],
-      "road": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 30 }],
+      "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
       "trust": 3,
       "text": "Le vent ne s'arrête jamais au cap : leurs hélices tournent, mais les pièces de rechange manquent.",
       "outpost": { "seed": 7, "size": "small" }

@@ -777,12 +777,7 @@
             "id": "power6",
             "name": "Transformateur",
             "text": "Il porte le courant à 7 cases autour, comme un poteau.",
-            "cost": [
-              { "id": "brick", "n": 10 },
-              { "id": "steel", "n": 3 },
-              { "id": "wire", "n": 6 },
-              { "id": "battery", "n": 2 }
-            ],
+            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 3 }, { "id": "wire", "n": 6 }],
             "seconds": 30,
             "unlock": "poteaux",
             "gives": { "work": { "build": "pole" } },
@@ -1330,7 +1325,6 @@
               { "id": "dynamo", "n": 6 },
               { "id": "pipe", "n": 12 },
               { "id": "boiler_part", "n": 3 },
-              { "id": "sleeper", "n": 6 },
               { "id": "blueprint", "n": 1 }
             ],
             "seconds": 20,
@@ -2112,12 +2106,7 @@
             "id": "lab6",
             "name": "Laboratoire",
             "text": "Deux places pour chercher, un métier de l’âge 6. Il rejoint les salles voisines.",
-            "cost": [
-              { "id": "brick", "n": 20 },
-              { "id": "steel", "n": 5 },
-              { "id": "glass", "n": 12 },
-              { "id": "battery", "n": 2 }
-            ],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 5 }, { "id": "glass", "n": 12 }],
             "seconds": 70,
             "unlock": "piece_lab6",
             "gives": { "work": { "build": "study6" } },
@@ -2373,12 +2362,7 @@
             "id": "power6",
             "name": "Atelier électrique",
             "text": "Tronçonneuses et débroussailleuses : tout le camp produit plus.",
-            "cost": [
-              { "n": 10, "id": "brick" },
-              { "n": 3, "id": "steel" },
-              { "n": 8, "id": "wire" },
-              { "id": "battery", "n": 2 }
-            ],
+            "cost": [{ "n": 10, "id": "brick" }, { "n": 3, "id": "steel" }, { "n": 8, "id": "wire" }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -3703,8 +3687,7 @@
         { "id": "gear", "n": 4 },
         { "id": "pipe", "n": 4 },
         { "id": "sleeper", "n": 3 },
-        { "id": "pulley", "n": 1 },
-        { "id": "battery", "n": 1 }
+        { "id": "pulley", "n": 1 }
       ]
     }
   ]

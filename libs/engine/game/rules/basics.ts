@@ -121,7 +121,8 @@ function tradeSettings(r: RulesCtx["r"], raw: unknown, items: Set<string>): Trad
   const s = isObject(raw) ? raw : {};
   const num = (key: string, def: number, min: number, max: number) => s[key] === undefined ? def : r.num(s[key], `settings.trade.${key}`, def, min, max);
   return {
-    stacks: num("stacks", 1, 0, 1000), most: num("most", 4, 1, 100), postMost: num("postMost", 6, 1, 100), speed: num("speed", 2, 0.1, 100), stay: num("stay", 10, 0, 36000),
+    stacks: num("stacks", 1, 0, 1000), most: num("most", 4, 1, 100), postMost: num("postMost", 6, 1, 100), rankMore: num("rankMore", 0.1, 0, 1), craftMore: num("craftMore", 0.1, 0, 1),
+    speed: num("speed", 2, 0.1, 100), stay: num("stay", 10, 0, 36000),
     growFrom: num("growFrom", 3, 1, 99), railRest: num("railRest", 600, 0, 36000),
     grow: r.list(s.grow ?? [], "settings.trade.grow").map((v, i) => r.stacks(v, `settings.trade.grow[${i}]`, items)),
   };
