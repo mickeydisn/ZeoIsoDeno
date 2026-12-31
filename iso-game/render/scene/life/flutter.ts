@@ -4,6 +4,9 @@
  */
 import type { SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneScreen } from "../camera/screen.ts";
+import { inSight } from "../light/cover.ts";
+import type { Tops } from "../light/tops.ts";
+import { CROSS } from "./fireflies.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type What = "petal" | "wing" | "firefly" | "leaf";
@@ -85,7 +88,7 @@ export class Flutter {
     }
   }
 
-  draw(ctx: Ctx, screen: SceneScreen, now: number, pixel: boolean): void {
+  draw(ctx: Ctx, screen: SceneScreen, now: number, pixel: boolean, tops: Tops | null = null): void {
     const { bits } = this;
     for (let i = bits.length - 1; i >= 0; i--) if (now >= bits[i].from + bits[i].long) bits.splice(i, 1);
     if (!bits.length) return;
@@ -97,9 +100,9 @@ export class Flutter {
       // out at once, then slower; petals and leaves come down again, the others go on up
       const out = 1 - (1 - k) ** 2, falls = b.what === "petal" || b.what === "leaf", sway = Math.sin(now / 260 + b.h * 20);
       const high = falls ? b.up * Math.sin(Math.min(1, k * 1.08) * Math.PI) ** 0.8 : b.up * out;
-      const [x, y] = screen.at(b.x + b.dx * out + (falls ? 0.08 * sway : 0.16 * sway), b.y + b.dy * out, b.z + high), alpha = Math.min(1, k * 8, (1 - k) * 3);
+      const X = b.x + b.dx * out + (falls ? 0.08 * sway : 0.16 * sway), Y = b.y + b.dy * out, [x, y] = screen.at(X, Y, b.z + high), alpha = Math.min(1, k * 8, (1 - k) * 3);
       ctx.globalAlpha = pixel ? 1 : alpha;
-      if (pixel && alpha < 0.3) continue;
+      if ((pixel && alpha < 0.3) || !inSight(tops, X, Y, b.z + high)) continue;
       this.one(ctx, b, x, y, zoom, now, pixel);
     }
     ctx.restore();
@@ -110,13 +113,13 @@ export class Flutter {
     ctx.fillStyle = color;
     if (pixel) {
       const px = Math.round(x), py = Math.round(y);
-      if (what === "firefly" && open > 0.3) {
+      if (what === "firefly" && open > 0.3 && zoom >= CROSS) {
         ctx.fillStyle = "#a8c84a";
         ctx.fillRect(px - 1, py, 3, 1), ctx.fillRect(px, py - 1, 1, 3);
         ctx.fillStyle = color;
       }
-      if (what === "wing" && open > 0.45) ctx.fillRect(px - 1, py - 1, 3, 1), ctx.fillRect(px, py, 1, 1);
-      else ctx.fillRect(px, py, open > 0.5 && what !== "firefly" ? 2 : 1, 1);
+      if (what === "wing" && open > 0.45 && zoom >= CROSS) ctx.fillRect(px - 1, py - 1, 3, 1), ctx.fillRect(px, py, 1, 1);
+      else ctx.fillRect(px, py, open > 0.5 && what !== "firefly" && zoom >= CROSS ? 2 : 1, 1);
       return;
     }
     ctx.beginPath();

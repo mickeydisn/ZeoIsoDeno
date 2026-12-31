@@ -19,7 +19,7 @@ import { Hills } from "./light/hills.ts";
 import { Jobs } from "./jobs.ts";
 import type { SceneLand } from "./ground/land.ts";
 import { LandThings } from "./ground/landThings.ts";
-import type { LightFaces } from "./light/lightFaces.ts";
+import type { LightFaces, Tops } from "./light/lightFaces.ts";
 import { Mend } from "./ground/mend.ts";
 import type { Patch } from "./ground/patches.ts";
 import { groundLevel, Pictures } from "./sheets/pictures.ts";
@@ -84,6 +84,8 @@ export class SpritePass {
   facePx = 2;
   /** The sun throws shadows in this picture: what stands is laid on the map of the tops by day too. */
   sun = false;
+  /** Something flies or falls in this picture: what stands must be on the map to hide it. */
+  air = false;
   /** Where the walkers leave their steps in this picture; null: nowhere. */
   trail: Trail | null = null;
   private through = new SeeThrough();
@@ -121,6 +123,11 @@ export class SpritePass {
     this.pictures.whole = whole;
   }
 
+  /** What stands in this picture, for what flies or falls; null: not known. */
+  get tops(): Tops | null {
+    return this.air ? this.faces?.picture.tops ?? null : null;
+  }
+
   /** Jobs of the last picture painted. */
   get drawn(): number {
     return this.jobs.drawn;
@@ -142,8 +149,9 @@ export class SpritePass {
     this.who = player;
     this.roofs = list.roofs;
     this.dark = list.mood.night > 0.01;
-    const lit = this.pictures.lit = this.dark || this.sun ? this.faces : null;
-    if (lit) lit.sun = this.sun, lit.day = !this.dark;
+    const lit = this.pictures.lit = this.dark || this.sun || this.air ? this.faces : null;
+    // by day it is the crown of a tree that hides, not its trunk
+    if (lit) lit.sun = this.sun || !this.dark, lit.day = !this.dark;
     lit?.begin(screen, this.facePx);
     this.mend.clear();
     this.pictures.begin(screen, now);
@@ -152,7 +160,7 @@ export class SpritePass {
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
     this.things.queue(screen);
-    if (this.sun && lit && this.ground.far) this.heldLight.sunlight(screen, lit);
+    if ((this.sun || this.air) && lit && this.ground.far) this.heldLight.sunlight(screen, lit);
     if (this.dark && lit && this.ground.far) this.heldLight.lamplight(screen, lit, lights, beams);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, list.mood.night, now);
     this.growths.begin();

@@ -13,6 +13,10 @@ How to measure and its pitfalls: `../skills/measure-speed.md`.
   Proof: `display-speed/scroll.ts` (`uneven` near 0) and `checks/pixelShift.ts` (`OK`).
 - **Player behind something**: one soft window round him (`light/seeThrough.ts`), whatever is in front and in every look:
   what was painted before him is laid back over the rest. No block is chosen, none has an alpha for it. Only he opens it.
+- **Snow, rain, petals, mist, fireflies** (12-31) have their place on the land, never on the screen: sizes are px at zoom 1 times
+  the zoom (`life/falling.ts`), or they grow as the view goes far. What stands hides them, and they stop on roofs and
+  crowns: `light/cover.ts` reads the heights map of the shadows (`tops.ts`), kept by day too when something flies (`air`).
+  Pixel art: plain colours of the palette only, half seen ones turn mauve. Force a sky: `scroll.ts --mood={snow:1}`.
 - Camera and player are sent with their time and drawn about one picture later, between two known places
   (`iso-game/render/scene/camera/glide.ts`).
 - Long page work (rules tick, to-do line) goes after the picture is sent, one per frame (`libs/web/gameUi/play/screen/turns.ts`).
@@ -40,4 +44,4 @@ numbers for speed.
 
 ## State (2026-12-30)
 Open: about 1 picture in 20 late on the age 7 save; tremble and lag at middle zoom with effects; pixel edges
-flicker slightly when walking; phone, rain, snow not checked.
+flicker slightly when walking; phone not checked.

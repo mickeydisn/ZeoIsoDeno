@@ -3,6 +3,7 @@
  * player are drawn against where the camera is: the error of rounding, and what is left of the time of the pictures.
  * Command: deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/scroll.ts <save.json>
  *          [--look=extra,light] [--zoom=1] [--go=run-up,walk-up,run-side,run-slant] [--seconds=3] [--effects] [--worker=<kept worker.js>] [--keep=<file>]
+ *          [--mood={snow:1,season:3}] (forces the sky: rain, snow, fog, night, season, hour)
  * Output: a line per case, px of the page: `step` of the land each picture, `uneven` its distance from an even move (sd, max),
  * `rounding` the drawn place against the camera's, `player` his place on the screen (sd), then what a picture costs.
  * --keep writes the drawing worker served now, --worker serves one kept before: the two are measured in the same minute.
@@ -51,7 +52,9 @@ try {
   const url = `http://127.0.0.1:${port}/game-iso2/sceneWorker.ts`, own = option("worker", ""), worker = own ? Deno.readTextFileSync(own) : await (await fetch(url)).text();
   if (option("keep", "")) Deno.writeTextFileSync(option("keep", ""), worker);
   if (!HOOK.test(worker)) throw new Error("the drawing moved: HOOK finds nothing in sceneDrawer.ts");
-  const probed = worker.replace(HOOK, (all) => all + PROBE);
+  const sky = option("mood", ""), hooked = worker.replace(HOOK, (all) => all + PROBE);
+  const probed = sky ? hooked.replace(/(list\w*)\.apply\(change, \w+\);?/, (all, list) => `${all};${list}.mood = { ...${list}.mood, ...${sky} };`) : hooked;
+  if (sky && probed === hooked) throw new Error("the drawing moved: the sky is not forced");
   browser = await launchBrowser({ timeout: 120000, gpu: true, protocolTimeout: 240000 });
   for (const look of looks) {
     const definition = DEFINITIONS.find((d) => d.id === look);

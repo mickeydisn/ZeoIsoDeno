@@ -12,7 +12,7 @@ import type { Glow } from "../spritePass.ts";
 import type { SceneScreen } from "../camera/screen.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { DARK } from "@iso-engine/asset/pixelNight.ts";
-import { type Faces, leadOf } from "./lightFaces.ts";
+import { type Faces, leadOf, type Tops } from "./lightFaces.ts";
 import type { Lamp, SoftLamps } from "../effects/lampLight.ts";
 import type { NightLight } from "../effects/nightPass.ts";
 
@@ -53,12 +53,14 @@ export class MoodPass {
   pixel = false;
   /** Pixel art: the night of the last picture drawn; null: day. */
   held: NightLight | null = null;
-  private weather = new Weather();
+  readonly weather: Weather;
 
-  constructor(private land: SceneLand) {}
+  constructor(private land: SceneLand) {
+    this.weather = new Weather(land);
+  }
 
-  /** `glows`: what shines by itself keeps its colours. `faces`: what the lamps light. */
-  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = [], faces: Faces | null = null): void {
+  /** `glows`: what shines by itself keeps its colours. `faces`: what the lamps light. `tops`: what hides the snow and the rain. */
+  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = [], faces: Faces | null = null, tops: Tops | null = null): void {
     this.moving = false;
     this.held = null;
     if (mood.explored) this.unknown(ctx, screen, mood.explored);
@@ -71,7 +73,7 @@ export class MoodPass {
       cover(ctx, screen, mood.dusk.color, mood.dusk.strength);
       ctx.globalCompositeOperation = "source-over";
     }
-    this.moving = this.weather.draw(ctx, screen, mood, now);
+    this.moving = this.weather.draw(ctx, screen, mood, now, tops);
   }
 
   /**

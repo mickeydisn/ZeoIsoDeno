@@ -15,6 +15,7 @@ import { NightPass } from "./effects/nightPass.ts";
 import { PalettePass } from "./effects/palette.ts";
 import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { Butterflies } from "./life/butterflies.ts";
+import { falls } from "./life/weather.ts";
 import { Fireflies } from "./life/fireflies.ts";
 import { Flutter } from "./life/flutter.ts";
 import { GroundMarks } from "./ground/groundMarks.ts";
@@ -126,6 +127,7 @@ export class SceneDrawer {
     this.items = new ItemPass(this.land, sheets);
     this.marks = new Marks(this.land, sheets);
     this.mood = new MoodPass(this.land);
+    this.mood.weather.pixel = sheets.scale < 1;
     this.fireflies = new Fireflies(this.land);
     this.butterflies = new Butterflies(this.land);
     this.land.ways = this.ground;
@@ -292,7 +294,7 @@ export class SceneDrawer {
     }
     times.lap("sprites");
     const mood = beams.length ? { ...list.mood, lights: [...list.mood.lights, ...beams] } : list.mood;
-    this.mood.draw(ctx, screen, mood, now, this.sprites.glows, this.sprites.faces?.picture);
+    this.mood.draw(ctx, screen, mood, now, this.sprites.glows, this.sprites.faces?.picture, this.sprites.tops);
     times.lap("night");
     if (fx) this.endEffects(screen, now, more ? undefined : wait);
     times.lap("marks");
@@ -333,6 +335,7 @@ export class SceneDrawer {
     if (this.pixel) ctx.imageSmoothingEnabled = false;
     sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.picture.ratio));
     sprites.sun = fx && sunny(list.mood) && this.effects!.sunShadows;
+    sprites.air = falls(list.mood) || !!this.effects?.fireflies || !!this.effects?.butterflies || !!this.effects?.stepsStir;
     sprites.slip = this.picture.window && !this.bare ? this.slip ??= new Slip(!this.pixel) : null;
     sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
     // what shines on its way is where it is now
@@ -412,9 +415,10 @@ export class SceneDrawer {
   }
 
   private flies(screen: SceneScreen, now: number): void {
-    if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel);
-    if (this.effects?.butterflies && !this.calm) this.butterflies.draw(this.ctx, screen, this.list.mood, now, this.pixel);
-    if (this.effects?.stepsStir && !this.calm) this.flutter.draw(this.ctx, screen, now, this.pixel);
+    const { tops } = this.sprites;
+    if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel, tops);
+    if (this.effects?.butterflies && !this.calm) this.butterflies.draw(this.ctx, screen, this.list.mood, now, this.pixel, tops);
+    if (this.effects?.stepsStir && !this.calm) this.flutter.draw(this.ctx, screen, now, this.pixel, tops);
   }
 
   /** The last pass: the colours of pixel art, and the enlargement of the buffer over the page's canvas. */

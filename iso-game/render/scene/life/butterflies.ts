@@ -4,9 +4,11 @@
  */
 import type { SceneMood } from "@iso-game/protocol/scene.ts";
 import { LANDS } from "@iso-engine/asset/isoLife/land/ground.ts";
-import { chance, type Fly } from "./fireflies.ts";
+import { chance, CROSS, type Fly } from "./fireflies.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "../ground/land.ts";
 import type { SceneScreen } from "../camera/screen.ts";
+import { inSight } from "../light/cover.ts";
+import type { Tops } from "../light/tops.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -39,9 +41,9 @@ export class Butterflies {
 
   constructor(private land: SceneLand) {}
 
-  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, pixel: boolean): void {
+  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, pixel: boolean, tops: Tops | null = null): void {
     const out = wingsOut(mood), { zoom } = screen, t = now / 1000 % 5000;
-    if (!out || zoom < NEAR * (pixel ? 0.5 : 1)) return;
+    if (!out || screen.sight < NEAR) return;
     const { from, to } = screen.squares(LAND_SIDE);
     ctx.save();
     for (let cx = from.cx; cx <= to.cx; cx++) {
@@ -54,10 +56,10 @@ export class Butterflies {
           if (h > out) continue;
           // slow rounds, small jumps on them
           const a = h * 60, u = Math.sin(t * 0.37 + a) + 0.35 * Math.sin(t * 1.7 + a * 3), v = Math.cos(t * 0.29 + a * 2) + 0.35 * Math.cos(t * 1.3 + a);
-          const [px, py] = screen.at(x + u, y + v, z + 1.9 + 0.7 * Math.sin(t * 2.3 + a) + 0.3 * Math.sin(t * 7 + a));
-          if (px < -9 || py < -9 || px > screen.w + 9 || py > screen.h + 9) continue;
+          const Z = z + 1.9 + 0.7 * Math.sin(t * 2.3 + a) + 0.3 * Math.sin(t * 7 + a), [px, py] = screen.at(x + u, y + v, Z);
+          if (!inSight(tops, x + u, y + v, Z) || px < -9 || py < -9 || px > screen.w + 9 || py > screen.h + 9) continue;
           const open = Math.abs(Math.sin(t * 9 + a)), color = WINGS[Math.floor(h * 397) % WINGS.length];
-          if (pixel) this.dots(ctx, Math.round(px), Math.round(py), open, color);
+          if (pixel) this.dots(ctx, Math.round(px), Math.round(py), zoom < CROSS ? 0 : open, color);
           else this.wings(ctx, px, py, zoom, open, color);
         }
       }

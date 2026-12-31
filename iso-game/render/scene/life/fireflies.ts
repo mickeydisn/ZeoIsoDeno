@@ -6,6 +6,8 @@ import type { SceneMood } from "@iso-game/protocol/scene.ts";
 import { WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { LAND_SIDE, type LandSquare, type SceneLand } from "../ground/land.ts";
 import type { SceneScreen } from "../camera/screen.ts";
+import { partInSight } from "../light/cover.ts";
+import type { Tops } from "../light/tops.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 /** Where one lives (tiles, level), and its own number, 0 to 1. */
@@ -20,8 +22,13 @@ export interface Fly {
 const FEW = 0.22;
 /** Under this zoom they would be dust. */
 const NEAR = 0.35;
+/** Its light goes behind what stands a part at a time: how wide it is for that, tiles. */
+const WIDE = 0.35;
 /** How dark it must be. */
 const DARK = 0.45;
+
+/** Px of the buffer for one at zoom 1 under which a cross of three px would be as large as a door. */
+export const CROSS = 0.45;
 
 /** A number of a tile, always the same, 0 to 1; `k`: which one. */
 export const chance = (x: number, y: number, k: number): number => {
@@ -61,9 +68,9 @@ export class Fireflies {
 
   constructor(private land: SceneLand) {}
 
-  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, pixel: boolean): void {
+  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, pixel: boolean, tops: Tops | null = null): void {
     const out = fliesOut(mood), { zoom } = screen, t = now / 1000 % 5000;
-    if (!out || zoom < NEAR * (pixel ? 0.5 : 1)) return;
+    if (!out || screen.sight < NEAR) return;
     const { from, to } = screen.squares(LAND_SIDE);
     ctx.save();
     if (!pixel) ctx.globalCompositeOperation = "lighter";
@@ -74,11 +81,13 @@ export class Fireflies {
         let flies = this.known.get(s);
         if (!flies) this.known.set(s, flies = fliesOf(s));
         for (const { x, y, z, h } of flies) {
-          const light = shine(h, t);
+          let light = shine(h, t);
           if (light < 0.05 || h > out) continue;
-          const a = h * 50, [px, py] = screen.at(x + 0.8 * Math.sin(t * 0.31 + a), y + 0.8 * Math.cos(t * 0.23 + a * 2), z + 2.4 + 1.2 * Math.sin(t * 0.5 + a * 3));
+          const a = h * 50, X = x + 0.8 * Math.sin(t * 0.31 + a), Y = y + 0.8 * Math.cos(t * 0.23 + a * 2), Z = z + 2.4 + 1.2 * Math.sin(t * 0.5 + a * 3), [px, py] = screen.at(X, Y, Z);
           if (px < -20 || py < -20 || px > screen.w + 20 || py > screen.h + 20) continue;
-          if (pixel) this.dot(ctx, Math.round(px), Math.round(py), light);
+          light *= partInSight(tops, X, Y, Z, WIDE);
+          if (light < 0.05) continue;
+          if (pixel) this.dot(ctx, Math.round(px), Math.round(py), light, zoom);
           else this.glow(ctx, px, py, zoom, light);
         }
       }
@@ -86,9 +95,9 @@ export class Fireflies {
     ctx.restore();
   }
 
-  /** One px, and a cross around it at its brightest. */
-  private dot(ctx: Ctx, x: number, y: number, light: number): void {
-    if (light > 0.4) {
+  /** One px, and near enough a cross around it at its brightest. */
+  private dot(ctx: Ctx, x: number, y: number, light: number, zoom: number): void {
+    if (light > 0.4 && zoom >= CROSS) {
       ctx.fillStyle = "#a8c84a";
       ctx.fillRect(x - 1, y, 3, 1);
       ctx.fillRect(x, y - 1, 1, 3);
@@ -98,7 +107,7 @@ export class Fireflies {
   }
 
   private glow(ctx: Ctx, x: number, y: number, zoom: number, light: number): void {
-    const r = 19 * zoom * (0.7 + 0.3 * light), core = Math.max(1.5, 1.9 * zoom);
+    const r = 19 * zoom * (0.7 + 0.3 * light), core = Math.max(0.8, 1.6 * zoom);
     ctx.globalAlpha = light * 0.75;
     ctx.drawImage(this.halo ??= halo(), x - r, y - r, 2 * r, 2 * r);
     ctx.globalAlpha = light;
