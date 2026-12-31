@@ -20,3 +20,22 @@ Deno.test("a line that can be laid is shown with its kind, a refused one is all 
   assertEquals([ok.kind, ok.good.length, ok.bad.length], ["earth", 4, 0]);
   assertEquals([no.good.length, no.wet.length, no.bad.length], [0, 0, 4]);
 });
+
+Deno.test("two wide: the brush and the line are two wide, the ground is left alone, and it is ordered as works", () => {
+  let shown: RouteShown | null = null;
+  const brush: number[] = [], asked: unknown[] = [];
+  const scene = { land: { dryTiles: () => true, blocked: () => null, plantAt: () => null }, draw: { route: (r: RouteShown | null) => void (shown = r ?? shown), squares: (c: unknown[]) => brush.push(c.length) } };
+  const tool = new RouteTool(scene as any, { unlock: "none", widen: (t: unknown) => t, picker: { show: () => {}, width: 1, grow: null } } as any);
+  tool.earthworks = () => ({ levels: [], ramps: {}, change: [{ x: 1, y: 1, from: 0, to: 1 }], bridges: [] }) as any;
+  tool.wide = true;
+  const rules = { texts: {}, items: [], builds: [], unlocks: [], settings: { pathKinds: { earth: { speed: 1 } }, bridge: { max: 0 } } } as any;
+  const state = { paths: {}, placed: [], unlocks: [], inventory: { slots: [] }, bridges: {} } as any;
+  const session = { state, dispatch: (a: unknown) => (asked.push(a), []) } as any, hud = { tip: () => {}, message: () => {} } as any;
+  tool.update(rules, session, hud, { x: 0, y: 0 }, 0, 0);
+  tool.start(0, { x: 0, y: 0 });
+  tool.update(rules, session, hud, { x: 3, y: 0 }, 0, 0);
+  const line = shown!;
+  assertEquals([brush[0], line.good.length, line.earth], [4, 10, undefined]);
+  tool.end(rules, session, hud);
+  assertEquals(asked, [{ type: "road", tiles: [0, 1, 2, 3].map((x) => ({ x, y: 0 })), width: 2, kind: "earth", flat: true }]);
+});

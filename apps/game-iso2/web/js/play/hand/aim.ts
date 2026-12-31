@@ -54,13 +54,12 @@ export function preyUnder(prey: Prey[], screenOf: SceneCamera["screenOf"], zoom:
   return best;
 }
 
-/** What is aimed at: a gold ring at the foot of a plant (red: out of reach), else the tile. */
-export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[] {
+/** The ring round a beast or a plant aimed at. An empty tile shows nothing: the tools draw their own squares. */
+export function aimThings({ plant, far }: Aim): SceneThing[] {
+  if (!plant) return [];
   // a beast is where it walks, not on its tile
-  const foot = plant && ("at" in plant ? (plant as Prey).at : { x: plant.x + 0.5, y: plant.y + 0.5 });
-  if (plant && foot) return [{ kind: "mark", id: "aim", shape: "radius", ...foot, r: "at" in plant && (plant as Prey).height < 0.45 ? 0.3 : 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
-  if (!tile || tool) return [];
-  return [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[tile.x, tile.y]], color: "#ffffff", alpha: 0.18, edge: true }];
+  const prey = "at" in plant ? plant as Prey : null, foot = prey ? prey.at : { x: plant.x + 0.5, y: plant.y + 0.5 };
+  return [{ kind: "mark", id: "aim", shape: "radius", ...foot, r: prey && prey.height < 0.45 ? 0.3 : 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
 }
 
 /** By cells: those of a building are replaced, never changed in place. */

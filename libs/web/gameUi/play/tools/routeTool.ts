@@ -12,6 +12,7 @@ import { isOre } from "../world/plants.ts";
 import { isRoadKind, roadShape, roadWorkOf } from "@iso-engine/game/roads/works.ts";
 import { earthBack, type LaidLine } from "../../paths/undo.ts";
 import { earthOf } from "@iso-engine/game/land/gradeEarth.ts";
+import { streetTiles } from "@iso-engine/game/streets/route.ts";
 import type { GameSession } from "../../games/session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../../build/pathKinds.ts";
 import type { RouteHand, StreetWidths } from "./route.ts";
@@ -43,6 +44,8 @@ export class RouteTool implements RouteHand {
   earthworks?: WorldView["grade"];
   /** « Aplanir le terrain »: the route follows the land, and the path is laid as works (roadWorks.ts). */
   flatten = false;
+  /** The road in hand is two tiles wide: laid as works, the ground made ready across it. */
+  wide = false;
   /** Set by a page that offers `flatten`: the levels of its land. */
   heights?: (s: GameSession["state"]) => Heights;
   kept?: (s: GameSession["state"]) => Kept | undefined;
@@ -152,6 +155,16 @@ export class RouteTool implements RouteHand {
     return !!this.heights && !!this.earthworks && isRoadKind(this.kind) && this.width(st) <= 2;
   }
 
+  /** May the path in hand be two tiles wide? Not the rails nor the belts, nor a street that has its own widths. */
+  canWiden(st: GameSession["state"]): boolean {
+    return !!this.earthworks && isRoadKind(this.kind) && this.width(st) === 1;
+  }
+
+  /** Laid two tiles wide: asked for, or flattening. */
+  doubled(st: GameSession["state"]): boolean {
+    return this.wide && this.canWiden(st) || this.flattening(st);
+  }
+
   private flattening(st: GameSession["state"]): boolean {
     return this.flatten && this.canFlatten(st);
   }
@@ -186,7 +199,8 @@ export class RouteTool implements RouteHand {
     if (!this.stroke || !tile) {
       this.plan = { route: null, erase: [], key: "" };
       this.scene.draw.route(null);
-      this.scene.draw.squares(tile ? [tile] : [], GOLD);
+      // the brush: the tile, or the square of two by two it is the lowest corner of
+      this.scene.draw.squares(!tile ? [] : this.doubled(st) ? streetTiles([tile]) : [tile], GOLD);
       if (this.erasing) return hud.tip(tile ? { name: "Effacer", gives: "Tiens le clic et glisse sur le chemin", hint: "", far: false, item: null } : null, mx, my);
       const def = rules.settings.pathKinds[this.kind]!;
       const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
@@ -197,7 +211,8 @@ export class RouteTool implements RouteHand {
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
     const flat = this.flattening(st) && on;
     const trail = this.bend === "hand" && !this.straight && !flat ? this.stroke.trail : undefined;
-    const key = JSON.stringify([flat, this.kind, !!(st as { mono?: unknown }).mono, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const two = this.doubled(st);
+    const key = JSON.stringify([flat, two, this.kind, !!(st as { mono?: unknown }).mono, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const compute = () => {
       const under = on && isBelt(this.kind) ? rules.settings.underMax : undefined;
@@ -206,20 +221,23 @@ export class RouteTool implements RouteHand {
       let shape: ReturnType<typeof roadShape> | undefined;
       if (on) {
         const found = this.clearOfMono(rules, input, st);
-        if (flat) shape = roadShape(st, found.line ?? found.all, 2);
+        if (two) shape = roadShape(st, found.line ?? found.all, 2);
         this.plan = { route: this.widened(found, this.width(st), world, shape?.road), erase: [], key };
-      } else this.plan = { route: null, erase: planErase(input), key };
+      } else {
+        const under = planErase(input), erase = two ? streetTiles(under).filter((t) => world.hasPath(t)) : under;
+        this.plan = { route: null, erase, key };
+      }
       const r = this.plan.route;
       const high = !!r && !r.bad.length && !!this.earthworks && this.lifts(r, st, world.isWater);
       this.grade = !r || r.bad.length || !this.earthworks ? null : shape && !high ? this.earthworks(this.kind, shape.read, st, { road: shape.middle, clean: true }) : this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, high ? { high } : undefined);
       const room = this.grade?.room; // no room to climb: the tiles missing, or what stands there
       const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
       this.scene.draw.route({
-        // flattening: the ground that will move is tinted, not deformed
-        ...(this.grade && !this.grade.refused ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
+        // flattening tints the ground that will move; a road simply two wide is shown alone
+        ...(this.grade && !this.grade.refused && (flat || !two) ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
         good: refused ? [] : on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
         ...(this.grade?.decks?.length ? { decks: this.grade.decks } : {}),
-        ...(this.grade?.banks && !flat ? { levels: this.grade.change.map((c) => ({ x: c.x, y: c.y, level: c.to })) } : {}),
+        ...(this.grade?.banks && !two ? { levels: this.grade.change.map((c) => ({ x: c.x, y: c.y, level: c.to })) } : {}),
         bad: refused ? room ? room.stuck.length ? room.stuck : room.missing : r!.tiles : on ? r!.bad.map((b) => b.tile) : [],
         wet: on && !refused ? r!.tiles.filter((t) => world.isWater(t)) : [],
         erase: !on,
@@ -281,7 +299,7 @@ export class RouteTool implements RouteHand {
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
     // The engine needs the whole stroke: what a belt goes under, and grading without gaps.
-    else if (this.flattening(s.state) && !high) this.order(s, r);
+    else if (this.doubled(s.state) && !high) this.order(s, r);
     else {
       const tiles = this.earthworks ? this.line(r, s.state) : r.under.length ? r.all : r.tiles, before = s.state;
       s.dispatch({ type: "path", tiles, on: true, kind: this.kind, ...(high ? { high } : {}) }); // what is missing is said by the refusal
@@ -308,7 +326,7 @@ export class RouteTool implements RouteHand {
   }
 
   private line(r: Route, st: GameSession["state"]): Point[] {
-    return r.under.length || this.width(st) === 1 ? r.all : r.tiles;
+    return r.under.length || this.width(st) === 1 && !this.doubled(st) ? r.all : r.tiles;
   }
 
   private laid(before: GameSession["state"], after: GameSession["state"], tiles: Point[], high = false): void {

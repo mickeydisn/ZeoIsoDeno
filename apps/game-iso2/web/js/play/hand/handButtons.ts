@@ -37,6 +37,8 @@ export function wayButtons(trail: WaysTool, hand: Hand, s: GameState | undefined
     ...(trail.canal ? [] : [{ id: "upgrade", icon: "raise" as const, label: "Améliorer", on: trail.upgrading, press: () => trail.upgrade(s, rules) }]),
     { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => (trail.upgrading = false, void (trail.erasing = true)) },
     { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
+    // « Aplanir » lays two wide too: the button shows it, and takes both off
+    ...(!trail.canal && (trail.canWiden(s) || trail.canFlatten(s)) ? [{ id: "wide", icon: "wide" as const, label: "2 de large", on: trail.doubled(s), press: () => void (trail.doubled(s) ? trail.wide = trail.flatten = false : trail.wide = true) }] : []),
     ...(!trail.canal && trail.canFlatten(s) ? [{ id: "flatten", icon: "flat" as const, label: "Aplanir le terrain", on: trail.flatten, press: () => void (trail.flatten = !trail.flatten) }] : []),
     // a canal follows the mouse or runs straight: no bend
     ...(trail.canal ? [] : [{ id: "bend", icon: "rotate" as const, label: BEND_NAMES[trail.bend], key: keyName("tourner"), on: trail.bend !== "hand", press: () => trail.turn() }]),

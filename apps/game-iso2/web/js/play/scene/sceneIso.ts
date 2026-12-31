@@ -5,7 +5,6 @@
 import type { SceneItems, SceneMood as MoodShown } from "../../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";
 import { toLand } from "../../../../../../libs/engine/iso/view.ts";
-import { solidOf } from "../../../../../../libs/engine/game/day/seats.ts";
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
 import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../../libs/engine/game/day/weather.ts";
@@ -320,9 +319,7 @@ export class SceneIso implements GameScene {
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
-      // a building has its cover, not the square of the tile under the mouse as well
-      const built = !!aim.tile && solidOf(this.state()?.placed ?? []).has(tileKey(aim.tile.x, aim.tile.y));
-      this.list.set("aim", aimThings(aim, tool || built));
+      this.list.set("aim", aimThings(aim));
     },
     ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => this.growDraw.ghost(model, cells, r, ok, earth),
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
