@@ -34,13 +34,13 @@ export function troubleLines(list: Trouble[], on: LineAsks): HTMLElement[] {
   return list.flatMap((t) => {
     const open = on.shown === t.code, detail = open ? alertDetail(on.s, on.rules, on.say, t) : null;
     const [cause, repair] = t.text.split(" → "), short = t.short ?? cause;
-    const line = h("div", { class: "ui-row", dataset: { kind: t.code, level: t.level } },
+    // the buttons go under the words when both do not fit; the cross stays at the top right
+    const line = h("div", { class: "ui-row al-line", dataset: { kind: t.code, level: t.level } },
       t.nobody ? icon("people") : t.item ? itemPicture(t.item) : icon("warn"),
-      // the whole text is read, on several lines; the buttons stay at the right
-      bareButton({ class: cls("ui-grow", "al-text", !t.aside && TONE[t.level]), dataset: { do: "detail" }, title: t.text, attrs: { "aria-expanded": String(open), "aria-label": `${short}, ${countWords(t)}` }, onclick: () => on.show(open ? "" : t.code) },
+      h("div", { class: "ui-row wrap ui-grow" }, bareButton({ class: cls("ui-grow", "al-text", !t.aside && TONE[t.level]), dataset: { do: "detail" }, title: t.text, attrs: { "aria-expanded": String(open), "aria-label": `${short}, ${countWords(t)}` }, onclick: () => on.show(open ? "" : t.code) },
         short, h("small", { class: "al-count" }, countWords(t))),
       t.nobody ? act("send", SEND_LABEL, () => on.send(t.ids)) : t.ids.length ? act("see", "Voir", () => on.goTo(nextPlace(t))) : null,
-      on.more?.(t),
+      on.more?.(t)),
       t.aside ? act("back", "Reprendre", () => (takeBack(on.s, t), on.again()))
         : t.level === "grey" ? null : button({ icon: "close", mini: true, title: "Mettre de côté", data: { do: "aside" }, press: () => (putAside(on.s, t), on.again()) }));
     if (!detail) return [line];

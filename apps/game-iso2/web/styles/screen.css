@@ -8,6 +8,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 
 /* ---- the tabs, between the two columns; what is said under them ---- */
 .hud-top { position: absolute; top: var(--m); left: calc((100% + var(--col-left) - var(--col-right)) / 2); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
+/* over the windows (z 2): what is said stays readable; it takes no click */
+.hud-top { z-index: 3; }
 .tabs { display: flex; height: var(--bar); }
 .ui .tab { white-space: nowrap; position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
 .ui .tab:hover { background: var(--up); }
@@ -23,10 +25,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .hud-right > .minimap { order: 1; }
 .hud-right > .stock { order: 2; }
 .block-in { padding: 2px 9px 9px; }
-/* alert text: the whole sentence, on as many lines as it takes */
-.al-text { text-align: left; overflow-wrap: anywhere; }
+/* alert text: the whole sentence, on as many lines as it takes, words never cut */
+.al-text { text-align: left; }
+.al-line .al-text { flex: 1 1 calc(110 * var(--u)); min-width: min-content; }
+.al-line > [data-do="aside"], .al-line > [data-do="back"] { align-self: flex-start; }
 .block > div > .block-in:first-child { padding-top: 9px; }
 .block-foot { padding: 0 9px 9px; }
+/* the capsule's demand: the padding of the line above it (kit .ui-fold) */
+.block [data-part="capsule"] { padding: 4px 8px; }
 .block .ui-crew { justify-content: flex-start; }
 .pulse { animation: pulse .5s steps(2) 4; }
 @keyframes pulse { from { opacity: .5; } }
@@ -138,7 +144,7 @@ body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; t
   .hud-left, .hud-right { top: calc(var(--bar) + var(--gap)); }
   .hud-left { width: calc(100vw - var(--col-right) - 2 * var(--m) - var(--gap)); }
   .ui.hud .stock { display: none; }
-  .hud-left .ui-say, .hud-left .ui-row { flex-wrap: wrap; }
+  .hud-left .ui-say, .hud-left .ui-row:not(.al-line) { flex-wrap: wrap; }
   .hud-left .ui-say > .text { min-width: 60%; }
   .hud-bottom { right: var(--m); }
   .hud:has(.strip:not([hidden])) .hud-right, .hud:has(.win) :is(.hud-left, .hud-right) { display: none; }
