@@ -77,7 +77,8 @@ export class ArenaGrowing {
     for (const target of pieces) for (const deck of decks) {
       const p = DECKS[deck].pieces.find((p) => p.target === target);
       const had = this.dealt.get(target);
-      // (a kind of two decks does what both say)
+      // (a kind of two decks does what both say; the same deck twice says it once)
+      if (p && had?.deck === deck) continue;
       if (p && had) this.dealt.set(target, { ...had, roles: [...new Set([...had.roles, ...p.roles])], does: both(had.does, p.does) });
       else if (p) this.dealt.set(target, { target, deck, name: p.name, roles: p.roles, does: p.does, quarter: quarterOf(deck, target) });
     }

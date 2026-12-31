@@ -1,4 +1,4 @@
-/** The games and the places of each, in the order they open; « La Grande Arène » and « Mes belles arènes », where its arenas are built, have none. Pure data. */
+/** The games and the places of each, in the order they open; « La Grande Arène » and « Mes belles arènes », where its arenas are built, have none; nor has the bonus « 3e personne », a trial in the dungeons. Pure data. */
 import { type DungeonId, DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { FOLK } from "../beasts/catalog.ts";
@@ -8,9 +8,9 @@ import { HAUL_IDS, HAUL_PLACES, type HaulId } from "../haul/places.ts";
 import { MISSIONS, PEOPLES } from "../outpost.ts";
 import { POSTS } from "../stealth/guards.ts";
 
-export type GameId = "dungeon" | "mission" | "fire" | "haul" | "feast" | "arena" | "mine";
+export type GameId = "dungeon" | "mission" | "fire" | "haul" | "feast" | "arena" | "mine" | "behind";
 /** Those that are played place after place. */
-export type PlayedId = Exclude<GameId, "arena" | "mine">;
+export type PlayedId = Exclude<GameId, "arena" | "mine" | "behind">;
 export type PlaceId = DungeonId | OutpostPeople | QuarterId | HaulId | FeastId;
 export interface Place {
   id: PlaceId;
@@ -30,9 +30,10 @@ export const GAMES: Record<GameId, { name: string; short: string; says: string }
   feast: { name: "La grande fête", short: "Fête", says: "Réveille tout le quartier" },
   arena: { name: "La Grande Arène", short: "Arène", says: "Tous les jeux en même temps" },
   mine: { name: "Mes belles arènes", short: "Mes arènes", says: "Construis la tienne" },
+  behind: { name: "3e personne", short: "3e personne", says: "Un donjon, la caméra derrière toi" },
 };
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
-export const PLAYED = GAME_IDS.filter((g) => g !== "arena" && g !== "mine") as PlayedId[];
+export const PLAYED = GAME_IDS.filter((g) => g !== "arena" && g !== "mine" && g !== "behind") as PlayedId[];
 
 const list = <T extends PlaceId>(game: PlayedId, ids: readonly T[], of: (id: T) => Omit<Place, "id" | "game" | "rank">): Place[] => ids.map((id, rank) => ({ id, game, rank, ...of(id) }));
 const DUNGEON_IDS = (Object.keys(DUNGEONS) as DungeonId[]).sort((a, b) => DUNGEONS[a].age - DUNGEONS[b].age);

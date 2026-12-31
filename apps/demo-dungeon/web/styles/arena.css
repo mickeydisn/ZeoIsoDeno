@@ -16,36 +16,14 @@
 .game.mine b { font-size: 15.5px; white-space: nowrap; }
 .game.mine .share { justify-content: center; }
 .game.mine .share .glyph { flex: none; }
+/* under all the games: the bonus */
+.bonus { justify-content: flex-start; gap: 12px; min-height: 60px; padding: 8px 14px 8px 10px; border-radius: 20px; text-align: left; background: linear-gradient(100deg, #2f6f86, #23303d 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .18); }
+.bonus .sign { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; background: rgba(0, 0, 0, .3); }
+.bonus > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bonus b { font-size: 16px; line-height: 1.2; }
+.bonus small { color: #d8ecf5; }
+.bonus em { flex: none; padding: 3px 9px; border-radius: 10px; background: var(--gold); color: #3a2a00; font-size: 12px; font-style: normal; font-weight: 800; }
 
-/* the signs of the games that are mixed */
-.mix { display: flex; justify-content: center; gap: 4px; }
-.mix > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; background: var(--sign); color: #1d1a26; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
-.mix .glyph { width: 17px; height: 17px; }
-/* the pictures of the decks, side by side */
-.views { display: flex; width: 100%; overflow: hidden; background: rgba(0, 0, 0, .3); }
-.views img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
-.views img + img { border-left: 2px solid var(--card); }
-/* an arena over the whole width: its games on its picture, and how hard, on what ground, how large */
-.arena-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.arena-card { display: block; width: 100%; padding: 0; border-radius: 24px; overflow: hidden; background: var(--card); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); text-align: left; }
-.arena-card .view { position: relative; display: block; height: 136px; }
-.arena-card .view > img, .arena-card .views { display: flex; width: 100%; height: 100%; object-fit: cover; }
-.arena-card .view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(20, 16, 10, .94) 85%); }
-.arena-card .mix { position: absolute; z-index: 1; top: 10px; left: 10px; gap: 6px; }
-.arena-card .mix > i { width: 42px; height: 42px; border-radius: 14px; }
-.arena-card .mix .glyph { width: 27px; height: 27px; }
-.arena-card .tell { position: absolute; z-index: 1; left: 14px; right: 60px; bottom: 8px; display: flex; flex-direction: column; }
-.arena-card .tell b { font-size: 19px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.arena-card .tell small { color: #f0e4c8; font-size: 13px; }
-.arena-card .view > .glyph { position: absolute; z-index: 1; right: 14px; bottom: 14px; width: 28px; height: 28px; }
-.arena-card.shut .view > img, .arena-card.shut .views { filter: grayscale(1) brightness(.55); }
-.facts-row { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 6px 11px; text-align: center; }
-.facts-row > span { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.facts-row > span + span { border-left: 2px solid rgba(255, 255, 255, .1); }
-.facts-row .pic, .facts-row .glyph { width: 58px; height: 38px; }
-.facts-row .glyph { width: 30px; }
-.facts-row small { font-size: 11px; }
-.facts-row b { font-size: 14px; line-height: 1.2; }
 .surprise { justify-content: flex-start; gap: 13px; min-height: 78px; padding: 10px 18px 10px 12px; border-radius: 24px; text-align: left; background: linear-gradient(100deg, var(--arena), #4a3414 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
 .surprise .sign { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 17px; background: rgba(0, 0, 0, .3); }
 .surprise .sign .glyph { width: 30px; height: 30px; }
@@ -105,6 +83,7 @@
 .card.deck.picked { background: #57502f; box-shadow: 0 0 0 4px var(--gold), 0 4px 0 4px #7a5a12; }
 .card.shut .view .bolt .glyph { width: 30px; height: 30px; }
 .tick { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #2b2410; }
+.tick { font-size: 15px; font-weight: 900; white-space: nowrap; }
 .sticky { position: sticky; bottom: -18px; z-index: 2; padding: 22px 0 14px; background: linear-gradient(transparent, var(--ground) 40%); }
 .sticky .go { width: 100%; min-height: 74px; border-radius: 22px; }
 .sticky .go:disabled { opacity: 1; filter: grayscale(.7) brightness(.6); }
@@ -204,3 +183,51 @@
   .piece-card { min-height: 60px; }
   .zone { min-height: 60px; }
 }
+
+/* the worlds of a place */
+.worlds { display: flex; flex-direction: column; gap: 10px; }
+.worlds h2 { margin: 0; text-align: center; }
+.world-at { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.world-at > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.world-at b { font-size: 20px; }
+.world-at small.won, .world-at small.lost { font-weight: 800; }
+.world-at small.won { color: #6fce72; }
+.world-at small.lost { color: #ff7a6b; }
+.world-at .after > .glyph { transform: scaleX(-1); }
+.world-at button:disabled { opacity: .3; }
+.world-title { background: none; border: 0; padding: 0; min-height: 0; color: inherit; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.world-title small { font-weight: 600; opacity: .7; }
+/* one line that scrolls sideways; the chosen world is centred (the padding lets the first and the last be centred too) */
+.world-grid { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - 28px); overscroll-behavior-x: contain; }
+.world-grid::-webkit-scrollbar { display: none; }
+.world-grid button { flex: 0 0 56px; scroll-snap-align: center; min-width: 0; min-height: 56px; padding: 0; font-size: 17px; }
+.world-grid button.won { background: #2f8f46; }
+.world-grid button.lost { background: #b23a30; }
+.world-grid button.on { box-shadow: inset 0 0 0 3px #fff; }
+.runs { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.won-at { display: inline-flex; gap: 4px; }
+.won-at i { width: 34px; opacity: .25; filter: grayscale(1); }
+.won-at i.has { opacity: 1; filter: none; }
+.won-at .pic { width: 100%; height: auto; }
+
+/* an arena as a square cell, as a place: one picture per deck, its name, its difficulties, the trophy of the games won */
+.card.arena-cell { aspect-ratio: 1; padding: 8px 8px 10px; }
+.arena-cell .view { display: grid; place-items: center; flex: 1; min-height: 0; border-radius: 17px; background: rgba(0, 0, 0, .28); }
+.decks-of { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; width: 100%; padding: 4px; }
+.decks-of img { width: 42%; max-width: 56px; height: auto; aspect-ratio: 1; border-radius: 12px; object-fit: cover; }
+.arena-cell b { min-height: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arena-cell .won-at i { width: 26px; }
+.arena-cell.shut .decks-of img { filter: grayscale(1) brightness(.5); }
+
+/* the surprise, composed: four slots in a row, the games under them, the decks of the game shown */
+.slot-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 84px; height: 84px; padding: 4px 3px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 3px var(--sign); color: #fff; font-size: 10.5px; line-height: 1.1; font-weight: 800; }
+.slot-in img { flex: none; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+.slot-in span { max-height: 2.2em; overflow: hidden; overflow-wrap: anywhere; }
+.slot-in i:not(.glyph) { position: absolute; left: 3px; bottom: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; background: var(--sign); color: #1d1a26; }
+.slot-in i .glyph { width: 13px; height: 13px; }
+.slot-in em { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; font-style: normal; }
+.slot-in em .glyph { width: 11px; height: 11px; }
+.five button { position: relative; }
+.five .count { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--gold); color: #2b2410; font-size: 12px; line-height: 1; }
+.five button.shut { opacity: .5; }
+.card.deck.in { opacity: .5; }

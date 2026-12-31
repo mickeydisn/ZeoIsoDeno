@@ -33,7 +33,7 @@ Reads `iso-config/` and `img/asset-opti/`. Writes the file you name: **always gi
 (`dungeonCity.ts` without one overwrites `apps/quarter-inventory/web/donjons-cite.png`).
 
 ## Memory
-Looks wanted: `../memory/drawings.md`. Boards already shown: `agent-tools/picture-archive/index.html` (local);
+Looks wanted: `../memory/drawings.md`. Boards already shown: `agent-tools/picture-archive/index.html` (local, [update it](update-picture-archive.md));
 `documents/refonte-ages/kits-age*.html`,
 `/quarter-inventory/` page. After buildings are redrawn run `deno task lights` (changes shipped light masks).
 

@@ -9,15 +9,15 @@ import { picture } from "../icons.ts";
 import { type Arenas, MOST_ARENAS } from "../meta/arenas.ts";
 import type { Level } from "../beasts/hero.ts";
 import { AXES, EASIEST, LEVEL_IDS, saysOfWay, type Way } from "../meta/badges.ts";
-import { GAMES, type Place, placeOf, placesOf } from "../meta/places.ts";
-import { dayOf, type Progress } from "../meta/progress.ts";
-import { enough, FEW, gamesOf, surpriseOf } from "./daily.ts";
+import { GAMES, type Place, placeOf } from "../meta/places.ts";
+import type { Progress } from "../meta/progress.ts";
+import { enough, FEW, surpriseOf } from "./daily.ts";
 import { DECK_IDS, DECKS } from "./decks.ts";
 import { deal } from "./fill.ts";
 import { newArena } from "./hand.ts";
-import { type ArenaActs, arenaCard, type Menu } from "./mine.ts";
+import { type ArenaActs, arenaCell, type Menu } from "./mine.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./signs.ts";
-import { ACTIONS, type ActionId, type ArenaSave, type DeckId } from "./types.ts";
+import { ACTIONS, type ActionId, type DeckId } from "./types.ts";
 
 const MANY = 4;
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
@@ -43,6 +43,10 @@ export class Shelf {
   /** The way the decks are looked at, and that of the new arena. */
   private sight: Way = { ...EASIEST };
   private way: Way = { ...EASIEST };
+  /** The decks picked for the surprise arena being composed; none: all at random. */
+  private surprised: DeckId[] = [];
+  /** The game whose decks the surprise sheet shows. */
+  private surpriseGame: ActionId = "dungeon";
 
   constructor(private menu: Menu, private progress: Progress, readonly arenas: Arenas, private acts: ShelfActs) {}
 
@@ -61,17 +65,12 @@ export class Shelf {
     const { level } = this.arenas, can = LEVEL_IDS.filter((l) => this.can({ ...EASIEST, level: l }));
     return !can.length || can.includes(level) ? level : can.at(-1)!;
   }
-  /** Those of today, at that level. */
-  today(): ArenaSave[] {
-    const { level } = this;
-    return this.arenas.today(dayOf(new Date()), this.ownOn({ ...EASIEST, level }), level, this.progress.all);
-  }
-  /** What is unlocked has changed: nothing chosen before holds, the arenas of the day are thrown again. */
+  /** What is unlocked has changed: nothing chosen before holds. */
   renew(): void {
-    this.reset(), this.way = { ...EASIEST }, this.today();
+    this.reset(), this.way = { ...EASIEST };
   }
   reset(): void {
-    this.screen = "list", this.picked = [], this.sight = { ...EASIEST };
+    this.screen = "list", this.picked = [], this.surprised = [], this.surpriseGame = "dungeon", this.sight = { ...EASIEST };
   }
   /** The place of a deck, to be won that way. */
   shows(deck: DeckId, way: Way): void {
@@ -87,38 +86,73 @@ export class Shelf {
   }
   /** « La Grande Arène »: one is chosen to be played, nothing is built there. */
   toPlay(): Node[] {
-    const { menu, acts, progress, level } = this, mine = this.arenas.list().filter((a) => a.complete), own = this.ownOn({ ...EASIEST, level });
+    const { menu, acts, progress } = this, mine = this.arenas.list().filter((a) => a.complete);
     return [
-      ...(enough(own) ? [
-        h("div", { class: "board" }, this.hardness(level)),
-        this.wide("", "redo", "Arène surprise", "Une nouvelle carte à chaque fois", "play", () => acts.play(surpriseOf(seedNow(), own, level))),
-        h("h2", {}, "Les arènes du jour"),
-        h("div", { class: "arena-cards" }, ...this.today().map((a) => arenaCard(a, menu, acts, progress))),
-      ] : this.poor(own)),
+      this.wide("", "redo", "Arène surprise", "Choisis tes decks, ou tout au hasard", "play", () => this.compose()),
       h("h2", {}, "Mes arènes"),
-      ...(mine.length ? [h("div", { class: "arena-cards" }, ...mine.map((a) => arenaCard(a, menu, acts, progress)))] : []),
+      mine.length ? h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress))) : h("p", { class: "note" }, "Tes arènes seront ici."),
       menu.button("to-build", acts.toBuild, glyph("hammer"), h("span", {}, mine.length ? "Mes belles arènes" : "Construis ta première arène")),
     ];
   }
-  /** How hard the surprise and the arenas of the day are: only decks won there, or on a harder level, come in them. */
+  /** The surprise, composed in a sheet: four slots (three for the arena, one en plus), the games, the decks of the game shown. */
+  private compose(): void {
+    const { menu, level } = this, own = this.ownOn({ ...EASIEST, level }), picked = this.surprised = this.surprised.filter((d) => own.includes(d));
+    const has = (g: ActionId) => own.some((d) => DECKS[d].game === g), shown = this.surpriseGame = has(this.surpriseGame) ? this.surpriseGame : ACTIONS.find(has) ?? this.surpriseGame;
+    const go = menu.button("main go", () => this.acts.play(surpriseOf(seedNow(), own, level, picked)), glyph("play"), h("span", {}, "Lancer l’arène surprise"));
+    go.disabled = !enough(own);
+    menu.sheet("Arène surprise",
+      h("div", { class: "board" }, this.hardness(level)),
+      h("div", { class: "slots" }, ...Array.from({ length: MANY }, (_, i) => this.surpriseSlot(picked[i], i))),
+      h("div", { class: "five" }, ...ACTIONS.map((g) => this.surpriseGameButton(g, own, picked))),
+      h("div", { class: "cards" }, ...own.filter((d) => DECKS[d].game === shown).map((d) => this.surpriseCard(d, picked))),
+      h("p", { class: "note" }, "Les cases vides sont tirées au hasard"),
+      enough(own) ? null : h("p", { class: "missing" }, `Il te faut ${FEW} decks. Encore ${FEW - own.length} à gagner.`),
+      go);
+  }
+  /** A slot of the surprise: its deck, with a ✕ to take that slot out (by its place); an empty one says what it gets. */
+  private surpriseSlot(id: DeckId | undefined, i: number): HTMLElement {
+    const extra = i >= FEW;
+    if (!id) return h("div", { class: `slot${extra ? " extra" : ""}` }, h("b", {}, extra ? "+" : "?"), h("small", {}, extra ? "En plus" : "Au hasard"));
+    const { name, game } = DECKS[id], b = this.menu.button("slot-in", () => this.surpriseDrop(i), h("img", { src: `img/${id}.png`, alt: "", draggable: false }), h("span", {}, name), h("i", {}, glyph(GAME_SIGNS[game].glyph)), h("em", {}, glyph("close")));
+    b.style.setProperty("--sign", GAME_SIGNS[game].color), b.setAttribute("aria-label", `Retirer ${name}`);
+    return b;
+  }
+  /** One game of the surprise: its sign, its name, how many slots hold its decks; none unlocked: a lock, and a word. */
+  private surpriseGameButton(g: ActionId, own: readonly DeckId[], picked: readonly DeckId[]): HTMLElement {
+    const shut = !own.some((d) => DECKS[d].game === g), n = picked.filter((d) => DECKS[d].game === g).length, { menu } = this;
+    const b = menu.button(`${g === this.surpriseGame ? "on" : ""}${shut ? " shut" : ""}`, () => shut ? menu.toast(`${GAMES[g].name} : pas encore débloqué`) : (this.surpriseGame = g, this.compose()),
+      glyph(shut ? "lock" : GAME_SIGNS[g].glyph), h("small", {}, GAMES[g].short), n ? h("b", { class: "count" }, String(n)) : null);
+    b.style.setProperty("--sign", GAME_SIGNS[g].color), b.setAttribute("aria-pressed", String(g === this.surpriseGame));
+    return b;
+  }
+  /** A deck of the game shown, to add to the next empty slot; a deck already in says how many times (×2), and a press adds one more. */
+  private surpriseCard(id: DeckId, picked: readonly DeckId[]): HTMLElement {
+    const { name, age } = DECKS[id], n = picked.filter((d) => d === id).length;
+    const b = this.menu.button(`card deck${n ? " in" : ""}`, () => this.surprisePick(id),
+      h("span", { class: "view" }, h("img", { src: `img/${id}.png`, alt: "", loading: "lazy", draggable: false }), h("em", {}, `Âge ${age}`), n ? h("i", { class: "tick" }, n > 1 ? `×${n}` : glyph("check")) : null),
+      h("b", {}, name));
+    return b.setAttribute("aria-pressed", String(n > 0)), b;
+  }
+  /** How hard the surprise is: only decks won there, or on a harder level, come in them. */
   private hardness(now: Level): HTMLElement {
     const [axis] = AXES, { menu } = this;
     return h("div", { class: "line", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name), ...LEVEL_IDS.map((id, i) => {
       const on = id === now, shut = !this.can({ ...EASIEST, level: id }), { name } = axis.all[i];
-      const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord des decks de ${FEW} jeux en ${name.toLowerCase()}`) : (this.arenas.level = id, menu.redraw()), shut ? glyph("lock") : picture(id), h("span", {}, name));
+      const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord ${FEW} decks en ${name.toLowerCase()}`) : (this.arenas.level = id, this.compose()), shut ? glyph("lock") : picture(id), h("span", {}, name));
       return b.setAttribute("aria-pressed", String(on)), b;
     }));
   }
-  /** Not enough decks to throw an arena: the games to win one in. */
-  private poor(own: readonly DeckId[]): Node[] {
-    const had = gamesOf(own), left = FEW - had.length;
-    return [
-      h("p", { class: "missing" }, `Il te faut des decks de ${FEW} jeux. Encore ${left} : gagne une étoile dans ${left > 1 ? `${left} de ces jeux` : "un de ces jeux"}.`),
-      ...ACTIONS.filter((g) => !had.includes(g)).map((g) => {
-        const b = this.menu.button("to-win", () => this.acts.open(placesOf(g)[0], { ...EASIEST }), glyph(GAME_SIGNS[g].glyph), h("span", {}, GAMES[g].name), glyph("arrow"));
-        return b.style.setProperty("--sign", GAME_SIGNS[g].color), b;
-      }),
-    ];
+  /** A press adds the deck to the next empty slot, the same deck again if wanted; at MANY slots full, it says so. */
+  private surprisePick(id: DeckId): void {
+    const { surprised } = this;
+    if (surprised.length >= MANY) return this.menu.toast(`${MANY} decks au plus`);
+    this.surprised = [...surprised, id];
+    this.compose();
+  }
+  /** A filled slot is emptied: only that one, by its place in the list (the same deck may be in twice). */
+  private surpriseDrop(at: number): void {
+    this.surprised = this.surprised.filter((_, i) => i !== at);
+    this.compose();
   }
   nodes(): Node[] {
     return this.screen === "stock" ? this.stock() : this.screen === "way" ? this.where() : this.screen === "pick" ? this.decks(this.picked) : this.list();
@@ -130,7 +164,7 @@ export class Shelf {
       this.wide(" stock-to", "cards", "Mes decks", `${this.own.length} gagnés sur ${DECK_IDS.length}`, "arrow", () => this.to("stock")),
       this.wide(" new", "hammer", "Nouvelle arène", "Avec 3 ou 4 de tes decks", "arrow", () => mine.length >= MOST_ARENAS ? menu.toast(`${MOST_ARENAS} arènes : supprimes-en une`) : (this.picked = [], this.game = "dungeon", this.to("way"))),
       h("h2", {}, "Mes arènes"),
-      ...(mine.length ? [h("div", { class: "arena-cards" }, ...mine.map((a) => arenaCard(a, menu, acts, progress)))] : [h("p", { class: "note" }, "Tes arènes seront ici.")]),
+      ...(mine.length ? [h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress)))] : [h("p", { class: "note" }, "Tes arènes seront ici.")]),
     ];
   }
   private wide = (look: string, sign: string, name: string, says: string, end: string, press: () => void): HTMLElement =>
@@ -142,7 +176,7 @@ export class Shelf {
     const { menu, progress, sight } = this, own = this.ownOn(sight);
     return [
       h("div", { class: "ways sight" }, ...AXES.map((axis) => {
-        const i = axis.all.findIndex((o) => o.id === sight[axis.id]), b = menu.button("chip", () => (this.sight = { ...sight, [axis.id]: axis.all[(i + 1) % 3].id }, menu.redraw()), picture(sight[axis.id]), h("span", {}, h("small", {}, axis.name), axis.all[i].name));
+        const i = axis.all.findIndex((o) => o.id === sight[axis.id]), b = menu.button("chip", () => (this.sight = { ...sight, [axis.id]: axis.all[(i + 1) % axis.all.length].id }, menu.redraw()), picture(sight[axis.id]), h("span", {}, h("small", {}, axis.name), axis.all[i].name));
         return b.setAttribute("aria-label", `${axis.name} : ${axis.all[i].name}. Changer`), b;
       })),
       h("p", { class: "note" }, `${own.length} deck${own.length > 1 ? "s" : ""} à ce niveau. Touche en haut pour changer.`),
@@ -170,10 +204,10 @@ export class Shelf {
       h("div", { class: "board" }, ...AXES.map((axis) => h("div", { class: "line", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name),
         ...axis.all.map((o) => {
           const to = { ...way, [axis.id]: o.id } as Way, on = way[axis.id] === o.id, shut = !on && !this.can(to);
-          const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord des decks de ${FEW} jeux en ${saysOfWay(to)}`) : (this.way = to, menu.redraw()), shut ? glyph("lock") : picture(o.id), h("span", {}, o.name));
+          const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord ${FEW} decks en ${saysOfWay(to)}`) : (this.way = to, menu.redraw()), shut ? glyph("lock") : picture(o.id), h("span", {}, o.name));
           return b.setAttribute("aria-pressed", String(on)), b;
         })))),
-      can ? h("p", { class: "note" }, "Tes étoiles décident : un deck va jusqu’au niveau où tu l’as gagné. Qui gagne le plus dur a aussi le plus facile.") : h("p", { class: "missing" }, `Il te faut des decks de ${FEW} jeux. Gagne une étoile dans un autre jeu.`),
+      can ? h("p", { class: "note" }, "Tes étoiles décident : un deck va jusqu’au niveau où tu l’as gagné. Qui gagne le plus dur a aussi le plus facile.") : h("p", { class: "missing" }, `Il te faut ${FEW} decks. Gagne une étoile de plus à ce niveau.`),
       h("div", { class: "sticky" }, next),
     ];
   }
@@ -209,19 +243,15 @@ export class Shelf {
       h("b", {}, name), h("small", { class: shut ? "" : `deck-tier ${tier}` }, shut ? "Gagne 1 étoile à ce niveau" : `Deck ${TIER_NAMES[tier].toLowerCase()}`), shut ? null : h("small", {}, twist));
     return el.setAttribute("aria-pressed", String(on)), el;
   }
-  /** One a game: another of the same game takes its place. Then the next game that has a deck. */
+  /** A deck is in or out (no deck twice); several decks of one game may be in. Then the next game that has a deck. */
   private pick(id: DeckId): void {
     const { picked } = this, { game } = DECKS[id];
     if (picked.includes(id)) this.picked = picked.filter((o) => o !== id), this.game = game;
+    else if (picked.length >= MANY) return this.menu.toast(`${MANY} decks au plus : retires-en un en haut`);
     else {
-      const at = picked.findIndex((o) => DECKS[o].game === game);
-      if (at >= 0) this.picked = picked.with(at, id);
-      else if (picked.length >= MANY) return this.menu.toast(`${MANY} decks au plus : retires-en un en haut`);
-      else {
-        this.picked = [...picked, id];
-        const free = ACTIONS.filter((g) => !this.picked.some((d) => DECKS[d].game === g) && this.ownOn(this.way).some((d) => DECKS[d].game === g));
-        if (this.picked.length < FEW && free.length) this.game = free.find((g) => ACTIONS.indexOf(g) > ACTIONS.indexOf(game)) ?? free[0];
-      }
+      this.picked = [...picked, id];
+      const free = ACTIONS.filter((g) => !this.picked.some((d) => DECKS[d].game === g) && this.ownOn(this.way).some((d) => DECKS[d].game === g));
+      if (this.picked.length < FEW && free.length) this.game = free.find((g) => ACTIONS.indexOf(g) > ACTIONS.indexOf(game)) ?? free[0];
     }
     this.menu.redraw();
   }

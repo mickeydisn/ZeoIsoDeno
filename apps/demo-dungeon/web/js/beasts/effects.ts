@@ -8,6 +8,7 @@ import { GAME_SIGNS } from "../decks/signs.ts";
 import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { grown } from "../pack.ts";
 import { CHARGED } from "./hero.ts";
+import { facing } from "../shared/facing.ts";
 import { ALTAR, type Seal } from "./seals.ts";
 import { type Arena, type Beast, type Gift, type Hit, RED, STAY, TOLD } from "./arena.ts";
 
@@ -33,8 +34,6 @@ const SIGNS: Record<Boost, string[]> = {
 const COMES = 0.6, CALLS = 1.5;
 /** The figures of the blows, three cubes by five. */
 export const DIGITS = ["####.##.##.####", ".#.##..#..#.###", "###..#####..###", "###..####..####", "#.##.####..#..#", "####..###..####", "####..####.####", "###..#..#.#..#.", "####.#####.####", "####.####..####"];
-/** Along the screen, on the ground. */
-const SIDE = Math.SQRT1_2;
 const CUBE = new THREE.BoxGeometry(1, 1, 1);
 const FLAT = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
 
@@ -186,7 +185,7 @@ export class Effects {
   private hit({ x, y, h, harm, age, on }: Hit): void {
     const { light } = this, big = on === "beast" ? 1 : 1.5, star = age / 0.22, tint = on === "hero" ? this.red : this.white;
     // before the body, seen from the screen
-    const at = (u: number, v: number, w: number, color: THREE.Color) => light.add(x - 0.5 + u * SIDE, y - 0.5 - u * SIDE, h + 0.1 + v, w, w, color, -Math.PI / 4);
+    const at = (u: number, v: number, w: number, color: THREE.Color) => light.add(x - 0.5 + u * facing.x, y - 0.5 + u * facing.y, h + 0.1 + v, w, w, color, Math.atan2(facing.y, facing.x));
     if (star < 1) for (let i = 0; i < 8; i++) {
       const a = i / 8 * 2 * Math.PI + 0.39, w = 0.17 * big * (1 - star);
       for (const r of [0.25, 0.42]) at(Math.cos(a) * r * big * (0.5 + 1.6 * star), Math.sin(a) * r * big * (0.5 + 1.6 * star), w, tint);
@@ -258,7 +257,7 @@ export class Bar {
     // that of the boss is at the top of the screen
     group.visible = share > 0 && share < 1 && b.role !== "boss" && b.lift > -0.5;
     if (!group.visible) return;
-    group.position.set(b.x - LONG / 2 * Math.SQRT1_2, b.y + LONG / 2 * Math.SQRT1_2, b.z + b.lift + this.tall + 0.14);
+    group.position.set(b.x - LONG / 2 * facing.x, b.y - LONG / 2 * facing.y, b.z + b.lift + this.tall + 0.14);
     back.scale.set(LONG, 0.13, 1), full.scale.set(LONG * share, 0.08, 1);
   }
   dispose = () => (this.back.material.dispose(), this.full.material.dispose());

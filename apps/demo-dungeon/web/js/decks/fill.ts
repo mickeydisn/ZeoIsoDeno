@@ -1,5 +1,6 @@
 /** Which pieces of the decks are dealt, and a whole arena thrown at once. Pure: the same seed or `rng` gives the same. */
 import type { Drawings } from "../fire/stage.ts";
+import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import { DECKS } from "./decks.ts";
 import type { ArenaGrowing } from "./ground.ts";
 import { groundOf, type Need, needsOf } from "./needs.ts";
@@ -27,11 +28,19 @@ function shuffled<T>(list: readonly T[], rng: () => number): T[] {
   return out;
 }
 
-/** The kinds of 3 or 4 decks, each at its tier: what it cannot do without first, the rest by the seed. */
-export function deal(decks: readonly DeckId[], tiers: Partial<Record<DeckId, DeckTier>>, seed: number): string[] {
+/** The kinds of 3 or 4 decks, each at its tier: what it cannot do without first, the rest by the seed.
+ * `half` (a surprise): each deck brings half of its building and decor kinds, round up, at least one, drawn by the seed; its needs and landmark stay. */
+export function deal(decks: readonly DeckId[], tiers: Partial<Record<DeckId, DeckTier>>, seed: number, half = false): string[] {
   const each = Math.min(PER_DECK, Math.floor(KINDS_MOST / decks.length)), rng = rngOf(seed), out = new Set<string>();
-  for (const id of decks) {
+  for (const [slot, id] of decks.entries()) {
     const { pieces, needs } = DECKS[id], allowed = pieces.filter((p) => ({ bronze: 1, silver: 2, gold: 3 })[p.tier] <= RANK[tiers[id] ?? "bronze"]);
+    if (half) {
+      // (half of its pieces, round up, at least one: its needs first, then the rest drawn by the seed and the slot, so the same deck twice brings other halves)
+      const most = Math.max(1, Math.ceil(allowed.length / 2)), first = [...new Set(needs)], draw = subRng(seed, `half ${slot} ${id}`);
+      const drawn = shuffled(allowed, draw).map((p: DeckPiece) => p.target).filter((t) => !first.includes(t));
+      for (const t of [...first, ...drawn].slice(0, Math.max(most, first.length))) out.add(t);
+      continue;
+    }
     let had = 0;
     for (const t of [...needs, ...shuffled(allowed, rng).map((p: DeckPiece) => p.target)]) {
       if (had >= each || out.has(t)) continue;
@@ -43,11 +52,18 @@ export function deal(decks: readonly DeckId[], tiers: Partial<Record<DeckId, Dec
 
 /** Blocks of a whole arena thrown at once, a few more or less. */
 export const THROWN: Record<ArenaSize, number> = { small: 14, medium: 25, large: 38 };
+/** The same for a surprise: about a tenth fewer blocks on medium, and a bit more on large, so its town is smaller. */
+export const THROWN_SURPRISE: Record<ArenaSize, number> = { small: 14, medium: 22, large: 33 };
+/** The blocks a thrown arena aims at: a surprise has its own, smaller, figures. */
+export const goalOf = (size: ArenaSize, surprise: boolean): number => (surprise ? THROWN_SURPRISE : THROWN)[size];
 /** Times it begins again. */
 const TURNS = 6;
 
 /** One step larger than an arena of so many buildings: that many blocks. */
-export const moreThan = (blocks: number): number => blocks < SIZES_AT.small ? THROWN.small : blocks < SIZES_AT.medium ? THROWN.medium : blocks < SIZES_AT.large ? THROWN.large : BLOCKS_MOST;
+export const moreThan = (blocks: number, surprise = false): number => {
+  const goal = surprise ? THROWN_SURPRISE : THROWN;
+  return blocks < SIZES_AT.small ? goal.small : blocks < SIZES_AT.medium ? goal.medium : blocks < SIZES_AT.large ? goal.large : BLOCKS_MOST;
+};
 
 /** An arena of that size (or of so many blocks), coherent and of `cap` blocks at most, over what stands already: `arena` holds it at the end. Where none is found, the nearest to it: the player ends it by hand. */
 export function fill(arena: ArenaGrowing, rng: () => number, draw: Drawings, size: ArenaSize | number = "small", cap = BLOCKS_MOST): ArenaBlock[] {

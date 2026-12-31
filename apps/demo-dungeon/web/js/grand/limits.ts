@@ -1,4 +1,4 @@
-import { type ArenaSize, sizeOf } from "../decks/types.ts";
+import { type ActionId, type ArenaSize, sizeOf } from "../decks/types.ts";
 
 /** All the numbers that keep the arena from a mess, in one table (ARENAS.md 4). With all at once, each game is lighter than alone. */
 export const LIMITS = {
@@ -21,3 +21,22 @@ const MORE: Record<ArenaSize, Partial<Limits>> = {
   large: { monsters: 14, fires: 3, nests: 7, waves: 3, guards: 8, outs: 3, loot: 8, guests: 32, hides: 7, burns: 8, orders: 6, hearts: 6, arms: 4, charms: 4 },
 };
 export const limitsOf = (blocks: number): Limits => ({ ...LIMITS, ...MORE[sizeOf(blocks)] });
+/** The goals of a surprise (thrown, ARENAS.md): half of each, round up, at least one, so its night is about as long as half. Nests and their waves, guards, things to take, parcels and orders, guests and the nooks where they hide, fires timed. */
+const HALF: (keyof Limits)[] = ["nests", "waves", "guards", "loot", "guests", "hides", "burns", "orders", "parcels"];
+export const halfOf = (limits: Limits): Limits => {
+  const out: Record<string, unknown> = { ...limits };
+  for (const key of HALF) out[key] = Math.max(1, Math.ceil((limits[key] as number) / 2));
+  return out as Limits;
+};
+
+/** The share of work of each game that counts per deck: with two decks of a game, that game has twice it (ground.ts). */
+const PER_DECK: [keyof Limits, ActionId][] = [
+  ["nests", "dungeon"], ["guards", "mission"], ["outs", "mission"], ["loot", "mission"],
+  ["guests", "feast"], ["hides", "feast"], ["orders", "haul"], ["burns", "fire"], ["fires", "fire"],
+];
+/** The limits of an arena: each game's share multiplied by its number of decks in it (one deck: unchanged). */
+export function byDecks(limits: Limits, copies: Partial<Record<ActionId, number>>): Limits {
+  const out: Record<string, unknown> = { ...limits };
+  for (const [key, game] of PER_DECK) out[key] = (limits[key] as number) * (copies[game] ?? 1);
+  return out as Limits;
+}

@@ -459,3 +459,25 @@ Deno.test("each dungeon puts its monsters in its own groups, all of about the sa
   }
   assertEquals(new Set(Object.values(GROUPS).map((g) => JSON.stringify(g))).size, 7);
 });
+
+Deno.test("a blow for the one that is near touches it at the first time, with a leap, whatever way the player looks; with nobody near there is none", () => {
+  for (const away of [1.2, 2.2, 3]) {
+    const w = arena(court(20), ["brute", 8.5 + away, 8.5]), at = { x: 8.5, y: 8.5, z: 0, vx: 0, vy: 0 }, [b] = w.beasts;
+    w.update(1 / 60, at);
+    const foe = w.foeOf(Math.PI);
+    assertEquals(foe, b, `${away}`);
+    w.hold(false, true, 0, 1 / 60, foe);
+    for (let i = 0; i < 20 && b.life === b.whole; i++) at.x += w.leap.x / 60, at.y += w.leap.y / 60, w.update(1 / 60, at);
+    assert(b.life < b.whole, `not touched from ${away}`);
+    assertEquals(w.touched(), b), assertEquals(w.touched(), null);
+    // pressed again at once: the second one waits for its turn, and touches too
+    const { life } = b;
+    b.state = "stunned", b.daze = 9;
+    w.hold(false, true, 0, 1 / 60, b);
+    for (let i = 0; i < 60; i++) w.hold(false, false, 0, 1 / 60, w.foeOf(0)), at.x += w.leap.x / 60, w.update(1 / 60, at);
+    assert(b.life < life, "the second is lost");
+  }
+  const w = arena(court(20), ["brute", 14.5, 8.5]);
+  w.update(1 / 60, { x: 8.5, y: 8.5, z: 0, vx: 0, vy: 0 });
+  assertEquals(w.foeOf(0), null);
+});

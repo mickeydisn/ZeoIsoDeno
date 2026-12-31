@@ -4,14 +4,18 @@
  * touch, the space bar or J is a blow, held a charged one; Shift, K or the right button of the mouse a dodge. In a mission the blow throws the tool of the place, and the dodge crouches: the keys while they are held; F makes it go faster. In a fire the blow is water: a pointer held on a flame goes there and
  * sprays it (beside one in reach too), E calls the great wave, the right button sprays where the mouse is. With deliveries the blow takes a crate, held
  * one after the other, and the dodge puts them all away. While nobody walks, the same finger moves the view. Two fingers and the wheel zoom. Over an arena, where nobody walks, a short
- * touch says where to build.
+ * touch says where to build. Behind the player (the bonus « 3e personne ») the left of the window
+ * leads; the mouse, or a finger on the rest, turns the view. Drawn up or down, only from the middle, it looks from higher or lower; two fingers there zoom.
  */
 import type { DungeonView } from "./scene.ts";
-import { onGround } from "./walk.ts";
 import { wheelPx, wheelZoom } from "./wheel.ts";
 
 /** Px from the first touch to the full speed, and px of a tremble. */
 const REACH = 56, STILL = 8;
+/** Behind the player: the middle of the window, shares of its width; how much more a finger turns than the mouse. */
+const MIDDLE = [0.34, 0.66], FINGER = 1.7;
+/** The same for two fingers: how much more they zoom than they spread. */
+const PINCH = 1.5;
 /** Ms a touch lasts at most to be a blow, and the keys of it. */
 const TOUCH = 220, STRIKE = ["Space", "KeyJ"], DODGE = ["ShiftLeft", "ShiftRight", "KeyK"];
 const KEYS: Record<string, [number, number]> = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -22,6 +26,10 @@ export class Controls {
   private from: { id: number; x: number; y: number; at: number } | null = null;
   /** The pointer that sprays. */
   private sprays: { id: number; right: boolean; x: number; y: number } | null = null;
+
+  /** The pointer that turns the view: where it was put down, where it is, and what it does once it is known; a second one zooms with it. */
+  private looks: { id: number; from: { x: number; y: number; at: number }; x: number; y: number; does: "" | "turn" | "tilt" | "zoom" } | null = null;
+  private second: { id: number; x: number; y: number } | null = null;
 
   constructor(private view: DungeonView, canvas: HTMLCanvasElement, private stick: HTMLElement) {
     document.addEventListener("keydown", (e) => {
@@ -45,6 +53,12 @@ export class Controls {
       if (view.wet && !this.sprays && (right || view.flameBy(e.clientX, e.clientY) >= 0)) return canvas.setPointerCapture(e.pointerId), this.water(e, right);
       if (right) return view.duck();
       canvas.setPointerCapture(e.pointerId);
+      if (view.turns && (e.pointerType === "mouse" || e.clientX > innerWidth * MIDDLE[0])) {
+        const at = { x: e.clientX, y: e.clientY };
+        if (!this.looks) this.looks = { id: e.pointerId, from: { ...at, at: e.timeStamp }, ...at, does: "" };
+        else if (!this.second && e.pointerId !== this.looks.id) this.second = { id: e.pointerId, ...at }, this.looks.does = "zoom";
+        return;
+      }
       this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.from = this.fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
       this.steer();
@@ -62,6 +76,7 @@ export class Controls {
         if (this.sprays.right && !right) this.dry();
         else view.hose = { x: e.clientX, y: e.clientY, free: this.sprays.right };
       } else if (right && view.wet && !this.sprays) this.water(e, true);
+      if (this.looked(e)) return;
       const was = this.fingers.get(e.pointerId);
       if (!was) return;
       const before = this.span();
@@ -72,7 +87,11 @@ export class Controls {
       this.steer();
     });
     const up = (e: PointerEvent) => {
-      const { from } = this;
+      const { from, looks } = this;
+      if (looks && (looks.id === e.pointerId || this.second?.id === e.pointerId)) {
+        if (!looks.does && e.type === "pointerup" && e.timeStamp - looks.from.at < TOUCH && Math.hypot(e.clientX - looks.from.x, e.clientY - looks.from.y) <= STILL) view.hits();
+        return void (this.looks = this.second = null);
+      }
       if (this.sprays?.id === e.pointerId) this.dry();
       if (e.type === "pointerup" && from?.id === e.pointerId && e.timeStamp - from.at < TOUCH && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= STILL) view.once = true, view.press(e.clientX, e.clientY);
       this.fingers.delete(e.pointerId);
@@ -87,6 +106,23 @@ export class Controls {
     document.addEventListener("gesturestart", (e) => e.preventDefault());
   }
 
+  /** A pointer that is for the view moved. One way only until it is lifted: who turns does not tilt too. */
+  private looked(e: PointerEvent): boolean {
+    const { view, looks, second } = this, one = looks?.id === e.pointerId ? looks : second?.id === e.pointerId ? second : null;
+    if (!looks || !one) return false;
+    const span = () => second ? Math.max(1, Math.hypot(looks.x - second.x, looks.y - second.y)) : 1, before = span(), dx = e.clientX - one.x, dy = e.clientY - one.y;
+    if (!looks.does) {
+      const { from } = looks, x = Math.abs(e.clientX - from.x), y = Math.abs(e.clientY - from.y), mid = from.x > innerWidth * MIDDLE[0] && from.x < innerWidth * MIDDLE[1];
+      if (Math.hypot(x, y) <= STILL) return true;
+      looks.does = mid && y > x ? "tilt" : "turn";
+    }
+    one.x = e.clientX, one.y = e.clientY;
+    if (looks.does === "zoom") view.zoomBy((span() / before) ** PINCH);
+    else if (looks.does === "tilt") view.tilt(dy);
+    else view.turn(dx * (e.pointerType === "mouse" ? 1 : FINGER));
+    return true;
+  }
+
   private water(e: PointerEvent, right: boolean): void {
     this.sprays = { id: e.pointerId, right, x: e.clientX, y: e.clientY }, this.view.hose = { x: e.clientX, y: e.clientY, free: right };
   }
@@ -97,7 +133,8 @@ export class Controls {
   rest(): void {
     this.dry();
     this.view.striking = this.view.once = this.view.low = false;
-    this.keys.clear(), this.fingers.clear(), this.from = null;
+    this.keys.clear(), this.fingers.clear(), this.from = this.looks = this.second = null;
+    this.view.spin(0);
     this.steer();
   }
 
@@ -119,6 +156,6 @@ export class Controls {
     }
     stick.hidden = !now;
     const d = Math.max(1, Math.hypot(x, y));
-    view.way = onGround(x / d, y / d);
+    view.steer(x / d, y / d);
   }
 }

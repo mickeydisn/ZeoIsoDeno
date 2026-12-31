@@ -26,12 +26,14 @@ import { type Packed, packArena } from "../web/js/pack.ts";
 const CONFIG = new URL("../../../iso-config", import.meta.url).pathname;
 const rules = [...Deno.readDirSync(`${CONFIG}/game-rules`)].map((f) => f.name).filter((n) => /^age\d+_.*\.json$/.test(n)).sort();
 const book = bookOf(rules.map((n) => JSON.parse(Deno.readTextFileSync(`${CONFIG}/game-rules/${n}`))));
-async function arena(decks: DeckId[], seed: number): Promise<Packed> {
-  const own = new ArenaGrowing({ seed, relief: "gentle", decks, pieces: deal(decks, Object.fromEntries(decks.map((d) => [d, "gold"])), seed) });
+/** `half`: a surprise, as thrown by daily.ts (half the pieces of each deck, half the goals and night). */
+async function arena(decks: DeckId[], seed: number, half = false): Promise<Packed> {
+  const own = new ArenaGrowing({ seed, relief: "gentle", decks, pieces: deal(decks, Object.fromEntries(decks.map((d) => [d, "gold"])), seed, half) });
   const draw = own.drawings(Object.assign({}, ...await Promise.all(decks.map(async (d) => (await deckPack(d, `${CONFIG}/asset-voxel-building-kit`)).kits as Kits))), 0.0015);
   let n = seed;
   fill(own, () => (n = (n * 48271 + 1) % 2147483647) / 2147483647, draw);
-  return packArena(own.stage(draw, true), seed, "medium", own.decks).packed;
+  const packed = packArena(own.stage(draw, true), seed, "medium", own.decks).packed;
+  return half ? { ...packed, arena: { ...packed.arena!, thrown: true } } : packed;
 }
 // four games; three with deliveries and fire; three without them
 const SETS: DeckId[][] = [["barrows", "fire1", "haul4", "feast1"], ["reed_fishers", "haul6", "fire6"], ["camp", "feast3", "coast_salters"]];
@@ -462,4 +464,30 @@ Deno.test("an arena with no Donjon has its great vault: one lock a game, each op
     for (let i = 0; i < 900 && !v.treasure.held && !v.done; i++) go(v.treasure.at!);
     go(v.home), assert(v.done && goal().done);
   }
+});
+
+Deno.test("two decks of one game: that game has its share twice, on the same map; the night is played and won", async () => {
+  // (the same map with the second fire deck taken off the list: only the count of decks changes)
+  const two = await arena(["barrows", "fire2", "fire5", "haul4", "feast1"], 8), one = { ...two, arena: { ...two.arena!, decks: two.arena!.decks.filter((d) => d !== "fire5") } } as Packed;
+  const a = night(two), b = night(one);
+  assertEquals([a.grand.copies.fire, b.grand.copies.fire], [2, 1]);
+  assertEquals([a.grand.limits.fires, a.grand.limits.burns], [2 * b.grand.limits.fires, 2 * b.grand.limits.burns]);
+  assertEquals(a.grand.limits.nests, b.grand.limits.nests);
+  const work = (c: Contest) => c.goals.filter((g) => g.game === "fire").reduce((n, g) => n + g.need, 0);
+  console.log(`fire work: two decks ${work(a)}, one deck ${work(b)}`);
+  assert(work(a) > work(b) && work(a) <= 2 * work(b), `${work(a)} ${work(b)}`);
+  play(a);
+  assert(a.over && a.sum().won, `the night with two fire decks: ${a.over}`);
+});
+
+Deno.test("a surprise has about half the goals of a built arena of the same decks and seed, is won as the others, and is the same twice", async () => {
+  const decks: DeckId[] = ["barrows", "fire1", "haul4", "feast1"], seed = 11;
+  const built = night(await arena(decks, seed)), thrown = night(await arena(decks, seed, true)), again = night(await arena(decks, seed, true));
+  const goals = (c: Contest) => c.goals.reduce((n, g) => n + g.need, 0);
+  console.log(`objectives: built ${goals(built)}, surprise ${goals(thrown)}; night: built ${built.clock} s, surprise ${thrown.clock} s`);
+  assert(goals(thrown) <= goals(built) * 0.6, `${goals(thrown)} of ${goals(built)}`);
+  assertEquals([thrown.clock, goals(thrown)], [again.clock, goals(again)]);
+  assertEquals(thrown.grand.made.arena, again.grand.made.arena);
+  play(thrown);
+  assert(thrown.over && thrown.sum().won, `the surprise: ${thrown.over}`);
 });

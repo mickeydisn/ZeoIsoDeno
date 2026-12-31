@@ -5,17 +5,16 @@
 import type { Level } from "../beasts/hero.ts";
 import type { DeckId, DeckTier } from "../decks/types.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { badgesOf, cellOf, countOf, EACH, type StarsAt, type Way, wayOfBadges, withEasier, wonAt } from "./badges.ts";
+import { badgesOf, cellOf, countOf, EACH, manyBits, type StarsAt, type Way, wayOfBadges, withEasier, wonAt } from "./badges.ts";
 import type { DungeonRelief } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type GameId, type Place, type PlaceId, placeOf, PLACES, placesOf, PLAYED, type PlayedId, RELICS } from "./places.ts";
 import { plural } from "../shared/plural.ts";
+import { lastWorld } from "./worlds.ts";
 
 /** As much of a browser's storage as is needed. */
 export type Store = Pick<Storage, "getItem" | "setItem">;
 export const PROGRESS = "demo-dungeon:progress";
 
-/** The stars of its game that open each place, the first first: always fewer than those before it can give. */
-export const OPENS = [0, 1, 3, 5, 8, 11, 14, 17];
 /** What the points of a run are worth, by difficulty; and the medal it gives. */
 export const WORTH: Record<Level, number> = { easy: 0.75, normal: 1, hard: 1.5 };
 export const MEDALS: Record<Level, 1 | 2 | 3> = { easy: 1, normal: 2, hard: 3 };
@@ -65,7 +64,7 @@ export const TROPHIES: readonly Trophy[] = [
   { id: "relics", name: "Explorateur", glyph: "gem", tiers: [2, 12, RELICS.length], says: (n) => `Trouve ${many(n, "relique")}`, now: (p) => p.kept.relics.length },
   { id: "badges", name: "Collectionneur", glyph: "grid", tiers: [9, 90, PLACES.length * EACH], says: (n) => `Réunis ${many(n, "badge")}`, now: (p) => p.badges() },
   { id: "gold", name: "Tout en or", glyph: "medal", tiers: [1, 8, PLACES.length], says: (n) => `Gagne ${many(n, "médaille")} d’or`, now: (p) => PLACES.filter((o) => p.of(o.id).medal === 3).length },
-  { id: "daily", name: "Défi relevé", glyph: "calendar", tiers: [1, 7, 30], says: (n) => `Gagne ${many(n, "arène")} du jour`, now: (p) => p.count("dailies") },
+  { id: "daily", name: "Défi relevé", glyph: "calendar", tiers: [1, 7, 30], says: (n) => `Gagne ${many(n, "arène")} surprise${n > 1 ? "s" : ""}`, now: (p) => p.count("dailies") },
   { id: "all", name: "Touche-à-tout", glyph: "play", tiers: [1, 4, 12], says: (n) => `Gagne ${n} fois à chacun des ${PLAYED.length} jeux`, now: (p) => Math.min(...PLAYED.map((g) => p.count(g))) },
 ];
 
@@ -99,10 +98,12 @@ function dice(day: string, salt: string): number {
 const questsOf = (day: string): Quest[] => ASKS.map((list, i) => ({ ...list[dice(day, `quest ${i}`) % list.length], had: 0, taken: false }));
 
 export interface Best { score: number; level: Level; size: DungeonSize; time: number }
+/** What happened on a world of a place: runs won and lost, the highest difficulty won (a medal, 0: none), its best score. */
+export interface WorldRun { won: number; lost: number; medal: number; score: number }
 interface Kept {
   xp: number;
   /** `stars`: one bit for each goal; `badges`: one for each way it was won (badges.ts), missing in what was kept before there were any; `at`: the stars for each way (badges.ts), `stars` being all of them. */
-  places: Record<string, { stars: number; medal: number; badges?: number; at?: StarsAt; plays: number; best: Best[] }>;
+  places: Record<string, { stars: number; medal: number; badges?: number; at?: StarsAt; plays: number; best: Best[]; worlds?: Record<number, WorldRun> }>;
   relics: string[];
   stats: Counts;
   trophies: Record<string, number>;
@@ -130,6 +131,8 @@ export interface Result {
   goals: boolean[];
   /** Before what the difficulty makes of it. */
   score: number;
+  /** The number of the world that was played. */
+  world?: number;
   time: number;
   relic: boolean;
   counts: Counts;
@@ -198,24 +201,37 @@ export class Progress {
   /** The tier of a deck at its best, from the stars of its place: each is won in its own game. */
   tierOf = (id: DeckId): DeckTier => TIERS[this.all ? 3 : this.starsAt(id)];
   /** The badges of a place, as bits: of before there were any, that of its medal. */
-  badgesAt = (id: PlaceId): number => { const { badges, medal } = this.of(id); return withEasier(badges ?? (medal ? 1 << (medal - 1) : 0)); };
+  badgesAt = (id: PlaceId): number => { const { badges, medal } = this.of(id); return withEasier(badges ?? (medal ? 1 << (medal - 1) : 0)) | manyBits(this.wonWorlds(id)); };
+  /** The worlds of a place one played, by their number. */
+  worlds = (id: PlaceId): Record<number, WorldRun> => this.of(id).worlds ?? {};
+  wonWorlds = (id: PlaceId): number => Object.values(this.worlds(id)).filter((w) => w.won).length;
+  /** The first world not won yet, after `n`; past the last reachable one, the first not won of all. */
+  nextWorld(id: PlaceId, n = 0): number {
+    const all = this.worlds(id);
+    let m = n + 1;
+    while (all[m]?.won) m++;
+    if (m <= lastWorld(all)) return m;
+    let first = 1;
+    while (all[first]?.won) first++;
+    return first;
+  }
   /** How many of a game, or of all. */
   badges = (game?: GameId): number => (game ? placesOf(game) : PLACES).reduce((n, p) => n + countOf(this.badgesAt(p.id)), 0);
   /** Games of one kind played to their end. */
   plays = (game: GameId): number => placesOf(game).reduce((n, p) => n + this.of(p.id).plays, 0);
-  /** Stars still wanted of its game before it opens; 0: it is open. */
-  shut = (p: Place): number => this.all ? 0 : Math.max(0, OPENS[p.rank] - this.stars(p.game));
+  /** A place opens at a difficulty once a world of the one before was won there, or at a harder one. */
+  shut = (p: Place, level: Level = "easy"): boolean => !this.all && p.rank > 0 && this.of(placesOf(p.game)[p.rank - 1].id).medal < MEDALS[level];
   /** The highest difficulty of a game is for who won one of its places at the middle one. */
   hardAt = (game: PlayedId): boolean => this.all || placesOf(game).some((p) => this.of(p.id).medal >= MEDALS.normal);
   /** What is worth playing next in a game: the first open place not won yet, else the first with a star left, else the last. */
-  next(game: PlayedId): Place {
-    const open = placesOf(game).filter((p) => !this.shut(p));
-    return open.find((p) => !this.of(p.id).medal) ?? open.find((p) => this.starsAt(p.id) < 3) ?? open.at(-1)!;
+  next(game: PlayedId, level: Level = "easy"): Place {
+    const open = placesOf(game).filter((p) => !this.shut(p, level));
+    return open.find((p) => this.of(p.id).medal < MEDALS[level]) ?? open.find((p) => this.starsAt(p.id) < 3) ?? open.at(-1)!;
   }
   /** The next one after a place, if it is open. */
-  after = ({ game, rank }: Place): Place | null => {
+  after = ({ game, rank }: Place, level: Level = "easy"): Place | null => {
     const p = placesOf(game)[rank + 1];
-    return p && !this.shut(p) ? p : null;
+    return p && !this.shut(p, level) ? p : null;
   };
   /** The game to propose first: that played last. */
   get going(): PlayedId {
@@ -279,14 +295,19 @@ export class Progress {
 
   add(r: Result, day: string): Gains {
     const quests = this.quests(day), { kept } = this, place = placeOf(r.place), had = this.of(r.place), from = kept.xp, why: [string, number][] = [];
-    const opened = PLACES.filter((p) => this.shut(p) > 0), hard = this.hardAt(place.game), dressed = this.outfits(), tiered = this.tierOn(r.place, r), none = this.tierOf(r.place) === "shut";
+    const opened = PLACES.filter((p) => this.shut(p, r.level)), hard = this.hardAt(place.game), dressed = this.outfits(), tiered = this.tierOn(r.place, r), none = this.tierOf(r.place) === "shut";
     const score = Math.round(r.score * WORTH[r.level]), was = had.best[0]?.score ?? 0, record = score > was;
     const stars = r.goals.map((g) => g && r.won), before = this.starsOn(r.place, r), fresh = stars.map((g, i) => g && !(before >> i & 1)), now = stars.reduce((all, on, i) => on ? all | 1 << i : all, 0), medal = r.won && MEDALS[r.level] > had.medal ? MEDALS[r.level] : 0;
-    const owned = this.badgesAt(r.place), badges = r.won ? badgesOf(r) & ~owned : 0;
+    const owned = this.badgesAt(r.place), worlds = { ...this.worlds(r.place) };
+    if (r.world) {
+      const w = worlds[r.world] ?? { won: 0, lost: 0, medal: 0, score: 0 };
+      worlds[r.world] = r.won ? { won: w.won + 1, lost: w.lost, medal: Math.max(w.medal, MEDALS[r.level]), score: Math.max(w.score, score) } : { ...w, lost: w.lost + 1 };
+    }
+    const badges = r.won ? (badgesOf(r) | manyBits(Object.values(worlds).filter((w) => w.won).length)) & ~owned : 0;
     const relic = !r.relic ? "" : kept.relics.includes(r.place) ? "again" : "new";
     const give = (says: string, n: number) => { if (n) why.push([says, n]), kept.xp += n; };
     kept.places[r.place] = {
-      stars: had.stars | now, at: wonAt(this.waysOf(r.place), now, r), medal: Math.max(had.medal, medal), badges: owned | badges, plays: had.plays + 1,
+      stars: had.stars | now, at: wonAt(this.waysOf(r.place), now, r), medal: Math.max(had.medal, medal), badges: owned | badges, plays: had.plays + 1, worlds,
       best: [...had.best, { score, level: r.level, size: r.size, time: r.time }].sort((a, b) => b.score - a.score).slice(0, MOST),
     };
     kept.last = r.place;
@@ -312,7 +333,7 @@ export class Progress {
     return {
       deck: tier === tiered ? null : { id: r.place, was: tiered, tier, way: { level: r.level, relief: r.relief, size: r.size }, fresh: none },
       score, was, record, stars, fresh, medal, badges, relic, trophies, quests: done, xp: { from, to: kept.xp, why },
-      opened: opened.filter((p) => !this.shut(p)), hard: !hard && this.hardAt(place.game), outfits: this.outfits().filter((o) => !dressed.includes(o)),
+      opened: opened.filter((p) => !this.shut(p, r.level)), hard: !hard && this.hardAt(place.game), outfits: this.outfits().filter((o) => !dressed.includes(o)),
     };
   }
 }

@@ -22,10 +22,12 @@ import { turnPoint } from "@iso-engine/generator/voxelBuilding/model/edges.ts";
 import { planTiles, tileFaces } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace, KitConf, LookConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { tone } from "@iso-engine/generator/voxelBuilding/model/tone.ts";
-import { STEPS, stepsOf } from "../growths.ts";
+import { STEPS, stepsOf, varied } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";
-import { widen } from "./widen.ts";
+import { drawnApart } from "./widen.ts";
+/** The buildings of a world are more than before: more lines may be widened. */
+const ROOM = { room: 4, most: 10 };
 import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 export type Kits = Record<string, KitConf>;
@@ -43,11 +45,25 @@ export interface Grown { made: Made; land: number[] }
 /** The quarter after each of its steps, up to its size, its buildings drawn apart. What finds no room is left out. */
 export function growQuarter(id: QuarterId, seed: number, size: DungeonSize, relief: DungeonRelief): Grown[] {
   const { from, steps } = FIRE_QUARTERS[id], { family, age } = QUARTERS[from];
-  return growSite({ id, age, family, steps: stepsOf(id, steps, seed, false), last: STEPS.fire[size] }, seed, relief);
+  return growSite({ id, age, family, steps: mixedSteps(id, family, stepsOf(id, steps, seed, false), seed), last: STEPS.fire[size] }, seed, relief);
+}
+/** Kinds of the rules of its age that a place does not write: two or three of them come on top, by the seed. */
+export function extras(id: string, { kinds, courts }: Family, steps: readonly { units: string }[], seed: number): string[] {
+  const used = new Set(steps.flatMap((s) => s.units.split(" "))), yards = new Set<string>(Object.values(courts));
+  const age = Math.max(...[...used].filter((u) => !yards.has(u)).map((u) => kinds[u]?.age ?? 0));
+  const left = Object.keys(kinds).filter((k) => !used.has(k) && !yards.has(k) && kinds[k].age === age && !["side", "thing"].includes(kinds[k].how ?? "") && !kinds[k].only && kinds[k].w * kinds[k].d <= 16);
+  const rng = subRng(seed, `extras ${id}`), out: string[] = [];
+  for (let n = 2 + Math.floor(rng() * 2); n && left.length; n--) out.push(...left.splice(Math.floor(rng() * left.length), 1));
+  return out;
+}
+/** The steps of a quarter with its buildings more or less often, and some it does not write. */
+export function mixedSteps<T extends { units: string }>(id: string, family: Family, steps: T[], seed: number, more = true): T[] {
+  const units = varied(id, steps.map((s) => s.units.split(" ")), seed, more ? extras(id, family, steps, seed) : []);
+  return steps.map((s, i) => ({ ...s, units: units[i].join(" ") }));
 }
 export function growSite(growth: Growth, seed: number, relief: DungeonRelief): Grown[] {
   const all = [...grows(growth, seed, relief)], { kinds } = growth.family, things = Object.keys(kinds).filter((k) => kinds[k].how === "thing").map(cap);
-  return widen(all.map((g) => g.made), (name) => things.some((t) => name.startsWith(t))).map((made, i) => ({ made, land: all[i].land }));
+  return drawnApart(all.map((g) => g.made), (name) => things.some((t) => name.startsWith(t)), ROOM).map(({ made }, i) => ({ made, land: all[i].land }));
 }
 function* grows({ id, age, family: own, steps, last }: Growth, seed: number, relief: DungeonRelief): Generator<Grown, void> {
   const family: Family = { ...own, manners: MANNERS };

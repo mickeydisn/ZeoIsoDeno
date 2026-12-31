@@ -15,6 +15,7 @@ The browser is an installed Chrome or Edge (`EDGE_PATH` wins). `<port>`: a `serv
 | `canalSite.ts` | river where the water trials play | imported | not tried |
 | `menuServer.ts` | server of the interface trial page `ui-trial/` | `menuServer.ts [8129]` | not tried |
 | `pageSteps.ts` | any page: named scripts, pictures, errors, overflows | `pageSteps.ts <url> <shots> name=js...` | not tried |
+| `dungeonWifi.sh` | the dungeon games on the Wi-Fi, port 8098 ([skill](../skills/demo-dungeon.md)) | `bash agent-tools/browser-trials/dungeonWifi.sh` | works |
 | `scene/` | drawing alone on a false town: server, measure, pictures, effects | `scene/measure.ts` | not tried |
 
 ## Game, menus, sound

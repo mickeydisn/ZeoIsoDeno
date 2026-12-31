@@ -10,6 +10,7 @@ import { FAR, type Field, fieldTo, follow, middle, tileAt } from "../beasts/fiel
 import { GAME_SIGNS } from "../decks/signs.ts";
 import type { ActionId } from "../decks/types.ts";
 import type { Grid } from "../walk.ts";
+import { facing } from "./facing.ts";
 
 /** Whose goal it is: a game; the great vault; a heart, when life is low. */
 export type Look = ActionId | "vault" | "heart";
@@ -59,8 +60,6 @@ const CELL = 0.17, EACH = 1.7, FIRST = 0.8;
 const ARROWS_AT_ONCE = 8, RUN = 2.5, LOOKS_EACH = 0.2, THERE = 2.2;
 /** Tiles between two points of the way. */
 const POINT = 0.5;
-/** Along the screen. */
-const SIDE = Math.SQRT1_2;
 const DARK = new THREE.Color("#17151f"), WHITE = new THREE.Color("#ffffff");
 type At = { x: number; y: number };
 
@@ -150,7 +149,7 @@ export class Guide {
   /** The sign of a place over it, with a point toward it; `large`: the one that is led to, with a ring on the ground. */
   sign(to: Sought, time: number, large = false): void {
     const { over } = this, { x, y } = to, rows = SIGNS[to.what ?? to.look], size = large ? 0.15 : 0.095, hex = colorOf(to), color = this.color(hex), z = to.z + (large ? 1.75 : 1.5) + 0.1 * Math.sin(time * 4);
-    const put = (u: number, v: number, w: number, c: THREE.Color) => over.add(x + u * size * SIDE, y - u * size * SIDE, z + v * size, w * size, w * size, c, Math.PI / 4);
+    const put = (u: number, v: number, w: number, c: THREE.Color) => over.add(x + u * size * facing.x, y + u * size * facing.y, z + v * size, w * size, w * size, c, Math.atan2(facing.y, facing.x));
     const dots: [number, number][] = [[0, -2.4], ...rows.flatMap((row, j) => [...row].flatMap((on, i): [number, number][] => on === "#" ? [[i - 3, 6 - j]] : []))];
     if (large) dots.push([-1, -1.4], [0, -1.4], [1, -1.4]);
     for (const [u, v] of dots) put(u, v, 1.9, DARK);

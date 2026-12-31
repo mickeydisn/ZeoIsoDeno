@@ -4,7 +4,8 @@ import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.
 import { quarterGraph, quarterRecipe } from "@iso-engine/generator/building/grow/quarters/siteGraph.ts";
 import { deckPack } from "../kits.ts";
 import { DECK_IDS, DECKS, quarterOf, withHosts } from "../web/js/decks/decks.ts";
-import { deal, fill, KINDS_MOST, moreThan } from "../web/js/decks/fill.ts";
+import { deal, fill, goalOf, KINDS_MOST, moreThan } from "../web/js/decks/fill.ts";
+import { surpriseOf } from "../web/js/decks/daily.ts";
 import { ArenaGrowing } from "../web/js/decks/ground.ts";
 import { balanceOf, completeOf, groundOf, needsOf } from "../web/js/decks/needs.ts";
 import { isPlace, placeCells, placeDrawings } from "../web/js/decks/places.ts";
@@ -86,6 +87,15 @@ Deno.test("ages 1, 4 and 7 grow together; the same save gives the same tiles; un
   assertEquals(again.blocks, blocks.slice(0, -1));
 });
 
+Deno.test("two decks of the same game in one arena: both are dealt, grown and seen, each block with its own deck", async () => {
+  const { arena, draw } = await arenaOf(["fire1", "fire3", "feast7"], 31);
+  assert(new Set([...arena.dealt.values()].map((d) => d.deck)).has("fire1") && new Set([...arena.dealt.values()].map((d) => d.deck)).has("fire3"), "both fire decks are dealt");
+  for (const [i, d] of [...arena.dealt.values()].entries()) arena.add({ target: d.target, at: i % 2 ? [8, 6] : null });
+  const houses = arena.stage(draw).houses, decksSeen = new Set(houses.map((h) => h.deck));
+  assert(decksSeen.has("fire1") && decksSeen.has("fire3"), `seen: ${[...decksSeen].join(" ")}`);
+  for (const b of arena.blocks) assertEquals(arena.dealt.get(b.target)?.deck, houses.find((h) => h.target === b.target)?.deck);
+});
+
 Deno.test("an arena that is played has more room than the one that is built, and the same blocks", async () => {
   const { arena, draw } = await arenaOf(["fire3", "haul6", "feast4"], 21);
   let n = 5;
@@ -139,6 +149,25 @@ Deno.test("the three grounds are built on, and a small arena stays small", async
     for (let i = 0; i < 3; i++) fill(arena, rng, draw, Math.min(cap, moreThan(arena.built)), cap);
     assert(arena.built >= LEAST && arena.built <= cap && sizeOf(arena.built) === "small", `${relief}: ${arena.built}`);
   }
+});
+
+Deno.test("a surprise keeps a deck picked three times, its halves differ by slot, and the same save grows the same", async () => {
+  const d: DeckId = "fire2", picked = [d, d, d];
+  const save = surpriseOf(5, DECK_IDS, "easy", picked);
+  assertEquals(save.decks, picked);
+  // (the same deck three times: its halves are drawn by slot, so their union is larger than one half for some seed)
+  assert([...Array(40).keys()].some((i) => deal(picked, gold(picked), i + 1, true).length > deal([d], gold([d]), i + 1, true).length));
+  const grow = async () => {
+    let n = 3;
+    const rng = () => (n = (n * 48271 + 1) % 2147483647) / 2147483647;
+    const arena = new ArenaGrowing({ seed: save.seed, relief: save.relief, decks: save.decks, pieces: save.pieces }), draw = arena.drawings(await kitsOf(save.decks), 0.0015);
+    fill(arena, rng, draw, goalOf("medium", true), mostOf("medium"));
+    groundOf(arena.stage(draw), arena.decks);
+    return JSON.stringify(arena.blocks);
+  };
+  const first = await grow();
+  assert(JSON.parse(first).length >= LEAST, "playable");
+  assertEquals(await grow(), first);
 });
 
 Deno.test("every piece does something, and what the rules say of it is what is written", async () => {

@@ -33,6 +33,8 @@ export interface Wanted {
   seed: number;
   size: DungeonSize;
   relief: DungeonRelief;
+  /** With the faces the fixed camera never sees too: one may look from all sides (behind.ts). Of a dungeon. */
+  whole?: boolean;
 }
 export interface Packed {
   /** The dungeon; null: a place of another game. */
@@ -112,7 +114,7 @@ const MATERIALS: Partial<Record<DungeonId | OutpostPeople, GrowMaterial>> = { ba
 /** How high something stands at `t` (0 to 1) of its appearing: a little too high first. */
 export const grown = (t: number): number => 1 - (1 - t) ** 2 * (1 - 1.9 * t);
 /** How thick the edge of the ground is shown. */
-const EDGE = 1.6;
+export const EDGE = 1.6;
 /** A face reaching this high over its ground stands on it. */
 const OVER = 0.05;
 /** Seconds after the start of a house at which what was there goes: at its first cloud. */
@@ -134,10 +136,10 @@ export function packDungeon({ id, seed, size, relief }: Omit<Wanted, "id"> & { i
 }
 
 /** A step of a dungeon that grows: only its new ground appears, then only what is built or taken away since the step before moves. */
-export function packStep({ id, seed, step, layout }: GrowingDungeon, was?: Stood): { packed: PackedDungeon; stood: Stood } {
+export function packStep({ id, seed, step, layout }: GrowingDungeon, was?: Stood, whole = false): { packed: PackedDungeon; stood: Stood } {
   const steps = STEPS.dungeon, size: DungeonSize = step >= steps.large ? "large" : step >= steps.medium ? "medium" : "small";
   const scene = sceneOf(layout, seed);
-  return packScene(scene, dressDungeon(scene, id, seed, size, FOLK[id].arms, was?.boosts ?? []), { id, seed, size }, MATERIALS[id], was);
+  return packScene(scene, dressDungeon(scene, id, seed, size, FOLK[id].arms, was?.boosts ?? []), { id, seed, size }, MATERIALS[id], was, whole);
 }
 /** The same of an outpost: no beast, no boost. */
 export function packOutpost(o: Outpost, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
@@ -176,9 +178,11 @@ export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, de
   return { packed: { ...packed, grid, arena: arenaOf(stage, decks, grid) }, stood };
 }
 
+/** The sides of a tile, those the fixed camera sees first, and how light the edge of the ground is there. */
+const SIDES = [[-1, 0, 0.62], [0, -1, 0.7], [1, 0, 0.62], [0, 1, 0.7]] as const;
 const isOver = (t: Tile, f: Tile["faces"][number]) => Math.max(...f.pts.map((p) => p[2])) > t.level * LEVEL_Z + OVER;
 
-function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood): { packed: Packed & { id: Id }; stood: Stood } {
+function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood, whole = false): { packed: Packed & { id: Id }; stood: Stood } {
   const { tiles, entrances } = scene, at = new Map(tiles.map((t) => [key(t.x, t.y), t]));
   const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1, w = x1 - x0, h = y1 - y0;
@@ -223,7 +227,7 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
   const position: number[] = [], color: number[] = [], tile: number[] = [], index: number[] = [];
   const add = (pts: V[], rgb: V, x: number, y: number, kind: number, [u, v, foot, when]: readonly number[]) => {
     const n = normalOf(pts);
-    if (n[0] * TO_CAMERA[0] + n[1] * TO_CAMERA[1] + n[2] * TO_CAMERA[2] <= 1e-9) return;
+    if (!whole && n[0] * TO_CAMERA[0] + n[1] * TO_CAMERA[1] + n[2] * TO_CAMERA[2] <= 1e-9) return;
     const lit = shadeFace(rgb, n, DEFAULT_LIGHT), first = position.length / 3;
     for (const p of pts) {
       position.push(p[0] + x + 0.5, p[1] + y + 0.5, p[2]);
@@ -241,12 +245,13 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
     }
     const old = site && was?.over.get(key(t.x, t.y));
     if (old) for (const f of old.faces) add(f.pts as V[], f.color as V, t.x, t.y, KINDS.gone, [t.x + 0.5, t.y + 0.5, old.level * LEVEL_Z, site.at + (site.house ? GOES : 0)]);
-    // the edge of the ground, on the two sides seen
+    // the edge of the ground, on the two sides seen; or on all four, down to one floor
     const [r, g, b] = t.faces[0]?.color ?? [0.4, 0.4, 0.4], top = base - 0.02, dark = (k: number): V => [r * k, g * k, b * k];
-    for (const [dx, k] of [[true, 0.62], [false, 0.7]] as const) {
-      if (at.has(dx ? key(t.x - 1, t.y) : key(t.x, t.y - 1))) continue;
-      const [p, q]: [number, number][] = dx ? [[-0.5, 0.5], [-0.5, -0.5]] : [[-0.5, -0.5], [0.5, -0.5]];
-      add([[...p, top - EDGE], [...q, top - EDGE], [...q, top], [...p, top]], dark(k), t.x, t.y, KINDS.ground, lie);
+    const low = whole ? -EDGE : top - EDGE;
+    for (const [dx, dy, k] of whole ? SIDES : SIDES.slice(0, 2)) {
+      if (at.has(key(t.x + dx, t.y + dy))) continue;
+      const p: [number, number] = [(dx + dy) / 2, (dy - dx) / 2], q: [number, number] = [(dx - dy) / 2, (dy + dx) / 2];
+      add([[...p, low], [...q, low], [...q, top], [...p, top]], dark(k), t.x, t.y, KINDS.ground, lie);
     }
   }
   const packed = { id, seed, size, position: new Float32Array(position), color: new Uint8Array(color), tile: new Float32Array(tile), index: new Uint32Array(index), grid, boosts, start, puffs, built, shown: built + BEASTS, box: { x0, x1, y0, y1 } };

@@ -3,7 +3,7 @@
  * the drawings of two quarters of the game. Each workshop and each store is told with its tiles. Pure: the kits are given.
  */
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type Kits, laySite, type Stand } from "../fire/stage.ts";
+import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type Kits, laySite, mixedSteps, type Stand } from "../fire/stage.ts";
 import { AROUND, type OutpostStage } from "../outpost.ts";
 import { stepsOf } from "../growths.ts";
 import { HAUL_PLACES, haulFamily, lastOf, type HaulId } from "./places.ts";
@@ -19,7 +19,7 @@ export interface HaulStage extends OutpostStage {
 }
 
 export const growHaul = (id: HaulId, seed: number, size: DungeonSize, relief: DungeonRelief): Grown[] =>
-  growSite({ id, age: HAUL_PLACES[id].age, family: haulFamily(id), steps: stepsOf(id, HAUL_PLACES[id].steps, seed, true), last: lastOf(id, size) }, seed, relief);
+  growSite({ id, age: HAUL_PLACES[id].age, family: haulFamily(id), steps: mixedSteps(id, haulFamily(id), stepsOf(id, HAUL_PLACES[id].steps, seed, true), seed, false), last: lastOf(id, size) }, seed, relief);
 
 /** What the workshops draw, and past it what the stores do. */
 export function haulDrawings(id: HaulId, kits: Kits): Drawings {

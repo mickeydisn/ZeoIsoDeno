@@ -89,7 +89,8 @@ export function planOf(g: Grand, night: number, rng: () => number): Plan {
   if (runs.feast) {
     let all = 0;
     for (const { block, n } of having("guests").map((h) => ({ h, r: rng() })).sort((a, b) => a.r - b.r).map((o) => o.h)) {
-      const lives = Math.min(n, LIMITS.sleep, LIMITS.guests - all);
+      // (a surprise: half the guests of each home, round up)
+      const lives = Math.min(g.thrown ? Math.ceil(n / 2) : n, LIMITS.sleep, LIMITS.guests - all);
       if (lives > 0) homes.push({ block, ...block.door, lives }), all += lives;
     }
     for (const { block, n } of spread(having("hides"), LIMITS.hides, rng)) {

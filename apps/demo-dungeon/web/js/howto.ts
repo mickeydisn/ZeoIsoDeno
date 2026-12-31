@@ -91,4 +91,4 @@ export const howToGrand = (): HTMLElement => h("ul", { class: "how" }, ...([
 ] as Line[]).map(line));
 /** `all`: what is special to the place too. */
 export const howTo = (p: Place, pick: Choice, all: boolean): HTMLElement =>
-  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));
+  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), pick.behind ? line(["eye", "Sur l’épée : une touche frappe l’ennemi proche, et la vue se tourne vers lui ; glisser à gauche ou à droite tourne la vue, en haut ou en bas l’incline un peu. Au milieu : de haut en bas pour la hauteur, à deux doigts pour le zoom", "#a9c9dd"]) : line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));

@@ -187,3 +187,9 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .blow:has(.tool) { flex-direction: column; gap: 0; }
 .blow .tool { display: block; font-size: 38px; line-height: 1; }
 .blow .tool + small { display: block; margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 1.05; }
+/* seen from behind: the two buttons side by side; the sign of the blow goes with the thumb that turns the view */
+.world[data-behind] { --blow: 98px; }
+.world[data-behind] .blow.roll { right: calc(var(--right) + var(--blow) + 20px); bottom: calc(var(--bottom) + 14px); }
+.world[data-behind] .blow .glyph { translate: var(--x, 0) var(--y, 0); }
+@media (max-width: 680px) { .world[data-behind] .hero { left: calc(var(--left) + 4px); width: calc(100vw - 234px); max-width: 260px; transform: none; } .world[data-behind] .boosts { justify-content: flex-start; } }
+@media (max-height: 480px) { .world[data-behind] { --blow: 86px; } }

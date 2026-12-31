@@ -80,6 +80,12 @@ export interface ArenaSave {
   complete: boolean;
   /** The best score of each level in « La Grande Arène ». */
   best: Partial<Record<"easy" | "normal" | "hard", number>>;
+  /** Runs won and lost, and the difficulties it was won at: its badges. */
+  wins?: number;
+  losses?: number;
+  medals?: ("easy" | "normal" | "hard")[];
+  /** A surprise that was kept as it was: it asks for one star, as a thrown one. */
+  thrown?: true;
   /** A small photograph, as an address. */
   photo?: string;
   made: number;
@@ -96,6 +102,8 @@ export interface ArenaGround {
   /** The streets, the dry grass and plants, by cell. */
   ways: number[];
   grass: number[];
+  /** A surprise: its goals and its night are halved (grand/limits.ts, contest.ts). */
+  thrown?: true;
   /** Outside, in the middle of the way out. */
   out: { x: number; y: number };
   /** What there is to look at, as it is framed to be looked at. */

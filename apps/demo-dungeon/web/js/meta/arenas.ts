@@ -1,7 +1,6 @@
 /** The arenas that were built, with their best scores and a small photograph. Apart from the progress: they are large. */
 import type { Level } from "../beasts/hero.ts";
-import { arenasOf, isOfDay } from "../decks/daily.ts";
-import type { ArenaSave, DeckId } from "../decks/types.ts";
+import type { ArenaSave } from "../decks/types.ts";
 import { LEVEL_IDS } from "./badges.ts";
 import type { Store } from "./progress.ts";
 
@@ -21,23 +20,14 @@ function sound(v: unknown): v is ArenaSave {
     Array.isArray(a.blocks) && a.blocks.every((b) => !!b && text(b.target) && (b.at === null || Array.isArray(b.at) && b.at.length === 2 && b.at.every(num)));
 }
 
-interface Day { day: string; all: boolean; level: Level; own: string; arenas: ArenaSave[] }
-const isDay = (v: unknown): v is Day => {
-  const d = v as Day | null;
-  return !!d && text(d.day) && typeof d.all === "boolean" && text(d.level) && text(d.own) && Array.isArray(d.arenas) && d.arenas.every(sound);
-};
-
 export class Arenas {
   private all: ArenaSave[] = [];
-  /** Those of the day, with their best scores, and the decks they were thrown from: one set a level for what was won, others with all unlocked, that looked at last first. */
-  private days: Day[] = [];
   /** The level the arenas are thrown at. */
   private at: Level = "normal";
   constructor(private store: Store) {
     try {
       const had = JSON.parse(store.getItem(ARENAS) ?? "null");
       if (Array.isArray(had?.arenas)) this.all = had.arenas.filter(sound);
-      if (Array.isArray(had?.days)) this.days = had.days.filter(isDay);
       if (LEVEL_IDS.includes(had?.level)) this.at = had.level;
     } catch { /* it cannot be read: none */ }
   }
@@ -46,7 +36,7 @@ export class Arenas {
     const out = [...this.all].sort((a, b) => a.made - b.made);
     for (let i = 0;; i++) {
       try {
-        this.store.setItem(ARENAS, JSON.stringify({ level: this.at, days: this.days, arenas: out }));
+        this.store.setItem(ARENAS, JSON.stringify({ level: this.at, arenas: out }));
         return this.all = out, true;
       } catch { /* private mode, quota */ }
       while (i < out.length && !out[i].photo) i++;
@@ -63,14 +53,15 @@ export class Arenas {
   }
   /** Newest first. */
   list = (): ArenaSave[] => [...this.all].sort((a, b) => b.made - a.made);
-  /** Those of that day at that level, for who has these decks there: they change with a new deck, as long as none was played. `all`: with all unlocked, others, apart. */
-  today(day: string, own: readonly DeckId[], level: Level, all = false): ArenaSave[] {
-    const is = (d: Day) => d.day === day && d.all === all && d.level === level;
-    const has = own.join(), had = this.days.find(is), keeps = had && (had.own === has || had.arenas.some((a) => Object.keys(a.best).length));
-    if (keeps && had === this.days[0]) return had.arenas;
-    const now = keeps ? had : { day, all, level, own: has, arenas: arenasOf(day, own, level) };
-    this.days = [now, ...this.days.filter((d) => d.day === day && !is(d))], this.save();
-    return now.arenas;
+  /** A surprise is played once: it is kept among one's arenas, as thrown (same id), the newest first. When they are all there, the oldest thrown one makes room; none thrown, it is not kept. */
+  played(a: ArenaSave): void {
+    if (this.all.some((o) => o.id === a.id)) return;
+    if (this.all.length >= MOST_ARENAS) {
+      const old = this.all.filter((o) => o.thrown).sort((x, y) => x.made - y.made)[0];
+      if (!old) return;
+      this.all = this.all.filter((o) => o !== old);
+    }
+    this.all.push({ ...a, thrown: true, made: Math.max(Date.now(), ...this.all.map((o) => o.made + 1)) }), this.save();
   }
   /** A new one, or one that was changed (same id). */
   keep(a: ArenaSave): Keeping {
@@ -87,15 +78,19 @@ export class Arenas {
   remove(id: string): void {
     this.all = this.all.filter((o) => o.id !== id), this.save();
   }
-  /** Keeps the score if it is the best of that arena at that level; true: it is a record. */
-  best(id: string, level: Level, score: number): boolean {
-    const a = [...this.all, ...this.days.flatMap((d) => d.arenas)].find((o) => o.id === id);
-    if (!a || score <= (a.best[level] ?? 0)) return false;
-    return a.best = { ...a.best, [level]: score }, this.save(), true;
+  /** A night was played there: won or lost is counted, and the score kept if it is the best of that level; true: it is a record. */
+  best(id: string, level: Level, score: number, won = false): boolean {
+    const all = this.all.filter((o) => o.id === id);
+    if (!all.length) return false;
+    const record = score > (all[0].best[level] ?? 0);
+    for (const a of all) {
+      if (won) a.wins = (a.wins ?? 0) + 1, a.medals = [...new Set([...(a.medals ?? []), level])];
+      else a.losses = (a.losses ?? 0) + 1;
+      if (record) a.best = { ...a.best, [level]: score };
+    }
+    return this.save(), record;
   }
-  /** Whether that arena of the day was not played yet, at any level. */
-  fresh = (a: ArenaSave): boolean => isOfDay(a) && !this.days.some((d) => d.arenas.some((o) => o.seed === a.seed && Object.keys(o.best).length));
   clear(): void {
-    this.all = [], this.days = [], this.save();
+    this.all = [], this.save();
   }
 }

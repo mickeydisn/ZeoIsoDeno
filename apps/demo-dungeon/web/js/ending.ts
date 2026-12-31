@@ -3,7 +3,7 @@
 import { h } from "../../../../libs/web/dom.ts";
 import { DECKS } from "./decks/decks.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./decks/signs.ts";
-import { namesOf, saysOfWay } from "./meta/badges.ts";
+import { namesOf, saysOfWay, bitOf, MANY } from "./meta/badges.ts";
 import { type Gains, levelOf, MEDAL_NAMES, titleOf } from "./meta/progress.ts";
 import type { Goal } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
@@ -56,6 +56,13 @@ function deckPrize({ id, tier, way, fresh }: NonNullable<Gains["deck"]>, prize: 
   return prize(`deck tier${["bronze", "silver", "gold"].indexOf(tier) + 1}`, GAME_SIGNS[game].glyph, fresh ? `Nouveau deck : ${name}` : `Deck ${TIER_NAMES[tier].toLowerCase()} : ${name}`, saysOfWay(way));
 }
 
+/** The card of a trial, of which nothing is kept. */
+export function trialCard(won: boolean, name: string, says: string, act: Pick<EndActions, "again" | "menu">): HTMLElement {
+  const button = (look: string, sign: string, label: string, press: () => void) => h("button", { type: "button", class: look, onclick: press }, glyph(sign), h("span", {}, label));
+  return h("div", { class: `final ${won ? "won" : "lost"}`, attrs: { role: "dialog", "aria-label": name } },
+    h("h1", {}, name), h("p", {}, says), h("div", { class: "acts" }, button("main", "redo", "Rejouer", act.again), button("", "house", "Menu", act.menu)));
+}
+
 /** The card, made anew for each end. */
 export function endCard({ won, name, says, goals, gains }: Ending, act: EndActions): HTMLElement {
   let when = FIRST;
@@ -72,6 +79,7 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
   const prize = (look: string, sign: string, what: string, of: string) => late(h("div", { class: `prize ${look}` }, glyph(sign), h("div", {}, h("b", {}, what), h("small", {}, of))), "prize");
   const level = levelOf(gains.xp.to).level, up = level > levelOf(gains.xp.from).level;
   const prizes = [
+    ...MANY.flatMap((n, i) => gains.badges & bitOf(3, i) ? [prize("badge", "cup", `Badge ${n} monde${n > 1 ? "s" : ""}`, "Mondes gagnés ici")] : []),
     ...namesOf(gains.badges).map(({ axis, i, name }) => axis.id === "level" ? prize(`tier${i + 1}`, "medal", `Badge ${name}`, `Médaille ${["de bronze", "d’argent", "d’or"][i]}`) : prize("badge", axis.glyph, `Badge ${name}`, axis.name)),
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
     ...(gains.deck ? [deckPrize(gains.deck, prize)] : []),
@@ -88,6 +96,6 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
     h("div", { class: "gain-xp" }, xpBar(gains.xp.from, gains.xp.to, act.tell, 0.7), h("small", {}, `+${gains.xp.to - gains.xp.from} XP`)),
     ...(prizes.length ? [h("div", { class: "prizes" }, ...prizes)] : []),
     h("div", { class: "acts" },
-      ...(act.next ? [button("main", "play", "Suivant", act.next), button("", "redo", "Rejouer", act.again)] : [button("main", "redo", "Rejouer", act.again)]),
+      ...(won && act.next ? [button("main", "play", "Monde suivant", act.next), button("", "redo", "Rejouer", act.again)] : [button("main", "redo", "Réessayer ce monde", act.again), ...(act.next ? [button("", "play", "Monde suivant", act.next)] : [])]),
       button("", "house", "Menu", act.menu)));
 }

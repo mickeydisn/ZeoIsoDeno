@@ -9,7 +9,7 @@ against the clock), « La grande fête » (wake a quarter at night and lead it t
 - On this computer: `deno task start`, then open http://localhost:8090/demo-dungeon/
 - On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/, written by `pages.ts` on the branch `gh-pages`,
   only when the user asks: [how](../../agent-tools/skills/publish-dungeon-page.md).
-- Alone, also for a phone of the same wifi: `deno task demo-dungeon` (port 8097)
+- For a phone of the same Wi-Fi: `bash agent-tools/browser-trials/dungeonWifi.sh` (port 8098, [how](../../agent-tools/skills/demo-dungeon.md)). Alone: `deno task demo-dungeon` (port 8097)
 
 Each creation throws another seed. Once the place is made and while it still appears, the button says « Finir le terrain » and shows all of it at once; then the same button says « C’est parti » and puts the player before the south gate.
 The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
@@ -28,6 +28,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/scene.ts`: the picture, by the graphics card (the dungeons are in no sheet of the game), the appearing, what is
   seen through before the player.
 - `web/js/player.ts`: the player of the game, from the Voxel Rigger. `web/js/controls.ts`: keys and fingers.
+- `web/js/behind.ts`: the bonus « 3e personne » at the bottom of the first page, a trial: a small dungeon with the camera behind the player. Its place is packed with all its faces (`Wanted.whole`); no score of it is kept. How high and how far that camera is never change by themselves, only by a hand in the middle of the window, and are kept (`Sight`); `web/js/finish.ts` softens its edges and adds the soft shadows (a switch in the settings); what comes between is seen through (`FRAGMENT` in scene.ts). `web/js/shared/facing.ts`: where the right of the screen is on the ground, for the signs.
 - `web/js/beasts/`: the beasts. `catalog.ts` who lives where, their attack animations, emojis and colours; `field.ts` the
   distances to the player from every tile, spread once for all of them; `minds.ts` when and
   how each fights, `moves.ts` the library of what they do, `tools.ts` what both share; `arena.ts` where
@@ -57,8 +58,9 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 
 ## The progress
 
-- Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs. The stars of a game open its next places (`OPENS`).
-- Nine badges for each place (`badges.ts`): three difficulties, three grounds, three sizes. A won run gives the three of its choice and those under them. The stars too are kept by way (`starsOn`): the harder holds the easier. The menus show which one has.
+- Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs.
+- Each place has worlds, numbered (`worlds.ts`): a number gives the same map each time, its size (medium or large), its ground (rough or steep) and how often each building comes (`varied` in `growths.ts`). The sheet lists the worlds not won, up to the tenth one not won (never further); a tap on the title shows all of them, and the list scrolls sideways around the chosen world. What was won and lost is kept by world. A place opens at a difficulty once a world of the one before was won there.
+- Ten badges for each place (`badges.ts`): three difficulties, two grounds, two sizes, and 1, 5 and 10 worlds won. The harder holds the easier.
 - The hard difficulty of a game opens once one of its places was won in normal, and its points count half as much again (`WORTH`).
 - The three best scores of each place are kept, and the best is to be beaten.
 - A relic is hidden in each place, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 36 to find.
@@ -68,8 +70,8 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 ## « Mes belles arènes »
 
 - The stars of a place give its deck: one star bronze, two silver, three gold (`tierOn` a way, `tierOf` at its best). The end card says so.
-- Two pages: « La Grande Arène » to play (a surprise, three arenas of the day, one's own), « Mes belles arènes » to build (the decks one has, a new one, at most 24 of one's own, each with its games, its highest difficulty, its ground and its size). No deck is lent: the arenas that are thrown take only those one has, at the difficulty chosen on the page.
-- Decks: 3 or 4, one a game; 18 kinds at most are dealt. Those of the Donjon and the Mission bring the own buildings of their place (`places.ts`).
+- Two pages: « La Grande Arène » to play (« Arène surprise » with the decks picked, then one's own as square cells), « Mes belles arènes » to build. A surprise is kept among one's arenas once played (`meta/arenas.ts` `played`), and can be deleted. Each arena counts what was won and lost, and has a badge for each difficulty won.
+- Decks: 3 or 4, all different (two of one game allowed); 18 kinds at most are dealt. Those of the Donjon and the Mission bring the own buildings of their place (`places.ts`).
 - Building: « Par cartes » (three a turn, one answers what is lacking) or « À la main » (all the pieces, to the flag one plants); « Compléter au hasard » takes
   the arena up one size over what stands. 8 to 48 buildings: small, medium from 20, large from 32. Complete once all is ticked, then « Terminer ».
   An arena left half way is kept as it is. Changing an arena clears its records, after asking.

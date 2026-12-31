@@ -1,16 +1,13 @@
 /// <reference lib="dom" />
-/** The card of an arena in the menus: with the pictures of its decks, or its photograph if one built it; and what can be done with it. */
+/** The cell of an arena in the menus, square as a place: the pictures of its decks, its difficulty and the games won; and what can be done with it. */
 import { h } from "../../../../../libs/web/dom.ts";
-import { glyph, points } from "../ending.ts";
+import { glyph } from "../ending.ts";
 import { picture } from "../icons.ts";
 import { type Arenas } from "../meta/arenas.ts";
-import { AXES, LEVEL_IDS, RELIEFS } from "../meta/badges.ts";
-import { GAMES } from "../meta/places.ts";
+import { LEVEL_IDS } from "../meta/badges.ts";
 import type { Progress } from "../meta/progress.ts";
-import { DECKS } from "./decks.ts";
 import { topOf } from "./rights.ts";
-import { GAME_SIGNS } from "./signs.ts";
-import { type ArenaSave, type ArenaSize, type DeckId, sizeOfSave } from "./types.ts";
+import { type ArenaSave, type ArenaSize } from "./types.ts";
 
 /** What the screens of the arenas need of the menus. */
 export interface Menu {
@@ -27,33 +24,48 @@ export interface ArenaActs {
   play(save: ArenaSave): void;
 }
 export const SIZE_NAMES: Record<ArenaSize, string> = { small: "Petite", medium: "Moyenne", large: "Grande" };
-const bestOf = (a: ArenaSave) => Math.max(0, ...Object.values(a.best));
 
-/** The games that are mixed there, by their signs. */
-export const gamesRow = (decks: readonly DeckId[]): HTMLElement => h("span", { class: "mix", attrs: { role: "img", "aria-label": decks.map((d) => GAMES[DECKS[d].game].short).join(", ") } },
-  ...decks.map((d) => h("i", { style: { "--sign": GAME_SIGNS[DECKS[d].game].color } }, glyph(GAME_SIGNS[DECKS[d].game].glyph))));
+/** How often it was won and lost. */
+export const runsOf = (a: Pick<ArenaSave, "wins" | "losses">): string => {
+  const won = a.wins ?? 0, lost = a.losses ?? 0;
+  return won || lost ? `${won} gagnée${won > 1 ? "s" : ""} · ${lost} perdue${lost > 1 ? "s" : ""}` : "Pas encore jouée";
+};
+/** Its badges, one a difficulty; the harder holds the easier. */
+export const medalsRow = (a: Pick<ArenaSave, "medals">): HTMLElement => {
+  const top = Math.max(-1, ...(a.medals ?? []).map((l) => LEVEL_IDS.indexOf(l)));
+  return h("span", { class: "won-at", attrs: { role: "img", "aria-label": `${top + 1} badges sur ${LEVEL_IDS.length}` } }, ...LEVEL_IDS.map((l, i) => h("i", { class: i <= top ? "has" : "" }, picture(l))));
+};
+/** The games won there, as a trophy with the number: the same sign on the cards of the places and of the arenas. */
+export const trophySign = (won: number): HTMLElement =>
+  h("span", { class: "trophy-sign", attrs: { role: "img", "aria-label": `${won} gagné${won > 1 ? "s" : ""}` } }, glyph("cup"), String(won));
 /** A photograph in a white frame. */
 export const postcard = (name: string, photo: string, says: string): HTMLElement =>
   h("figure", { class: "postcard" }, h("img", { src: photo, alt: `Photo de ${name}`, draggable: false }), h("figcaption", {}, h("b", {}, name), h("small", {}, says)));
-/** The pictures of its decks, side by side. */
-const strip = (decks: readonly DeckId[]) => h("span", { class: "views" }, ...decks.map((d) => h("img", { src: `img/${d}.png`, alt: "", loading: "lazy", draggable: false })));
 /** A field for a name, and what to do with it. */
 export function nameField(name: string): HTMLInputElement {
   // (its letters are no keys of the games)
   return h("input", { class: "name-field", value: name, onkeydown: (e: Event) => e.stopPropagation(), attrs: { type: "text", maxlength: "30", "aria-label": "Nom de l’arène" } }) as HTMLInputElement;
 }
 
-/** An arena, over the whole width: its picture with its games, and how hard, on what ground and how large it is. */
-export function arenaCard(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress): HTMLElement {
-  const best = bestOf(a), top = a.level ?? topOf(a, progress), size = sizeOfSave(a), level = LEVEL_IDS.findIndex((l) => l === top);
-  const says = !a.complete ? "À finir" : best ? `Record ${points(best)}` : top ? "Prête à jouer" : "Il manque des étoiles";
-  const fact = (what: string, sign: HTMLElement, name: string) => h("span", {}, sign, h("small", {}, what), h("b", {}, name));
-  return menu.button(`arena-card${top ? "" : " shut"}`, () => acts.play(a),
-    h("span", { class: "view" }, a.photo ? h("img", { src: a.photo, alt: "", draggable: false }) : strip(a.decks), gamesRow(a.decks), h("span", { class: "tell" }, h("b", {}, a.name), h("small", {}, says)), glyph(!a.complete ? "hammer" : top ? "play" : "lock")),
-    h("span", { class: "facts-row" },
-      fact(a.level ? "Difficulté" : "Difficulté max", top ? picture(top) : glyph("lock"), top ? AXES[0].all[level].name : "Aucune"),
-      fact("Terrain", picture(a.relief === "gentle" ? "flat" : a.relief), RELIEFS.find((r) => r.id === a.relief)?.name ?? "Plat"),
-      fact("Taille", picture(size), SIZE_NAMES[size])));
+/** An arena as a square cell, as a place is: one small picture per deck (a game may come twice), its name, the difficulties won and the trophy of the games won. */
+export function arenaCell(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress): HTMLElement {
+  const top = a.level ?? topOf(a, progress);
+  return menu.button(`card arena-cell${top ? "" : " shut"}`, () => acts.play(a),
+    h("span", { class: "view" }, h("span", { class: "decks-of" }, ...a.decks.map((d) => h("img", { src: `img/${d}.png`, alt: "", loading: "lazy", draggable: false }))), trophySign(a.wins ?? 0)),
+    h("b", {}, a.name), a.medals?.length ? medalsRow(a) : null);
+}
+/** Deleted on the second press: the first one asks, as the settings do. */
+export function removeAct(a: Pick<ArenaSave, "id">, menu: Menu, arenas: Arenas): HTMLButtonElement {
+  let sure = false;
+  const says = h("span", {}, "Supprimer");
+  const b = menu.button("danger", () => {
+    if (!sure) {
+      sure = true, b.className = "danger sure", says.textContent = "Supprimer, pour de bon ?";
+      return;
+    }
+    arenas.remove(a.id), menu.close(), menu.redraw();
+  }, glyph("trash"), says);
+  return b;
 }
 /** What one can do with an arena one built, besides playing it. */
 export function ownActs(a: ArenaSave, menu: Menu, arenas: Arenas, acts: Pick<ArenaActs, "build">): Node[] {
@@ -61,11 +73,8 @@ export function ownActs(a: ArenaSave, menu: Menu, arenas: Arenas, acts: Pick<Are
     const field = nameField(a.name);
     menu.sheet("Renommer", field, menu.button("main", () => (arenas.rename(a.id, field.value), menu.close(), menu.redraw()), glyph("check"), h("span", {}, "Garder ce nom")));
   };
-  const remove = () => menu.sheet("Supprimer ?", h("p", {}, `« ${a.name} » sera perdue, avec ses records.`),
-    menu.button("danger sure", () => (arenas.remove(a.id), menu.close(), menu.redraw()), glyph("trash"), h("span", {}, "Oui, supprimer")),
-    menu.button("", () => menu.close(), h("span", {}, "Non, garder")));
   return [
     ...(a.complete ? [] : [menu.button("main go", () => acts.build(a), glyph("hammer"), h("span", {}, "Continuer à construire"))]),
-    h("div", { class: "row own-acts" }, a.complete ? menu.button("", () => acts.build(a), h("span", {}, "Changer")) : null, menu.button("", rename, h("span", {}, "Renommer")), menu.button("danger", remove, h("span", {}, "Supprimer"))),
+    h("div", { class: "row own-acts" }, a.complete ? menu.button("", () => acts.build(a), h("span", {}, "Changer")) : null, menu.button("", rename, h("span", {}, "Renommer")), removeAct(a, menu, arenas)),
   ];
 }

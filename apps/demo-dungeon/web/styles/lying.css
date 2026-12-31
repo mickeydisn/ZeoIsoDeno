@@ -31,7 +31,7 @@
   .page { grid-area: 1 / 2 / -1 / 3; padding: max(14px, var(--top)) var(--right) 18px 8px; background: rgba(0, 0, 0, .16); }
   .col, .app:not([data-game=""]) .col { max-width: 860px; }
   /* the first page is seen whole: the arena on the left, the games on the right */
-  .col:has(> .games) { height: 100%; max-height: 640px; min-height: 300px; margin: auto; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px 14px; }
+  .col:has(> .games) { height: 100%; max-height: 640px; min-height: 300px; margin: auto; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px 14px; }
   .front { grid-row: 1 / -1; min-height: 0; }
   .col h2.win { margin: 0; font-size: 14px; }
   .games, .front ~ .games { grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr; gap: 10px; min-height: 0; }
@@ -50,7 +50,8 @@
   :root { --bottom: max(14px, env(safe-area-inset-bottom)); }
   .topbar .sq, .build-ui .sq { width: 46px; height: 46px; min-height: 46px; }
   .front h1 { font-size: 22px; } .front p { font-size: 13px; }
-  .game small, .game.mine .share { display: none; }
+  .game small, .game.mine .share, .bonus small { display: none; }
+  .bonus { min-height: 40px; padding: 4px 12px 4px 6px; } .bonus .sign { width: 30px; height: 30px; }
   .game b, .game.mine b { font-size: 15px; }
   .game .sign { top: 6px; left: 6px; padding: 5px; border-radius: 10px; }
   .front ~ .games .game { padding: 4px 9px 7px; }

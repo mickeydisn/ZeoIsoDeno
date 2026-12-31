@@ -43,9 +43,13 @@ export interface Sum { score: number; won: boolean; by: Record<ActionId, number>
 export const POINTS = { fire: 200, order: 300, loot: 200, nest: 200, boss: 1000, guest: 40, extra: 1, lock: 150, vault: 1000 };
 /** The night: seconds, so many more for each block, at most; more where there is a vault. */
 export const NIGHT = { least: 240, block: 4, most: 420, vault: 45 };
-export const nightOfBlocks = (blocks: number): number => Math.min(NIGHT.most, NIGHT.least + NIGHT.block * blocks);
+/** A surprise (thrown) has half of the night, as it has half of the goals. */
+export const nightOfBlocks = (blocks: number, thrown = false): number => {
+  const full = Math.min(NIGHT.most, NIGHT.least + NIGHT.block * blocks);
+  return thrown ? Math.ceil(full / 2) : full;
+};
 /** What begins where in an arena, the same each time. */
-export const plansOf = (g: Grand, seed: number): Plan => planOf(g, nightOfBlocks(g.blocks.length), subRng(seed, "grand plan"));
+export const plansOf = (g: Grand, seed: number): Plan => planOf(g, nightOfBlocks(g.blocks.length, g.thrown), subRng(seed, "grand plan"));
 /** Seconds after a thing done within which the next one adds to the factor. */
 const CHAIN = 30;
 /** Tiles a second; seconds a blow throws the hero, and it shows it. */
@@ -117,7 +121,7 @@ export class Contest {
   constructor(made: Packed, readonly level: Level = "normal", seed: number = made.seed, book: Book = { items: {}, recipes: {} }) {
     const g = this.grand = groundOf(made), runs = g.decks;
     this.rng = subRng(seed, "grand");
-    this.clock = nightOfBlocks(g.blocks.length);
+    this.clock = nightOfBlocks(g.blocks.length, g.thrown);
     const plan = this.plan = plansOf(g, seed);
     this.awake = Object.fromEntries(ACTIONS.map((a) => [a, !!runs[a]])) as Record<ActionId, boolean>;
     this.arena = new Arena(g.dungeon.fought, level, runs.dungeon ? FOLK[g.dungeon.id].twist.id : null, lurk(plan));
@@ -134,7 +138,7 @@ export class Contest {
     this.hero = { x, y, z: this.ground(x, y), look: Math.PI / 2, life: 1 };
     this.night = nightOf(this);
     this.vault = vaultOf(this, subRng(seed, "grand vault"));
-    if (this.vault) this.clock += NIGHT.vault;
+    if (this.vault) this.clock += g.thrown ? Math.ceil(NIGHT.vault / 2) : NIGHT.vault;
     this.button = buttonOf(this);
     this.goals = goalsOf(this);
     this.aim = aimOf(this, this.goals);

@@ -3,7 +3,7 @@
 import type { Drawings, Kits } from "../fire/stage.ts";
 import type { Book } from "../haul/book.ts";
 import { type Packed, packArena, type Stood } from "../pack.ts";
-import { fill, moreThan } from "./fill.ts";
+import { fill, goalOf, moreThan } from "./fill.ts";
 import { ArenaGrowing } from "./ground.ts";
 import { balanceOf, type Need, needsOf, type Shine, shineOf } from "./needs.ts";
 import { type Shot, shotOf } from "./shots.ts";
@@ -19,6 +19,8 @@ const TINY = 0.0015, FINE = 0.0006, SHOT = 184;
 
 const tell = (t: ArenaTold, move: Transferable[] = []) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(t, move);
 let arena: ArenaGrowing, draw: Drawings, was: { stood: Stood; step: number } | undefined, turn = 0, cap = mostOf();
+/** A surprise (thrown from its size): its blocks are fewer. */
+let surprise = false;
 /** Blocks that stood before each change: one step back takes a whole throw away. */
 let steps: number[] = [];
 /** It is played, not built. */
@@ -32,7 +34,7 @@ function show(): void {
 }
 function thrown(size: ArenaSize | number): void {
   let s = arena.seed + ++turn * 7919;
-  fill(arena, () => (s = (s * 48271) % 2147483647) / 2147483647, draw, typeof size === "number" ? Math.min(cap, size) : size, cap);
+  fill(arena, () => (s = (s * 48271) % 2147483647) / 2147483647, draw, typeof size === "number" ? Math.min(cap, size) : goalOf(size, surprise), cap);
 }
 async function open({ save, from, played: plays }: Extract<ArenaAsk, { open: unknown }>["open"]): Promise<void> {
   const packs = await Promise.all(from.map(async (address) => {
@@ -43,7 +45,7 @@ async function open({ save, from, played: plays }: Extract<ArenaAsk, { open: unk
   const kits: Kits = Object.assign({}, ...packs.map((p) => p.kits));
   // (the deck of the deliveries brings the recipes of the rules)
   for (const { book } of packs) if (book) tell({ book });
-  was = undefined, turn = 0, played = !!plays, cap = mostOf(save.most), steps = [], arena = new ArenaGrowing(save).grow(save.blocks), draw = arena.drawings(kits, TINY);
+  was = undefined, turn = 0, played = !!plays, cap = mostOf(save.most), steps = [], surprise = save.size !== undefined, arena = new ArenaGrowing(save).grow(save.blocks), draw = arena.drawings(kits, TINY);
   if (save.size && !save.blocks.length) thrown(save.size);
   show();
   if (played) return;
@@ -67,7 +69,7 @@ self.onmessage = async ({ data }: MessageEvent<ArenaAsk>) => {
     } else if ("undo" in data) {
       const to = steps.pop() ?? arena.blocks.length - 1;
       while (arena.blocks.length > Math.max(0, to)) arena.undo();
-    } else steps.push(arena.blocks.length), thrown(moreThan(arena.built));
+    } else steps.push(arena.blocks.length), thrown(moreThan(arena.built, surprise));
     show();
   } catch (e) {
     // (what is thrown in an async handler never reaches `onerror` by itself)

@@ -25,6 +25,9 @@ export * from "./arenaTypes.ts";
 /** What a fight asks of a dungeon. */
 export type Fought = Pick<Packed, "seed" | "size" | "grid" | "start" | "boosts"> & { id: DungeonId; built?: number };
 
+/** Tiles beyond its reach a near blow still goes for a beast. */
+const LUNGE = 1.3;
+
 export class Arena {
   readonly folk: Folk;
   readonly grid: Grid;
@@ -57,12 +60,16 @@ export class Arena {
   private safe = 0;
   /** Seconds a strike asked for is kept until the one before is over. */
   private asked = 0;
+  private sure = false;
   /** Where the dodge began, whether it already was a fine one, and the beast it made a fool of (-1: none). */
   private left: Spot = { x: 0, y: 0 };
   private fine = false;
   private fooled: number | null = null;
   /** A blow was dodged at the last moment, in this very step. */
   evaded = false;
+  /** The one the blow is for, if it was given one (`foeOf`); the one a blow just touched (`touched`). */
+  aimed: Beast | null = null;
+  private met: Beast | null = null;
   /** Beasts a charged blow ended. */
   smashed = 0;
   private wary = 0;
@@ -93,7 +100,7 @@ export class Arena {
   reset(): void {
     this.shots = [], this.zones = [], this.bits = [], this.hits = [], this.prey = null, this.blow = null, this.safe = 0, this.field = null, this.fieldAt = -1;
     this.twisting = twisting();
-    this.turns.clear(), this.time = Math.max(this.time, this.made.built ?? 0), this.asked = this.wary = 0, this.fooled = null;
+    this.turns.clear(), this.time = Math.max(this.time, this.made.built ?? 0), this.asked = this.wary = 0, this.fooled = this.aimed = this.met = null;
     this.smashed = 0;
     for (const s of this.seals) s.done = false, s.share = s.waves = s.left = 0, Object.assign(s, s.first);
     this.hero = this.newHero(), this.won = false, this.patches = [], this.thorns = [];
@@ -224,18 +231,21 @@ export class Arena {
     this.zones = this.zones.filter((z) => z.by !== b.id || z.age >= z.delay);
     Object.assign(b, { state: "stunned", clock: 0, lift: 0, firm: false, daze: boss ? CAUGHT_BOSS : CAUGHT });
   }
-  /** The strike as it is asked for: `once` at each press, `held` as long as it is held. A blow at each press; held on, it gathers strength, and lets it go in a charged one. */
-  hold(held: boolean, once: boolean, heading: number, dt: number): void {
+  /** The strike as it is asked for: `once` at each press, `held` as long as it is held. A blow at each press; held on, it gathers strength, and lets it go in a charged one. `foe`: whom it is for. */
+  hold(held: boolean, once: boolean, heading: number, dt: number, foe: Beast | null = null): void {
     const { hero } = this;
-    this.asked = once ? KEPT : this.asked - dt;
-    if (this.asked > 0 && hero.swing === null && !hero.ghost && this.swing(heading)) this.asked = 0;
+    // (one that is for a beast waits for the whole blow before it, and goes at nobody else once it is gone)
+    if (once) this.asked = KEPT, this.sure = !!foe;
+    else if (!this.sure || hero.swing === null) this.asked -= dt;
+    if (this.sure && !foe && hero.swing === null) this.asked = 0;
+    if (this.asked > 0 && hero.swing === null && !hero.ghost && this.swing(heading, false, foe)) this.asked = 0;
     if (hero.dead || hero.ghost || hero.swing !== null) return;
     if (held) {
       const before = hero.charge;
       hero.charge += dt;
       if (before < CHARGED && hero.charge >= CHARGED && this.prey) this.puff(this.prey, this.prey.z + 0.6, 14, 2.4, true, SPARK);
     } else {
-      if (hero.charge >= CHARGED) this.swing(heading, true);
+      if (hero.charge >= CHARGED) this.swing(heading, true, foe);
       hero.charge = 0;
     }
   }
@@ -259,20 +269,49 @@ export class Arena {
     return true;
   }
   /** The player strikes, that way, or at the beast it nearly faces; false: not yet, or no more. */
-  swing(heading: number, heavy = false): boolean {
+  swing(heading: number, heavy = false, foe: Beast | null = null): boolean {
     const { hero, prey } = this;
     if (hero.swing !== null || hero.dead || !prey) return false;
     hero.swing = 0, hero.angle = heading, hero.held = hero.weapon, hero.heavy = heavy;
     hero.row = hero.held === "sword" && !heavy ? (hero.rested < ROW ? hero.row + 1 : 1) : 0;
     // from afar, what it looks at counts for more than what is near
     const { reach } = hero.blows[hero.held], close = reach < 3, turn = close ? 0.5 : 2;
-    let best = reach + 1.3;
-    for (const b of this.beasts) {
+    this.aimed = foe;
+    let best = reach + LUNGE;
+    if (foe) hero.angle = Math.atan2(foe.y - prey.y, foe.x - prey.x);
+    else for (const b of this.beasts) {
       const d = Math.hypot(b.x - prey.x, b.y - prey.y) - b.half, a = Math.atan2(b.y - prey.y, b.x - prey.x), off = gap(a, heading);
       if (there(b) && d < reach + (close ? 0.8 : 0) && d + off * turn < best && (close || this.reaches(prey, b))) best = d + off * turn, hero.angle = a;
     }
     hero.faces = hero.angle;
     return true;
+  }
+  /** The one a blow struck now can touch, a leap of LUNGE tiles with it: near, and rather where one looks (radians); the last one first. */
+  foeOf(look: number): Beast | null {
+    const { hero, prey } = this;
+    if (!prey) return null;
+    const { reach } = hero.blows[hero.weapon], close = reach < 3;
+    let best = Infinity, foe: Beast | null = null;
+    for (const b of this.beasts) {
+      if (!there(b) || b.shut) continue;
+      const d = Math.hypot(b.x - prey.x, b.y - prey.y) - b.half, off = gap(Math.atan2(b.y - prey.y, b.x - prey.x), look), worth = d + off * (close ? 0.5 : 2) - (b === this.aimed ? 0.6 : 0);
+      if (worth >= best || (close ? d > reach + LUNGE || b.lift >= 1 || Math.abs(b.z - prey.z) >= 1.2 : d > reach || (d > 3 && off > 1.2)) || !this.reaches(prey, b)) continue;
+      best = worth, foe = b;
+    }
+    return foe;
+  }
+  /** The leap toward the one the blow is for, before it lands: tiles a second, for who moves the player. */
+  get leap(): { x: number; y: number } {
+    const { hero, prey, aimed: b } = this, { lands, reach } = hero.blows[hero.held];
+    if (!b || !prey || hero.swing === null || hero.swing >= lands || reach >= 3) return { x: 0, y: 0 };
+    const dx = b.x - prey.x, dy = b.y - prey.y, d = Math.hypot(dx, dy) || 1, pace = Math.min(16, Math.max(0, d - b.half - reach * 0.7) / Math.max(0.03, lands - hero.swing));
+    return { x: dx / d * pace, y: dy / d * pace };
+  }
+  /** The beast a blow of the player touched since last asked. */
+  touched(): Beast | null {
+    const { met } = this;
+    this.met = null;
+    return met;
   }
   /** Nothing stands between the player and that beast. */
   private reaches = (prey: Prey, b: Beast): boolean => sees(this.grid, prey, prey.z + 0.6, b, b.z + 0.6);
@@ -388,6 +427,7 @@ export class Arena {
     // stunned or out of breath is the moment to strike
     const { prey, hero } = this, boss = b.role === "boss", weak = b.state === "stunned" || b.state === "breath", with_ = held && hero.blows[held];
     const stopped = !!with_ && !heavy && !weak && !!prey && ((!!b.kind.shield && !with_.breaks && gap(Math.atan2(prey.y - b.y, prey.x - b.x), b.heading) < 1.15) || masked(b, prey));
+    if (held && (b === this.aimed || !this.met)) this.met = b;
     if (stopped && b.masked) b.emoji = "🛡️", b.said = 0.8;
     const lost = harm * (weak ? 1.5 : stopped ? SHIELD : 1);
     if (with_?.slows) b.slow = with_.slows;
@@ -442,6 +482,9 @@ export class Arena {
     this.hits = this.hits.filter((k) => (k.age += step) < TOLD);
     const { lands } = hero.blows[hero.held];
     if (prey && Math.hypot(prey.vx, prey.vy) > 0.5 && hero.swing === null) hero.faces = Math.atan2(prey.vy, prey.vx);
+    // a blow that is for one follows it until it lands
+    const { aimed } = this;
+    if (prey && aimed && there(aimed) && before !== null && before < lands) hero.angle = hero.faces = Math.atan2(aimed.y - prey.y, aimed.x - prey.x);
     if (before !== null && before < lands && (hero.swing ?? 9) >= lands) this.cut();
     if (hero.dodge < DODGE.time && prey) this.bits.push({ x: prey.x, y: prey.y, h: prey.z + 0.3 + this.rng() * 0.4, vx: 0, vy: 0, vh: 1, age: 0, life: 0.3, size: 0.16, light: true, tint: "#eaf6ff" });
     for (const g of this.gifts) {

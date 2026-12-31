@@ -73,6 +73,9 @@ small { color: var(--dim); font-size: 12px; font-weight: 600; }
 .card.now { box-shadow: 0 0 0 3px var(--gold), 0 4px 0 3px #7a5a12; }
 .card.shut img { filter: grayscale(1) brightness(.4); }
 .card.shut b { color: #8c87a0; }
+/* the games won there: a trophy with the number, on the card of a place or of an arena */
+.trophy-sign { position: absolute; z-index: 1; top: 6px; right: 6px; display: flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 12px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 13px; font-weight: 800; line-height: 20px; }
+.trophy-sign .glyph { width: 15px; height: 15px; color: var(--gold); }
 .bolt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .bolt > .glyph { width: 34px; height: 34px; }
 .bolt span { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; }

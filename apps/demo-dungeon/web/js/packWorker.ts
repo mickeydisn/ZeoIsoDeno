@@ -11,7 +11,7 @@ import { type Packed, packOutpost, packStep, type Stood, type Wanted } from "./p
 import { send } from "./shared/reply.ts";
 
 
-self.onmessage = ({ data: { id, seed, size, relief } }: MessageEvent<Wanted>) => {
+self.onmessage = ({ data: { id, seed, size, relief, whole } }: MessageEvent<Wanted>) => {
   function all<T>(steps: Iterable<T>, wanted: number, pack: (one: T, was?: Stood) => { packed: Packed; stood: Stood }): void {
     let stood: Stood | undefined, step = 0, last: T | undefined;
     for (const one of steps) {
@@ -22,5 +22,5 @@ self.onmessage = ({ data: { id, seed, size, relief } }: MessageEvent<Wanted>) =>
     if (step <= wanted) send({ ...pack(last!, stood).packed, grows: { step: step - 1, wanted: step - 1 } });
   }
   if (id in OUTPOSTS) all(growOutpost(id as OutpostPeople, seed, size, relief), STEPS.outpost[size], (o, was) => packOutpost(o, seed, size, was));
-  else all(growDungeonTo(id as DungeonId, seed, size, relief), STEPS.dungeon[size], packStep);
+  else all(growDungeonTo(id as DungeonId, seed, size, relief), STEPS.dungeon[size], (g, was) => packStep(g, was, whole));
 };

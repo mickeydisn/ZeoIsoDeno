@@ -14,6 +14,7 @@ import { poseOf } from "./grand/pose.ts";
 import { GrandView } from "./grand/view.ts";
 import { Clouds } from "./clouds.ts";
 import { artRatio, Pixels } from "./pixels.ts";
+import { Finish } from "./finish.ts";
 import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
 import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon } from "./beasts/hero.ts";
 import type { Arena } from "./beasts/arena.ts";
@@ -31,7 +32,8 @@ import { Round } from "./haul/round.ts";
 import { Carnival } from "./feast/draw.ts";
 import { Parade } from "./feast/parade.ts";
 import { Life, shining } from "./decks/life.ts";
-import { blockedMap, DOTS, type Grid, levelAt, SLIM, stroll, walk } from "./walk.ts";
+import { Behind, HAZE, type Sight, SIGHT } from "./behind.ts";
+import { blockedMap, DOTS, type Grid, levelAt, onGround, SLIM, stroll, walk } from "./walk.ts";
 
 /** Tiles a second: the player of Iso game 2 when it runs (game-iso2, play/walk.ts: SPEED x RUN). */
 const SPEED = 4.2 * 1.7;
@@ -106,17 +108,19 @@ void main() {
 }`;
 export const FRAGMENT = `
 precision highp float;
-uniform vec4 uPlayer; uniform float uFeet; uniform float uNight; uniform sampler2D uLight; uniform vec4 uField; uniform float uMarks; uniform sampler2D uBlocked; uniform float uFires; uniform sampler2D uFire;
+uniform vec4 uPlayer; uniform float uFeet; uniform float uNight; uniform sampler2D uLight; uniform vec4 uField; uniform float uMarks; uniform sampler2D uBlocked; uniform float uFires; uniform sampler2D uFire; uniform vec4 uHaze;
 varying vec3 vColor; varying vec3 vView; varying float vUp; varying float vHigh; varying float vCut; varying vec2 vGround;
 void main() {
   // the walls are not that high yet
   if (vCut > 0.0) discard;
   // what stands, or a hill, nearer than the player, round it on the screen, is seen through: one px in four is left
   if (uPlayer.w > 0.5 && (vUp > 0.12 || vHigh > uFeet + 0.5) && vView.z > uPlayer.z + 0.35) {
-    float r = length((vView.xy - uPlayer.xy) / vec2(1.5, 1.7));
+    // (the camera behind the player never moves for a wall: all that is near it is gone, then what hides the player is opened)
+    float way = uHaze.a > 0.5 ? smoothstep(min(2.5, -0.45 * uPlayer.z), min(3.6, -0.65 * uPlayer.z), -vView.z) : 1.0;
+    float r = uHaze.a > 0.5 ? length((vView.xy * uPlayer.z / vView.z - uPlayer.xy) / vec2(1.3, 1.4)) : length((vView.xy - uPlayer.xy) / vec2(1.5, 1.7));
     vec2 c = mod(floor(gl_FragCoord.xy), 2.0);
     float grain = (c.x * 2.0 + c.y * 3.0 - c.x * c.y * 4.0 + 0.5) / 4.0;
-    if (max(0.13, smoothstep(0.65, 1.0, r)) < grain) discard;
+    if (max(0.13, smoothstep(0.65, 1.0, r)) * way < grain) discard;
   }
   vec3 c = vColor;
   // a quarter that burns: what was felled is gone, what burns is charred and glows, what is wet is darker, foam is white
@@ -131,6 +135,8 @@ void main() {
   if (uMarks > 0.0) c *= 1.0 - 0.62 * uMarks * texture2D(uBlocked, (vGround - uField.xy) / uField.zw).r * (1.0 - smoothstep(0.15, 0.8, vUp));
   // by night: blue and dark, warm where a lamp shines
   if (uNight > 0.0) c = mix(c, mix(c * vec3(0.34, 0.41, 0.62), c * vec3(1.12, 0.98, 0.74), texture2D(uLight, (vGround - uField.xy) / uField.zw).r), uNight);
+  // behind the player: what is far fades into the sky
+  if (uHaze.a > 0.5) c = mix(c, uHaze.rgb, smoothstep(${HAZE.from.toFixed(1)}, ${HAZE.to.toFixed(1)}, -vView.z));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -173,7 +179,7 @@ export class DungeonView {
   private zoom = 10;
   /** Where the view is going, softly. */
   private aim: { at: THREE.Vector3; zoom: number } | null = null;
-  private uniforms = { uTime: { value: 0 }, uPlayer: { value: new THREE.Vector4() }, uFeet: { value: 0 }, uNight: { value: 0 }, uLight: { value: null as THREE.Texture | null }, uField: { value: new THREE.Vector4(0, 0, 1, 1) }, uMarks: { value: 0 }, uBlocked: { value: null as THREE.Texture | null }, uFires: { value: 0 }, uFire: { value: null as THREE.Texture | null } };
+  private uniforms = { uTime: { value: 0 }, uPlayer: { value: new THREE.Vector4() }, uFeet: { value: 0 }, uNight: { value: 0 }, uLight: { value: null as THREE.Texture | null }, uField: { value: new THREE.Vector4(0, 0, 1, 1) }, uMarks: { value: 0 }, uBlocked: { value: null as THREE.Texture | null }, uFires: { value: 0 }, uFire: { value: null as THREE.Texture | null }, uHaze: { value: new THREE.Vector4() } };
   private material = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: this.uniforms });
   private mesh: THREE.Mesh | null = null;
   private clouds = new Clouds(OUT, UP);
@@ -243,6 +249,14 @@ export class DungeonView {
   at: { x: number; y: number; z: number } | null = null;
   /** The way asked for, on the ground, 1 long at most. */
   way: [number, number] = [0, 0];
+  /** The same on the screen: x right, y up. */
+  private pushed: [number, number] = [0, 0];
+  /** The player of a dungeon is to be seen from behind (the bonus « 3e personne »). */
+  third = false;
+  private behind: Behind | null = null;
+  /** How high and how far that camera is; told when a hand changed it. */
+  sight: Sight = { ...SIGHT };
+  sighted: (sight: Sight) => void = () => {};
   /** The blow is asked for: as long as a key is held, or once. */
   striking = false;
   once = false;
@@ -276,6 +290,18 @@ export class DungeonView {
   /** The picture in pixel art, if it is. */
   private pixels: Pixels | null = null;
   private art = false;
+  /** Behind the player: soft edges and soft shadows (finish.ts), if they are asked for and the graphics card can. */
+  get fine(): boolean {
+    return this.wants;
+  }
+  set fine(on: boolean) {
+    this.wants = on, this.size();
+  }
+  private wants = true;
+  private get finishes(): boolean {
+    return !!this.behind && this.wants && this.renderer.capabilities.isWebGL2;
+  }
+  private finish: Finish | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -298,7 +324,9 @@ export class DungeonView {
 
   /** Px really drawn for one of the page. */
   private get drawn(): number {
-    return this.art ? artRatio(this.ratio, devicePixelRatio) : Math.min(this.ratio, devicePixelRatio || 1);
+    // (finished, what is far is too small for a coarse picture: twice as fine)
+    const ratio = this.finishes ? Math.min(2, this.ratio * 2) : this.ratio;
+    return this.art ? artRatio(ratio, devicePixelRatio) : Math.min(ratio, devicePixelRatio || 1);
   }
 
   /** Draws as fine as this from now on; under one px for one, the px stay square. `art`: in the colours of pixel art, without soft edges. */
@@ -508,14 +536,15 @@ export class DungeonView {
     const { start, grid, shown } = this.made;
     this.uniforms.uTime.value = Math.max(this.uniforms.uTime.value, shown);
     this.at = { ...start, z: Math.max(0, levelAt(grid, start.x, start.y)) * LEVEL_Z };
-    this.way = [0, 0], this.blow.since = 9;
+    this.way = [0, 0], this.pushed = [0, 0], this.blow.since = 9;
     this.stop = this.shake = 0;
     this.player.flash(false);
     this.striking = this.once = this.rolling = this.wave = false, this.hose = null;
     this.canvas.style.cursor = this.brigade ? "crosshair" : "";
     this.crouched = this.low = this.fast = false;
+    if (this.third && this.herd) this.follows(new Behind(this.made, this.sight));
     this.herd?.arena.reset(), this.patrol?.watch.enter(), this.brigade?.blaze.enter(), this.freight?.round.enter(), this.carnival?.parade.enter();
-    if (!this.relic && !this.grand) {
+    if (!this.relic && !this.grand && !this.behind) {
       const spot = relicSpot(this.patrol?.watch.grid ?? this.brigade?.blaze.grid ?? grid, start, this.made.seed);
       if (spot) this.relic = new Relic(spot), this.scene.add(this.relic.group);
     }
@@ -532,12 +561,51 @@ export class DungeonView {
     this.scene.add(this.player.body), this.dirty = true;
   }
   leave(): void {
+    this.follows(null);
     this.at = this.hose = null;
     this.canvas.style.cursor = "";
-    this.way = [0, 0];
+    this.way = [0, 0], this.pushed = [0, 0];
     this.player.body.visible = false;
     this.uniforms.uPlayer.value.w = 0;
     this.dirty = true;
+  }
+
+  /** The camera behind the player, or the fixed one again: with it come the sky, the haze and the land about. */
+  private follows(behind: Behind | null): void {
+    if (this.behind) this.scene.remove(this.behind.land), this.behind.dispose();
+    if (this.behind !== behind) this.behind = behind, this.size();
+    const { scene, uniforms: { uHaze } } = this;
+    if (!behind) return void (scene.background = null, scene.fog = null, uHaze.value.set(0, 0, 0, 0));
+    const { sky } = behind;
+    scene.add(behind.land), scene.background = sky, scene.fog = new THREE.Fog(sky.getHex(), HAZE.from, HAZE.to), uHaze.value.set(sky.r, sky.g, sky.b, 1);
+    this.look.copy(this.feet()), this.rise.reset();
+  }
+  /** Whether a finger or the mouse turns the view. */
+  get turns(): boolean {
+    return !!this.behind;
+  }
+  turn(dx: number): void {
+    if (!this.paused) this.behind?.turn(dx);
+  }
+  tilt(dy: number): void {
+    if (!this.paused && this.behind) this.behind.tilt(dy), this.sighted(this.sight);
+  }
+  /** Behind the player a press strikes only if somebody is there to be touched; whether it does. */
+  hits(): boolean {
+    if (this.paused || !this.at || !this.behind || !this.herd?.arena.foeOf(this.behind.heading)) return false;
+    return this.once = true;
+  }
+  /** The button that turns the view, -1 (left) to 1, and has it look a little up (-1) or down; 0: it is let go. */
+  spin(way: number, nod = 0): void {
+    if (this.behind) this.behind.spin = way, this.behind.nod = nod;
+  }
+  /** The way asked for, on the screen: x right, y up, 1 long at most. */
+  steer(x: number, y: number): void {
+    this.pushed = [x, y], this.way = this.behind ? this.behind.way(x, y) : onGround(x, y);
+  }
+  /** What one looks through now. */
+  private get eye(): THREE.Camera {
+    return this.behind?.camera ?? this.camera;
   }
 
   /** Whether water is of use here. */
@@ -599,6 +667,7 @@ export class DungeonView {
     this.dirty = true;
   }
   zoomBy(k: number): void {
+    if (this.behind) return this.behind.zoom(k), this.sighted(this.sight);
     const to = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (this.aim?.zoom ?? this.zoom) * k));
     if (this.aim) this.aim.zoom = to;
     else this.zoom = to;
@@ -623,6 +692,8 @@ export class DungeonView {
       if (this.dirty) this.dirty = false, this.draw();
       return;
     }
+    // (the view turned since: ahead is another way on the ground)
+    if (this.behind) this.way = this.behind.way(...this.pushed);
     this.stop -= real, this.shake *= Math.exp(-9 * real);
     // (a little faster while another step waits)
     if (made && uniforms.uTime.value < made.shown) uniforms.uTime.value += dt * PACE * (this.queue.length ? HURRY : 1), this.dirty = true;
@@ -648,16 +719,20 @@ export class DungeonView {
       const { blow } = this, [dx, dy] = this.way, left = Math.max(0, 1 - blow.since / THROWN), arena = this.herd.arena, { hero } = arena;
       const goes = Math.hypot(dx, dy) > 0.05, toward = Math.atan2(dy, dx), free = blow.since > THROWN;
       if (this.rolling && free) arena.dodge(goes ? toward : this.player.facing);
-      if (free) arena.hold(this.striking, this.once, this.player.facing, dt);
-      this.once = this.rolling = false;
+      // (behind the player a blow goes to the one that is near, not where one runs)
+      const foe = this.behind && arena.foeOf(this.behind.heading);
+      if (free) arena.hold(this.striking, this.once, foe ? Math.atan2(foe.y - at.y, foe.x - at.x) : this.player.facing, dt, foe);
+      // (thrown back, the press waits: it is not lost)
+      this.once &&= !free && !!this.behind, this.rolling = false;
       // it goes on, slower, while it strikes or gathers its strength
-      const rolls = hero.dodge < DODGE.time, own = !free || hero.dead || rolls ? 0 : SPEED * hero.pace * (hero.swing !== null ? 0.45 : hero.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed : 0;
-      const to = walk(made.grid, stroll(made.grid, at, dx * own * dt, dy * own * dt), (Math.cos(hero.way) * roll + blow.x * left + arena.pull.x) * dt, (Math.sin(hero.way) * roll + blow.y * left + arena.pull.y) * dt, SLIM);
+      const rolls = hero.dodge < DODGE.time, own = !free || hero.dead || rolls ? 0 : SPEED * hero.pace * (hero.swing !== null ? 0.45 : hero.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed : 0, { leap } = arena;
+      const to = walk(made.grid, stroll(made.grid, at, dx * own * dt, dy * own * dt), (Math.cos(hero.way) * roll + blow.x * left + arena.pull.x + leap.x) * dt, (Math.sin(hero.way) * roll + blow.y * left + arena.pull.y + leap.y) * dt, SLIM);
       const prey = { x: to.x, y: to.y, z: at.z, vx: (to.x - at.x) / dt || 0, vy: (to.y - at.y) / dt || 0 };
       at.x = to.x, at.y = to.y, blow.since += dt;
       at.z += (levelAt(made.grid, to.x, to.y) * LEVEL_Z - at.z) * (1 - Math.exp(-16 * dt));
       arena.update(dt, prey);
-      const hit = arena.taken();
+      const hit = arena.taken(), touched = arena.touched();
+      if (touched) this.behind?.leads(touched);
       for (const k of arena.hits) {
         // (a blow of this very picture)
         if (k.age > 0 || this.calm) continue;
@@ -707,11 +782,13 @@ export class DungeonView {
   /** The view goes with the player. */
   private follow(dt: number): void {
     const feet = this.feet(), { look } = this;
+    if (this.behind) this.aim = null;
     if (this.aim) this.aim.at.copy(feet), this.rise.reset();
     else {
       const z = this.rise.step(look.z, feet.z, dt);
-      look.lerp(feet, 1 - Math.exp(-9 * dt)).setZ(z);
+      look.lerp(feet, 1 - Math.exp(-(this.behind ? 16 : 9) * dt)).setZ(z);
     }
+    this.behind?.update(dt, look, this.pushed[0]);
     this.dirty = true;
   }
   /** One step of the night in an arena; `at`: null as long as nobody came in. */
@@ -818,11 +895,13 @@ export class DungeonView {
   }
   private point = new THREE.Vector3();
   /** Where a point of the place is on the page, css px, as the camera stands. */
-  private seen = (x: number, y: number, z: number): [number, number] => (this.point.set(x, y, z).project(this.camera), [(this.point.x + 1) / 2 * innerWidth, (1 - this.point.y) / 2 * innerHeight]);
+  private seen = (x: number, y: number, z: number): [number, number] => (this.point.set(x, y, z).project(this.eye), [(this.point.x + 1) / 2 * innerWidth, (1 - this.point.y) / 2 * innerHeight]);
 
   /** The camera as the view is now. */
   private aimed(): void {
-    const t = this.was / 1000, look = this.look.clone().addScaledVector(RIGHT, this.shake * Math.sin(t * 90)).addScaledVector(UP, this.shake * Math.sin(t * 71 + 1));
+    const t = this.was / 1000;
+    if (this.behind) return this.behind.aim(this.look, innerWidth / innerHeight, [this.shake * 0.4 * Math.sin(t * 90), this.shake * 0.4 * Math.sin(t * 71 + 1)]);
+    const look = this.look.clone().addScaledVector(RIGHT, this.shake * Math.sin(t * 90)).addScaledVector(UP, this.shake * Math.sin(t * 71 + 1));
     // in pixel art the land goes by whole px: else its edges tremble while one walks
     if (this.art) {
       const px = 1 / (this.zoom * this.drawn);
@@ -831,18 +910,18 @@ export class DungeonView {
     aimCamera(this.camera, look, this.zoom, innerWidth, innerHeight);
   }
   private render(): void {
-    if (this.art) this.pixels!.draw(this.renderer, this.scene, this.camera);
-    else this.renderer.render(this.scene, this.camera);
+    if (this.behind && this.finishes) (this.finish ??= new Finish()).draw(this.renderer, this.scene, this.behind.camera, this.art);
+    else if (this.art) this.pixels!.draw(this.renderer, this.scene, this.eye);
+    else this.renderer.render(this.scene, this.eye);
   }
   private draw(): void {
-    const { camera } = this;
     this.aimed();
     if (this.at) {
-      const p = this.feet().applyMatrix4(camera.matrixWorldInverse);
+      const p = this.feet().applyMatrix4(this.eye.matrixWorldInverse);
       this.uniforms.uPlayer.value.set(p.x, p.y, p.z, 1), this.uniforms.uFeet.value = this.at.z;
     }
     this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value), this.grand?.draw(this.uniforms.uTime.value);
-    if (!this.effects) this.clouds.points.visible = false;
+    if (!this.effects || this.behind) this.clouds.points.visible = false;
     else if (this.made) this.clouds.draw(this.made.puffs, this.uniforms.uTime.value, this.zoom * this.renderer.getPixelRatio());
     this.render();
   }

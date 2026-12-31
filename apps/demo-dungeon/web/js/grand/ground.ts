@@ -16,7 +16,7 @@ import { HAUL_IDS, HAUL_PLACES, type HaulId, type HaulPlace } from "../haul/plac
 import type { Packed } from "../pack.ts";
 import { POSTS } from "../stealth/guards.ts";
 import type { Kept } from "../stealth/watch.ts";
-import { type Limits, limitsOf } from "./limits.ts";
+import { byDecks, halfOf, type Limits, limitsOf } from "./limits.ts";
 
 export interface Spot { x: number; y: number }
 /** A block that stands and can be reached: its lot in the fire (its number), where one stands before it, its middle, whether it is a house. */
@@ -25,12 +25,16 @@ export interface Grand {
   made: Packed;
   /** The deck of each game that runs. */
   decks: Partial<Record<ActionId, DeckId>>;
+  /** How many decks of each game the arena holds: that game has that share of work per deck. */
+  copies: Partial<Record<ActionId, number>>;
   blocks: Block[];
   shine: number;
   /** The mean age of its decks. */
   age: number;
-  /** How much of each thing there is, by its size. */
+  /** How much of each thing there is, by its size, each game's share times its decks; halved for a surprise. */
   limits: Limits;
+  /** A surprise (thrown): its goals and its night are halved. */
+  thrown: boolean;
   /** Open tiles one reaches from the gate. */
   inside: ReadonlySet<number>;
   fire: { made: Packed; conf: FireQuarter };
@@ -46,8 +50,12 @@ export const effect = (b: Pick<Block, "does">, id: EffectId): Effect | undefined
 export function groundOf(made: Packed): Grand {
   const { arena, grid, start } = made;
   if (!arena) throw new Error("no arena there");
+  const thrown = !!arena.thrown;
   const decks: Partial<Record<ActionId, DeckId>> = {};
-  for (const d of arena.decks) decks[DECKS[d].game] ??= d;
+  // (a game may have several decks in the arena: the first gives its place, the blocks of all of them are in it)
+  const copies: Partial<Record<ActionId, number>> = {};
+  for (const d of arena.decks) decks[DECKS[d].game] ??= d, copies[DECKS[d].game] = (copies[DECKS[d].game] ?? 0) + 1;
+  const fires = arena.decks.filter((d) => DECKS[d].game === "fire");
   const age = Math.round(arena.decks.reduce((n, d) => n + DECKS[d].age, 0) / Math.max(1, arena.decks.length));
   const nearest = <T>(all: readonly T[], of: (t: T) => number): T => all.reduce((a, b) => Math.abs(of(b) - age) < Math.abs(of(a) - age) ? b : a);
 
@@ -66,7 +74,7 @@ export function groundOf(made: Packed): Grand {
 
   // the fire: each block burns as its kind does in the deck, the others as wood; a court does not
   const fireId = (decks.fire ?? nearest(QUARTER_IDS, (id) => FIRE_QUARTERS[id].age)) as QuarterId, conf = FIRE_QUARTERS[fireId];
-  const stuff = (b: Block): Stuff => b.deck === decks.fire && b.target in conf.stuff ? conf.stuff[b.target] ?? "stone" : "wood";
+  const stuff = (b: Block): Stuff => !!b.deck && fires.includes(b.deck) && b.target in conf.stuff ? conf.stuff[b.target] ?? "stone" : "wood";
   const fire = {
     id: fireId,
     lots: blocks.map((b) => ({ house: b.house, small: b.cells.length < 8, cells: b.top > 0.5 ? b.cells.map((at) => ({ at, stuff: stuff(b), unit: 0, top: b.top })) : [] })),
@@ -84,7 +92,7 @@ export function groundOf(made: Packed): Grand {
   const fought: Fought = { id, seed: made.seed, size: made.size, grid, start, boosts: [], built: 0 };
 
   return {
-    made, decks, blocks, shine: arena.shine, age: Math.min(7, Math.max(1, age)), limits: limitsOf(arena.blocks), inside,
+    made, decks, copies, blocks, shine: arena.shine, age: Math.min(7, Math.max(1, age)), limits: thrown ? halfOf(byDecks(limitsOf(arena.blocks), copies)) : byDecks(limitsOf(arena.blocks), copies), thrown, inside,
     fire: { made: { ...made, fire }, conf },
     haul: { place: HAUL_PLACES[haulId], id: haulId },
     feast: { made: { ...made, feast }, place: FEAST_PLACES[feastId] },

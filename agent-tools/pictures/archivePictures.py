@@ -25,7 +25,7 @@ LISTED = ('documents', 'agent-tools')  # listed in the page, never copied
 # First match wins; tried on the file name, then the step, the agent task, the session title.
 SUBJECTS = [
     ('monorail', 'Monorail', r'mono|rails?\b|gare|train|station|nacelle|galler'),
-    ('donjons-avant-postes', 'Donjons et avant-postes', r'dungeon|donjon|outpost|avant.?poste|barrow|crypt|necropol|foundry|fonderie'),
+    ('donjons-avant-postes', 'Donjons et avant-postes', r'dungeon|donjon|\bar[eè]n[ae]|outpost|avant.?poste|barrow|crypt|necropol|foundry|fonderie'),
     ('monuments', 'Monuments', r'monument|pyramid|ziggur|obelis|cathedr|temple'),
     ('lumiere-nuit', 'Lumière et nuit', r'night|nuit|light|lumi|shadow|ombre|lamp|dusk|soir'),
     ('interface', 'Interface', r'\bui|panel|panneau|menu|window|fen[eê]tre|button|bouton|interface|hud\b|editor|[eé]diteur|screen|mobile|savoir|research|recherche|inventory|compos|demo'),
@@ -36,6 +36,8 @@ SUBJECTS = [
     ('ville-ages', 'Ville et âges', r'city|ville|\bage|quarter|quartier|district|village|hamlet|hameau|town|mayor|maire|partie|game|jeu'),
     ('autres', 'Autres', r''),
 ]
+# Session title that decides alone, before the names: a session about one subject only.
+SESSION_SUBJECTS = [('donjons-avant-postes', r'\bar[eè]nes?\b')]
 GENERIC = re.compile(r'^(?:[a-z]{1,3}\d*|\d+|out|img|image|shot|sheet|board|montage|zoom|crop|view|test|try|all|page|screen|screenshot|capture|after|before|compare|result)(?:-?\d+)*$')
 
 
@@ -156,6 +158,11 @@ def classify(*texts):
     return 'autres'
 
 
+def subject_of(title, *texts):
+    low = unicodedata.normalize('NFC', title or '').lower()
+    return next((folder for folder, rx in SESSION_SUBJECTS if re.search(rx, low)), None) or classify(*texts, title)
+
+
 def open_picture(data):
     """(width, height, extension, key of the pixels) or None."""
     try:
@@ -208,7 +215,7 @@ def add_new(manifest, excluded):
         title = titles.get(p['session'], (0, ''))[1]
         stem = slug(os.path.splitext(p['name'])[0])
         name = stem if stem and not GENERIC.match(stem) else (slug(p['step']) or slug(p['task']) or slug(title) or stem or 'capture')
-        subject = classify(stem, p['step'], p['task'], title)
+        subject = subject_of(title, stem, p['step'], p['task'])
         base = f"{datetime.fromtimestamp(p['when']):%Y-%m-%d_%H%M}_{name}"
         rel, n = f'{subject}/{base}.{ext}', 1
         while os.path.exists(os.path.join(OUT, rel)): n += 1; rel = f'{subject}/{base}_{n}.{ext}'

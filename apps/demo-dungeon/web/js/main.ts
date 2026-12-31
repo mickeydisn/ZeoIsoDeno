@@ -13,6 +13,7 @@ import { Ui } from "./ui.ts";
 import { wheels } from "./wheel.ts";
 import type { ArenaAsk, ArenaTold } from "./decks/arenaWorker.ts";
 import type { ArenaSave } from "./decks/types.ts";
+import { isThrown } from "./decks/daily.ts";
 import type { Level } from "./beasts/hero.ts";
 import { Contest } from "./grand/contest.ts";
 import type { Book } from "./haul/book.ts";
@@ -32,6 +33,11 @@ const noise = new Noise(), progress = new Progress(localStorage, readLocal(CONFI
 noise.on = readLocal(CONFIG).sound !== false;
 view.define(definition.ratio, definition.palette);
 view.effects = readLocal(CONFIG).effects === true;
+view.fine = readLocal(CONFIG).fine !== false;
+const { pitch, far } = (readLocal(CONFIG).sight ?? {}) as Record<string, unknown>;
+if (typeof pitch === "number" && typeof far === "number") view.sight = { pitch, far };
+let settles: ReturnType<typeof setTimeout> | undefined;
+view.sighted = (sight) => (clearTimeout(settles), settles = setTimeout(() => config({ sight }), 400));
 /** The clothes, by the parts of the body they cover. */
 const dress = ({ top, legs, shoes }: Outfit) => view.dress({ ...(top && { orange: top, belly: top, sleeve: top, pad: top, padD: top, greyL: top, trim: top }), ...(legs && { grey: legs }), ...(shoes && { dark: shoes }) });
 if (progress.outfit.top) dress(progress.outfit);
@@ -86,7 +92,7 @@ function playArena(save: ArenaSave, level: Level): void {
     if ("shine" in data) save.shine = data.shine.total;
     if (!("packed" in data)) return;
     stop();
-    const p = data.packed, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() } }, level, save.seed, book);
+    const p = data.packed, surprise = isThrown(save) || !!save.thrown, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() }, arena: { ...p.arena!, ...(surprise && { thrown: true as const }) } }, level, save.seed, book);
     try {
       const first = make();
       ui.grown(make, first), view.then(p, level, first);
@@ -100,9 +106,9 @@ const ui: Ui = new Ui(byId("ui"), {
   create({ id, game }, pick) {
     stop();
     view.show(null);
-    view.night = pick.time === "night" || game === "feast", view.room = before;
+    view.third = !!pick.behind, view.night = pick.time === "night" || game === "feast", view.room = before;
     maker = MAKERS[game]();
-    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: 1 + Math.floor(Math.random() * 1e6) };
+    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: pick.seed ?? 1 + Math.floor(Math.random() * 1e6), ...(pick.behind && { whole: true }) };
     maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
     maker.onmessage = ({ data }: MessageEvent<Packed>) => {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
@@ -118,6 +124,8 @@ const ui: Ui = new Ui(byId("ui"), {
   strike: (on) => (view.striking = on, on && (view.once = true)),
   dodge: () => view.duck(),
   wave: () => (view.wave = true),
+  hits: () => view.hits(),
+  spin: (way, nod) => view.spin(way, nod),
   arena,
   ask: (a) => maker?.postMessage(a),
   flag: (at) => view.flag(at),
@@ -132,10 +140,11 @@ const ui: Ui = new Ui(byId("ui"), {
   define: (d) => (view.define(d.ratio, d.palette), config({ definition: d.id })),
   sound: (on) => (noise.on = on, on ? noise.wake() : noise.rest(), config({ sound: on })),
   effects: (on) => (view.effects = on, config({ effects: on })),
+  fine: (on) => (view.fine = on, config({ fine: on })),
   all: (on) => (config({ all: on }), dress(progress.outfit)),
   dress,
   tell: (e) => noise.tell(e),
-}, progress, saved(), { definition, sound: noise.on, effects: view.effects });
+}, progress, saved(), { definition, sound: noise.on, effects: view.effects, fine: view.fine });
 view.shows = ({ grows }) => ui.grows(grows);
 view.whole = { made: () => ui.made(), built: () => ui.built() };
 view.raised = (seen) => {
