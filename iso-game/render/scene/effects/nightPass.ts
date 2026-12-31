@@ -59,7 +59,7 @@ void main() {
     else if (d < second) second = d, next = i;
   }
   // two lights melt into one another: more and more of the next one as the hue gets half way
-  float other = .5 * smoothstep(.3, .5, least / max(.001, least + second));
+  float other = .5 * smoothstep(.1, .5, least / max(.001, least + second));
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + .5), 0., ${TOP}.));
   if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
   color = vec4(mix(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, texelFetch(steps, ivec2(day, light + next * ${TOP + 1}), 0).rgb, other), 1.);

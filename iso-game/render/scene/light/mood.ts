@@ -30,9 +30,9 @@ const LAMP = "#ffc27a";
 /** Of a plain circle of light over the dark: its heart stays under daylight. */
 const LAMP_MOST = 0.65;
 /** On the card the light dies out softly; wider circles left no dark between the lamps. */
-const ON_CARD = 2;
+const ON_CARD = 2.4;
 /** The light of a lamp goes so many times further than told, at most (pixel art). */
-export const LAMP_WIDE = 2.1;
+export const LAMP_WIDE = 2.5;
 
 type Coloured = Lamp & { color: string };
 

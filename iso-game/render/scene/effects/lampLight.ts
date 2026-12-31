@@ -61,7 +61,7 @@ out vec4 light;
 vec4 shine(float lit) {
   // the second pass of an orange lamp: what it keeps of the light already there, whoever gave it
   if (tint > .5) {
-    vec3 kept = mix(vec3(1.), soft < .5 ? color : mix(color, vec3(1.), soft < .5 ? .22 : .4), smoothstep(0., soft < .5 ? .6 : 1., lit));
+    vec3 kept = mix(vec3(1.), soft < .5 ? color : mix(color, vec3(1.), soft < .5 ? .22 : .4), smoothstep(0., soft < .5 ? .9 : 1., lit));
     return vec4(soft < .5 ? 1. - kept : kept, 1.);
   }
   if (soft < .5) return vec4(1. - color * lit, 1.);
@@ -73,7 +73,7 @@ vec4 shine(float lit) {
 // strong by the lamp, then a long weak tail that dies flat: no edge to see
 float fall(float d) {
   float near = max(0., 1. - d * d);
-  return near * near / (1. + (soft < .5 ? 9. : 5.) * d * d);
+  return near * near * near / (1. + (soft < .5 ? 9. : 5.) * d * d);
 }
 vec2 place(vec2 at, float z) {
   float across = (at.x - origin.x) / (${f(SX)} * zoom), deep = ((origin.y - at.y) / zoom - z * ${f(LEVEL_PX)}) / ${f(SY)};

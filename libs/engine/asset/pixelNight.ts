@@ -57,7 +57,7 @@ const lum = ([r, g, b]: readonly number[]) => .3 * r + .59 * g + .11 * b;
 
 /** A colour of the day at this height of the embers (1 to EMBER.length); `dark`: the same without a lamp. */
 function embers(day: V3, dark: V3, at: number, night: number): number[] {
-  const i = Math.max(0, Math.min(EMBER.length - 2, Math.floor(at - 1))), t = Math.max(0, at - 1 - i), seen = Math.min(1, at);
+  const i = Math.max(0, Math.min(EMBER.length - 2, Math.floor(at - 1))), t = Math.max(0, at - 1 - i), part = Math.min(1, at / 2), seen = part * part * (3 - 2 * part);
   const own = Math.min(1.12, Math.max(.7, Math.sqrt(lum(day) / EARTH)));
   const from = rgb(EMBER[i]), to = rgb(EMBER[i + 1]), dim = EMBER_DIM[i] + (EMBER_DIM[i + 1] - EMBER_DIM[i]) * t;
   const under = day.map((v, c) => v * dim * (1 - EMBER_PART) + (from[c] + (to[c] - from[c]) * t) * own * EMBER_PART);
