@@ -4,7 +4,8 @@
  * Every train comes in by one line, stops at the free platform, and leaves by the other line. Pure.
  */
 import type { GameState, Rules, Why, WorldView } from "../types.ts";
-import { groundOk, monoClosed, stationSpot } from "./look.ts";
+import { groundOk, monoClosed } from "./look.ts";
+import { besideOutpost, spotFor } from "./outpostSpot.ts";
 import { DECK_LEVELS, stationCells, xyOf } from "./net.ts";
 import { EARTH, planLand } from "./plan.ts";
 import { lengthOf } from "./shape.ts";
@@ -56,15 +57,17 @@ export function yardAt(kind: StationKind, x: number, y: number, turn: Side, wago
 }
 
 /** Where the station of two platforms of the quarter `of` stands at (x, y): with room for the longest trains there is, or why not. */
-export function yardSpot(state: State, rules: Rules, view: WorldView | undefined, of: number, x: number, y: number, turn: Side): Yard & { kind: StationKind; level: number } | Why {
+export function yardSpot(state: State, rules: Rules, view: WorldView | undefined, of: number, x: number, y: number, turn: Side, village?: string): Yard & { kind: StationKind; level: number } | Why {
   const closed = monoClosed(state, rules);
   if (closed) return closed;
-  const first = stationSpot(state, rules, view, of, x, y, turn);
+  const first = spotFor(state, rules, view, of, x, y, turn, village);
   if ("code" in first) return first;
   const { kind } = first;
   for (let wagons = rules.settings.mono!.maxWagons; wagons >= 0; wagons--) {
     const yard = yardAt(kind, x, y, turn, wagons, 0), [a, b] = yard.halls;
     const cells = [a, b].flatMap((p) => stationCells(kind, p.x, p.y, p.turn));
+    const off = village === undefined ? null : besideOutpost(state, rules, view, village, cells);
+    if (off) return off;
     const level = groundOk(state, rules, view, cells);
     if (typeof level !== "number") return level;
     if (frontOf(state, rules, view, yard, kind, level)) return { ...yardAt(kind, x, y, turn, wagons, level + DECK_LEVELS), kind, level };

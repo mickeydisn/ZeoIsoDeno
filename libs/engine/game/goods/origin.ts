@@ -35,7 +35,7 @@ export function originsOf(rules: Rules): Map<string, Set<string>> {
   };
   const far = [
     ...(rules.biomes ?? []).filter((b) => !b.home && !b.world).map((b) => ({ land: b.id, gives: b.gives })),
-    ...(rules.neighbours ?? []).map((n) => ({ land: n.biome, gives: n.gives })),
+    ...(rules.neighbours ?? []).map((n) => ({ land: n.biome, gives: n.exchanges.map((x) => x.give) })),
   ];
   for (const f of far) for (const g of f.gives) offer(g.id, new Set([f.land]));
   const makers = makersOf(rules);

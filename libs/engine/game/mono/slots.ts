@@ -1,6 +1,6 @@
 /** The places of a train, `PLACES` a wagon, each for one stack of one thing: what a stop puts in them. Pure. */
 import type { Stack } from "../types.ts";
-import { ANY, type MonoOrder, PLACES } from "./types.ts";
+import { ANY, type MonoOrder, type MonoTrain, PLACES } from "./types.ts";
 
 /** Pieces a place holds. */
 export const placeCap = (wagonCap: number): number => Math.max(1, Math.floor(wagonCap / PLACES));
@@ -39,3 +39,7 @@ export function freeFor(take: MonoOrder["take"], wagons: number, cargo: Stack[],
   const of = placesOf(take, wagons), at = seats(take, wagons, cargo);
   return of.filter((x, i) => !at[i] && (x === item || x === ANY)).length;
 }
+
+/** Room for this item: what is begun, and the places free for it, never those kept for other things. */
+export const space = (t: MonoTrain, order: MonoOrder, item: string, cap: number): number =>
+  t.cargo.reduce((n, x) => n + (x.id === item ? Math.max(0, cap - x.n) : 0), 0) + freeFor(order.take, t.wagons, t.cargo, item) * cap;

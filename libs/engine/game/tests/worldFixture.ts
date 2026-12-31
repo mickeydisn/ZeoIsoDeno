@@ -19,7 +19,7 @@ export const raw = {
   biomes: [{ id: "meadow", name: "Prairie", home: true, gives: s("wood", 4) }, { id: "coast", name: "Côte", gives: s("salt", 6) }, { id: "moonrock", name: "Lune", world: "moon", gives: s("stone", 6) }],
   parts: [{ id: "beacon", name: "Balise", age: 1, item: "beacon_broken", fixed: "beacon_fixed", distance: [1, 2], angle: 0, text: "t" }],
   relics: [{ id: "grotto", name: "Grotte", age: 1, kind: "cave", distance: [2, 3], gives: s("stone", 3), text: "t" }],
-  neighbours: [{ id: "fishers", name: "Pêcheurs", age: 1, biome: "coast", distance: [3, 3], angle: 90, wants: s("wood", 2), gives: s("salt", 4), trust: 2, text: "t" }],
+  neighbours: [{ id: "fishers", name: "Pêcheurs", age: 1, biome: "coast", distance: [3, 3], angle: 90, exchanges: [{ want: { id: "wood", n: 2 }, give: { id: "salt", n: 4 } }], road: s("wood", 1), trust: 2, text: "t" }],
   links: [{ id: "porters", name: "Porteurs", cost: s("rope", 1), load: 10, tripSeconds: 1 }, { id: "boat", name: "Bateau", cost: s("wood", 1), load: 30, tripSeconds: 1, water: true }, { id: "horse", name: "Cheval", cost: [], load: 30, tripSeconds: 1, needs: "villes" }],
   townLevels: [{ id: 1, wants: s("wood", 5), mult: 1, cap: 20 }, { id: 2, wants: s("wood", 6), mult: 2, cap: 40 }],
   launch: { seconds: 5, needs: s("hull", 3) },

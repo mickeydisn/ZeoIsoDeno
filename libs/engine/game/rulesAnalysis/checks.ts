@@ -72,7 +72,7 @@ function consumers(rules: Rules): Set<string> {
     if ("item" in c) one(c.item);
     if ("items" in c) c.items.forEach(one);
   }
-  (rules.neighbours ?? []).forEach((n) => use(n.wants));
+  (rules.neighbours ?? []).forEach((n) => use(n.exchanges.map((x) => x.want), n.road));
   (rules.townLevels ?? []).forEach((l) => use(l.wants));
   (rules.links ?? []).forEach((l) => use(l.cost));
   (rules.levelCosts ?? []).forEach((l) => Object.values(l).forEach((v) => Array.isArray(v) && use(v as Stack[])));

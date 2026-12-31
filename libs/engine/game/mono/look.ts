@@ -100,7 +100,7 @@ export function groundOk(state: State, rules: Rules, view: WorldView | undefined
   return why ? { code: why } : level;
 }
 
-const placeOk = (x: number, y: number, turn: number) => [x, y].every(Number.isInteger) && [0, 1, 2, 3].includes(turn);
+export const placeOk = (x: number, y: number, turn: number) => [x, y].every(Number.isInteger) && [0, 1, 2, 3].includes(turn);
 
 /** Why a station of the quarter `of` may not stand at (x, y) turned `turn`, or what it is and its level. */
 export function stationSpot(state: State, rules: Rules, view: WorldView | undefined, of: number, x: number, y: number, turn: Side): { kind: StationKind; level: number } | Why {

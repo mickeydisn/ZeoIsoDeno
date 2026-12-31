@@ -67,7 +67,15 @@
       "Décembre"
     ],
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"],
-    "trade": { "keep": 20, "most": 4, "postMost": 6, "speed": 2, "stay": 10 },
+    "trade": {
+      "stacks": 1,
+      "most": 4,
+      "postMost": 6,
+      "speed": 2,
+      "stay": 10,
+      "growFrom": 3,
+      "railRest": 600
+    },
     "workshopStock": { "perWorkshop": 1, "most": 60 },
     "carriers": [
       {
@@ -2612,6 +2620,11 @@
     "trade_linked": "Un chemin mène déjà à ce village.",
     "trade_building": "Le chemin est en cours.",
     "trade_no_depot": "Il faut d'abord une réserve.",
+    "trade_closed": "La route de ce village n'est pas ouverte.",
+    "trade_no_deal": "Aucun échange n'est demandé.",
+    "trade_small": "L'avant-poste doit d'abord grandir (taille {n}).",
+    "trade_grow_age": "L'avant-poste grandira à partir de l'âge {n}.",
+    "trade_grown": "L'avant-poste est à sa plus grande taille.",
     "carriers_level": "Il faut le palier {n}."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },

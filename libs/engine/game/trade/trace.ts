@@ -1,5 +1,5 @@
 /**
- * "Tracer un chemin": a dirt path one tile wide from the trading house of a village to the nearest paths of the city,
+ * The road of a trade route: a dirt path one tile wide from the trading house of a village to the nearest paths of the city,
  * round the water and the buildings, along the level ground. Laid as road works, at the price of a path drawn by hand.
  */
 import { Heap } from "../../core/heap.ts";
@@ -12,8 +12,8 @@ import { builtOf } from "../kinds.ts";
 import { bridgeCost } from "../roads/paths.ts";
 import { isBelt } from "../roads/roads.ts";
 import { orderRoad } from "../roads/works.ts";
-import { doorsOf, spread, startsOf, tradeWay, villageDoor, walkable } from "./path.ts";
-import type { GameState, Point, Rules, Why, WorldView } from "../types.ts";
+import { doorsOf, spread, startsOf, villageDoor, walkable } from "./path.ts";
+import type { GameState, Point, Rules, Why } from "../types.ts";
 import { ESWN } from "../../core/sides.ts";
 
 /** Tiles looked at, at most; tiles between two nodes of the road (the length of a street, streets/network.ts). */
@@ -21,18 +21,6 @@ const MOST = 400_000, NODE = 33;
 /** What a tile costs: already a path, a level up or down, water. */
 const LAID = 0.6, CLIMB = 6, WET = 25;
 const SIDES = ESWN;
-
-/** Why no road can be traced to this village now, or null. Cheap: the search itself may still find no way. */
-export function canTrace(s: GameState, rules: Rules, village: string, view?: WorldView): Why | null {
-  const def = rules.neighbours?.find((v) => v.id === village);
-  if (!rules.settings.trade || s.planet || !def || def.age > s.age) return { code: "unknown" };
-  const door = villageDoor(s, rules, village, view)!;
-  if (!revealed(s, rules, door.x, door.y)) return { code: "in_fog" };
-  if (!builtOf(s, rules, "depot").length) return { code: "trade_no_depot" };
-  if (tradeWay(s, rules, null, village, view)) return { code: "trade_linked" };
-  const work = s.tradeRoads?.[village]?.work;
-  return work !== undefined && s.roadWorks?.list.some((w) => w.id === work) ? { code: "trade_building" } : null;
-}
 
 /** The paths of the city, and the tiles beside the reserves: where a traced road may end. */
 function cityTiles(s: GameState, rules: Rules): Set<string> {
@@ -49,7 +37,7 @@ interface Node extends Point {
 }
 
 /** The cheapest line from the door to the city, or null. */
-function findLine(c: Ctx, door: Point): Point[] | null {
+function findLine(c: Ctx, village: string, door: Point): Point[] | null {
   const { s, rules, view } = c;
   const goals = cityTiles(s, rules), built = builtTiles(s.placed), level = view?.growLand?.(s).level, bridges = bridgeCost(s, rules) !== undefined;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -58,10 +46,12 @@ function findLine(c: Ctx, door: Point): Point[] | null {
     x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y);
   }
   const ahead = (x: number, y: number) => LAID * (Math.max(x0 - x, 0, x - x1) + Math.max(y0 - y, 0, y - y1));
+  const solid = view?.outpostAt?.(village)?.solid;
   const open = new Heap<Node>((a, b) => a.rank < b.rank), best = new Map<string, number>();
   /** What stepping on the tile costs, or null when no path goes there. */
   const price = (x: number, y: number): number | null => {
     const k = tileKey(x, y), v = s.paths[k];
+    if (solid?.has(k)) return null;
     if (v) return isBelt(v) ? null : LAID;
     if (built.has(k) || view?.amount?.(x, y) !== undefined || !revealed(s, rules, x, y)) return null;
     if (view?.water?.([{ x, y }]).length) return bridges ? WET : null;
@@ -99,15 +89,16 @@ function findLine(c: Ctx, door: Point): Point[] | null {
   return null;
 }
 
-export function traceRoad(c: Ctx, id: string): Why | null {
-  const { s, rules } = c, no = canTrace(s, rules, id, c.view);
-  if (no) return no;
+/** Lays what the road from the city to the door of the village lacks. `work` 0: every tile was a path already. */
+export function layRoad(c: Ctx, id: string): { work: number; tiles: number; nodes: Point[] } | { why: Why } {
+  const { s, rules } = c;
   // from the city to the door
-  const line = findLine(c, villageDoor(s, rules, id, c.view)!);
-  if (!line) return { code: "trade_no_way" };
+  const line = findLine(c, id, villageDoor(s, rules, id, c.view)!);
+  if (!line) return { why: { code: "trade_no_way" } };
+  const nodes = line.filter((_, i) => i && i % NODE === 0);
   // only what is not a path yet is laid
   const tiles = line.filter((t) => !s.paths[tileKey(t.x, t.y)]);
-  if (!tiles.length) return { code: "trade_linked" };
+  if (!tiles.length) return { work: 0, tiles: 0, nodes };
   const order = (flat: boolean) => orderRoad(c, { tiles, kind: "earth", flat, by: "player", paid: true });
   let work: number;
   try {
@@ -116,8 +107,5 @@ export function traceRoad(c: Ctx, id: string): Why | null {
     if (!(e instanceof Refusal)) throw e;
     work = order(false); // the ground cannot be levelled there: the path follows it
   }
-  const nodes = line.filter((_, i) => i && i % NODE === 0);
-  s.tradeRoads = { ...s.tradeRoads, [id]: { work, nodes } };
-  c.events.push({ type: "roadTraced", id, tiles: tiles.length });
-  return null;
+  return { work, tiles: tiles.length, nodes };
 }

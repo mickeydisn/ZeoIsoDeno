@@ -64,13 +64,13 @@ export class Upkeep {
     }
   }
 
-  /** The villages: a road, a trading post, a route, one move at a time (../tradeAdvice.ts). */
+  /** The villages: a route, a trading post, an exchange, one move at a time (../../trade/advice.ts). */
   commerce(): void {
     const { p } = this.b;
     if (this.b.memory.rests("trade", HABITS.every.trade)) return;
     this.b.memory.mark("trade");
     const move = tradeMove(p.s, p.rules, p.world.view);
-    if (move) p.send(move.type === "tradeRoute" ? { ...move, mayor: true } : move);
+    if (move) p.send(move.type === "tradeRoute" || move.type === "setDeal" ? { ...move, mayor: true } : move);
   }
 
   /** One stretch of road bettered at times. What the first wish waits for is left alone, and what the works in hand need. */

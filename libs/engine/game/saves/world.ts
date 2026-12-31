@@ -5,6 +5,7 @@
 import { isObject, isNum } from "../../core/json.ts";
 import type { Stack } from "../types.ts";
 import type { TradeRoute } from "../trade/types.ts";
+import type { DealSet } from "../trade/types.ts";
 import type { Link, Town, WorldState } from "../types/world.ts";
 
 type Obj = Record<string, unknown>;
@@ -14,20 +15,33 @@ function stacks(v: unknown): Stack[] {
   return (Array.isArray(v) ? v : []).filter((e): e is Stack => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0).map((e) => ({ id: e.id, n: Math.floor(e.n) }));
 }
 
+/** How the exchanges of a village are set. */
+function savedDeals(v: Obj): Record<string, DealSet> {
+  return Object.fromEntries(Object.entries(v).flatMap(([key, d]): [string, DealSet][] =>
+    isObject(d)
+      ? [[key, {
+        ...(typeof d.on === "boolean" ? { on: d.on } : {}),
+        ...(isNum(d.keep) && d.keep >= 0 ? { keep: Math.floor(d.keep) } : {}),
+        ...(isNum(d.limit) && d.limit >= 0 ? { limit: Math.floor(d.limit) } : {}),
+        ...(d.hand === true ? { hand: true as const } : {}),
+      }]]
+      : []
+  ));
+}
+
 /** The routes of a trading post. */
 export function savedTrade(v: unknown): { trade?: TradeRoute[] } {
   if (!Array.isArray(v)) return {};
   const trade = v.flatMap((r): TradeRoute[] => {
     if (!isObject(r) || typeof r.village !== "string" || !isNum(r.workers)) return [];
-    const limits = Object.entries(isObject(r.limits) ? r.limits : {}).filter((e): e is [string, number] => isNum(e[1]) && e[1] >= 0);
     const trips = (Array.isArray(r.trips) ? r.trips : []).flatMap((t) =>
-      isObject(t) && isNum(t.out) && isNum(t.back) && t.back > t.out ? [{ out: t.out, back: t.back, load: stacks(t.load), ...(isNum(t.who) ? { who: t.who } : {}) }] : []
+      isObject(t) && isNum(t.out) && isNum(t.back) && t.back > t.out ? [{ out: t.out, back: t.back, load: stacks(t.load), ...(isNum(t.who) ? { who: t.who } : {}), ...(typeof t.deal === "string" ? { deal: t.deal } : {}) }] : []
     );
     return [{
       village: r.village,
       workers: Math.max(0, Math.floor(r.workers)),
-      ...(limits.length ? { limits: Object.fromEntries(limits) } : {}),
-      ...(isNum(r.keep) && r.keep >= 0 ? { keep: Math.floor(r.keep) } : {}),
+      ...(typeof r.last === "string" ? { last: r.last } : {}),
+      ...(r.rail === true ? { rail: true as const } : {}),
       ...(r.hand === true ? { hand: true as const } : {}),
       ...(trips.length ? { trips } : {}),
     }];
@@ -71,13 +85,21 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           ...(isNum(e.sentAt) ? { sentAt: e.sentAt } : {}),
           ...(isNum(e.gift) ? { gift: e.gift } : {}),
           ...(e.choice === "trade" || e.choice === "craft" ? { choice: e.choice } : {}),
+          ...(e.size === 2 || e.size === 3 ? { size: e.size } : {}),
+          ...(isObject(e.deals) ? { deals: savedDeals(e.deals) } : {}),
+          ...(e.dock !== undefined ? { dock: stacks(e.dock) } : {}),
+          ...(isNum(e.rail) ? { rail: e.rail } : {}),
         }
         : null);
   }
   if (r.tradeRoads !== undefined) {
     out.tradeRoads = keep("tradeRoads", r.tradeRoads, (e) =>
       isObject(e) && isNum(e.work) && Array.isArray(e.nodes)
-        ? { work: e.work, nodes: e.nodes.flatMap((p) => isObject(p) && isNum(p.x) && isNum(p.y) ? [{ x: p.x, y: p.y }] : []) }
+        ? {
+          work: e.work,
+          nodes: e.nodes.flatMap((p) => isObject(p) && isNum(p.x) && isNum(p.y) ? [{ x: p.x, y: p.y }] : []),
+          ...(isObject(e.at) && isNum(e.at.x) && isNum(e.at.y) ? { at: { x: e.at.x, y: e.at.y } } : {}),
+        }
         : null);
   }
   if (r.towns !== undefined) {

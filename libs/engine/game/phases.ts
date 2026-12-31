@@ -55,10 +55,12 @@ export function phaseShape(file: unknown): string[] {
   return bad;
 }
 
-/** An object completed field by field; the kinds of path are completed kind by kind (a later age opens a new one). */
+/** An object completed field by field; the kinds of path are completed kind by kind (a later age opens a new one), the trade field by field. */
 function completed(old: Obj | undefined, add: Obj): Obj {
   const out = { ...old, ...add };
   if (isObject(old?.pathKinds) && isObject(add.pathKinds)) out.pathKinds = { ...old.pathKinds, ...add.pathKinds };
+  // the prices of a larger outpost name goods of a later phase than the rest of the trade
+  if (isObject(old?.trade) && isObject(add.trade)) out.trade = { ...old.trade, ...add.trade };
   return out;
 }
 

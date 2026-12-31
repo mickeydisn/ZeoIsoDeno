@@ -142,7 +142,7 @@ Deno.test("ages: no orphan item (everything made is used, everything used is mad
   for (const k of Object.values(ALL.settings.pathKinds)) [k.item, ...(k.also ?? []).map((s) => s.id)].forEach((i) => i && used.add(i));
   for (const l of ALL.links ?? []) l.cost.forEach((s) => used.add(s.id));
   for (const l of ALL.townLevels ?? []) l.wants.forEach((s) => used.add(s.id));
-  for (const n of ALL.neighbours ?? []) n.wants.forEach((s) => used.add(s.id));
+  for (const n of ALL.neighbours ?? []) n.exchanges.forEach((x) => used.add(x.want.id));
   (ALL.settings.foods ?? []).forEach((i) => used.add(i));
   const items = ALL.items.filter((i) => !i.tool).map((i) => i.id);
   assertEquals(items.filter((i) => made.has(i) && !used.has(i)), [], "made and never used");
@@ -172,7 +172,7 @@ Deno.test("ages: everything the World asks exists and has a source", () => {
     ...launchNeeds(ALL).map((s) => ({ id: s.id, by: "launch" })),
     ...(ALL.parts ?? []).flatMap((p) => [{ id: p.item, by: p.id }, { id: p.fixed, by: p.id }]),
     ...(ALL.links ?? []).flatMap((l) => l.cost.map((s) => ({ id: s.id, by: `link ${l.id}` }))),
-    ...(ALL.neighbours ?? []).flatMap((n) => [...n.wants, ...n.gives].map((s) => ({ id: s.id, by: n.id }))),
+    ...(ALL.neighbours ?? []).flatMap((n) => n.exchanges.flatMap((x) => [x.want, x.give]).map((s) => ({ id: s.id, by: n.id }))),
     ...(ALL.townLevels ?? []).flatMap((l) => l.wants.map((s) => ({ id: s.id, by: `town ${l.id}` }))),
   ];
   for (const a of asked) assert(c.items.has(a.id), `${a.by}: "${a.id}" has no source`);

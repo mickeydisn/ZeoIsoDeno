@@ -118,7 +118,8 @@ export function checkNoDeadEnd(r: Reader, rules: Rules) {
   // a part of the capsule is found on the map, once
   for (const p of rules.parts ?? []) renewable.add(p.item);
   // and the villages and the second towns bring theirs for ever
-  for (const f of [...rules.neighbours ?? [], ...(rules.biomes ?? []).filter((b) => !b.world)]) for (const g of f.gives) renewable.add(g.id);
+  for (const n of rules.neighbours ?? []) for (const x of n.exchanges) renewable.add(x.give.id);
+  for (const b of (rules.biomes ?? []).filter((b) => !b.world)) for (const g of b.gives) renewable.add(g.id);
   // what a recipe or a workshop makes from things that come back comes back too
   const makers: { in: Stack[]; out: Stack[] }[] = [
     ...rules.recipes.map((rec) => ({ in: rec.in, out: [rec.out] })),

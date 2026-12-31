@@ -12,7 +12,7 @@ import type { Grade, GradeOptions } from "../land/gradeTypes.ts";
 import type { Plot } from "../land/plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
 import type { RoadWorks } from "../roads/works.ts";
-import type { TradeRoute } from "../trade/types.ts";
+import type { OutpostPlace, TradeRoute } from "../trade/types.ts";
 import type { CitizenDay, LifePlaced, LifeState } from "./life.ts";
 import type { WorldState } from "./world.ts";
 import type { Belt } from "./rulesGoals.ts";
@@ -401,6 +401,8 @@ export interface WorldView {
   town?(site: Point, s: GameState): string | null;
   /** Where one trades with this village, when its buildings stand (generator/map/lands/villageSite.ts). */
   tradeAt?(id: string): Point | null;
+  /** The outpost of a village once it stands (generator/map/lands/villageSite.ts): null before. */
+  outpostAt?(id: string): OutpostPlace | null;
   /** The canal dug (`on`) or filled along `tiles` (canal.ts). Only a page that grades its land gives it. */
   canal?(tiles: Point[], s: GameState, on: boolean): CanalPlan;
 }

@@ -1771,6 +1771,40 @@
     "item_use_brushcutter": "Coupe les plantes 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
     "item_use_concrete": "Routes d’asphalte, et parpaings à la place de la pierre taillée."
   },
+  "neighbours": [
+    {
+      "id": "hidden_lab",
+      "name": "Le Laboratoire Caché",
+      "age": 7,
+      "biome": "desert",
+      "distance": [6, 7],
+      "exchanges": [
+        { "want": { "id": "ration", "n": 6 }, "give": { "id": "alloy", "n": 6 } },
+        { "want": { "id": "tape", "n": 2 }, "give": { "id": "chip", "n": 2 } },
+        { "want": { "id": "radio", "n": 2 }, "give": { "id": "circuit", "n": 4 }, "size": 2 }
+      ],
+      "road": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 30 }],
+      "trust": 3,
+      "text": "Derrière un mur éclairé, au milieu des sables, on fabrique des puces et on manque de rations.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "wind_cape",
+      "name": "Les Éoliennes du Cap",
+      "age": 7,
+      "biome": "coast",
+      "distance": [6, 7],
+      "exchanges": [
+        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "plastic", "n": 8 } },
+        { "want": { "id": "machine_part", "n": 1 }, "give": { "id": "steel", "n": 10 } },
+        { "want": { "id": "piston", "n": 2 }, "give": { "id": "concrete", "n": 10 }, "size": 2 }
+      ],
+      "road": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 30 }],
+      "trust": 3,
+      "text": "Le vent ne s'arrête jamais au cap : leurs hélices tournent, mais les pièces de rechange manquent.",
+      "outpost": { "seed": 7, "size": "small" }
+    }
+  ],
   "launch": {
     "seconds": 30,
     "needs": [

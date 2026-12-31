@@ -11,6 +11,12 @@
     }
   ],
   "settings": {
+    "trade": {
+      "grow": [
+        [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 20 }],
+        [{ "id": "brick", "n": 40 }, { "id": "beam", "n": 10 }]
+      ]
+    },
     "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fish", "cooked_fish", "smoked_fish"]
   },
   "items": [
@@ -2140,11 +2146,47 @@
       "age": 3,
       "biome": "mountain",
       "distance": [4, 5],
-      "wants": [{ "id": "bread", "n": 6 }, { "id": "rope", "n": 2 }],
-      "gives": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 8 }, { "id": "copper_ore", "n": 6 }],
+      "exchanges": [
+        { "want": { "id": "bread", "n": 6 }, "give": { "id": "stone", "n": 14 } },
+        { "want": { "id": "torch", "n": 4 }, "give": { "id": "copper_ore", "n": 8 } },
+        { "want": { "id": "bucket", "n": 3 }, "give": { "id": "iron_ingot", "n": 6 }, "size": 2 }
+      ],
+      "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }],
       "trust": 3,
       "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
       "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "ridge_shepherds",
+      "name": "Les Bergers des Crêtes",
+      "age": 3,
+      "biome": "meadow",
+      "distance": [4, 5],
+      "exchanges": [
+        { "want": { "id": "hinge", "n": 3 }, "give": { "id": "nail", "n": 8 } },
+        { "want": { "id": "pot", "n": 4 }, "give": { "id": "cloth", "n": 4 } },
+        { "want": { "id": "wheel", "n": 2 }, "give": { "id": "beam", "n": 3 }, "size": 2 }
+      ],
+      "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }],
+      "trust": 3,
+      "text": "Ils gardent leurs troupeaux là-haut : ils tissent et forgent, et cherchent des pots et des roues.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "ochre_folk",
+      "exchanges": [
+        { "want": { "id": "root", "n": 8 }, "give": { "id": "stone", "n": 10 } },
+        { "want": { "id": "hide", "n": 4 }, "give": { "id": "tablet", "n": 2 } },
+        { "want": { "id": "torch", "n": 4 }, "give": { "id": "copper_ore", "n": 10 }, "size": 2 }
+      ]
+    },
+    {
+      "id": "forest_folk",
+      "exchanges": [
+        { "want": { "id": "smoked_fish", "n": 6 }, "give": { "id": "wood", "n": 16 } },
+        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 5 } },
+        { "want": { "id": "lamp", "n": 3 }, "give": { "id": "beam", "n": 2 }, "size": 2 }
+      ]
     }
   ],
   "links": [

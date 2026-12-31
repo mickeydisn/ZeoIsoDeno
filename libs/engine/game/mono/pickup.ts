@@ -23,7 +23,7 @@ function loadsOf({ trains, lines, stations }: Mono, cap: number): Map<string, nu
     if (!wagons) continue;
     for (const o of line.orders) {
       const at = stations.find((x) => x.id === o.station);
-      if (!at || at.kind === "depot" || !Array.isArray(o.take)) continue;
+      if (!at || at.kind === "depot" || at.village !== undefined || !Array.isArray(o.take)) continue;
       for (const item of o.take) by.set(`${at.of}:${item}`, Math.max(by.get(`${at.of}:${item}`) ?? 0, placesFor(o.take, wagons, item) * placeCap(cap)));
     }
   }

@@ -3412,8 +3412,12 @@
       "age": 2,
       "biome": "marsh",
       "distance": [3, 4],
-      "wants": [{ "id": "grain", "n": 6 }, { "id": "rope", "n": 2 }],
-      "gives": [{ "id": "clay", "n": 8 }, { "id": "wood", "n": 8 }],
+      "exchanges": [
+        { "want": { "id": "grain", "n": 6 }, "give": { "id": "clay", "n": 8 } },
+        { "want": { "id": "rope", "n": 4 }, "give": { "id": "wood", "n": 10 } },
+        { "want": { "id": "pot", "n": 4 }, "give": { "id": "iron_ore", "n": 10 }, "size": 2 }
+      ],
+      "road": [{ "id": "wood", "n": 40 }, { "id": "stone", "n": 20 }, { "id": "rope", "n": 6 }],
       "trust": 3,
       "text": "Ils vivent sur l'eau, où rien ne pousse : ils échangent leur argile et leur bois flotté contre du blé.",
       "outpost": { "seed": 7, "size": "small" }
@@ -3424,10 +3428,44 @@
       "age": 2,
       "biome": "forest",
       "distance": [3, 5],
-      "wants": [{ "id": "smoked_fish", "n": 6 }, { "id": "rope", "n": 2 }],
-      "gives": [{ "id": "wood", "n": 16 }, { "id": "resin", "n": 6 }],
+      "exchanges": [
+        { "want": { "id": "smoked_fish", "n": 6 }, "give": { "id": "wood", "n": 16 } },
+        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 5 } }
+      ],
+      "road": [{ "id": "wood", "n": 40 }, { "id": "stone", "n": 20 }, { "id": "rope", "n": 6 }],
       "trust": 3,
       "text": "Ils connaissent chaque arbre et manquent de poisson : un bon repas fumé vaut bien des troncs.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "ochre_folk",
+      "name": "Les Gens de l'Ocre",
+      "age": 1,
+      "biome": "hills",
+      "distance": [3, 4],
+      "exchanges": [
+        { "want": { "id": "root", "n": 8 }, "give": { "id": "stone", "n": 10 } },
+        { "want": { "id": "hide", "n": 4 }, "give": { "id": "tablet", "n": 2 } }
+      ],
+      "road": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
+      "trust": 3,
+      "text": "Ils peignent les collines en rouge et taillent la pierre : des racines et des peaux leur font plaisir.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "river_camp",
+      "name": "Le Camp de la Rivière",
+      "age": 1,
+      "biome": "meadow",
+      "distance": [3, 4],
+      "exchanges": [
+        { "want": { "id": "meat", "n": 8 }, "give": { "id": "wood", "n": 10 } },
+        { "want": { "id": "peg", "n": 4 }, "give": { "id": "fiber", "n": 10 } },
+        { "want": { "id": "basket", "n": 3 }, "give": { "id": "cutstone", "n": 6 }, "size": 2 }
+      ],
+      "road": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
+      "trust": 3,
+      "text": "Ils campent au bord de l'eau, riches en bois et en fibres, mais la viande leur manque.",
       "outpost": { "seed": 7, "size": "small" }
     }
   ],

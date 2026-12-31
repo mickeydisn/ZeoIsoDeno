@@ -3,7 +3,8 @@ import type { Ctx } from "../ctx.ts";
 import { clearGround } from "../land/clearing.ts";
 import type { GameState, Stack, Why } from "../types.ts";
 import { bill, eraseTrack, heldTiles, layTrack, pay, refund, removeTiles } from "./lay.ts";
-import { depotSpot, monoClosed, stationSpot } from "./look.ts";
+import { depotSpot, monoClosed } from "./look.ts";
+import { spotFor } from "./outpostSpot.ts";
 import { DECK_LEVELS, opposite, sidesOf, stationCells } from "./net.ts";
 import { holds } from "./run.ts";
 import { isOrder } from "./save.ts";
@@ -39,17 +40,18 @@ function signal(c: Ctx, mono: Mono, key: string, to: MonoSignal | null): Why | n
 }
 
 function station(c: Ctx, mono: Mono, a: Extract<MonoOp, { op: "station" }>): Why | null {
-  const yard = a.two === true ? yardSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn) : null;
+  const yard = a.two === true ? yardSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn, a.village) : null;
   if (yard && "code" in yard) return yard;
-  const at = yard ?? stationSpot(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn);
+  const at = yard ?? spotFor(c.s, c.rules, c.view, a.of, a.x, a.y, a.turn, a.village);
   if ("code" in at) return at;
-  const set = c.rules.settings.mono!, { kind, level } = at, name = label(a.name) || freeStation(mono);
+  const set = c.rules.settings.mono!, { kind, level } = at, village = a.village === undefined ? {} : { village: a.village };
+  const name = label(a.name) || label(c.rules.neighbours?.find((v) => v.id === a.village)?.name) || freeStation(mono);
   const unpaid = pay(c, bill([set[kind], yard ? 2 : 1]));
   if (unpaid) return unpaid;
   const front = yard && frontOf(c.s, c.rules, c.view, yard, kind, level);
-  const first = build(c, mono, { kind, name, of: a.of, x: a.x, y: a.y, turn: a.turn }, level);
+  const first = build(c, mono, { kind, name, of: a.of, ...village, x: a.x, y: a.y, turn: a.turn }, level);
   if (!yard) return null;
-  build(c, mono, { kind, name, of: a.of, ...yard.halls[1], with: first }, level);
+  build(c, mono, { kind, name, of: a.of, ...village, ...yard.halls[1], with: first }, level);
   moveGround(c, mono, front!);
   const no = layTrack(c, mono, yard.steps.map(({ key, tile }) => ({ key, tile: { ...mono.track[key], ...tile } })));
   return no ?? signals(c, mono, yard.signals);

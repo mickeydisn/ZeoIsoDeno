@@ -29,8 +29,10 @@ export interface MonoStation {
   id: number;
   kind: StationKind;
   name: string;
-  /** The quarter (`Placed.id`) whose goods it loads and unloads; 0 for a depot. */
+  /** The quarter (`Placed.id`) whose goods it loads and unloads; 0 for a depot or an outpost. */
   of: number;
+  /** The village whose outpost it serves (trade/dock.ts). */
+  village?: string;
   /** Its first tile, and its quarter turns: tile (i, j) is (x, y) + (i, j) turned; the line runs over j = 0. */
   x: number;
   y: number;
@@ -66,6 +68,8 @@ export interface MonoLine {
   name: string;
   colour: number;
   orders: MonoOrder[];
+  /** The line of a trade route: its stops follow the exchanges of this village (trade/dock.ts). */
+  trade?: string;
 }
 export const LINE_COLOURS = 8;
 
@@ -162,7 +166,7 @@ export type MonoOp =
   | { op: "signals"; set: { key: string; signal: MonoSignal }[] }
   | { op: "depot"; x: number; y: number; turn: Side; name?: string }
   /** `two`: two platforms, their crossover, their signals, a way in and a way out (yard.ts). */
-  | { op: "station"; of: number; x: number; y: number; turn: Side; name?: string; two?: true }
+  | { op: "station"; of: number; x: number; y: number; turn: Side; name?: string; two?: true; village?: string }
   | { op: "removeStation"; id: number }
   | { op: "rename"; what: "station" | "train" | "line"; id: number; name: string }
   | { op: "train"; depot: number; wagons: number; line?: number }

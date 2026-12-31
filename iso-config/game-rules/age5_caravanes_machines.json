@@ -3399,6 +3399,40 @@
       "plans": ["engrenages", "maisons_brique", "fonderie"]
     }
   ],
+  "neighbours": [
+    {
+      "id": "foundry_hills",
+      "name": "Les Fondeurs des Collines",
+      "age": 5,
+      "biome": "mountain",
+      "distance": [5, 6],
+      "exchanges": [
+        { "want": { "id": "preserves", "n": 4 }, "give": { "id": "steel", "n": 6 } },
+        { "want": { "id": "tar", "n": 4 }, "give": { "id": "brick", "n": 10 } },
+        { "want": { "id": "crate", "n": 2 }, "give": { "id": "gear", "n": 2 }, "size": 2 }
+      ],
+      "road": [{ "id": "cutstone", "n": 60 }, { "id": "brick", "n": 40 }],
+      "trust": 3,
+      "text": "Leurs fourneaux ne s'éteignent jamais : ils fondent l'acier contre des conserves et du goudron.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "orchard_vale",
+      "name": "Les Vergers du Val",
+      "age": 5,
+      "biome": "meadow",
+      "distance": [5, 6],
+      "exchanges": [
+        { "want": { "id": "bucket", "n": 4 }, "give": { "id": "fruit", "n": 12 } },
+        { "want": { "id": "cheese", "n": 4 }, "give": { "id": "plank", "n": 12 } },
+        { "want": { "id": "pulley", "n": 1 }, "give": { "id": "beam", "n": 4 }, "size": 2 }
+      ],
+      "road": [{ "id": "cutstone", "n": 60 }, { "id": "brick", "n": 40 }],
+      "trust": 3,
+      "text": "Leurs branches plient sous les fruits : des seaux et du fromage les aideraient à la cueillette.",
+      "outpost": { "seed": 7, "size": "small" }
+    }
+  ],
   "levelCosts": [
     {
       "id": "5",

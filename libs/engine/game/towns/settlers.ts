@@ -27,7 +27,7 @@ export const restSeconds = (rules: Rules) => rules.settings.villageRest ?? 240;
 export const villagePeople = (s: GameState, id: string) => s.neighbours?.[id]?.people ?? 0;
 export const villageRank = (people: number) => VILLAGE_STEPS.filter((n) => people >= n).length;
 /** What a village sends each time: its goods, once for each of its ranks. */
-export const villageGoods = (def: NeighbourDef, rank: number): Stack[] => def.gives.map((g) => ({ id: g.id, n: g.n * rank }));
+export const villageGoods = (def: NeighbourDef, rank: number): Stack[] => def.exchanges.filter((x) => (x.size ?? 1) === 1).map((x) => ({ id: x.give.id, n: x.give.n * rank }));
 
 /** Without work, or a helper at a place that goes on without it, and free to leave: not on a building site, not still on the way in. */
 export const jobless = (s: GameState): Citizen[] => s.citizens.filter((z) => (z.job === null || z.helps) && z.at === undefined && z.phase !== "arriving");

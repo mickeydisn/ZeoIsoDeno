@@ -2433,8 +2433,12 @@
       "age": 4,
       "biome": "coast",
       "distance": [4, 6],
-      "wants": [{ "id": "smoked_fish", "n": 6 }, { "id": "cloth", "n": 2 }],
-      "gives": [{ "id": "salt", "n": 10 }, { "id": "wood", "n": 10 }],
+      "exchanges": [
+        { "want": { "id": "smoked_fish", "n": 6 }, "give": { "id": "salt", "n": 10 } },
+        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 14 } },
+        { "want": { "id": "lamp", "n": 3 }, "give": { "id": "glass", "n": 4 }, "size": 2 }
+      ],
+      "road": [{ "id": "plank", "n": 40 }, { "id": "cutstone", "n": 40 }, { "id": "nail", "n": 20 }],
       "trust": 3,
       "text": "Ils ont le sel et le bois flotté, et rien pour se vêtir.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2445,8 +2449,12 @@
       "age": 4,
       "biome": "desert",
       "distance": [5, 6],
-      "wants": [{ "id": "bread", "n": 8 }, { "id": "pot", "n": 2 }],
-      "gives": [{ "id": "sand", "n": 14 }, { "id": "stone", "n": 8 }],
+      "exchanges": [
+        { "want": { "id": "bread", "n": 8 }, "give": { "id": "sand", "n": 14 } },
+        { "want": { "id": "pot", "n": 4 }, "give": { "id": "stone", "n": 14 } },
+        { "want": { "id": "wool", "n": 6 }, "give": { "id": "paper", "n": 5 }, "size": 2 }
+      ],
+      "road": [{ "id": "plank", "n": 40 }, { "id": "cutstone", "n": 40 }, { "id": "nail", "n": 20 }],
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
       "outpost": { "seed": 7, "size": "small" }

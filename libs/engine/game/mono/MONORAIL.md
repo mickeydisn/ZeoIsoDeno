@@ -38,6 +38,14 @@ and a way out, one way each, with their signals, all laid at once. The second pl
 goes with it. Stops name the first one only; a train goes to the platform that is free (`platformsOf`). Trains come in by
 one line and leave by the other; none turns back on the crossover (`facesSwitch`). `wagons`: the longest train that fits.
 
+## Outposts
+A station with `village` (`of: 0`): a `station` beside the outpost of a village (its route open, size 2 or more), within
+`reach` tiles of its plot and off it. A train that serves it leaves what the exchanges that are on want; the dock
+(`NeighbourState.dock`, `trade/dock.ts`) turns it into what they give, by whole exchanges, under their limit; the train
+loads that. While it is served (`rail`, `railRest`) no merchant leaves. The action `tradeLine { id, from }` makes the line
+(`MonoLine.trade`) from a station of a storage quarter; there it loads only what the village will take, above what is kept.
+The mayor lays no such line.
+
 ## Depots
 A station of kind `depot` (3 by 2, `of: 0`), on the ground, at least `depotAway` tiles from any quarter. Its line opens at
 i = 2 only (side `turn`); the shed covers i = 0 and 1, its door open: a car is seen up to `SEEN`. Trains are built and set there only (wagons, line, stops): they change wagons there, and go back there
@@ -80,6 +88,7 @@ drawn under them; rails on the ground are drawn under who walks. The bank of a c
 | `plan.ts` | the route of a new line, drawn by the player |
 | `run.ts` | the trains: way, signals, movement |
 | `cargo.ts` | loading and unloading |
+| `../trade/dock.ts`, `../trade/line.ts` | the dock of an outpost; the line of a trade route |
 | `actions.ts` | the player's actions, prices, saves |
 | `yard.ts` | the station of two platforms: halls, crossover, ways in and out, signals |
 | `way.ts` | the search of a train's way, what the signals let through |

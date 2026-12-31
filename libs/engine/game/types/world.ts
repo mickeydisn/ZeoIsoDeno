@@ -1,5 +1,5 @@
 /** Types of fog, parts and relics, neighbours, towns, links and the launch. All optional: older rules and saves load. */
-import type { TradeAction, TradeEvent } from "../trade/types.ts";
+import type { DealSet, TradeAction, TradeEvent } from "../trade/types.ts";
 import type { HarvestRule, Point, Stack } from "../types.ts";
 
 
@@ -33,14 +33,26 @@ export interface OutpostSpec {
   size: "small" | "medium" | "large";
 }
 
-/** A village: each trade takes `wants` and gives `gives`; every `trust` trades, someone comes to live with us. */
+/** One exchange of a village: `give` for `want`. Its name in the state is `dealKey` (trade/deals.ts). */
+export interface ExchangeDef {
+  want: Stack;
+  give: Stack;
+  /** The size its outpost must have grown to (absent: 1). */
+  size?: OutpostSize;
+}
+
+/** Small, medium, large. */
+export type OutpostSize = 1 | 2 | 3;
+
+/** A village and its exchanges; every `trust` trades made on foot, someone comes to live with us. */
 export interface NeighbourDef extends Spot {
   name: string;
   age: number;
   biome: string;
   text: string;
-  wants: Stack[];
-  gives: Stack[];
+  exchanges: ExchangeDef[];
+  /** The price of opening its trade route: the road is laid with it. */
+  road: Stack[];
   trust: number;
   /** What stands at its place (generator/map/lands/villageSite.ts); absent: nothing. */
   outpost?: OutpostSpec;
@@ -219,6 +231,14 @@ export interface NeighbourState {
   gift?: number;
   /** The speciality the player chose once it became a village (settlers.ts). */
   choice?: Choice;
+  /** The size its outpost has grown to (absent: 1). */
+  size?: OutpostSize;
+  /** How its exchanges are set, by `dealKey`; one not there is shut, with the limits of the rules. */
+  deals?: Record<string, DealSet>;
+  /** What the trains left there and did not trade yet, and what waits for them. */
+  dock?: Stack[];
+  /** When a train last served its station: from then on the merchants stay home for a while. */
+  rail?: number;
 }
 
 export interface WorldState {
@@ -229,8 +249,11 @@ export interface WorldState {
   spots?: Record<string, { x: number; y: number }>;
   found?: Record<string, number>;
   neighbours?: Record<string, NeighbourState>;
-  /** The roads traced to the villages: the works that lay each one, and its nodes, where streets may start later. */
-  tradeRoads?: Record<string, { work: number; nodes: Point[] }>;
+  /**
+   * The trade routes opened, by village: the works that lay the road (0: it was there already), its nodes, where streets may start later,
+   * and where the outpost stood then: it never moves again.
+   */
+  tradeRoads?: Record<string, { work: number; nodes: Point[]; at?: Point }>;
   towns?: Town[];
   links?: Link[];
   launch?: { t: number };
@@ -244,7 +267,8 @@ export interface WorldState {
 export type WorldAction =
   | { type: "findPart"; id: string }
   | TradeAction // the routes of the trading posts (trade/types.ts)
-  | { type: "trade"; id: string }
+  /** One exchange made on foot, at the door of the village; `deal`: its `dealKey`, else the first. */
+  | { type: "trade"; id: string; deal?: string }
   /** A group without work leaves for the neighbour village `id` (settlers.ts). */
   | { type: "sendPeople"; id: string }
   /** Trade or craft, chosen once for a village or a town that rose. */

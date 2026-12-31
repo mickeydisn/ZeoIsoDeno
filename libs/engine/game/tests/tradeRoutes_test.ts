@@ -3,16 +3,19 @@ import { assert, assertEquals } from "jsr:@std/assert";
 import type { Ctx } from "../ctx.ts";
 import { parse, serialize } from "../saves/save.ts";
 import { reduce } from "../state.ts";
-import { asked, stepTrade, tradersAt, tradeViews } from "../trade/routes.ts";
+import { dealKey } from "../trade/deals.ts";
+import { outpostView } from "../trade/outposts.ts";
+import { asked, stepTrade, tradersAt } from "../trade/routes.ts";
 import type { Action, Citizen, GameState, Placed, Rules, WorldView } from "../types.ts";
 import { game, rules as base } from "./helpers.ts";
 
 const want = { id: "wood", n: 4 }, give = { id: "stone", n: 6 };
-const def = { id: "folk", name: "Voisins", age: 1, biome: "forest", distance: [1, 1] as [number, number], text: "", wants: [want], gives: [give], trust: 3 };
+const def = { id: "folk", name: "Voisins", age: 1, biome: "forest", distance: [1, 1] as [number, number], text: "", exchanges: [{ want, give }], road: [{ id: "wood", n: 2 }], trust: 3 };
+const deal = dealKey(def.exchanges[0]);
 const rules: Rules = {
   ...base,
   neighbours: [def],
-  settings: { ...base.settings, trade: { keep: 20, most: 4, postMost: 6, speed: 2, stay: 10 } },
+  settings: { ...base.settings, trade: { stacks: 1, most: 4, postMost: 6, speed: 2, stay: 10, growFrom: 3, grow: [], railRest: 600 } },
   builds: [...base.builds, { ...base.builds.find((b) => b.role === "depot")!, id: "bigpile", capacity: 1000 }, { ...base.builds.find((b) => b.role === "depot")!, id: "tradepost", name: "Comptoir", role: "trade" }],
 };
 const view: WorldView = { tradeAt: () => ({ x: 30, y: 0 }), water: () => [] };
@@ -29,15 +32,17 @@ function town(wanted: number): GameState {
   s.nextId = 10;
   return s;
 }
-const act = (s: GameState, a: Action) => reduce(s, a, rules, view);
-const open = (s: GameState, limits?: Record<string, number>) => act(s, { type: "tradeRoute", id: 2, village: def.id, workers: 1, limits });
+const act = (s: GameState, a: Action, r: Rules = rules) => reduce(s, a, r, view);
+const set = (s: GameState, key: string, limit?: number, keep?: number, r = rules) => act(s, { type: "setDeal", village: def.id, deal: key, on: true, limit, keep }, r).state;
+const open = (s: GameState, limit?: number) => act(set(s, deal, limit), { type: "tradeRoute", id: 2, village: def.id, workers: 1 });
 const linked = (s: GameState) => {
   for (let x = 0; x <= 28; x++) s.paths[`${x},1`] = "earth";
+  s.tradeRoads = { [def.id]: { work: 0, nodes: [] } };
   return s;
 };
 /** `seconds` of trade alone, the citizens left where they are. */
-function trade(s: GameState, seconds: number): GameState {
-  const c: Ctx = { s: structuredClone(s), rules, events: [], view };
+function trade(s: GameState, seconds: number, r: Rules = rules): GameState {
+  const c: Ctx = { s: structuredClone(s), rules: r, events: [], view };
   for (let i = 0; i < seconds; i++) c.s.time += 1, stepTrade(c, 1);
   return c.s;
 }
@@ -47,7 +52,7 @@ Deno.test("no route without a path, and a road can be traced to make one", () =>
   const s = town(100);
   s.age = def.age;
   assertEquals(open(s).events.find((e) => e.type === "refused")?.type, "refused");
-  const traced = act(s, { type: "traceRoad", id: def.id });
+  const traced = act(s, { type: "openRoute", id: def.id });
   assert(traced.events.some((e) => e.type === "roadTraced"), JSON.stringify(traced.events));
 });
 
@@ -67,11 +72,39 @@ Deno.test("a trip takes what the village wants and brings its goods back, and th
 Deno.test("the merchant waits at the limit of the goods and above the guard of what is wanted", () => {
   const s = linked(town(100));
   s.age = def.age;
-  const full = trade(open(s, { [give.id]: 0 }).state, 5);
-  assertEquals(tradeViews(full, rules, 2, view)[0].why?.code, "trade_full_limit");
-  const poor = linked(town(want.n + 19));
+  const full = trade(open(s, 0).state, 5);
+  assertEquals(outpostView(full, rules, def.id, view, 2)!.why?.code, "trade_full_limit");
+  const poor = linked(town(want.n + 59));
   poor.age = def.age;
   const waiting = trade(open(poor).state, 5);
-  assertEquals(held(waiting, want.id), want.n + 19);
-  assertEquals(tradeViews(waiting, rules, 2, view).find((v) => v.village === def.id)!.why?.code, "trade_no_wants");
+  assertEquals(held(waiting, want.id), want.n + 59);
+  assertEquals(outpostView(waiting, rules, def.id, view, 2)!.why?.code, "trade_no_wants");
+});
+
+Deno.test("the route is paid once, and its road laid", () => {
+  const s = town(100);
+  s.age = def.age;
+  const paid = act(s, { type: "openRoute", id: def.id }).state;
+  assertEquals(held(paid, "wood"), 100 - def.road[0].n);
+  assert(paid.tradeRoads![def.id].work > 0);
+  const again = act(paid, { type: "openRoute", id: def.id });
+  assert(again.events.some((e) => e.type === "refused"));
+  assertEquals(held(again.state, "wood"), 100 - def.road[0].n);
+});
+
+Deno.test("the merchant takes the exchanges in turn, and stops at what is kept and at the limit", () => {
+  const second = { want, give: { id: "plank", n: 3 } };
+  const two: Rules = { ...rules, neighbours: [{ ...def, exchanges: [def.exchanges[0], second] }] };
+  const s = linked(town(100));
+  s.age = def.age;
+  // three trips before the wood kept, room for one of stone only
+  let t = set(set(s, deal, give.n, 100 - 3 * want.n, two), dealKey(second), undefined, 100 - 3 * want.n, two);
+  t = act(t, { type: "tradeRoute", id: 2, village: def.id, workers: 1 }, two).state;
+  const seen: string[] = [];
+  for (let i = 0; i < 600; i++) {
+    t = trade(t, 1, two);
+    for (const trip of t.placed[1].trade![0].trips ?? []) if (trip.out === t.time) seen.push(trip.deal!);
+  }
+  assertEquals(seen, [deal, dealKey(second), dealKey(second)]);
+  assertEquals([held(t, want.id), held(t, give.id), held(t, "plank")], [100 - 3 * want.n, give.n, 2 * second.give.n]);
 });

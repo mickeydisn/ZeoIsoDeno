@@ -6,7 +6,8 @@ import { isObject } from "../../core/json.ts";
 import { originsOf } from "../goods/origin.ts";
 import type { Reader } from "../rules.ts";
 import type { Rules, Stack } from "../types.ts";
-import type { OutpostSpec } from "../types/world.ts";
+import type { ExchangeDef, OutpostSpec } from "../types/world.ts";
+import { dealKey } from "../trade/deals.ts";
 
 type Obj = Record<string, unknown>;
 
@@ -29,6 +30,24 @@ function outpost(r: Reader, v: unknown, where: string): { outpost?: OutpostSpec 
   const size = SIZES.find((s) => s === (v.size ?? "small"));
   if (!size) r.bad(`${where}.size`, `expected one of ${SIZES.join(", ")}`);
   return { outpost: { seed: Math.floor(r.num(v.seed, `${where}.seed`, 1)), size: size ?? "small" } };
+}
+
+function exchanges(r: Reader, v: unknown, where: string, itemIds: Set<string>): ExchangeDef[] {
+  const seen = new Set<string>();
+  const out = r.list(v, where).flatMap((e, i): ExchangeDef[] => {
+    const w = `${where}[${i}]`;
+    if (!isObject(e)) return r.bad(w, "expected { want, give }"), [];
+    const [want] = r.stacks([e.want], `${w}.want`, itemIds), [give] = r.stacks([e.give], `${w}.give`, itemIds);
+    const size = e.size === undefined ? 1 : ([1, 2, 3] as const).find((n) => n === e.size);
+    if (!size) r.bad(`${w}.size`, "expected 1, 2 or 3");
+    if (!want || !give) return [];
+    const x: ExchangeDef = { want, give, ...(size && size > 1 ? { size } : {}) };
+    if (seen.has(dealKey(x))) r.bad(w, `exchange ${dealKey(x)} twice`);
+    seen.add(dealKey(x));
+    return [x];
+  });
+  if (Array.isArray(v) && !v.length) r.bad(where, "expected an exchange");
+  return out;
 }
 
 function spot(r: Reader, e: Obj, w: string): { distance: [number, number]; angle?: number } {
@@ -113,8 +132,8 @@ export function checkWorldRules(r: Reader, src: Obj, rules: Rules, itemIds: Set<
         biome,
         ...spot(r, e, w),
         text: r.str(e.text, `${w}.text`),
-        wants: stacks(e.wants, `${w}.wants`),
-        gives: stacks(e.gives, `${w}.gives`),
+        exchanges: exchanges(r, e.exchanges, `${w}.exchanges`, itemIds),
+        road: r.stacks(e.road, `${w}.road`, itemIds),
         trust: Math.floor(r.num(e.trust, `${w}.trust`, 3, 1, 1000)),
         ...(e.outpost !== undefined ? outpost(r, e.outpost, `${w}.outpost`) : {}),
       };

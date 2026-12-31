@@ -1,51 +1,68 @@
 /**
- * What a mayor does about trade, one move at a time: when a village gives a good the city lacks, a road to it, a
- * trading post, a route with one merchant; a route that is of no more use is closed. A route set by the player is never
- * touched, and nothing is sold below the guard of the route (planks more than the rest). Pure.
+ * What a mayor does about trade, one move at a time and at the player's prices: when a village gives a good the city
+ * lacks, a paid route to it, a trading post; its exchanges switched on and off, its merchant sent or kept home, its
+ * outpost grown when the stock is well above the price. What the player set is never touched. Pure.
  */
 import { builtOf } from "../kinds.ts";
 import { growsOf, unitsOf } from "../growing/lookup.ts";
 import { amountIn } from "../goods/piles.ts";
-import { asked, canTrace, isPost, tradePosts } from "./routes.ts";
+import { dealsOf } from "./deals.ts";
+import { canGrow, canOpen } from "./outposts.ts";
+import { asked, isPost, tradePosts } from "./routes.ts";
 import { tradeWay } from "./path.ts";
-import type { Action, GameState, Placed, Rules, WorldView } from "../types.ts";
+import type { Action, GameState, Placed, Rules, Stack, WorldView } from "../types.ts";
 
-export type TradeMove = Extract<Action, { type: "traceRoad" | "tradeRoute" | "growOrder" }>;
+export type TradeMove = Extract<Action, { type: "openRoute" | "tradeRoute" | "setDeal" | "growOutpost" | "growOrder" }>;
 
 /** Under this many in the reserves the city lacks a good; from this many on it has enough of it. */
 const LOW = 15, HIGH = 60;
-/** Pieces of a wanted good kept at home by a route of the mayor. */
-const KEEP: Record<string, number> = { plank: 60 };
+/** Pieces of a wanted good kept at home by an exchange of the mayor. */
+const KEEP: Record<string, number> = { plank: 60 }, USUAL = 20;
 
 export function tradeMove(s: GameState, rules: Rules, view?: WorldView): TradeMove | null {
   const settings = rules.settings.trade;
   if (!settings || s.planet || !rules.neighbours?.length) return null;
   const depots = builtOf(s, rules, "depot"), stock = (id: string) => amountIn(depots, id);
   const posts = tradePosts(s, rules), villages = rules.neighbours.filter((v) => v.age <= s.age);
-  // what stands: closed when the city has enough, opened again when it lacks
+  const open = villages.filter((v) => s.tradeRoads?.[v.id]);
+  const keepOf = (id: string) => KEEP[id] ?? USUAL;
+  // the exchanges of the open routes: shut when the city has enough, opened when it lacks
+  for (const v of open) {
+    for (const d of dealsOf(s, rules, v.id, depots)) {
+      if (s.neighbours?.[v.id]?.deals?.[d.key]?.hand) continue;
+      const move = { type: "setDeal" as const, village: v.id, deal: d.key };
+      if (d.on && stock(d.give.id) >= HIGH) return { ...move, on: false };
+      const keep = keepOf(d.want.id);
+      if (!d.on && d.open && stock(d.give.id) < LOW && stock(d.want.id) >= keep + d.want.n) return { ...move, on: true, keep };
+    }
+  }
+  // the merchants: home when nothing is exchanged
   for (const p of posts) {
     for (const r of p.trade ?? []) {
-      const def = villages.find((v) => v.id === r.village);
-      if (r.hand || !def) continue;
+      if (r.hand || !open.some((v) => v.id === r.village)) continue;
+      const wanted = dealsOf(s, rules, r.village, depots).some((d) => d.on);
       const set = (workers: number): TradeMove => ({ type: "tradeRoute", id: p.id, village: r.village, workers });
-      if (r.workers && def.gives.every((g) => stock(g.id) >= HIGH)) return set(0);
-      if (!r.workers && def.gives.some((g) => stock(g.id) < LOW) && asked(p) < settings.postMost) return set(1);
+      if (r.workers && !wanted) return set(0);
+      if (!r.workers && wanted && asked(p) < settings.postMost) return set(1);
     }
   }
   const taken = new Set(posts.flatMap((p) => (p.trade ?? []).map((r) => r.village)));
-  const keepOf = (id: string) => Math.max(KEEP[id] ?? 0, settings.keep);
-  const wish = villages.filter((v) =>
-    !taken.has(v.id) && v.gives.some((g) => stock(g.id) < LOW) && v.wants.every((w) => stock(w.id) >= keepOf(w.id) + w.n)
-  );
-  for (const v of wish) {
-    const post = posts.find((p) => asked(p) < settings.postMost);
-    if (!tradeWay(s, rules, post ?? null, v.id, view)) {
-      if (!canTrace(s, rules, v.id, view) && (post || newPost(s, rules, stock))) return { type: "traceRoad", id: v.id };
-      continue;
+  const margin = (cost: Stack[], times = 1) => cost.every((c) => stock(c.id) >= c.n * times + LOW);
+  for (const v of villages) {
+    const useful = v.exchanges.some((x) => (x.size ?? 1) === 1 && stock(x.give.id) < LOW && stock(x.want.id) >= keepOf(x.want.id) + x.want.n);
+    const linked = !!tradeWay(s, rules, null, v.id, view), isOpen = !!s.tradeRoads?.[v.id];
+    // a route cut is laid again, free
+    if ((isOpen ? !linked : useful && margin(v.road)) && !canOpen(s, rules, v.id, view)) {
+      if (isOpen || posts.length || newPost(s, rules, stock)) return { type: "openRoute", id: v.id };
     }
-    if (post) return { type: "tradeRoute", id: post.id, village: v.id, workers: 1, keep: Math.max(...v.wants.map((w) => keepOf(w.id))) };
-    const order = newPost(s, rules, stock);
-    if (order) return order;
+    if (useful && isOpen && linked && !taken.has(v.id) && !posts.some((p) => asked(p) < settings.postMost)) {
+      const order = newPost(s, rules, stock);
+      if (order) return order;
+    }
+  }
+  for (const v of open) {
+    const price = settings.grow[(s.neighbours?.[v.id]?.size ?? 1) - 1];
+    if (price && margin(price, 3) && dealsOf(s, rules, v.id, depots).some((d) => d.on) && !canGrow(s, rules, v.id, view)) return { type: "growOutpost", id: v.id };
   }
   return null;
 }

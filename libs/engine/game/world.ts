@@ -7,7 +7,11 @@ import { fogOn, homeOf, stepFog } from "./land/fog.ts";
 import { cargoFlight, stepPlanet, travel } from "./land/planets.ts";
 import { trade } from "./trade/neighbours.ts";
 import { choose, sendPeople, stepVillages } from "./towns/settlers.ts";
-import { setRoute, stepTrade, traceRoad } from "./trade/routes.ts";
+import { setDeal } from "./trade/deals.ts";
+import { followDeals } from "./trade/dock.ts";
+import { tradeLine } from "./trade/line.ts";
+import { growOutpost, openRoute } from "./trade/outposts.ts";
+import { setRoute, stepTrade } from "./trade/routes.ts";
 import { findPart } from "./goals/parts.ts";
 import { foundTown, makeLink, stepTowns, unlink } from "./towns/towns.ts";
 import type { Action, Why } from "./types.ts";
@@ -18,9 +22,18 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
     case "findPart":
       return findPart(c, a.id);
     case "trade":
-      return trade(c, a.id);
-    case "traceRoad":
-      return traceRoad(c, a.id);
+      return trade(c, a.id, a.deal);
+    case "openRoute":
+      return openRoute(c, a.id);
+    case "growOutpost":
+      return growOutpost(c, a.id);
+    case "setDeal": {
+      const no = setDeal(c, a, !a.mayor);
+      if (!no) followDeals(c, a.village);
+      return no;
+    }
+    case "tradeLine":
+      return tradeLine(c, a.id, a.from);
     case "tradeRoute":
       return setRoute(c, a.id, a, !a.mayor);
     case "sendPeople":

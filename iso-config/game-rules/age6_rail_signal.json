@@ -3089,6 +3089,40 @@
     }
   ],
   "texts": { "item_use_drill": "Monte les chantiers 3 fois plus vite, atteint 3 cases plus loin." },
+  "neighbours": [
+    {
+      "id": "relay_station",
+      "name": "La Station du Relais",
+      "age": 6,
+      "biome": "forest",
+      "distance": [5, 7],
+      "exchanges": [
+        { "want": { "id": "canned_food", "n": 4 }, "give": { "id": "wire", "n": 10 } },
+        { "want": { "id": "battery", "n": 2 }, "give": { "id": "crystal", "n": 4 } },
+        { "want": { "id": "chart", "n": 1 }, "give": { "id": "gear", "n": 4 }, "size": 2 }
+      ],
+      "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }],
+      "trust": 3,
+      "text": "Une station cachée sous les sapins, qui écoute au loin et échange son fil contre des boîtes.",
+      "outpost": { "seed": 7, "size": "small" }
+    },
+    {
+      "id": "harbour_canners",
+      "name": "Les Conserveurs du Port",
+      "age": 6,
+      "biome": "coast",
+      "distance": [5, 7],
+      "exchanges": [
+        { "want": { "id": "sleeper", "n": 2 }, "give": { "id": "steel", "n": 6 } },
+        { "want": { "id": "tar", "n": 5 }, "give": { "id": "can", "n": 8 } },
+        { "want": { "id": "compass", "n": 2 }, "give": { "id": "glass", "n": 10 }, "size": 2 }
+      ],
+      "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }],
+      "trust": 3,
+      "text": "Au port, on met tout en boîte : il leur faut des traverses et du goudron pour les quais.",
+      "outpost": { "seed": 7, "size": "small" }
+    }
+  ],
   "townLevels": [
     {
       "id": 5,

@@ -27,6 +27,12 @@ export const GROUND_SETS: readonly GroundSet[] = [
   { id: "foundry", name: "Scories", shades: ["#75646a", "#6b5a61", "#816f73"] },
   { id: "junction", name: "Cendre violette", shades: ["#8d8797", "#807a8b", "#9a94a4"] },
   { id: "launchsite", name: "Béton", shades: ["#a9b4b3", "#9ca8a8", "#b7c1bf"] },
+  { id: "ochre_folk", name: "Terre ocre", shades: ["#c9975a", "#b98048", "#d8ab6c"] },
+  { id: "river_camp", name: "Berge", shades: ["#88a058", "#7a924e", "#9bb068"] },
+  { id: "ridge_shepherds", name: "Alpage", shades: ["#97a864", "#879957", "#a9b775"] },
+  { id: "orchard_vale", name: "Verger", shades: ["#86a84e", "#769843", "#99b861"] },
+  { id: "harbour_canners", name: "Quai", shades: ["#a7aaa2", "#989b94", "#b8bab2"] },
+  { id: "wind_cape", name: "Cap venté", shades: ["#9fb087", "#8fa17a", "#b1c099"] },
 ];
 
 /** The paint number of the first shade of the first set; the plain grounds are before. */

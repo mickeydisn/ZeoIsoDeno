@@ -176,7 +176,10 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
   // the world around the camp
   for (const p of rules.parts ?? []) once(p.item, { needs: [], age: p.age });
   for (const r of rules.relics ?? []) for (const g of r.gives ?? []) once(g.id, { needs: [], age: r.age });
-  for (const n of rules.neighbours ?? []) for (const g of n.gives) gives(g.id, { needs: ids(n.wants), age: n.age });
+  // a larger outpost only exists from the age it may grow
+  for (const n of rules.neighbours ?? []) {
+    for (const x of n.exchanges) gives(x.give.id, { needs: ids([x.want]), age: (x.size ?? 1) > 1 ? Math.max(n.age, rules.settings.trade?.growFrom ?? 3) : n.age });
+  }
   for (const l of rules.links ?? []) add("has:link", { needs: [...ids(l.cost), ...(l.needs ? [key("unlock", l.needs)] : [])] });
   for (const b of rules.biomes ?? []) {
     const needs = b.world ? [`planet:${b.world}`] : b.home ? [] : ["has:towns", "has:link"];

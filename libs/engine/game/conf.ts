@@ -18,8 +18,8 @@ const WORKING = ["post", "workshop", "relay", "school", "trade", "nursery"];
 
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef, p?: Placed): number => {
-  // a trading post: the merchants its routes ask for
-  if (def.role === "trade") return (p?.trade ?? []).reduce((n, r) => n + r.workers, 0);
+  // a trading post: the merchants its routes ask for, none for a village a train serves
+  if (def.role === "trade") return (p?.trade ?? []).reduce((n, r) => n + (r.rail ? 0 : r.workers), 0);
   const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.role === "nursery" || def.workshop ? 1 : def.shop ? 2 : 0);
   // the carriers a relay part brings itself
   if (p?.part?.porters !== undefined) return p.part.porters;
