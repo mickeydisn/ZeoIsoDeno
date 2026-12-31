@@ -94,8 +94,8 @@ Deno.test("a whole beginning of game, played by the controller with no picture",
 });
 
 /** A game with a full bag, standing in the bare middle. */
-async function rich() {
-  const scene = fakeScene(land(), (x) => x >= 60), g = fakePlay(rules, scene, memory());
+async function rich(of = rules) {
+  const scene = fakeScene(land(), (x) => x >= 60), g = fakePlay(of, scene, memory());
   await g.enter();
   g.walk(28, 24);
   const { inventory } = g.state;
@@ -112,6 +112,16 @@ Deno.test("hand: a drag places one building and empties the hand, Ctrl+Z takes i
   assertEquals(g.state.placed.length, 0);
   g.press("KeyY", { key: "y", ctrlKey: true });
   assertEquals(g.state.placed.length, 1);
+});
+
+Deno.test("hand: a drag draws a line of hedge, taken back at once, and the hand stays full", async () => {
+  // the rules of the tests have no hedge: a woodpile stands for it
+  const hedge = { ...rules.builds.find((b) => b.id === "woodpile")!, id: "deco_haie" }, { g } = await rich({ ...rules, builds: [...rules.builds, hedge] });
+  g.screen.asks!.hud.build("deco_haie");
+  g.click(26, 24, { x: 28, y: 24 });
+  assertEquals([g.state.placed.map((p) => p.x), g.play.hand.held()], [[26, 27, 28], "deco_haie"]);
+  g.press("KeyW", { key: "z", ctrlKey: true });
+  assertEquals(g.state.placed.length, 0);
 });
 
 Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned the same way", async () => {
