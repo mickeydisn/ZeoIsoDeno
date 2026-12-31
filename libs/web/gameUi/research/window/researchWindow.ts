@@ -17,6 +17,7 @@ import { nextUseful, runningProgress } from "./researchTree.ts";
 import { ageProgress } from "../ageProgress.ts";
 import { nodeAge } from "../groups.ts";
 import { SavoirMap } from "../map.ts";
+import { found } from "../mapOver.ts";
 import { sidePanel } from "../side.ts";
 import { researchAge } from "../status.ts";
 import { emit } from "../../events.ts";
@@ -36,7 +37,7 @@ export class ResearchUi {
   readonly map: SavoirMap;
   private count = h("small", {});
   private strip = h("div", { class: "kn-striphost" });
-  private note = h("p", { class: "bad kn-note", hidden: true, attrs: { role: "status" } });
+  private note = h("p", { class: "dim kn-note", hidden: true, attrs: { role: "status" } });
   private scroll = h("div", { class: "kn-scroll ui-scroll" });
   private foot = h("div", { class: "kn-acts ui-row wrap" });
   private sheet = h("div", { class: "kn-sheet ui-scroll", hidden: true });
@@ -189,7 +190,7 @@ export class ResearchUi {
 
   private draw(rules: Rules, s: GameState): void {
     this.sign = this.signOf(rules, s);
-    this.count.textContent = `${rules.unlocks.filter((u) => !u.start && s.unlocks.includes(u.id)).length} / ${rules.unlocks.filter((u) => !u.start).length} connues`;
+    this.count.textContent = `${found(rules, s).join(" / ")} trouvées`;
     const on = {
       open: (id: string) => this.pick(id),
       build: (id: string) => this.build(id),

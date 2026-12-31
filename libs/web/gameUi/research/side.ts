@@ -86,14 +86,14 @@ function groupFold(s: GameState, rules: Rules, g: Group, on: SideActions, extra:
 export function runningBlock(s: GameState, rules: Rules): HTMLElement[] {
   const w = researchWait(s, rules);
   if (!w) return [];
-  const { text, bad } = waitText(w, relayWords(s, rules));
+  const { text } = waitText(w, relayWords(s, rules));
   return [
     ...w.colours.map((c) => {
       const line = row(itemPicture(c.id), bar(c.need ? c.used / c.need : 1, nameOf(rules, c.id), "blue"), h("b", {}, `${c.used} / ${c.need}`));
       line.title = `sac ${c.bag} · études ${c.school} · réserves ${c.depot}`;
       return line;
     }),
-    note(text, bad ? "bad" : "dim"),
+    note(text),
   ];
 }
 
@@ -126,18 +126,18 @@ function reason(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTML
   const st = statusOf(s, rules, u);
   if (st.kind === "line") {
     const before = unlockOf(rules, (st.line === 1 ? s.research?.unlock : s.studies[st.line! - 2]) ?? "")?.name;
-    return note(`En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`, "gold");
+    return note(`En file, place ${st.line}${before ? ` : elle part après ${before}` : ""}.`);
   }
   if (st.kind !== "blocked") return null;
   const stage = st.later ? null : waitsStage(s, rules, u);
   if (stage) {
-    return row(h("span", { class: "gold" }, "Attend la fin de l’étape ", String(stage.n), " :"),
+    return row(h("span", { class: "dim" }, "Attend la fin de l’étape ", String(stage.n), " :"),
       button({ text: stage.name, kind: "link", data: { monument: stage.build }, press: () => showMonument(stage.build) }));
   }
-  if (st.later) return note(`S’ouvre à l’âge ${st.later}.`, "gold");
-  if (u.auto) return note(`Elle vient toute seule : ${st.reason}`, "gold");
+  if (st.later) return note(`S’ouvre à l’âge ${st.later}.`);
+  if (u.auto) return note(`Elle vient toute seule : ${st.reason}`);
   const needs = blockers(s, rules, u).flatMap((b) => "need" in b ? [b.need] : []);
-  if (!needs.length) return note(st.reason || "Pas encore possible.", "gold");
+  if (!needs.length) return note(st.reason || "Pas encore possible.");
   return stack(title(u.needsAny && !u.needs?.some((n) => !known(s, n)) ? "Cherche d’abord l’une de" : "Cherche d’abord"),
     ...needs.map((n) => main(n.name, () => on.pick(n.id), { pick: n.id })));
 }

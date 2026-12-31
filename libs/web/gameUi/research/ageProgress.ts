@@ -56,8 +56,8 @@ const title = (v: AgeView) => v.title.replace("→ Âge ", "→ ");
 function compact(v: AgeView, on: AgeActions): HTMLElement {
   const n = v.next;
   return h("section", { class: "age-strip ui-row wrap" },
-    pickButton({ title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, row(h("b", { class: "gold" }, title(v)), progress(v))),
-    h("span", { class: `ui-grow ui-cut${n.bad ? " bad" : ""}`, title: n.sub }, n.title),
+    pickButton({ title: `${v.name} : voir le détail`, dataset: { detail: "1" }, onclick: () => on.detail?.() }, row(h("b", {}, title(v)), progress(v))),
+    h("span", { class: "ui-grow ui-cut", title: n.sub }, n.title),
     // the panel beside already has this button
     n.act && n.act.id !== on.shown ? act(on, n.act) : null);
 }

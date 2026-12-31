@@ -16,7 +16,7 @@ import { type Link, linkLayer, tone } from "./mapLinks.ts";
 import { found, overview } from "./mapOver.ts";
 import { listenPointer } from "./mapPointer.ts";
 import { cards, nodeTile, type TileOn } from "./mapTiles.ts";
-import { researchAge } from "./status.ts";
+import { researchAge, statusOf } from "./status.ts";
 import { CARD_GAP, type Cards, treeCards } from "./treeLayout.ts";
 
 export { shortName } from "./mapTiles.ts";
@@ -28,6 +28,8 @@ export interface MapDeps {
 }
 
 const MARGIN = 8;
+/** With fewer researches found than this, the ones that can be launched stand out. */
+const EARLY = 5;
 /** How long the pointer rests on a tile before its chain is lit, and off it before the light goes out (ms). */
 const HOVER_IN = 110, HOVER_OUT = 180;
 
@@ -55,6 +57,7 @@ export class SavoirMap {
   /** The light waits a little: crossing the tree lights nothing, and from a tile to the next it does not go out between. */
   private hoverWait: ReturnType<typeof setTimeout> | undefined;
   private scale = 1;
+  private early = false;
   private nodes = new Map<string, HTMLElement>();
   private dots = new Map<string, HTMLElement>();
   private paths: Link[] = [];
@@ -120,6 +123,8 @@ export class SavoirMap {
     const { w, h: high } = this.port;
     const tree = this.tree = treeCards(rules, w ? { w: w - 2 * MARGIN, h: high - 2 * MARGIN } : { w: 0, h: 0 }, this.scale);
     this.sized = this.portKey;
+    this.early = found(rules, s)[0] < EARLY && rules.unlocks.some((u) => statusOf(s, rules, u).kind === "possible");
+    this.world.className = this.worldClass();
     clearTimeout(this.hoverWait);
     this.hover = "";
     const links = linkLayer(tree);
@@ -153,12 +158,16 @@ export class SavoirMap {
     );
   }
 
+  private worldClass(smooth = false): string {
+    // too small to read the names: the pictures alone
+    return `kn-world${this.early ? " early" : ""}${smooth ? " smooth" : ""}${this.view.z < 0.62 ? " small" : ""}`;
+  }
+
   private show(v: View, smooth = false): void {
     if (!this.tree || !this.port.w) return;
     this.view = clampView(v, this.tree, this.port);
     this.seen = this.portKey;
-    // too small to read the names: the pictures alone
-    this.world.className = `kn-world${smooth ? " smooth" : ""}${this.view.z < 0.62 ? " small" : ""}`;
+    this.world.className = this.worldClass(smooth);
     this.world.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.z})`;
   }
 
