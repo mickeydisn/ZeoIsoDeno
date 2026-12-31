@@ -125,7 +125,7 @@ export class Arbiter {
         memory.noPlace(act);
         this.aside(w, "no place", `${act.what} ne trouve pas de place`);
         if (!k.lacking) k.homeless = { trade: act.what, ...(act.item ? { item: act.item } : {}) };
-        k.lacking ??= { what: act.what, item: NO_PLACE };
+        k.lacking ??= { what: act.what, at: act.at, item: NO_PLACE };
         continue;
       }
       const reserved = !k.p.lacks(act.cost);
@@ -143,7 +143,7 @@ export class Arbiter {
         this.aside(w, "waited", `${act.what} : ${no} attendu trop longtemps`);
         continue;
       }
-      k.lacking ??= { what: `${act.what} (${why})`, item: no, hand: act.sort === "hand" };
+      k.lacking ??= { what: `${act.what} (${why})`, item: no, hand: act.sort === "hand", at: act.at };
       first ??= act.cost;
       // the city saves for the first ones: nothing of their price is spent on the next ones; then only what they lack is kept
       poor.add(act.what);

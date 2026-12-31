@@ -20,6 +20,8 @@ export interface Pay {
   cost: Stack[];
   build?: string;
   kind?: string;
+  /** The quarter it is done in: what fails there is not barred in another. */
+  at?: number;
   recipe?: string;
   /** What it is for (a new quarter of pickers). */
   item?: string;

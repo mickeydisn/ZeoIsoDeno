@@ -59,6 +59,6 @@ export function pile(k: Knowledge, q: Point & { id: number }): Pay {
 
 /** A far mine with no reserve beside it: its people walk to the city with each load. The mayor brings what lies there (act/outposts.ts). */
 export function farPile(k: Knowledge, item: string): Act | null {
-  const { p } = k, far = makersOf(k, item).find((q) => q.built && p.land.isOutpost(q) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < HABITS.lever.pileNear && p.roomOf(item, [d]) > 0));
+  const { p } = k, far = makersOf(k, item).find((q) => q.built && p.land.isOutpost(q) && !(p.s.mono?.stations ?? []).some((x) => x.of === (q.part?.of ?? q.id)) && mayPile(k, q.id) && !p.role("depot").some((d) => dist(d, q) < HABITS.lever.pileNear && p.roomOf(item, [d]) > 0));
   return far ? pile(k, far) : null;
 }

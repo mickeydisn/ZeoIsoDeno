@@ -9,7 +9,7 @@ import { HABITS } from "../know/habits.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import { growCost } from "../../growing/lookup.ts";
 import { dist } from "../../common.ts";
-import { cut } from "../know/chain.ts";
+import { cut, stranded } from "../know/chain.ts";
 import { addStacks } from "./stacks.ts";
 
 
@@ -21,25 +21,38 @@ export class Outposts {
     const { p } = this.b, path = this.b.outlook?.path ?? [];
     // (a mine no street nor train reaches is carried home by hand: its deposit is past what `raws` looks at)
     const far = p.s.placed.filter((q) => q.built && cut(p, q)).map((q) => p.def(q.build).extractor!.item).filter((id) => this.b.bill.need.has(id));
-    for (const item of new Set([...this.b.raws(), ...far])) {
-      const need = this.b.bill.need.get(item)!;
+    const lies = p.role("depot").filter((q) => p.land.isOutpost(q)).flatMap((q) => q.store.map((x) => x.id));
+    const lost = new Set(lies.filter((id) => p.have(id) < STORE_STACK && stranded(p, id).length));
+    for (const item of new Set([...this.b.raws(), ...far, ...lost])) {
+      const need = this.b.bill.need.get(item) ?? 0;
       const back = path.includes(item) && this.b.low(item);
-      if ((held || need < 40) && !back) continue;
+      if ((held || need < 40) && !back && !lost.has(item)) continue;
       if (p.roomOf(item) < 60 || p.have(item) > Math.max(80, Math.min(400, need / 3)) || p.s.time - this.b.memory.at(`haul ${item}`) < HABITS.every.haulAgain) continue;
       // the outpost that holds the most, an old one too
       const full = p.role("depot").filter((q) => p.land.isOutpost(q) && Hands.in(q.store, item) > 0);
       const at = full.map((q) => ({ q, n: p.stored(item, p.depots(q, 20)) })).sort((a, b) => b.n - a.n)[0];
-      if (!at || at.n < (back ? Math.min(need, STORE_STACK / 2) : STORE_STACK)) continue;
+      if (!at || at.n < (lost.has(item) ? 1 : back ? Math.min(need, STORE_STACK / 2) : STORE_STACK)) continue;
       this.b.memory.mark(`haul ${item}`);
       yield* p.empty();
       yield* p.as("trip", () => p.walkTo(at.q, 6));
-      yield* p.take(item, p.held(item) + Math.min(p.bagRoom(item), need * 1.3 + 80, p.roomOf(item)), p.depots(at.q, 20));
+      yield* p.take(item, p.held(item) + Math.min(p.bagRoom(item), need * 1.3 + 80 + (lost.has(item) ? at.n : 0), p.roomOf(item)), p.depots(at.q, 20));
+      yield* this.clear(at.q);
       yield* p.as("trip", () => p.walkTo(p.land.camp, 8));
       yield* p.empty();
       this.b.stale();
       return true;
     }
     return false;
+  }
+
+  /** An empty pile beside a far quarter with a train stop takes what the train waits for: taken down. */
+  private *clear(at: Point): Steps {
+    const { p } = this.b, stops = (p.s.mono?.stations ?? []).flatMap((x) => p.at(x.of) ?? []).filter((q) => p.land.isOutpost(q));
+    for (const q of p.role("depot")) {
+      if (q.grow || q.part || q.store.some((x) => x.n > 0) || dist(q, at) > 30 || !stops.some((x) => dist(x, q) < 30)) continue;
+      yield* p.walkTo(q, 2);
+      p.send({ type: "dismantle", id: q.id });
+    }
   }
 
   /** Goes to a far resource: builds or enlarges the outpost when much is asked, loads its reserves, digs the rest by hand. */

@@ -26,6 +26,8 @@ export interface Lack {
   what: string;
   item?: string;
   hand?: boolean;
+  /** The quarter it is for. */
+  at?: number;
 }
 
 /** Kept with a game that is taken up again. */

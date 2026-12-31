@@ -73,8 +73,14 @@ export abstract class Fit {
   /** A block of a trade the city waits for, made nowhere yet, that no other sort of quarter hosts. */
   protected awaited(build: string, k: GrowKind): boolean {
     const id = k.gives?.work?.build;
-    return !k.role && !!id && this.wanted.has(id) && !this.p.rules.builds.some((b) => b.id !== build && b.grows?.kinds.some((x) => x.gives?.work?.build === id)) &&
+    return !k.role && !!id && (this.wanted.has(id) || this.studied(id)) && !this.p.rules.builds.some((b) => b.id !== build && b.grows?.kinds.some((x) => x.gives?.work?.build === id)) &&
       !this.of(build).some((x) => this.count(x, k.id));
+  }
+
+  /** Do the researches open now ask for what it makes? Its place is kept before it is known. */
+  private studied(build: string): boolean {
+    const { p } = this, out = p.def(build).workshop?.out ?? [];
+    return p.rules.unlocks.some((u) => u.age === p.s.age && !p.s.unlocks.includes(u.id) && u.cost.some((c) => out.some((o) => o.id === c.id)));
   }
 
   /** Would these stand here, one after the other, after `before` (researches taken as done)? */

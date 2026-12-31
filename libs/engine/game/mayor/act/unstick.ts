@@ -30,6 +30,7 @@ interface Wanted {
   shorts: () => Short[];
   /** The act that waits for it, left when nothing helps. */
   act?: string;
+  at?: number;
 }
 
 /** Since when it is watched, when it was seen last, the best there was of it and when that rose. */
@@ -97,8 +98,8 @@ export class Unstick {
     if (quest) out.push({ name: quest.id, n: 1, have: this.progress(quest), shorts: () => this.needs(quest) });
     if (lack?.item) {
       // (what finds no place is no thing: the ground is what lacks)
-      if (known(lack.item)) out.push(thing(lack.item, this.goal()?.find((c) => c.id === lack.item)?.n ?? 1, lack.what));
-      else out.push({ name: `${lack.item} ${lack.what}`, n: 1, have: 0, act: lack.what, shorts: () => [{ kind: "ground", n: 1 }] });
+      if (known(lack.item)) out.push({ ...thing(lack.item, this.goal()?.find((c) => c.id === lack.item)?.n ?? 1, lack.what), at: lack.at });
+      else out.push({ name: `${lack.item} ${lack.what}`, n: 1, have: 0, act: lack.what, at: lack.at, shorts: () => [{ kind: "ground", n: 1 }] });
     }
     const end = b.outlook?.links.find((l) => l.item === b.outlook!.path.at(-1));
     if (end && !["enough", "research"].includes(end.cause) && (end.slack ?? 0) < 0 && end.item !== lack?.item) out.push({ ...thing(end.item, Math.min(20, end.need)), have: p.s.stats.produced[end.item] ?? 0 });
@@ -192,7 +193,7 @@ export class Unstick {
     }
     // change goal: what was kept for it is free again
     const last = shorts[0], act = x.act?.replace(/ \(.*\)$/, "");
-    if (act) memory.leave(act, last.item);
+    if (act) memory.leave(x.at === undefined ? act : `${act}#${x.at}`, last.item);
     for (const [key] of memory.savings) if (act && key.endsWith(`|${act}`)) memory.savings.delete(key);
     p.saves = [];
     why.push(act ? `changer : ${act} laissé de côté` : "changer : c'est la quête, les autres souhaits passent devant");

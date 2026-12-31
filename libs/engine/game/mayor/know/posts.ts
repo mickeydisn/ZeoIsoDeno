@@ -13,7 +13,7 @@ import { tableBuilds } from "../../work/tableWork.ts";
 import type { BuildDef, Placed } from "../../types.ts";
 import { dist } from "../../common.ts";
 import { tradeOf } from "../place/gates.ts";
-import { gone, roomOf, served, spent } from "./chain.ts";
+import { gone, roomOf, served, spent, stranded } from "./chain.ts";
 import { feeds, stretches, supplied } from "./daily.ts";
 import { makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
@@ -240,7 +240,7 @@ export class Posts {
   private post(q: Placed, crew: number, x: Trade, was: Post | undefined, review: boolean): Post {
     const { k } = this, { p } = k, def = p.def(q.build), made = k.demand.makes(q);
     // for a by-product that lacks, the engine must not stop it at what it keeps of the main piece
-    const limits = made.map((m) => k.demand.leaves(q) ? Math.max(capOf(k, m.item), p.have(m.item) + STORE_STACK) : capOf(k, m.item));
+    const limits = made.map((m) => k.demand.leaves(q) ? Math.max(capOf(k, m.item), p.have(m.item) + STORE_STACK) : capOf(k, m.item)).map((n, i) => ((far) => n + (far.length && k.low(made[i].item) ? p.stored(made[i].item, far) : 0))(stranded(p, made[i].item)));
     if (!review && was?.crew) crew = Math.max(crew, 1);
     // a field waits for its seed: what eats the last of it stops, or nothing would grow again
     const seedless = !!def.workshop?.in.some((c) => (this.unsown.has(c.id) || was?.why === SEED) && p.stored(c.id) < HABITS.act.seedsKept);

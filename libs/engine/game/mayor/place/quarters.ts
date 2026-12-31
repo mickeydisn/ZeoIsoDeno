@@ -5,6 +5,7 @@
  * quarter allows it, else a small piece that makes it bigger, else its next level, else another quarter.
  */
 import { Next } from "./quarters/next.ts";
+import { circular } from "./quarters/circle.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { HABITS } from "../know/habits.ts";
@@ -73,7 +74,10 @@ export class Quarters extends Next {
           if (!study || (!this.ready(study.gates) && this.ready(act.gates))) study = act;
         }
         else if (act.do === "pay" && busy(x)) wait ??= { do: "wait", what: `${x.w.grow.id} grows` };
-        else if (act.do === "pay" && p.lacks(act.cost)) dear ??= act;
+        // a way whose price waits for this very thing is none
+        else if (act.do === "pay" && p.lacks(act.cost)) {
+          if (!circular(p, act.cost, x.w.kind.gives?.work?.build ?? x.q.build)) dear ??= act;
+        }
         // a level only when no other quarter takes it as it is
         else if (act.do === "pay" && act.sort === "level") rise ??= act;
         else return act;

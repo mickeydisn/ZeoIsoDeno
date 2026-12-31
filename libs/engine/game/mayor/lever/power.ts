@@ -70,7 +70,7 @@ export function current(p: Hands, build: string): Act | null {
       }
       if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
     }
-    return ground(shut) ? p.quarters.place(way.grow, undefined, shut, { poles: shut.cells, radius, kinds: [pole.id] }) : null;
+    return ground(shut) ? p.quarters.place(way.grow, undefined, shut, { poles: shut.cells, radius, kinds: [pole.id, way.kind.id] }) : null;
   }
   if (hosts.length || (!awaited.length && users.length >= 2 * HABITS.lever.plants)) return null;
   const all = nets(p).flatMap((n) => n.poles);

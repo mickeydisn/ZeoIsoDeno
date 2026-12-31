@@ -124,6 +124,7 @@ export abstract class Next extends Fit {
     return {
       do: "pay",
       sort: "piece",
+      at: q.id,
       build: q.build,
       kind,
       order: true,
@@ -171,6 +172,6 @@ export abstract class Next extends Fit {
   level(q: Placed): Act | null {
     const { p } = this, size = growSize(p.s, p.rules, q);
     if (!size?.next || size.next.why || q.rise) return null;
-    return { do: "pay", sort: "level", build: q.build, order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
+    return { do: "pay", sort: "level", at: q.id, build: q.build, order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
   }
 }

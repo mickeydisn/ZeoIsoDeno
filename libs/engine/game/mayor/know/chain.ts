@@ -49,6 +49,12 @@ export function served(s: GameState): Map<number, Set<string>> {
 /** Past all the streets with no train: what it digs stays beside it, and its full pile says nothing of the city. */
 export const cut = (p: Hands, q: Placed): boolean => !!p.def(q.build).extractor && p.land.beyond(q) && !served(p.s).has(q.part?.of ?? q.id);
 
+/** The far reserves that hold `item` where neither a street nor a running train brings it to the city. */
+export const stranded = (p: Hands, item: string): Placed[] => {
+  const train = served(p.s);
+  return p.role("depot").filter((q) => p.land.isOutpost(q) && q.store.some((x) => x.id === item && x.n > 0) && !p.land.linked(q) && !train.get(q.part?.of ?? q.id)?.has(item));
+};
+
 /** Does a post give nothing more? The mark of the engine may be old: what stands about it now decides (what moves is not counted: the mark). */
 export const gone = (p: Hands, q: Placed): boolean => {
   const ex = q.empty === "plants_gone" ? p.def(q.build).extractor : undefined;

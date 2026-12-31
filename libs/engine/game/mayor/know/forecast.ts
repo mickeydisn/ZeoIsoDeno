@@ -11,7 +11,7 @@ import { currentObjective, holds } from "../../goals/objectives.ts";
 import type { BuildDef, GameState, ObjectiveDef, Placed } from "../../types.ts";
 import { missingInput } from "../../work/workshops.ts";
 import type { Knowledge } from "./knowledge.ts";
-import { cut, gone, pace, spent } from "./chain.ts";
+import { cut, gone, pace, spent, stranded } from "./chain.ts";
 import { HABITS } from "./habits.ts";
 import { keeps } from "./keep.ts";
 import { QUARTER } from "./hauls.ts";
@@ -133,7 +133,7 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
     if (fuel) return p.stored(fuel) + brain.hauls.lying(fuel) > HABITS.know.held ? { cause: "carriers", by: stand[0].build } : { cause: "input", by: fuel };
     return { cause: "power", by: stand[0].build };
   }
-  if (live.every((q) => q.enough)) return { cause: "enough" };
+  if (live.every((q) => q.enough) && !(brain.low(item) && stranded(p, item).length)) return { cause: "enough" };
   // most of them stand empty and the reserves have none of it: that is what lacks, by night as by day, not one more workshop
   const bareOf = live.flatMap((q) => {
     const w = p.def(q.build).workshop, no = w && missingInput(q, w);

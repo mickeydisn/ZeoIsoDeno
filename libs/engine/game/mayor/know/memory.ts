@@ -47,7 +47,10 @@ export interface MemoryNote {
   left?: string[];
 }
 
-type Named = { what: string; item?: string };
+type Named = { what: string; item?: string; at?: number };
+
+/** A piece or a level is named with its quarter. */
+const id = (act: Named): string => act.at === undefined ? act.what : `${act.what}#${act.at}`;
 
 const NEVER = -1e9;
 /** Marks older than this say nothing any more: they are not saved. */
@@ -80,7 +83,7 @@ export class Memory {
 
   // ---------- what failed: no place, or saved for in vain ----------
 
-  private name = (act: Named) => `place ${act.what} ${act.item ?? ""}`;
+  private name = (act: Named) => `place ${id(act)} ${act.item ?? ""}`;
   noPlace = (act: Named): void => this.failed.put(this.name(act), this.ground());
   /** It was done: forget the refusal. */
   placed = (act: Named): void => this.failed.drop(this.name(act));
@@ -88,12 +91,18 @@ export class Memory {
   missed = (act: Named): boolean => this.failed.holds(this.name(act), this.ground());
 
   /** This act is left for another answer, until there is more of `item` or more who make it. */
-  leave = (what: string, item = ""): void => this.failed.put(`left ${what}`, `${item}|${this.stock(item)}`);
+  leave = (what: string, item = ""): void => {
+    if (item) this.failed.put(`left ${what}`, `${item}|${this.stock(item)}`);
+  };
 
   /** Is it left aside for now: no place on this ground, or saved for in vain? `firm`: it is the quest in hand or a home, that nothing can replace: only the ground may refuse it. */
   barred(act: Named & { recipe?: string }, firm = false): boolean {
-    const was = firm ? undefined : this.failed.list[`left ${act.what}`];
-    if (was !== undefined && this.failed.holds(`left ${act.what}`, `${was.split("|")[0]}|${this.stock(was.split("|")[0])}`)) return true;
+    // (left by its quarter here, or by its name alone when the mayor changes his goal: act/unstick.ts)
+    for (const name of firm ? [] : [id(act), act.what]) {
+      const was = this.failed.list[`left ${name}`];
+      const item = was?.split("|")[0];
+      if (item && this.failed.holds(`left ${name}`, `${item}|${this.stock(item)}`)) return true;
+    }
     // (a piece made by hand only missed what somebody else took on the way: it is tried again at once)
     return !act.recipe && this.missed(act);
   }
@@ -105,7 +114,7 @@ export class Memory {
     if (now - from < HABITS.know.inVain || firm) return false;
     this.waits.delete(key);
     this.savings.delete(key);
-    this.leave(act.what, item);
+    this.leave(id(act), item);
     return true;
   }
 
