@@ -12,7 +12,7 @@ import { tableBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
-import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, textField } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import { readLimit } from "../quarter/growOrder.ts";
 
@@ -56,7 +56,7 @@ export class LimitPopover {
     this.target = t;
     this.drawn = "";
     const name = nameOf(t.rules, t.item);
-    this.input = h("input", { class: "ui-field", type: "number", min: "1", step: "1", placeholder: "…", attrs: { "aria-label": `Autre limite de ${name.toLowerCase()}`, inputmode: "numeric", enterkeyhint: "done" } });
+    this.input = textField({ type: "number", min: "1", step: "1", placeholder: "…", attrs: { "aria-label": `Autre limite de ${name.toLowerCase()}`, inputmode: "numeric", enterkeyhint: "done" } });
     // the keys of the game hear nothing while it is typed
     this.input.addEventListener("keydown", (e) => {
       e.stopPropagation();

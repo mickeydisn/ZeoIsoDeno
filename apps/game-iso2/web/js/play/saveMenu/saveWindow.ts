@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import type { Land, SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import type { GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";
-import { button, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, row, stack, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { confirm, noStorage, saveRow, whereLine } from "./parts.ts";
 import { dateWords, errorWords, factWords, NAME_MAX, proposal } from "./words.ts";
 
@@ -29,7 +29,7 @@ export async function saveWindow(win: PageWindow, saves: GameSaves, game: SaveGa
     console.warn("Saves:", e); // the list itself cannot be read: nothing can be saved here
     return noStorage(win);
   }
-  const field = h("input", { type: "text", value: wanted, maxLength: NAME_MAX, id: "save-name", class: "ui-field ui-grow", autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
+  const field = textField({ type: "text", value: wanted, maxLength: NAME_MAX, id: "save-name", class: "ui-grow", autocomplete: "off", spellcheck: false, enterKeyHint: "done" });
   const note = h("p", { class: status?.bad ? "bad" : "ok", attrs: { role: "status" } }, status?.text ?? "");
   const go = button({ text: "Sauvegarder", kind: "go", attrs: { type: "submit" } });
   const again = (text: string, bad = false, typed = field.value) => saveWindow(win, saves, game, typed, { text, bad });

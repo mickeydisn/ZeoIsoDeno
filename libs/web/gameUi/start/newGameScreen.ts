@@ -4,7 +4,7 @@ import { h } from "../../dom.ts";
 import type { DifficultyDef, DifficultyId, SkillDef } from "@iso-engine/game/types/life.ts";
 import { ACCENT_COLORS, cleanName, type HeroLook, NAME_MAX, SUIT_COLORS } from "./heroLook.ts";
 import { body, foot, head, segment, setting, sheet, switcher } from "../menus/pieces.ts";
-import { button, row, stack, title } from "../kit/pieces.ts";
+import { bareButton, button, pickButton, row, stack, textField, title } from "../kit/pieces.ts";
 
 export interface NewGameChoice {
   difficulty: DifficultyId;
@@ -37,7 +37,7 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
   /** Cards, one lit. */
   const cards = <T extends string>(list: { id: T; name: string; text: string }[], now: T | undefined, take: (id: T) => void) => {
     const all: HTMLElement[] = list.map((c) =>
-      h("button", { type: "button", class: `ui-pick${c.id === now ? " on" : ""}`, dataset: { id: c.id }, onclick: () => {
+      pickButton({ class: c.id === now ? "on" : "", dataset: { id: c.id }, onclick: () => {
         take(c.id);
         for (const x of all) x.classList.toggle("on", x.dataset.id === c.id);
       } }, h("b", {}, c.name), h("small", {}, c.text)));
@@ -54,10 +54,10 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     else if (waits-- > 0) setTimeout(redraw, 500);
   };
 
-  const nameBox = h("input", { type: "text", class: "ui-field", value: look.name, attrs: { maxlength: String(NAME_MAX), "aria-label": "Nom du personnage" } }) as HTMLInputElement;
+  const nameBox = textField({ type: "text", value: look.name, attrs: { maxlength: String(NAME_MAX), "aria-label": "Nom du personnage" } });
   const swatches = (key: "suit" | "accent", colors: string[]) => {
     const all: HTMLElement[] = colors.map((c) =>
-      h("button", { type: "button", class: `color${look[key] === c ? " on" : ""}`, style: { background: c }, dataset: { color: c }, attrs: { "aria-label": `Couleur ${c}` }, onclick: () => {
+      bareButton({ class: `color${look[key] === c ? " on" : ""}`, style: { background: c }, dataset: { color: c }, attrs: { "aria-label": `Couleur ${c}` }, onclick: () => {
         look[key] = c;
         for (const b of all) b.classList.toggle("on", b.dataset.color === c);
         redraw();

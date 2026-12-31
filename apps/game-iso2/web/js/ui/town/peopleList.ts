@@ -2,7 +2,7 @@
 /** "Habitants": the people one by one, filtered; a click looks at one and opens what it remembers. */
 import type { Citizen } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { bar, choices, note, row, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, bareButton, choices, note, row, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, fill, write } from "./common.ts";
 import { filterPeople, groupPeople, memoryOf, type PeopleFilter, peopleOf, type Person } from "./peopleModel.ts";
 import type { Page } from "./peopleTab.ts";
@@ -31,7 +31,7 @@ export function peopleList(page: Page) {
     let r = lines.get(p.id);
     if (!r) {
       const name = h("span", { class: "ui-cut" }), trade = h("span", { class: "ui-cut dim" }), lack = h("span", {}), bonus = h("b", { class: "end ok" });
-      const root = h("button", { type: "button", dataset: { k: `man:${p.id}`, man: String(p.id) }, onclick: () => {
+      const root = bareButton({ dataset: { k: `man:${p.id}`, man: String(p.id) }, onclick: () => {
         const z = page.host().state.citizens.find((q) => q.id === p.id);
         if (z) page.host().look(z.x, z.y);
         opened = opened === p.id ? null : p.id;

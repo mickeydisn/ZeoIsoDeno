@@ -4,12 +4,12 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import type { SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import { question, wide } from "../../../../../../libs/web/gameUi/menus/pieces.ts";
-import { note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { note, pickButton, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dateWords, factWords, landWords, MANAGE, NO_STORAGE, WHERE } from "./words.ts";
 
 /** One save of the list, as a button. */
 export function saveRow(save: SaveMeta, on: () => void): HTMLButtonElement {
-  return h("button", { type: "button", class: "ui-pick", onclick: on, dataset: { id: save.id } },
+  return pickButton({ onclick: on, dataset: { id: save.id } },
     h("b", {}, save.name),
     h("small", {}, `${dateWords(save.updated)} · ${factWords(save.facts)}`),
     h("small", {}, landWords(save.land)));

@@ -6,7 +6,7 @@ import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { outpostButton } from "../build/tradeText.ts";
-import { apart, button, note, row, say, title, toggle, well } from "../kit/pieces.ts";
+import { apart, button, note, row, say, selectField, textField, title, toggle, well } from "../kit/pieces.ts";
 import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { linkBlocked, linkOffer } from "./linkState.ts";
@@ -23,7 +23,7 @@ export interface Pick {
 const list = (rules: Rules, stacks: Stack[]) => stacks.map((x) => `${x.n} ${wordOf(rules, x.id)}`).join(", ") || "rien";
 
 function select(label: string, mark: string, options: [string, string][]): HTMLSelectElement {
-  return h("select", { class: "ui-field", dataset: { do: mark }, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t))) as HTMLSelectElement;
+  return selectField({ dataset: { do: mark }, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t)));
 }
 
 /** The founding form: shown, the land chosen in it, and what the page said against the last place. */
@@ -53,7 +53,7 @@ function foundForm({ state, rules, act }: WindowHost, again: () => void, pick: P
   const tell = () => (gives.textContent = `Elle donne par minute : ${list(rules, biomes.find((b) => b.id === kind.value)?.gives ?? [])}.`);
   kind.addEventListener("change", () => ((chosen = kind.value), (advice = ""), tell()));
   tell();
-  const name = h("input", { type: "text", class: "ui-field", value: `Ville ${(state.towns?.length ?? 0) + 1}`, attrs: { maxlength: "20", "aria-label": "Nom de la ville" } }) as HTMLInputElement;
+  const name = textField({ type: "text", value: `Ville ${(state.towns?.length ?? 0) + 1}`, attrs: { maxlength: "20", "aria-label": "Nom de la ville" } });
   const found = button({ text: "Fonder la ville", kind: "go", off: !pick.picked && "clique un lieu sur la carte", data: { k: "map:found", do: "found" }, press: () => {
     const no = townAdvice.check?.(pick.picked!, kind.value, state, rules);
     if (no) pick.picked = no.at, advice = `${no.why} Le repère montre la bonne place la plus proche.`;

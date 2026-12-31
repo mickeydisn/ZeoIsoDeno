@@ -8,7 +8,7 @@ import type { DayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
 import type { DayFace } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { type Speed, SPEEDS } from "../../../../../../libs/web/gameUi/day/speed.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { grow, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bareButton, grow, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
 import { dayParts, hourShort, nextPart, PART_NAME, partNow } from "./dayModel.ts";
 import { dial } from "./dayView.ts";
@@ -33,9 +33,9 @@ export class DayCard implements DayFace {
   private last: DayInfo | null = null;
   private shown = "";
   private said = "";
-  private main = h("button", { type: "button", class: "day-main", onclick: () => this.last && this.asks?.explain(this.last) });
+  private main = bareButton({ class: "day-main", onclick: () => this.last && this.asks?.explain(this.last) });
   private needs = h("div", {});
-  private buttons = SPEEDS.map((s) => h("button", { type: "button", class: s === 1 ? "on" : "", dataset: { speed: String(s) }, attrs: { title: SPEED_TEXT[s], "aria-label": SPEED_TEXT[s] }, onclick: () => this.set(s) }, s ? `×${s}` : icon("pause")));
+  private buttons = SPEEDS.map((s) => bareButton({ class: s === 1 ? "on" : "", dataset: { speed: String(s) }, attrs: { title: SPEED_TEXT[s], "aria-label": SPEED_TEXT[s] }, onclick: () => this.set(s) }, s ? `×${s}` : icon("pause")));
   readonly root: HTMLElement;
 
   /** `people`: the line of the inhabitants, between the speeds and the needs. */
@@ -64,6 +64,6 @@ export class DayCard implements DayFace {
     if (said === this.said) return;
     this.said = said;
     this.needs.replaceChildren(...low.map((n) =>
-      h("button", { type: "button", class: `day-line ${n.level === "bad" ? "bad" : "gold"}`, dataset: { need: n.id }, title: `${n.name} : ${n.why}`, onclick: () => this.asks?.need(n.id) }, icon(n.id), grow(n.name), h("b", {}, `${Math.round(n.value * 100)} %`))));
+      bareButton({ class: `day-line ${n.level === "bad" ? "bad" : "gold"}`, dataset: { need: n.id }, title: `${n.name} : ${n.why}`, onclick: () => this.asks?.need(n.id) }, icon(n.id), grow(n.name), h("b", {}, `${Math.round(n.value * 100)} %`))));
   }
 }

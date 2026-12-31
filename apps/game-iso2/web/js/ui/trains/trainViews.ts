@@ -1,12 +1,12 @@
 /// <reference lib="dom" />
 /** The trains: the table of them all, the card of one on its line, the view of one. */
 import type { Mono, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
-import { apart, choices, grow, note, plural, row, stack, table, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, bareButton, choices, grow, note, plural, row, stack, table, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { trainLabel } from "./lineColours.ts";
 import type { Page, Panel } from "./panel.ts";
 import { lineCard, trainState } from "./ribbon.ts";
-import { act, colourOf, dot, isStuck, lookTrain, monoOf, part, rename } from "./shared.ts";
+import { act, colourOf, dot, isStuck, lineName, lookTrain, monoOf, part, rename } from "./shared.ts";
 import { drawnTrain, wagonPicker } from "./wagons.ts";
 
 export const HINT = "Ajoute une voie d'évitement avec un feu à chaque bout, ou des voies à sens unique.";
@@ -41,8 +41,8 @@ export function trainList(v: Panel): HTMLElement {
   return part("trains", table("auto minmax(0, 1fr) auto", null, ...list.map((t) => {
     const l = m.lines.find((x) => x.id === t.line);
     // line name above its state, both readable in one column
-    return h("button", { type: "button", title: t.name, dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
-      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", { class: "ui-cut" }, l?.name ?? "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
+    return bareButton({ title: t.name, dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
+      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", {}, l ? lineName(v.rules, l) : "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
   })));
 }
 
@@ -60,7 +60,7 @@ export function trainView(v: Panel, t: MonoTrain): Page {
       title("Son trajet"),
       l ? lineCard(v, l) : part("no-line", note("Sans trajet.")),
       t.depot !== undefined && m.lines.length
-        ? choices([...m.lines.map((x) => ({ id: `assign:${x.id}`, label: x.name })), { id: "assign:none", label: "Aucun" }], l ? `assign:${l.id}` : "assign:none", assign, "mono")
+        ? choices([...m.lines.map((x) => ({ id: `assign:${x.id}`, label: lineName(v.rules, x) })), { id: "assign:none", label: "Aucun" }], l ? `assign:${l.id}` : "assign:none", assign, "mono")
         : null,
     ],
     foot: [...orders(v, t), sell(v, t)],

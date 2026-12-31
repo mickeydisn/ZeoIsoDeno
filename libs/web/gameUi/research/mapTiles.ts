@@ -13,6 +13,7 @@ import { homeOf, type Piece, pieceOf, researchPiece } from "./pieces.ts";
 import { buildUrl, piecePicture, quarterPictures, unlockPicture } from "./pictures.ts";
 import { KIND_NAME, statusOf } from "./status.ts";
 import { type Box, type Cards, quarterBuild } from "./treeLayout.ts";
+import { bareButton } from "../kit/pieces.ts";
 
 /** The name on a tile: without its article. */
 export const shortName = (name: string): string => name.replace(/^(Le |La |Les |Une |Un |L'|L’)/, "").replace(/^./, (c) => c.toUpperCase());
@@ -36,8 +37,8 @@ export interface TileOn {
 }
 
 function tile(id: string, cls: string, label: string, p: Box, on: TileOn, ...inside: (HTMLElement | null)[]): HTMLElement {
-  return h("button", {
-    type: "button", class: `nd ${cls}`, title: label, attrs: { "aria-label": label }, dataset: { id }, style: at(p),
+  return bareButton({
+    class: `nd ${cls}`, title: label, attrs: { "aria-label": label }, dataset: { id }, style: at(p),
     onclick: (e: Event) => (e?.stopPropagation(), on.press(id)),
     onpointerenter: (e: PointerEvent) => on.over(id, e.pointerType === "mouse"),
     onpointerleave: () => on.over("", true),

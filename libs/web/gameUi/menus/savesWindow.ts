@@ -5,7 +5,7 @@ import { saveIdKey, saveKey } from "../games/session.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "../games/saves.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, question, wide } from "./pieces.ts";
-import { button, note, plural, row, say } from "../kit/pieces.ts";
+import { bareInput, button, note, plural, row, say } from "../kit/pieces.ts";
 
 export function installSaves(ctx: MenuCtx): void {
   // ---------- saves: the 3 autosaves, export and import ----------
@@ -65,7 +65,7 @@ export function installSaves(ctx: MenuCtx): void {
 
   function savesBody(): HTMLElement[] {
     const autos = listAuto(ctx.keep(), ctx.worldId());
-    const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, dataset: { do: "file" } });
+    const file = bareInput({ type: "file", accept: ".json,application/json", hidden: true, dataset: { do: "file" } });
     file.addEventListener("change", () => file.files?.[0] && void importFile(file.files[0]));
     const when = (date: number) => new Date(date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
     return [

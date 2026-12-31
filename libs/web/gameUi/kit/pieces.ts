@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The small pieces every panel of the game is made of; their looks are in kit.css. A panel asks for them, it draws none itself. */
-import { h } from "../../dom.ts";
+import { h, type Props } from "../../dom.ts";
 import { icon, type IconName } from "./icons.ts";
 
 export type Bit = Node | string | null | undefined | false;
@@ -20,6 +20,16 @@ export const well = (...list: Bit[]): HTMLElement => h("div", { class: "ui-well"
 export const cols = (n: number, ...list: Bit[]): HTMLElement => h("div", { class: "ui-cols", style: { "--n": String(n) } }, ...list);
 export const title = (text: string, ...more: Bit[]): HTMLElement => more.some(Boolean) ? apart(h("h3", {}, text), ...more) : h("h3", {}, text);
 export const note = (text: string, tone = "dim"): HTMLElement => h("p", { class: tone }, text);
+
+/** A button whose look is the panel's own: only its type is set. */
+export const bareButton = (props: Props, ...children: Bit[]): HTMLButtonElement => h("button", { type: "button", ...props }, ...children);
+/** A block to press: a picture or a name and what goes with it. */
+export const pickButton = (props: Props, ...children: Bit[]): HTMLButtonElement => bareButton({ ...props, class: cls("ui-pick", props.class) }, ...children);
+/** An input without the look of a field: a file, a range. */
+export const bareInput = (props: Props): HTMLInputElement => h("input", props);
+/** A field to type in: text, number, search. */
+export const textField = (props: Props): HTMLInputElement => bareInput({ ...props, class: cls("ui-field", props.class) });
+export const selectField = (props: Props, ...options: HTMLOptionElement[]): HTMLSelectElement => h("select", { ...props, class: cls("ui-field", props.class) }, ...options);
 
 export interface ButtonOptions {
   text?: string;

@@ -11,7 +11,7 @@ import { canPlace } from "../../../../../../libs/web/gameUi/pictures/buildIcons.
 import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { button, choices, note, row, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, choices, note, row, stack, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";
@@ -103,7 +103,7 @@ export class BuildStrip implements StripDef {
       if (line) line.scrollLeft = line.scrollTop = 0;
     }, "cat");
     have.forEach((t, i) => ((tabs.children[i] as HTMLElement).dataset.holds = shown(m, t.id).join(" ")));
-    const find = h("input", { type: "text", class: "ui-field find", value: this.search, attrs: { placeholder: "Chercher", "aria-label": "Nom du bâtiment" }, oninput: (e: Event) => {
+    const find = textField({ type: "text", class: "find", value: this.search, attrs: { placeholder: "Chercher", "aria-label": "Nom du bâtiment" }, oninput: (e: Event) => {
       this.search = (e.target as HTMLInputElement).value;
       again();
     } });

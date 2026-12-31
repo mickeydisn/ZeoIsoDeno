@@ -6,7 +6,7 @@ import { apart, button, note, plural, row, say, stack, tabBar, title, well } fro
 import { h } from "../../../../../../libs/web/dom.ts";
 import { depotFor, type Page, type Panel, stationAt, stopsList } from "./panel.ts";
 import { lineCard } from "./ribbon.ts";
-import { act, dot, lookAt, monoOf, part, rename } from "./shared.ts";
+import { act, dot, lineName, lookAt, monoOf, part, rename } from "./shared.ts";
 import { sell, trainList, wagonsOf } from "./trainViews.ts";
 import { builder } from "./wagons.ts";
 
@@ -19,7 +19,7 @@ function idleCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
     wagonsOf(v, t),
     h("small", {}, m.lines.length ? "Mettre sur un trajet" : "Crée un trajet pour l'envoyer."),
     h("div", { class: "ui-row wrap" }, ...m.lines.map((l) => {
-      const b = button({ text: l.name, mini: true, data: { mono: `put:${t.id}:${l.id}`, part: `put-${l.id}` }, press: () => void v.send({ op: "assign", id: t.id, line: l.id }) });
+      const b = button({ text: lineName(v.rules, l), mini: true, data: { mono: `put:${t.id}:${l.id}`, part: `put-${l.id}` }, press: () => void v.send({ op: "assign", id: t.id, line: l.id }) });
       b.insertBefore(dot(l), b.firstChild);
       return b;
     })))));

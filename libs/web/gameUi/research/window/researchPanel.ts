@@ -8,7 +8,7 @@ import { say } from "@iso-engine/game/rules.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../dom.ts";
 import { picture } from "../../kit/icons.ts";
-import { button, row, well } from "../../kit/pieces.ts";
+import { button, pickButton, row, well } from "../../kit/pieces.ts";
 import { nextUseful, runningProgress } from "./researchTree.ts";
 import { ageProgress } from "../ageProgress.ts";
 import { unlockPicture } from "../pictures.ts";
@@ -30,7 +30,7 @@ function current(s: GameState, rules: Rules, id: string | undefined, send?: (a: 
     well(h("h3", {}, run ? "Recherche en cours" : "À chercher"), ...body, row(...foot));
   const act = (text: string, press: () => void, data: Record<string, string>, go = false) => button({ text, kind: go ? "go" : undefined, data, press });
   if (!u) return card([h("p", { class: "dim" }, "Rien à chercher pour l’instant.")], [act("Choisir une recherche", () => showResearch(), { research: "", k: "sv:choose" }, true)]);
-  const name = h("button", { type: "button", class: "ui-pick", dataset: { research: u.id, k: `sv:card:${u.id}` }, onclick: () => showResearch(u.id) },
+  const name = pickButton({ dataset: { research: u.id, k: `sv:card:${u.id}` }, onclick: () => showResearch(u.id) },
     row(picture(unlockPicture(rules, u)), h("b", {}, u.name)));
   if (run) {
     const line = s.studies.flatMap((x) => unlockOf(rules, x) ?? []);

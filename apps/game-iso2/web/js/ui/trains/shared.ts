@@ -2,10 +2,11 @@
 /** What the window of the trains and the trains of a quarter share: the state read, the words, a few small pieces. */
 import { lineOfTrain, orderOf } from "../../../../../../libs/engine/game/mono/run.ts";
 import type { Mono, MonoLine, MonoOp, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
-import type { Action, GameState } from "@iso-engine/game/types.ts";
+import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
-import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, textField } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { StationPlace } from "../../play/things/stationPlace.ts";
 import { LINE_CSS, NO_LINE_CSS } from "./lineColours.ts";
 
@@ -69,6 +70,9 @@ export function lookTrain(host: { look(x: number, y: number): void }, m: Mono, t
   host.look(x, y);
 }
 
+/** A line's name as shown: the mayor names a goods line with the id of the good (`train iron_ore 147-682`). */
+export const lineName = (rules: Rules, l: MonoLine): string => l.name.replace(/^train (\S+) (?=\d)/, (_, item) => `train ${nameOf(rules, item)} `);
+
 /** A small button named `data-mono`. */
 export const act = (text: string, what: string, press: () => void, off = false): HTMLButtonElement =>
   button({ text, mini: true, off: off && "impossible", data: { mono: what, part: what }, press });
@@ -78,9 +82,9 @@ export const part = <T extends HTMLElement>(name: string, e: T): T => (e.dataset
 
 export function rename(host: { send(op: MonoOp): boolean }, what: "station" | "train" | "line", id: number, name: string): HTMLElement {
   // `value` as an attribute: a drawing does not take back what is being typed
-  return h("input", {
+  return textField({
     type: "text",
-    class: "ui-field ui-grow",
+    class: "ui-grow",
     dataset: { part: `name-${what}-${id}` },
     attrs: { value: name, maxlength: "24", "aria-label": what === "train" ? "Nom du train" : what === "line" ? "Nom du trajet" : "Nom de la gare" },
     onchange: (e: Event) => void host.send({ op: "rename", what, id, name: (e.target as HTMLInputElement).value }),

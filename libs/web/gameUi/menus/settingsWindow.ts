@@ -3,7 +3,7 @@ import { h } from "../../dom.ts";
 import { detailMode, ACTIONS, defaultSettings, describeQuality, keyLabel, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, foot, segment, setting, switcher } from "./pieces.ts";
-import { button, cap, note, plural, table, tabBar, title } from "../kit/pieces.ts";
+import { bareInput, button, cap, note, plural, tabBar, table, title } from "../kit/pieces.ts";
 
 type Tab = "image" | "son" | "confort" | "touches";
 const TABS: { id: Tab; label: string }[] = (["image", "son", "confort", "touches"] as const).map((id) => ({ id, label: cap(id) }));
@@ -25,7 +25,7 @@ export function installSettings(ctx: MenuCtx): void {
   function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | VolumeKey, say: (v: number) => string): HTMLElement {
     const lim = key in LIMITS ? LIMITS[key as keyof typeof LIMITS] : LIMITS.volume;
     const out = h("output", {}, say(ctx.settings[key]));
-    const input = h("input", { type: "range", min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(ctx.settings[key]), id: `set-${key}` });
+    const input = bareInput({ type: "range", min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(ctx.settings[key]), id: `set-${key}` });
     input.addEventListener("input", () => {
       ctx.settings = { ...ctx.settings, [key]: Number(input.value) };
       out.textContent = say(ctx.settings[key]);

@@ -8,7 +8,7 @@ import { say as sayOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { bar, choices, cols, say as line, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, choices, cols, pickButton, say as line, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { Keeper, write } from "./common.ts";
 import type { Say } from "./model.ts";
 import { peopleTop } from "./peopleModel.ts";
@@ -48,7 +48,7 @@ function drawer(clock: () => number): TownTabDef["body"] {
     keeper.part(needs, [t.gauges, shown?.id], () => !shown ? [] : [
       cols(t.gauges.length, ...t.gauges.map((g) => {
         const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "gold";
-        return h("button", { type: "button", class: `ui-pick${g.id === shown.id ? " on" : ""}`, dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
+        return pickButton({ class: g.id === shown.id ? "on" : "", dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
           h("div", { class: "ui-row" }, icon(PICTURE[g.id as keyof typeof PICTURE] ?? "info"), h("span", { class: "ui-grow" }, g.label), h("b", { class: tone }, `${Math.round(part * 100)} %`)),
           bar(part, g.label, tone));
       })),

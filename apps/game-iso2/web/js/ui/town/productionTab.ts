@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { button, choices, cols, note, row, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bareButton, button, choices, cols, note, row, say, stack, table, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, Keeper, num, signed, type Town, write } from "./common.ts";
 import { filterGoods, type Good, type GoodFilter, goodsOf, type Place, stoppedRelays } from "./model.ts";
 import type { TownTabDef } from "./tabs.ts";
@@ -25,7 +25,7 @@ export function productionTab(town: Town): TownTabDef {
   const keeper = new Keeper(), rows = new Map<string, Line>(), cycle = new Map<string, number>();
   const filter: GoodFilter = { family: "all", age: 0, search: "" };
   let selected = "";
-  const search = h("input", { type: "search", class: "ui-field", attrs: { placeholder: "Chercher", "aria-label": "Chercher un bien" }, oninput: () => (filter.search = search.value, draw(true)) }) as HTMLInputElement;
+  const search = textField({ type: "search", attrs: { placeholder: "Chercher", "aria-label": "Chercher un bien" }, oninput: () => (filter.search = search.value, draw(true)) });
   const chips = h("div", { class: "ui-row wrap" }), tools = h("div", { class: "ui-row wrap" }, search, chips);
   const relays = stack(), empty = h("p", { class: "dim", hidden: true });
   const head = table(COLS, ["", "Bien", "Fait", "Pris", "Reste", "Stock", "État"]);
@@ -37,7 +37,7 @@ export function productionTab(town: Town): TownTabDef {
     let r = rows.get(g.item);
     if (!r) {
       const why = h("span", {}), made = h("span", { class: "end dim" }), used = h("span", { class: "end dim" }), balance = h("b", {}), stock = h("span", {});
-      const line = h("button", { type: "button", dataset: { k: `good:${g.item}`, good: g.item, item: g.item }, onclick: () => (selected = selected === g.item ? "" : g.item, draw()) },
+      const line = bareButton({ dataset: { k: `good:${g.item}`, good: g.item, item: g.item }, onclick: () => (selected = selected === g.item ? "" : g.item, draw()) },
         itemPicture(g.item), h("span", { class: "ui-cut" }, g.name), made, used, balance, stock, why);
       rows.set(g.item, r = { root: line, why, made, used, balance, stock });
     }

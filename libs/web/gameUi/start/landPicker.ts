@@ -4,7 +4,7 @@ import { h } from "../../dom.ts";
 import { traitsOf } from "@iso-engine/generator/map/lands/traits.ts";
 import { LAND_TYPES, type LandType, incomplete, readCode, rich } from "@iso-engine/generator/map/lands/lands.ts";
 import { segment } from "../menus/pieces.ts";
-import { button, row, stack } from "../kit/pieces.ts";
+import { button, row, stack, textField } from "../kit/pieces.ts";
 
 export interface LandPicture {
   code: string;
@@ -28,7 +28,7 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
   let asked = 0;
   const map = h("img", { class: "map", attrs: { alt: "La carte", width: "256", height: "256" } }) as HTMLImageElement;
   const note = h("p", { class: "dim", attrs: { role: "status" } });
-  const code = h("input", { type: "text", class: "ui-field code", attrs: { maxlength: "12", "aria-label": "Code de la carte" } }) as HTMLInputElement;
+  const code = textField({ type: "text", class: "code", attrs: { maxlength: "12", "aria-label": "Code de la carte" } });
 
   async function show(wanted: LandWanted): Promise<void> {
     const mine = ++asked;

@@ -5,10 +5,10 @@ import { orderOf } from "../../../../../../libs/engine/game/mono/run.ts";
 import { ANY, type Mono, type MonoLine, type MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { grow, plural, row, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { grow, pickButton, plural, row, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { trainLabel } from "./lineColours.ts";
 import { type Panel, stationAt } from "./panel.ts";
-import { colourOf, doing, isStuck, monoOf, part } from "./shared.ts";
+import { colourOf, doing, isStuck, lineName, monoOf, part } from "./shared.ts";
 
 /** The colour a state is said in. */
 export const toneOf = (t: MonoTrain): string =>
@@ -62,6 +62,6 @@ export const chip = (m: Mono, l: MonoLine): HTMLElement => h("b", { class: "tr-c
 export function lineCard(v: Panel, l: MonoLine): HTMLElement {
   const m = monoOf(v.s), n = m.trains.filter((t) => t.line === l.id).length;
   const goods = [...new Set(l.orders.flatMap((o) => Array.isArray(o.take) ? o.take : []))].filter((id) => id !== ANY).slice(0, 3);
-  return h("button", { type: "button", class: "ui-pick", dataset: { mono: `line:${l.id}`, part: `line-${l.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "line", line: l.id, sub: "stops", adding: false }) },
-    stack(row(chip(m, l), grow(h("b", {}, l.name)), ...goods.map(itemPicture), h("small", {}, plural(n, "train")), lineState(m, l)), ribbon(v, l)));
+  return pickButton({ dataset: { mono: `line:${l.id}`, part: `line-${l.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "line", line: l.id, sub: "stops", adding: false }) },
+    stack(row(chip(m, l), grow(h("b", {}, lineName(v.rules, l))), ...goods.map(itemPicture), h("small", {}, plural(n, "train")), lineState(m, l)), ribbon(v, l)));
 }

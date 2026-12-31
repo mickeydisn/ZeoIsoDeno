@@ -15,7 +15,7 @@ import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts
 import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { limitText } from "./growOrder.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { bar, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, bareButton, button, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "../parts/win.ts";
 import { recipePicker } from "./workControls.ts";
 
@@ -108,7 +108,7 @@ function line(v: Win, q: Placed, l: Line): HTMLElement {
     h("span", { class: "bw-ins" }, ...inputs),
     h("span", { class: "ui-arrow" }, l.in.length ? "→" : ""),
     square({ id: l.item, title: made, n: l.out.n > 1 ? l.out.n : undefined, data: { do: `more:${l.item}` } }),
-    h("button", { type: "button", class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
+    bareButton({ class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
       h("b", { class: l.tone === "full" ? "ui-num gold" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
     said(v, l.words, l.fix));
 }

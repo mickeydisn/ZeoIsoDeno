@@ -11,7 +11,7 @@ import { mayorStatus } from "../../../../../../iso-game/page/mayorPlans.ts";
 import { picturesStamp } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { button, choices, cols, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, choices, cols, note, pickButton, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GAME_PICTURES, type MayorPictures } from "./mayorPictures.ts";
 import type { TownTabDef } from "./tabs.ts";
 
@@ -48,7 +48,7 @@ function head(v: MayorView, portrait: string | null): HTMLElement {
 }
 
 const pick = (k: string, on: boolean, label: string, about: string, press: () => void) =>
-  h("button", { type: "button", class: `ui-pick${on ? " on" : ""}`, dataset: { k: `mayor:${k}` }, attrs: { "aria-pressed": String(on) }, onclick: press }, h("b", { class: on ? "gold" : "" }, label), h("small", {}, about));
+  pickButton({ class: on ? "on" : "", dataset: { k: `mayor:${k}` }, attrs: { "aria-pressed": String(on) }, onclick: press }, h("b", { class: on ? "gold" : "" }, label), h("small", {}, about));
 
 /** Who is the mayor, then how he works. */
 function modes(v: MayorView, send: Send): HTMLElement[] {

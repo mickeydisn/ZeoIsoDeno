@@ -9,7 +9,7 @@ import { type Alert, alertDetail, alertsOf } from "../../../../../../libs/web/ga
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { cap, cls, fold, grow, note, plural } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bareButton, cap, cls, fold, grow, note, plural } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { showChoice } from "../story/choiceArt.ts";
 import type { Say } from "../types.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
@@ -71,8 +71,8 @@ export class AlertsBlock extends Block {
     const short = a.short ?? cause;
     const line = h("div", { class: "ui-row", dataset: { kind: a.code } },
       a.nobody ? icon("people") : a.item ? itemPicture(a.item) : icon("warn"),
-      // the text wraps on at most two lines; the number and the button stay at the right
-      h("button", { type: "button", class: cls("ui-grow", "al-text", serious(a) && "bad"), dataset: { do: "detail" }, title: a.text, attrs: { "aria-expanded": String(!!detail), "aria-label": `${short}, ${a.ids.length}` }, onclick: () => {
+      // the whole text is read, on several lines; the number and the button stay at the right
+      bareButton({ class: cls("ui-grow", "al-text", serious(a) && "bad"), dataset: { do: "detail" }, title: a.text, attrs: { "aria-expanded": String(!!detail), "aria-label": `${short}, ${a.ids.length}` }, onclick: () => {
         this.shown = this.shown === a.code ? "" : a.code;
         this.again();
       } }, short),

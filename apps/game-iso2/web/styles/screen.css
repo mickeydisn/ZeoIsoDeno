@@ -23,8 +23,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .hud-right > .minimap { order: 1; }
 .hud-right > .stock { order: 2; }
 .block-in { padding: 2px 9px 9px; }
-/* alert text: two lines at most, then cut */
-.al-text { display: -webkit-box; overflow: hidden; text-align: left; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* alert text: the whole sentence, on as many lines as it takes */
+.al-text { text-align: left; overflow-wrap: anywhere; }
 .block > div > .block-in:first-child { padding-top: 9px; }
 .block-foot { padding: 0 9px 9px; }
 .block .ui-crew { justify-content: flex-start; }

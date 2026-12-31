@@ -4,7 +4,7 @@
  * of the "Iso game 2" table of Game World (libs/web/saves/entries.ts): same saves, names and order.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { button, note, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, cls, note, pickButton, row as line, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { remove } from "../../../../../../libs/web/saves/manage.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import { contentHash, type Iso2Content, type Land, type SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
@@ -108,7 +108,7 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
       landWords(land),
       now ? "partie actuelle" : "",
     ].filter(Boolean).join(" · ");
-    const main = h("button", { type: "button", class: `ui-pick ui-grow${now ? " on" : ""}`, dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
+    const main = pickButton({ class: cls("ui-grow", now && "on"), dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
       h("b", {}, e.name),
       h("small", {}, h("span", { class: "gold" }, KINDS[e.kind] ?? ""), ` · ${details}`));
     const trash = button({ icon: "erase", kind: "no", title: `Effacer «\u00a0${e.name}\u00a0»`, data: { do: "erase" }, press: () => askErase(e) });

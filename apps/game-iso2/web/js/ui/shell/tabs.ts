@@ -7,7 +7,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { monoClosed } from "@iso-engine/game/mono/look.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bareButton, cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 
 export interface TabDef {
   id: string;
@@ -51,7 +51,7 @@ export class Tabs {
 
   private draw(): void {
     this.root.replaceChildren(...this.defs.filter((d) => this.shown?.includes(d.id)).map((d) =>
-      h("button", { type: "button", class: cls("tab", d.id === this.active && "on", this.fresh.has(d.id) && "fresh"), dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.label } },
+      bareButton({ class: cls("tab", d.id === this.active && "on", this.fresh.has(d.id) && "fresh"), dataset: { tab: d.id }, attrs: { "aria-pressed": String(d.id === this.active), title: d.label } },
         icon(d.icon), h("span", {}, d.label))));
   }
 }

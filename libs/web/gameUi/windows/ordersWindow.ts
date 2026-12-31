@@ -11,7 +11,7 @@ import { perMinute } from "@iso-engine/game/goods/stats.ts";
 import type { Action, GameState, OrderDef, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "../kit/goods.ts";
 import { pixelText } from "../kit/pixelText.ts";
-import { bar, button, closeButton, note, say } from "../kit/pieces.ts";
+import { bar, bareButton, button, closeButton, note, say } from "../kit/pieces.ts";
 import { tile, tiles } from "../kit/tile.ts";
 
 export interface OrdersDeps {
@@ -23,7 +23,7 @@ export interface OrdersDeps {
 
 export class OrdersUi {
   readonly win = h("div", { class: "orders ui", hidden: true });
-  readonly mini = h("button", { type: "button", class: "orders-mini ui ui-box", hidden: true });
+  readonly mini = bareButton({ class: "orders-mini ui ui-box", hidden: true });
   private body = h("div", { class: "win-body ui-scroll ui-stack" });
   private note = h("p", { class: "bad", attrs: { role: "status" } });
   private sign = "";
