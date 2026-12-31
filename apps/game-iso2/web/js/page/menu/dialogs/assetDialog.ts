@@ -2,6 +2,7 @@
  * Asset selection dialog — group list + image picker.
  */
 
+import { assetPreviewLoader } from "./assetPreview.ts";
 import { dialogs } from "../dialog.ts";
 import type { ScreenMessageHandler } from "../../screen/index.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
@@ -149,28 +150,12 @@ function renderImagesList(
     </ul>
   `;
 
-  let currentBlobUrl: string | null = null;
+  const loadPreview = assetPreviewLoader(handlers);
 
   el.querySelectorAll("li.images-item").forEach((item) => {
     const imageName = item.getAttribute("data-image-name") || "";
 
-    handlers.sendMessageWithResponse({
-      action: "getAsset",
-      assetId: imageName + "_NE",
-    }).then((data: any) => {
-      const newUrl = data?.result?.blobUrl;
-      if (!newUrl) return;
-
-      const img = new Image();
-      img.onload = () => {
-        if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-        currentBlobUrl = newUrl;
-      };
-      img.src = newUrl;
-      img.classList.add("asset-preview-img");
-      item.innerHTML = "";
-      item.appendChild(img);
-    });
+    loadPreview(item, imageName);
 
     item.addEventListener("click", () => {
       gameWorker.postMessage(msgToWorker.setActiveAsset({

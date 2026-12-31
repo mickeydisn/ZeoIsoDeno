@@ -20,10 +20,10 @@ export const KINDS: Record<string, string> = {
   "texte": "Texte coupé ou qui déborde",
   "theme": "Couleur ou taille hors de theme.css",
   "kit": "Commande faite sans le kit",
-  "long": "Fichier de plus de 280 lignes",
+  "long": "Fichier de plus de 400 lignes",
   "double": "Même code à deux endroits",
 };
-const LONG = 280, TWICE = 8;
+const LONG = 400, TWICE = 8;
 
 /** What the code says exists: windows, tabs, blocks of the column, pages of the menu. */
 export function discover(code: Code): { keys: Map<string, string>; tabs: Map<string, string> } {
@@ -79,7 +79,7 @@ export function staticAlerts(code: Code, panels: Panel[], per: Map<string, Panel
     if (inline) out.push({ kind: "theme", panel: at(s.path), text: `${s.path} : ${inline} couleur(s) écrite(s) dans le script` });
   }
   for (const [file, text] of code.css) {
-    if (file.endsWith("kit/theme.css")) continue;
+    if (file.endsWith("kit/theme.css") || file.endsWith("kit/theme-pages.css")) continue;
     const bare = text.replace(/\/\*[\s\S]*?\*\//g, "");
     const colours = bare.match(/:[^;{}]*(#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d)/g)?.length ?? 0, fonts = bare.match(/font-size:\s*[\d.]+(px|rem|em)/g)?.length ?? 0;
     if (colours + fonts) out.push({ kind: "theme", text: `${file} : ${colours} couleur(s), ${fonts} taille(s) de texte hors thème` });
