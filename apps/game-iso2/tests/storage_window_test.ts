@@ -5,8 +5,8 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { ageWhy, holdsAge, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
-import { reserveTab } from "../web/js/ui/quarter/inventoryTab.ts";
+import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
+import { refusal, reserveTab } from "../web/js/ui/quarter/inventoryTab.ts";
 import { carriersPart } from "../web/js/ui/quarter/transportTab.ts";
 import { newUi, type Win } from "../web/js/ui/parts/win.ts";
 import type { BuildDef, GameState, Rules } from "../../../libs/engine/game/types.ts";
@@ -75,23 +75,25 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   assert(draw().textContent.includes("Prend tout"));
 });
 
-Deno.test("one good is refused: out of the choice, else every other is chosen, those of later too", () => {
+Deno.test("one good is refused: out of the choice, else crossed out alone; a click takes it again", () => {
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   const def = rules.builds.find((b) => b.role === "depot")!;
   const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [{ id: "stone", n: 3 }], input: [], worker: null, supply: null };
   s.placed.push(p);
-  const sent: { set: { only?: string[]; stacks?: Record<string, number> | null } }[] = [], v = view(s, p, def, sent);
+  const sent: { set: unknown }[] = [], v = view(s, p, def, sent);
   v.ui.open = ["rules"];
   v.ui.item = "stone";
-  const refuse = () => (all(box(reserveTab(v)), (e) => e.dataset.rule === "refuse")[0] as Pressed).onclick();
-  refuse();
-  const only = sent[0].set.only!;
-  assert(!only.includes("stone") && only.includes("wood") && only.every((id) => rules.items.some((i) => i.id === id)));
-  assertEquals(only.length, rules.items.filter((i) => i.id !== "stone" && holdsAge(rules, p, i.id)).length);
+  const choose = (rule: string) => (all(box(reserveTab(v)), (e) => e.dataset.rule === rule)[0] as Pressed).onclick();
+  choose("refuse");
+  assertEquals(sent[0].set, { stacks: null, refuse: ["stone"] });
+  p.conf = { refuse: ["wood", "stone"] };
+  assertEquals([refusal(v, "stone"), refusal(v, "fiber")], ["les filtres la refusent", ""]);
+  choose("take");
+  assertEquals(sent[1].set, { refuse: ["wood"] });
   p.conf = { stacks: { wood: 1, stone: 1 } };
-  refuse();
-  assertEquals(sent[1].set, { stacks: { wood: 1 } });
+  choose("refuse");
+  assertEquals(sent[2].set, { stacks: { wood: 1 } });
 });
 
 Deno.test("inventory: a square takes, the bag puts in, what is refused is grey with its reason", () => {

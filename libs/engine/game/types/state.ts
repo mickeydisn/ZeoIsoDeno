@@ -40,6 +40,8 @@ export interface BuildConf {
   keep?: Record<string, number>;
   /** A storage: the stacks of 60 it keeps of each item, in the chosen order (stacks.ts). */
   stacks?: Record<string, number>;
+  /** A storage without chosen stacks: takes everything but these. */
+  refuse?: string[];
   stopAt?: number;
   /** The player chose "none" or one stack: the automatic limit does not replace it. */
   hand?: true;
@@ -62,6 +64,7 @@ export interface BuildConfSet {
   only?: string[] | null;
   keep?: Record<string, number> | null;
   stacks?: Record<string, number> | null;
+  refuse?: string[] | null;
   stopAt?: number | null;
   stopAts?: Record<string, number | null>;
   crew?: number | null;

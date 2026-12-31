@@ -1,6 +1,7 @@
 /**
  * The inventory of a storage (a depot): the player sets how many stacks of 60 of each item it keeps (`conf.stacks`).
- * With stacks set it takes the chosen items only, each up to its stacks; with none set, anything up to its capacity.
+ * With stacks set it takes the chosen items only, each up to its stacks; with none set, anything up to its capacity
+ * but what is crossed out (`conf.refuse`).
  * A growing storage may give places by age (levels.ts, `capacityByAge`): places of age N hold items of age N only.
  * Lowering a number destroys nothing: what is in excess, or has no place of its age, stays until it is taken. Pure.
  */
@@ -123,7 +124,7 @@ function itemRoom(rules: Rules, p: Placed, item: string): number {
 
 /** How many more pieces of `item` the storage takes. */
 export function roomFor(rules: Rules, p: Placed, item: string): number {
-  if (outOf(rules, p, item)) return 0;
+  if (outOf(rules, p, item) || refuses(p, item)) return 0;
   let room = itemRoom(rules, p, item);
   const stacks = p.conf?.stacks;
   if (stacks) room = Math.min(room, (stacks[item] ?? 0) * STORE_STACK - amountOf(p.store, item));
@@ -207,5 +208,9 @@ export function convertFilters(s: GameState, rules: Rules): void {
 /** The items a storage is limited to; undefined: it takes anything. */
 export const chosenItems = (p: Placed): string[] | undefined => p.conf?.stacks ? Object.keys(p.conf.stacks) : p.conf?.only;
 
+/** The player crossed this item out. */
+export const refuses = (p: Placed, item: string): boolean => p.conf?.refuse?.includes(item) === true;
+
 /** Does the reserve `p` take this item from the posts and the carriers? (The hands put anything anywhere.) */
-export const accepts = (p: Placed, item: string): boolean => p.conf?.stacks ? item in p.conf.stacks : !p.conf?.only || p.conf.only.includes(item);
+export const accepts = (p: Placed, item: string): boolean =>
+  !refuses(p, item) && (p.conf?.stacks ? item in p.conf.stacks : !p.conf?.only || p.conf.only.includes(item));

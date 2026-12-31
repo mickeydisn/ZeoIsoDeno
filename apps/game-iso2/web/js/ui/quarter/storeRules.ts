@@ -4,7 +4,7 @@ import { keptOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { itemAge } from "@iso-engine/game/sites/levels.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
-import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/goods/stacks.ts";
+import { holdsAge, overAge, refuses, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/goods/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { button, choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { clip, pasteSet } from "../../../../../../libs/web/gameUi/build/copyConf.ts";
@@ -45,8 +45,8 @@ const holdable = (v: Win): string[] => v.rules.items.filter((i) => holdsAge(v.ru
 
 /** Takes a good that was refused: a free stack, else one from the fullest choice. */
 function takeBack(v: Win, item: string): void {
-  const stacks = v.p.conf?.stacks;
-  if (!stacks) return;
+  const { stacks, refuse } = v.p.conf ?? {};
+  if (!stacks) return configure(v, { refuse: (refuse ?? []).filter((id) => id !== item) });
   const next = { ...stacks, [item]: 1 };
   if (holdable(v).every((id) => id in next)) return configure(v, { stacks: null });
   if (stacksUsed(v.p) < stacksTotal(v.def, v.p)) return configure(v, { stacks: next });
@@ -54,10 +54,10 @@ function takeBack(v: Win, item: string): void {
   configure(v, n > 1 ? { stacks: { ...next, [big]: n - 1 } } : { only: Object.keys(next) });
 }
 
-/** Stops taking a good: out of the choice, else all the others are chosen (they share the stacks). */
+/** Stops taking a good: out of the choice; without a choice it is crossed out and all the rest still comes. */
 function refuse(v: Win, item: string): void {
   const { [item]: _, ...others } = v.p.conf?.stacks ?? {};
-  configure(v, Object.keys(others).length ? { stacks: others } : { only: holdable(v).filter((id) => id !== item) });
+  configure(v, Object.keys(others).length ? { stacks: others } : { stacks: null, refuse: [...(v.p.conf?.refuse ?? []), item] });
 }
 
 /** The most (stacks of 60) and the least kept of one good. */
@@ -124,12 +124,12 @@ export function storeShare(v: Win): HTMLElement {
 
 /** The setting of one good: take it, refuse it or nothing else; then at most and kept back. `more`: what else can be done with it. */
 export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElement {
-  const { rules, p, def } = v, stacks = p.conf?.stacks, mine = stacks?.[item] ?? 0;
-  const fits = holdsAge(rules, p, item), taken = fits && (!stacks || mine > 0), sole = taken && !!stacks && Object.keys(stacks).length === 1;
-  const none = !fits ? noStack(v, item) : "", rest = holdable(v).filter((id) => id !== item);
+  const { rules, p } = v, stacks = p.conf?.stacks, mine = stacks?.[item] ?? 0;
+  const fits = holdsAge(rules, p, item), taken = fits && !refuses(p, item) && (!stacks || mine > 0), sole = taken && !!stacks && Object.keys(stacks).length === 1;
+  const none = !fits ? noStack(v, item) : "";
   const rule = choices([
     { id: "take", label: "Prendre", off: none },
-    { id: "refuse", label: "Refuser", off: none || taken && sole && !rest.length && "rien d'autre à prendre" },
+    { id: "refuse", label: "Refuser", off: none },
     { id: "only", label: "Seulement ça", off: none },
   ], !taken ? "refuse" : sole ? "only" : "take", (id) => {
     if (id === "only") configure(v, { only: [item] });
@@ -140,7 +140,6 @@ export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElem
     v.redraw();
   }, "rule");
   rule.className += " wide";
-  const share = Math.max(1, Math.floor(stacksTotal(def, p) / Math.max(1, rest.length))) * STORE_STACK;
   const back = !!keptOf(p, item) || !taken && fits || sole;
   const reset = () => {
     const { [item]: _, ...keep } = p.conf?.keep ?? {};
@@ -150,31 +149,31 @@ export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElem
     v.redraw();
   };
   return h("div", { class: "ui-well ui-stack", dataset: { item } },
-    title(nameOf(rules, item), h("small", {}, mine ? `jusqu'à ${mine * STORE_STACK} pièces` : stacks ? "refusé" : "pris, sans maximum")),
+    title(nameOf(rules, item), h("small", {}, mine ? `jusqu'à ${mine * STORE_STACK} pièces` : taken ? "pris, sans maximum" : "refusé")),
     rule,
     // what the choice does to the other goods, said before the click
-    !stacks && fits ? note(`« Refuser » partage la place entre tous les autres biens : ${share} pièces de chaque au plus.`) : null,
+    !stacks && taken ? note("« Au plus » et « Seulement ça » : la réserve ne prend plus que les biens choisis.") : null,
     ...(taken ? numbers(v, item) : []),
     none ? note(none, "warn") : null,
     ...more,
     h("div", { class: "ui-row wrap" },
       button({ text: "Remettre comme avant", mini: true, off: !back && "rien de réglé", data: { share: "reset" }, press: reset }),
-      twice(v, `clear:${p.id}`, "Effacer les règles", "Confirmer : tout reprendre", () => configure(v, { stacks: null, keep: null }), !stacks && !p.conf?.keep && "aucune règle")));
+      twice(v, `clear:${p.id}`, "Effacer les règles", "Confirmer : tout reprendre", () => configure(v, { stacks: null, refuse: null, keep: null }), !stacks && !p.conf?.refuse && !p.conf?.keep && "aucune règle")));
 }
 
 /** The goods known so far (made, carried, stored or already chosen) that this storage could hold. */
 export function knownGoods(v: Win): string[] {
   const { s, rules, p } = v, stacks = p.conf?.stacks ?? {};
-  return rules.items.filter((i) => !i.tool && (i.id in stacks || holdsAge(rules, p, i.id) && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || s.placed.some((q) => q.store.some((x) => x.id === i.id))))).map((i) => i.id);
+  return rules.items.filter((i) => !i.tool && (i.id in stacks || refuses(p, i.id) || holdsAge(rules, p, i.id) && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || s.placed.some((q) => q.store.some((x) => x.id === i.id))))).map((i) => i.id);
 }
 
 /** The goods the player set a rule for. */
-export const ruleCount = (v: Win): number => new Set([...Object.keys(v.p.conf?.stacks ?? {}), ...Object.keys(v.p.conf?.keep ?? {})]).size;
+export const ruleCount = (v: Win): number => new Set([...Object.keys(v.p.conf?.stacks ?? {}), ...Object.keys(v.p.conf?.keep ?? {}), ...(v.p.conf?.refuse ?? [])]).size;
 
 /** How a square says its rule: the small sign, the greyed or framed look, and the words. */
 export function ruleLook(v: Win, item: string): { badge: string; cls: string; said: string } {
   const { rules, p } = v, stacks = p.conf?.stacks ?? {}, chosen = Object.keys(stacks).length > 0;
-  const max = (stacks[item] ?? 0) * STORE_STACK, keep = keptOf(p, item), takes = chosen ? max > 0 : holdsAge(rules, p, item);
+  const max = (stacks[item] ?? 0) * STORE_STACK, keep = keptOf(p, item), takes = chosen ? max > 0 : holdsAge(rules, p, item) && !refuses(p, item);
   return {
     badge: keep ? `≥${keep}` : max ? `≤${max}` : takes ? "" : "✕",
     cls: !takes ? "off" : chosen ? "yes" : "",
