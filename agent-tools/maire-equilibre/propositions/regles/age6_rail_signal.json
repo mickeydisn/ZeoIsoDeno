@@ -588,7 +588,6 @@
               { "id": "steel", "n": 3 },
               { "id": "glass", "n": 6 },
               { "id": "machine_part", "n": 1 },
-              { "id": "sleeper", "n": 1 },
               { "id": "crate", "n": 1 }
             ],
             "seconds": 45,
@@ -808,12 +807,7 @@
             "id": "hall5",
             "name": "Grande halle à sheds",
             "text": "Une halle de brique et de fer : une place de plus pour l’atelier de ton choix. Deux halles voisines se rejoignent.",
-            "cost": [
-              { "id": "brick", "n": 16 },
-              { "id": "cutstone", "n": 8 },
-              { "id": "beam", "n": 3 },
-              { "id": "crate", "n": 1 }
-            ],
+            "cost": [{ "id": "brick", "n": 16 }, { "id": "cutstone", "n": 8 }, { "id": "beam", "n": 4 }],
             "seconds": 40,
             "role": "court",
             "places": 2
@@ -3055,7 +3049,7 @@
         { "id": "preserves", "n": 8 },
         { "id": "pipe", "n": 8 }
       ],
-      "needs": ["studio", "piece_cool6"],
+      "needs": ["studio", "piece_cool6", "batteries"],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["coldroom"] },
@@ -3439,7 +3433,7 @@
         { "id": "tablet", "n": 1 },
         { "id": "bulb", "n": 8 }
       ],
-      "needs": ["jardins_suspendus", "studio"],
+      "needs": ["jardins_suspendus", "studio", "batteries"],
       "age": 6,
       "seconds": 3,
       "effects": {},
@@ -3496,7 +3490,7 @@
         { "id": "tablet", "n": 1 },
         { "id": "radio", "n": 3 }
       ],
-      "needs": ["quartier_sciences", "studio"],
+      "needs": ["quartier_sciences", "studio", "batteries"],
       "age": 6,
       "seconds": 3,
       "effects": {},

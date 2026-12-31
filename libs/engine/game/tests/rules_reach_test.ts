@@ -49,7 +49,10 @@ function lost(r: Rules): string[] {
       for (const b of builds) if (b.age <= age && !shut(b.id) && !lack(b.cost).length) work(b.id);
       for (const { b, k, key } of blocks) {
         if (!stands.has(b.id) || (k.unlock && !known.has(k.unlock)) || lack(k.cost).length) continue;
-        if (k.asks?.length && !k.asks.some((x) => grown.has(`${b.id}/${x}`))) continue;
+        // a new quarter orders its first piece by itself, before all others: it may not ask for what is made inside
+        const first = b.grows!.first;
+        if (first && k.id !== first && !grown.has(`${b.id}/${first}`)) continue;
+        if (k.id !== first && k.asks?.length && !k.asks.some((x) => grown.has(`${b.id}/${x}`))) continue;
         grown.add(key), work(k.gives?.work?.build);
       }
       for (const id of [...stands]) work(id);

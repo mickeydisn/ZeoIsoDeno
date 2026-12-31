@@ -31,8 +31,7 @@ export const PRIX: Voulu[] = [
   p("*", "wing", { nail: 2, hinge: 2 }, "Des volets : quatre clous de moins, deux charnières."),
   p("grow_research3", "desks", { lamp: 1 }, "Une lampe sur les pupitres."),
   p("grow_mine2", "winch3", { torch: 2 }, "Des torches au fond de la mine."),
-  p("grow_craft5", "hall5", { beam: 3, crate: 1 }, "Une caisse d'outils par halle, une poutre de moins."),
-  p("grow_craft6", "hall5", { beam: 3, crate: 1 }, "Une caisse d'outils par halle, une poutre de moins."),
+  // hall5, hall6: the first piece of a quarter, so never a good made inside it (crate, sleeper)
   p("*", "arm5", { leather: 2 }, "Une courroie est en cuir."),
   p("grow_farm2", "orchard", { rope: 2, basket: 2 }, "On cueille dans des paniers."),
   p("grow_store5", "relay5", { rope: 2, basket: 2 }, "Les porteurs prennent des paniers."),
@@ -71,7 +70,7 @@ export const PRIX: Voulu[] = [
   p("*", "saw5", { boiler_part: 1 }, "Une scie à vapeur a sa chaudière."),
   p("grow_store5", "caravanserai", { chart: 4, preserves: 6 }, "Les caravanes suivent des cartes et emportent des conserves."),
   p("grow_store5", "dock5", { chart: 2 }, "Le quai affiche ses cartes."),
-  p("grow_craft6", "hall6", { sleeper: 1, crate: 1 }, "Un plancher de traverses, une caisse d'outils."),
+  p("grow_craft6", "hall6", { crate: 1 }, "Une caisse d'outils."),
   p("*", "powerplant", { blueprint: 1, boiler_part: 3, dynamo: 6 }, "Les turbines se montent d'après un plan, avec des pièces de chaudière et des dynamos."),
   p("*", "radio6", { dispatch: 2 }, "La radio lit les dépêches."),
   p("grow_store5", "rack6", { crate: 3, preserves: 2 }, "Un rayon se remplit de caisses."),

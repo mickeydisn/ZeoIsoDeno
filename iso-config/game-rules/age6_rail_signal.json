@@ -588,7 +588,6 @@
               { "id": "steel", "n": 3 },
               { "id": "glass", "n": 6 },
               { "id": "machine_part", "n": 1 },
-              { "id": "sleeper", "n": 1 },
               { "id": "crate", "n": 1 }
             ],
             "seconds": 45,
@@ -808,12 +807,7 @@
             "id": "hall5",
             "name": "Grande halle à sheds",
             "text": "Une halle de brique et de fer : une place de plus pour l’atelier de ton choix. Deux halles voisines se rejoignent.",
-            "cost": [
-              { "id": "brick", "n": 16 },
-              { "id": "cutstone", "n": 8 },
-              { "id": "beam", "n": 3 },
-              { "id": "crate", "n": 1 }
-            ],
+            "cost": [{ "id": "brick", "n": 16 }, { "id": "cutstone", "n": 8 }, { "id": "beam", "n": 4 }],
             "seconds": 40,
             "role": "court",
             "places": 2
