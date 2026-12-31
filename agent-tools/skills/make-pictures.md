@@ -22,11 +22,17 @@ draws one building of `iso-config/building-config/` (an unknown id prints the cl
 | `stepBoard.ts <out.png>` | paths on slopes | tried, 1 s |
 | `grid.py <out> <cols> <box> <png>...` (python3) | same box of several pictures side by side | tried |
 | `dungeonCity.ts <out.png> [seed] [width]` | seven dungeons as a city | not tried |
+| `decors-traversables/build.ts` | **writes** `index.html` beside it: each decor of the quarters, "on passe" or "ça bloque" | tried, 15 s |
 | `demo-dungeon.ts [ids]` | **writes** `apps/demo-dungeon/web/img/` (shipped) | not tried |
 | `building-config/looks.ts [port] [folder]` | 3D looks of buildings (opens a browser) | not tried |
 
 Python (Pillow): `agent-tools/pictures/banana3/contact.py`, `silhouette.py`. Not tried.
 Writers, not pictures: `voxel-env/exports.ts`, `format.ts`, `mapSwitch.ts` change `iso-config/`.
+
+## What the player walks over in a quarter
+Set by piece, tile by tile, in `pass` of `libs/engine/generator/building/grow/quarters/<quarter>.json` (all quarters:
+`_shared.json`; read by `pass.ts`), for the player alone. The ways of the others stay in `libs/engine/game/people/courts.ts`.
+After a change, make the page again with `decors-traversables/build.ts`.
 
 ## Reads and writes
 Reads `iso-config/` and `img/asset-opti/`. Writes the file you name: **always give a path outside the repo**

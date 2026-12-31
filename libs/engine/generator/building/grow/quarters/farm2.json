@@ -61,5 +61,10 @@
     "patio2": { "kit": "age1court_court" },
     "worker": { "kit": "farm2_worker", "at": [15, 16, 17], "flat": true },
     "farmyard2": { "kit": "home2_well", "more": "home2_well_b" }
+  },
+  "pass": {
+    "worker": true,
+    "hives": [0, 3],
+    "farmyard2": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
   }
 }

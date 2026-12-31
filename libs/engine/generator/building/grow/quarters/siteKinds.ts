@@ -1,5 +1,6 @@
 /** Shapes of a quarter family (quarters/<name>.json), and the constants research.ts and siteGraph.ts share. Pure. */
 import type { Face } from "../../types.ts";
+import type { Pass } from "./pass.ts";
 import type { Body, Joint } from "../research/standing/bodies.ts";
 
 /** How a tower stands on a house: the level its top begins at, over the ridge, the same drawing for each house (0: it is drawn whole), and which top. `flat`: the house is a podium with its flat roof at this height, and the tower stands there in place of what the house has on it. */
@@ -76,6 +77,8 @@ export interface Family {
     /** It stands on both sides of its gate, an avenue kept free to it: for a short reach and many units. */
     around?: true;
   };
+  /** What of its pieces the player walks over (pass.ts): the whole piece, or these tiles of it. */
+  pass?: Pass;
   /** The targets of the rules that are no tile name: the kind each one asks for, or its several drawings, the plainest first. */
   alias?: Readonly<Record<string, string | readonly string[]>>;
 }

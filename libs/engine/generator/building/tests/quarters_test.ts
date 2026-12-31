@@ -5,6 +5,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { isWayTile } from "../../../game/people/courts.ts";
+import { passes } from "../grow/quarters/pass.ts";
 import type { GrowAnswer } from "../../../game/growing/types.ts";
 import { formatBuilding, formatGraph } from "../assemble/conf.ts";
 import { grow } from "../grow/grow.ts";
@@ -110,4 +111,11 @@ Deno.test("a new quarter starts with its core and takes pieces and its great pla
     const walk = (x: number, y: number) => x >= -4 && x <= 2 && y >= 2 && y <= 8 && (x === -4 || x === 2 || y === 2 || y === 8);
     assert(!old.grown.slice(grown.length).some(([x, y]) => walk(x, y)), `${id}: built on the walk`);
   }
+});
+
+Deno.test("what the player walks over is said by each quarter, tile by tile, and is no way for the others", () => {
+  const over = (quarter: string, name: string) => passes(QUARTERS[quarter].family, name);
+  // a lamp, a bench, a drying rack, flowers, the bare ground of a square; not its fountain, a statue, a wall of logs
+  for (const [q, name] of [["grow_home4", "Thing4A"], ["grow_store3", "BenchB"], ["grow_home6", "RacksLone2"], ["grow_craft7", "Plants7C"], ["grow_home4", "SquareLone0"], ["grow_home2", "Shed2Lone0"]]) assert(over(q, name) && !isWayTile(name), `${q} ${name}`);
+  for (const [q, name] of [["grow_home4", "SquareLone12"], ["grow_research4", "Thing4A"], ["grow_home2", "Shed2Lone3"], ["grow_store4", "RelayLone0"], ["grow_store4", "WellA"], ["grow_home4", "Town4Lone0"]]) assert(!over(q, name), `${q} ${name}`);
 });

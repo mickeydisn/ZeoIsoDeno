@@ -39,5 +39,13 @@
     "pit": { "kit": "home1_pit" },
     "shed2": { "kit": "home2_shed" },
     "relay": { "kit": "storehouse2_relay" }
+  },
+  "pass": {
+    "bench": true,
+    "lamp": true,
+    "shed2": [0, 1],
+    "patio2": [4],
+    "relay": [0, 1, 2],
+    "storeyard2": true
   }
 }

@@ -24,5 +24,10 @@
   },
   "album": 6,
   "ground": 7,
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "canteen7": [0, 1],
+    "thing7": true,
+    "loop7": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
 }

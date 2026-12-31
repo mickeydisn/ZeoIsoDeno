@@ -25,5 +25,9 @@
   },
   "album": 6,
   "ground": 7,
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "thing7": [1, 2],
+    "esplanade7": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
 }

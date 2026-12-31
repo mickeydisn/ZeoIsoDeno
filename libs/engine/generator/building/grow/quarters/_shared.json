@@ -1,4 +1,15 @@
 {
   "about": "What the quarters share: the colours of what a kind gives, in the graph, where a quarter says none.",
-  "hues": { "work": "#cf7a42", "hall": "#6cc3cc", "boost": "#d9b05a", "beds": "#ea7253", "place": "#4b559e", "archive": "#e0b24e", "room": "#e2aa3a", "porters": "#4b9570", "trade": "#d9b03a", "study": "#8a7fd0", "garden": "#6fae5a", "link": "#a59478", "seats": "#8a7fd0", "thing": "#8a6a50" }
+  "hues": { "work": "#cf7a42", "hall": "#6cc3cc", "boost": "#d9b05a", "beds": "#ea7253", "place": "#4b559e", "archive": "#e0b24e", "room": "#e2aa3a", "porters": "#4b9570", "trade": "#d9b03a", "study": "#8a7fd0", "garden": "#6fae5a", "link": "#a59478", "seats": "#8a7fd0", "thing": "#8a6a50" },
+  "pass": {
+    "crystal": true,
+    "grove": true,
+    "plants1": true,
+    "plants2": true,
+    "plants3": true,
+    "plants4": true,
+    "plants5": true,
+    "plants6": true,
+    "plants7": true
+  }
 }

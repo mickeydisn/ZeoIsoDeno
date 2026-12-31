@@ -57,5 +57,11 @@
     "tarpit2": { "kit": "atelier2_tarpit" },
     "smelter2": { "kit": "atelier2_smelter" }
   },
-  "over": { "Mill4Head0": ["craft4_sails", 0], "Mill4Head1": ["craft4_sails", 1], "Mill4Head2": ["craft4_sails", 2] }
+  "over": { "Mill4Head0": ["craft4_sails", 0], "Mill4Head1": ["craft4_sails", 1], "Mill4Head2": ["craft4_sails", 2] },
+  "pass": {
+    "hearth1": [1, 2],
+    "canteen4": true,
+    "thing4": [0, 1],
+    "works": [6, 8, 16, 18]
+  }
 }

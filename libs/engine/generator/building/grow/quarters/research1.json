@@ -43,5 +43,20 @@
     "gallery4": { "age": 4, "w": 1, "d": 1, "tall": 1, "how": "side", "gives": "link" },
     "thing4": { "age": 4, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
   },
-  "hues": { "place": "#4a3fa0", "archive": "#d9b05a", "garden": "#6fae5a", "study": "#8a7fd0", "link": "#a59478", "thing": "#8a6a50" }
+  "hues": { "place": "#4a3fa0", "archive": "#d9b05a", "garden": "#6fae5a", "study": "#8a7fd0", "link": "#a59478", "thing": "#8a6a50" },
+  "pass": {
+    "rack": true,
+    "hides": [0],
+    "inks": [0],
+    "hives": [0, 3],
+    "desks": true,
+    "thing1": true,
+    "thing2": true,
+    "thing3": [1, 2],
+    "thing4": [1, 2],
+    "circle": [1, 2, 3, 6, 7, 8, 11, 13, 16, 17, 18, 20, 24],
+    "garden": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+    "garth": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+    "court": [1, 2, 3, 5, 9, 10, 14, 15, 19, 21, 22, 23]
+  }
 }

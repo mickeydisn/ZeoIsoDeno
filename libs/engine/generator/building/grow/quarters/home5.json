@@ -25,5 +25,11 @@
   },
   "hues": { "beds": "#d98a4a", "garden": "#6fae5a", "seats": "#8a7fd0", "thing": "#8a6a50" },
   "album": { "5": 12 },
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "cafe5": [0, 1],
+    "cafetables": true,
+    "thing5": [0, 1],
+    "plaza": [6, 8, 16, 18]
+  }
 }

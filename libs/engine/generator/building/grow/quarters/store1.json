@@ -23,5 +23,9 @@
     "reserve": { "kit": "storehouse1_reserve" },
     "bench": { "kit": "store1_bench", "at": [15, 16, 17], "flat": true },
     "well": { "kit": "store1_well", "at": [15, 16, 17], "flat": true }
+  },
+  "pass": {
+    "bench": true,
+    "storeyard1": true
   }
 }

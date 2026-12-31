@@ -26,5 +26,11 @@
     "thing6": { "age": 6, "opens": 6, "w": 1, "d": 1, "tall": 1.5, "how": "thing", "gives": "thing" }
   },
   "album": { "5": 12, "6": 6, "7": 6 },
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "play6": [2],
+    "cinema6": [0, 1],
+    "thing6": true,
+    "lagoon": [6, 8, 16, 18]
+  }
 }

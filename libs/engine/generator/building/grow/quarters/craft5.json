@@ -32,5 +32,10 @@
   "hues": { "work": "#a8422e", "boost": "#d9b05a", "hall": "#7c93a6", "seats": "#8a7fd0", "thing": "#8a6a50" },
   "album": 12,
   "ground": 5,
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "canteen5": [0, 1],
+    "thing5": true,
+    "turntable": [6, 8, 16]
+  }
 }
