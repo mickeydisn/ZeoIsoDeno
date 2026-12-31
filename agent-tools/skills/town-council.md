@@ -22,7 +22,7 @@ balance jobs.
 | `deno run -A agent-tools/mayor/play/council.ts <folder> [--from=<save>] [--to=<day>] [--land=<code>] [--set=habit=n,..] [--against=<folder>] [--last=<age>] [--real=<minutes>] [--stuck] [--show] [--site=<name>]` | plays to the next barrier and writes the report (long) |
 | `deno run -A agent-tools/mayor/play/council.ts <folder> --keep` | shows the barrier of the folder as player saves |
 | `deno run -A --no-check agent-tools/mayor/check/moments.ts [--minutes=] [--only=] [--set=] [--out=] [--against=] [--keep]` | the mayor in 13 frozen cities (36 s) |
-| `deno run -A --no-lock --no-check agent-tools/browser-trials/councilViews.ts <port> <game.json> <land> <folder> [x,y,name ...]` | street views for the council |
+| `deno run -A --no-lock --no-check agent-tools/mayor/read/councilViews.ts <port> <game.json> <land> <folder> [x,y,name ...]` | street views for the council |
 
 In `<folder>`: `jour-N.json`, `barriere.json`, `etapes.jsonl`, `rapport.md`, `carte.png`, `bilan.json`.
 

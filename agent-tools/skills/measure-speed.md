@@ -6,17 +6,17 @@ description: Use when the task is about smoothness, frame rate, stutter, flicker
 
 Use only on a speed task, and measure before rewriting anything. Its scripts open a headless Chrome: allowed
 without asking when the task is about speed. Every script uses `launchBrowser` of
-`agent-tools/browser-trials/browser.ts`, which closes Chrome by itself.
+`agent-tools/shared/browser.ts`, which closes Chrome by itself.
 
-## Commands (details in [the display-speed README](../display-speed/README.md))
-| Command (`deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/...`) | Does |
+## Commands (details in [the display README](../display/README.md))
+| Command (`deno run -A --no-lock --no-check --config deno.json agent-tools/display/...`) | Does |
 |---|---|
 | `lag.ts <out> <save.json> <light\|extra\|empty> <walk\|still> [tag]` | late pictures of a save and what ran in them, about 100 s |
 | `scroll.ts <save.json> [--look=] [--zoom=] [--go=] [--mood={snow:1}]` | scrolling that jumps: `uneven` must stay near 0; `--keep` then `--worker` compare before and after; `--mood` forces a sky |
 | `ticks.ts <save> [ticks]` | ms a rules tick, hash of the final state (seconds) |
 | `lateCalls.ts [old drawLoop.ts]` | page and worker loops with late calls, no browser |
 | `walk.ts <out> pixel:off:60:1 ...` | walk in the real page (only when asked) |
-| `python3 agent-tools/display-speed/stutter.py <out> <case>...` | late pictures and jolts of that walk |
+| `python3 agent-tools/display/stutter.py <out> <case>...` | late pictures and jolts of that walk |
 | `shaderText.ts`, `nightTables.ts` | a shader or night refactor changed nothing |
 
 `<save.json>`: a `.json` of `iso-saves/iso2/` (`ls`, take the age asked; read only, do not open it). `<out>`:
@@ -24,7 +24,7 @@ always a folder outside the repo.
 
 ## Blocks shifting by 1 px while walking
 After any change to the camera, pixel snapping, enlargement or a definition (needs numpy and Pillow):
-`deno run -A --no-lock --no-check --config deno.json agent-tools/checks/pixelShift.ts <save.json> [--look=extra,light] [--zoom=0.5,0.75,1] [--seconds=3] [--out=<folder>]` (about 2 min)
+`deno run -A --no-lock --no-check --config deno.json agent-tools/display/pixelShift.ts <save.json> [--look=extra,light] [--zoom=0.5,0.75,1] [--seconds=3] [--out=<folder>]` (about 2 min)
 
 One line a case: `OK`; `SHIFT ... by (dx,dy) px xN` (N blocks moved apart from the picture, exit 1); `UNSURE`
 (the walker did not move or the picture mostly changes: look at the frames). A few blocks "off" under an `OK`

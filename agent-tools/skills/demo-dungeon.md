@@ -15,7 +15,7 @@ description: Use for any work on the dungeon games (apps/demo-dungeon, « démo 
 
 ## 1. The Wi-Fi
 ```bash
-bash agent-tools/browser-trials/dungeonWifi.sh
+bash agent-tools/dungeon/dungeonWifi.sh
 ```
 It checks the types, builds the page aside (same builder as the web), copies it into the folder served on 8098
 and checks it. Give the user the address it prints (it changes with the Wi-Fi).

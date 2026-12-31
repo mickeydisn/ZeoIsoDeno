@@ -59,6 +59,7 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `powerOf.ts <save.json>` | machines without current, poles, dark quarters |
 | `villageWeights.ts <land> <save.json>` | how the mayor weighs each exchange in a saved town |
 | `stages.ts <folder>...` | a `council.ts` game against its graph (writes `etapes.md`) |
+| `councilViews.ts <port of shared/server.ts> <game.json> <land code> <folder> [x,y,name ...]` | pictures of a town for the council, in a browser: the town, a home, a work place, a harvest |
 
 `diagnose/` is the parts of `diagnose.ts`.
 
@@ -71,7 +72,6 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `rules/objectivesReport.ts` | objectives against composed buildings |
 | `check/moments.ts [--minutes=] [--only=]` | the mayor in frozen cities: same orders as before or not |
 | `check/frozen.ts [--only=<town>]` | invariants asked of towns once blocked (`check/frozen/invariants.ts`) |
-| `check/spots.ts` | where the robot would build, one JSON line in, one out |
 
 ## balance/
 
@@ -107,7 +107,7 @@ Imported only: `lib/` (rules, graph, towns, replay, values, bonus, reach, recipe
 | Script and arguments | What it does |
 |---|---|
 | `placement.ts` | where every outpost stands on the real map, and whether one can walk to it |
-| `windows.ts <port> <out folder> [village] [kept game]` | pictures of the windows of the trade routes (server `serveur.ts` needed) |
+| `windows.ts <port> <out folder> [village] [kept game]` | pictures of the windows of the trade routes (needs `shared/server.ts`) |
 
 Report: `outposts/rapport.html`, pictures in `outposts/images/`, notes in `outposts/notes.md`.
 

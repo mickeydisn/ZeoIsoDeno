@@ -1,14 +1,46 @@
-# agent-tools
+# agent-tools : les outils des agents
 
-Scripts and notes for agents working on this repo: tests of the game without a page, speed measures, pictures,
-reports, design tools. **Start with [skills/main.md](skills/main.md).**
+Scripts, fiches et notes pour travailler sur le jeu sans en faire partie. Rien dans le jeu ni les éditeurs ne les importe.
+Tout se lance depuis la racine du dépôt. Pour un agent : commencer par [skills/main.md](skills/main.md).
 
-- [skills/](skills/main.md): one file per job, with its commands. [memory/](memory/README.md): how to work on a
-  subject and where it stands.
-- Scripts, each folder with a README: `browser-trials/`, `display-speed/`, `maire-equilibre/` (mayor and balance: scripts, kept games, reports), `pictures/`,
-  `base-echange/` (trading outposts: `memoire.md`, placement check, window pictures, `rapport.html`),
-  `panels/` (audit of every panel of the game, [skill](skills/check-panels.md)),
-  `reports/`, `checks/`, `one-shot/`, `refonte-ages/`. `archive/` is history, not to be used;
-  `picture-archive/` is local, not in Git.
-- A new script goes in one of these folders with a 3-line header (purpose, command, output) and a line in the
-  folder's README. Nothing in the game or the editors may import from `agent-tools/`.
+## Je veux…
+`D` = `deno run -A --no-lock --no-check --config deno.json`
+
+| Je veux… | Commande |
+|---|---|
+| voir tous les panneaux du jeu et ce qui y cloche | `D agent-tools/panels/run.ts` (5 min ; `--code-only` : 1 s) |
+| mettre le donjon sur le téléphone (Wi-Fi) | `bash agent-tools/dungeon/dungeonWifi.sh` |
+| savoir si le défilement est régulier | `D agent-tools/display/scroll.ts <partie.json>` (40 s) |
+| trouver ce qui ralentit une ville | `D agent-tools/display/lag.ts <dossier> <partie.json> light walk` (100 s) |
+| vérifier les règles | `deno task rules:analyze` (1 s) |
+| faire jouer le maire sur 12 cartes neuves | [la fiche du maire](skills/update-mayor.md) d'abord |
+| lire le résultat d'une tournée | `D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/tournee-17` |
+| comparer deux tournées | `D agent-tools/mayor/read/compareRounds.ts <tournée> <ancienne>` |
+| savoir ce qui bloque les villes | `D agent-tools/mayor/read/diagnose.ts <tournée>` |
+| l'image d'un bâtiment | `D agent-tools/pictures/building.ts <id> <sortie.png>` |
+| ranger les images d'essai | `python3 agent-tools/pictures/archivePictures.py`, puis ouvrir `agent-tools/picture-archive/index.html` |
+| prouver qu'un refactor ne change aucun dessin | `D agent-tools/checks/fingerprint.ts --save <fichier>`, puis `--compare <fichier>` |
+| vérifier qu'`agent-tools` est en ordre | `D agent-tools/checks/agentTools.ts` (1 s) |
+
+## Les dossiers
+
+| Dossier | Contenu |
+|---|---|
+| [skills/](skills/main.md) | les fiches : une par travail, avec ses commandes et ses pièges |
+| [memory/](memory/README.md) | ce que le propriétaire veut et où en est chaque sujet |
+| [shared/](shared/README.md) | le navigateur, le serveur d'essai et le joueur à la souris, utilisés par tous les autres |
+| [display/](display/README.md) | affichage : vitesse, défilement, lumière, effets |
+| [mayor/](mayor/README.md) | le maire et les règles : jouer, lire, vérifier, équilibrer, avant-postes. `mayor/games/` : parties, hors Git |
+| [panels/](panels/README.md) | les panneaux : audit, page d'essai, sons |
+| [dungeon/](dungeon/README.md) | les jeux de donjon : Wi-Fi, images, vitesse |
+| [pictures/](pictures/README.md) | dessiner des planches, archiver les images |
+| `picture-archive/` | les images d'essai (1,1 Go, hors Git) |
+| [checks/](checks/README.md) | contrôles du code, des configs et de ce dossier |
+| [archive/](archive/README.md) | travaux finis, à ne pas relancer |
+
+## Ajouter un outil
+1. Le mettre dans le dossier de son sujet. Noms en anglais : `kebab-case/` pour un dossier, `camelCase.ts` pour un script. Les rapports
+   pour le propriétaire et leurs données restent en français.
+2. En-tête de 3 lignes : but, commande, sortie. Un navigateur s'ouvre toujours par `launchBrowser` de `shared/browser.ts`.
+3. Une ligne dans le `README.md` du dossier.
+4. `D agent-tools/checks/agentTools.ts` : il dit ce qui manque. Pour déplacer des fichiers : `checks/moveFiles.ts`, qui corrige les chemins.

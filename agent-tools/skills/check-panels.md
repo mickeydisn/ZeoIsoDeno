@@ -8,7 +8,7 @@ Use for an overview of the interface, a redesign, a check after UI changes. No A
 Not to check one rule of code ([check-code](check-code.md)).
 
 It opens a headless Chrome: allowed without asking when the task is about panels. Like every script, it uses
-`launchBrowser` of `agent-tools/browser-trials/browser.ts`, which closes Chrome by itself.
+`launchBrowser` of `agent-tools/shared/browser.ts`, which closes Chrome by itself.
 
 ## Command
 ```bash

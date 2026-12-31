@@ -20,7 +20,7 @@ draws one building of `iso-config/building-config/` (an unknown id prints the cl
 | `dungeonCity.ts <out.png> [seed] [width]` | seven dungeons as a city |
 | `outposts.ts <out.png> [seed] [peoples]` | outposts of every people (file of 30 MB) |
 | `stepBoard.ts <out.png>` | paths on slopes |
-| `decors-traversables/build.ts` | **writes** `index.html` beside it: each decor, "on passe" or "ça bloque" |
+| `walkable-decor/build.ts` | **writes** `index.html` beside it: each decor, "on passe" or "ça bloque" |
 | `demo-dungeon.ts [ids]` | **writes** `apps/demo-dungeon/web/img/` (shipped) |
 | `building-config/looks.ts [port] [folder]` | 3D looks of buildings (opens a browser) |
 
@@ -31,7 +31,7 @@ Writers, not pictures: `agent-tools/pictures/voxel-env/` (`exports.ts`, `format.
 ## What the player walks over in a quarter
 Set by piece, tile by tile, in `pass` of `libs/engine/generator/building/grow/quarters/<quarter>.json` (all quarters:
 `_shared.json`; read by `pass.ts`), for the player alone; the ways of the others are in
-`libs/engine/game/people/courts.ts`. After a change, run `decors-traversables/build.ts` again.
+`libs/engine/game/people/courts.ts`. After a change, run `walkable-decor/build.ts` again.
 
 ## Traps
 - **Always give a path outside the repo** (`dungeonCity.ts` without one overwrites

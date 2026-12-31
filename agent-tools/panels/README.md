@@ -10,3 +10,13 @@ How to use it and add a panel: [../skills/check-panels.md](../skills/check-panel
 | `code.ts`, `alerts.ts` | files, lines, imports, kit, tests; alerts read in the code |
 | `shoot.ts`, `inpage.js`, `saves.ts` | pictures and checks in a headless browser, from kept games |
 | `report.ts`, `page.css`, `page.js` | the page |
+
+## Trials by hand
+`D` = `deno run -A --no-lock --no-check --config deno.json`; `<port>`: a `shared/server.ts` already running.
+
+| Command | Does |
+|---|---|
+| `D agent-tools/panels/trials/start.ts <port> <shots>` | title, walk, gather, path, save, load, night |
+| `D agent-tools/panels/trials/menus.ts desktop\|phone` | the menus of the **creation** mode, server on 8105 (helpers: `pages.ts`) |
+| `D agent-tools/panels/trials/sounds.ts <port> <shots> <save>` | every sound the page asks for |
+| `D agent-tools/panels/trial-page/server.ts [8129]` | the interface alone on a false land, without the game: `main.ts`, `title.ts`, `states.ts`, `fakeLand.ts` |
