@@ -11,7 +11,7 @@ How to measure: [measure-speed](../skills/measure-speed.md).
   the *finished* picture, all at once (`slide` in `iso-game/render/scene/sheets/pictureCanvas.ts`; for pixel art
   in the shader of `iso-game/render/scene/effects/palette.ts`, which only mixes the px across two of the art).
   Never round blocks one by one after the slide (they shift apart). A view still for 150 ms goes back on whole px,
-  sharp. Proof: `agent-tools/display-speed/scroll.ts` and `agent-tools/checks/pixelShift.ts`.
+  sharp. Proof: `agent-tools/display/scroll.ts` and `agent-tools/display/pixelShift.ts`.
 - **Player behind something**: one soft window round him (`iso-game/render/scene/light/seeThrough.ts`), whatever
   is in front, in every look: what was painted before him is laid back over the rest. No block is chosen, none
   has an alpha for it. Only he opens it.
@@ -45,7 +45,7 @@ A gesture over about 30 ms is seen. Figures before and after: `documents/audit-l
 - A tick shares the records that time never changes (`libs/engine/game/saves/clone.ts`): code in a tick never
   changes a shared thing in place, it replaces it.
 - To know only whether an action is refused, use `refusalOf` (`libs/engine/game/state.ts`), not `reduce`.
-- Speed work on the rules must leave the final state of saved games (hash of `agent-tools/display-speed/ticks.ts`) and of a
+- Speed work on the rules must leave the final state of saved games (hash of `agent-tools/display/ticks.ts`) and of a
   mayor game unchanged.
 - Time the rules without a Chrome trace (it showed 30 to 55 ms for a step of 8 ms).
 - Preview of a drawn line is asked each frame: give the same `paths` object until it changes

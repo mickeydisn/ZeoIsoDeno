@@ -1,9 +1,9 @@
 /**
  * Pictures of the two windows of the trade routes on a kept game: route shut, route open, large outpost, trading post, the outpost on the map.
- * Command: deno run -A --no-lock --no-check agent-tools/mayor/outposts/windows.ts <port of serveur.ts> <out folder> [village] [kept game .json.gz]
+ * Command: deno run -A --no-lock --no-check agent-tools/mayor/outposts/windows.ts <port of server.ts> <out folder> [village] [kept game .json.gz]
  * Output: <out folder>/NN-name.png, and the text of each window. The goods needed are put in the reserve of the post beforehand.
  */
-import { openGame, wait } from "../../browser-trials/player.ts";
+import { openGame, wait } from "../../shared/player.ts";
 
 const [port = "8117", out = ".", village = "forest_folk", kept = "agent-tools/mayor/games/frozen/g4-montagne.json.gz"] = Deno.args;
 const GOODS = ["plank", "cutstone", "stone", "wood", "rope", "brick", "beam", "smoked_fish", "thatch", "lamp", "hinge", "pot", "wheel", "bread", "torch", "bucket"];

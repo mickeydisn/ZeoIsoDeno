@@ -4,7 +4,7 @@
  *
  *   deno run -A --no-lock agent-tools/pictures/building-config/looks.ts [port] [pictures folder]
  */
-import { launchBrowser } from "../../browser-trials/browser.ts";
+import { launchBrowser } from "../../shared/browser.ts";
 import { bundleTs } from "../../../libs/server/webApp.ts";
 import { readFolder } from "../../../libs/server/voxel/voxelFiles.ts";
 import { lookName } from "@iso-engine/generator/building/recipe/catalogue.ts";

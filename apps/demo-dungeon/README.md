@@ -9,7 +9,7 @@ against the clock), « La grande fête » (wake a quarter at night and lead it t
 - On this computer: `deno task start`, then open http://localhost:8090/demo-dungeon/
 - On the web: https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/, written by `pages.ts` on the branch `gh-pages`,
   only when the user asks: [how](../../agent-tools/skills/publish-dungeon-page.md).
-- For a phone of the same Wi-Fi: `bash agent-tools/browser-trials/dungeonWifi.sh` (port 8098, [how](../../agent-tools/skills/demo-dungeon.md)). Alone: `deno task demo-dungeon` (port 8097)
+- For a phone of the same Wi-Fi: `bash agent-tools/dungeon/dungeonWifi.sh` (port 8098, [how](../../agent-tools/skills/demo-dungeon.md)). Alone: `deno task demo-dungeon` (port 8097)
 
 Each creation throws another seed. Once the place is made and while it still appears, the button says « Finir le terrain » and shows all of it at once; then the same button says « C’est parti » and puts the player before the south gate.
 The game waits behind the pause (Escape), and by itself when the page is left. It runs as fast as the player of Iso game 2 does.
@@ -47,7 +47,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/grand/`: « La Grande Arène ». Rules, pure: `contest.ts` the conductor that runs the classes of the five games, `ground.ts` and `plan.ts` what
   stands where, `setup.ts`, `steps.ts`, `night.ts` how it grows, `links.ts`, `goals.ts`, `button.ts`, `limits.ts`. Page: `view.ts` the pictures of the games
   in one set of cubes and one light (`light.ts`), `pose.ts`, `panel.ts` what lies over it, `ending.ts` its card.
-- `web/img/`: the pictures of the places, written by `agent-tools/pictures/demo-dungeon.ts`.
+- `web/img/`: the pictures of the places, written by `agent-tools/dungeon/demoPictures.ts`.
 
 - `web/js/growths.ts`: how far each kind of place grows by size (`STEPS`), and how the seed turns and mixes its steps.
 - `web/js/meta/`: what holds the games together. `places.ts` the places in their order, `progress.ts` all that is won and its numbers,

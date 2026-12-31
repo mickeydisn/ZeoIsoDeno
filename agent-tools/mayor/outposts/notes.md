@@ -48,7 +48,7 @@ Engine, ground, drawings of the 6 new peoples, trains and panels are done. Panel
 - A trip with little room under the limit pays in proportion.
 - `settings.trade` has no `keep` any more: the minimum to keep is set per exchange (1 stack by default).
 - `agent-tools/mayor/outposts/windows.ts <port> <out folder> [village] [kept game]` pictures the two windows
-  (start `agent-tools/browser-trials/serveur.ts` first). Its browser may hang on closing once the pictures are
+  (start `agent-tools/shared/server.ts` first). Its browser may hang on closing once the pictures are
   made: stop it.
 - "Il grandit, choisis" (Commerce / Métiers) is the older rank of a village, won by trust; the size paid in the
   window is another thing. Rank and crafts multiply what is received: 6 bread bring 56 stones in an old town, 14

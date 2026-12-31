@@ -25,7 +25,7 @@ const SCRIPTS: [string, string, string][] = [
   ["Comparer à un autre essai", "... council.ts <dossier> --against=<autre dossier>", "en ligne de commande"],
   ["Essayer un réglage", "... council.ts <dossier> --set=wish.links=8", "en ligne de commande"],
   ["13 villes gardées", "deno run -A --no-check agent-tools/mayor/check/moments.ts", "1 minute ; bouton : Tests"],
-  ["Vues de la rue", "agent-tools/browser-trials/councilViews.ts", "en ligne de commande"],
+  ["Vues de la rue", "agent-tools/mayor/read/councilViews.ts", "en ligne de commande"],
 ];
 
 export function conseilPage(c: Council): Node[] {

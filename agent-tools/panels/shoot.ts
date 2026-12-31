@@ -3,8 +3,8 @@
  * headless browser, one page at a time; every write the page asks for is refused, and its storage is thrown away.
  * Command: imported by run.ts. Output: out/img/*.png and a `Result` per panel.
  */
-import { startServer } from "../browser-trials/serveur.ts";
-import { openGame, type Player, wait } from "../browser-trials/player.ts";
+import { startServer } from "../shared/server.ts";
+import { openGame, type Player, wait } from "../shared/player.ts";
 import { HERE, type Panel, ROOT } from "./catalog.ts";
 import { keptGame } from "./saves.ts";
 

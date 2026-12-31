@@ -905,7 +905,7 @@
           "effort": "S",
           "detail": "Images par seconde, mémoire, temps par couche. Preuve : essai keptSpeed.ts (images par seconde, temps, mémoire).",
           "where": [
-            "agent-tools/browser-trials/keptSpeed.ts"
+            "agent-tools/display/kept.ts"
           ]
         },
         {
@@ -2355,7 +2355,7 @@
           "detail": "Preuve : « Sauvegardes » puis « Oui, charger » essayé : âge 8 relu identique (reunion16/kept.log).",
           "where": [
             "libs/web/gameUi/menus/menus.ts",
-            "agent-tools/browser-trials/kept.ts"
+            "agent-tools/display/kept.ts"
           ]
         },
         {
@@ -2749,7 +2749,7 @@
           "effort": "S",
           "detail": "Reste : personne n'a joué les âges 4 et 5 à la souris (les parties du robot se chargent seulement).",
           "where": [
-            "agent-tools/browser-trials/kept.ts"
+            "agent-tools/display/kept.ts"
           ]
         }
       ]
@@ -2835,7 +2835,7 @@
           "effort": "S",
           "detail": "Mesurée avec une vieille partie bien remplie. Reste : âge 6 à 83-95 images/s mais à-coups non remesurés.",
           "where": [
-            "agent-tools/browser-trials/keptSpeed.ts"
+            "agent-tools/display/kept.ts"
           ]
         },
         {
@@ -2845,7 +2845,7 @@
           "effort": "S",
           "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
           "where": [
-            "agent-tools/browser-trials/kept.ts"
+            "agent-tools/display/kept.ts"
           ]
         }
       ]
@@ -2878,7 +2878,7 @@
           "effort": "M",
           "detail": "Reste : rails, gares et trains dessinés ; ordres et chargement jamais joués à la souris.",
           "where": [
-            "agent-tools/browser-trials/ui-trial/main.ts"
+            "agent-tools/panels/trial-page/main.ts"
           ]
         },
         {
@@ -2915,7 +2915,7 @@
           "effort": "S",
           "detail": "Fait à la souris : le viaduc jusqu'au bout, matériaux donnés, fête de 4 minutes dite sur le chantier, passage à l'âge 8 (essai/newInAge.ts, captures/iso2/pace/1-viaduc-attend-la-fete.png). Reste : l'âge 8 joué jusqu'à l'antenne.",
           "where": [
-            "agent-tools/browser-trials/kept.ts"
+            "agent-tools/display/kept.ts"
           ]
         }
       ]
@@ -2998,7 +2998,7 @@
           "effort": "S",
           "detail": "Fait à la souris : le puits de pétrole et ses gens (âge 9), les premiers pas sur la lune (âge 10). Reste : l'âge 9 entier.",
           "where": [
-            "agent-tools/browser-trials/kept.ts"
+            "agent-tools/display/kept.ts"
           ]
         }
       ]
@@ -3075,7 +3075,7 @@
           "effort": "S",
           "detail": "Preuve : essai/fenetres.ts (barres, onglets, fenêtres, menu Vue, portes) en 1280x720 et 1366x768 : tout tient ; seul défaut réparé : la pastille du moment sous une fenêtre ouverte (cachée) ; écran de fin réparé et vérifié (essai/endScreen.ts).",
           "where": [
-            "agent-tools/browser-trials/ui-trial/main.ts"
+            "agent-tools/panels/trial-page/main.ts"
           ]
         }
       ]
@@ -3108,7 +3108,7 @@
           "effort": "S",
           "detail": "Preuve : player.ts : souris et clavier vrais, lit l'état.",
           "where": [
-            "agent-tools/browser-trials/player.ts"
+            "agent-tools/shared/player.ts"
           ]
         },
         {
