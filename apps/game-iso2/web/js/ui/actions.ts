@@ -123,6 +123,8 @@ export abstract class HudActions {
       this.grow.close();
       this.building.open(id);
     }
+    const win = this.frames.get(quarter ? "grow" : "building");
+    if (p && win) this.shell.keepInSight?.(p, win.box);
   }
 
   /** The window of an outpost whose age is reached; `look`: asked from afar, the camera goes there. */

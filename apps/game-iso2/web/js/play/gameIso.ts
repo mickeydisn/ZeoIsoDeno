@@ -213,8 +213,6 @@ export class GameIso extends PlayController {
       this.isoHud = hud;
       if (hud) hud.growChoice = scene.choice, hud.growStation = scene.station, hud.growFlag = scene.flag, hud.growBlocks = scene.blocks;
       if (hud) hud.shell = this.shell(effects);
-      // a building's window opens on the side of the screen the building is not
-      if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth * 0.42 ? "left" : "right";
     });
   }
 
@@ -222,6 +220,11 @@ export class GameIso extends PlayController {
   private shell(effects: NiceEffects): ShellHost {
     const { camera } = this.client;
     return {
+      // a building under its window slides to the left of it
+      keepInSight: (p, win) => {
+        const at = this.scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + this.scene.camera.box().left;
+        if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0);
+      },
       hand: () => handButtons(this.hand),
       pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),

@@ -42,6 +42,8 @@ export interface ShellHost {
   edits?(): HandButton[];
   /** A bar opens: its tool in hand, the last one used. */
   take?(bar: "path" | "ground" | "mono"): void;
+  /** A window covers `win`: when the building `p` is under it, the view slides until it stands beside it. */
+  keepInSight?(p: { x: number; y: number }, win: { x: number; w: number }): void;
   /** Empties the hand. */
   drop?(): void;
   /** The kind of path in hand, and another one. */

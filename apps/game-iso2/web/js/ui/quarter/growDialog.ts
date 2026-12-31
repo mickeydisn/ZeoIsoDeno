@@ -46,8 +46,6 @@ export class GrowDialog {
   private village: string | null = null;
   private key = "";
   private state: GameState | null = null;
-  /** The edge away from the building, as the page sees it. */
-  side: (p: Placed) => "left" | "right" = () => "right";
   private failed = "";
   /** What the player wants to take down; set by the page that draws the building. */
   choice: GrowChoice | null = null;
@@ -157,7 +155,7 @@ export class GrowDialog {
     this.village = null;
     this.toPost(id, kind);
     this.tabs.reset();
-    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", aside: this.side(p!), onClose: () => this.closed() });
+    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", onClose: () => this.closed() });
     this.render(this.state!);
   }
   /** The tab of the monument `build`, in the quarter that has it. False: no such quarter stands. */

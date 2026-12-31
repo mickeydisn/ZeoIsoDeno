@@ -56,6 +56,8 @@ const SLOW = 0.25;
 const CHEER_MS = 2500;
 /** Px between the bars and the windows. */
 const GAP = 12;
+/** From this width of the page, the windows keep clear of the left column. */
+const WIDE = 1280;
 
 export class IsoHud extends HudActions implements HudFace {
   readonly root = h("div", { class: "hud ui", hidden: true });
@@ -150,10 +152,12 @@ export class IsoHud extends HudActions implements HudFace {
   windowDefs(defs: WindowDef[]): WindowDef[] { return [...defs, this.town.def]; }
 
   /** The room of the windows: under the tabs, at the left of the day, over the bar when it is open. */
-  private room(): { x: number; y: number; w: number; h: number } {
+  private room(): { x: number; y: number; w: number; h: number; clear?: number } {
     const right = this.right.getBoundingClientRect(), x = Math.round(this.left.getBoundingClientRect().left), y = Math.round(this.tabs.root.getBoundingClientRect().bottom) + GAP;
     const edge = right.width && right.left > innerWidth / 2 ? right.left - GAP : innerWidth - x, low = this.nav.state.bar ? this.bottom.getBoundingClientRect().top - GAP : innerHeight - GAP;
-    return { x, y, w: Math.max(0, Math.round(edge) - x), h: Math.max(120, Math.round(low) - y) };
+    // on a wide screen a new window leaves the left column (objective, alerts) in sight
+    const clear = innerWidth >= WIDE ? Math.round(this.left.getBoundingClientRect().right) + GAP : undefined;
+    return { x, y, w: Math.max(0, Math.round(edge) - x), h: Math.max(120, Math.round(low) - y), clear };
   }
 
   show(on: boolean): void {
@@ -190,7 +194,6 @@ export class IsoHud extends HudActions implements HudFace {
 
   // ---------- what the quarters and the trains show on the map ----------
 
-  set growSide(side: (p: { x: number; y: number }) => "left" | "right") { this.grow.side = side; }
   set growChoice(choice: GrowChoice) { this.grow.choice = choice; }
   set growStation(station: StationPlace) { this.grow.station = station; }
   set growFlag(flag: GrowFlag) { this.grow.flag = flag; }

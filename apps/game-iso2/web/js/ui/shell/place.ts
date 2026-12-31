@@ -21,14 +21,18 @@ export function inside(box: Box, area: Box): Box {
   return { x: Math.round(Math.max(area.x, Math.min(box.x, area.x + area.w - w))), y: Math.round(Math.max(area.y, Math.min(box.y, area.y + area.h - h))), w, h };
 }
 
+/** The room of a new window: right of the left column (`clear`) when it still fits there, so the column stays in sight. */
+export const besideColumn = (area: Box & { clear?: number }, w: number): Box =>
+  area.clear && area.clear > area.x && area.x + area.w - area.clear >= w ? { x: area.clear, y: area.y, w: area.x + area.w - area.clear, h: area.h } : area;
+
 /**
- * The place of a new window: at the top right of the area, against the column of the day, or at the left (`aside`).
+ * The place of a new window: at the top right of the area, against the column of the day.
  * With another one open: beside it when it fits, else a step down and aside so that its head stays in sight.
  */
-export function placeNew(w: number, h: number, area: Box, open: Box[], aside: "left" | "right" = "right"): Box {
+export function placeNew(w: number, h: number, area: Box, open: Box[]): Box {
   // one that fills the area (the map) is simply covered
   const last = open.filter((o) => o.w < area.w * 0.9).at(-1);
-  if (!last) return inside({ x: aside === "left" ? area.x : area.x + area.w - w, y: area.y, w, h }, area);
+  if (!last) return inside({ x: area.x + area.w - w, y: area.y, w, h }, area);
   if (last.x - GAP - w >= area.x) return inside({ x: last.x - GAP - w, y: last.y, w, h }, area);
   if (last.x + last.w + GAP + w <= area.x + area.w) return inside({ x: last.x + last.w + GAP, y: last.y, w, h }, area);
   return inside({ x: last.x - STEP, y: last.y + STEP, w, h }, area);
