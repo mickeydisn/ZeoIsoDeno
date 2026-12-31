@@ -43,25 +43,21 @@ export class Villages {
     for (const d of dealsOf(p.s, p.rules, v.id)) {
       if (!d.on || trades.hand(v.id, d.key)) continue;
       const set = { type: "setDeal" as const, village: v.id, deal: d.key, mayor: true as const };
-      // nothing asks for it any more, in the age and in the reserves
-      if (review && !trades.lack(d.give.id) && !k.keep(d.give.id)) {
-        p.send({ ...set, on: false });
-        continue;
-      }
+      // (nothing asks for it any more: it stays on, only its merchants stay home until something does, see `crew`)
       const keep = k.keep(d.want.id), limit = capOf(k, d.give.id);
       const next = { keep: review || d.auto ? keep : Math.max(d.keep, keep), limit: review || d.auto ? limit : Math.max(d.limit, limit) };
       if (d.auto || next.keep !== d.keep || next.limit !== d.limit) p.send({ ...set, ...next });
     }
   }
 
-  /** As many merchants as what lacks asks for; none only when the reserves hold all they may of what they bring. */
+  /** As many merchants as what lacks asks for; none only when the reserves hold all they may of what they bring, or nothing asks for it. */
   private crew(v: NeighbourDef, review: boolean): void {
     const { k } = this, { p, trades } = k, { most, postMost } = p.rules.settings.trade!;
     if (trades.rail(v.id) || !trades.linked(v.id)) return;
     const routeOf = (q: { trade?: { village: string; workers: number; hand?: true }[] }) => q.trade?.find((r) => r.village === v.id);
     const posts = tradePosts(p.s, p.rules).filter((q) => !q.conf?.off), open = trades.running(v);
     if (posts.some((q) => routeOf(q)?.hand)) return;
-    const has = posts.reduce((n, q) => n + (routeOf(q)?.workers ?? 0), 0), idle = open.every((o) => k.full(o.give));
+    const has = posts.reduce((n, q) => n + (routeOf(q)?.workers ?? 0), 0), idle = open.every((o) => k.full(o.give) || (!trades.lack(o.give) && !k.keep(o.give)));
     const wanted = idle ? 0 : Math.max(1, Math.ceil(trades.merchants(v)));
     // no more than there are people free, one at least; fewer only at a review
     let more = wanted > has ? Math.min(wanted, Math.max(1, has + k.free())) - has : review || !open.length ? wanted - has : 0;

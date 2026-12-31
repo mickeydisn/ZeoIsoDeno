@@ -85,9 +85,10 @@ function alone(k: Knowledge, item: string, pieces: number, own: Act | string): n
  * does better alone; null: the outpost is on its way, nothing more to do. `fresh`: may this act be tried?
  */
 export function venture(k: Knowledge, item: string, own: Answer, fresh: (act: Act) => boolean): Pay | null | undefined {
-  // (the city's answer is in hand already, or only time lacks)
-  if (own === null) return undefined;
-  const { trades } = k, lack = trades.lack(item), city = lack > 0 ? alone(k, item, lack, own) : 0;
+  const { trades } = k, lack = trades.lack(item);
+  // (the city's answer is in hand already, or only time lacks: its pieces cost their work and no price, the outpost must do better than that)
+  const city = lack <= 0 ? 0 : own === null ? trades.work(item) : alone(k, item, lack, own);
+  if (own === null && city === Infinity) return undefined;
   const stands = makersOf(k, item).some((q) => q.built);
   let best: { act: Pay | null; cost: number } | undefined;
   for (const was of lack > 0 ? trades.offers(item) : []) {

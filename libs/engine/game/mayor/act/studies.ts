@@ -36,7 +36,9 @@ export class Studies {
     if (fedNow !== this.fed.state || !run0) this.fed = { state: fedNow, since: p.s.time };
     const dry = !!run0 && p.s.time - this.fed.since > HABITS.act.studyStarved && run0.cost.some((c) => (p.s.research!.fed[c.id] ?? 0) < c.n && !p.have(c.id));
     const pays = (u: UnlockDef) => u.cost.every((c) => p.have(c.id) >= c.n - (p.s.kept?.[u.id]?.[c.id] ?? 0));
-    const meanwhile = dry ? [...ready(first), ...ready(this.b.bill.unlocks)].find(pays) : undefined;
+    // (or, with none, to one that has some of all it still asks: what it was given stays with it)
+    const goes = (u: UnlockDef) => u.cost.every((c) => c.n <= (p.s.kept?.[u.id]?.[c.id] ?? 0) || p.have(c.id) > 0);
+    const others = dry ? [...ready(first), ...ready(this.b.bill.unlocks)] : [], meanwhile = others.find(pays) ?? others.find(goes);
     if (meanwhile && !p.send({ type: "research", unlock: meanwhile.id }).some((e) => e.type === "refused")) this.b.stale();
     const next = meanwhile ? undefined : ready(first)[0] ?? (held ? undefined : this.cheapest(ready(this.b.bill.unlocks))[0]);
     if (next && next.id !== now && !(held && first.some((u) => u.id === now) && (!studies.first.includes(next) || studies.first.some((u) => u.id === now)))) {
