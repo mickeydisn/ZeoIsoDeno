@@ -38,3 +38,27 @@ img { display: block; max-width: 100%; max-height: 420px; height: auto; backgrou
 .badge { display: inline-block; background: var(--bad); color: var(--card); border-radius: 9px; padding: 0 7px; font-size: 12px; vertical-align: middle; }
 .alerts { color: var(--bad); font-size: 13px; }
 [hidden] { display: none !important; }
+/* the hand-written review */
+#ux > h3 { margin: 26px 0 8px; }
+h4 { margin: 0 0 4px; font-size: 16px; }
+.lead { max-width: 75ch; font-size: 16px; }
+.finding { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 12px 0; scroll-margin-top: 70px; }
+.finding .split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.finding .split > div { flex: 1 1 380px; max-width: 75ch; }
+.finding .proof { flex: 0 1 380px; }
+.finding p { margin: 6px 0; }
+.tags span { font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; }
+.tags .fort { background: var(--bad); border-color: var(--bad); color: var(--card); }
+.tags .moyen { border-color: var(--accent); color: var(--accent); }
+.marked .pic { position: relative; }
+.marked img { width: 100%; max-height: none; }
+.marked i { position: absolute; translate: -50% -50%; width: 26px; height: 26px; border-radius: 50%; background: #ffd23f; color: #111; border: 2px solid #111; font: bold 13px/22px system-ui; text-align: center; pointer-events: none; }
+.marked ol { columns: 2 340px; font-size: 14px; }
+.ux-table td { white-space: normal; min-width: 120px; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.plan { display: grid; grid-template-columns: 1.3fr 2.4fr 1.3fr; grid-template-rows: auto auto minmax(90px, 1fr) auto auto; grid-template-areas: "tl tc tr" "l1 mid r1" "l2 mid r2" "l3 mid r3" "bot bot br"; gap: 5px; background: #4c6a3c; padding: 8px; border-radius: 8px; font-size: 12px; color: #f3ebda; }
+.plan > div { background: #272b34; border-radius: 3px; padding: 6px 8px; }
+.plan b { display: block; color: #eaa53c; }
+.steps > li { margin: 10px 0; }
+.ux { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; margin: 8px 0; font-size: 14px; }
+.ux .do { color: var(--accent); }

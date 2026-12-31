@@ -1,0 +1,978 @@
+{
+ "date": "31 décembre 2026",
+ "verdict": [
+  "L'interface a une vraie identité : un seul style, des fenêtres construites pareil, presque chaque refus expliqué avec sa solution. Le problème n'est pas la beauté, c'est la quantité. À l'âge 7, le jeu montre tout ce qu'il sait, au même niveau, et laisse le joueur trier.",
+  "Trois choses gênent vraiment. Les ennuis du village sont affichés à cinq endroits, avec cinq comptes différents. La fenêtre d'un bâtiment commence par des pourcentages au lieu de dire si le bâtiment marche. Et le premier contact est abîmé par deux défauts : un bouton « Jouer » géant, et un choix de difficulté qui peut manquer.",
+  "Ma règle pour la suite : une question du joueur, un seul endroit. « Qu'est-ce que je fais ? » à gauche. « Où en est ma ville ? » à droite. « Que fait ce bâtiment ? » dans sa fenêtre, dès la première ligne."
+ ],
+ "strengths": [
+  "Le même cadre partout : titre, croix rouge, onglets, corps, pied. On apprend une fenêtre, on les connaît toutes.",
+  "Les refus disent quoi faire : « Il manque des graines », « Plus de place : ajoute une cour ». Beaucoup de jeux du genre s'arrêtent à une icône rouge.",
+  "Les onglets du haut arrivent peu à peu : quatre au début, huit à l'âge 7.",
+  "La carte de l'heure : la bande colorée de la journée se comprend d'un coup d'œil, et un clic l'explique.",
+  "Les alertes ont un bouton d'action, pas seulement un texte.",
+  "Le schéma des lignes de train : couleur, arrêts et position du train se lisent sans légende.",
+  "La vue Production de la carte : la ville en couleurs et la liste de ce qui coince à côté. C'est le meilleur écran de diagnostic du jeu.",
+  "Le réglage « Signes avec une forme en plus de la couleur », utile aux daltoniens et déjà allumé."
+ ],
+ "screens": [
+  {
+   "file": "ux/a7-alerts.jpg",
+   "title": "En jeu à l'âge 7, alertes ouvertes",
+   "marks": [
+    {
+     "x": 9,
+     "y": 3.3,
+     "text": "Mesures techniques à la première place que l'œil regarde, avec un « ! lent » rouge plus voyant que l'objectif."
+    },
+    {
+     "x": 17,
+     "y": 9.6,
+     "text": "« Attends » : l'objectif du moment est de ne rien faire, sur trois lignes."
+    },
+    {
+     "x": 16.5,
+     "y": 40,
+     "text": "Onze alertes, sept en rouge. Un filon épuisé pour toujours a la même force qu'une réserve pleine."
+    },
+    {
+     "x": 12,
+     "y": 68,
+     "text": "« Limite atteinte » : c'est la limite que le joueur a fixée. Ce n'est pas un ennui."
+    },
+    {
+     "x": 51,
+     "y": 7.2,
+     "text": "La sortie du moment est loin de la colonne « À faire », alors que c'est une chose à faire."
+    },
+    {
+     "x": 97,
+     "y": 18.4,
+     "text": "« Sommeil 51 % » en rouge fixe : on ne sait pas ce que ça coûte ni quoi faire sans cliquer."
+    },
+    {
+     "x": 92,
+     "y": 62,
+     "text": "75 sortes de matières, toutes égales, sans dire laquelle baisse. La liste dépasse l'écran."
+    }
+   ]
+  },
+  {
+   "file": "ux/a7-win.jpg",
+   "title": "Une fenêtre de bâtiment ouverte",
+   "marks": [
+    {
+     "x": 20,
+     "y": 25,
+     "text": "Sept lignes de pourcentages avant la première information utile."
+    },
+    {
+     "x": 36.5,
+     "y": 33.7,
+     "text": "« + 3 % » écrit en rouge : c'est 3 % de nourriture mangée en plus. Plus veut dire mieux trois lignes au-dessus."
+    },
+    {
+     "x": 35,
+     "y": 37.6,
+     "text": "Un bouton « ▲ » ou « = » sans mot : c'est la priorité, rien ne le dit."
+    },
+    {
+     "x": 16,
+     "y": 69.5,
+     "text": "Le vrai problème, « Il manque des graines », est tout en bas, en blanc comme le reste."
+    },
+    {
+     "x": 30,
+     "y": 8.3,
+     "text": "La fenêtre recouvre la colonne de gauche : l'objectif et les alertes ont disparu."
+    }
+   ]
+  },
+  {
+   "file": "ux/a1-hud.jpg",
+   "title": "La première minute de jeu",
+   "marks": [
+    {
+     "x": 9,
+     "y": 3.3,
+     "text": "La première chose que lit un nouveau joueur : « 30 img/s, 17 ms, jeu 121 Mo »."
+    },
+    {
+     "x": 17,
+     "y": 10.5,
+     "text": "La consigne est claire, mais elle vient en deuxième."
+    },
+    {
+     "x": 54,
+     "y": 30,
+     "text": "La flèche sur la capsule : très bien, on sait où aller."
+    },
+    {
+     "x": 50,
+     "y": 97,
+     "text": "Le même geste est répété en bas. Utile ici, car c'est près de l'action."
+    },
+    {
+     "x": 92,
+     "y": 43,
+     "text": "Des stocks vides et « 0 habitant » : ces deux blocs peuvent attendre le premier habitant et la première réserve."
+    }
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "title": "Les mêmes ennuis à cinq endroits, avec cinq comptes",
+   "level": "fort",
+   "effort": "grand",
+   "see": "Sur la même partie : « 11 alertes » à gauche, 3 lignes « À régler » dans Ville > Résumé, « Bloqués 58 » dans Habitants, « À voir 62 » dans Production et une liste « Ce qui coince » dans la Carte. Pour les 53 postes sans personne, le bouton dit « Envoyer » à gauche et « Rallumer » dans Ville.",
+   "player": "Il ne sait pas quel chiffre croire ni où régler. Il croit avoir réglé un ennui et le revoit ailleurs, sous un autre nom.",
+   "change": "Une seule liste d'ennuis, rangée par cause, avec les mêmes mots, le même compte et le même bouton partout. La colonne de gauche montre les trois plus graves et « Tout voir » ouvre la liste complète. Habitants, Production et Carte gardent leur filtre, mais avec la même liste derrière.",
+   "panels": [
+    "alerts",
+    "town",
+    "map"
+   ],
+   "shot": "ux/a7-alerts.jpg"
+  },
+  {
+   "title": "Les alertes ne disent pas ce qui est grave",
+   "level": "fort",
+   "effort": "moyen",
+   "see": "Sept lignes rouges sur onze. « Filon épuisé », qui ne se réparera pas, a le même rouge que « La sortie est pleine », qui passe souvent seul. « Limite atteinte » et « ça repousse, patience » sont des situations normales. Rien ne permet de mettre une alerte de côté.",
+   "player": "Un compteur qui reste à 11 devient du décor. Le jour où le village a vraiment faim, il ne le voit pas.",
+   "change": "Trois niveaux. Rouge : le village perd quelque chose. Orange : un atelier est arrêté et tu peux agir. Gris, plié : ça attend, rien à faire. Le compteur ne compte que rouge et orange. Un clic droit ou une petite croix range une alerte jusqu'à ce qu'elle s'aggrave.",
+   "panels": [
+    "alerts"
+   ],
+   "shot": "ux/a7-alerts.jpg"
+  },
+  {
+   "title": "Le bouton « Jouer » remplit l'écran d'histoire",
+   "level": "fort",
+   "effort": "petit",
+   "see": "Sous les cinq phrases d'ouverture, un rectangle vert occupe les trois quarts de l'écran. C'est un défaut de mise en page : le bouton « large » s'étire aussi en hauteur. Il existait avant la branche de corrections.",
+   "player": "Le seul moment d'émotion avant de jouer ressemble à une panne.",
+   "change": "Un bouton de taille normale, centré sous le texte. L'histoire au milieu de l'écran, sur un fond du monde assombri.",
+   "panels": [
+    "story"
+   ],
+   "shot": "ux/a1-story.jpg"
+  },
+  {
+   "title": "La difficulté peut disparaître de « Nouvelle partie »",
+   "level": "fort",
+   "effort": "petit",
+   "see": "Si on clique vite, l'écran s'ouvre avant que les règles soient chargées : le titre « Difficulté » reste, sans aucun choix, et « Compétence » n'apparaît pas du tout. Je l'ai eu deux fois sur trois essais, sur un ordinateur chargé.",
+   "player": "Il commence en Normal sans savoir qu'il y avait quatre niveaux. Je n'ai trouvé aucun écran pour la changer ensuite.",
+   "change": "Garder « Nouvelle partie » en attente jusqu'à ce que les règles soient là, ou remplir l'écran dès qu'elles arrivent.",
+   "panels": [
+    "newgame",
+    "title"
+   ],
+   "shot": "ux/a1-newgame.jpg"
+  },
+  {
+   "title": "La fenêtre d'un bâtiment répond d'abord à une question qu'on ne pose pas",
+   "level": "fort",
+   "effort": "moyen",
+   "see": "L'onglet qui s'ouvre commence par la liste des bonus et des manques, jusqu'à sept lignes. Ce que le bâtiment fabrique vient après. Ce qui le bloque est plus bas, en blanc. Le même manque de repos prend jusqu'à quatre lignes : au travail, à la maison, pour la marche, pour la nourriture.",
+   "player": "On clique sur un bâtiment pour savoir : est-ce que ça marche, et sinon pourquoi ? Il faut faire défiler et trier pour le trouver.",
+   "change": "Première ligne : l'état en une phrase, avec le bouton qui répare (« 1 métier arrêté : il manque des graines. Voir »). Ensuite les métiers, ceux qui sont arrêtés en premier. Enfin une seule ligne pliée « Vitesse du quartier : + 40 % » qui ouvre le détail. Dire « Mange 3 % de plus » au lieu de « + 3 % » en rouge.",
+   "panels": [
+    "win-home",
+    "win-harvest",
+    "win-craft",
+    "win-store",
+    "win-research"
+   ],
+   "shot": "ux/a7-win.jpg"
+  },
+  {
+   "title": "Ouvrir un bâtiment cache l'objectif et les alertes",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "Les fenêtres de bâtiment s'ouvrent à gauche, par-dessus « À faire » et les alertes. Ville, Sac et Trains s'ouvrent à droite, contre la carte de l'heure.",
+   "player": "Il clique sur « Voir » dans une alerte, ouvre le bâtiment, et la liste d'alertes a disparu. Il perd le fil.",
+   "change": "Toutes les fenêtres du même côté, à droite, contre la colonne de droite. La vue se décale pour que le bâtiment choisi reste visible à côté. La colonne de gauche ne bouge jamais.",
+   "panels": [
+    "win-home",
+    "win-harvest",
+    "win-craft",
+    "win-store",
+    "win-research",
+    "win-simple",
+    "win-site",
+    "alerts",
+    "todo"
+   ],
+   "shot": "ux/a7-win.jpg"
+  },
+  {
+   "title": "Les mesures techniques ont la meilleure place de l'écran",
+   "level": "moyen",
+   "effort": "petit",
+   "see": "« 42 img/s · 245 ms · jeu 418 Mo · images 394 Mo ! lent » est toujours affiché en haut à gauche, sur deux lignes.",
+   "player": "Un joueur ne peut rien faire de ces chiffres. « ! lent » en rouge a l'air d'un ennui du village.",
+   "change": "Éteint par défaut. Un interrupteur « Afficher les performances » dans Paramètres > Image, et une touche pour toi.",
+   "panels": [
+    "perf",
+    "settings"
+   ],
+   "shot": "ux/a1-hud.jpg"
+  },
+  {
+   "title": "Un clic suffit pour vider une maison",
+   "level": "moyen",
+   "effort": "petit",
+   "see": "« Vider la maison » est un grand bouton rouge en pleine largeur dans l'onglet Habitants, celui qui s'ouvre en premier. Il agit au premier clic. Le texte dessous prévient que 17 personnes quitteront le village. La confirmation n'existe que si toute la ville se vide. Le totem, lui, demande toujours une confirmation.",
+   "player": "Un clic raté lui coûte 17 habitants. Le bouton « Annuler » du jeu sert aux outils de pose, pas à ce geste.",
+   "change": "Un second clic dès que quelqu'un quitterait le village, comme pour le totem. Déplacer le bouton dans l'onglet qui sert à démolir, en petit.",
+   "panels": [
+    "win-home",
+    "town"
+   ]
+  },
+  {
+   "title": "L'onglet Amélioration fait cinq métiers à la fois",
+   "level": "moyen",
+   "effort": "grand",
+   "see": "On y trouve les jauges, les métiers du quartier, les zones sur la carte, trois modes, cinq filtres, un nombre par geste, jusqu'à 11 cartes à bâtir et les plans. Les cartes impossibles sont mêlées aux autres, avec la même phrase rouge répétée. Beaucoup portent le même marteau, qui sert d'image d'attente.",
+   "player": "Il cherche « agrandir » et trouve un tableau de bord. Quand cinq cartes disent « Un autre bâtiment gêne », il ne voit plus laquelle il peut poser.",
+   "change": "Renommer l'onglet « Bâtir ici ». En haut les cartes possibles, triées par utilité. Les impossibles pliées, groupées par raison : « Plus de place (4) : ajoute une cour ». Zones et plans dans deux lignes pliées. Pas de carte sans vrai dessin : une case grise pendant qu'il se prépare.",
+   "panels": [
+    "win-home",
+    "win-harvest",
+    "win-craft",
+    "win-store",
+    "win-research",
+    "strip-build"
+   ]
+  },
+  {
+   "title": "Savoir : deux comptes qui se contredisent et une légende de 14 signes",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "Au tout début, le haut dit « 0 / 246 connues » et l'âge dit « 12 / 25 trouvées ». La légende tient sur deux lignes : l'orange y veut dire « À lancer » et aussi « Il faut avant », le bleu « En cours » et aussi « Ça mène à ». Chaque case a deux petits signes dans les coins.",
+   "player": "Le premier écran de recherche donne l'impression d'un tableau à apprendre avant de jouer.",
+   "change": "Un seul compte, sans les acquis de départ. Quatre couleurs d'état et rien d'autre dans la légende. Les signes de coin s'expliquent au survol. Au début de partie, faire ressortir les deux ou trois recherches qu'on peut lancer.",
+   "panels": [
+    "research"
+   ],
+   "shot": "ux/a1-research.jpg"
+  },
+  {
+   "title": "Une couleur, plusieurs sens",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "L'orange sert aux titres, au choix en cours, aux avertissements et aux recherches à lancer. Le rouge sert aux pannes, aux prix qu'on ne peut pas payer, à la croix de chaque fenêtre et à « Il est en pause », que le joueur a peut-être décidé. Les textes éteints ont un contraste de 2,3 pour 1, là où 4,5 est la règle habituelle.",
+   "player": "Quand la moitié de l'écran est rouge ou orange, ces couleurs n'attirent plus l'œil là où il faut.",
+   "change": "Rouge : une perte ou une suppression. Orange : le choix en cours et rien d'autre. Titres en blanc cassé. Croix en gris, rouge au survol. États voulus (pause, limite, assez) en gris. Éclaircir la couleur des textes éteints.",
+   "panels": [
+    "town",
+    "research",
+    "strip-build",
+    "alerts",
+    "bag"
+   ]
+  },
+  {
+   "title": "Textes trop petits, qui ne suivent pas l'écran",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "Le texte normal fait 12 pixels, les détails 11, les nombres sur les objets 10. Le réglage va de 100 à 150 %, mais part toujours de 100. En 1920 × 1080, l'interface garde la même taille et paraît minuscule. En 1280 × 720, les onglets du haut perdent leur nom.",
+   "player": "Lire les quantités en stock demande un effort, surtout à distance d'un grand écran ou d'une télé.",
+   "change": "Une taille de départ choisie selon la hauteur de l'écran : 100 % jusqu'à 900 pixels, 125 % vers 1080, 150 % vers 1440. Le réglage du joueur garde le dernier mot. Nombres des objets à 11 pixels au moins.",
+   "panels": [
+    "stocks",
+    "tabs",
+    "settings",
+    "win-harvest"
+   ],
+   "shot": "ux/a7-1280-win.jpg"
+  },
+  {
+   "title": "Les commandes de la capsule sont cachées dans Ville",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "Pour la rouvrir : un petit bouton « Commandes » au pied de tous les onglets de Ville, la touche O, ou l'étiquette « La capsule demande (O) » en bas de l'écran. Aucun onglet en haut. Rien ne dit ce qu'on gagne avant de prendre : on apprend après coup qu'on choisit un plan. Le mot « Commandes » fait penser aux touches du jeu.",
+   "player": "Il peut passer à côté du système, ou refuser parce qu'il ne voit pas la récompense.",
+   "change": "Une ligne dans « À faire » quand la capsule demande quelque chose, avec sa barre de progrès une fois la commande prise. Écrire le gain en haut de la fenêtre : « Réussis et garde un plan ». L'appeler « Demandes de la capsule ».",
+   "panels": [
+    "orders",
+    "town",
+    "todo",
+    "outing"
+   ]
+  },
+  {
+   "title": "Le Sac montre tout, même ce qu'on ne peut pas faire",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "À la première minute, sac vide, la fenêtre affiche 18 recettes grises. Deux boutons gris par ligne, et « Sur : pierre plate » répété. À l'âge 7, les mêmes recettes de départ occupent toujours la première page. Cinq onglets, dont « Savoir », déjà le nom d'un autre écran.",
+   "player": "La corde, qu'il lui faut en premier, est noyée dans la liste.",
+   "change": "Grouper par endroit : « À la main », « Sur une pierre plate », « Au foyer ». Montrer d'abord ce qui est faisable, plier le reste. Le bouton « ×5 » apparaît au survol. Renommer l'onglet « Savoir » en « Fioles ».",
+   "panels": [
+    "bag"
+   ],
+   "shot": "ux/a1-bag.jpg"
+  },
+  {
+   "title": "La carte s'ouvre sur un timbre-poste",
+   "level": "moyen",
+   "effort": "moyen",
+   "see": "La vue Le pays s'ouvre si loin que la ville occupe un vingtième du cadre. Les noms se chevauchent. Ruines, grottes et villages sont tous rose pâle. À droite, 14 boutons « Voir l'avant-poste » identiques, routes fermées comprises.",
+   "player": "Il doit zoomer à chaque ouverture. La vue Production, bien cadrée, montre que c'est possible.",
+   "change": "Cadrer sur la zone découverte à l'ouverture. Une couleur par sorte de lieu. À droite, les routes ouvertes d'abord, les autres pliées, et un clic sur la ligne au lieu du bouton répété.",
+   "panels": [
+    "map",
+    "win-outpost"
+   ],
+   "shot": "ux/a7-map.jpg"
+  },
+  {
+   "title": "Les raccourcis existent, mais on ne les voit pas",
+   "level": "petit",
+   "effort": "petit",
+   "see": "Survoler un onglet redit son nom, sans sa touche. Ville, Trains et Terrain n'ont pas de touche. Sur ce clavier français, l'aide écrit « , » pour la Carte alors que la lettre M marche aussi. L'aide est une liste d'une trentaine de lignes d'un bloc, alors que Paramètres > Touches les range déjà par groupe.",
+   "player": "Il joue tout à la souris et ne découvre jamais les gestes rapides.",
+   "change": "Écrire la touche dans le survol de chaque onglet : « Sac (E) ». Donner une touche à Ville, Trains et Terrain. Afficher M pour la carte. Reprendre les groupes des Paramètres dans l'aide, qui a aujourd'hui un grand trou dans sa grille.",
+   "panels": [
+    "tabs",
+    "keys",
+    "settings"
+   ]
+  },
+  {
+   "title": "Des mots de fabricant, pas de joueur",
+   "level": "petit",
+   "effort": "petit",
+   "see": "« 33 morceaux sur 58 ouverts » sur une carte à bâtir, « 27 blocs sur 36 » dans la fenêtre, puis « places », « métiers » et « branches » (« 3 branches sur 2 »). Des lignes de train nommées « navette 160-230-343 ».",
+   "player": "Il se demande si un morceau, un bloc et une place sont la même chose.",
+   "change": "Un seul mot, « bâtiment », pour ce qui compose un quartier. Sur la carte à bâtir, ne rien compter : dire ce que ça apporte. Nommer les trains par leurs gares ou leur chargement : « Fer : Le Moulin, La Gare ».",
+   "panels": [
+    "strip-build",
+    "trains",
+    "win-harvest",
+    "win-craft",
+    "win-store"
+   ]
+  },
+  {
+   "title": "Trop de portes voisines pour les parties et les réglages",
+   "level": "petit",
+   "effort": "petit",
+   "see": "Pause propose « Sauvegarder sous », « Mes parties » et « Sauvegardes ». Les réglages s'appellent « Réglages » en haut, « Options » dans la barre et « Paramètres » dans la fenêtre. La sorte de partie demande un écran entier pour un choix « pour tester ».",
+   "player": "Il ouvre deux ou trois écrans avant de trouver le bon.",
+   "change": "Un seul écran « Parties » : la liste, plus les boutons enregistrer, exporter et importer. Un seul mot, « Paramètres ». L'onglet du haut ouvre directement cette fenêtre, et le zoom reste à la molette. « Tout débloqué » devient un interrupteur en bas de Nouvelle partie.",
+   "panels": [
+    "pause",
+    "saves",
+    "games",
+    "save-as",
+    "strip-view",
+    "newkind",
+    "settings"
+   ]
+  },
+  {
+   "title": "Le mode création a l'air d'un autre jeu",
+   "level": "petit",
+   "effort": "grand",
+   "see": "Boutons ronds, fond gris, texte blanc, icônes colorées : rien ne vient du style du jeu. Les zooms s'appellent « Très loin 3 » ou « Espace 2 », en 17 boutons.",
+   "player": "Peu de gêne si c'est ton outil. Gêne réelle si des joueurs doivent s'en servir.",
+   "change": "À faire seulement si le mode création est destiné aux joueurs. Dans ce cas, reprendre le kit, et remplacer les 17 zooms par un curseur.",
+   "panels": [
+    "create-menu",
+    "worlds"
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "what": "Performances",
+   "now": "En haut à gauche, toujours",
+   "to": "Paramètres > Image, éteint",
+   "why": "Outil de travail, pas une information de jeu"
+  },
+  {
+   "what": "Fenêtres de bâtiment",
+   "now": "À gauche, sur l'objectif",
+   "to": "À droite, comme Ville et Sac",
+   "why": "Garder l'objectif et les alertes en vue"
+  },
+  {
+   "what": "Sortie du moment",
+   "now": "Ligne sous les onglets",
+   "to": "Dans « À faire »",
+   "why": "C'est une chose à faire"
+  },
+  {
+   "what": "Demandes de la capsule",
+   "now": "Pied de la fenêtre Ville",
+   "to": "Dans « À faire »",
+   "why": "Se découvre tout seul"
+  },
+  {
+   "what": "Offre du voyageur",
+   "now": "Entre l'objectif et les alertes",
+   "to": "Même endroit, mais après les alertes",
+   "why": "Elle pousse les ennuis vers le bas"
+  },
+  {
+   "what": "Bonus à choisir",
+   "now": "Au milieu des alertes",
+   "to": "En tête de « À faire »",
+   "why": "Un cadeau n'est pas un ennui"
+  },
+  {
+   "what": "Bonus gardés",
+   "now": "Au centre de Ville > Résumé",
+   "to": "Livre, ou ligne pliée en bas",
+   "why": "Ne change jamais, prend la meilleure place"
+  },
+  {
+   "what": "Déplacer et supprimer le totem",
+   "now": "Ville > Résumé",
+   "to": "Fenêtre du totem, clic sur le bâtiment",
+   "why": "Geste rare et dangereux au milieu d'un résumé"
+  },
+  {
+   "what": "Vider la maison",
+   "now": "Onglet Habitants",
+   "to": "Onglet qui bâtit et démolit",
+   "why": "Même famille de gestes"
+  },
+  {
+   "what": "Envoyer des habitants chez un voisin",
+   "now": "Ville > Villes",
+   "to": "Fenêtre de l'avant-poste, et Carte",
+   "why": "Le joueur y pense en regardant le voisin"
+  },
+  {
+   "what": "Porteurs de la réserve",
+   "now": "Onglet Filtres",
+   "to": "Onglet Transport, comme la récolte",
+   "why": "Un porteur n'est pas un filtre"
+  },
+  {
+   "what": "Séchoir et Totem du clan",
+   "now": "Onglet Filtres du quartier de recherche",
+   "to": "Onglet Recherche",
+   "why": "Ils n'ont rien à voir avec un filtre"
+  },
+  {
+   "what": "Livre de la civilisation",
+   "now": "Trois entrées, dont le titre et la pause",
+   "to": "Bouton de « À faire » et touche L",
+   "why": "Un album de souvenirs ne mérite pas le menu principal"
+  }
+ ],
+ "layout": [
+  {
+   "zone": "À gauche, en haut",
+   "area": "tl",
+   "now": "Performances",
+   "next": "À faire : objectif, sortie, bonus, capsule"
+  },
+  {
+   "zone": "En haut",
+   "area": "tc",
+   "now": "8 onglets, sans touches",
+   "next": "8 onglets, touche au survol"
+  },
+  {
+   "zone": "À droite, en haut",
+   "area": "tr",
+   "now": "Heure, vitesse, besoins",
+   "next": "Heure, vitesse, besoins (inchangé)"
+  },
+  {
+   "zone": "À gauche",
+   "area": "l1",
+   "now": "À faire",
+   "next": "Alertes : 3 au plus, triées par gravité"
+  },
+  {
+   "zone": "À gauche",
+   "area": "l2",
+   "now": "Offre du voyageur",
+   "next": "Visiteur, seulement quand il est là"
+  },
+  {
+   "zone": "À gauche, en bas",
+   "area": "l3",
+   "now": "Alertes : 11 lignes, aide",
+   "next": ""
+  },
+  {
+   "zone": "Au milieu",
+   "area": "mid",
+   "now": "Fenêtre de bâtiment à gauche, sur l'objectif. Ville et Sac à droite.",
+   "next": "Le monde. Toutes les fenêtres s'ouvrent à droite, le bâtiment choisi reste visible."
+  },
+  {
+   "zone": "À droite",
+   "area": "r1",
+   "now": "Petite carte",
+   "next": "Petite carte (inchangée)"
+  },
+  {
+   "zone": "À droite",
+   "area": "r2",
+   "now": "Stocks : 75 sortes, sans tendance",
+   "next": "Suivis : 5 à 8 biens épinglés ou en baisse, avec une flèche"
+  },
+  {
+   "zone": "À droite, en bas",
+   "area": "r3",
+   "now": "",
+   "next": "« Tous les stocks » : ouvre Ville > Production"
+  },
+  {
+   "zone": "En bas",
+   "area": "bot",
+   "now": "Barre d'outil, messages, gains",
+   "next": "Barre d'outil, messages, gains (inchangé)"
+  },
+  {
+   "zone": "Coin",
+   "area": "br",
+   "now": "Vue du ciel",
+   "next": "Vue du ciel (inchangé)"
+  }
+ ],
+ "words": [
+  {
+   "now": "Morceaux, blocs, places",
+   "next": "Bâtiments",
+   "why": "Un seul mot pour ce qui compose un quartier"
+  },
+  {
+   "now": "Amélioration",
+   "next": "Bâtir ici",
+   "why": "On y bâtit bien plus qu'on améliore"
+  },
+  {
+   "now": "Commandes",
+   "next": "Demandes de la capsule",
+   "why": "« Commandes » évoque les touches"
+  },
+  {
+   "now": "Envoyer / Rallumer",
+   "next": "Envoyer du monde",
+   "why": "Même ennui, même bouton"
+  },
+  {
+   "now": "Réglages / Options / Paramètres",
+   "next": "Paramètres",
+   "why": "Trois noms pour une chose"
+  },
+  {
+   "now": "Savoir (onglet du Sac)",
+   "next": "Fioles",
+   "why": "« Savoir » est déjà la carte des recherches"
+  },
+  {
+   "now": "Ville > Villes",
+   "next": "Voisins",
+   "why": "Deux mots presque pareils côte à côte"
+  },
+  {
+   "now": "La sortie est pleine",
+   "next": "Plus de place pour ranger",
+   "why": "« Sortie » a un autre sens pour un joueur"
+  },
+  {
+   "now": "Il manque à l'entrée : bois",
+   "next": "Il manque du bois",
+   "why": "« Entrée » est un mot de moteur de jeu"
+  },
+  {
+   "now": "+ 3 % (nourriture, en rouge)",
+   "next": "Mange 3 % de plus",
+   "why": "Le signe et la couleur se contredisent"
+  },
+  {
+   "now": "D'un geste 1 2 3",
+   "next": "Combien à la fois",
+   "why": "Se comprend sans essayer"
+  },
+  {
+   "now": "Votre sac",
+   "next": "Ton sac",
+   "why": "Le jeu tutoie partout ailleurs"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Réparer le premier contact (petit)",
+   "items": [
+    "Bouton « Jouer » de l'histoire (constat 3)",
+    "Difficulté toujours présente (constat 4)",
+    "Performances éteintes par défaut (constat 7)",
+    "Confirmation avant de vider une maison (constat 8)"
+   ]
+  },
+  {
+   "title": "Les mots et les couleurs (petit à moyen)",
+   "items": [
+    "Le tableau des mots, en une passe",
+    "Couleurs : un sens chacune (constat 11)",
+    "Touches au survol des onglets (constat 16)"
+   ]
+  },
+  {
+   "title": "Les ennuis, une seule fois (le plus rentable)",
+   "items": [
+    "Trois niveaux de gravité (constat 2)",
+    "Une seule liste derrière les cinq endroits (constat 1)"
+   ]
+  },
+  {
+   "title": "La fenêtre de bâtiment",
+   "items": [
+    "L'état en première ligne (constat 5)",
+    "Ouverture à droite (constat 6)",
+    "Faire un exemple sur le camp de récolte, le valider, puis passer aux autres"
+   ]
+  },
+  {
+   "title": "Les grands écrans",
+   "items": [
+    "Bâtir ici (constat 9), Savoir (10), Sac (14), Carte (15)",
+    "Taille du texte selon l'écran (constat 12)"
+   ]
+  }
+ ],
+ "limits": [
+  "Avis d'expert fait sur captures et lecture du code, pas un test avec des joueurs. Regarder une ou deux personnes jouer dix minutes vaudrait plus que la moitié de cette liste.",
+  "Les parties d'âge 5 et 7 ont été jouées par le maire automatique : le nombre d'alertes et les noms des trains peuvent être plus bas dans une vraie partie.",
+  "Pas vus, donc pas jugés : la bannière de rang, la fin de partie, le chargement, la sauvegarde impossible et les dialogues de l'éditeur.",
+  "Le son, le rythme et le confort du clic ne se jugent pas sur des images. Le téléphone n'a pas été regardé."
+ ],
+ "notes": {
+  "tabs": {
+   "do": "Ajuster.",
+   "read": "Icône et mot, bonne largeur, arrivée progressive. Mélange des outils qui restent en main (Bâtir, Chemins) et des fenêtres à lire (Ville, Carte).",
+   "change": "Un léger écart entre outils et fenêtres, et la touche au survol."
+  },
+  "perf": {
+   "do": "Déplacer.",
+   "read": "Quatre mesures et un verdict rouge, illisibles pour un joueur.",
+   "change": "Dans Paramètres, éteint par défaut."
+  },
+  "todo": {
+   "do": "Ajuster.",
+   "read": "Bonne idée : une seule chose à la fois, avec « Voir ». Mais l'objectif « Attends… » n'est pas une action, et le même texte se lit deux fois une fois déplié.",
+   "change": "Y réunir sortie, bonus et capsule. Ne jamais proposer d'attendre s'il reste autre chose à faire."
+  },
+  "offer": {
+   "do": "Garder.",
+   "read": "Très clair : l'objet, le temps restant, deux boutons.",
+   "change": "Placer après les alertes."
+  },
+  "alerts": {
+   "do": "Refaire.",
+   "read": "Onze lignes de longueurs très différentes, presque toutes rouges. Les causes sont bien écrites, le tri de gravité manque.",
+   "change": "Trois niveaux, trois lignes au plus, le reste plié."
+  },
+  "helpcard": {
+   "do": "Garder.",
+   "read": "Titre, deux phrases, « Compris ». Exactement la bonne longueur.",
+   "change": "La faire partir seule quand le joueur a fait le geste expliqué."
+  },
+  "daycard": {
+   "do": "Garder.",
+   "read": "La meilleure carte de l'écran. La bande de la journée se lit sans texte.",
+   "change": "À côté de « Sommeil 51 % », dire l'effet : « travail − 15 % »."
+  },
+  "minimap": {
+   "do": "Garder.",
+   "read": "Lisible, bien placée. Les boutons + et − sont petits et se perdent sur la ville.",
+   "change": "Fond plein derrière les deux boutons."
+  },
+  "stocks": {
+   "do": "Refaire.",
+   "read": "Les familles aident, mais 75 objets de même poids ne disent pas ce qui va manquer. Des nombres de 10 pixels.",
+   "change": "Une courte liste de biens suivis avec flèche de tendance, et « Tous les stocks »."
+  },
+  "outing": {
+   "do": "Déplacer.",
+   "read": "« Étoile tombée : reste et fouille +36 » : +36 quoi ? Contours fins sur le décor, facile à rater.",
+   "change": "Dans « À faire », avec le nom du gain."
+  },
+  "sky": {
+   "do": "Garder.",
+   "read": "Un bouton, une action, un coin libre. Rien à redire."
+  },
+  "said": {
+   "do": "Garder.",
+   "read": "Bref et bien placé.",
+   "change": "Les progrès de métier (« Tolo est maître ! ») reviennent souvent : les grouper."
+  },
+  "gains": {
+   "do": "Garder.",
+   "read": "Immédiat, près de l'action, disparaît seul."
+  },
+  "cheer": {
+   "do": "Garder.",
+   "read": "Petit, court, valorisant."
+  },
+  "rank": {
+   "do": "Pas jugé.",
+   "read": "Pas vue : elle n'apparaît qu'au changement de rang."
+  },
+  "aim": {
+   "do": "Ajuster.",
+   "read": "Nom et geste, sobre. Pour un bâtiment à l'arrêt, c'est l'endroit parfait pour dire pourquoi.",
+   "change": "Ajouter la cause d'arrêt en une ligne."
+  },
+  "queue": {
+   "do": "Ajuster.",
+   "read": "Une icône et une barre : on ne devine pas qu'un clic annule.",
+   "change": "Une petite croix au survol."
+  },
+  "detail": {
+   "do": "Ajuster.",
+   "read": "Très utile une fois connue. Quatre symboles sans légende, et rien ne dit que la touche Alt existe.",
+   "change": "Une carte d'aide la première fois. Garder les bulles dans l'écran."
+  },
+  "strip-build": {
+   "do": "Ajuster.",
+   "read": "Sept familles avec leur but : excellent classement. Mais les petites images se ressemblent, elles ont parfois le même marteau, et « 33 morceaux sur 58 ouverts » n'aide pas à choisir. À 1280 pixels, la dernière famille est coupée.",
+   "change": "Un grand dessin par famille, ce que ça apporte, et le prix. Retirer le compte."
+  },
+  "strip-path": {
+   "do": "Ajuster.",
+   "read": "Types, puis outils, puis corrections : bon ordre. Neuf boutons de même force, dont « À la main » et « Tout droit » qui sont des réglages.",
+   "change": "Séparer les gestes (tracer, effacer, améliorer) des options (largeur, droit, aplanir)."
+  },
+  "strip-ground": {
+   "do": "Ajuster.",
+   "read": "Cinq outils clairs, le cadenas dit quoi fabriquer. « Copier un chemin » n'a rien à faire ici.",
+   "change": "Retirer « Copier un chemin »."
+  },
+  "strip-mono": {
+   "do": "Ajuster.",
+   "read": "Six colonnes. « Trajets » et « Voir les trajets » se suivent. La colonne Gares ne contient qu'un texte.",
+   "change": "Un seul bouton Trajets. Le texte des gares devient une aide au survol."
+  },
+  "strip-view": {
+   "do": "Fusionner.",
+   "read": "Une barre entière pour six boutons, dont quatre existent ailleurs : zoom à la molette, pause par Échap, effets et touches dans Paramètres.",
+   "change": "L'onglet ouvre directement Paramètres."
+  },
+  "hand": {
+   "do": "Garder.",
+   "read": "Cinq gestes, au bon moment, avec icône et mot. Rien à changer."
+  },
+  "town": {
+   "do": "Refaire.",
+   "read": "Six onglets. Le Résumé commence bien, avec quatre chiffres et « À régler », puis dérive vers les bonus, le totem et la fin du voyage. Habitants empile deux rangées de filtres. Production est un vrai bon tableau, noyé de rouge. Maire et Rang sont clairs.",
+   "change": "Résumé : chiffres, ennuis, prochain grand but, rien d'autre. Production : gris pour les pauses voulues."
+  },
+  "research": {
+   "do": "Ajuster.",
+   "read": "Belle organisation par thème, et le panneau de droite répond à « il faut quoi, ça ouvre quoi ». Trop de signes par case, noms sur trois lignes.",
+   "change": "Un seul compte, quatre couleurs, signes au survol."
+  },
+  "map": {
+   "do": "Ajuster.",
+   "read": "La vue Production est excellente. La vue Le pays, qui s'ouvre en premier, est la moins utile.",
+   "change": "Cadrer sur la zone découverte et trier la liste de droite."
+  },
+  "book": {
+   "do": "Ajuster.",
+   "read": "Un album : huit cases « ? » identiques, puis des lignes pliées. On ne sait pas où chercher les reliques.",
+   "change": "Un indice par relique. Ouvrir la section qui vient de changer."
+  },
+  "bag": {
+   "do": "Refaire.",
+   "read": "Le sac à gauche est clair. À droite, une longue liste grise où le faisable ne ressort pas.",
+   "change": "Grouper par lieu, faisable d'abord."
+  },
+  "quests": {
+   "do": "Ajuster.",
+   "read": "Bien rangé par sorte. « Déjà faites (156) » pèse trop, et deux quêtes de types différents répètent le même conseil.",
+   "change": "Un seul pli « Déjà faites » en bas de la fenêtre."
+  },
+  "day": {
+   "do": "Garder.",
+   "read": "Une page qui explique un système avec ses vraies heures. Modèle à suivre pour les autres systèmes.",
+   "change": "Deux textes se suivent de près : « Il fait noir, mais ils sont debout » apparaît deux fois."
+  },
+  "choice": {
+   "do": "Garder.",
+   "read": "Deux cartes, un gain chiffré, et la phrase qui rassure : on peut choisir plus tard."
+  },
+  "villagechoice": {
+   "do": "Ajuster.",
+   "read": "Même geste que le bonus, mais sans titre, sans croix et sans chiffre : « plus souvent », de combien ?",
+   "change": "Reprendre la fenêtre du bonus, avec les chiffres."
+  },
+  "trains": {
+   "do": "Ajuster.",
+   "read": "Le schéma des lignes est très bon. Les noms avec des numéros prennent trois lignes et poussent l'état.",
+   "change": "Nommer par gares ou chargement. Mettre l'état sous le nom."
+  },
+  "orders": {
+   "do": "Déplacer.",
+   "read": "Cinq phrases presque identiques : seul le nombre change. La récompense (un plan à garder) n'est pas dite.",
+   "change": "Montrer « 24 / min pendant 2 min » et ce qu'on gagne. L'annoncer dans « À faire »."
+  },
+  "launch": {
+   "do": "Garder.",
+   "read": "Trois étapes numérotées, une barre par pièce, l'atelier où la faire. Très lisible.",
+   "change": "Un bouton « Y aller » à côté de l'atelier."
+  },
+  "travel": {
+   "do": "Ajuster.",
+   "read": "Choix clair des planètes. La soute est une très longue liste de champs à zéro, sans ordre visible.",
+   "change": "Un bouton « Remplir pour moi », et le tri par famille."
+  },
+  "keys": {
+   "do": "Fusionner.",
+   "read": "Une trentaine de lignes d'un bloc, qui dépasse l'écran.",
+   "change": "Reprendre les groupes de Paramètres > Touches."
+  },
+  "end": {
+   "do": "Pas jugé.",
+   "read": "Pas vue : il faut jouer le décollage jusqu'au bout."
+  },
+  "pinned": {
+   "do": "Garder.",
+   "read": "Simple et juste ce qu'il faut. Peu de joueurs trouveront comment épingler.",
+   "change": "Clic droit sur un objet des stocks pour l'épingler."
+  },
+  "win-home": {
+   "do": "Refaire.",
+   "read": "S'ouvre sur trois malus puis un grand bouton rouge. Ateliers ne contient ici qu'une phrase d'éclairage. Le nom « Le hameau de huttes » s'affiche avec « Âge 7 ».",
+   "change": "État des habitants d'abord, onglet Ateliers caché s'il est vide, « Vider » ailleurs et confirmé."
+  },
+  "win-harvest": {
+   "do": "Refaire.",
+   "read": "Les métiers sont bien dessinés : équipe, jauge, interrupteur. Ils arrivent après sept lignes de pourcentages. « 3 branches sur 2 » ne se comprend pas.",
+   "change": "État et métiers d'abord. C'est l'exemple à refaire en premier."
+  },
+  "win-craft": {
+   "do": "Ajuster.",
+   "read": "La recette « ceci devient cela » est claire. Seize icônes grises de recettes sans nom visible, et une barre rouge pour un stock à 130 sur 360.",
+   "change": "Nommer la recette choisie. Garder le rouge pour l'arrêt."
+  },
+  "win-store": {
+   "do": "Ajuster.",
+   "read": "L'inventaire est clair. Il explique objet par objet pourquoi ça ne rentre pas, en cinq phrases. Filtres contient aussi les porteurs, les lampes et le comptoir.",
+   "change": "Une ligne « 5 objets ne vont pas ici », pliée. Un onglet Transport pour les porteurs."
+  },
+  "win-research": {
+   "do": "Ajuster.",
+   "read": "Monument : de vraies étapes, un prix, un gain. Très bien. Mais Recherche répète « La fin du voyage », déjà dans Ville et Savoir.",
+   "change": "Garder la recherche en cours et le bouton vers Savoir, retirer le reste."
+  },
+  "win-simple": {
+   "do": "Ajuster.",
+   "read": "Un seul onglet, une seule carte, « Démolir ». La fenêtre ne dit pas à quoi sert le bâtiment.",
+   "change": "Commencer par son rôle en une phrase. Pas d'onglet quand il est seul."
+  },
+  "win-site": {
+   "do": "Ajuster.",
+   "read": "On voit ici un monument en chantier : « Payer l'étape : il manque… » est un très bon bouton éteint, car il dit pourquoi. Deux monuments à la suite dans la même page.",
+   "change": "Plier les monuments suivants."
+  },
+  "win-outpost": {
+   "do": "Ajuster.",
+   "read": "Le chemin manquant est dit en premier, avec son bouton : bien. « Garder au moins 60 / réserve 12 » demande un effort.",
+   "change": "Une phrase : « Donne si tu en as plus de 60 (tu en as 12) »."
+  },
+  "title": {
+   "do": "Garder.",
+   "read": "Sobre, le bon bouton est déjà choisi. « Continuer » éteint au premier lancement prend la première place.",
+   "change": "Cacher « Continuer » sans partie. Attendre les règles avant « Nouvelle partie »."
+  },
+  "newkind": {
+   "do": "Fusionner.",
+   "read": "Un écran de plus pour un choix « pour tester ».",
+   "change": "Un interrupteur en bas de Nouvelle partie."
+  },
+  "newgame": {
+   "do": "Ajuster.",
+   "read": "Aperçu de la carte et cartes de difficulté expliquées : très bien quand elles sont là.",
+   "change": "Corriger la difficulté absente. L'interrupteur des loups va avec la difficulté, pas avec la carte."
+  },
+  "story": {
+   "do": "Refaire.",
+   "read": "Cinq phrases très justes, écrasées par un bouton géant.",
+   "change": "Bouton normal, texte centré."
+  },
+  "games": {
+   "do": "Fusionner.",
+   "read": "Lisible. Le texte parle de « Game World » et de synchronisation : c'est pour toi, pas pour un joueur.",
+   "change": "Un seul écran Parties."
+  },
+  "saves": {
+   "do": "Fusionner.",
+   "read": "Deux lignes et deux boutons dans une grande fenêtre vide.",
+   "change": "Un seul écran Parties."
+  },
+  "settings": {
+   "do": "Ajuster.",
+   "read": "Image est très bien écrit : chaque option dit son effet. Touches a un grand trou dans sa grille et une ligne coupée. « Remettre par défaut » ne dit pas s'il vise l'onglet ou tout.",
+   "change": "Colonnes indépendantes pour Touches. Préciser la portée du bouton rouge."
+  },
+  "livre-menu": {
+   "do": "Déplacer.",
+   "read": "Même contenu que le livre du jeu.",
+   "change": "Le retirer du titre."
+  },
+  "pause": {
+   "do": "Ajuster.",
+   "read": "Clair, « Reprendre » en premier. Huit choix, dont trois pour les parties.",
+   "change": "Reprendre, Parties, Paramètres, Reprendre le tutoriel, Quitter."
+  },
+  "loading": {
+   "do": "Pas jugé.",
+   "read": "Passe trop vite pour être photographié."
+  },
+  "errorscreen": {
+   "do": "Garder.",
+   "read": "Honnête et rassurant : dit ce qui se passe, que rien n'est effacé et quoi faire.",
+   "change": "Mettre « Exporter » en vert : c'est le geste conseillé par le texte."
+  },
+  "saveproblem": {
+   "do": "Pas jugé.",
+   "read": "Pas vue : demande deux onglets ouverts."
+  },
+  "save-as": {
+   "do": "Fusionner.",
+   "read": "Vu ici dans son cas de refus, qui explique bien et propose une autre voie.",
+   "change": "Un seul écran Parties."
+  },
+  "worlds": {
+   "do": "Ajuster.",
+   "read": "La fenêtre a le style du jeu, son contenu celui de l'éditeur.",
+   "change": "Reprendre les pièces du kit."
+  },
+  "freepanel": {
+   "do": "Garder.",
+   "read": "Petit et à part, comme il faut pour un outil d'essai."
+  },
+  "create-start": {
+   "do": "Pas jugé.",
+   "read": "Pas vu : le navigateur d'essai se fige avant."
+  },
+  "create-menu": {
+   "do": "Ajuster.",
+   "read": "Outils bien rangés par thème. Autre style que le jeu, et 17 niveaux de zoom.",
+   "change": "Seulement si ce mode est pour les joueurs."
+  },
+  "create-mini": {
+   "do": "Pas jugé.",
+   "read": "Pas vue : même raison."
+  },
+  "create-dialogs": {
+   "do": "Pas jugé.",
+   "read": "Pas vus : même raison."
+  }
+ }
+}
