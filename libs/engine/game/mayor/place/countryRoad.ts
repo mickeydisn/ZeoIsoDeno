@@ -22,7 +22,7 @@ const ROOTS = 3, ENDS = 4, MORE = 2;
 /** The relief the road is traced on: as it is, else smoothed this many tiles around, to be flattened under the road. */
 const SMOOTH = [0, 4];
 
-export interface CountryAsk {
+interface CountryAsk {
   /** The free tiles beside the building: the road ends on one. */
   starts: Tile[];
   /** The streets it may leave. */

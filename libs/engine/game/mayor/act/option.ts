@@ -31,7 +31,8 @@ export interface Pay {
   order?: true;
   /** Paid before what is kept for the goals. */
   first?: true;
-  run: () => Steps<boolean>;
+  /** `flagged`: the flag of the quarter was put for this order, it is left there. */
+  run: (flagged?: boolean) => Steps<boolean>;
 }
 
 export type LineKind = "train" | "shuttle";

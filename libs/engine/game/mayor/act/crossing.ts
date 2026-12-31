@@ -4,11 +4,11 @@
  * a tile), gathered by hand, and one walk there and back of each person of the quarter. Laying takes no time.
  * A quarter joined already but far round (beside the road of a mine, over the river) gets its bridge all the same.
  */
-import { builtTiles, ringKeys } from "../../sites/built.ts";
-import { courtTiles, opensOn, pathLevels } from "../../people/courts.ts";
+import { builtTiles } from "../../sites/built.ts";
+import { courtTiles, pathLevels } from "../../people/courts.ts";
 import { bridgeLimit, speedOf } from "../../research/effects.ts";
 import { revealed } from "../../land/fog.ts";
-import { type Field, type Grid, grow, newField, newGrid } from "../../roads/field.ts";
+import type { Field, Grid } from "../../roads/field.ts";
 import { bridgeCost } from "../../roads/paths.ts";
 import { quarterOfPlaced } from "../../quarters/bonus.ts";
 import { routeStreet, SQUARE, streetTiles } from "../../streets/route.ts";
@@ -18,6 +18,7 @@ import type { Placed, Point } from "../../types.ts";
 import type { Hands } from "./hands.ts";
 import type { Steps } from "./steps.ts";
 import { SHORT } from "../place/countryRoad.ts";
+import { doorsOf, fieldFrom, gridOf } from "../place/walkGrid.ts";
 
 type Way = { tiles: Point[]; wet: number };
 /** Tiles round the camp that are the heart of the city. */
@@ -28,18 +29,9 @@ export const ROUND = 3, WIDELY = 100;
 const CELL = 5, FARTHEST = 45, TRIES = 30, FORK = 9, SHORTER = 0.6;
 
 /** The grid of the ways once `tiles` are laid. */
-function gridOf(p: Hands, tiles: Point[]): Grid {
-  const { s, world } = p, paths = { ...s.paths, ...Object.fromEntries(tiles.map((t) => [`${t.x},${t.y}`, true as const])) };
-  const courts = courtTiles(s, () => pathLevels(s, world.view)), level = courts.size ? pathLevels(s, world.view) : undefined;
-  return newGrid(paths, builtTiles(s.placed), p.rules.settings.pathKinds, world.view.water, { tiles: courts, level, opens: opensOn });
-}
-
-const doorsOf = (g: Grid, q: Placed) => [...ringKeys(q.cells), ...q.cells.map((c) => `${c.x},${c.y}`)].flatMap((k) => g.id.get(k) ?? []);
-
-function fieldFrom(g: Grid, doors: number[]): Field {
-  const f = newField(g, { x: g.x[doors[0]], y: g.y[doors[0]] }, doors);
-  while (grow(g, f));
-  return f;
+function gridWith(p: Hands, tiles: Point[]): Grid {
+  const paths = { ...p.s.paths, ...Object.fromEntries(tiles.map((t) => [keyOf(t.x, t.y), true as const])) };
+  return gridOf(p, paths, courtTiles(p.s, () => pathLevels(p.s, p.world.view)));
 }
 
 /** The paths of the heart of the city. */
@@ -47,7 +39,7 @@ const heartOf = (p: Hands, g: Grid) => [...g.id].flatMap(([k, i]) => p.s.paths[k
 
 /** Length of the walk from the camp to the quarter once `tiles` are laid. */
 function walk(p: Hands, q: Placed, tiles: Point[]): number {
-  const g = gridOf(p, tiles), doors = doorsOf(g, q);
+  const g = gridWith(p, tiles), doors = doorsOf(g, q);
   if (!doors.length) return Infinity;
   const f = fieldFrom(g, doors);
   return Math.min(Infinity, ...heartOf(p, g).filter((i) => f.rank[i] >= 0).map((i) => f.len[i]));
@@ -62,7 +54,7 @@ function overRound(p: Hands, q: Placed): Way | null {
   const { s, rules, world } = p, camp = p.land.camp, straight = Math.hypot(q.x - camp.x, q.y - camp.y);
   const was = walk(p, q, []);
   if (was === Infinity || was < ROUND * straight || was - straight < WIDELY) return null;
-  const g = gridOf(p, []), doors = doorsOf(g, q), heart = heartOf(p, g);
+  const g = gridWith(p, []), doors = doorsOf(g, q), heart = heartOf(p, g);
   const near = fieldFrom(g, doors), city = fieldFrom(g, heart);
   // the ends on each side, the closest first
   const ends = (f: Field) => {

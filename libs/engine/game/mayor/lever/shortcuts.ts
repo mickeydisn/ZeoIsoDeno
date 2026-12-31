@@ -6,7 +6,7 @@
 import { builtTiles } from "../../sites/built.ts";
 import { courtTiles, pathLevels } from "../../people/courts.ts";
 import { bridgeLimit } from "../../research/effects.ts";
-import { type Field, grow } from "../../roads/field.ts";
+import { type Field } from "../../roads/field.ts";
 import { revealed } from "../../land/fog.ts";
 import { bridgeCost } from "../../roads/paths.ts";
 import { quarterOfPlaced } from "../../quarters/bonus.ts";

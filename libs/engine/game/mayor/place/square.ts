@@ -18,7 +18,7 @@ export const MONUMENTS: Box = { x0: -5, x1: 0, y0: -5, y1: 0 };
 const BORDER = 5, BARE = 0.25, MOST = 3;
 
 /** The share of the dry tiles of the square and its border where nothing stands: no building, court, path or plant. */
-export function bareShare(p: Hands, camp: Point = p.land.camp): number {
+function bareShare(p: Hands, camp: Point = p.land.camp): number {
   const reach = PLAZA.x1 + BORDER, area = box(camp.x - reach, camp.x + reach, camp.y - reach, camp.y + reach);
   const taken = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => `${c.x},${c.y}`)));
   for (const t of p.world.view.near?.(camp.x, camp.y, reach * 1.5) ?? []) if (p.s.harvested[`${t.x},${t.y}`] !== null) taken.add(`${t.x},${t.y}`);

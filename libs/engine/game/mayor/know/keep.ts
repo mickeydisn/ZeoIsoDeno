@@ -4,9 +4,13 @@
  * Under half of it the good lacks; at that figure and one pile more every producer stops; places are wanted for as much.
  */
 import { STORE_STACK } from "../../goods/stacks.ts";
+import type { Placed } from "../../types.ts";
 import { byAge, HABITS } from "./habits.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { reserve } from "./reserve.ts";
+
+/** A reserve that fetches what it holds (engine: storeFlow.ts), set so by the player: the mayor leaves it its goods. */
+export const isLarder = (d: Placed): boolean => d.conf?.flow === "in";
 
 export const floorOf = (k: Knowledge): number => byAge(HABITS.stock.floor, k.age);
 

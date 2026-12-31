@@ -4,7 +4,6 @@
  * asked of the levers (means.ts, ways.ts): there is no second list of answers. No thing and no building has a rule here.
  */
 import { inCapOf } from "../../goods/workshopStock.ts";
-import { outs } from "../../rules/lookup.ts";
 import type { Placed, Stack } from "../../types.ts";
 import { takesHands } from "../../work/handHelp.ts";
 import { missingInput } from "../../work/workshops.ts";
@@ -21,7 +20,7 @@ import type { Outposts } from "./outposts.ts";
 import type { Act } from "./option.ts";
 import type { Steps } from "./steps.ts";
 
-export type Scarce = "goods" | "room" | "shop" | "hands" | "beds" | "ground" | "ore" | "power" | "carriers" | "knowledge";
+type Scarce = "goods" | "room" | "shop" | "hands" | "beds" | "ground" | "ore" | "power" | "carriers" | "knowledge";
 
 /** What runs short when a thing does not come for this cause (forecast.ts). */
 export const OF_CAUSE: Record<Cause, Scarce> = {
@@ -80,7 +79,13 @@ const holders: Lever = function* (w, { item, n }) {
   if (!item) return;
   const { b } = w, { p } = b, have = () => p.have(item), want = Math.max(n, 2);
   const lies = p.s.placed.filter((q) => q.built && Hands.in(q.store, item) > 0 && !p.depots().includes(q));
-  if (lies.length) yield { key: `fetch ${item}`, what: `va chercher ${name(w, item)}`, on: lies.map((q) => q.id).join(), gauge: () => Math.max(p.held(item), have()), run: () => keep(w, item, want, () => p.take(item, want, lies)) };
+  if (lies.length) yield {
+    key: `fetch ${item}`,
+    what: `va chercher ${name(w, item)}`,
+    on: lies.map((q) => q.id).join(),
+    gauge: () => Math.max(p.held(item), have()),
+    run: () => keep(w, item, want, () => p.take(item, want, lies)),
+  };
   const orders = p.s.placed.filter((q) => q.grow?.order && !q.grow.order.paid?.length && q.grow.grown.length > 0 && owes(w, q, item));
   const saved = [...b.memory.savings].filter(([, s]) => s.cost.some((c) => c.id === item));
   if (orders.length || saved.length) {
@@ -107,7 +112,13 @@ const hollow: Lever = function* (w) {
   const { b } = w, { p } = b;
   if (!w.free()) return;
   for (const q of p.s.placed.filter((x) => x.built && x.grow && !x.part && !p.quarters.state(x).started && !p.quarters.state(x).ordered && !p.land.isOutpost(x))) {
-    yield { key: `hollow ${q.id}`, what: `enlève un quartier qui ne sert à rien (${p.def(q.build).name})`, on: `${q.id}`, gauge: () => -p.s.placed.length, run: () => now(!p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) };
+    yield {
+      key: `hollow ${q.id}`,
+      what: `enlève un quartier qui ne sert à rien (${p.def(q.build).name})`,
+      on: `${q.id}`,
+      gauge: () => -p.s.placed.length,
+      run: () => now(!p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")),
+    };
   }
 };
 
@@ -116,7 +127,7 @@ const hollow: Lever = function* (w) {
 /** What the levers answer for the thing that lacks. */
 const answer: Lever = function* (w, { item }) {
   if (!item) return;
-  const { b, means } = w, act = means.act(item);
+  const { means } = w, act = means.act(item);
   const move = act && run(w, act, `more ${item}`);
   if (move) yield move;
 };
@@ -126,10 +137,12 @@ export function run({ b }: Ways, act: Act, key: string): Move | null {
   const { p } = b, built = () => p.s.placed.length + p.s.placed.reduce((n, q) => n + (q.grow?.order?.units.length ?? 0) + (q.grow?.grown.length ?? 0), 0) + p.s.unlocks.length;
   if (act.do === "study") {
     const gates = act.gates.filter((u) => !b.prepared.includes(u));
-    return gates.length ? { key: `${key} study`, what: `recherche ${gates.map((u) => u.id).join(", ")}`, on: gates.map((u) => u.id).join(), gauge: built, run: () => (b.prepared.push(...gates), now(true)) } : null;
+    if (!gates.length) return null;
+    const ids = gates.map((u) => u.id);
+    return { key: `${key} study`, what: `recherche ${ids.join(", ")}`, on: ids.join(), gauge: built, run: () => (b.prepared.push(...gates), now(true)) };
   }
   if (act.do !== "pay" || p.lacks(act.cost)) return null;
-  return { key: `${key} ${act.what}`, what: act.what, on: `${b.memory.note.failed?.[`place ${act.what} ${act.item ?? ""}`] ?? ""} ${p.s.unlocks.length} ${p.land.wide}`, gauge: built, run: act.run };
+  return { key: `${key} ${act.what}`, what: act.what, on: `${b.memory.failed.list[`place ${act.what} ${act.item ?? ""}`] ?? ""} ${p.s.unlocks.length} ${p.land.wide}`, gauge: built, run: act.run };
 }
 
 /** By hand: pick it, make it, feed or help its workshop, put people where it is made. */
@@ -138,7 +151,13 @@ const hands: Lever = function* (w, { item, n }) {
   const { b } = w, { p } = b, want = Math.max(n, 2), have = () => p.have(item), made = () => p.s.stats.produced[item] ?? 0;
   if (p.world.of(item).length) yield { key: `pick ${item}`, what: `ramasse ${name(w, item)}`, on: `${p.s.unlocks.length}`, gauge: have, run: () => keep(w, item, want, () => p.pick(item, want)) };
   const r = p.recipe(item), times = r ? Math.ceil(want / r.out.n) : 0;
-  if (r && !p.lacks(r.in.map((c) => ({ id: c.id, n: c.n * times })))) yield { key: `craft ${item}`, what: `fabrique ${name(w, item)}`, on: r.id, gauge: have, run: () => keep(w, item, want, () => p.craft(r.id, times)) };
+  if (r && !p.lacks(r.in.map((c) => ({ id: c.id, n: c.n * times })))) yield {
+    key: `craft ${item}`,
+    what: `fabrique ${name(w, item)}`,
+    on: r.id,
+    gauge: have,
+    run: () => keep(w, item, want, () => p.craft(r.id, times)),
+  };
   const live = makersOf(b, item).filter((q) => q.built && !spent(p, q)), shops = live.filter((q) => p.def(q.build).workshop);
   const dry = shops.flatMap((q) => {
     const no = missingInput(q, p.def(q.build).workshop!);
@@ -148,7 +167,13 @@ const hands: Lever = function* (w, { item, n }) {
   const slow = shops.find((q) => takesHands(p.rules, p.def(q.build), q) && !missingInput(q, p.def(q.build).workshop!));
   if (slow) yield { key: `help ${item}`, what: `aide ${p.def(slow.build).name}`, on: `${slow.id}`, gauge: made, run: () => p.help(slow, HABITS.every.help) };
   // the plan of the posts puts its chain first at once
-  if (live.length && !b.posts.awaits(item)) yield { key: `staff ${item}`, what: `met du monde pour ${name(w, item)}`, on: live.map((q) => q.id).join(), gauge: made, run: () => (b.posts.await(item), now(true)) };
+  if (live.length && !b.posts.awaits(item)) yield {
+    key: `staff ${item}`,
+    what: `met du monde pour ${name(w, item)}`,
+    on: live.map((q) => q.id).join(),
+    gauge: made,
+    run: () => (b.posts.await(item), now(true)),
+  };
 };
 
 function* feed({ b }: Ways, q: Placed, item: string): Steps<boolean> {
@@ -167,10 +192,16 @@ const patch: Lever = function* (w, { item, n }) {
   const { b, out } = w, { p } = b, at = item && b.wild(item) ? nearest(p.s, item, p.land.camp) : undefined;
   if (!item || !at || at.study || !p.rules.builds.some((d) => d.extractor?.item === item)) return;
   const need = Math.max(n, b.bill.need.get(item) ?? 0, b.keep(item));
-  yield { key: `far ${item}`, what: `va chercher ${name(w, item)} à ${Math.round(at.d)} cases`, on: `${at.x},${at.y} ${p.s.unlocks.length}`, gauge: () => p.have(item) + p.held(item), run: function* () {
-    yield* out.trip(item, at, need);
-    return p.held(item) > 0;
-  } };
+  yield {
+    key: `far ${item}`,
+    what: `va chercher ${name(w, item)} à ${Math.round(at.d)} cases`,
+    on: `${at.x},${at.y} ${p.s.unlocks.length}`,
+    gauge: () => p.have(item) + p.held(item),
+    run: function* () {
+      yield* out.trip(item, at, need);
+      return p.held(item) > 0;
+    },
+  };
 };
 
 /** A quarter that digs has no deposit in reach: it is founded by the nearest one of the atlas, with its homes. */
@@ -179,10 +210,16 @@ const seat: Lever = function* (w, { item, build }) {
   if (!item || !build || !afar || p.land.source(item, true)) return;
   const def = p.def(build), at = nearest(p.s, item, p.land.camp), cost: Stack[] = afar.price(def, item);
   if (!at || at.study) return;
-  yield { key: `seat ${item}`, what: `fonde ${def.name} à ${Math.round(at.d)} cases pour ${name(w, item)}`, on: `${at.x},${at.y} ${p.lacks(cost)}`, gauge: () => p.all(build).length, run: function* () {
-    p.land.seekFar(item);
-    return yield* afar.found(def, item);
-  } };
+  yield {
+    key: `seat ${item}`,
+    what: `fonde ${def.name} à ${Math.round(at.d)} cases pour ${name(w, item)}`,
+    on: `${at.x},${at.y} ${p.lacks(cost)}`,
+    gauge: () => p.all(build).length,
+    run: function* () {
+      p.land.seekFar(item);
+      return yield* afar.found(def, item);
+    },
+  };
 };
 
 /** The city goes farther out. */

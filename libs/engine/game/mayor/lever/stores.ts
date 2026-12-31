@@ -5,7 +5,7 @@ import { itemAge } from "../../sites/levels.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
-import { isLarder } from "../know/dry.ts";
+import { isLarder } from "../know/keep.ts";
 import { makersOf } from "../know/forecast.ts";
 import { type Knowledge } from "../know/knowledge.ts";
 import { allWays, gatesOf } from "../place/gates.ts";

@@ -9,7 +9,7 @@ import { dist } from "../../common.ts";
 import { centerOf } from "../../roads/graph.ts";
 
 /** Poles that touch, the quarters in their reach, and what is left of their current once all have theirs. */
-export interface Net {
+interface Net {
   poles: Point[];
   hosts: Set<number>;
   spare: number;
@@ -58,7 +58,7 @@ export function source(p: Hands, q: Placed, kind: GrowKind): GrowKind | "dark" |
 }
 
 /** The engines that turn for the machines of this quarter: its own, and for the current those of all it is joined to. */
-export function enginesOf(p: Hands, home: number, grid: string): Placed[] {
+function enginesOf(p: Hands, home: number, grid: string): Placed[] {
   const near = grid === "electric" ? new Set([home, ...nets(p).filter((n) => n.hosts.has(home)).flatMap((n) => [...n.hosts])]) : new Set([home]);
   return p.s.placed.filter((q) => q.built && near.has(q.part?.of ?? -1) && p.def(q.build).power?.gives && p.def(q.build).power!.grid === grid);
 }

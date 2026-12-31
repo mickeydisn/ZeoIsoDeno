@@ -94,7 +94,8 @@ export abstract class Next extends Fit {
     const { p } = this;
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
-      if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || (only === undefined && this.state(q).empty) || !q.built || q.grow.order || p.land.isOutpost(q) || this.saves(q)) continue;
+      if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || (only === undefined && this.state(q).empty)) continue;
+      if (!q.built || q.grow.order || p.land.isOutpost(q) || this.saves(q)) continue;
       const g = p.def(q.build).grows!, room = this.room(q), unit = comfortUnit(p.s, p.rules, q, g, room);
       // the bonuses are chosen for what the quarter does (bonuses.ts)
       const id = unit && kindOf(g, unit)?.role === "bonus" ? null : unit;
@@ -114,11 +115,8 @@ export abstract class Next extends Fit {
     if (g.family !== "home") return false;
     const quick = g.kinds.filter((k) => k.role === "bonus" && k.bonus?.some((b) => b.on === "walk"));
     if (!quick.length || quick.some((k) => this.count(q, k.id))) return false;
-    return this.units(q) + (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= g.max - 1;
+    return this.units(q) + this.ordered(q) >= g.max - 1;
   }
-
-  /** The quarter whose order under way goes to its flag. */
-  leaning?: number;
 
   protected order(q: Placed, kinds: string[]): Act {
     const { p } = this, g = p.def(q.build).grows!, units = q.grow!.order?.units ?? [], [kind] = kinds;
@@ -134,9 +132,9 @@ export abstract class Next extends Fit {
       what: `${q.build}.${kind}`,
       cost: growCost(g, asked.map((k) => ({ kind: k, n: 1 })), [...q.grow!.done, ...units]),
       // (the quarter as it is then: another order of the same round may have changed it, and would be written over)
-      run: () => {
+      run: (flagged) => {
         // (a flag is only for the pieces that bring the current: lever/power.ts)
-        if (p.at(q.id)?.grow?.flag && this.leaning !== q.id) p.send({ type: "growFlag", id: q.id, at: null });
+        if (!flagged && p.at(q.id)?.grow?.flag) p.send({ type: "growFlag", id: q.id, at: null });
         return done(p.send({ type: "growOrder", id: q.id, units: this.queued(p.at(q.id) ?? q, kinds) }).some((e) => e.type === "growOrdered"));
       },
     };
@@ -182,7 +180,16 @@ export abstract class Next extends Fit {
   level(q: Placed): Act | null {
     const { p } = this, size = growSize(p.s, p.rules, q);
     if (!size?.next || size.next.why || q.rise) return null;
-    const act: Act = { do: "pay", sort: "level", at: q.id, build: q.build, order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
+    const act: Act = {
+      do: "pay",
+      sort: "level",
+      at: q.id,
+      build: q.build,
+      order: true,
+      what: `${q.build} level ${size.next.level}`,
+      cost: size.next.cost,
+      run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")),
+    };
     return this.missed?.(act) ? null : act;
   }
 }

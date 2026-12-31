@@ -10,7 +10,7 @@ import type { Hands } from "../act/hands.ts";
 export type Sort = "store" | "relay" | "shop" | "home";
 export const SORTS: readonly Sort[] = ["store", "relay", "shop", "home"];
 
-export interface QuarterWays {
+interface QuarterWays {
   id: number;
   is: Sort[];
   /** Tiles of path to the nearest quarter of each sort, itself left out unless it is one; null: none is joined. */

@@ -3,7 +3,7 @@ import { stacksTotal } from "../../goods/stacks.ts";
 import { placesOf, usualOf } from "../../conf.ts";
 import type { BuildConfSet } from "../../types.ts";
 import { gone } from "../know/chain.ts";
-import { isLarder } from "../know/dry.ts";
+import { isLarder } from "../know/keep.ts";
 import { HABITS } from "../know/habits.ts";
 import { capOf } from "../know/keep.ts";
 import type { Knowledge } from "../know/knowledge.ts";

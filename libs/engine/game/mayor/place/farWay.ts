@@ -5,7 +5,7 @@
 import type { Point } from "../../types.ts";
 import { ESWN } from "../../../core/sides.ts";
 
-export interface FarLand {
+interface FarLand {
   level(x: number, y: number): number;
   water(x: number, y: number): boolean;
   /** Nothing can stand there, nor a line pass. */

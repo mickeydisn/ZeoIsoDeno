@@ -2,8 +2,8 @@
  * The mayors: one thinker, named configs (`settings.mayors` of iso-config/game-rules/mayor.json). A config says which
  * wishes and jobs it has and which duties it sees to; any of them can be put in a game, simulated, or compete. Pure.
  */
-export const DUTIES = ["layout", "research", "monument", "posts", "supply", "trade", "upkeep"] as const;
-export type Duty = typeof DUTIES[number];
+const DUTIES = ["layout", "research", "monument", "posts", "supply", "trade", "upkeep"] as const;
+type Duty = typeof DUTIES[number];
 
 /** The config that does every duty: it lends a mayor those it lacks. */
 export const FULL = "builder";

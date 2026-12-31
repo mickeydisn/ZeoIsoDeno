@@ -13,9 +13,8 @@ import { growSize } from "../../../sites/upgrade.ts";
 import { gone } from "../../know/chain.ts";
 import { HABITS } from "../../know/habits.ts";
 import type { Hands } from "../../act/hands.ts";
-import { powerOf, source } from "../currents.ts";
+import { source } from "../currents.ts";
 import { kindOf } from "../../../growing/lookup.ts";
-import { gatesOf } from "../gates.ts";
 import { growRoom, type GrowWhy } from "../../../growing/room.ts";
 import { toward } from "../../../quarters/pick.ts";
 
@@ -86,15 +85,7 @@ export abstract class Fit {
 
   /** Would these stand here, one after the other, after `before` (researches taken as done)? */
   private holds(q: Placed, before: string[], kinds: string[]): boolean {
-    const g = this.p.def(q.build).grows!, all = this.p.rules.unlocks.map((u) => u.id), units = [...before];
-    for (const kind of kinds) {
-      while (!units.slice(before.length).includes(kind)) {
-        const step = toward(g, this.room(q, units, all), kind);
-        if (!step || "study" in step || units.length > before.length + g.kinds.length) return false;
-        units.push(step.order);
-      }
-    }
-    return true;
+    return "units" in this.blocks(q, kinds, before, this.p.rules.unlocks.map((u) => u.id));
   }
 
   /**
@@ -141,12 +132,15 @@ export abstract class Fit {
 
   units = (q: Placed): number => (q.grow?.done ?? []).reduce((n, u) => n + u.n, 0);
 
+  /** Units of its order. */
+  ordered = (q: Placed): number => (q.grow?.order?.units ?? []).reduce((n, u) => n + u.n, 0);
+
   /**
    * What a quarter is now: the one place where "empty, digs, on order" is read. `ores`: what its posts, grown or
    * ordered, take from the land; `empty`: nothing grown in it and nothing on order.
    */
   state(q: Placed): { started: boolean; ordered: number; empty: boolean; ores: Set<string> } {
-    const g = this.p.def(q.build).grows!, order = q.grow!.order?.units ?? [], ordered = order.reduce((n, u) => n + u.n, 0);
+    const g = this.p.def(q.build).grows!, order = q.grow!.order?.units ?? [], ordered = this.ordered(q);
     const ores = new Set([...q.grow!.done, ...order].flatMap((u) => this.takes(kindOf(g, u.kind)!)?.item ?? []));
     return { started: q.grow!.grown.length > 0, ordered, empty: !ordered && !this.units(q), ores };
   }
@@ -160,10 +154,12 @@ export abstract class Fit {
   /** Units of this kind grown or ordered. */
   count = (q: Placed, kind: string): number => [...q.grow!.done, ...q.grow!.order?.units ?? []].reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
 
-  protected noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind) || this.shut(q, kind);
+  protected noRoom = (q: Placed, kind: string): boolean =>
+    this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind) || this.shut(q, kind);
 
   /** No ground for it: given back by the game since the quarter last changed, or refused as the memory knows (memory.ts). */
-  private shut = (q: Placed, kind: string): boolean => this.grounds.get(`${q.id} ${kind}`) === `no ${this.shape(q)}` || !!this.missed?.({ what: `${q.build}.${kind}`, at: q.id });
+  private shut = (q: Placed, kind: string): boolean =>
+    this.grounds.get(`${q.id} ${kind}`) === `no ${this.shape(q)}` || !!this.missed?.({ what: `${q.build}.${kind}`, at: q.id });
 
   protected shape = (q: Placed): string => `${this.units(q)} ${q.level ?? 1}`;
 
@@ -246,16 +242,16 @@ export abstract class Fit {
   }
 
   /**
-   * The blocks to order so that `kinds` stand here, each taken by the game's own check after those before it: the
-   * whole line, or nothing and why.
+   * The blocks to order so that `kinds` stand here after `before`, each taken by the game's own check after those
+   * before it: the whole line (`before` first), or nothing and why.
    */
-  protected blocks(q: Placed, kinds: string[]): { units: string[] } | { study: string } | { why: string } {
-    const g = this.p.def(q.build).grows!, units: string[] = [];
+  protected blocks(q: Placed, kinds: string[], before: string[] = [], unlocks = this.p.s.unlocks): { units: string[] } | { study: string } | { why: string } {
+    const g = this.p.def(q.build).grows!, units = [...before];
     for (const kind of kinds) {
-      while (!units.includes(kind)) {
-        const room = this.room(q, units), step = toward(g, room, kind);
+      while (!units.slice(before.length).includes(kind)) {
+        const room = this.room(q, units, unlocks), step = toward(g, room, kind);
         if (step && "study" in step) return step;
-        if (!step || units.length > g.kinds.length) return { why: room.kinds.find((k) => k.id === kind)?.why ?? "no place in any quarter" };
+        if (!step || units.length > before.length + g.kinds.length) return { why: room.kinds.find((k) => k.id === kind)?.why ?? "no place in any quarter" };
         units.push(step.order);
       }
     }

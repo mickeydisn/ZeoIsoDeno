@@ -14,7 +14,7 @@ interface Hope {
   age: number;
 }
 /** What came of an act: how many times it was judged, and the sum of the shares of its wish it took away. */
-export interface Lesson {
+interface Lesson {
   n: number;
   gain: number;
 }

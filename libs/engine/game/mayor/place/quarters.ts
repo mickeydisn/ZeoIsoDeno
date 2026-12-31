@@ -4,7 +4,7 @@
  * which price) and orders it, like a player at the window of a quarter: the piece itself when the size of the
  * quarter allows it, else a small piece that makes it bigger, else its next level, else another quarter.
  */
-import { Next } from "./quarters/next.ts";
+import { Ahead } from "./quarters/ahead.ts";
 import { circular } from "./quarters/circle.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import type { BuildDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
@@ -16,13 +16,13 @@ import type { Act, Study } from "../act/option.ts";
 import { type Steps } from "../act/steps.ts";
 import { growCost, kindOf, unitsOf } from "../../growing/lookup.ts";
 import { addStacks } from "../act/stacks.ts";
-import { type Way, chain, gatesOfBuild, gatesOf, waysTo } from "./gates.ts";
+import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
 import { growMissing } from "../../growing/pay.ts";
 
 /** Blocks given back that are remembered. */
 const LOST = 50;
 
-export class Quarters extends Next {
+export class Quarters extends Ahead {
   /**
    * One more unit among `ways`, the best first. `most`: quarters of one sort, at most. `near`: rather beside this place. Null: no way in this age.
    */
@@ -36,13 +36,15 @@ export class Quarters extends Next {
     let wait: Act | null = null, study: Study | null = null, dear: Act | null = null, rise: Act | null = null, unsure: Act | null = null;
     const live = ways.filter((w) => gatesOf(p, w)?.length === 0);
     // where there is something to take; when there are quarters enough, wherever the kind has room
-    const all = live.flatMap((w) => this.of(w.grow.id).filter((q) => !p.land.beyond(q) && !this.dark(q, w.kind)).map((q) => ({ w, q }))), full = live.every((w) => this.of(w.grow.id).length >= most);
-    const stands = all.some(({ w, q }) => this.fed(q, w.kind)) || !full || live.some((w) => w.kind.near === "ore") ? all.filter(({ w, q }) => this.fed(q, w.kind)) : all.filter(({ w, q }) => !this.bare(q, w.kind));
+    const all = live.flatMap((w) => this.of(w.grow.id).filter((q) => !p.land.beyond(q) && !this.dark(q, w.kind)).map((q) => ({ w, q })));
+    const full = live.every((w) => this.of(w.grow.id).length >= most);
+    const fed = ({ w, q }: { w: Way; q: Placed }) => this.fed(q, w.kind);
+    const stands = all.some(fed) || !full || live.some((w) => w.kind.near === "ore") ? all.filter(fed) : all.filter(({ w, q }) => !this.bare(q, w.kind));
     const ready = stands.filter(({ q }) => q.built && q.grow!.grown.length);
     for (const { w, q } of stands) if (!ready.some((r) => r.q === q)) wait ??= { do: "wait", what: `${w.grow.id} stands` };
     // many more are wanted: one more quarter rather than to wait, unless one has just been founded
     const surge = most >= HABITS.lever.surge, fresh = stands.length > ready.length || ready.some(({ q }) => this.units(q) < 3);
-    const busy = ({ q }: { q: Placed }) => (q.grow!.order?.units ?? []).reduce((n, u) => n + u.n, 0) >= HABITS.lever.queue;
+    const busy = ({ q }: { q: Placed }) => this.ordered(q) >= HABITS.lever.queue;
     // the quarters that have the branch of the piece first, then those with none: no second branch at random
     const apart = ({ w, q }: { w: Way; q: Placed }) => {
       const taken = this.room(q).quarter?.branches?.taken;
@@ -99,12 +101,15 @@ export class Quarters extends Next {
       if (mine.some((q) => p.land.beyond(q) && this.enough(q, w.kind.id))) continue;
       // its quarter makes no power: the current is brought to those that stand (lever/power.ts), one more would stand in the dark too
       if (mine.length && mine.every((q) => source(p, q, w.kind) === "dark")) continue;
-      const closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && (this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind))));
+      const useless = (q: Placed) => this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind));
+      const closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && useless(q));
       // the camps that stand only wait for a level nobody can pay: one more, once the last has grown a little
       const spread = camps && !!later && w.grow.grows!.family === "harvest" && mine.length < 2 * HABITS.lever.quarterSorts && mine.every((q) => this.units(q) >= 4);
       // the cap never closes the last way to an awaited trade
       const last = closed && this.wanted.has(w.kind.gives?.work?.build ?? "") && !mine.some((q) => this.accepts(q, w.kind.id));
-      if (!spread && !last && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? HABITS.lever.mineQuarters : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * HABITS.lever.quarterSorts : HABITS.lever.quarterSorts) : most)) continue;
+      const awaited = this.wanted.has(w.kind.gives?.work?.build ?? ""), sorts = HABITS.lever.quarterSorts;
+      const cap = closed ? Math.max(most, w.kind.near === "ore" ? HABITS.lever.mineQuarters : awaited ? 2 * sorts : sorts) : most;
+      if (!spread && !last && mine.length >= cap) continue;
       // no place for one a moment ago: what those that stand can do, a level that waits for its price, is worth more
       if (later && this.missed?.({ what: w.grow.id, item: this.takes(w.kind)?.item })) continue;
       // homes in a young city: beside those who walk the most
@@ -120,38 +125,6 @@ export class Quarters extends Next {
     const price = (g: UnlockDef[]) => g.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);
     gated.sort((a, b) => price(a) - price(b));
     return gated[0] ? { do: "study", gates: gated[0] } : study;
-  }
-
-  /** Workshops looked at before the one asked for, in this search (no circle). */
-  private readonly sought = new Set<string>();
-
-  /**
-   * Of the workshops wanted and made nowhere yet, the one this one waits for first: what it makes is in its price or
-   * in what it eats, directly or not, and its own price can be had now.
-   */
-  private ahead(ways: Way[], near?: Point): Act | null {
-    const { p } = this, build = ways[0]?.kind.gives?.work?.build;
-    if (!build || !this.wanted.has(build)) return null;
-    const seen = new Set<string>(), made = (def: BuildDef, id: string) => def.extractor?.item === id || !!def.workshop?.out.some((c) => c.id === id);
-    const stands = (id: string) => p.s.placed.some((q) => q.build === id || (!!q.grow && [...q.grow.done, ...q.grow.order?.units ?? []].some((u) => kindOf(p.def(q.build).grows!, u.kind)?.gives?.work?.build === id)));
-    const look = (items: string[]): Act | null => {
-      for (const id of items) {
-        if (seen.has(id)) continue;
-        seen.add(id);
-        const makers = p.rules.builds.filter((d) => made(d, id)), there = makers.filter((d) => stands(d.id));
-        for (const d of there.length ? [] : makers.filter((d) => this.wanted.has(d.id) && !this.sought.has(d.id))) {
-          this.sought.add(build);
-          const act = this.more(waysTo(p.rules, d), 1, near);
-          this.sought.delete(build);
-          // (a new quarter that found no place lately holds nobody back: the one asked for is ordered meanwhile)
-          if (act?.do === "pay" && !p.lacks(act.cost) && !(act.sort === "quarter" && this.missed?.(act))) return act;
-        }
-        const deeper = look(there.flatMap((d) => d.workshop?.in.map((c) => c.id) ?? []));
-        if (deeper) return deeper;
-      }
-      return null;
-    };
-    return look([...ways[0].kind.cost, ...p.def(build).workshop?.in ?? []].map((c) => c.id));
   }
 
   /** Where a new quarter is wanted when nothing else says it. */
@@ -184,7 +157,10 @@ export class Quarters extends Next {
     return n > 0 && (!this.p.land.beyond(q) || n < HABITS.lever.hamletPosts || !served(this.p.s).has(q.id));
   }
 
-  /** A new quarter; `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre; `lit`: in reach of one of these poles, or nowhere. */
+  /**
+   * A new quarter. `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre;
+   * `lit`: in reach of one of these poles, or nowhere.
+   */
   place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"]): Act {
     const { p } = this, cost = p.cost(def);
     // a quarter of mines comes with its mine: one price, one order

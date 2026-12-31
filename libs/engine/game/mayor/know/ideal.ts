@@ -36,7 +36,7 @@ export interface Share {
   source: Source;
 }
 
-export interface Ideal {
+interface Ideal {
   /** Minutes it takes with these people, all at work and none waiting. */
   minutes: number;
   /** Minutes of one person, all together. */
@@ -159,7 +159,7 @@ export function idealOf(wants: Stack[], ask: Ask): Ideal {
   return { minutes, work, shares };
 }
 
-export interface Ahead {
+interface Ahead {
   item: string;
   source: Source;
   /** Pieces to make for all the goals, what is held taken off. */
@@ -177,7 +177,7 @@ export interface Ahead {
   use: number;
 }
 
-export interface Sequence {
+interface Sequence {
   /** Minutes from now when each goal is reached, at the pace of the town. */
   ends: number[];
   items: Map<string, Ahead>;

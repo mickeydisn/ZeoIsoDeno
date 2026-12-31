@@ -1,4 +1,4 @@
-# The mayor of the simulations (`Brain`)
+# The mayor (`Brain`), in the game and in simulations
 
 The floors; each folder reads only those before it, but `act` and `place`, which serve them all.
 

@@ -10,7 +10,7 @@ import { tileKey } from "../../roads/field.ts";
 import { growShape, growStamp } from "../../quarters/ground.ts";
 import { EDGE, kindsOf, landReader } from "./atlas_read.ts";
 import type { Plant, Sight } from "./sight.ts";
-import type { GameState, Point, Rules } from "../../types.ts";
+import type { GameState, Rules } from "../../types.ts";
 
 export interface RobotWorld extends Sight {
   /** How many plants give `item` within `r` tiles (all of them, taken or not). */
