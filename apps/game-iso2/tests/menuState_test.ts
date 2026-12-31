@@ -1,9 +1,9 @@
 /** The logic of the head menu and of its controller, without a browser. */
 import { assertEquals } from "@std/assert";
-import * as S from "../web/js/menu/head/state.ts";
-import type { HeadMenu, MenuTab } from "../web/js/menu/head/types.ts";
-import { BrushMemory } from "../web/js/control/brushMemory.ts";
-import { toolController } from "../web/js/control/toolController.ts";
+import * as S from "../web/js/page/menu/head/state.ts";
+import type { HeadMenu, MenuTab } from "../web/js/page/menu/head/types.ts";
+import { BrushMemory } from "../web/js/page/control/brushMemory.ts";
+import { toolController } from "../web/js/page/control/toolController.ts";
 
 const size = { id: "brushSize", type: "range" as const, min: 1, max: 10, default: 1 };
 const tabs: MenuTab[] = [

@@ -11,7 +11,7 @@ import { bar, button, cols, figure, note, row, say, stack, title } from "../../.
 import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../../../../libs/web/gameUi/research/ageProgress.ts";
 import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
-import { choiceArt, showChoice } from "../dialogs/choiceArt.ts";
+import { choiceArt, showChoice } from "../story/choiceArt.ts";
 import { free, Keeper, num, type Town } from "./common.ts";
 import { type Action, doingNow, rankView, townSummary } from "./model.ts";
 import { townFigures } from "./peopleModel.ts";

@@ -10,7 +10,7 @@ import { GameIso } from "../web/js/play/gameIso.ts";
 import { isoRules } from "../web/js/play/land/isoRules.ts";
 import { WaysTool } from "../web/js/play/hand/waysTool.ts";
 import { IsoHud } from "../web/js/ui/isoHud.ts";
-import { IsoWindows } from "../web/js/ui/windows/isoWindows.ts";
+import { IsoWindows } from "../web/js/ui/shell/isoWindows.ts";
 import { El } from "./stand_in_page.ts";
 
 const rules = isoRules(checkRules(JSON.parse(await readGameText())).rules);

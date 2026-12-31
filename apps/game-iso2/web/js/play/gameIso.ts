@@ -30,7 +30,7 @@ import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
 import { monoMarks } from "./hand/monoMarks.ts";
 import type { ShellHost } from "../ui/types.ts";
-import { IsoWindows } from "../ui/windows/isoWindows.ts";
+import { IsoWindows } from "../ui/shell/isoWindows.ts";
 import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./speed/niceEffects.ts";
 import { listenBrush, listenChoice, listenFlag, listenMono, listenOutpost, listenStation } from "./hand/gameListeners.ts";
 import { editButtons, handButtons, highRefused, monoButtons, wayButtons } from "./hand/handButtons.ts";

@@ -9,7 +9,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { plural } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, clock, morph } from "../shell/steady.ts";
-import type { Frames } from "../windows/frames.ts";
+import type { Frames } from "../shell/frames.ts";
 import type { StationPlace } from "../../play/things/stationPlace.ts";
 import type { TrainsShown } from "../types.ts";
 import { depotView } from "./depotView.ts";

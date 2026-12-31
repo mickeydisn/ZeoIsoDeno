@@ -7,7 +7,7 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Mono, MonoTrain } from "../../../libs/engine/game/mono/types.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { doing } from "../web/js/ui/trains/shared.ts";
 import { MonoWindow, type TrainsAt } from "../web/js/ui/trains/trainsWindow.ts";
 import { El, page } from "./stand_in_page.ts";

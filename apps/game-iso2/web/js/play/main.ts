@@ -24,7 +24,7 @@ import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../../../libs/web
 import { fetchJson } from "../../../../../libs/web/http.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
-import { initTooltips } from "../hud/tooltip.ts";
+import { initTooltips } from "../page/hud/tooltip.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";

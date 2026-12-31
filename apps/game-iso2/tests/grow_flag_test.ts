@@ -9,7 +9,7 @@ import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts"
 import { GrowFlag } from "../../../iso-game/page/growFlag.ts";
 import { footLift } from "../web/js/play/network/climb.ts";
 import { levelAt } from "../web/js/play/network/geo.ts";
-import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readOldHousesText())).rules;

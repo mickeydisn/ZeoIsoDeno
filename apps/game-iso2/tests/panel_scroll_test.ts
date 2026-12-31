@@ -6,7 +6,7 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import { partBuild } from "../../../libs/engine/game/work/tableWork.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { anchor, morph } from "../web/js/ui/shell/steady.ts";
 import { El, page } from "./stand_in_page.ts";
 

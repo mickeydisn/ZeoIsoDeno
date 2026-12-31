@@ -6,7 +6,7 @@ import type { Citizen, GameState, Placed, Stack } from "../../../libs/engine/gam
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { Tips } from "../../../libs/web/gameUi/play/screen/tips.ts";
 import { Gather } from "../../../libs/web/gameUi/play/tools/gather.ts";
-import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
+import { BuildingDialog } from "../web/js/ui/building/buildingDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

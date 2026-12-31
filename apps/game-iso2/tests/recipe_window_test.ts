@@ -5,7 +5,7 @@ import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { partBuild, tableBuilds } from "../../../libs/engine/game/work/tableWork.ts";
 import type { BuildConfSet, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
+import { BuildingDialog } from "../web/js/ui/building/buildingDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

@@ -60,7 +60,7 @@ function codeMap(a: Audit): string {
   const rows = [...dirs].sort((x, y) => y[1].lines - x[1].lines).map(([dir, d]) =>
     `<tr><td>${esc(short(dir + "/"))}</td><td>${d.files}</td><td><span class="bar" style="width:${Math.round(d.lines / max * 100)}%"></span>${n(d.lines)}</td><td>${[...d.panels].map((id) => `<a href="#p-${id}">${esc(a.panels.find((p) => p.id === id)!.name)}</a>`).join(", ")}</td></tr>`);
   const shared = [...users].filter(([f]) => a.code.ui.has(f) && !APART.test(f)).sort((x, y) => y[1] - x[1]).slice(0, 12);
-  return `<p>Deux dossiers : <b>gameUi/</b> (fenêtres et menus partagés, avec le kit et theme.css dans ${esc(short(KIT))}) et <b>game-iso2/</b> (l'écran du jeu : <code>ui/isoHud.ts</code> assemble tout, <code>ui/windows/frames.ts</code> porte les fenêtres).</p>
+  return `<p>Deux dossiers : <b>gameUi/</b> (fenêtres et menus partagés, avec le kit et theme.css dans ${esc(short(KIT))}) et <b>game-iso2/</b> (l'écran du jeu : <code>ui/isoHud.ts</code> assemble tout, <code>ui/shell/frames.ts</code> porte les fenêtres ; le mode création est dans <code>page/</code>).</p>
 <div class="scroll"><table><tr><th>Dossier</th><th>Fichiers</th><th>Lignes</th><th>Panneaux</th></tr>${rows.join("")}</table></div>
 <details><summary>Les fichiers les plus réutilisés</summary><ul>${shared.map(([f, k]) => `<li>${link(f)} <small>importé ${k} fois</small></li>`).join("")}</ul></details>`;
 }

@@ -5,7 +5,7 @@ import type { DayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, grow, note, row, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
-import type { Frames } from "../windows/frames.ts";
+import type { Frames } from "../shell/frames.ts";
 import { dayParts, hourShort, nextPart, PART_NAME, partNow } from "./dayModel.ts";
 
 const share = (hour: number): string => `${(hour / 24 * 100).toFixed(2)}%`;

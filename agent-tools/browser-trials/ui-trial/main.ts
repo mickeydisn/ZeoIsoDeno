@@ -24,11 +24,11 @@ import { GameSession, saveKey, type Store } from "../../../libs/web/gameUi/games
 import { actionOf, keyName, liveKeys } from "../../../libs/web/gameUi/games/settings.ts";
 import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
 import { TutorialView } from "../../../libs/web/gameUi/messages/tutorialView.ts";
-import { initTooltips } from "../../../apps/game-iso2/web/js/hud/tooltip.ts";
+import { initTooltips } from "../../../apps/game-iso2/web/js/page/hud/tooltip.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { IsoHud } from "../../../apps/game-iso2/web/js/ui/isoHud.ts";
 import type { HandButton } from "../../../apps/game-iso2/web/js/ui/types.ts";
-import { IsoWindows } from "../../../apps/game-iso2/web/js/ui/windows/isoWindows.ts";
+import { IsoWindows } from "../../../apps/game-iso2/web/js/ui/shell/isoWindows.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";

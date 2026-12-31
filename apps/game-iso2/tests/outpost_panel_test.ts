@@ -5,9 +5,9 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { OutpostDialog } from "../web/js/ui/dialogs/outpostDialog.ts";
-import type { GrowView } from "../web/js/ui/dialogs/growView.ts";
-import { tradeTab } from "../web/js/ui/dialogs/tradeTab.ts";
+import { OutpostDialog } from "../web/js/ui/outpost/outpostDialog.ts";
+import type { GrowView } from "../web/js/ui/quarter/growView.ts";
+import { tradeTab } from "../web/js/ui/quarter/tradeTab.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

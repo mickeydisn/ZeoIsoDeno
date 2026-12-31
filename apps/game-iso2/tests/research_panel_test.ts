@@ -8,7 +8,7 @@ import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { hasWindow } from "../../../libs/web/gameUi/windows/machine.ts";
 import { researchPanel } from "../../../libs/web/gameUi/research/window/researchPanel.ts";
-import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;

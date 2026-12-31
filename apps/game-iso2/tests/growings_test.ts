@@ -3,7 +3,7 @@ import type { BuildingConfig } from "../../../libs/engine/generator/building/typ
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { Growings } from "../../../iso-game/page/growings.ts";
 import type { MarkGrowth, SceneMark, SceneSprite } from "../../../iso-game/protocol/scene.ts";
-import { addUnit, dropUnit } from "../web/js/ui/dialogs/growOrder.ts";
+import { addUnit, dropUnit } from "../web/js/ui/quarter/growOrder.ts";
 
 const cfg = { id: "c", startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "house_x" }] }] }, { name: "b", face: [], variants: [{ assets: [{ key: "house_y" }] }] }], listFaceKey: [], layers: {} } as unknown as BuildingConfig;
 const state = (n: number, cuts = 0, at = 0) => ({

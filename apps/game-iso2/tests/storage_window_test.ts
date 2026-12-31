@@ -6,9 +6,9 @@ import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
-import { filtersTab } from "../web/js/ui/dialogs/filtersTab.ts";
-import { inventoryTab } from "../web/js/ui/dialogs/inventoryTab.ts";
-import { newUi, type Win } from "../web/js/ui/dialogs/win.ts";
+import { filtersTab } from "../web/js/ui/quarter/filtersTab.ts";
+import { inventoryTab } from "../web/js/ui/quarter/inventoryTab.ts";
+import { newUi, type Win } from "../web/js/ui/parts/win.ts";
 import type { BuildDef, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { El, page } from "./stand_in_page.ts";
 

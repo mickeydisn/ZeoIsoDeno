@@ -1,6 +1,6 @@
 /**
  * Every event the worker sends to the web app (`ctx.emit`), checked against `ToScreen`. The web app implements
- * `ScreenHandlers` (apps/game-iso2/web/js/screen/): a missing handler is a type error there.
+ * `ScreenHandlers` (apps/game-iso2/web/js/page/screen/): a missing handler is a type error there.
  */
 import type { Inventory, ItemsBox, Potion, TileInfo } from "./types.ts";
 import type { Inspected } from "./types.ts";

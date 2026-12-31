@@ -10,7 +10,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { cap, cls, fold, grow, note, plural } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { showChoice } from "../dialogs/choiceArt.ts";
+import { showChoice } from "../story/choiceArt.ts";
 import type { Say } from "../types.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
 

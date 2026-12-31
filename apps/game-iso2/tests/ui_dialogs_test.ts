@@ -1,6 +1,6 @@
 /** Where the dialogs go: whole on the screen, side by side when they fit, one at a time on a phone. */
 import { assert, assertEquals } from "@std/assert";
-import { type Box, inside, isSmall, placeNew } from "../web/js/ui/windows/place.ts";
+import { type Box, inside, isSmall, placeNew } from "../web/js/ui/shell/place.ts";
 
 const AREA: Box = { x: 8, y: 78, w: 1264, h: 480 };
 const whole = (b: Box, a: Box) => b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h;

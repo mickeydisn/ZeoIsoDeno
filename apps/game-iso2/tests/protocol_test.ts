@@ -10,7 +10,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, resolve } from "jsr:@std/path@1";
 import { indexGameHandler } from "@iso-game/handlers/handlers.ts";
-import { indexScreenHandler } from "../web/js/screen/index.ts";
+import { indexScreenHandler } from "../web/js/page/screen/index.ts";
 
 const ROOT = resolve(dirname(fromFileUrl(import.meta.url)), "../../..");
 const ENGINE = join(ROOT, "iso-game");

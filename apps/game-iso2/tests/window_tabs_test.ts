@@ -10,8 +10,8 @@ import { partBuild } from "../../../libs/engine/game/work/tableWork.ts";
 import type { Action, BuildConfSet, Citizen, GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readOldHousesText } from "../../../libs/engine/game/tests/oldHouses.ts";
 import { GrowChoice } from "../web/js/play/growing/growChoice.ts";
-import { BuildingDialog } from "../web/js/ui/dialogs/buildingDialog.ts";
-import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { BuildingDialog } from "../web/js/ui/building/buildingDialog.ts";
+import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const real = checkRules(JSON.parse(await readOldHousesText())).rules;

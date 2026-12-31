@@ -4,7 +4,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { ACTION_REGISTRY } from "@iso-game/protocol/index.ts";
-import { effectName, fieldName } from "../web/js/menu/dialogs/potion/effectWords.ts";
+import { effectName, fieldName } from "../web/js/page/menu/dialogs/potion/effectWords.ts";
 import { ICON_NAMES } from "../../../libs/web/gameUi/kit/icons.ts";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
 
@@ -147,7 +147,7 @@ Deno.test("texts: every effect of a potion and every setting has its French name
 });
 
 /** The menus, the HUD and the UI, all their files: the texts test above does not reach every one of them (the trial and the create mode). */
-const MENU_DIRS = ["js/menu/", "js/hud/", "js/ui/"];
+const MENU_DIRS = ["js/page/", "js/ui/"];
 
 function* sources(dir: URL): Generator<URL> {
   for (const e of Deno.readDirSync(dir)) {
