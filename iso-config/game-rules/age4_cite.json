@@ -1811,18 +1811,6 @@
       "deco": "seat"
     },
     {
-      "id": "deco_haie",
-      "name": "Haie fleurie",
-      "building": "deco_haie",
-      "look": "deco_haie",
-      "role": "decor",
-      "age": 4,
-      "seconds": 3,
-      "cost": [{ "id": "fiber", "n": 5 }],
-      "appeal": 1,
-      "deco": "plant"
-    },
-    {
       "id": "deco_rosier",
       "name": "Rosier",
       "building": "deco_rosier",

@@ -18,7 +18,6 @@ const FLAGS: Record<string, [number, number, number][]> = {
 
 /** Thin things lost on the grass: how much wider and taller they are drawn. */
 const BIGGER: Record<string, [number, number]> = {
-  mur_age1: [1, 1.4], mur_age2: [1, 1.4], mur_age3: [1, 1.4], mur_age4: [1, 1.4], mur_age5: [1, 1.4],
   bourgade_fence: [1, 1.4], lampadaire: [1.3, 1.15], poteau: [1.3, 1.1],
 };
 /** How much brighter they are painted. The three channels grow together, so the saturation stays. */

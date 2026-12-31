@@ -3064,7 +3064,7 @@
     {
       "id": "cloture",
       "name": "La barrière d’enclos",
-      "text": "Bien gardées, les bêtes d’à côté donnent 20 % de plus.",
+      "text": "Une barrière à ajouter à ta Ferme : ses bêtes donnent 20 % de plus.",
       "cost": [{ "id": "bark", "n": 2 }, { "id": "tablet", "n": 1 }],
       "needs": ["elevage"],
       "age": 2,

@@ -81,7 +81,7 @@ Deno.test("each type of building has its tabs: what it does, how it is set, how 
     pen_goat: ["Travail", "Bêtes", "Bâtir ici"],
     beltarm: ["Réglages", "Bâtir ici"],
     // one tab: no tab bar
-    mur: [],
+    banc: [],
   };
   for (const [build, names] of Object.entries(expected)) assertEquals(tabsOf(build), names, build);
   assertEquals(tabsOf("grow_craft2", "carpenter"), ["Ateliers", "Bâtir ici"], "craft2");
@@ -287,7 +287,7 @@ Deno.test("demolish: « Annuler » takes it back, closing the window sends it at
 });
 
 Deno.test("demolish a classic building: one card, 3 s to cancel, closing sends it", () => {
-  const t = open(placed(5, "mur"));
+  const t = open(placed(5, "banc"));
   const d = t.d as BuildingDialog, timers: (() => void)[] = [];
   d.wait.later = (f) => timers.push(f);
   d.open(5);

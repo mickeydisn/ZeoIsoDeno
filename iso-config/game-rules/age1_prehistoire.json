@@ -965,18 +965,6 @@
       "hidden": true
     },
     {
-      "id": "mur",
-      "name": "Mur",
-      "building": "mur_age1",
-      "look": "mur_age1",
-      "role": "decor",
-      "age": 1,
-      "seconds": 3,
-      "cost": [{ "id": "wood", "n": 3 }],
-      "appeal": 1,
-      "hidden": true
-    },
-    {
       "id": "banc",
       "tags": ["garden"],
       "name": "Banc",

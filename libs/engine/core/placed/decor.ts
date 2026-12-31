@@ -90,7 +90,6 @@ export const DECOR: DecorSpec[] = [
   row("massif_rouge", "Massif rouge", "Red flowers", "homes", tile("plants3", 2)),
   row("lavande", "Lavande", "Lavender", "research", tile("plants3", 1)),
   row("topiaire", "Arbre taillé", "Clipped tree", "research", tile("plants3", 0)),
-  row("haie", "Haie fleurie", "Flowered hedge", "research", tile("plants4", 2)),
   row("rosier", "Rosier", "Rose bush", "research", tile("plants4", 1)),
   row("vasque_fleurs", "Vasque de roses", "Rose urn", "research", tile("thing4", 2)),
   row("parterre", "Parterre de fleurs", "Flower bed", "homes", tile("plants5", 1)),

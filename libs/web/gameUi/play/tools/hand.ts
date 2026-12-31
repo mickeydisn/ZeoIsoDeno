@@ -12,7 +12,6 @@ import type { Action, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { clip, hasSettings, pasteSet } from "../../build/copyConf.ts";
 import { afterPlace, type Help } from "../../build/extend.ts";
 import type { GameSession } from "../../games/session.ts";
-import { LINED, lineTiles } from "../../paths/trails.ts";
 import { earthBack, History, type LaidLine, type Piece } from "../../paths/undo.ts";
 import { hovered, type HudView, type PlayContext } from "../context.ts";
 import { tilesAround } from "./tiles.ts";
@@ -41,8 +40,8 @@ export class Hand {
   /** The free place shown when the one under the mouse is taken. */
   private beside: PlaceAction | null = null;
   private note = "";
-  /** What the button still held down placed: one building, or a line of wall that ends at `last`; `keep`: the hand stays full. */
-  private placed: { pieces: Piece[]; last: Point; keep: boolean } | null = null;
+  /** What the button still held down placed; `keep`: the hand stays full. */
+  private placed: { piece: Piece; keep: boolean } | null = null;
   private ghostKey = "";
   private quarter: QuarterId | null = null;
   /** The monument clicked once to be taken down. */
@@ -165,7 +164,7 @@ export class Hand {
     if (this.tool.kind === "build" && this.tool.move !== undefined) return this.move(this.tool.move);
     const beside = this.beside, a = beside ?? this.placing(), piece = a?.type === "place" ? this.place(a) : null;
     // one set beside the mouse, on the free place shown, leaves the hand full
-    if (piece && !beside && this.tool?.kind === "build") this.placed = { pieces: [piece], last: a!.cells![0], keep };
+    if (piece && !beside && this.tool?.kind === "build") this.placed = { piece, keep };
   }
 
   private move(id: number): void {
@@ -179,22 +178,12 @@ export class Hand {
     this.set(null);
   }
 
-  /** A wall, a fence or a hedge: each tile between the last one and the mouse gets one, and the hand stays full. */
-  private layLine(line: NonNullable<Hand["placed"]>, build: string, tile: Point): void {
-    if (tile.x === line.last.x && tile.y === line.last.y) return;
-    for (const c of lineTiles(line.last, tile).slice(1)) {
-      const piece = this.place({ type: "place", build, x: c.x, y: c.y, r: this.turn, cells: [c] });
-      if (piece) line.pieces.push(piece);
-    }
-    line.last = tile, line.keep = true;
-  }
-
   /** The button is let go: the building and the path that joins it are undone together; the hand empties unless Shift was held. */
   release(): void {
     const placed = this.placed;
     if (!placed) return;
     this.placed = null;
-    this.history.record({ kind: "made", pieces: placed.pieces });
+    this.history.record({ kind: "made", pieces: [placed.piece] });
     for (const line of this.joined.splice(0)) this.history.record({ kind: "made", pieces: [], line });
     if (!placed.keep) this.set(null);
   }
@@ -255,7 +244,6 @@ export class Hand {
   update(rules: Rules, s: GameSession): void {
     const t = this.tool!, { aim, route, scene } = this.play, { x: mx, y: my } = this.play.pointer, hud = this.hud;
     if (t.kind === "path") return route.update(rules, s, hud, aim.tile, mx, my);
-    if (this.placed && aim.tile && LINED.has(t.id)) this.layLine(this.placed, t.id, aim.tile);
     const a = this.placing();
     if (!a) {
       scene.draw.ghost(null);

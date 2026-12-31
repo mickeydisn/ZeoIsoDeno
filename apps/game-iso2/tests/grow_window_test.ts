@@ -270,7 +270,7 @@ Deno.test("a storage, a home, a craft and a classic building in detail", () => {
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const v = { s, rules }, p = { id: 1, build: "carpenter", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null } as Placed;
   assertEquals(levelLines(v, p, 2).map((l) => l.text), ["12 → 15 planche/min"]);
-  const into = intoLines(v, p, rules.builds.find((b) => b.id === "mur")!);
+  const into = intoLines(v, p, rules.builds.find((b) => b.id === "banc")!);
   assert(into.some((l) => l.text === "− 2 places de travail"), JSON.stringify(into));
   assertEquals(kindGains(v, rules.builds.find((b) => b.id === "grow_home1")!, rules.builds.find((b) => b.id === "grow_home1")!.grows!.kinds.find((k) => k.id === "thing1")!, 0).map((g) => g.text), ["Décor"]);
 });

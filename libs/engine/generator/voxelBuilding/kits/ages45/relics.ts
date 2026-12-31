@@ -1,12 +1,11 @@
 /**
  * What the capsule and the old people left behind (a half buried piece of hull, a ruin, a grotto) and the
- * short decoration walls, one in the look of each of the ages 1 to 5 (kit "ages").
+ * torch post (kit "ages").
  */
 import type { Primitive } from "../../../../asset/voxelEnv/types.ts";
-import { wallBeams } from "../village/bourg.ts";
 import { rock, rod } from "../camp/camp.ts";
-import { box, cyl, ground, post, trunk } from "../drawing/hameauOutils.ts";
-import { type AgePiece, hangingLamp, stoneBlock } from "../drawing/ageTools.ts";
+import { box, cyl, ground, post } from "../drawing/hameauOutils.ts";
+import { type AgePiece } from "../drawing/ageTools.ts";
 
 /** A capsule part half buried in a crater, 1 x 1: white plates, an orange stripe, a broken pipe. */
 const epavePiece: AgePiece = (rng) => {
@@ -45,46 +44,6 @@ const grotte: AgePiece = (rng) => {
   return out;
 };
 
-/** Age 1 wall: pointed stakes tied with a band of hide. */
-const murAge1: AgePiece = (rng) => {
-  const out: Primitive[] = [...ground("earth", 0.46, 1, 0.45, 811)];
-  for (let i = 0; i < 6; i++) {
-    const x = -0.4 + i * 0.16, h = 0.45 + rng() * 0.12;
-    out.push(post(x, 0, h, 0.065, i % 2 ? "log" : "logB", 6), cyl("logCut", 0.065, 0.1, x, 0, h, 6, 0.005));
-  }
-  out.push(box("hide", 0.95, 0.16, 0.08, 0, 0, 0.3));
-  return out;
-};
-
-/** Age 2 wall: three crossed logs between two posts. */
-const murAge2: AgePiece = () => {
-  const out: Primitive[] = [...ground("earth", 0.46, 1, 0.45, 812)];
-  for (let i = 0; i < 3; i++) out.push(...trunk([-0.49, 0, 0.09 + i * 0.15], [0.49, 0, 0.09 + i * 0.15], 0.085, i % 2 ? "log" : "logC", "logCut", 7));
-  for (const x of [-0.36, 0.36]) out.push(post(x, 0.11, 0.62, 0.055, "logB", 6), post(x, -0.11, 0.62, 0.055, "logB", 6), box("rope", 0.1, 0.3, 0.06, x, 0, 0.5));
-  return out;
-};
-
-/** Age 3 wall: pale plaster with dark beams under a small run of tiles. */
-const murAge3: AgePiece = () => [
-  box("stone", 1, 0.3, 0.14, 0, 0, 0), box("plaster", 0.98, 0.2, 0.42, 0, 0, 0.14),
-  ...wallBeams([-0.47, 0.1], [0.47, 0.1], [0, 1], 0.14, 0.42, 0.47), ...wallBeams([-0.47, -0.1], [0.47, -0.1], [0, -1], 0.14, 0.42, 0.47),
-  box("tile", 1, 0.19, 0.05, 0, 0.07, 0.56, 0, -0.5), box("tileB", 1, 0.19, 0.05, 0, -0.07, 0.56, 0, 0.5), box("tileRidge", 1, 0.07, 0.05, 0, 0, 0.6),
-];
-
-/** Age 4 wall: cut stone with battlements. */
-const murAge4: AgePiece = () => {
-  const out: Primitive[] = stoneBlock(-0.47, 0.47, -0.17, 0.17, 0.55);
-  for (const x of [-0.35, 0, 0.35]) out.push(box("cut", 0.24, 0.36, 0.18, x, 0, 0.55), box("cutTop", 0.26, 0.38, 0.04, x, 0, 0.73));
-  return out;
-};
-
-/** Age 5 wall: ochre adobe with lanterns on a rope. */
-const murAge5: AgePiece = () => [
-  ...stoneBlock(-0.47, 0.47, -0.14, 0.14, 0.45, 0, "adobe"),
-  ...hangingLamp(-0.42, 0, 0.45, 0.5), ...hangingLamp(0.1, 0, 0.45, 0.5, "flagOchre"),
-  rod([-0.42, 0, 0.62], [0.42, 0, 0.62], 0.012, 0.012, "rope", 4),
-];
-
 /** Torch post 1 x 1, the street lamp of the wooden hamlet: a tall pole on stones, a burning basket. */
 const torchere: AgePiece = (rng) => {
   const out: Primitive[] = [...ground("earth", 0.4, 1, 1, 821)];
@@ -94,4 +53,4 @@ const torchere: AgePiece = (rng) => {
   return out;
 };
 
-export const RELICS: Record<string, AgePiece> = { epave_piece: epavePiece, ruine, grotte, mur_age1: murAge1, mur_age2: murAge2, mur_age3: murAge3, mur_age4: murAge4, mur_age5: murAge5, torchere };
+export const RELICS: Record<string, AgePiece> = { epave_piece: epavePiece, ruine, grotte, torchere };

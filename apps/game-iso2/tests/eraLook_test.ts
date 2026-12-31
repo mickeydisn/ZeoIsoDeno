@@ -6,11 +6,9 @@ import { camp } from "../../../libs/engine/game/tests/helpers.ts";
 
 const def = (id: string) => ({ id, building: "x" });
 
-Deno.test("the wall and the decorations take the look of the age, the rest keeps its own", () => {
-  assertEquals(eraModel(def("mur"), 3), "mur_age3");
-  assertEquals(eraModel(def("mur"), 9), "mur_age5", "no wall model after age 5");
+Deno.test("the decorations take the look of the age, the rest keeps its own", () => {
   assertEquals(eraModel(def("hut"), 3), "x");
-  for (const id of ["mur", "banc", "fontaine", "street_lamp"]) {
+  for (const id of ["banc", "fontaine", "street_lamp"]) {
     const models = new Set<string>();
     for (let age = 1; age <= 9; age++) models.add(eraModel(def(id), age));
     assert(models.size >= 3, id);
