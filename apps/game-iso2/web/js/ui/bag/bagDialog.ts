@@ -40,7 +40,11 @@ export class BagDialog {
   }
 
   open(page?: Page): void {
-    if (page) this.page = page;
+    if (page) {
+      this.page = page;
+      // sent here for something: nothing of the page is folded
+      if (page !== "ladder" && page !== "self") for (const r of this.rules.recipes) if (tabOf(r, this.rules) === page) this.unfolded.add(`${page}:${r.at}`);
+    }
     this.frames.open(ID, { title: "Ton sac", icon: "bag", size: "l", onClose: () => (this.key = "") });
     this.key = "";
     if (this.state) this.render(this.state);
