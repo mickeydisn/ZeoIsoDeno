@@ -50,8 +50,8 @@ const REPAIR: Record<string, string> = {
 };
 
 /** Causes that pass by themselves, or that nothing here can change. */
-const GREY = new Set(["seam_low", "seam_slow", "vein_empty", "enough_stock", "plants_regrow", "post_taken", "research_wait", "under_construction", "nothing_to_carry", "table_busy"]);
-const levelOf = (code: string): Level => GREY.has(code) ? "grey" : "orange";
+const GREY = new Set(["seam_low", "seam_slow", "vein_empty", "enough_stock", "plants_regrow", "post_taken", "research_wait", "under_construction", "nothing_to_carry", "table_busy", "grove_full", "plot_full"]);
+export const levelOf = (code: string): Level => GREY.has(code) ? "grey" : "orange";
 const RANK: Record<Level, number> = { red: 0, orange: 1, grey: 2 };
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -102,6 +102,12 @@ function peopleAlerts(s: GameState, rules: Rules): Alert[] {
 /** The cause without how to repair it. */
 const causeOf = (text: string) => text.split(" → ")[0].replace(/\.$/, "");
 
+/** The goods most missing, two at most: "Il manque : charbon, planche…". */
+function missingCause(goods: ReadonlyMap<string, number>): string {
+  const most = [...goods].sort((a, b) => b[1] - a[1]).map(([name]) => name.toLowerCase());
+  return `Il manque : ${most.slice(0, 2).join(", ")}${most.length > 2 ? "…" : ""}`;
+}
+
 /** In few words: the whole cause when every building says the same, else what comes before the thing each one names. */
 function shortCause(a: Alert, texts: ReadonlySet<string> | undefined): string {
   if (a.nobody) return "Personne au travail";
@@ -111,7 +117,7 @@ function shortCause(a: Alert, texts: ReadonlySet<string> | undefined): string {
 
 /** What each building of an alert says, the same ones counted together. Asked only for a line the player opened. */
 export function alertDetail(s: GameState, rules: Rules, say: Say, a: Alert): { name: string; why: string; n: number }[] {
-  const by = new Map<string, { name: string; why: string; n: number }>(), flows = flowsNow(s, rules).buildings, short = `${a.short} : `;
+  const by = new Map<string, { name: string; why: string; n: number }>(), flows = flowsNow(s, rules).buildings, short = `${a.short?.split(" : ")[0]} : `;
   for (const id of a.ids) {
     const p = s.placed.find((q) => q.id === id);
     if (!p) continue;
@@ -132,7 +138,7 @@ export function alertDetail(s: GameState, rules: Rules, say: Say, a: Alert): { n
 
 /** Les alertes du moment : les plus graves d'abord, puis par nombre de bâtiments. `all`: every one of them, with its short cause. */
 export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } = {}): Alert[] {
-  const texts = new Map<string, Set<string>>();
+  const texts = new Map<string, Set<string>>(), goods = new Map<string, number>();
   const by = new Map<string, Alert>();
   const full = depotsFull(s, rules);
   for (const f of flowsNow(s, rules).buildings) {
@@ -141,6 +147,8 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
     if (!look || (look.mood !== "stuck" && look.mood !== "wait") || !f.why) continue;
     const nobody = NOBODY.has(f.why.code), cause = nobody ? "nobody" : f.why.code, a = by.get(cause);
     if (all) texts.set(cause, (texts.get(cause) ?? new Set()).add(causeOf(sayWhy(say, f.why))));
+    const item = f.why.code === "input_empty" ? f.why.vars?.item : undefined;
+    if (item !== undefined) goods.set(String(item), (goods.get(String(item)) ?? 0) + 1);
     if (a) {
       a.ids.push(f.id);
       a.count++;
@@ -152,7 +160,7 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
   const posts = by.get("nobody");
   if (posts && posts.ids.length > 1) posts.text = `Personne au travail : ${posts.ids.length} postes`;
   for (const a of peopleAlerts(s, rules)) by.set(a.code, a);
-  if (all) for (const [cause, a] of by) a.short = shortCause(a, texts.get(cause));
+  if (all) for (const [cause, a] of by) a.short = cause === "input_empty" && goods.size ? missingCause(goods) : shortCause(a, texts.get(cause));
   const sorted = [...by.values()].sort((a, b) => RANK[a.level] - RANK[b.level] || b.count - a.count);
   return all ? sorted : sorted.slice(0, MAX_ALERTS);
 }

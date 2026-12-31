@@ -17,6 +17,8 @@ import { fixButton, type PartModel, partModel } from "./recipeLine.ts";
 
 /** Why this trade stands still, as its row says it; empty: it does not. */
 export const stoppedWhy = (m: PartModel): string => m.lines.find((l) => l.tone === "miss" && l.words)?.words ?? m.words;
+/** It stands still and the player can act: what only waits (a full plantation, a limit) does not count. */
+export const isStopped = (m: PartModel): boolean => !isOff(m.q) && !m.waits && !!stoppedWhy(m);
 
 interface State {
   text: string;
@@ -47,13 +49,18 @@ function stateOf(v: Win, parts: Placed[]): State {
   const { s, rules, p, def } = v;
   if (!p.built || p.grow && !p.grow.grown.length) return { text: "En chantier.", mood: "site" };
   const mine = parts.filter((q) => works(v, q)), models = mine.map((q) => partModel(v, q));
-  const stopped = models.filter((m) => !isOff(m.q) && stoppedWhy(m));
+  const stopped = models.filter(isStopped);
   if (stopped.length) {
     const fixOf = (m: PartModel): Repair | null => m.fix ?? m.lines.find((l) => l.fix)?.fix ?? null;
     const first = stopped.find(fixOf) ?? stopped[0], why = stoppedWhy(first), fix = fixOf(first);
     const many = stopped.length > 1 ? "métiers arrêtés" : "métier arrêté";
-    return { text: sentence(p.grow ? `${stopped.length} ${many} : ${lower(why)}` : why), mood: "stuck", action: fix ? fixButton(v, fix) : undefined };
+    // a reason is said for all only when they share it: else the others are counted
+    const others = stopped.filter((m) => stoppedWhy(m) !== why).length;
+    const more = others ? `, et ${others} ${others > 1 ? "autres" : "autre"}` : "";
+    return { text: sentence(p.grow ? `${stopped.length} ${many} : ${lower(why)}${more}` : why), mood: "stuck", action: fix ? fixButton(v, fix) : undefined };
   }
+  const waiting = models.find((m) => !isOff(m.q) && m.waits);
+  if (waiting) return { text: sentence(stoppedWhy(waiting) || "En attente"), mood: "wait" };
   if (def.role === "depot") {
     const held = p.store.reduce((n, x) => n + x.n, 0), room = capacityOf(def, p);
     if (room && held >= room) return { text: "La réserve est pleine.", mood: "stuck" };

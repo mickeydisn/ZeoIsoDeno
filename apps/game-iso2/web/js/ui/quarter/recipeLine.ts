@@ -11,6 +11,7 @@ import { tickedBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/types.ts";
 import { missingInput, outputRoom } from "@iso-engine/game/work/workshops.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
+import { levelOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { limitText } from "./growOrder.ts";
@@ -43,6 +44,8 @@ export interface PartModel {
   /** Said when it makes nothing that has a line (a school, a relay, a shop). */
   words: string;
   fix: Repair | null;
+  /** Its reason only waits (grey, as in the troubles): it is not stopped. */
+  waits: boolean;
   /** What it holds that no line shows: still to be taken. */
   left: Stack[];
 }
@@ -78,7 +81,7 @@ export function partModel(v: Win, q: Placed): PartModel {
   const fix = stuck && f?.why ? repairOf(s, rules, f, q) : null;
   if (blocked) blocked.fix = fix;
   const shown = new Set(lines.flatMap((l) => [l.out.id, ...l.by.map((o) => o.id)]));
-  return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
+  return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, waits: !nobody && !!why && levelOf(f!.why!.code) === "grey", left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
 }
 
 export function fixButton(v: Win, fix: Repair): HTMLElement {
