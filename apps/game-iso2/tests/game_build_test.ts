@@ -21,7 +21,8 @@ Deno.test("dismantle: the cost and the content come back; a lived-in hut and the
   const pile = s.placed[0].id;
   act({ type: "work", id: pile, dt: 10 });
   act({ type: "deposit", id: pile, item: "wood", n: 20 });
-  assertEquals(count(s.inventory, "wood"), 16);
+  const paid = rules.builds.find((b) => b.id === "woodpile")!.cost.find((c) => c.id === "wood")?.n ?? 0;
+  assertEquals(count(s.inventory, "wood"), 40 - paid - 20);
   assert(act({ type: "dismantle", id: pile }).some((e) => e.type === "dismantled"));
   assertEquals([count(s.inventory, "wood"), s.placed.length], [40, 0]);
 

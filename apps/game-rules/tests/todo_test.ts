@@ -58,7 +58,9 @@ Deno.test("to do: a table is told by its name, never by its id", () => {
   s.age = 3;
   for (const r of rules!.recipes.find((x) => x.out.id === "torch")!.in) s.inventory.slots.push({ id: r.id, n: 20 });
   s.unlocks = ["pont"];
-  assertEquals(todoOf(s, rules!, tell, 99, null, false).line, "Fabrique : Torche près de : Pierre plate");
+  const torch = rules!.recipes.find((x) => x.out.id === "torch")!;
+  const name = rules!.items.find((i) => i.id === "torch")!.name, table = rules!.builds.find((b) => b.id === torch.at)!.name;
+  assertEquals(todoOf(s, rules!, tell, 99, null, false).line, `Fabrique : ${name} près de : ${table}`);
 });
 
 Deno.test("tutorial: a step the land cannot give can be passed, the next ones follow", () => {

@@ -127,10 +127,12 @@ Deno.test("a hut becomes the first home where it stands, and keeps its people", 
   g.s.citizens = [10, 11].map((id) => ({ id, home: 500, job: null, x: 0, y: 0, phase: "idle", route: [] })) as unknown as GameState["citizens"];
   g.fill(50);
   g.act({ type: "move", x: 1, y: 0 });
+  const beds = bedsOf(g.s, rules, g.at(500), true);
   g.act({ type: "upgrade", id: 500, build: "grow_home1" });
   for (let i = 0; i < 20; i++) g.step();
   const p = g.at(500);
-  assertEquals([p.build, p.grow!.was, p.grow!.done, bedsOf(g.s, rules, p, true)], ["grow_home1", undefined, [{ kind: "hut", n: 1 }], 4]);
+  assertEquals([p.build, p.grow!.was, p.grow!.done], ["grow_home1", undefined, [{ kind: "hut", n: 1 }]]);
+  assert(bedsOf(g.s, rules, p, true) >= beds);
   assertEquals(g.s.citizens.filter((z) => z.home === 500).length, 2);
 });
 

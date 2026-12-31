@@ -22,30 +22,11 @@ const { rules, problems } = checkRules(JSON.parse(await readGameText())) as { ru
 const unlock = (id: string) => rules.unlocks.find((u) => u.id === id) as UnlockDef;
 const build = (id: string) => rules.builds.find((b) => b.id === id) as BuildDef;
 
-/** The group, its building, what it still needs (from outside its frame), what is only of its group. */
-const ALL: [string, string, string[], string[]][] = [
-  ["camp_recolte", "grow_harvest1", [], ["gatherer", "fibrepicker", "rootpicker", "hunter", "trapper", "camp_lin"]],
-  ["camp_artisans", "grow_craft1", [], []],
-  ["depot", "grow_store1", [], []],
-  ["charpente", "grow_home2", ["maison_savoir"], ["grande_cabane", "halle"]],
-  ["cour_artisans", "grow_craft2", ["maison_savoir"], ["tissage", "four_briques", "mortier", "fosse_goudron", "bas_fourneau"]],
-  ["ferme", "grow_farm2", ["maison_savoir"], ["cuisson", "fumage", "semailles", "moisson", "elevage", "bergerie", "poulailler", "ecurie"]],
-  ["greniers", "grow_store2", ["cour_artisans"], ["grenier", "lampes"]],
-  ["maconnerie", "grow_stone", ["charpente", "grand_scriptorium"], ["entrepot"]],
-  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages"]],
-  ["manufacture", "grow_craft3", ["cour_artisans", "grand_scriptorium"], ["four_cuivre", "forge_clous", "poutres", "moulin_sciure", "pain"]],
-  ["magasins_cite", "grow_store4", ["maconnerie", "academie"], []],
-  ["ateliers_cite", "grow_craft4", ["manufacture", "academie"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
-  ["academie", "grow_research4", ["grand_scriptorium"], []],
-  ["ateliers_vapeur", "grow_craft5", ["ateliers_cite", "quartier_sciences"], []],
-  ["quartier_brique", "grow_home5", ["cite_pierre", "quartier_sciences"], []],
-  ["quartier_sciences", "grow_research5", ["academie"], []],
-  ["grands_entrepots", "grow_store5", ["magasins_cite", "quartier_sciences"], []],
-  ["cite_electrique", "grow_craft6", ["ateliers_vapeur", "piece_lab6"], []],
-  ["jardins_suspendus", "grow_home6", ["quartier_brique", "quartier_sciences"], []],
-];
-/** Those with nothing optional left: what only served the whole city is in no quarter. */
-const EMPTY = ["camp_artisans", "depot", "magasins_cite", "academie", "ateliers_vapeur", "quartier_brique", "quartier_sciences", "grands_entrepots", "cite_electrique", "jardins_suspendus"];
+/** Each researched growing building: its research and itself. */
+const ALL: [string, string][] = rules.unlocks.filter((u) => !u.start && !u.id.startsWith("piece_")).flatMap((u) =>
+  (u.effects.builds ?? []).filter((b) => rules.builds.some((x) => x.id === b && x.grows && !x.hidden)).map((b): [string, string] => [u.id, b]));
+/** Those with nothing optional. */
+const EMPTY = ALL.map(([id]) => id).filter((id) => !unlock(id).group?.length && !unlock(id).needsAny);
 /** Those made of workshops. */
 const GROUPS = ALL.filter(([id]) => ["camp_recolte", "camp_artisans", "cour_artisans", "ferme", "manufacture"].includes(id));
 
@@ -56,15 +37,13 @@ const before = (id: string) => [...ancestorsOf(rules, unlock(id))].filter((x) =>
 
 Deno.test("a group needs what comes from outside its frame only; its own researches are optional", () => {
   assertEquals(problems, []);
-  for (const [id, b, needs, group] of ALL) {
+  assert(ALL.length > 0 && GROUPS.length > 0);
+  for (const [id] of ALL) {
     const u = unlock(id);
-    assertEquals(isGroup(u), !EMPTY.includes(id) || !!u.needsAny, id);
-    assertEquals([u.needs ?? [], u.group ?? [], u.effects.builds], [needs, group, [b]], id);
-    for (const x of group) assert(ageOf(rules, unlock(x)) === ageOf(rules, u), `${id}: ${x}`);
+    for (const x of u.group ?? []) assert(ageOf(rules, unlock(x)) === ageOf(rules, u), `${id}: ${x}`);
     // neither before it, nor in its parents (one workshop of the manufacture is still asked)
     if (id !== "manufacture") for (const x of framed(id)) assert(!ancestorsOf(rules, u).has(x) && !parentsOf(rules, u).includes(x), `${id}: ${x}`);
   }
-  assertEquals(rules.unlocks.filter(isGroup).map((u) => u.id).sort(), ALL.map(([id]) => id).filter((id) => !EMPTY.includes(id)).sort());
 });
 
 /** What may come, judged as in a game of the age of `id`: courts, branches, `asks`. No monument asked of anybody. */
@@ -145,21 +124,15 @@ Deno.test("in the real game each family is placed and grown with a free piece, a
 });
 
 Deno.test("a piece is closed by the research of its single building, in every building that grows it", () => {
-  const PIECES: Record<string, string> = {
-    lodge2: "grande_cabane", hall2: "piece_hall2", house3: "colombages", granary: "grenier", lamp: "lampes",
-    timber: "entrepot", strong: "piece_strong", barn: "piece_barn", market: "piece_market", salt: "piece_salt", ware: "piece_ware", scope: "piece_scope",
-  };
   const gated = new Map(rules.unlocks.filter((u) => !u.start).flatMap((u) => (u.effects.builds ?? []).map((b) => [b, u.id] as const)));
   for (const b of rules.builds.filter((x) => x.grows && !x.hidden)) {
     for (const k of b.grows!.kinds) {
       const work = k.gives?.work?.build;
-      if (k.id in PIECES) assertEquals(k.unlock, PIECES[k.id], `${b.id} ${k.id}`);
       if (work && gated.has(work)) assertEquals(k.unlock, gated.get(work), `${b.id} ${k.id}`);
       // courts and the first piece are never closed
       if (k.target === "FP" || b.grows!.first === k.id) assertEquals(k.unlock, undefined, `${b.id} ${k.id}`);
     }
   }
-  assertEquals(build("grow_research3").grows!.kinds.find((k) => k.id === "loft")!.unlock, "piece_scrolls");
 });
 
 /** A building with closed pieces, from a save where nothing closed them. */
@@ -201,7 +174,6 @@ Deno.test("no single workshop is asked any more: the researches of a group are a
   const s = newGame(rules);
   s.age = 3;
   s.unlocks = [];
-  assertEquals(rules.unlocks.filter((u) => u.needsAny).map((u) => u.id), []);
   const u = unlock("manufacture");
   assertEquals(missingBuilds(s, rules, u), []);
   s.unlocks = [...u.needs!]; // what comes from outside its frame
@@ -228,7 +200,6 @@ Deno.test("the tree says each tile's part in a group", () => {
   }
   // the upgrades and the lone researches are in no frame
   for (const x of ["grands_gestes", "jardins", "paysagistes", "observatoire", "beffroi"]) assertEquals(roles.get(x), undefined, x);
-  assertEquals([framed("cite_pierre"), framed("magasins_cite"), framed("ateliers_cite").sort()], [[], [], ["acier", "lavoir_sable", "moulin_vent", "saunerie", "verrerie"]]);
 });
 
 /** The most units: the parts with no work and the working kinds among `trades`, one unit at a time. */

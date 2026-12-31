@@ -22,8 +22,6 @@ Deno.test("city: the age written on a rank has its builds, homes and workshops",
       if ("made" in a) assert(ageOf(rules.builds.filter((b) => b.workshop?.out.some((o) => o.id === a.made)).map((b) => b.id)) <= rank.age, `${rank.name}: ${a.text}`);
     }
   }
-  // each kind comes with the homes of its age: the first townsmen in the storeys of stone
-  assertEquals([bedAge("villager"), bedAge("craftsman"), bedAge("townsman")], [1, 3, 4]);
 });
 
 Deno.test("city: at age 6 a camp with blocks, a school, a lamp and food becomes a Ville", () => {

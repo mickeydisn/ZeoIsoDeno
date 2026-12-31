@@ -1,5 +1,5 @@
 /** The game says how to get bread: the field without a seed, the oven without a wheat gatherer (real rules). */
-import { assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { flows } from "../../../libs/engine/game/goods/flows.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
@@ -23,5 +23,6 @@ Deno.test("bread: an oven with no wheat gatherer anywhere names it", () => {
   s.citizens = [{ id: 1, name: "a", home: 1, job: 1, depot: null, phase: "work", x: 4, y: 0, carry: null, route: [], leg: 0 } as unknown as GameState["citizens"][number]];
   const why = flows(s, rules).buildings.find((b) => b.id === 1)?.why;
   assertEquals(why?.code, "no_picker");
-  assertEquals(why?.vars?.build, "Cueilleur de blé");
+  const opened = rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []);
+  assert(rules.builds.some((b) => b.name === why?.vars?.build && b.extractor?.item === "grain" && opened.includes(b.id)), `${why?.vars?.build}`);
 });

@@ -36,7 +36,8 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   };
   const button = (e: El) => e.all().find((x) => x.dataset.monument === "totem")!;
   let body = draw();
-  for (const text of ["Recherche en cours", "Nulle part : ", "Âge 1 → 2", "Totem du clan", "0 / 28"]) assert(body.textContent.includes(text), text);
+  for (const text of ["Recherche en cours", "Nulle part : ", "Âge 1 → 2", "Totem du clan"]) assert(body.textContent.includes(text), text);
+  assert(/0 \/ \d+/.test(body.textContent));
   assert(!button(body)); // no dead button: the line says why
   assert(body.textContent.includes("Bâtis d’abord « Le cercle des anciens »."));
   // the monument is a block of that quarter: once it stands, the line leads to it

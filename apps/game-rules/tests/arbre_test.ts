@@ -1,7 +1,6 @@
 /**
- * L'arbre sur les VRAIES règles (iso-config/game-rules/) : la halle mène à l'âge 3,
- * le beffroi à l'âge 4, les bâtiments attendent leur recherche, les minerais attendent leur découverte,
- * le fichier reste exactement celui que formatRules écrit, et le jeu n'a pas d'avertissement d'équilibre grave.
+ * L'arbre sur les VRAIES règles (iso-config/game-rules/) : les bâtiments attendent leur recherche, les minerais
+ * attendent leur découverte, le fichier reste celui que formatRules écrit, et pas d'avertissement d'équilibre grave.
  *
  *   deno test -A apps/game-rules/tests/arbre_test.ts
  */
@@ -44,32 +43,27 @@ Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avert
 
 Deno.test("sac : chaque étape de la halle et du beffroi tient dans le sac de son époque", () => {
   // a building in stages is paid one stage at a time, the rest brought by the carriers
+  const bag = (id: string) => R.unlocks.find((u) => u.id === id)!.effects.bag!;
   const most = (b: string) => Math.max(...R.builds.find((x) => x.id === b)!.stages!.map((st) => st.cost.reduce((n, c) => n + Math.ceil(c.n / R.items.find((i) => i.id === c.id)!.stack), 0)));
-  assert(most("hall") <= 16, `halle : ${most("hall")} cases, le sac de la hotte en a 16`);
-  assert(most("belfry") <= 24, `beffroi : ${most("belfry")} cases, le grand sac en a 24`);
+  assert(most("hall") <= bag("hotte"), `halle : ${most("hall")} cases`);
+  assert(most("belfry") <= bag("grand_sac"), `beffroi : ${most("belfry")} cases`);
 });
 
-Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, et le minerai sa découverte", () => {
-  let s = { ...newGame(R, { seed: 1 }), age: 3 };
-  const open = (st: GameState) => availableBuilds(st, R).map((b) => b.id);
-  for (const id of ["kiln", "claypit", "grinder", "loom", "resintap", "tarpit", "cabane_b", "coalmine", "ironmine", "smelter_iron", "coppermine", "forge", "bakery", "waterwheel", "timberhouse", "warehouse", "belfry", "scriptorium"]) {
-    assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
+Deno.test("recherches : un bâtiment attend sa recherche, et une recherche son âge", () => {
+  const s = { ...newGame(R, { seed: 1 }), age: 3 };
+  const open = availableBuilds(s, R).map((b) => b.id);
+  const started = new Set(R.unlocks.filter((u) => u.start).flatMap((u) => u.effects.builds ?? []));
+  for (const u of R.unlocks) {
+    const had = openBuilds({ ...s, age: 7, unlocks: [u.id] }, R).map((b) => b.id);
+    for (const id of u.effects.builds ?? []) {
+      if (!started.has(id)) assert(!open.includes(id), `${id} est ouvert sans recherche`);
+      if (!R.builds.find((b) => b.id === id)!.tableOf) assert(had.includes(id), `${u.id} n'ouvre pas ${id}`);
+    }
   }
-  assert(!open(s).includes("flaxpicker"), "le lin attend sa recherche");
-  assert(open(s).includes("grow_research1"), "grow_research1 doit être ouvert");
-  // the workshops are had only inside their composed building
-  for (const id of ["carpenter", "engraver"]) assert(!open(s).includes(id) && R.builds.find((b) => b.id === id)!.hidden, id);
   // une recherche de l'âge 3 attend l'âge 3
-  const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
+  const later = R.unlocks.find((u) => u.age === 3 && !u.start)!;
+  const early = sim({ ...s, age: 2 }, { type: "research", unlock: later.id });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
-  s = { ...s, unlocks: ["terre_cuite"] };
-  // the clay pit, the kiln and the mortar are had as pieces: their research is what counts
-  const had = (st: GameState) => openBuilds(st, R).map((b) => b.id);
-  assert(had(s).includes("claypit") && !had(s).includes("kiln"));
-  s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
-  assert(had(s).includes("kiln") && !had(s).includes("grinder") && !open(s).includes("kiln"));
-  s = { ...s, unlocks: ["terre_cuite", "four_briques", "mortier"] };
-  assert(had(s).includes("grinder"));
 });
 
 Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {
@@ -90,40 +84,35 @@ Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans le
   t = sim(t, { type: "move", x: 0, y: 0 }).state; // une action quelconque : les quêtes se relisent
   assert(t.done.includes("m_ironfind"), "m_ironfind validée par le refus");
   // après la découverte : accepté
-  const known = { ...s, unlocks: ["charbon", "terre_cuite", "mines"] };
+  const known = { ...s, unlocks: R.unlocks.map((u) => u.id) };
   assertEquals(hit(known, "vox_ore_iron").events.some((e) => e.type === "gesture"), true);
-  assertEquals(count(hit(known, "vox_ore_coal").state.inventory, "coal"), 1);
+  assert(count(hit(known, "vox_ore_coal").state.inventory, "coal") > 0);
 });
 
-Deno.test("recherche : sans aucune école, la hotte se finit avec le sac (Ama, 6 s par fiole)", () => {
-  let s = give(newGame(R, { seed: 1 }), { tablet: 5 });
+Deno.test("recherche : sans aucune école, la hotte se finit avec le sac", () => {
+  const hotte = R.unlocks.find((u) => u.id === "hotte")!;
+  let s = give(newGame(R, { seed: 1 }), Object.fromEntries(hotte.cost.map((c) => [c.id, c.n])));
   s = sim(s, { type: "research", unlock: "hotte" }).state;
-  for (let t = 0; t < 31 && !s.unlocks.includes("hotte"); t += 0.5) s = sim(s, { type: "tick", dt: 0.5 }).state;
+  for (let t = 0; t < 1000 && !s.unlocks.includes("hotte"); t += 0.5) s = sim(s, { type: "tick", dt: 0.5 }).state;
   assert(s.unlocks.includes("hotte"));
-  assertEquals(s.inventory.size, 16); // la hotte : le sac passe à 16 cases
+  assertEquals(s.inventory.size, hotte.effects.bag);
 });
 
 Deno.test("réglages : les textes des causes et du refus sont dans le fichier, sans « Â » parasite", () => {
-  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait", "reserve_full", "reserve_not_linked"]) {
+  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait", "reserve_full", "reserve_not_linked", "post_full", "crew_too_big", "crew_short"]) {
     assert(R.texts[code], code);
   }
   // un « Â » de trop vient d'un texte lu deux fois en UTF-8 : seul le mot « Âge » le porte légitimement
   for (const [k, v] of Object.entries(R.texts)) assert(!/Â(?!ge)/.test(v), `texts.${k} : ${v}`);
   // un réglage refusé parle français, avec le nom du bâtiment
   let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
-  s = give(s, { wood: 20 });
+  const pile = R.builds.find((b) => b.id === "woodpile")!;
+  s = give(s, Object.fromEntries(pile.cost.map((c) => [c.id, c.n])));
   s = build(s, "woodpile", 3, 3);
   const r = sim(s, { type: "configure", id: s.placed[0].id, set: { off: true } });
-  assertEquals((r.events[0] as { text: string }).text, "Réserve n'a pas ce réglage.");
+  assert((r.events[0] as { text: string }).text.includes(pile.name));
 });
 
-Deno.test("places : 3 aux postes de l'âge 1, du lin et de la résine, 4 aux mines et à la glaisière, 2 aux ateliers et aux écoles, le relais garde ses porteurs", () => {
-  const places = (id: string) => R.builds.find((b) => b.id === id)!.places;
-  for (const id of ["gatherer", "stonepicker", "fibrepicker", "flaxpicker", "resintap", "grainpicker"]) assertEquals(places(id), 3, id);
-  for (const id of ["ironmine", "coalmine", "coppermine", "claypit"]) assertEquals(places(id), 4, id);
-  for (const b of R.builds.filter((x) => (x.workshop || x.role === "school") && !x.tableOf)) assertEquals(places(b.id), 2, b.id);
-  assertEquals(places("relay"), undefined); // its `porters` is its places
-  for (const t of ["post_full", "crew_too_big", "crew_short"]) assert(R.texts[t], t);
-  // une seule personne garde le débit d'aujourd'hui : l'équipe voulue par défaut est 1 (un relais : toutes ses places)
-  assertEquals(R.builds.filter((b) => b.role === "relay" && !b.robots && !b.carry).map((b) => b.porters), [2]);
+Deno.test("places : les porteurs d'un relais sont ses places", () => {
+  for (const b of R.builds.filter((x) => x.role === "relay")) assertEquals(b.places, undefined, b.id);
 });

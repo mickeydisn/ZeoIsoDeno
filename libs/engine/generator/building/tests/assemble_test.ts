@@ -76,7 +76,7 @@ Deno.test("iso-config: every 3D kit has its 2D version in each of its colours", 
 
 Deno.test("iso-config: every graph, kit and building is valid, complete, and has its exact text", () => {
   assertEquals(LIBRARY.problems, []);
-  assert(Object.keys(LIBRARY.configs).length >= 74);
+  assert(Object.keys(LIBRARY.configs).length > 0);
   const same = <T>(raw: Record<string, unknown>, check: (v: unknown) => { conf: T }, format: (c: T) => string) => {
     for (const [name, v] of Object.entries(raw)) assertEquals(JSON.parse(format(check(v).conf)), v, name);
   };

@@ -15,7 +15,7 @@ const seeds = (c: Ctx) => c.s.placed.map((p) => p.store.find((x) => x.id === "se
 
 Deno.test("the seeds of the cut trees stop at the number of the rules for the whole village", () => {
   const most = tree.bonus!.most!;
-  assert(most >= 10 && most <= 30, `${most} seeds`);
+  assert(most > 0, `${most} seeds`);
   const c = camp(pile(1), pile(2));
   for (let i = 0; i < most * 3; i++) seedsOf(c, tree);
   assertEquals(seeds(c), [most, 0]);

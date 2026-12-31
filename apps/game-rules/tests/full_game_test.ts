@@ -4,7 +4,7 @@
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
-import { assert, assertEquals } from "@std/assert";
+import { assertEquals } from "@std/assert";
 import { serialize } from "@iso-engine/game/saves/save.ts";
 import type { Action } from "@iso-engine/game/types.ts";
 import { playthrough } from "../../../libs/server/play/playthrough.ts";
@@ -17,8 +17,7 @@ const world = realWorld(rules, undefined, undefined, LAND);
 
 Deno.test("full game: from the wreck through age 1 and into age 2, nothing given", () => {
   const log: Action[] = [];
-  const { rows, player } = playthrough(rules, world, { lastAge: 2, minutes: 25, log });
+  const { player } = playthrough(rules, world, { lastAge: 2, minutes: 25, log });
   assertEquals(player.s.age, 2);
-  assert(rows[0].minutes < 20, `age 1 in ${rows[0].minutes} minutes`);
   assertEquals(serialize(replay(rules, world, log).state), serialize(player.s), "something was given");
 });

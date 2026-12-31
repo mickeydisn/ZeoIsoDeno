@@ -10,8 +10,11 @@ import type { Citizen, GameState, Placed } from "../types.ts";
 import { inCapOf } from "../goods/workshopStock.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
+// the numbers of this test are its own
+rules.settings.workshopStock = { perWorkshop: 1, most: 60 };
 const relay = rules.builds.find((b) => b.role === "relay")!;
-const shop = rules.builds.find((b) => b.workshop?.inCap === 12 && !b.tableOf)!;
+const shop = rules.builds.find((b) => b.workshop && !b.tableOf)!;
+shop.workshop!.inCap = 12;
 const item = shop.workshop!.in[0].id;
 
 const placed = (id: number, build: string, more: Partial<Placed> = {}): Placed =>
@@ -32,17 +35,17 @@ Deno.test("a workshop of a quarter holds more the more workshops it has, 60 at m
 Deno.test("carriers are equipped up to the level of their storage, and take more at each step", () => {
   let s = game([placed(1, "grow_store2"), part(2, relay.id, 1)]);
   s.inventory = { size: 20, slots: ["plank", "cutstone", "brick", "beam"].map((id) => ({ id, n: 100 })) };
-  const load = () => carryOf(s, rules, s.placed[1]), base = load(), step = rules.settings.carriers![0].load;
+  const load = () => carryOf(s, rules, s.placed[1]), base = load(), steps = rules.settings.carriers!.map((c) => c.load);
   const equip = () => {
     const r = reduce(s, { type: "equip", id: 1 }, rules);
     s = r.state;
     const no = r.events.find((e) => e.type === "refused");
     return no?.type === "refused" ? no.reason : null;
   };
-  assertEquals([equip(), s.placed[0].equip, load()], [null, 1, Math.round(base * (1 + step))]);
+  assertEquals([equip(), s.placed[0].equip, load()], [null, 1, Math.round(base * (1 + steps[0]))]);
   assertEquals(equip(), "carriers_level");
   s.placed[0].level = 3;
-  assertEquals([equip(), equip(), s.placed[0].equip, load()], [null, null, 3, Math.round(base * (1 + 3 * step))]);
+  assertEquals([equip(), equip(), s.placed[0].equip, load()], [null, null, 3, Math.round(base * (1 + steps[0] + steps[1] + steps[2]))]);
 });
 
 Deno.test("food and sleep change the load, hunger slows", () => {

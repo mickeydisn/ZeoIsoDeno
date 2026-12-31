@@ -1,5 +1,5 @@
 /** After the beacon of a world, in Iso game 2: people who live there, then the beacon of the other one; nothing of it in the other games. */
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { currentObjective, progressOf } from "../../../libs/engine/game/goals/objectives.ts";
 import { rulesOn } from "../../../libs/engine/game/land/planets.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
@@ -16,15 +16,20 @@ const at = (planet: string, people: number, worlds: object = {}) => ({
 }) as unknown as GameState;
 
 for (const [planet, other] of [["lune", "oceane"], ["oceane", "lune"]]) {
-  Deno.test(`${planet}: eight people, then the beacon of ${other}`, () => {
-    const on = rulesOn(rules, planet), s = at(planet, 4), first = currentObjective(s, on, "phase")!;
-    assertEquals([first.id, progressOf(first.when, s, on)], [`c_${planet}`, { have: 4, need: 8 }]);
-    const settled = at(planet, 8);
+  Deno.test(`${planet}: enough people, then the beacon of ${other}`, () => {
+    const on = rulesOn(rules, planet), first = currentObjective(at(planet, 4), on, "phase")!;
+    const { need } = progressOf(first.when, at(planet, 4), on);
+    assert(need > 4);
+    assertEquals([first.id, progressOf(first.when, at(planet, 4), on).have], [`c_${planet}`, 4]);
+    const settled = at(planet, need);
     settled.done.push(`c_${planet}`);
     const next = currentObjective(settled, on, "phase")!;
-    assertEquals([next.id, progressOf(next.when, settled, on)], [`o_${planet}`, { have: 1, need: 2 }]);
-    assertEquals(progressOf(next.when, at(planet, 8, { [other]: { flag: true } }), on).have, 2);
-    assertEquals(planetGoals(settled, on).map((g) => g.done), [true, true, true, true, false]);
+    const worlds = progressOf(next.when, settled, on);
+    assert(worlds.need > worlds.have);
+    assertEquals([next.id, worlds.have], [`o_${planet}`, 1]);
+    assertEquals(progressOf(next.when, at(planet, need, { [other]: { flag: true } }), on).have, 2);
+    const done = planetGoals(settled, on).map((g) => g.done);
+    assert(done.slice(0, -1).every(Boolean) && !done.at(-1), `${done}`);
     assertEquals(typeof nextLine(settled, on), "string");
     assertEquals(nextLine(settled, rulesOn(base, planet)), null);
     assertEquals(currentObjective(settled, rulesOn(base, planet), "phase"), null);

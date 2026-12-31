@@ -6,6 +6,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { buildingClick } from "../../../libs/web/gameUi/build/buildingClicks.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules!;
+const stack = rules.items.find((i) => i.id === "wood")!.stack;
 
 /** A reserve holding 5 wood, a bag holding 30: what the click asked for. */
 function clicked(dataset: DOMStringMap, all = false, right = false, conf = {}): [boolean, unknown[]] {
@@ -19,7 +20,7 @@ function clicked(dataset: DOMStringMap, all = false, right = false, conf = {}): 
 Deno.test("the clicks of a building: take, pour, crew, settings", () => {
   assertEquals(clicked({ take: "wood" }), [true, [["take", 7, "wood", 5]]]);
   // one stack, Shift all, the right button one
-  assertEquals(clicked({ pour: "wood" }), [true, [["deposit", 7, "wood", 20]]]);
+  assertEquals(clicked({ pour: "wood" }), [true, [["deposit", 7, "wood", stack]]]);
   assertEquals(clicked({ pour: "wood" }, true), [true, [["deposit", 7, "wood", 30]]]);
   assertEquals(clicked({ pour: "wood" }, false, true), [true, [["deposit", 7, "wood", 1]]]);
   assertEquals(clicked({ crew: "2" }), [true, [["set", 7, { crew: 2 }]]]);

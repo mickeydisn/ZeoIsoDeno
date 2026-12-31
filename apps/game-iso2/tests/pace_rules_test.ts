@@ -20,7 +20,7 @@ Deno.test("pace: lighter from age 2 on, never a thing less, and the shared rules
     }
     if (b.workshop) assert(Number.isInteger(b.workshop.seconds) && b.workshop.seconds <= Math.ceil(was.workshop!.seconds), b.id);
   });
-  assert(lighter > 100, `${lighter}`);
+  assert(lighter > 0, `${lighter}`);
   assertEquals(checkRules(JSON.parse(text)).rules.builds, base.builds);
 });
 

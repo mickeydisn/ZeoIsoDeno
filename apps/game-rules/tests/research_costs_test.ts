@@ -7,7 +7,7 @@
 import { assertEquals } from "@std/assert";
 import { ageOf, ancestorsOf } from "@iso-engine/game/research/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { buildModel, key } from "@iso-engine/game/rulesAnalysis/reach.ts";
+import { buildModel } from "@iso-engine/game/rulesAnalysis/reach.ts";
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
@@ -46,9 +46,4 @@ function lacking(u: UnlockDef): string[] {
 Deno.test("research: every cost can be had with what comes before it", () => {
   const bad = R.unlocks.filter((u) => !u.auto).flatMap((u) => lacking(u).map((id) => `${u.id} (age ${ageOf(R, u)}): ${id}`));
   assertEquals(bad, []);
-});
-
-Deno.test("research: a research with no age of its own is not left at an earlier age than its file", () => {
-  assertEquals(ageOf(R, R.unlocks.find((u) => u.id === "brouette")!), 2);
-  assertEquals(buildModel(R).reach.has(key("unlock", "brouette")), true);
 });

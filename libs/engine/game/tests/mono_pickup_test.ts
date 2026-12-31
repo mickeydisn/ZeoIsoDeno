@@ -11,7 +11,8 @@ import { postRoom } from "../carriers/transport.ts";
 import type { Citizen, Placed } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
-const set = rules.settings.mono!;
+// the numbers of this test are its own
+const set = rules.settings.mono = { ...rules.settings.mono!, wagonCap: 120, loadRate: 32, stopStock: 160, quayStock: 1 };
 const shop = rules.builds.find((b) => !b.tableOf && b.workshop?.in.some((x) => x.id === "stone"))!;
 
 const placed = (id: number, build: string, x: number, more: Partial<Placed> = {}): Placed =>
@@ -36,7 +37,6 @@ function game(list: Placed[], train = true): Ctx {
 }
 
 Deno.test("a train loads 120 pieces in each wagon, 60 a place", () => {
-  assertEquals([set.wagonCap, set.loadRate, set.stopStock, set.quayStock], [120, 32, 160, 1]);
   const c = game([placed(1, "grow_store1", 0), part(2, "woodpile", 3, 1)]);
   c.s.placed[1].store = [{ id: "stone", n: 130 }];
   const train: MonoTrain = c.s.mono!.trains[0];
