@@ -1,0 +1,48 @@
+/**
+ * The dialogs of the screen and the town window, made once and wired to the actions (actions.ts).
+ */
+import { stockOf } from "@iso-engine/game/roads/roads.ts";
+import type { PinnedGoal } from "../../../../../libs/web/gameUi/windows/pinned.ts";
+import { listen } from "../../../../../libs/web/gameUi/events.ts";
+import type { HudActions } from "./actions.ts";
+import { TownWindow } from "./town/townWindow.ts";
+import { BagDialog } from "./bag/bagDialog.ts";
+import { BuildingDialog } from "./building/buildingDialog.ts";
+import { GrowDialog } from "./quarter/growDialog.ts";
+import { OutpostDialog } from "./outpost/outpostDialog.ts";
+import { ChoiceWindow } from "./story/choiceWindow.ts";
+import { QuestDialog } from "./story/questDialog.ts";
+import { MonoWindow } from "./trains/trainsWindow.ts";
+
+export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
+  const { frames, rules, say, on } = s;
+  const look = (x: number, y: number) => s.shell.look?.(x, y);
+  const bag = new BagDialog(frames, rules, say, on, () => s.building.id);
+  const building = new BuildingDialog(frames, rules, say, on);
+  building.onBuilt = (id) => s.openDepot(id);
+  const journal = new QuestDialog(frames, rules, say);
+  const grow = new GrowDialog(frames, rules, say, on);
+  grow.look = look;
+  grow.openTrains = (at) => s.openTrains(at);
+  const choices = new ChoiceWindow(frames, rules, (a) => on.act(a));
+  const trains = new MonoWindow(frames, rules, on, () => grow.station, look);
+  const outpost = new OutpostDialog(frames, rules, say, on);
+  outpost.station = () => grow.station;
+  outpost.openTrains = (at) => s.openTrains(at);
+  const town = new TownWindow({
+    say,
+    fixer: on,
+    act: (a) => on.act(a),
+    pin: (item, name) => pinned.pin(item, name, stockOf(s.state!, rules, item)),
+    open: (what) => (what === "bag" ? s.togglePanel() : journal.toggle()),
+    others: () => s.townOthers(),
+    move: (id) => on.move?.(id),
+    remove: (id) => on.remove?.(id),
+    close: () => void frames.close("city"),
+  });
+  listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
+  listen("zeoiso-choice", (build) => choices.open(build));
+  listen("zeoiso-monument", (build) => s.openMonument(build));
+  listen("zeoiso-building", (id) => s.openDepot(id));
+  return { bag, building, journal, grow, choices, trains, outpost, town };
+}

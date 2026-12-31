@@ -1,8 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The head tabs of a game: an icon and one word. A tab comes when the player needs it, with a dot until it is opened once.
- * One rule (kept by IsoHud): a tab is a bar at the bottom or a window, and only one of them is open at a time. Opening one
- * closes the others and puts away the tool of another bar; a click on the open one closes it; its key does the same.
+ * Which one is open, and what opening one closes: nav.ts.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
