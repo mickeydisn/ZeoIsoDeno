@@ -153,8 +153,25 @@ function byHand(trail: Point[], cost: (t: Point) => number | null, inEnd: (t: Po
   return out.filter((t) => !seen.has(key(t)) && seen.add(key(t)));
 }
 
+const HELD = new WeakMap<Block[], ReadonlyMap<string, number[]>>();
+/** The places in the list of the buildings that stand on each cell; kept with the list. */
+export function heldBy(all: Block[]): ReadonlyMap<string, number[]> {
+  const was = HELD.get(all);
+  if (was) return was;
+  const out = new Map<string, number[]>();
+  all.forEach((b, n) => {
+    for (const c of b.cells) {
+      const k = key(c), there = out.get(k);
+      if (there) there.push(n);
+      else out.set(k, [n]);
+    }
+  });
+  HELD.set(all, out);
+  return out;
+}
+
 /** Les cases gênées d'un tracé, et le nombre de cases d'eau. `i.under` set: a belt that may go under. */
-function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; water: number; under: Point[] } {
+function judge(list: Point[], i: RouteInput, taken: { has(k: string): boolean }): { bad: Bad[]; water: number; under: Point[] } {
   const bad: Bad[] = [];
   let water = 0;
   const open = (k: string) => { const [x, y] = k.split(",").map(Number); return !taken.has(k) && !i.hasPath({ x, y }); };
@@ -191,7 +208,7 @@ export function planRoute(i: RouteInput): Route {
   // partir d'un bâtiment ou finir dessus : on s'accroche à son bord, à la case la plus proche de l'autre bout
   if (bs) a = edgeTile(bs, b, i.buildings) ?? a;
   if (be) b = edgeTile(be, a, i.buildings) ?? b;
-  const taken = new Set(i.buildings.flatMap((x) => x.cells.map(key)));
+  const taken = heldBy(i.buildings);
   // a belt drawn in one straight line is the line itself: it may go under
   const line = i.belt && i.trail && (i.trail.every((t) => t.x === i.trail![0].x) || i.trail.every((t) => t.y === i.trail![0].y));
   const trail = line ? undefined : i.trail;
@@ -238,7 +255,7 @@ export function planRoute(i: RouteInput): Route {
   const tiles = all.filter((t) => !i.hasPath(t) && !res.under.includes(t));
   const wood = res.water * (i.bridge.cost ?? 0);
   const short = res.bad.length === 0 && wood > i.bridge.wood;
-  const near = (t: Point) => i.buildings.filter((x) => x.cells.some((c) => SIDES.some((s) => c.x + s.x === t.x && c.y + s.y === t.y)));
+  const near = (t: Point) => [...new Set(SIDES.flatMap((s) => taken.get(key({ x: t.x + s.x, y: t.y + s.y })) ?? []))].sort((p, q) => p - q).map((n) => i.buildings[n]);
   const linked = new Set<number>();
   for (const t of all) for (const x of near(t)) linked.add(x.id);
   if (bs) linked.add(bs.id);

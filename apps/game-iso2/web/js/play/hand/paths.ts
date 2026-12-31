@@ -12,8 +12,13 @@ function earthAfter(s: GameState, route: RouteShown): GameState["earth"] {
   return got.earth;
 }
 
+type Laid = Pick<GameState, "paths" | "bridges" | "earth" | "decks">;
+/** What the last line in hand gave: asked at each frame, and a new list of paths would have the whole network looked at again. */
+let last: { route: RouteShown; from: Laid; laid: Partial<Laid> } | null = null;
+
 export function withRoute(s: GameState, route: RouteShown | null): GameState {
   if (!route || route.erase || !route.kind || (!route.good.length && !route.decks?.length) || route.bad.length) return s; // one bad tile: nothing would be laid
+  if (last?.route === route && last.from.paths === s.paths && last.from.bridges === s.bridges && last.from.earth === s.earth && last.from.decks === s.decks) return { ...s, ...last.laid };
   const paths = { ...s.paths }, bridges = { ...s.bridges };
   for (const t of route.good) if (improves(s.paths[tileKey(t.x, t.y)], route.kind)) paths[tileKey(t.x, t.y)] = tileOf(route.kind);
   for (const t of route.wet) if (tileKey(t.x, t.y) in paths) bridges[tileKey(t.x, t.y)] = true;
@@ -21,5 +26,7 @@ export function withRoute(s: GameState, route: RouteShown | null): GameState {
   const decks = route.decks?.length ? { ...s.decks, ...Object.fromEntries(route.decks.map((d) => [tileKey(d.x, d.y), d.level])) } : s.decks;
   // the deck of a low bridge stands at its banks as they will be, not as they are
   const earth = route.levels?.length && Object.keys(bridges).length ? earthAfter(s, route) : s.earth;
-  return { ...s, paths, bridges, earth, ...(decks ? { decks } : {}) };
+  const laid = { paths, bridges, earth, ...(decks ? { decks } : {}) };
+  last = { route, from: { paths: s.paths, bridges: s.bridges, earth: s.earth, decks: s.decks }, laid };
+  return { ...s, ...laid };
 }

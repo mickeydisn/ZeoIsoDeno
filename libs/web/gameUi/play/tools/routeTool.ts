@@ -6,7 +6,7 @@ import { say } from "@iso-engine/game/rules.ts";
 import { kindOf, pathBill, stockOf, tileOf } from "@iso-engine/game/roads/roads.ts";
 import type { PathKind, PathTile, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { HudView } from "../screen/screen.ts";
-import { follow, planErase, planRoute, type Route, type RouteInput } from "../../paths/routing.ts";
+import { type Block, follow, heldBy, planErase, planRoute, type Route, type RouteInput } from "../../paths/routing.ts";
 import { FlatRouter, type Heights, type Kept } from "../../paths/flatRoute.ts";
 import { isOre } from "../world/plants.ts";
 import { isRoadKind, roadShape, roadWorkOf } from "@iso-engine/game/roads/works.ts";
@@ -30,6 +30,16 @@ const JOINT = 0x8fe07a;
 
 /** Why the trail cannot be laid, in words; "no_way" is ours, not a text of the rules. */
 const whyNot = (rules: Rules, st: GameSession["state"], reason: string): string => reason === "no_way" ? "Pas de chemin possible." : say(rules, reason, { n: bridgeLimit(st, rules) });
+
+let blocks: { from: unknown[]; list: Block[] } | null = null;
+/** The buildings as the route search reads them: the same list while they stand as they are (time makes `placed` anew at each step). */
+function blocksOf(placed: GameSession["state"]["placed"]): Block[] {
+  const from = placed.flatMap((p) => [p.id, p.build, p.cells, p.x, p.y, p.grow?.closed]);
+  if (blocks?.from.length === from.length && from.every((v, i) => v === blocks!.from[i])) return blocks.list;
+  const list = placed.map((p) => ({ id: p.id, cells: p.cells, ...(p.grow ? { doors: openingsOf(p) ?? undefined } : {}) }));
+  blocks = { from, list };
+  return list;
+}
 
 export class RouteTool implements RouteHand {
   private stroke: { on: boolean; start: Point; trail: Point[] } | null = null;
@@ -117,7 +127,7 @@ export class RouteTool implements RouteHand {
       return { cost, max: bridgeLimit(st, rules), wood: count(st.inventory, "wood") };
     })();
     return {
-      buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells, ...(p.grow ? { doors: openingsOf(p) ?? undefined } : {}) })),
+      buildings: blocksOf(st.placed),
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
         if (barred.has(tileKey(p.x, p.y)) || !this.passes(st, st, p)) return "ground_taken";
@@ -130,6 +140,13 @@ export class RouteTool implements RouteHand {
     };
   }
 
+  private read: { paths?: object; n: number } = { n: 0 };
+  /** A number that changes with the paths: they are replaced, never changed in place. */
+  private pathsNow(paths: object): number {
+    if (this.read.paths !== paths) this.read = { paths, n: this.read.n + 1 };
+    return this.read.n;
+  }
+
   private passes(st: GameSession["state"], ahead: GameSession["state"], p: Point): boolean {
     if (!monoTaken(st).has(tileKey(p.x, p.y))) return true;
     return roadMayPass(ahead, p.x, p.y, this.heights?.(st)(p.x, p.y) ?? monoGround(st)(p.x, p.y));
@@ -140,7 +157,8 @@ export class RouteTool implements RouteHand {
     const barred = new Set<string>();
     for (let n = 0;; n++) {
       const world = this.routeWorld(rules, st, barred), found = this.routeFor({ ...input, ...world }, st);
-      if (!(st as { mono?: unknown }).mono) return found;
+      const lines = monoTaken(st);
+      if (!found.all.some((t) => lines.has(tileKey(t.x, t.y)))) return found;
       const paths = { ...st.paths };
       for (const t of found.all) paths[tileKey(t.x, t.y)] ??= tileOf(this.kind);
       const along = found.all.filter((t) => !st.paths[tileKey(t.x, t.y)] && !this.passes(st, { ...st, paths }, t));
@@ -182,7 +200,7 @@ export class RouteTool implements RouteHand {
 
   private widened(route: Route, width: number, world: ReturnType<RouteTool["routeWorld"]>, shape?: Point[]): Route {
     if ((width === 1 && !shape) || route.bad.length) return route;
-    const taken = new Set(world.buildings.flatMap((b) => b.cells.map((c) => tileKey(c.x, c.y))));
+    const taken = heldBy(world.buildings);
     const tiles = (shape ?? this.streets.widen(route.all, width)).filter((t) => !world.hasPath(t) && !taken.has(tileKey(t.x, t.y)) && !world.reasonOf(t));
     // a wide street crosses the water on a bridge as wide as itself
     const wet = tiles.filter((t) => world.isWater(t)), wood = wet.length * (world.bridge.cost ?? 0), short = wood > world.bridge.wood;
@@ -212,7 +230,7 @@ export class RouteTool implements RouteHand {
     const flat = this.flattening(st) && on;
     const trail = this.bend === "hand" && !this.straight && !flat ? this.stroke.trail : undefined;
     const two = this.doubled(st);
-    const key = JSON.stringify([flat, two, this.kind, !!(st as { mono?: unknown }).mono, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const key = JSON.stringify([flat, two, this.kind, !!(st as { mono?: unknown }).mono, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, this.pathsNow(st.paths), st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const compute = () => {
       const under = on && isBelt(this.kind) ? rules.settings.underMax : undefined;
@@ -229,7 +247,7 @@ export class RouteTool implements RouteHand {
       }
       const r = this.plan.route;
       const high = !!r && !r.bad.length && !!this.earthworks && this.lifts(r, st, world.isWater);
-      this.grade = !r || r.bad.length || !this.earthworks ? null : shape && !high ? this.earthworks(this.kind, shape.read, st, { road: shape.middle, clean: true }) : this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, high ? { high } : undefined);
+      this.grade = !r || r.bad.length || !this.earthworks ? null : shape && !high ? this.earthworks(this.kind, shape.read, st, { road: shape.middle, clean: true }) : this.earthworks(this.kind, this.line(r, st).filter((t) => !heldBy(world.buildings).has(tileKey(t.x, t.y))), st, high ? { high } : undefined);
       const room = this.grade?.room; // no room to climb: the tiles missing, or what stands there
       const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
       this.scene.draw.route({
@@ -247,9 +265,10 @@ export class RouteTool implements RouteHand {
       });
       // the joints the quarters will open to this line (engine/game/roads/joints.ts)
       if (on && !isBelt(this.kind)) {
-        const ahead = { ...st.paths };
-        if (!r!.bad.length) for (const t of r!.tiles) ahead[tileKey(t.x, t.y)] = tileOf(this.kind);
-        this.scene.draw.squares(st.placed.flatMap((p) => p.grow ? newJoints(st, p, ahead) : []).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) })), JOINT);
+        const laid = r!.bad.length ? [] : r!.tiles;
+        let made: typeof st.paths | undefined;
+        const ahead = () => made ??= { ...st.paths, ...Object.fromEntries(laid.map((t) => [tileKey(t.x, t.y), tileOf(this.kind)])) };
+        this.scene.draw.squares(st.placed.flatMap((p) => p.grow ? newJoints(st, p, laid, ahead) : []).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) })), JOINT);
       }
       // a belt carries from its start (green) to its end
       if (isBelt(this.kind) && on && !r!.bad.length) this.scene.draw.squares([start], 0x5ad16a);

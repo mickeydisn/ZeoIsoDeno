@@ -27,6 +27,7 @@ export const BIG = 5000;
 /** The ground settles this many tiles ahead of the path, one level a beat. */
 export const LEAD = 4;
 const PLENTY = 1e6;
+const isBig = (s: GameState): boolean => pathPoints(s.paths).x.length > BIG;
 
 export type RoadBy = "player" | "mayor";
 
@@ -165,7 +166,7 @@ export function orderRoad(c: Ctx, order: RoadOrder): number {
   const id = s.nextId++;
   const work: RoadWork = { id, by: order.by, kind, paid: order.paid, tiles: flat2(road), earth, wet: flat2(grade?.bridges ?? []), at: 0, laid: 0, refused: 0 };
   // the first beat comes at once: the click is seen
-  s.roadWorks = { clock: s.roadWorks?.clock ?? BEAT, list: [...s.roadWorks?.list ?? [], work] };
+  s.roadWorks = { clock: s.roadWorks?.clock ?? (order.by === "player" && isBig(s) ? BIG_BEAT : BEAT), list: [...s.roadWorks?.list ?? [], work] };
   c.events.push({ type: "roadOrdered", id, by: order.by });
   return id;
 }
@@ -195,31 +196,36 @@ function drop(s: GameState, id: number): void {
 }
 
 
-/** Called by the tick. One road of the player and one of the mayor go on at once; the others wait their turn. */
+/**
+ * Called by the tick. One road of the player and one of the mayor go on at once; the others wait their turn.
+ * In a big city the player's is laid whole once its ground has settled: the routes are found again once, not at each beat.
+ */
 export function stepRoadWorks(c: Ctx, dt: number): void {
   const works = c.s.roadWorks;
   if (!works) return;
   works.clock += dt;
-  const beat = works.list.length && pathPoints(c.s.paths).x.length > BIG ? BIG_BEAT : BEAT;
+  const big = works.list.length > 0 && isBig(c.s), beat = big ? BIG_BEAT : BEAT;
   if (works.clock + 1e-9 < beat) return;
   works.clock = Math.min(beat, works.clock - beat);
   const tiles = Math.max(1, Math.round(PACE * beat)), seen = new Set<RoadBy>();
   for (const w of [...works.list]) {
     if (seen.has(w.by)) continue;
     seen.add(w.by);
-    advance(c, w, tiles);
+    advance(c, w, big && w.by === "player" ? Infinity : tiles);
     if (w.at * 2 < w.tiles.length || w.earth.length) continue;
     c.events.push({ type: "roadDone", id: w.id, by: w.by, laid: w.laid, refused: w.refused, text: w.why ? say(c.rules, w.why) : "" });
     drop(c.s, w.id);
   }
 }
 
+/** `tiles`: how many are laid at most; all of them (Infinity) wait for the whole ground. */
 function advance(c: Ctx, w: RoadWork, tiles: number): void {
   // the buildings and the land are read once a beat: in a big city they are long to read
   const at: Beat = { built: builtTiles(c.s.placed) };
   // a tile waits until the ground it goes with has settled
   const ready = () => !w.earth.length || w.earth[4] > w.at;
   settle(c, w, at, w.at + tiles + LEAD);
+  if (tiles === Infinity && w.earth.length) return;
   let n = 0, touched = false;
   while (n < tiles && w.at * 2 < w.tiles.length && ready()) {
     const t = { x: w.tiles[2 * w.at], y: w.tiles[2 * w.at + 1] };

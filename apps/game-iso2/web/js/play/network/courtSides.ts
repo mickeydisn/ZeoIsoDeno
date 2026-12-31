@@ -12,7 +12,9 @@ import { type Ground, key, SIDES } from "./geo.ts";
 export type CourtLevels = ReadonlyMap<string, number>;
 
 const NONE: CourtLevels = new Map();
-let kept: { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unknown[]; tiles: CourtLevels; levelled: boolean } | null = null;
+interface Kept { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unknown[]; tiles: CourtLevels; levelled: boolean }
+/** The last answers, the latest first: the game as it is, and with the line in hand laid, are both asked at each frame. */
+let kept: Kept[] = [];
 
 /**
  * The court tiles and their level, asked for each person at each frame: made again only when a building or a path changed.
@@ -21,16 +23,20 @@ let kept: { placed: GameState["placed"]; paths: GameState["paths"]; shapes: unkn
 export function courtsOf(s: Partial<Pick<GameState, "placed" | "bridges" | "decks">> & Pick<GameState, "paths">, land?: Ground): CourtLevels {
   const { placed, paths } = s;
   if (!placed) return NONE;
-  if (kept && !kept.levelled && land) kept = null;
-  if (kept?.placed === placed && kept.paths === paths) return kept.tiles;
+  if (land && kept.some((k) => !k.levelled)) kept = kept.filter((k) => k.levelled);
+  const same = kept.find((k) => k.placed === placed && k.paths === paths);
+  if (same) return same.tiles;
   // time makes the list anew at each step, not the tiles of a building
   const shapes = placed.flatMap((p) => p.grow?.grown.length ? [p.grow.closed, p.x, p.y] : []);
-  if (kept?.paths === paths && kept.shapes.length === shapes.length && shapes.every((v, i) => v === kept!.shapes[i])) kept.placed = placed;
-  else {
-    const level = land && (() => (x: number, y: number) => s.decks?.[key(x, y)] ?? (s.bridges?.[key(x, y)] ? undefined : Math.round(land.level(x, y))));
-    kept = { placed, paths, shapes, tiles: courtTiles({ placed, paths }, level), levelled: !!land };
+  const was = kept.find((k) => k.paths === paths && k.shapes.length === shapes.length && shapes.every((v, i) => v === k.shapes[i]));
+  if (was) {
+    was.placed = placed;
+    return was.tiles;
   }
-  return kept.tiles;
+  const level = land && (() => (x: number, y: number) => s.decks?.[key(x, y)] ?? (s.bridges?.[key(x, y)] ? undefined : Math.round(land.level(x, y))));
+  const tiles = courtTiles({ placed, paths }, level);
+  kept = [{ placed, paths, shapes, tiles, levelled: !!land }, ...kept.slice(0, 1)];
+  return tiles;
 }
 
 /** The sides of the road tile (x, y), at level `z`, that open on a court: the side and the level there. */
@@ -52,10 +58,18 @@ export const spills = (courts: CourtLevels, x: number, y: number, z: number, kin
     return { kind: "sprite", id: `net:${x},${y}:spill${s.dir}`, x: x + s.dx, y: y + s.dy, w: 1, h: 1, label: endLabel(kind, "spill"), dir, behind: OVER_FLOOR };
   });
 
+let opened: { from: unknown[]; tiles: Map<string, number> } | null = null;
 /** The ground of the growing buildings that nothing solid stands on, with its level: courts, and tiles of a bush too. */
 export function openGround(s: Pick<GameState, "placed">): Map<string, number> {
+  const from = s.placed.flatMap((p) => p.grow ? [p.grow.closed, p.cells, p.x, p.y, p.grow.level] : []);
+  if (opened?.from.length === from.length && from.every((v, i) => v === opened!.from[i])) return opened.tiles;
   const out = new Map<string, number>();
-  for (const p of s.placed) if (p.grow) for (const k of openOf(p) ?? []) out.set(k, levelsOf(p).get(k) ?? p.grow.level);
+  for (const p of s.placed) {
+    if (!p.grow) continue;
+    const levels = levelsOf(p);
+    for (const k of openOf(p) ?? []) out.set(k, levels.get(k) ?? p.grow.level);
+  }
+  opened = { from, tiles: out };
   return out;
 }
 

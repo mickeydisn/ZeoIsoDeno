@@ -78,10 +78,15 @@ export function jointTiles(s: Pick<GameState, "paths">, p: Placed, level?: () =>
   const ground = groundOf(p);
   return ground && jointsOf(s, p, ground, level)?.tiles || NONE;
 }
-/** The joint tiles `p` would have with the paths `ahead`, that it has not with those of `s`. */
-export function newJoints(s: Pick<GameState, "paths">, p: Placed, ahead: GameState["paths"]): string[] {
+/** The joint tiles `p` would have with the paths `ahead` (those of `s` and `laid`), that it has not with those of `s`. */
+export function newJoints(s: Pick<GameState, "paths">, p: Placed, laid: readonly Point[], ahead: () => GameState["paths"]): string[] {
+  if (!joinsPaths(p.build) || !laid.length) return [];
+  const [x0, y0, x1, y1] = lookBox(p);
+  return laid.some((t) => t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1) ? jointsWith(s, p, ahead()) : [];
+}
+function jointsWith(s: Pick<GameState, "paths">, p: Placed, ahead: GameState["paths"]): string[] {
   const ground = groundOf(p);
-  if (!ground || !joinsPaths(p.build) || about(s.paths, p, ground).roads === about(ahead, p, ground).roads) return [];
+  if (!ground || about(s.paths, p, ground).roads === about(ahead, p, ground).roads) return [];
   const has = jointsIf(s.paths, p, ground);
   return [...jointsIf(ahead, p, ground)].filter((k) => !has.has(k) && !ahead[k]);
 }
@@ -142,14 +147,14 @@ function stillJoints(last: Looked, changed: Map<string, Point>, level: PathLevel
 /** Every court tile of the game, with its level, the joints among them. A path of the player on it keeps the tile. */
 export function courtTiles(s: Pick<GameState, "placed" | "paths">, level?: () => PathLevel | undefined): Map<string, number> {
   const out = new Map<string, number>();
-  const add = (p: Placed, k: string) => { if (!s.paths[k]) out.set(k, levelsOf(p).get(k) ?? p.grow!.level); };
   // the land is read once for all the quarters
   let read: PathLevel | undefined | null = null;
   const once = level && (() => (read ??= level()));
   const now = round++, changed = changedSince(s.paths);
   for (const p of s.placed ?? []) {
     if (!p.grow) continue;
-    for (const k of courtOf(p)) add(p, k);
+    const levels = levelsOf(p), { level: flat } = p.grow, add = (k: string) => { if (!s.paths[k]) out.set(k, levels.get(k) ?? flat); };
+    for (const k of courtOf(p)) add(k);
     const ground = groundOf(p), was = ground && LOOKED.get(ground), sig = `${p.build}|${p.x},${p.y},${p.grow.level},${p.cells.length}`;
     let tiles: ReadonlySet<string>;
     if (ground && was && changed && was.round === now - 1 && was.sig === sig && was.cells === p.cells && was.relief === p.grow.relief && stillJoints(was, changed, once?.())) {
@@ -162,7 +167,7 @@ export function courtTiles(s: Pick<GameState, "placed" | "paths">, level?: () =>
         LOOKED.set(ground, { round: now, sig, cells: p.cells, relief: p.grow.relief, box: lookBox(p), tiles, beside, levels: at ? beside.map((t) => at(t.x, t.y)) : [] });
       }
     }
-    for (const k of tiles) add(p, k);
+    for (const k of tiles) add(k);
   }
   return out;
 }

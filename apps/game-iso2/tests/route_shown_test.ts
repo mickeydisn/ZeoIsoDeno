@@ -1,5 +1,7 @@
 /** What the path tool shows while dragging: the line with its kind, or, when the ground cannot be made ready, only red tiles. */
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
+import type { GameState } from "../../../libs/engine/game/types.ts";
+import { withRoute } from "../web/js/play/hand/paths.ts";
 import type { RouteShown } from "../../../libs/web/gameUi/play/world/scene.ts";
 import { RouteTool } from "../../../libs/web/gameUi/play/tools/routeTool.ts";
 
@@ -38,4 +40,12 @@ Deno.test("two wide: the brush and the line are two wide, the ground is left alo
   assertEquals([brush[0], line.good.length, line.earth], [4, 10, undefined]);
   tool.end(rules, session, hud);
   assertEquals(asked, [{ type: "road", tiles: [0, 1, 2, 3].map((x) => ({ x, y: 0 })), width: 2, kind: "earth", flat: true }]);
+});
+
+Deno.test("the line in hand gives the same paths from one frame to the next, until it changes", () => {
+  const s = { paths: { "0,0": true }, bridges: {}, placed: [] } as unknown as GameState;
+  const route = { good: [{ x: 1, y: 0 }], bad: [], wet: [], kind: "stone" } as unknown as RouteShown;
+  const first = withRoute(s, route), next = withRoute({ ...s, time: 1 }, route);
+  assert(first.paths === next.paths && first.bridges === next.bridges && next.time === 1);
+  assert(withRoute(s, { ...route }).paths !== first.paths && withRoute({ ...s, paths: { ...s.paths } }, route).paths !== first.paths);
 });
