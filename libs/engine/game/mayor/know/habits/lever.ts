@@ -8,6 +8,8 @@ export const LEVER = {
   /** The age from which a new quarter of workshops stands near what its first block works with (0: near the centre), and how much a reserve holds to count as a place where that is found. */
   feeds: N,
   feedsHeld: N,
+  /** Tiles for each link of a chain (stores.ts `chain`): quarters within one step count as near. */
+  chainStep: N,
   /** Tiles from a workshop to its carriers beyond which a new relay is put up near it, and how many places of relays at most. */
   relayReach: N,
   relayPlaces: N,

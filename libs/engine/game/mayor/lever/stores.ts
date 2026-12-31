@@ -79,10 +79,10 @@ export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
 }
 
 /**
- * A new quarter for this workshop: the quarter of the city with the shortest way to all that it works with, where that
- * is made or where a reserve holds much of it. What nobody makes yet counts for what it is made of itself.
+ * How far a place is from all a workshop works with, in tiles for each link: where its inputs are made or a reserve
+ * holds much of them (what nobody makes yet counts for what it is made of), and where its goods are worked on.
  */
-export function feeds(k: Knowledge, kind: GrowKind): Point | undefined {
+export function chain(k: Knowledge, kind: GrowKind): ((at: Point) => number) | undefined {
   const { p } = k, shop = kind.gives?.work && p.def(kind.gives.work.build).workshop;
   if (!HABITS.lever.feeds || !shop || p.s.age < HABITS.lever.feeds) return;
   const from: Placed[][] = [], stores = k.reserves();
@@ -94,8 +94,19 @@ export function feeds(k: Knowledge, kind: GrowKind): Point | undefined {
     }
   };
   look(shop.in, 2);
+  for (const { id } of shop.out) {
+    const users = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).workshop?.in.some((i) => i.id === id));
+    if (users.length) from.push(users);
+  }
   if (!from.length) return;
-  const way = (q: Point) => from.reduce((n, at) => n + Math.min(...at.map((x) => dist(x, q))), 0);
+  const known = new Map<Point, number>();
+  return (q) => known.get(q) ?? known.set(q, from.reduce((n, at) => n + Math.min(...at.map((x) => dist(x, q))), 0) / from.length).get(q)!;
+}
+
+/** A new quarter for this workshop: beside the quarter of the city nearest to all that it works with. */
+export function feeds(k: Knowledge, kind: GrowKind): Point | undefined {
+  const { p } = k, way = chain(k, kind);
+  if (!way) return;
   let best: Placed | undefined, least = Infinity;
   for (const q of p.s.placed) {
     if (!q.grow?.grown.length || p.land.isOutpost(q)) continue;

@@ -51,12 +51,15 @@ export class Quarters extends Ahead {
       return !w.kind.branch || taken?.includes(w.kind.branch) ? 0 : taken?.length ? 2 : 1;
     };
     const off = ({ q }: { q: Placed }) => near ? Math.hypot(q.x - near.x, q.y - near.y) : 0;
+    // a workshop goes by the quarter nearest to its chain, in steps: within one, the quarters fill up
+    const chains = new Map(ready.length > 1 ? live.map((w) => [w.kind.id, this.chain?.(w.kind)]) : []);
+    const link = ({ w, q }: { w: Way; q: Placed }) => Math.floor((chains.get(w.kind.id)?.(q) ?? 0) / HABITS.lever.chainStep);
     // then the one with the least trades to spare
     const spare = new Map(ready.map(({ q }) => {
       const trades = this.room(q).quarter?.trades;
       return [q, trades ? trades.max - trades.used : 0];
     }));
-    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b) || spare.get(a.q)! - spare.get(b.q)!);
+    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b) || link(a) - link(b) || spare.get(a.q)! - spare.get(b.q)!);
     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
     for (const direct of [true, false]) {
       for (const x of ready) {
@@ -144,6 +147,8 @@ export class Quarters extends Ahead {
 
   /** Where a new quarter stands nearest to what its first block works with (lever/stores.ts). */
   feeds?: (kind: GrowKind) => Point | undefined;
+  /** How far a place is from the chain of a workshop (lever/stores.ts). */
+  chain?: (kind: GrowKind) => ((at: Point) => number) | undefined;
 
   /** A mine too far for any street (act/hamlets.ts). */
   afar?: { price: (def: BuildDef, item: string) => Stack[]; found: (def: BuildDef, item: string) => Steps<boolean> };

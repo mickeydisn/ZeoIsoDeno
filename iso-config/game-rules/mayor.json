@@ -79,6 +79,7 @@
       "lever": {
         "feeds": 1,
         "feedsHeld": 40,
+        "chainStep": 25,
         "relayReach": 45,
         "relayPlaces": 4,
         "farFrom": 4,

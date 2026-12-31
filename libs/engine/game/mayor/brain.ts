@@ -30,7 +30,7 @@ import type { Bill } from "./know/plan.ts";
 import { Needs } from "./lever/needs.ts";
 import { HABITS, loadHabits } from "./know/habits.ts";
 import { current } from "./lever/power.ts";
-import { feeds, pulls } from "./lever/stores.ts";
+import { chain, feeds, pulls } from "./lever/stores.ts";
 import { siteOf } from "./place/site.ts";
 import { type Atlas, explore } from "./see/atlas.ts";
 
@@ -51,6 +51,8 @@ export class Brain {
   private founded = false;
   private exploring?: Generator<void, Atlas>;
   private wishes?: ReadonlySet<string>;
+  /** How far places are from the chain of each workshop, worked out once a decision. */
+  private chains = new Map<string, ReturnType<typeof chain>>();
 
   private only?: ReadonlySet<string>;
   /** On orders: the wish of the order alone, and no other job. */
@@ -76,6 +78,10 @@ export class Brain {
     this.unstick = new Unstick({ b: know, means: this.needs.means, out: this.out, free: () => !this.ordered }, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
     p.quarters.pulls = (def) => pulls(know, def);
     p.quarters.feeds = (kind) => feeds(know, kind);
+    p.quarters.chain = (kind) => {
+      if (!this.chains.has(kind.id)) this.chains.set(kind.id, chain(know, kind));
+      return this.chains.get(kind.id);
+    };
     p.quarters.missed = (act) => know.memory.missed(act);
     p.quarters.lights = (build) => current(p, build);
     p.quarters.afar = this.hamlets;
@@ -134,6 +140,7 @@ export class Brain {
   *step(): Steps<string> {
     const { p, know } = this, before = p.s.time, { lacking } = know;
     if (!p.s.atlas) return yield* this.explore();
+    this.chains.clear();
     try {
       // the head goes on while the hands walk and dig: orders are given all along, from wherever the mayor is
       const work = this.decide();
