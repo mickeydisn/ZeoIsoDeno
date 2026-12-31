@@ -5,8 +5,8 @@ import { townsOpen } from "@iso-engine/game/towns/towns.ts";
 import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
-import { outpostButton } from "../build/tradeText.ts";
-import { apart, button, note, row, say, selectField, textField, title, toggle, well } from "../kit/pieces.ts";
+import { emit } from "../events.ts";
+import { apart, button, fold, grow, note, pickButton, row, say, selectField, stack, textField, title, toggle } from "../kit/pieces.ts";
 import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { linkBlocked, linkOffer } from "./linkState.ts";
@@ -29,13 +29,25 @@ function select(label: string, mark: string, options: [string, string][]): HTMLS
 /** The founding form: shown, the land chosen in it, and what the page said against the last place. */
 let founding = false, chosen = "", advice = "";
 
-/** One line per village, the open routes first, those of later ages last; its exchanges are in the window of its outpost. */
-function villages({ state, rules }: WindowHost, pick: Pick): HTMLElement[] {
+/** The routes not open stay folded. */
+let others = false;
+
+/** One line per village, the open routes first, the others folded; a click opens the window of its outpost. */
+function villages({ state, rules }: WindowHost, again: () => void, pick: Pick): HTMLElement[] {
   if (!rules.settings.trade) return [];
-  const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && (!pick.selected || pick.selected.id === m.id));
+  const known = mapData(state, rules).marks.filter((m) => m.kind === "village");
   const open = (id: string) => !!state.tradeRoads?.[id];
-  return known.sort((a, b) => Number(open(b.id)) - Number(open(a.id)) || (a.from ?? 0) - (b.from ?? 0)).map((m) =>
-    m.from ? say(m.name, `À partir de l’âge ${m.from}`) : say(m.name, open(m.id) ? "Route ouverte" : "Route fermée", { actions: [outpostButton(m.id)] }));
+  const line = (m: (typeof known)[number]) => m.from ? say(m.name, `À partir de l’âge ${m.from}`)
+    : pickButton({ title: "Voir l’avant-poste", dataset: { outpost: m.id, k: `outpost:${m.id}` }, onclick: () => emit("zeoiso-outpost", m.id) },
+      stack(h("b", {}, m.name), h("small", {}, open(m.id) ? "Route ouverte" : "Route fermée")));
+  const first = known.filter((m) => open(m.id)), rest = known.filter((m) => !open(m.id)).sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
+  // the one picked on the map is in sight, folded or not
+  const picked = rest.filter((m) => !others && m.id === pick.selected?.id), label = `Routes fermées (${rest.length})`;
+  return [
+    ...first.map(line), ...picked.map(line),
+    ...(rest.length ? [fold(others, label, () => (others = !others, again()), grow(label))] : []),
+    ...(others ? rest.map(line) : []),
+  ];
 }
 
 /** Its own button as soon as the research is known; a place clicked on the map opens the form too. */
@@ -130,7 +142,7 @@ function card(host: WindowHost, selected: Thing | null): HTMLElement | null {
 }
 
 export function side(host: WindowHost, again: () => void, pick: Pick): HTMLElement[] {
-  const posts = villages(host, pick);
+  const posts = villages(host, again, pick);
   return [
     card(host, pick.selected),
     ...(posts.length ? [title("Avant-postes"), ...posts] : []),

@@ -14,7 +14,7 @@ import { signPicture } from "./followMarks.ts";
 import { shapeVersion } from "./growShape.ts";
 import { type LayerId, LAYERS } from "./layers.ts";
 import { type Thing, thingsOf } from "./mapThings.ts";
-import { mapData } from "./mapData.ts";
+import { KIND_COLOR, mapData } from "./mapData.ts";
 import { side, type Pick } from "./mapSide.ts";
 import { TurnedMap } from "./turnedMap.ts";
 
@@ -40,8 +40,8 @@ const COLOURS: Record<Exclude<LayerId, "none">, [string, string][]> = {
 
 /** The signs of the map as they are drawn. */
 const signs = (): HTMLElement =>
-  h("div", { class: "ui-key" }, ...([["camp", "camp", "#ffffff"], ["part", "pièce", "#ffad94"], ["ruin", "ruine", "#ffad94"], ["cave", "grotte", "#ffad94"], ["village", "village", "#ffad94"], ["town", "ville", "#f1efea"]] as const)
-    .map(([kind, word, color]) => h("span", {}, signPicture(kind, color), word)));
+  h("div", { class: "ui-key" }, ...([["camp", "camp"], ["part", "pièce"], ["ruin", "ruine"], ["cave", "grotte"], ["village", "village"], ["outpost", "avant-poste"], ["town", "ville"]] as const)
+    .map(([kind, word]) => h("span", {}, signPicture(kind, KIND_COLOR[kind]), word)));
 
 /** The words of the rules, one function for each: the troubles are then worked out once. */
 const words = new WeakMap<Rules, (code: string, vars?: Record<string, string | number>) => string>();
@@ -98,6 +98,7 @@ export const mapWindow: WindowDef = {
     const tabs = choices<LayerId>(LAYERS.map(([id, label]) => ({ id, label })), layer, (id) => {
       layer = id;
       if (id !== "none") canvas?.focus(d.home.x, d.home.y, 6);
+      else canvas?.frameLand();
       again();
     }, "layer");
     return [h("div", { class: "map-window" }, h("div", { class: "map-land" }, tabs, h("div", { class: "map-view" }, canvas.root), layer === "none" ? signs() : key(COLOURS[layer])),

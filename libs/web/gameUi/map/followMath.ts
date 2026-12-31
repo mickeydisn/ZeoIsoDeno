@@ -53,6 +53,24 @@ export function fit(areas: Area[], w: number, h: number): { x: number; y: number
   return { ...fromMap(mx, my, 1), k: Math.min(w / (x1 - x0), h / (y1 - y0)) };
 }
 
+/** The areas that hold together with the one of `at`: what lies apart does not widen the frame. All of the same side. */
+export function around(areas: Area[], at: Point): Area[] {
+  const left = new Map(areas.map((a) => [`${a.x},${a.y}`, a]));
+  const first = areas.find((a) => at.x >= a.x && at.x < a.x + a.side && at.y >= a.y && at.y < a.y + a.side);
+  if (!first) return areas;
+  const out = [first];
+  left.delete(`${first.x},${first.y}`);
+  for (const a of out) {
+    for (let i = -1; i <= 1; i++) {
+      for (let j = -1; j <= 1; j++) {
+        const key = `${a.x + i * a.side},${a.y + j * a.side}`, next = left.get(key);
+        if (next) left.delete(key), out.push(next);
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * The points of the land under points of the screen, from the camera alone: it is asked where three points of one tile
  * are, so any straight view works. Flat ground at the height of that tile. Null: the camera shows nothing yet.

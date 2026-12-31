@@ -48,6 +48,7 @@ const SHAPES: Record<ThingKind | "target" | "cross", number[][]> = {
   ruin: round(3, 7),
   cave: round(4, 7),
   village: round(16, 5.5),
+  outpost: round(6, 7),
   town: round(5, 7),
   train: [[-7, -3], [7, -3], [7, 3], [-7, 3]],
   cross: [[-2, -7], [2, -7], [2, -2], [7, -2], [7, 2], [2, 2], [2, 7], [-2, 7], [-2, 2], [-7, 2], [-7, -2], [-2, -2]],
@@ -56,11 +57,15 @@ const SHAPES: Record<ThingKind | "target" | "cross", number[][]> = {
 export const TOWN_FOLK = "#ffe9a8";
 export type SignKind = keyof typeof SHAPES;
 
+/** A canvas knows no variable of the theme: read here. */
+const paint = (color: string): string => !color.startsWith("var(") ? color
+  : globalThis.getComputedStyle?.(document.documentElement).getPropertyValue(color.slice(4, -1)).trim() || CAMP;
+
 export function drawSign(g: Ctx, kind: SignKind, at: Point, color: string, size = 1): void {
   g.save();
   g.translate(at.x, at.y);
   g.scale(size, size);
-  shape(g, SHAPES[kind], color);
+  shape(g, SHAPES[kind], paint(color));
   g.restore();
 }
 
