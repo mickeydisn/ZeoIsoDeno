@@ -2,7 +2,7 @@
  * One age played by the robot from its kept game (tests/checkpoints/) to the next age, in pieces of about a
  * minute of the PC, so that the ages can be proved at the same time: each one starts from its own game.
  *
- *   deno run -A --no-lock agent-tools/simulations/age_run.ts <age 1 to 9> [seconds of one piece] [keep]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/age_run.ts <age 1 to 9> [seconds of one piece] [keep]
  *
  * Run it again until it says "reached", "launched" or "stuck" (exit code 3: a piece is left; 1: stuck, its game is kept beside the pieces). `keep` writes the
  * game of the next age in tests/checkpoints/. The rules and the land are those of playRules.ts. It also prints the moments over 2 minutes without an action of the hands

@@ -1,6 +1,6 @@
 /**
  * Objectives and the composed buildings ("quartiers": builds with `grows`). Pure, shared by
- * agent-tools/reports/objectives_report.ts and tests/objectives_test.ts.
+ * agent-tools/maire-equilibre/objectives_report.ts and tests/objectives_test.ts.
  */
 import { chainsOf } from "../goals/objectives.ts";
 import { growRoom } from "../growing/room.ts";

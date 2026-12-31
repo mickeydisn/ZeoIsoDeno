@@ -21,10 +21,10 @@ const STEPS = [
   "On compare les deux parties dans un tableau avant et après ; la meilleure continue.",
 ];
 const SCRIPTS: [string, string, string][] = [
-  ["Jouer jusqu'à la barrière", "deno run -A agent-tools/simulations/council.ts <dossier>", "long ; bouton : Tests"],
+  ["Jouer jusqu'à la barrière", "deno run -A agent-tools/maire-equilibre/council.ts <dossier>", "long ; bouton : Tests"],
   ["Comparer à un autre essai", "... council.ts <dossier> --against=<autre dossier>", "en ligne de commande"],
   ["Essayer un réglage", "... council.ts <dossier> --set=wish.links=8", "en ligne de commande"],
-  ["13 villes gardées", "deno run -A --no-check agent-tools/simulations/moments.ts", "1 minute ; bouton : Tests"],
+  ["13 villes gardées", "deno run -A --no-check agent-tools/maire-equilibre/moments.ts", "1 minute ; bouton : Tests"],
   ["Vues de la rue", "agent-tools/browser-trials/councilViews.ts", "en ligne de commande"],
 ];
 

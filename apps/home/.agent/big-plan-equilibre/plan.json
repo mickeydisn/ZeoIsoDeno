@@ -422,7 +422,7 @@
       "where": [
         "agent-tools/refonte-ages/robot.json",
         "agent-tools/refonte-ages/simuler.ts",
-        "agent-tools/simulations/age_run.ts"
+        "agent-tools/maire-equilibre/age_run.ts"
       ],
       "tasks": [
         {
@@ -433,7 +433,7 @@
           "effort": "L",
           "where": [
             "libs/engine/game/mayor",
-            "agent-tools/simulations/age_run.ts",
+            "agent-tools/maire-equilibre/age_run.ts",
             "documents/refonte-ages/boucle.html"
           ]
         },

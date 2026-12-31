@@ -21,7 +21,7 @@ The loop: round of 12 games → which towns stopped → cause proved on the save
 | 4. Proof | the lead, by command | a commit before the stopped town has passed its block |
 | 5. Round and report | the lead, by command | edits the mayor while it runs |
 
-All commands start with `deno run -A --no-check agent-tools/simulations/`.
+All commands start with `deno run -A --no-check agent-tools/maire-equilibre/`.
 
 ## 1. The cause, computed
 - `goalRound.ts --read <round>`: who stopped, when, on what. `diagnose.ts <round> [--block=<n>]`: what blocks and why.
@@ -62,7 +62,7 @@ the mayor: it proves the block is solved, not that a new game never meets it. Th
 ## 5. The round
 1. Commit first (`commit.txt` records it): code that changes meanwhile proves nothing.
 2. `drawLands.ts <lands.json>`: 12 new lands, 3 of each sort. Never the lands of the last round.
-3. `caffeinate -i deno run … goalRound.ts <lands.json> agent-tools/reports/games/runs/tournee-<n>`, in the background,
+3. `caffeinate -i deno run … goalRound.ts <lands.json> agent-tools/maire-equilibre/parties/runs/tournee-<n>`, in the background,
    30 to 50 minutes for 12 games at once. `caffeinate`: with the lid closed the Mac sleeps and the games stall.
 4. Report in French: n out of 12, the table of `goalRound.ts --read`, then for each stopped town one line, cause and next step.
    For one town in detail, or if the owner asks for the long table: `roundTable.ts <round> [<last round>]`.

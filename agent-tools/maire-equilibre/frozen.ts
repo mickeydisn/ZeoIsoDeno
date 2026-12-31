@@ -1,8 +1,8 @@
 /**
  * Towns that were once blocked, asked what must hold (frozen/invariants.ts). Each is loaded and plays a few minutes;
- * exit 1 when one is broken. The towns: agent-tools/reports/games/frozen/ (not tracked), listed in towns.json.
+ * exit 1 when one is broken. The towns: agent-tools/maire-equilibre/parties/frozen/ (not tracked), listed in towns.json.
  *
- *   deno run -A --no-check agent-tools/simulations/frozen.ts [--only=<town>,...]
+ *   deno run -A --no-check agent-tools/maire-equilibre/frozen.ts [--only=<town>,...]
  */
 import { type Checkpoint, playthrough } from "../../libs/server/play/playthrough.ts";
 import { playRules } from "../../libs/server/play/playRules.ts";
@@ -12,7 +12,7 @@ import type { Action } from "../../libs/engine/game/types.ts";
 import { type Fault, INVARIANTS, sameAsBefore, shutNow, type Watched } from "./frozen/invariants.ts";
 
 const MINUTES = 3, EVERY = 20, WIDE = 26;
-const DIR = new URL("../reports/games/frozen/", import.meta.url).pathname;
+const DIR = new URL("./parties/frozen/", import.meta.url).pathname;
 
 interface Town {
   land: string;

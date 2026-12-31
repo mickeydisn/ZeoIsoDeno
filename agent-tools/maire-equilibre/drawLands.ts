@@ -1,6 +1,6 @@
 /**
  * Draws 12 new lands, 3 of each sort, for goalRound.ts.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/simulations/drawLands.ts <out.json>
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/maire-equilibre/drawLands.ts <out.json>
  * Writes { name: land code } in <out.json> and prints it.
  */
 import { drawLand } from "../../libs/engine/generator/map/lands/landPicture.ts";

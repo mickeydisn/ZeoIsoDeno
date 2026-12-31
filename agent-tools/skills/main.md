@@ -30,12 +30,12 @@ root of the repo.
 |---|---|---|
 | check code, types, tests | [check-code](check-code.md) | `deno test -A --no-check --reporter=dot <test files>` |
 | check a config | [check-code](check-code.md) | `deno task configs:check` |
-| simulate a game, play an age | [simulate-game](simulate-game.md) | `deno run -A --no-lock agent-tools/simulations/whole_game.ts` |
+| simulate a game, play an age | [simulate-game](simulate-game.md) | `deno run -A --no-lock agent-tools/maire-equilibre/whole_game.ts` |
 | judge the rules, find waits | [check-balance](check-balance.md) | `deno task rules:analyze` |
 | read a game report, find the cause, propose fixes | [read-game-report](read-game-report.md) | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save file> --observe` |
-| see which goods are used too much or too little in real games | [check-balance](check-balance.md) | `deno run -A --no-check agent-tools/simulations/resources.ts <round folder>` |
+| see which goods are used too much or too little in real games | [check-balance](check-balance.md) | `deno run -A --no-check agent-tools/maire-equilibre/resources.ts <round folder>` |
 | change or unblock the mayor, play the 12-land round, report it | [update-mayor](update-mayor.md) | read the skill first: no game while coding |
-| judge how the mayor's towns look | [town-council](town-council.md) | `deno run -A --no-check agent-tools/simulations/moments.ts` |
+| judge how the mayor's towns look | [town-council](town-council.md) | `deno run -A --no-check agent-tools/maire-equilibre/moments.ts` |
 | measure display speed, stutter | [measure-speed](measure-speed.md) | `deno run -A --no-lock --no-check --config deno.json agent-tools/display-speed/lag.ts <out> <save.json> light walk` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | one building: `agent-tools/pictures/building.ts` |
 | bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py` |

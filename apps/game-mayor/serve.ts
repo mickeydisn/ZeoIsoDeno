@@ -1,6 +1,6 @@
 /**
  * "Parties et maire": /game-mayor/* -> apps/game-mayor/web/*, and its API (games read only, the mayor, the tests,
- * the report). It writes only in agent-tools/reports/games/ (ignored by Git), never in iso-saves/.
+ * the report). It writes only in agent-tools/maire-equilibre/parties/ (ignored by Git), never in iso-saves/.
  *
  * In webServer.ts:  app.use(gameMayorRouter.routes());
  * Alone:            deno run -A apps/game-mayor/serve.ts   (port 8103)

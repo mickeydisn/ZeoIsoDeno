@@ -12,12 +12,12 @@ description: Use to let the robot play the game without a page - prove an age ca
 All arguments in brackets are optional (`whole_game.ts` alone plays the default land).
 | Command | Does | Time | State |
 |---|---|---|---|
-| `deno run -A --no-lock agent-tools/simulations/age_run.ts <age 1-9> [seconds] [keep]` | one age, in pieces; run again while exit code is 3 (0 reached, 1 stuck) | pieces of `seconds` (default 60) | not tried |
-| `deno run -A --no-lock agent-tools/simulations/whole_game.ts [land code] [iso] [last age]` | one game from wreck to rocket, replayed at the end | about 20 min (file header) | not tried |
-| `deno run -A --no-check agent-tools/simulations/longGame.ts <land> <folder> [--from=] [--lastAge=] [--minutes=] [--resume] [--set=]` | one long game of the mayor with journals; a file `stop` in the folder stops it | hours | not tried |
-| `deno run -A --no-lock --no-check agent-tools/simulations/journal.ts <folder>` | rebuilds the report of a cut run | short | not tried |
+| `deno run -A --no-lock agent-tools/maire-equilibre/age_run.ts <age 1-9> [seconds] [keep]` | one age, in pieces; run again while exit code is 3 (0 reached, 1 stuck) | pieces of `seconds` (default 60) | not tried |
+| `deno run -A --no-lock agent-tools/maire-equilibre/whole_game.ts [land code] [iso] [last age]` | one game from wreck to rocket, replayed at the end | about 20 min (file header) | not tried |
+| `deno run -A --no-check agent-tools/maire-equilibre/longGame.ts <land> <folder> [--from=] [--lastAge=] [--minutes=] [--resume] [--set=]` | one long game of the mayor with journals; a file `stop` in the folder stops it | hours | not tried |
+| `deno run -A --no-lock --no-check agent-tools/maire-equilibre/journal.ts <folder>` | rebuilds the report of a cut run | short | not tried |
 | `deno task game:play [difficulty] [last] [first] [keep] [--saves]` | the older full run (`apps/game-rules/tools/playthrough.ts`) | long | not tried |
-| `deno run -A --no-lock agent-tools/simulations/colony_run.ts <file of whole_game> [planet...]` | colonies after the launch | long | not tried |
+| `deno run -A --no-lock agent-tools/maire-equilibre/colony_run.ts <file of whole_game> [planet...]` | colonies after the launch | long | not tried |
 | `deno run -A apps/game-rules/tools/robot_saves.ts` | kept games become player saves | short | not tried |
 
 Env: `ROBOT_SAVES=<folder>` (default `$TEMP` or `/tmp`, then `zeoiso-robot`), `REGLES=<folder of rules>`,

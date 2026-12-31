@@ -38,7 +38,7 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 
 ## Trial, simulation, picture and report scripts
 
-Agents put them in `agent-tools/<subfolder>/` (`browser-trials`, `simulations`, `pictures`, `reports`, `checks`,
+Agents put them in `agent-tools/<subfolder>/` (`browser-trials`, `maire-equilibre`, `pictures`, `reports`, `checks`,
 `one-shot`), never in `apps/`, `libs/` or `iso-game/`, and add a line to `agent-tools/README.md`. Nothing in the game
 or the editors may import from `agent-tools/`.
 Before such a job, read the matching skill in `agent-tools/skills/` (index, and "I want to…" table: `agent-tools/skills/main.md`).

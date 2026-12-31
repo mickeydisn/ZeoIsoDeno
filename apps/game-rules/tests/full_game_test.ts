@@ -1,6 +1,6 @@
 /**
  * The start of the game: from the wreck into age 2 with the player's actions only, on a land of the game and with the
- * rules of the game. The complete run is by hand, age by age: agent-tools/simulations/age_run.ts.
+ * rules of the game. The complete run is by hand, age by age: agent-tools/maire-equilibre/age_run.ts.
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */

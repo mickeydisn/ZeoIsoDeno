@@ -29,8 +29,8 @@ and `act/`; ground in `place/`. Read `documents/maire-structure.md` first (how i
 |---|---|
 | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save file> --observe` | the same report again |
 | `deno run -A --no-lock --no-check apps/game-mayor/tools/observe.ts <save file> --minutes=20 --out=<scratch>/o.json` | the mayor plays on a copy |
-| `deno run -A --no-check agent-tools/simulations/moments.ts` | 13 frozen cities: same play as before? (about 1 min) |
-| `deno run -A --no-check agent-tools/simulations/history.ts <save file>` | what was made, used, stored, ordered and built over time (saves made since the history exists) |
+| `deno run -A --no-check agent-tools/maire-equilibre/moments.ts` | 13 frozen cities: same play as before? (about 1 min) |
+| `deno run -A --no-check agent-tools/maire-equilibre/history.ts <save file>` | what was made, used, stored, ordered and built over time (saves made since the history exists) |
 | `deno task rules:analyze` | broken chains in the rules |
 
 A heavy run at a time, `nice -n 15`. To try a mayor setting: `moments.ts --set=<habit>=<n>` (see [town-council](town-council.md)).

@@ -1,6 +1,6 @@
 /**
  * The objectives of the rules on disk, against the composed buildings:
- *   deno run -A agent-tools/reports/objectives_report.ts
+ *   deno run -A agent-tools/maire-equilibre/objectives_report.ts
  * Each objective (age, condition, next, what it needs), the steps on a building a quarter has, the duplicates, the
  * analysis of the chains, the quarters of each age no objective speaks of, and the texts that do not name what they ask.
  */

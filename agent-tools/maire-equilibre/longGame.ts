@@ -1,7 +1,7 @@
 /**
  * One long game of the simulated mayor, from an empty land (or a save) to as far as it goes, with a journal of its steps.
  *
- *   deno run -A --no-check agent-tools/simulations/longGame.ts <land> <folder> [--mayor=<id>] [--from=<save.json>] [--lastAge=9] [--stuck=2] [--blocked=1] [--minutes=<of game>] [--resume] [--set=<habit>=<n>,...]
+ *   deno run -A --no-check agent-tools/maire-equilibre/longGame.ts <land> <folder> [--mayor=<id>] [--from=<save.json>] [--lastAge=9] [--stuck=2] [--blocked=1] [--minutes=<of game>] [--resume] [--set=<habit>=<n>,...]
  *
  * In the folder: `etapes.jsonl`, one line for each step passed (age, quest, research, stage of a monument) with when it
  * came and how long it took; `suivi.jsonl`, the city each minute; a save at each age (`age3.json`) and every five days.

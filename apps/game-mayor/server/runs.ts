@@ -1,14 +1,14 @@
 /**
  * The tests of the app: a fixed list of commands, one at a time, in a process of their own, with their output kept in
- * agent-tools/reports/games/runs/. Nothing from outside goes into a command but a listed save and a number of a list.
+ * agent-tools/maire-equilibre/parties/runs/. Nothing from outside goes into a command but a listed save and a number of a list.
  */
 import type { RunInfo } from "../analysis/types.ts";
 import { checkpointFrom, readSaveFile, ROOT } from "./saves.ts";
 
-export const OUT = `${ROOT}agent-tools/reports/games`;
+export const OUT = `${ROOT}agent-tools/maire-equilibre/parties`;
 const RUNS = `${OUT}/runs`;
 const DENO = ["run", "-A", "--no-lock", "--no-check"];
-const SIM = "agent-tools/simulations";
+const SIM = "agent-tools/maire-equilibre";
 
 export interface Kind {
   title: string;
@@ -56,7 +56,7 @@ export async function commandOf(kind: string, save: string, amount: number, dir:
     case "moments":
       return { args: ["run", "-A", "--no-check", `${SIM}/moments.ts`, "--jobs=3"] };
     default:
-      return { args: ["run", "--no-lock", "--allow-read", "agent-tools/reports/analyze.ts"] };
+      return { args: ["run", "--no-lock", "--allow-read", "agent-tools/maire-equilibre/analyze.ts"] };
   }
 }
 

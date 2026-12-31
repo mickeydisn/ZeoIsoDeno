@@ -1,7 +1,7 @@
 /**
  * The long waits of a long game (longGame.ts), one table an age, in French.
  *
- *   deno run -A --no-check agent-tools/simulations/waits.ts <folder> [--least=8]
+ *   deno run -A --no-check agent-tools/maire-equilibre/waits.ts <folder> [--least=8]
  *
  * A wait is `least` minutes or more without any step (`ecart` of etapes.jsonl), and the one the game ended in. What
  * lacks is the slowest thing of the mayor's path (suivi.jsonl). For a composed thing the recipe chain is walked down,

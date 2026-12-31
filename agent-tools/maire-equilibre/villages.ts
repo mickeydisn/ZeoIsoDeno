@@ -3,7 +3,7 @@
  * a town of the last round (`--town=` for another), sending its groups like in the whole game, or with `alone` keeping everybody at the camp,
  * and prints the length of the age and the jobless.
  *
- *   deno run -A --no-lock agent-tools/simulations/villages.ts <age> [alone] [--town=<round>/<town>]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/villages.ts <age> [alone] [--town=<round>/<town>]
  */
 import { destinations, jobless } from "../../libs/engine/game/towns/settlers.ts";
 import { playRules } from "../../libs/server/play/playRules.ts";

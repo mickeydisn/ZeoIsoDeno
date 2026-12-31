@@ -2,8 +2,8 @@
  * What each research, quest and monument takes, in pure sums on the graph of the rules (libs/engine/game/mayor/ideal.ts):
  * for every resource the pieces, the pieces a minute, the people at work and the stock to keep. No game is played.
  *
- *   deno run -A --no-lock agent-tools/simulations/needs.ts [--age=5] [--people=200] [--minutes=20] [--of=<id>] [--item=<id>] [--json]
- *   deno run -A --no-lock agent-tools/simulations/needs.ts --then=<id>,<id>,<id> [--people=200] [--speed=0.3]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/needs.ts [--age=5] [--people=200] [--minutes=20] [--of=<id>] [--item=<id>] [--json]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/needs.ts --then=<id>,<id>,<id> [--people=200] [--speed=0.3]
  *
  * Without `--of` it prints one line for each goal; with it, every resource of that goal. `--then`: goals one after the
  * other, with the minute from which each resource must be made and what must lie in the reserves today.

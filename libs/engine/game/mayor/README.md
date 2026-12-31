@@ -31,5 +31,5 @@ A decision reads fields (`sort`, `build`, `kind`, `line`…), never the words sh
 
 ## How to check
 
-- Same choices as before: `deno run -A --no-check agent-tools/simulations/moments.ts` ends with "toutes pareilles".
+- Same choices as before: `deno run -A --no-check agent-tools/maire-equilibre/moments.ts` ends with "toutes pareilles".
 - Tests: `deno test -A --no-check --reporter=dot libs/engine/game/tests/mayor_*_test.ts`, then `deno task check`.

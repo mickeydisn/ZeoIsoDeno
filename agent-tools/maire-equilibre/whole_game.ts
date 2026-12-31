@@ -2,7 +2,7 @@
  * One whole game, from the wreck to the rocket, with the real rules and nothing given. Run by hand (about 20
  * minutes of the PC); the suite only plays the start (tests/full_game_test.ts).
  *
- *   deno run -A --no-lock agent-tools/simulations/whole_game.ts [land code] [iso] [last age]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/whole_game.ts [land code] [iso] [last age]
  *
  * `iso` plays with the rules of Iso game 2 (its isoRules.ts, without its quests of the water:
  * they give nothing, and the robot digs no canal), a last age stops there (no replay then).

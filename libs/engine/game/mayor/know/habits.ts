@@ -1,7 +1,7 @@
 /**
  * The habits of the mayor: all the numbers it decides with, by floor. Only their names and what they mean are here: the
  * values are `settings.mayor` of the game rules (iso-config/game-rules/mayor.json), read at `new Brain(rules)` by `loadHabits`. The
- * town council tries them by name (`wish.links=8`, agent-tools/simulations/council.ts). What measures the ground (tiles,
+ * town council tries them by name (`wish.links=8`, agent-tools/maire-equilibre/council.ts). What measures the ground (tiles,
  * steps of a search) stays beside the code that walks it. The `player*` floors are those of the mayor of the player (../../cityMayor/tune.ts).
  */
 /** A number the rules give. */

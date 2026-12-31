@@ -2,7 +2,7 @@
  * The long moments with nothing new in the robot's game: no new building, research, quest, age or
  * first time something is made. Prints, age by age, the longest gap and what was waited for.
  *
- *   deno run -A --no-lock agent-tools/simulations/gaps.ts [seed] [first age] [last age] [--town=<round>/<town>]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/gaps.ts [seed] [first age] [last age] [--town=<round>/<town>]
  *
  * A save is kept at the start of each age in %TEMP%/gp-ville/<seed>/.
  */

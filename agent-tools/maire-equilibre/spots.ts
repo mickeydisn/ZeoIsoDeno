@@ -2,7 +2,7 @@
  * The place the robot would take for a building, for a trial of another app (its page has the same land): one line of
  * JSON in, { state, build }, one line out, { cells, road, cost } or null. Goes on until its input closes.
  *
- *   deno run -A --no-lock agent-tools/simulations/spots.ts
+ *   deno run -A --no-lock agent-tools/maire-equilibre/spots.ts
  */
 import { TextLineStream } from "jsr:@std/streams@1/text-line-stream";
 import { checkRules } from "../../libs/engine/game/rules.ts";

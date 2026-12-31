@@ -54,6 +54,6 @@ export function buildReport(game: GameView, mayor: Observation | null, runs: Run
     ...runs.length ? runs.flatMap((r) => [`### ${r.title} : ${r.status} (${r.started.slice(0, 16).replace("T", " ")}, ${r.seconds} s)`, "", `\`${r.command.replace(/ --out=\S+/, "")}\``, "", "```", ...r.tail.slice(-20), "```", ""]) : ["Aucun test lancé."],
     "", "## Refaire", "", "Depuis la racine du dépôt (les commandes ne modifient jamais iso-saves/) :", "",
     "```", `${CLI} ${game.file} --observe`, ...[...new Set(runs.map((r) => r.command.replace(/ --out=\S+/, "")))],
-    "deno run -A --no-check agent-tools/simulations/moments.ts", "deno task rules:analyze", "```", "",
+    "deno run -A --no-check agent-tools/maire-equilibre/moments.ts", "deno task rules:analyze", "```", "",
   ].join("\n");
 }

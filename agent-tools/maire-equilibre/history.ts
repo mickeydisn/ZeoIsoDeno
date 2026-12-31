@@ -2,7 +2,7 @@
  * Prints the history kept in a save (libs/engine/game/history/): what was made and used, what piles up, what dipped
  * before a long wait, what was built then removed. Takes a save or a checkpoint of longGame.ts.
  *
- *   deno run -A --no-check agent-tools/simulations/history.ts <save.json> [--short] [--item=a,b] [--around=<action> --item=<id>] [--log] [--rows=8]
+ *   deno run -A --no-check agent-tools/maire-equilibre/history.ts <save.json> [--short] [--item=a,b] [--around=<action> --item=<id>] [--log] [--rows=8]
  */
 import { around, rising, seriesOf, townAt, undone, waits } from "../../libs/engine/game/history/read.ts";
 import { flag, positional, readState } from "./common.ts";

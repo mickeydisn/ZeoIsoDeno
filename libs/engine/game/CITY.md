@@ -68,7 +68,7 @@ From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the g
 the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.ts`.
 
 ## Seen by the robot
-`deno run -A --no-lock agent-tools/simulations/city.ts` plays 30 minutes from the start of each age 1 to 6 (`MINUTES=65` for longer). It does what the next rank asks:
+`deno run -A --no-lock agent-tools/maire-equilibre/city.ts` plays 30 minutes from the start of each age 1 to 6 (`MINUTES=65` for longer). It does what the next rank asks:
 homes, bread chain, the goods. Measured (23/12): Bourg 43 min after the start of age 3; from the
 start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by several minutes.
 
@@ -90,7 +90,7 @@ The village must be found on the map; it takes one group every 4 min.
 The goods go to the reserves; what finds no room is lost. Settings: `villageGroup`, `villageKeep`, `villageSeconds`,
 `villageRest` (age 2 file). On screen (`roadTrips.ts`, from the game time alone): the group and its cart walk out
 of the camp and into the village, the village is built like a second town of the same rank, a cart comes to the camp
-before each delivery. An older save opens unchanged. Measure: `agent-tools/simulations/villages.ts <age> [alone]`.
+before each delivery. An older save opens unchanged. Measure: `agent-tools/maire-equilibre/villages.ts <age> [alone]`.
 
 ## Shops of the paved street (`street.ts`)
 A café (`cafetables`), a kiosk (`kiosk`) and a theatre column (`postercolumn`), 2 places each, take people

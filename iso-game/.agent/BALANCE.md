@@ -91,7 +91,7 @@ Only the robot's clumsiness (the robot was fixed): steam machines built out of r
 
 ## 24 December: one game from age 1 to the launch
 
-One single game of the real robot (`agent-tools/simulations/age_run.ts`, pieces of a minute, each age starts from the game kept at the
+One single game of the real robot (`agent-tools/maire-equilibre/age_run.ts`, pieces of a minute, each age starts from the game kept at the
 end of the one before): ages 2 to 9 at 12, 60, 124, 168, 223, 277, 336 and 384 minutes, **launch at 462 minutes** (7 h 42).
 It is the first launch ever reached, and longer than the 4 to 6 hours wanted. Nothing to do for more than 2 minutes: once (age 1,
 2.3 min). Nothing new to place or find for more than 4 minutes: age 7 (cut stone for the row houses), age 8 (7.7), age 9 (9.3, alloy).
@@ -123,7 +123,7 @@ The early run stuck 40 minutes in age 5 was not found again: seven other starts 
 
 ## 24 December, Iso game 2: one unbroken game with its final rules
 
-`agent-tools/simulations/whole_game.ts iso`: one single game of the rules robot from the wreck to the launch, on the base land, never put
+`agent-tools/maire-equilibre/whole_game.ts iso`: one single game of the rules robot from the wreck to the launch, on the base land, never put
 back to a kept game (it runs in pieces, each going on from the save of the one before). "First" was played before the hands help
 a workshop (`handHelp.ts`), "final" with them and with the robot repaired. Two games differ by chance too (other choices, other moment).
 

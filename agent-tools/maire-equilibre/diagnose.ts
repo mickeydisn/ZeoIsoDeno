@@ -1,7 +1,7 @@
 /**
  * What blocks the rounds of long games, short and in French: what comes back, why, the biggest blocks, what should not be.
  *
- *   deno run -A --no-check agent-tools/simulations/diagnose.ts <round folder> [older round folders...] [--block=<n>]
+ *   deno run -A --no-check agent-tools/maire-equilibre/diagnose.ts <round folder> [older round folders...] [--block=<n>]
  *
  * The blocks are the waits of waits.ts. Sections 3 and 4 are about the first folder given; `--block=<n>` details one.
  */

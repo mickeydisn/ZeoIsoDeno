@@ -3,7 +3,7 @@ import { basename, dirname } from "jsr:@std/path";
 import { parse } from "../../libs/engine/game/saves/save.ts";
 import type { Checkpoint } from "../../libs/server/play/playthrough.ts";
 
-const RUNS = new URL("../reports/games/runs/", import.meta.url).pathname;
+const RUNS = new URL("./parties/runs/", import.meta.url).pathname;
 
 /** The value of `--name=value`. */
 export const flag = (name: string) => Deno.args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);

@@ -3,7 +3,7 @@
  * home again and the next planet. The rules of Iso game 2 without its quests (whole_game.ts); its goals after a beacon
  * are played by the mouse trial. Keeps the game as it stands before each flight and at the end of each colony.
  *
- *   deno run -A --no-lock agent-tools/simulations/colony_run.ts <file of whole_game.ts> [planet...]
+ *   deno run -A --no-lock agent-tools/maire-equilibre/colony_run.ts <file of whole_game.ts> [planet...]
  */
 import { withHandHelp } from "../../libs/engine/game/work/handHelp.ts";
 import { withLandings } from "../../libs/engine/game/water/landings.ts";

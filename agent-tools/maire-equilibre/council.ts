@@ -3,8 +3,8 @@
  * game ends with the age LAST. There every inhabitant writes its report (robot/census.ts), the council reads them, the mayor changes one
  * habit, goes back 3 days, plays them again, and the two plays are compared at the barrier. The better one goes on.
  *
- *   deno run -A agent-tools/simulations/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>] [--last=<age>] [--real=<minutes>] [--stuck] [--half=<tiles>]
- *   deno run -A agent-tools/simulations/council.ts <folder> --keep
+ *   deno run -A agent-tools/maire-equilibre/council.ts <folder> [--from=<kept game>] [--to=<day>] [--land=<code>] [--set=<habit>=<n>,...] [--against=<other folder>] [--show] [--site=<name>] [--last=<age>] [--real=<minutes>] [--stuck] [--half=<tiles>]
+ *   deno run -A agent-tools/maire-equilibre/council.ts <folder> --keep
  *
  * In the folder: jour-N.json (the game at the start of day N: the last 7 days, all of them with --real), barriere.json (the game at the barrier),
  * etapes.jsonl (each research and each day: what was picked, made, carried and used, and what the graph says: robot/ledger.ts), rapport.md, carte.png (cityMap.ts), bilan.json. `--to`: another day where it stops. `--against`: the table of both plays. `--show`: the saves of the

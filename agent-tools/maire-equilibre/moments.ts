@@ -3,7 +3,7 @@
  * Every order it gives is written down; the same code gives the same orders, so a change that must not touch its play
  * is checked in about a minute. A change that must is measured the same way: what each city has at the end.
  *
- *   deno run -A --no-check agent-tools/simulations/moments.ts [--minutes=<of game>] [--mayor=<id>] [--only=<name>,...] [--jobs=<n>] [--out=<folder>] [--against=<folder>] [--set=<habit>=<n>,...] [--keep]
+ *   deno run -A --no-check agent-tools/maire-equilibre/moments.ts [--minutes=<of game>] [--mayor=<id>] [--only=<name>,...] [--jobs=<n>] [--out=<folder>] [--against=<folder>] [--set=<habit>=<n>,...] [--keep]
  *
  * It compares with tests/moments/empreintes.json, for as many minutes; `--keep` writes that file. `--out`: the orders
  * of each city, one a line, its numbers, and in `.appris` its choices (with those that came just behind) and what it learnt. `--against`: such a folder of another play: the first order that differs, and both numbers.

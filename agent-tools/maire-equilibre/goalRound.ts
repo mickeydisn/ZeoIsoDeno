@@ -1,6 +1,6 @@
 /**
  * The goal round: one full game of the mayor on each land, how many reach age 7 (`--read`: table of a played folder, no game).
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/simulations/goalRound.ts <lands.json> <folder> [at once, 12] [--minutes=1000] | --read <folder>
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/maire-equilibre/goalRound.ts <lands.json> <folder> [at once, 12] [--minutes=1000] | --read <folder>
  * Writes cartes.json, commit.txt, resultats.jsonl and one folder per land; prints a line per game, then "ÂGE 7 : n / 12".
  */
 import { flag, positional, readState } from "./common.ts";
@@ -54,7 +54,7 @@ async function game(folder: string, [name, code]: [string, string]): Promise<Res
   Deno.mkdirSync(dir, { recursive: true });
   const options = ["--mayor=builder", "--blocked=0", "--stuck=3", "--lastAge=6", `--minutes=${flag("minutes") ?? 1000}`];
   const p = await new Deno.Command("nice", {
-    args: ["deno", "run", "-A", "--no-check", "agent-tools/simulations/longGame.ts", code, dir, ...options],
+    args: ["deno", "run", "-A", "--no-check", "agent-tools/maire-equilibre/longGame.ts", code, dir, ...options],
     cwd: REPO,
     stdout: "piped",
     stderr: "piped",

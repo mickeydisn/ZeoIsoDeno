@@ -1,6 +1,6 @@
 /**
  * The game against its graph, stage by stage, from the accounts of robot/ledger.ts:
- *   deno run -A agent-tools/simulations/stages.ts <folder with etapes.jsonl>...
+ *   deno run -A agent-tools/maire-equilibre/stages.ts <folder with etapes.jsonl>...
  * Writes etapes.md beside each file (one line for each research and each day, real / graph) and prints the sums by age.
  */
 import { type Count, type Kind, KINDS, type Side, type Stage, type Way } from "../../apps/game-rules/tools/robot/ledger.ts";

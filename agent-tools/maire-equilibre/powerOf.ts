@@ -1,6 +1,6 @@
 /**
  * The current of a saved town: machines without it, the poles and what they reach, the dark quarters.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/simulations/powerOf.ts <save.json>
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/maire-equilibre/powerOf.ts <save.json>
  * Prints three lists; distances are measured from the centre of a pole to the nearest tile, as the game does.
  */
 import { powerFactor } from "../../libs/engine/game/machines/power.ts";

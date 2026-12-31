@@ -2,7 +2,7 @@
  * The report table of a full round (skills/update-mayor.md, phase 4), in French, one column a city, the last round in
  * brackets; "–" for a figure that is not in the journals.
  *
- *   deno run -A --no-check agent-tools/simulations/roundTable.ts <round folder> [<last round folder>]
+ *   deno run -A --no-check agent-tools/maire-equilibre/roundTable.ts <round folder> [<last round folder>]
  */
 import { basename, resolve } from "jsr:@std/path";
 import { playRules } from "../../libs/server/play/playRules.ts";

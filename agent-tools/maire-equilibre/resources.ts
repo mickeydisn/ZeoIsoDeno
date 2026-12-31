@@ -1,7 +1,7 @@
 /**
  * Are the goods used evenly? Reads the histories of several games at once and compares, age by age, what was used of each
  * good with the others of its level (1 gathered, 2 made of level 1, and so on: resources/levels.ts). No game is played.
- *   deno run -A --no-check agent-tools/simulations/resources.ts <round folder or save.json>... [--age=5] [--level=3] [--out=<report.md>]
+ *   deno run -A --no-check agent-tools/maire-equilibre/resources.ts <round folder or save.json>... [--age=5] [--level=3] [--out=<report.md>]
  * "Used" is what was had less what still lies somewhere: the counter of the game leaves out what the quarters are built of.
  * The rest of the counter is workshops, sites, researches, meals, fuel. Only the ages played to their end count.
  * Prints the balance of each level and age, the trends, the actions; `--out` also writes the table of every good.

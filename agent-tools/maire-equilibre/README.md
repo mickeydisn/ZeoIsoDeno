@@ -1,9 +1,31 @@
-# Simulations
+# Mayor and balance
 
 The robot mayor playing without a page; the robot itself stays in `apps/game-rules/tools/`.
-Run from the root of the repo with `deno run -A --no-lock --no-check --config deno.json agent-tools/simulations/<command>`.
+Run from the root of the repo with `deno run -A --no-lock --no-check --config deno.json agent-tools/maire-equilibre/<command>`.
 Shared helpers: `common.ts` (flags, reading a save), `journals.ts` (journals of a long game).
 State: run on 2026-12-31. "Reference games" are `apps/game-rules/tests/checkpoints/`, none today.
+
+## Where to start
+
+- Play a full round: `drawLands.ts` then `goalRound.ts`.
+- Full report of a round: `goalRound.ts --read <folder>`, `roundTable.ts`, `diagnose.ts`.
+- Balance of the goods over several games: `resources.ts <round folder> --out=...`.
+- Rules alone, no game: `analyze.ts`, `objectives_report.ts`, `needs.ts`.
+
+## Folders
+
+- `parties/runs/`: games of the last round.
+- `parties/tables/`: written reports.
+- `parties/frozen/`: towns used by `frozen.ts`.
+
+All of `parties/` is local, not in Git.
+
+## Rules
+
+| Path | Purpose | Command | State |
+|---|---|---|---|
+| `analyze.ts` | static analysis of the rules (`deno task rules:analyze`) | `analyze.ts` | works |
+| `objectives_report.ts` | objectives against composed buildings | `objectives_report.ts` | works |
 
 ## Play
 
@@ -43,5 +65,11 @@ A blocked or stopped town goes on from its save (`--minutes` and `--stuck` count
 | Path | Purpose | Command | State |
 |---|---|---|---|
 | `moments.ts` | the mayor in frozen cities | `moments.ts [--minutes=]` | works |
-| `frozen.ts` | invariants asked on towns once blocked (`reports/games/frozen/`, `frozen/invariants.ts`) | `frozen.ts [--only=<town>]` | works (1 town) |
+| `frozen.ts` | invariants asked on towns once blocked (`parties/frozen/`, `frozen/invariants.ts`) | `frozen.ts [--only=<town>]` | works (1 town) |
 | `spots.ts` | where the robot would build, one JSON line in, one out (used by `browser-trials/newInAge.ts`) | `spots.ts` | works |
+
+## Notes
+
+- Skills: `../skills/update-mayor.md`, `../skills/check-balance.md`, `../skills/read-game-report.md`, `../skills/simulate-game.md`.
+- Memory: `../memory/mayor.md`, `../memory/rules-and-balance.md`.
+- Documents: `../../documents/maire-structure.md`, `../../documents/maire-memoire.md`.

@@ -1,5 +1,5 @@
 /**
- * The test worlds: the games the mayor played in the test rounds, agent-tools/reports/games/runs/<round>/<land>/.
+ * The test worlds: the games the mayor played in the test rounds, agent-tools/maire-equilibre/parties/runs/<round>/<land>/.
  * Read only (a round may be writing them). One listing and one reading, for "Parties et maire" and the World tool.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -8,7 +8,7 @@ import { fail } from "../files.ts";
 import { playRules } from "./playRules.ts";
 
 export const WORLD_PREFIX = "monde:";
-const RUNS = decodeURIComponent(new URL("../../../agent-tools/reports/games/runs", import.meta.url).pathname);
+const RUNS = decodeURIComponent(new URL("../../../agent-tools/maire-equilibre/parties/runs", import.meta.url).pathname);
 /** A save does not keep its land code: a round says it in <round>/cartes.json ({land: code}); this table is for the rounds without it. */
 const LANDS: Record<string, string> = { vallee: "V-E9YTBN4U", montagne: "M-A9HSJVBS", mer: "B-7KMPR4TWX" };
 const MAP = "bois-vallee";

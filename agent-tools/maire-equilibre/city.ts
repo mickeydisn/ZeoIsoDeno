@@ -1,7 +1,7 @@
 /**
  * The living city seen by the robot: 30 minutes of play from the start of each age (1 to 6), in a town of the last round (`--town=` for another), with the
  * rank reached, the people of each kind and what the next rank lacks.
- *   deno run -A --no-lock agent-tools/simulations/city.ts [ages...] [--town=<round>/<town>]     (MINUTES=120: a longer game)
+ *   deno run -A --no-lock agent-tools/maire-equilibre/city.ts [ages...] [--town=<round>/<town>]     (MINUTES=120: a longer game)
  */
 import { askState } from "../../libs/engine/game/towns/city.ts";
 import { peopleByKind } from "../../libs/engine/game/towns/cityNeeds.ts";
