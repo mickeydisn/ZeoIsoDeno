@@ -38,4 +38,15 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
 - `donnees/premiere.json` garde les chiffres de la première proposition, pour comparer.
 
 ## État
-Fini le 2026-12-31. `appliquer.ts --ecrire` n'a jamais été lancé : c'est au propriétaire de décider. Page non regardée dans un navigateur.
+Appliqué au jeu le 2026-12-31 (commit 52fa9357b), joué dans la tournée 16 (`../tournees/tournee-16.html`).
+`appliquer.ts` : tout est « déjà » en place, 0 conflit.
+
+## Ce que la tournée 16 a corrigé et appris
+- Deux cercles que `controle.ts` ne voyait pas (il ne lit ni `asks`, ni la première pièce `first` d'un quartier) : batterie dans les blocs
+  de l'âge 6 (avant de jouer) ; caisse dans `hall5`, traverse dans `hall6` (12 villes sur 12 arrêtées à l'âge 5). `rules_reach_test` voit les deux.
+- La première pièce d'un quartier neuf ne demande jamais un bien fait dans ce quartier. Un quartier tiré d'un ancien la reçoit payée :
+  c'est pourquoi quelques villes avaient passé la première halle.
+- Durées mesurées, âges 2 à 6 : 99, 134, 95, 113, 157 min (prévu avec échanges 106, 91, 86, 84, 93). L'erreur du calcul est donc bien plus
+  grande que 7 à 14 % aux âges 3, 5 et 6 : il ne compte pas les attentes (charnière, fiole de suie ; dépêche, batterie, radio).
+- 23 objets complexes : 30 % servis avant, 47 % maintenant (19 objets, 38 -> 63 % au calcul).
+- Suppositions vues : échanges bien plus rares que supposé (4 villes sur 12 n'en font aucun), aucun train, aucun village d'après l'âge 3.

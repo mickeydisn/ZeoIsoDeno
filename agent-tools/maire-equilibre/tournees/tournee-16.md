@@ -16,8 +16,16 @@ But : appliquer les nouvelles règles (`propositions/`), une tournée de 12 terr
 - Deux corrections du maire avant la tournée : ce qui dort ne coûte que le trajet ; pas de recherche sur un bien fait main sans ses matières.
 - Journal ajouté : `echanges.jsonl` (longGame/trade.ts), lu par `roundTrade.ts` ; `villageWeights.ts` montre comment le maire pèse un échange.
 
-## En cours
-- Tournée de 12 terrains, 12 à la fois, `parties/runs/tournee-16`. Ne rien changer aux règles ni au code pendant ce temps.
+## Résultat
+- Tournée telle que jouée : 0 ville sur 12 à l'âge 7, toutes arrêtées à l'âge 5. Cause : la première halle (`hall5`) coûtait une caisse, la caisserie est dedans.
+- Règle corrigée (bf6510fe2), puis les 12 villes reprises (5 de leur arrêt, 7 du début de l'âge 5) : 12 sur 12 à l'âge 7.
+- Îles 2, seconde panne à l'âge 6 (résine sans place) : règle générale du maire, `mayor/act/giveWay.ts`. La récolte à la main a été essayée et retirée, sur demande.
+- Radio et batterie (âge 6) : 30 à 45 min d'attente dans plusieurs villes, qui passent seules ; connu avant ces règles, non touché.
+
+## Où sont les parties (local)
+`parties/runs/tournee-16` : la tournée. `parties/runs/tournee-16-reprises` : les mêmes villes, bout à bout jusqu'à l'âge 7 (`LISEZ.md`).
+`roundTrade.ts` compte mal les âges 4 et 5 des reprises (départ au changement d'âge) : les durées du rapport sont recomptées depuis `etapes.jsonl`.
+Tables : `parties/tables/tournee-16.md`, `ressources-tournee-16.md`, `ressources-tournee-16-reprises.md`.
 
 ## Reste
-Lecture, corrections, `tournee-16.html`, mémoires.
+Une deuxième tournée neuve, au choix du propriétaire. Avant : batterie et radio commencées plus tôt ; charnières de l'âge 3 ; dépêches de l'âge 6.
