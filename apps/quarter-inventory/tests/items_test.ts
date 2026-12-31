@@ -13,6 +13,6 @@ Deno.test("items: each once, with what makes it, what takes it and who asks for 
   assert(by.get(r.out.id)!.made.some((l) => l.ref === r.id && l.items.length === r.in.length));
   assert(by.get(r.in[0].id)!.used.some((l) => l.ref === r.id && l.items[0].id === r.out.id));
   const v = rules.neighbours![0];
-  assert(by.get(v.wants[0].id)!.asked.some((l) => l.ref === v.id));
+  assert(by.get(v.exchanges[0].want.id)!.asked.some((l) => l.ref === v.id));
   console.log(`items ${list.length}, no maker ${list.filter(noMaker).map((e) => e.id)}, no use ${list.filter((e) => !e.used.length && !e.asked.length && !e.tool).map((e) => e.id)}`);
 });

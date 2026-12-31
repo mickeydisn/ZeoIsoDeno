@@ -4,16 +4,17 @@ import type { NeighbourDef } from "../../../game/types/world.ts";
 import { OUTPOST_CUTS } from "../../voxelBuilding/kits/outposts/outpostsCut.ts";
 import { OUTPOST_DECOR } from "../../voxelBuilding/kits/outposts/outpostsDecor.ts";
 import { outpostScene, outpostThing } from "../../voxelBuilding/places/outpostScene.ts";
-import { hasOutpost } from "../../voxelBuilding/places/outpostSprite.ts";
-import { OUTPOSTS, type OutpostPeople } from "../grow/outposts/outpostConfig.ts";
+import { hasOutpost, outpostSizes } from "../../voxelBuilding/places/outpostSprite.ts";
+import { villageSite } from "../../map/lands/villageSite.ts";
+import { VILLAGE_OUTPOSTS, type VillagePeople } from "../grow/outposts/outpostConfig.ts";
 import { lastStep, type Outpost, outpostLayout, outpostSteps, pieceTiles, type Tile } from "../grow/outposts/outpostGraph.ts";
 import { readConf } from "./buildings.ts";
 
-const PEOPLES = Object.keys(OUTPOSTS) as OutpostPeople[];
+const PEOPLES = Object.keys(VILLAGE_OUTPOSTS) as VillagePeople[];
 const key = ([x, y]: Tile) => `${x},${y}`;
 const near = ([x, y]: Tile): Tile[] => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
 
-function check(o: Outpost, at: string): void {
+function check(o: Outpost<VillagePeople>, at: string): void {
   const houses = o.houses.map((h) => h.tiles.map((t): Tile => [t.x, t.y])), pieces = o.pieces.map(pieceTiles);
   const stands = [...houses, ...pieces].flat().map(key), built = new Set(stands), ground = new Set(o.ground.map(key));
   assertEquals(built.size, stands.length, `${at}: one on another`);
@@ -44,6 +45,15 @@ Deno.test("outposts: each step grows on the one before, all walked to from the o
   }
 });
 
+Deno.test("outposts: growing keeps the place, the door and the trading house", () => {
+  const sizes = outpostSizes("reed_fishers", 7);
+  const at = (size: 1 | 2 | 3) => villageSite({ id: "v", name: "V", at: { x: 0, y: 0 }, seed: 7, sizes, size }, { level: () => 1, water: () => false }, { solid: new Set(), paths: new Set() })!;
+  const small = at(1), large = at(3);
+  assertEquals([large.at, large.trade, large.plot, large.place], [small.at, small.trade, small.plot, small.place]);
+  const built = new Set(large.tradeTiles);
+  assert(small.tiles.filter((t) => t.part === 0 && t.solid === "house").every((t) => built.has(`${t.x},${t.y}`)));
+});
+
 Deno.test("outposts: the same draw gives the same outpost, another one another", () => {
   assertEquals(outpostLayout("reed_fishers", 7, 1), outpostLayout("reed_fishers", 7, 1));
   const seen = [1, 2, 3, 4].map((seed) => outpostLayout("reed_fishers", seed, 1));
@@ -53,7 +63,7 @@ Deno.test("outposts: the same draw gives the same outpost, another one another",
 
 Deno.test("outposts: the kits draw every name of the files, at its size", () => {
   for (const people of PEOPLES) {
-    const { place, things } = OUTPOSTS[people];
+    const { place, things } = VILLAGE_OUTPOSTS[people];
     assertEquals(Object.keys(place.halls).filter((kind) => !OUTPOST_CUTS[people].ruins[kind]), [], people);
     for (const { thing, size } of Object.values(things)) {
       assert(outpostThing(people, thing)(() => 0.5).length, `${people}: ${thing}`);
@@ -75,7 +85,9 @@ Deno.test("outpost scene: one entry a tile, faces kept inside it, houses and fen
 });
 
 Deno.test("outposts: every neighbour of the rules has one", () => {
-  const villages = Object.values(readConf("game-rules")).flatMap((r) => (r as { neighbours?: NeighbourDef[] }).neighbours ?? []);
-  assert(villages.length);
-  for (const v of villages) assert(v.outpost && hasOutpost(v.id), v.id);
+  // a later age may complete a village by its id
+  const villages = new Map<string, Partial<NeighbourDef>>();
+  for (const r of Object.values(readConf("game-rules"))) for (const v of (r as { neighbours?: NeighbourDef[] }).neighbours ?? []) villages.set(v.id, { ...villages.get(v.id), ...v });
+  assert(villages.size);
+  for (const [id, v] of villages) assert(v.outpost && hasOutpost(id), id);
 });

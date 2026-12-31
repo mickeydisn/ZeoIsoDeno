@@ -9,7 +9,7 @@ import { projectModel, renderMesh } from "../../libs/engine/asset/voxelEnv/rende
 import { groundAround } from "../../libs/engine/game/land/groundSets.ts";
 import { COATS } from "../../libs/engine/game/land/terraform.ts";
 import { lastStep, type Outpost, outpostLayout } from "../../libs/engine/generator/building/grow/outposts/outpostGraph.ts";
-import type { OutpostPeople } from "../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
+import type { VillagePeople } from "../../libs/engine/generator/building/grow/outposts/outpostConfig.ts";
 import { facesMesh } from "../../libs/engine/generator/voxelBuilding/generate.ts";
 import type { ColoredFace } from "../../libs/engine/generator/voxelBuilding/types.ts";
 import { rock } from "../../libs/engine/generator/voxelBuilding/kits/homes/homesTools.ts";
@@ -23,7 +23,7 @@ type Prims = Parameters<typeof modelFaces>[0];
 const out = Deno.args[0] ?? "outposts.png", seed = Number(Deno.args[1] ?? 3);
 
 /** The land outside the fence of the peoples that only scatter things: its two tones and what stands on it. */
-const LANDS: Partial<Record<OutpostPeople, { ground: string; patch: string; thing(x: number, y: number, back: boolean, i: number, rng: () => number): Prims }>> = {
+const LANDS: Partial<Record<VillagePeople, { ground: string; patch: string; thing(x: number, y: number, back: boolean, i: number, rng: () => number): Prims }>> = {
   // bare mountain: crags behind, boulders, a few dark pines
   high_miners: {
     ground: "#c2a97e", patch: "#ae936a",
@@ -60,9 +60,13 @@ const LANDS: Partial<Record<OutpostPeople, { ground: string; patch: string; thin
 // the foundry's land is the mountain's, blackened
 LANDS.foundry_hills = { ...LANDS.high_miners!, ground: "#85817a", patch: "#706c66" };
 LANDS.hidden_lab = LANDS.dune_nomads;
+LANDS.ridge_shepherds = { ...LANDS.high_miners!, ground: "#97a864", patch: "#879957" };
+LANDS.orchard_vale = { ...LANDS.ridge_shepherds, ground: "#86a84e", patch: "#769843" };
+LANDS.harbour_canners = LANDS.coast_salters;
+LANDS.wind_cape = { ...LANDS.coast_salters!, ground: "#9fb087" };
 
 /** The land about the outpost: its marsh, wood, rock, shore or sand outside the fence. */
-function land(o: Outpost, seed: number, size: number): ColoredFace[] {
+function land(o: Outpost<VillagePeople>, seed: number, size: number): ColoredFace[] {
   const rng = subRng(seed, `land ${o.people}`), reedy = o.people === "reed_fishers", faces: ColoredFace[] = [];
   const dist = (x: number, y: number) => Math.min(...o.ground.map(([a, b]) => Math.hypot(Math.max(0, a - x, x - a - 1), Math.max(0, b - y, y - b - 1))));
   const tone = (hex: string, k: number) => [1, 3, 5].map((i) => Math.min(1, (parseInt(hex.slice(i, i + 2), 16) / 255) * k)) as V;
@@ -93,7 +97,7 @@ function land(o: Outpost, seed: number, size: number): ColoredFace[] {
   return faces;
 }
 
-function draw(people: OutpostPeople, seed: number, size: number): Raster {
+function draw(people: VillagePeople, seed: number, size: number): Raster {
   const o = outpostLayout(people, seed, size), K = 1.1, [ox, oy] = outpostOrigin(o);
   // the tiles put back in the tiles of the layout, where the land is laid
   const scene = outpostScene(people, seed, size).tiles.flatMap((t) => t.faces.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): V => [x + t.x + ox + 0.5, y + t.y + oy + 0.5, z]) })));
@@ -103,8 +107,9 @@ function draw(people: OutpostPeople, seed: number, size: number): Raster {
   return renderMesh(facesMesh(faces), { supersample: 2 }, { w: Math.ceil(x1 - x0) + 40, h: Math.ceil(y1 - y0) + 40, dx: 20 - x0, dy: 20 - y0 });
 }
 
-const PEOPLES: OutpostPeople[] = ["forest_folk", "reed_fishers", "high_miners", "coast_salters", "dune_nomads", "foundry_hills", "relay_station", "hidden_lab"];
-const asked = Deno.args[2]?.split(",") as OutpostPeople[] | undefined;
+const PEOPLES: VillagePeople[] = ["forest_folk", "reed_fishers", "high_miners", "coast_salters", "dune_nomads", "foundry_hills", "relay_station", "hidden_lab",
+  "ochre_folk", "river_camp", "ridge_shepherds", "orchard_vale", "harbour_canners", "wind_cape"];
+const asked = Deno.args[2]?.split(",") as VillagePeople[] | undefined;
 const rows = asked ? [asked.map((people) => draw(people, seed, lastStep(people)))] : PEOPLES.map((people) => [1, lastStep(people)].map((step) => draw(people, seed, step)));
 const W = Math.max(...rows.map((r) => r.reduce((n, p) => n + p.width, 0))), heights = rows.map((r) => Math.max(...r.map((p) => p.height)));
 const H = heights.reduce((a, b) => a + b, 0);

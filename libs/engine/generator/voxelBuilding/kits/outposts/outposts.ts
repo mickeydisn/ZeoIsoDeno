@@ -7,14 +7,21 @@ import type { ParamTree, TileShape } from "../../types.ts";
 import { cone, dot, pennant, pyramid } from "./cut/outpostsCutShell.ts";
 import { beam, box, cyl, flat, moved, type Primitive, rock, rod, type Rng, sheet, turned, type Vec3 } from "../homes/homesTools.ts";
 import type { BuildingArchetype, KitContext } from "../kit.ts";
-import type { OutpostPeople } from "../../../building/grow/outposts/outpostConfig.ts";
+import type { VillagePeople } from "../../../building/grow/outposts/outpostConfig.ts";
 import { LATE_BLOCKS, LATE_PALETTE, LATE_STYLES } from "./outpostsLate.ts";
+import { ochreStyle, OCHRE_PALETTE } from "./styles/outpostsStyleOchre.ts";
+import { riverStyle, RIVER_PALETTE } from "./styles/outpostsStyleRiver.ts";
+import { ridgeStyle, RIDGE_PALETTE } from "./styles/outpostsStyleRidge.ts";
+import { orchardStyle, ORCHARD_PALETTE } from "./styles/outpostsStyleOrchard.ts";
+import { harbourStyle, HARBOUR_PALETTE } from "./styles/outpostsStyleHarbour.ts";
+import { capeStyle, CAPE_PALETTE } from "./styles/outpostsStyleCape.ts";
 import { MINE_BLOCKS } from "./cut/outpostsCutMine.ts";
 import { cellPrims, polysOf } from "../research/researchTools.ts";
 import { face04 as face, pick } from "../drawing/shapes.ts";
 
 export const OUTPOST_PALETTE: Record<string, string> = {
   ...LATE_PALETTE,
+  ...OCHRE_PALETTE, ...RIVER_PALETTE, ...RIDGE_PALETTE, ...ORCHARD_PALETTE, ...HARBOUR_PALETTE, ...CAPE_PALETTE,
   reed: "#d2b56a", reedB: "#bd9c55", reedC: "#e4cd88", reedD: "#8d7440", reedG: "#8fa050", reedGB: "#72863d",
   grey: "#a69c8a", greyB: "#8d8373", greyD: "#655d51", water: "#4f8a8c", waterB: "#7db4ae", mud: "#8e7456", mudB: "#7d654a",
   clay: "#c4643c", clayB: "#a94f2e", clayC: "#d98255", teal: "#2f7f86", tealB: "#e9dfc0", flax: "#e7d79a",
@@ -759,7 +766,9 @@ const DUNE_STYLE: OutpostStyle = {
   },
 };
 
-export const OUTPOST_STYLES: Readonly<Record<OutpostPeople, OutpostStyle>> = { reed_fishers: REED_STYLE, forest_folk: FOREST_STYLE, high_miners: MINE_STYLE, coast_salters: SALT_STYLE, dune_nomads: DUNE_STYLE, ...LATE_STYLES };
+export const OUTPOST_STYLES: Readonly<Record<VillagePeople, OutpostStyle>> = {
+  ochre_folk: ochreStyle(REED_STYLE), river_camp: riverStyle(REED_STYLE), ridge_shepherds: ridgeStyle(MINE_STYLE), orchard_vale: orchardStyle(LATE_STYLES.foundry_hills), harbour_canners: harbourStyle(LATE_STYLES.relay_station), wind_cape: capeStyle(LATE_STYLES.hidden_lab),
+  reed_fishers: REED_STYLE, forest_folk: FOREST_STYLE, high_miners: MINE_STYLE, coast_salters: SALT_STYLE, dune_nomads: DUNE_STYLE, ...LATE_STYLES };
 
 const drawn = new Map<string, ReturnType<typeof polysOf>>();
 function outpostTile(kind: string, i: number): Primitive[] {

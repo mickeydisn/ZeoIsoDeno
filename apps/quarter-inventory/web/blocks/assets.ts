@@ -4,7 +4,7 @@
  */
 import { h } from "../../../../libs/web/dom.ts";
 import { DUNGEONS, type DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
+import { VILLAGE_OUTPOSTS, type VillagePeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { dungeonPieces, type Piece, pieceFaces, pieceSoil } from "@iso-engine/generator/voxelBuilding/places/dungeonCatalogue.ts";
 import type { CutSet, CutShape } from "@iso-engine/generator/voxelBuilding/kits/drawing/cutKit.ts";
 import { CUT_RUINS, DUNGEON_CUT } from "@iso-engine/generator/voxelBuilding/kits/dungeons/cut/dungeonsCut.ts";
@@ -32,7 +32,7 @@ const SEED = 3, TURNS = ["De face", "Un quart de tour", "Demi-tour", "Trois quar
 const USE = { building: ["home", "Bâtiment"], court: ["court", "Cour"], path: ["path", "Chemin"] } as const;
 type Use = keyof typeof USE;
 
-const OUTPOST_USE: Record<OutpostPiece["type"], Use> = { turret: "building", block: "building", yard: "court", decor: "court", fence: "building", ground: "court" };
+const OUTPOST_USE: Record<OutpostPiece<VillagePeople>["type"], Use> = { turret: "building", block: "building", yard: "court", decor: "court", fence: "building", ground: "court" };
 const DUNGEON_USE: Record<Piece["type"], Use> = { addon: "building", isolated: "building", work: "building", court: "court", decor: "court", mass: "building", wall: "building", gate: "path", ground: "court" };
 
 const useCell = (use: Use): HTMLElement => h("span", { class: "fx" }, icon(USE[use][0]), USE[use][1]);
@@ -59,8 +59,8 @@ const dungeonAsset = (p: Piece): Asset => ({
   id: `p:d:${p.id}`, name: p.name, owner: DUNGEONS[p.dungeon].name, use: DUNGEON_USE[p.type], sort: "alone", age: p.age,
   size: p.size ?? `${p.w} × ${p.h} cases`, tiles: p.tiles, soil: pieceSoil(p), faces: (seed) => pieceFaces(p, seed),
 });
-const outpostAsset = (p: OutpostPiece, owner: string): Asset => ({
-  id: `p:o:${p.people}:${p.id}`, name: p.name, owner, use: p.id === "path" || p.id === "gate" ? "path" : OUTPOST_USE[p.type], sort: "alone", age: OUTPOSTS[p.people].age,
+const outpostAsset = (p: OutpostPiece<VillagePeople>, owner: string): Asset => ({
+  id: `p:o:${p.people}:${p.id}`, name: p.name, owner, use: p.id === "path" || p.id === "gate" ? "path" : OUTPOST_USE[p.type], sort: "alone", age: VILLAGE_OUTPOSTS[p.people].age,
   size: `${p.w} × ${p.h} cases`, tiles: p.tiles, soil: outpostSoil(p.people), faces: (seed) => p.faces(seed),
 });
 
@@ -144,9 +144,9 @@ const dungeonList = (id: DungeonId): Asset[] => {
   return [...cut, ...dungeonBlocks(list)];
 };
 /** Every block of an exchange building, its cut buildings first. */
-function outpostList(people: OutpostPeople, name: string): Asset[] {
+function outpostList(people: VillagePeople, name: string): Asset[] {
   const set = OUTPOST_CUTS[people];
-  const cut = cutAssets(set, Object.keys(set.ruins), { id: `p:o:${people}`, owner: name, age: OUTPOSTS[people].age, soil: outpostSoil(people) });
+  const cut = cutAssets(set, Object.keys(set.ruins), { id: `p:o:${people}`, owner: name, age: VILLAGE_OUTPOSTS[people].age, soil: outpostSoil(people) });
   return [...cut, ...gathered(
     outpostPieces(people).map((p) => outpostAsset(p, name)),
     (a) => a.id.replace(/:(open|path|square)$/, ":ground"),
@@ -168,7 +168,7 @@ const assetTable = (list: Asset[]): HTMLElement =>
   })), "blocks assets");
 
 export const dungeonAssets = (id: DungeonId): HTMLElement => assetTable(dungeonList(id));
-export const outpostAssets = (people: OutpostPeople, name: string): HTMLElement => assetTable(outpostList(people, name));
+export const outpostAssets = (people: VillagePeople, name: string): HTMLElement => assetTable(outpostList(people, name));
 
 /* ------------------------------------------------- the detail of one */
 
@@ -182,8 +182,8 @@ const section = (title: string, cls: string, ...figures: HTMLElement[]) => h("se
 const figure = (pic: HTMLElement, name: string, more = "") => h("figure", {}, pic, h("figcaption", {}, name, more ? h("span", {}, more) : null));
 
 /** The whole exchange building, at the sizes it grows to. */
-function wholeDetail(people: OutpostPeople, name: string): AssetDetail {
-  const { sizes } = OUTPOSTS[people].growth, shot = (seed: number, step: number) => lazyShot(`all:${people}:${seed}:${step}`, name, () => outpostPicture(people, seed, step).raster, 340, 240);
+function wholeDetail(people: VillagePeople, name: string): AssetDetail {
+  const { sizes } = VILLAGE_OUTPOSTS[people].growth, shot = (seed: number, step: number) => lazyShot(`all:${people}:${seed}:${step}`, name, () => outpostPicture(people, seed, step).raster, 340, 240);
   return {
     name: `${name} : l’avant-poste entier`,
     body: () => [
@@ -251,8 +251,8 @@ export function assetDetail(id: string, peopleName: (people: string) => string):
   let list: Asset[];
   if (kind === "d" && owner in DUNGEONS) list = dungeonList(owner as DungeonId);
   else {
-    if (kind !== "o" || !(owner in OUTPOSTS)) return undefined;
-    const people = owner as OutpostPeople, name = peopleName(people);
+    if (kind !== "o" || !(owner in VILLAGE_OUTPOSTS)) return undefined;
+    const people = owner as VillagePeople, name = peopleName(people);
     if (rest[0] === "all") return wholeDetail(people, name);
     list = outpostList(people, name);
   }

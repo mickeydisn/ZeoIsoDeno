@@ -8,11 +8,19 @@ import forestFolk from "./forest_folk.json" with { type: "json" };
 import foundryHills from "./foundry_hills.json" with { type: "json" };
 import hiddenLab from "./hidden_lab.json" with { type: "json" };
 import highMiners from "./high_miners.json" with { type: "json" };
+import ochreFolk from "./ochre_folk.json" with { type: "json" };
+import riverFolk from "./river_camp.json" with { type: "json" };
+import ridgeFolk from "./ridge_shepherds.json" with { type: "json" };
+import orchardFolk from "./orchard_vale.json" with { type: "json" };
+import harbourFolk from "./harbour_canners.json" with { type: "json" };
+import capeFolk from "./wind_cape.json" with { type: "json" };
 import reedFishers from "./reed_fishers.json" with { type: "json" };
 import relayStation from "./relay_station.json" with { type: "json" };
 import { checkGrowth, type Growth, growthShape, list, map, num, pair, type Place, shape, str, yes } from "../places/placeConfig.ts";
 
 export type OutpostPeople = "reed_fishers" | "forest_folk" | "high_miners" | "coast_salters" | "dune_nomads" | "foundry_hills" | "relay_station" | "hidden_lab";
+/** The peoples a village may trade with: the eight of the dungeon demo, and those of the game alone. */
+export type VillagePeople = OutpostPeople | "ochre_folk" | "river_camp" | "ridge_shepherds" | "orchard_vale" | "harbour_canners" | "wind_cape";
 
 export interface OutpostThing {
   thing: string;
@@ -49,7 +57,7 @@ const outpostShape = shape({
 /** The kind the engine knows a thing by. */
 const stamped = ({ thing, size }: OutpostThing) => ({ thing, stamp: thing.toLowerCase(), size });
 
-function read(id: OutpostPeople, file: unknown): OutpostDef {
+function read(id: VillagePeople, file: unknown): OutpostDef {
   outpostShape(file, `${id}.json`);
   const { age, work, halls, pieces, growth } = file as OutpostFile;
   const place: Place = {
@@ -73,4 +81,15 @@ export const OUTPOSTS: Readonly<Record<OutpostPeople, OutpostDef>> = {
   foundry_hills: read("foundry_hills", foundryHills),
   relay_station: read("relay_station", relayStation),
   hidden_lab: read("hidden_lab", hiddenLab),
+};
+
+/** All fourteen. */
+export const VILLAGE_OUTPOSTS: Readonly<Record<VillagePeople, OutpostDef>> = {
+  ...OUTPOSTS,
+  ochre_folk: read("ochre_folk", ochreFolk),
+  river_camp: read("river_camp", riverFolk),
+  ridge_shepherds: read("ridge_shepherds", ridgeFolk),
+  orchard_vale: read("orchard_vale", orchardFolk),
+  harbour_canners: read("harbour_canners", harbourFolk),
+  wind_cape: read("wind_cape", capeFolk),
 };

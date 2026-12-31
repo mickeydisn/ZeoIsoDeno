@@ -142,6 +142,7 @@ export class GameLand {
       this.view.canal = (tiles, s, on) => on ? planCanal(tiles, s, this.canalLand(s)) : planFill(tiles, s, (at) => this.canalLand(at));
       this.view.town = (site, s) => [...this.villages.values()].some((v) => Math.hypot(v.at.x - site.x, v.at.y - site.y) < 40) ? "grade_town" : this.siteRefused(site, s);
       this.view.tradeAt = (id) => this.villages.get(id)?.trade ?? null;
+      this.view.outpostAt = (id) => this.villages.get(id)?.place ?? null;
     }
     this.relief = { min, unit: unitOf(min, max), mountLvl: conf.world.mountLvl, mountains: opts.mountains ?? 5, grain: 1 };
   }
@@ -369,10 +370,10 @@ export class GameLand {
   }
 
 
-  siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "canals">): VillageSite | null {
+  siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "canals" | "tradeRoads">): VillageSite | null {
     const solid = new Set([...s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))), ...Object.keys(s.canals ?? {}), ...this.townTiles(s)]);
     for (const v of this.villages.values()) if (v.id !== plan.id) for (const k of v.plot) solid.add(k);
-    return villageSite(plan, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetOnMap(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
+    return villageSite({ ...plan, fixed: s.tradeRoads?.[plan.id]?.at ?? plan.fixed }, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetOnMap(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
   }
 
   /** Is this tile on a village's ground? */
@@ -560,7 +561,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "map">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand" | "map">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand"> = {
     near: (x, y, radius) => this.plantsNear(x, y, radius),
     amount: (x, y) => this.oreAt(x, y),
     blocked: (cells) => this.blocked(cells),

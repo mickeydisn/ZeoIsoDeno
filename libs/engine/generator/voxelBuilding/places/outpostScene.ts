@@ -7,7 +7,7 @@
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import { type Outpost, outpostLayout, type OutpostPiece, pieceTiles } from "../../building/grow/outposts/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../../building/grow/outposts/outpostConfig.ts";
+import { VILLAGE_OUTPOSTS, type VillagePeople } from "../../building/grow/outposts/outpostConfig.ts";
 import { OUTPOST_BLOCKS, OUTPOST_PALETTE, OUTPOST_STYLES, outpostGround } from "../kits/outposts/outposts.ts";
 import { OUTPOST_CUTS } from "../kits/outposts/outpostsCut.ts";
 import { OUTPOST_DECOR } from "../kits/outposts/outpostsDecor.ts";
@@ -41,25 +41,25 @@ export function outpostPaint(prims: Prims, rng: () => number, place: (p: V) => V
 }
 
 /** The map tile of the layout that stands at the centre, the (0, 0) of the scene. */
-export function outpostOrigin(o: Outpost): [number, number] {
+export function outpostOrigin(o: Outpost<VillagePeople>): [number, number] {
   const mid = (i: 0 | 1) => Math.floor((Math.min(...o.ground.map((t) => t[i])) + Math.max(...o.ground.map((t) => t[i]))) / 2);
   return [mid(0), mid(1)];
 }
 
 /** The drawing of a thing by its name, about the middle of its footprint, its front to -y. */
-export function outpostThing(people: OutpostPeople, kind: string): (rng: () => number) => Prims {
+export function outpostThing(people: VillagePeople, kind: string): (rng: () => number) => Prims {
   const draw = kind === "turret" ? OUTPOST_STYLES[people].turret : OUTPOST_BLOCKS[kind] ?? OUTPOST_DECOR[people]?.find((d) => d.id === kind)?.draw;
   if (!draw) throw new Error(`no drawing of ${kind} for ${people}`);
   return draw;
 }
 
 /** The roles of the ground of a people, which is laid under the outpost: its soil, and its stains. */
-const stainsOf = (people: OutpostPeople) => {
+const stainsOf = (people: VillagePeople) => {
   const { soil, spots } = OUTPOST_STYLES[people];
   return { soil: new Set([soil]), stains: new Set([soil, ...spots.filter((r) => r !== "earth" && r !== "roughB")]) };
 };
 
-const pieceFaces = (people: OutpostPeople, p: OutpostPiece, seed: number, rng: () => number): ColoredFace[] =>
+const pieceFaces = (people: VillagePeople, p: OutpostPiece, seed: number, rng: () => number): ColoredFace[] =>
   // turned, its front looks to -x
   outpostPaint(outpostThing(people, p.kind)(subRng(seed, `${p.kind} ${p.x},${p.y}`)), rng, ([x, y, z]) => p.turn ? [y + p.x + p.w / 2, -x + p.y + p.h / 2, z] : [x + p.x + p.w / 2, y + p.y + p.h / 2, z], stainsOf(people).stains);
 
@@ -69,7 +69,7 @@ const fenced = ({ a, b }: Outpost["fence"][number]): [number, number] => [Math.f
 /** The height of the ground of a tile of the layout. */
 export type Lift = (x: number, y: number) => number;
 /** The whole outpost in the tiles of the layout. `lift`: each thing on its own ground, and drawn from its place alone, so that it stays the same while the rest grows. */
-function wholeFaces(o: Outpost, seed: number, lift?: Lift): ColoredFace[] {
+function wholeFaces(o: Outpost<VillagePeople>, seed: number, lift?: Lift): ColoredFace[] {
   const faces: ColoredFace[] = [], all = subRng(seed, `scene ${o.people}`), style = OUTPOST_STYLES[o.people], cuts = OUTPOST_CUTS[o.people];
   const own = (what: string) => lift ? subRng(seed, `scene ${o.people} ${what}`) : all;
   const put = (list: ColoredFace[], on: readonly [number, number]) => {
@@ -132,13 +132,13 @@ export function splitTiles(faces: ColoredFace[]): { x: number; y: number; faces:
 }
 
 export function outpostScene(people: string, seed: number, step: number): { tiles: OutpostSceneTile[] } {
-  if (!(people in OUTPOSTS)) throw new Error(`no outpost for ${people}`);
-  const o = outpostLayout(people as OutpostPeople, seed, step);
+  if (!(people in VILLAGE_OUTPOSTS)) throw new Error(`no outpost for ${people}`);
+  const o = outpostLayout(people as VillagePeople, seed, step);
   return { tiles: outpostTiles(o, seed, outpostOrigin(o)) };
 }
 
 /** The drawing of a layout already made, told from this tile of it. */
-export function outpostTiles(o: Outpost, seed: number, [ox, oy]: readonly [number, number], lift?: Lift): OutpostSceneTile[] {
+export function outpostTiles(o: Outpost<VillagePeople>, seed: number, [ox, oy]: readonly [number, number], lift?: Lift): OutpostSceneTile[] {
   const tiles = new Map<string, OutpostSceneTile>();
   const tile = (x: number, y: number): OutpostSceneTile => {
     const id = `${x},${y}`;

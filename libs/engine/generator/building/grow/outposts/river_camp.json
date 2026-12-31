@@ -1,0 +1,30 @@
+{
+  "age": 1,
+  "work": { "thing": "rvTotem", "size": [3, 3] },
+  "halls": {
+    "riverlong": { "row": "rvbark", "head": "rvdoor", "bend": "rvdry", "fork": "rvpost" },
+    "riversmoke": { "row": "rvbough", "head": "rvboat", "bend": "rvloft", "fork": "rvsmoke" }
+  },
+  "pieces": [
+    { "thing": "rvFire", "size": [2, 2], "walked": true },
+    { "thing": "rvRacks", "size": [3, 1] },
+    { "thing": "rvCanoes", "size": [3, 2] },
+    { "thing": "rvFlint", "size": [2, 2] },
+    { "thing": "rvLaunch", "size": [1, 3], "walked": true },
+    { "thing": "rvPeel", "size": [2, 2] },
+    { "thing": "rvWood", "size": [2, 2] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "rvSmoker", "size": [1, 1] },
+    { "thing": "rvNets", "size": [2, 2] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["riverlong", "work", "rvFire", "riversmoke", "rvFlint"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "riverlong.head", "rvRacks", "rvPeel", "turret"]},
+      {"flag": {"angle": 180, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "riversmoke", "riversmoke.head", "rvSmoker", "rvWood"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "riverlong", "riverlong.bend", "rvCanoes", "rvLaunch"]},
+      {"flag": {"angle": 120, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "riversmoke", "riversmoke.bend", "riverlong.fork", "rvNets", "rvPeel", "rvWood"]}
+    ]
+  }
+}

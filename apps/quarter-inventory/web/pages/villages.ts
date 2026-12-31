@@ -1,13 +1,12 @@
 /** The exchange buildings: the villages of the map the merchants go to, by age, as the rules place them. */
 import { h } from "../../../../libs/web/dom.ts";
-import type { OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
+import type { VillagePeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import { hasOutpost, outpostPicture, outpostStep } from "@iso-engine/generator/voxelBuilding/places/outpostSprite.ts";
 import type { NeighbourDef, OutpostSpec } from "@iso-engine/game/types/world.ts";
 import { outpostAssets } from "../blocks/assets.ts";
 import type { Guide } from "./guide.ts";
 import { sortIcon } from "./icons.ts";
 import { SORTS } from "../blocks/inventory.ts";
-import { PLANNED_OUTPOSTS } from "../blocks/plannedOutposts.ts";
 import { price, quiet, type Row, small, table } from "./ui.ts";
 
 const BIOMES: Record<string, string> = { marsh: "Marais", forest: "Forêt", mountain: "Montagne", coast: "Côte", desert: "Désert" };
@@ -18,7 +17,7 @@ const outposts = new Map<string, { url: string; w: number; h: number; tiles: str
 
 /** An outpost as the game stands it, made once, after the page is shown. */
 function outpost(v: NeighbourDef, { seed, size }: OutpostSpec): { pic: HTMLElement; tiles: HTMLElement } {
-  const step = outpostStep(v.id as OutpostPeople, size), id = `${v.id}:${seed}:${step}`;
+  const step = outpostStep(v.id as VillagePeople, size), id = `${v.id}:${seed}:${step}`;
   const pic = h("span", { title: v.name }), tiles = h("small", {}, `Étape ${step}`);
   const show = () => {
     const made = outposts.get(id)!;
@@ -54,18 +53,16 @@ function villageRow(g: Guide, v: NeighbourDef): Row {
       post ? [h("b", {}, "Avant-poste"), post.tiles] : [h("b", {}, "Aucun bâtiment")],
       [h("span", { class: "sort", title: SORTS.lone.about }, sortIcon("lone"), SORTS.lone.name)],
       ["Bâtiment d’échange"],
-      [h("b", {}, v.name), small(v.text), PLANNED_OUTPOSTS.includes(v) ? h("small", {}, h("b", {}, "Pas encore dans le jeu")) : null],
+      [h("b", {}, v.name), small(v.text)],
       [BIOMES[v.biome] ?? v.biome],
-      [price(g, v.wants)],
-      [price(g, v.gives)],
+      [price(g, v.exchanges.map((x) => x.want))],
+      [price(g, v.exchanges.map((x) => x.give))],
     ],
   };
 }
 
-/** The villages of the rules and the planned ones; a planned village leaves once the rules have it. */
 export function villagesOf(g: Guide): NeighbourDef[] {
-  const real = g.rules.neighbours ?? [];
-  return [...real, ...PLANNED_OUTPOSTS.filter((p) => !real.some((v) => v.id === p.id))];
+  return g.rules.neighbours ?? [];
 }
 
 /** The exchange buildings of an age, then their pieces: what the page of that age shows. */

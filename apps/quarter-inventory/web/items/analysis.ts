@@ -68,8 +68,10 @@ export function itemsOf(rules: Rules, ages: ReadonlyMap<string, number>): ItemEn
   for (const r of rules.relics ?? []) for (const s of r.gives ?? []) add("made", s.id, { kind: "other", label: "Trouvé sur la carte" });
   for (const b of rules.biomes ?? []) for (const s of b.gives) add("made", s.id, { kind: "other", label: "Apporté par les terres lointaines" });
   for (const v of rules.neighbours ?? []) {
-    for (const s of v.gives) add("made", s.id, { kind: "village", label: v.name, ref: v.id, items: v.wants });
-    for (const s of v.wants) add("asked", s.id, { kind: "village", label: v.name, ref: v.id, n: s.n, items: v.gives });
+    for (const x of v.exchanges) {
+      add("made", x.give.id, { kind: "village", label: v.name, ref: v.id, items: [x.want] });
+      add("asked", x.want.id, { kind: "village", label: v.name, ref: v.id, n: x.want.n, items: [x.give] });
+    }
   }
   for (const s of rules.townLevels?.flatMap((t) => t.wants) ?? []) add("used", s.id, { kind: "other", label: "Faire grandir la ville" });
   for (const s of rules.levelCosts?.flatMap((l) => l.cost) ?? []) add("used", s.id, { kind: "other", label: "Monter le niveau d’un bâtiment" });

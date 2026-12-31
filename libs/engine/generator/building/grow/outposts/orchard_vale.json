@@ -1,0 +1,30 @@
+{
+  "age": 5,
+  "work": { "thing": "orCider", "size": [3, 3] },
+  "halls": {
+    "presshouse": { "row": "orpress", "head": "orporch", "bend": "oroast", "fork": "orbell" },
+    "fruithall": { "row": "orglass", "head": "orstalls", "bend": "orrotunda", "fork": "orcupola" }
+  },
+  "pieces": [
+    { "thing": "orFire", "size": [2, 2], "walked": true },
+    { "thing": "orTrees", "size": [2, 2] },
+    { "thing": "orBarrels", "size": [2, 2] },
+    { "thing": "orHives", "size": [2, 2] },
+    { "thing": "orBasin", "size": [2, 2] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "orRows", "size": [3, 3] },
+    { "thing": "orSort", "size": [3, 2] },
+    { "thing": "orCarts", "size": [3, 2] },
+    { "thing": "orArbor", "size": [3, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["presshouse", "work", "orFire", "fruithall", "orBarrels"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "presshouse.head", "fruithall", "orRows", "orTrees", "turret"]},
+      {"flag": {"angle": 180, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "fruithall", "fruithall.head", "orHives", "orSort", "orArbor"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "presshouse", "presshouse.head", "orCarts", "orRows", "orBasin"]},
+      {"flag": {"angle": 55, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "presshouse", "presshouse.bend", "fruithall", "fruithall.bend", "orTrees", "orArbor"]}
+    ]
+  }
+}

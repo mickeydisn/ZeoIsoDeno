@@ -1,8 +1,9 @@
 /**
  * The outposts of the neighbour villages: grown and sited when the player comes near (a far one costs
- * nothing), then what of them is drawn, lit and walked into. Sited once for a game: nothing is saved.
+ * nothing), then what of them is drawn, lit and walked into. Sited once for a game; a grown one stays where it is.
  */
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
+import { revealed } from "../../../../../../libs/engine/game/land/fog.ts";
 import { placeOf } from "../../../../../../libs/engine/game/goals/parts.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import type { NeighbourDef } from "../../../../../../libs/engine/game/types/world.ts";
@@ -11,7 +12,7 @@ import type { VillagePlan, VillageSite } from "../../../../../../libs/engine/gen
 import type { LandChange, SceneLight, SceneMark } from "../../../../../../iso-game/protocol/scene.ts";
 import { type Solids, tileBoxes } from "../../../../../../libs/engine/game/people/solids.ts";
 
-/** A village is made when the player is this near its place: farther than anything he can build. */
+/** A village is made once its place is found (a road may be opened from afar), or when the player is this near. */
 const NEAR = 110;
 /** Tiles from the trading house where the click and the key answer. */
 const DOOR = 3;
@@ -23,18 +24,18 @@ const ITEM_PX = 39;
  */
 const WALL_IN = 0.25, WALL_OUT = 0.45;
 
-type Parts = VillagePlan["parts"];
-/** Grows the parts of a village (its outpost); answers once, later. */
-export type Grow = (def: NeighbourDef, done: (parts: Parts) => void) => void;
+type Sizes = NonNullable<VillagePlan["sizes"]>;
+/** Grows the parts of a village (its outpost) at each of its sizes; answers once, later. */
+export type Grow = (def: NeighbourDef, done: (sizes: Sizes) => void) => void;
 
 /** The worker that grows them, started with the first one asked for. */
 export function growInWorker(): Grow {
   let worker: Worker | null = null;
-  const waiting = new Map<string, (parts: Parts) => void>();
+  const waiting = new Map<string, (sizes: Sizes) => void>();
   return (def, done) => {
     if (!worker) {
       worker = new Worker(new URL("/game-iso2/js/play/things/villageWorker.ts", import.meta.url), { type: "module" });
-      worker.onmessage = ({ data }: MessageEvent<{ id: string; parts: Parts }>) => waiting.get(data.id)?.(data.parts);
+      worker.onmessage = ({ data }: MessageEvent<{ id: string; sizes: Sizes }>) => waiting.get(data.id)?.(data.sizes);
     }
     waiting.set(def.id, done);
     worker.postMessage({ id: def.id, spec: def.outpost });
@@ -42,7 +43,7 @@ export function growInWorker(): Grow {
 }
 
 export class Villages {
-  private grown = new Map<string, Parts | "asked">();
+  private grown = new Map<string, Sizes | "asked">();
   /** Sited, or found to have no ground. */
   private done = new Map<string, VillageSite | null>();
   /** What is drawn of each, as last sent. */
@@ -63,22 +64,26 @@ export class Villages {
     return gone;
   }
 
-  /** Sites the villages near `me` whose buildings are grown, and asks for the others. True: one more stands. */
+  /** Sites the villages near `me` whose buildings are grown, asks for the others, and grows those whose size changed. True: one changed. */
   update(s: GameState, rules: Rules, me: Point): boolean {
     let more = false;
     if (s.planet) return more;
     for (const def of rules.neighbours ?? []) {
-      if (!def.outpost || def.age > s.age || this.done.has(def.id)) continue;
+      if (!def.outpost || def.age > s.age) continue;
+      const size = s.neighbours?.[def.id]?.size ?? 1, old = this.done.get(def.id);
+      if (old === null || old && old.size === Math.min(size, old.most)) continue;
       const at = placeOf(s, rules, def);
-      if (Math.hypot(at.x - me.x, at.y - me.y) > NEAR) continue;
-      const parts = this.grown.get(def.id);
-      if (!parts) {
+      if (!old && Math.hypot(at.x - me.x, at.y - me.y) > NEAR && !revealed(s, rules, at.x, at.y)) continue;
+      const sizes = this.grown.get(def.id);
+      if (!sizes) {
         this.grown.set(def.id, "asked");
         this.grow(def, (made) => this.grown.set(def.id, made));
-      } else if (parts !== "asked") {
-        const site = this.land().siteVillage({ id: def.id, name: def.name, at, seed: def.outpost.seed, parts }, s);
+      } else if (sizes !== "asked") {
+        const site = this.land().siteVillage({ id: def.id, name: def.name, at, seed: def.outpost.seed, sizes, size, fixed: old?.at }, s);
         this.done.set(def.id, site);
-        if (site) this.land().setVillages(this.sites), more = true;
+        // to be sent again
+        if (old) this.shown.set(def.id, "?");
+        if (site || old) this.land().setVillages(this.sites), more = true;
       }
     }
     return more;
@@ -101,7 +106,7 @@ export class Villages {
   solids(x: number, y: number, paths: GameState["paths"]): Solids["boxes"] {
     const whole: { x: number; y: number }[] = [], fences: Solids["boxes"] = [], i = WALL_IN, o = WALL_OUT;
     for (const v of this.sites) {
-      if (Math.abs(v.at.x - x) > 40 || Math.abs(v.at.y - y) > 40) continue;
+      if (Math.abs(v.at.x - x) > 64 || Math.abs(v.at.y - y) > 64) continue;
       for (const t of v.tiles) {
         if (Math.abs(t.x + 0.5 - x) >= 2 || Math.abs(t.y + 0.5 - y) >= 2) continue;
         if ((t.solid === "house" || (t.solid && !t.walls)) && !paths[tileKey(t.x, t.y)]) whole.push(t);
@@ -115,6 +120,12 @@ export class Villages {
     }
     // the fences last: they have the last word in `pushOut`
     return [...tileBoxes(whole, 0.12), ...fences];
+  }
+
+  /** The village on whose ground this tile is, or null. */
+  at(x: number, y: number): VillageSite | null {
+    const tx = Math.floor(x), ty = Math.floor(y);
+    return this.sites.find((v) => v.tiles.some((t) => t.x === tx && t.y === ty)) ?? null;
   }
 
   /** The village whose trading house the player (or a tile) is at, or null. */

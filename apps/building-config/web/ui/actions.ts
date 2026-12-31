@@ -16,8 +16,8 @@ import {
   startDungeon,
 } from "@iso-engine/generator/building/grow/dungeons/dungeonGrowing.ts";
 import {
-  type OutpostPeople,
-  OUTPOSTS,
+  type VillagePeople,
+  VILLAGE_OUTPOSTS,
 } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
 import {
   type Outpost,
@@ -35,7 +35,7 @@ export interface Action {
   /** Tiles from the middle of the place. */
   at?: [number, number];
 }
-export type PlaceRef = { type: "outpost"; id: OutpostPeople } | {
+export type PlaceRef = { type: "outpost"; id: VillagePeople } | {
   type: "dungeon";
   id: DungeonId;
 };
@@ -49,7 +49,7 @@ export interface PlanTile {
 }
 /** What a step of a place is drawn from: the outpost or the dungeon layout as the engine grew it, and the seed. */
 export type PlaceDrawing =
-  | { kind: "outpost"; o: Outpost; seed: number }
+  | { kind: "outpost"; o: Outpost<VillagePeople>; seed: number }
   | { kind: "dungeon"; layout: DungeonLayout; seed: number };
 export interface PlanStep {
   tiles: PlanTile[];
@@ -61,16 +61,16 @@ export interface PlanStep {
 
 /** The growth of each place, as its file says it. */
 const growthOf = (ref: PlaceRef): Growth | null =>
-  ref.type === "outpost" ? OUTPOSTS[ref.id].growth : DUNGEON_GROWTHS[ref.id];
+  ref.type === "outpost" ? VILLAGE_OUTPOSTS[ref.id].growth : DUNGEON_GROWTHS[ref.id];
 
 /** Every place that grows, with its name and age. */
 export function allPlaces(): { ref: PlaceRef; name: string; age: number }[] {
-  const outposts = (Object.keys(OUTPOSTS) as OutpostPeople[])
-    .filter((id) => OUTPOSTS[id].growth)
+  const outposts = (Object.keys(VILLAGE_OUTPOSTS) as VillagePeople[])
+    .filter((id) => VILLAGE_OUTPOSTS[id].growth)
     .map((id) => ({
       ref: { type: "outpost", id } as PlaceRef,
       name: id,
-      age: OUTPOSTS[id].age,
+      age: VILLAGE_OUTPOSTS[id].age,
     }));
   const dungeons = (Object.keys(DUNGEON_GROWTHS) as DungeonId[])
     .filter((id) => DUNGEON_GROWTHS[id])
@@ -106,7 +106,7 @@ export function presetActions(ref: PlaceRef): Action[] {
 /** The words a place knows: the keys of its growWords. */
 export function wordsOf(ref: PlaceRef): string[] {
   const place = ref.type === "outpost"
-    ? OUTPOSTS[ref.id].place
+    ? VILLAGE_OUTPOSTS[ref.id].place
     : DUNGEON_PLACES[ref.id];
   return Object.keys(growWords(place));
 }
@@ -131,7 +131,7 @@ function growthOfActions(actions: Action[]): Growth {
   };
 }
 
-const outpostTiles = (o: Outpost): PlanTile[] => {
+const outpostTiles = (o: Outpost<VillagePeople>): PlanTile[] => {
   const out: PlanTile[] = [];
   for (const [x, y] of o.ground) out.push({ x, y, kind: "ground" });
   for (const [x, y] of o.square) out.push({ x, y, kind: "square" });

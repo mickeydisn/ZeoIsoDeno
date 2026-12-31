@@ -10,35 +10,64 @@ import type { OutpostSpec } from "../../../game/types/world.ts";
 import { groundAround } from "../../../game/land/groundSets.ts";
 import { COATS } from "../../../game/land/terraform.ts";
 import type { Raster } from "../../../raster/raster.ts";
-import { outpostLayout } from "../../building/grow/outposts/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../../building/grow/outposts/outpostConfig.ts";
+import { type Outpost, outpostGrowth } from "../../building/grow/outposts/outpostGraph.ts";
+import { VILLAGE_OUTPOSTS, type VillagePeople } from "../../building/grow/outposts/outpostConfig.ts";
 import type { LayoutTile } from "../../building/villageLayout.ts";
-import { outpostOrigin, outpostScene, type OutpostSceneTile } from "./outpostScene.ts";
+import { outpostOrigin, type OutpostSceneTile, outpostTiles } from "./outpostScene.ts";
 import type { ColoredFace } from "../types.ts";
 
 export const OUTPOST_SHEET = "outpost:";
 
-export const hasOutpost = (people: string): people is OutpostPeople => people in OUTPOSTS;
+export const hasOutpost = (people: string): people is VillagePeople => people in VILLAGE_OUTPOSTS;
 
 /** The step an outpost has grown to, from the size the rules give it. */
-export const outpostStep = (people: OutpostPeople, size: OutpostSpec["size"]): number => OUTPOSTS[people].growth.sizes[size];
+export const outpostStep = (people: VillagePeople, size: OutpostSpec["size"]): number => VILLAGE_OUTPOSTS[people].growth.sizes[size];
+
+const grown = new Map<string, { steps: Generator<Outpost<VillagePeople>, void>; done: Outpost<VillagePeople>[] }>();
+/** The layout after a step: the steps are grown once, each on the one before. */
+function layoutOf(people: VillagePeople, seed: number, step: number): Outpost<VillagePeople> {
+  const id = `${people}:${seed}`;
+  let g = grown.get(id);
+  if (!g) grown.set(id, g = { steps: outpostGrowth(people, seed, Infinity), done: [] });
+  while (g.done.length <= step) {
+    let next;
+    try {
+      next = g.steps.next();
+    } catch (e) {
+      grown.delete(id);
+      throw e;
+    }
+    if (next.done) break;
+    g.done.push(next.value);
+  }
+  return g.done[Math.min(step, g.done.length - 1)];
+}
+
+/** Every size is told from the middle of the small one: what stays from a step to the next keeps its place. */
+const originOf = (people: VillagePeople, seed: number) => outpostOrigin(layoutOf(people, seed, outpostStep(people, "small")));
 
 const scenes = new Map<string, Map<string, OutpostSceneTile>>();
 function sceneOf(people: string, seed: number, step: number): Map<string, OutpostSceneTile> {
   const id = `${people}:${seed}:${step}`;
   let scene = scenes.get(id);
-  if (!scene) scenes.set(id, scene = new Map(outpostScene(people, seed, step).tiles.map((t) => [`${t.x},${t.y}`, t])));
+  if (!scene) {
+    const who = people as VillagePeople, tiles = outpostTiles(layoutOf(who, seed, step), seed, originOf(who, seed));
+    scenes.set(id, scene = new Map(tiles.map((t) => [`${t.x},${t.y}`, t])));
+  }
   return scene;
 }
 
 /**
  * The outpost of a people for siting (map/lands/villageSite.ts). One part for each house with what is built near it (a lamp
- * each), the trading house first and alone; a last part for the open tiles.
+ * each), the trading house first and alone; a last part for the open tiles, all the ground inside the fence among them.
+ * The trading house is that of the small step at every size.
  */
 export function outpostParts(people: string, { seed, size }: OutpostSpec): LayoutTile[][] {
   if (!hasOutpost(people)) throw new Error(`no outpost of ${people}`);
-  const step = outpostStep(people, size), o = outpostLayout(people, seed, step), [ox, oy] = outpostOrigin(o);
-  const houses = o.houses.map((h) => h.tiles.map(({ x, y }) => [x - ox, y - oy]));
+  const step = outpostStep(people, size), o = layoutOf(people, seed, step), [ox, oy] = originOf(people, seed);
+  const first = layoutOf(people, seed, outpostStep(people, "small")).houses[0].tiles[0];
+  const trading = (h: Outpost<VillagePeople>["houses"][number]) => h.tiles.some((t) => t.x === first.x && t.y === first.y) ? 0 : 1;
+  const houses = [...o.houses].sort((a, b) => trading(a) - trading(b)).map((h) => h.tiles.map(({ x, y }) => [x - ox, y - oy]));
   const near = (t: OutpostSceneTile, cells: number[][]) => Math.min(...cells.map(([x, y]) => Math.abs(x - t.x) + Math.abs(y - t.y)));
   const layouts: LayoutTile[][] = [...houses.map((): LayoutTile[] => []), []];
   for (const t of sceneOf(people, seed, step).values()) {
@@ -49,7 +78,25 @@ export function outpostParts(people: string, { seed, size }: OutpostSpec): Layou
     const key = `${OUTPOST_SHEET}${people}:${seed}:${step}:${t.x},${t.y}_NE`;
     layouts[part].push({ x: t.x, y: t.y, solid: t.solid, walls: t.walls, items: t.faces.length ? [{ key, up: 0, ox: 0, oy: 0, full: true, floor: t.solid !== "house" }] : [] });
   }
+  const scene = sceneOf(people, seed, step);
+  for (const [x, y] of o.ground) {
+    if (!scene.has(`${x - ox},${y - oy}`)) layouts[houses.length].push({ x: x - ox, y: y - oy, solid: null, items: [] });
+  }
   return layouts;
+}
+
+/** The parts at the small, medium and large sizes; it stops before a size that cannot be grown. */
+export function outpostSizes(people: string, seed: number): LayoutTile[][][] {
+  const out: LayoutTile[][][] = [];
+  for (const size of ["small", "medium", "large"] as const) {
+    try {
+      out.push(outpostParts(people, { seed, size }));
+    } catch (e) {
+      if (!out.length) throw e;
+      break;
+    }
+  }
+  return out;
 }
 
 export interface OutpostCell {

@@ -4,7 +4,7 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import { outline } from "../../building/grow/outposts/outpostGraph.ts";
-import { OUTPOSTS, type OutpostPeople } from "../../building/grow/outposts/outpostConfig.ts";
+import { type OutpostPeople, VILLAGE_OUTPOSTS, type VillagePeople } from "../../building/grow/outposts/outpostConfig.ts";
 import { OUTPOST_DECOR } from "../kits/outposts/outpostsDecor.ts";
 import { OUTPOST_PALETTE, OUTPOST_STYLES, outpostGround } from "../kits/outposts/outposts.ts";
 import { outpostPaint, outpostThing } from "./outpostScene.ts";
@@ -15,9 +15,9 @@ type Tile = [number, number];
 
 export type OutpostPieceType = "turret" | "block" | "yard" | "decor" | "fence" | "ground";
 
-export interface OutpostPiece {
+export interface OutpostPiece<P extends VillagePeople = OutpostPeople> {
   id: string;
-  people: OutpostPeople;
+  people: P;
   type: OutpostPieceType;
   name: string;
   w: number;
@@ -45,7 +45,7 @@ const span = (tiles: Tile[]) => ({ w: Math.max(...tiles.map((c) => c[0])) + 1, h
 const shift = (faces: ColoredFace[], dx: number, dy: number): ColoredFace[] => faces.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): V => [x + dx, y + dy, z]) }));
 
 /** The fence round an L of tiles: straight runs, outer and inner corners. */
-function fenceFaces(people: OutpostPeople, seed: number, tiles: Tile[]): ColoredFace[] {
+function fenceFaces(people: VillagePeople, seed: number, tiles: Tile[]): ColoredFace[] {
   const style = OUTPOST_STYLES[people], rng = subRng(seed, `piece ${people} fence`), IN = 0.14;
   const runs = outline(new Set(tiles.map((c) => c.join()))), before = new Map(runs.map((r) => [r.b.join(), r]));
   const turnOf = (c: "outer" | "inner" | null | undefined) => c === "outer" ? -IN : c === "inner" ? IN : 0;
@@ -61,13 +61,13 @@ function fenceFaces(people: OutpostPeople, seed: number, tiles: Tile[]): Colored
 }
 
 /** The pieces of one people, in the order of the types. */
-export function outpostPieces(people: OutpostPeople): OutpostPiece[] {
-  const style = OUTPOST_STYLES[people], out: OutpostPiece[] = [];
+export function outpostPieces<P extends VillagePeople>(people: P): OutpostPiece<P>[] {
+  const style = OUTPOST_STYLES[people], out: OutpostPiece<P>[] = [];
   const add = (type: OutpostPieceType, id: string, name: string, tiles: Tile[], faces: OutpostPiece["faces"]) => out.push({ id, people, type, name, ...span(tiles), tiles, faces });
   const paint = (seed: number, what: string, prims: Parameters<typeof outpostPaint>[0], dx: number, dy: number) => shift(outpostPaint(prims, subRng(seed, `piece ${people} ${what}`)), dx, dy);
   const soil = (seed: number, tiles: Tile[], what: "open" | "path" | "square", key: string) => tiles.flatMap(([x, y]) => paint(seed, `${key} ${x},${y}`, outpostGround(style, what, subRng(seed, `${key} ${x},${y}`), true), x + 0.5, y + 0.5));
 
-  for (const { thing, size: [w, h], walked } of Object.values(OUTPOSTS[people].things)) {
+  for (const { thing, size: [w, h], walked } of Object.values(VILLAGE_OUTPOSTS[people].things)) {
     const decor = OUTPOST_DECOR[people].find((d) => d.id === thing), name = decor?.name ?? NAMES[thing];
     add(decor ? "decor" : walked ? "yard" : thing === "turret" ? "turret" : "block", thing, name, rect(0, 0, w, h), (seed) => paint(seed, thing, outpostThing(people, thing)(subRng(seed, thing)), w / 2, h / 2));
   }
@@ -81,4 +81,4 @@ export function outpostPieces(people: OutpostPeople): OutpostPiece[] {
 }
 
 /** The colour of the ground a piece stands on. */
-export const outpostSoil = (people: OutpostPeople): string => OUTPOST_PALETTE[OUTPOST_STYLES[people].soil] ?? "#8a8a6a";
+export const outpostSoil = (people: VillagePeople): string => OUTPOST_PALETTE[OUTPOST_STYLES[people].soil] ?? "#8a8a6a";

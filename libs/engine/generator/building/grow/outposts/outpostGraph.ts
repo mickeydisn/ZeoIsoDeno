@@ -8,7 +8,7 @@ import { subRng } from "../../../../asset/voxelEnv/params.ts";
 import { landSide, solveHeights } from "../../../../game/quarters/heights.ts";
 import { type Growth } from "../places/placeConfig.ts";
 import { familyOf, flagOf, growUnits, type Made, type Stood, STREETS, townOf, type TownTile } from "../places/placeGrowing.ts";
-import { OUTPOSTS, type OutpostPeople } from "./outpostConfig.ts";
+import { type OutpostPeople, VILLAGE_OUTPOSTS, type VillagePeople } from "./outpostConfig.ts";
 
 export type Tile = readonly [number, number];
 /** A side of the fence, from a to b; `corner`: what it turns into at b. */
@@ -28,8 +28,9 @@ export interface OutpostPiece {
   /** One walks over it. */
   walked: boolean;
 }
-export interface Outpost {
-  people: OutpostPeople;
+/** `P`: the eight of the dungeon demo unless said; `Outpost<VillagePeople>`: any of them. */
+export interface Outpost<P extends VillagePeople = OutpostPeople> {
+  people: P;
   /** The cut buildings, tile by tile, the one where one trades first. */
   houses: { kind: string; tiles: TownTile[] }[];
   pieces: OutpostPiece[];
@@ -99,7 +100,7 @@ function smooth(floor: Set<string>): void {
 
 /** The levels: the engine's where it laid, those of the step before where they can stay, else the land; the gate is level.
  * Where the engine's leave no such ground across a gap the closing filled, only what stands is held to them. */
-function levels(made: Made, floor: ReadonlySet<string>, solid: ReadonlySet<string>, gate: Tile, land: readonly number[], before?: Outpost): Map<string, number> | null {
+function levels(made: Made, floor: ReadonlySet<string>, solid: ReadonlySet<string>, gate: Tile, land: readonly number[], before?: Outpost<VillagePeople>): Map<string, number> | null {
   const side = landSide(REACH), inside = (v: number) => Math.max(0, Math.min(side - 1, v + REACH + 1)), want = new Map<string, number>();
   for (const k of floor) {
     const [x, y] = cell(k);
@@ -118,8 +119,8 @@ function levels(made: Made, floor: ReadonlySet<string>, solid: ReadonlySet<strin
 }
 
 /** The outpost about what the engine laid; null: no gate can be had, or something is cut off. */
-function closed(people: OutpostPeople, made: Made, skipped: string[], land: readonly number[] | undefined, before: Outpost | undefined, growth: Growth): Outpost | null {
-  const { place, things } = OUTPOSTS[people], town = townOf(place, made);
+function closed(people: VillagePeople, made: Made, skipped: string[], land: readonly number[] | undefined, before: Outpost<VillagePeople> | undefined, growth: Growth): Outpost<VillagePeople> | null {
+  const { place, things } = VILLAGE_OUTPOSTS[people], town = townOf(place, made);
   const pieces = town.stamps.flatMap((s): OutpostPiece[] => {
     if (!s.thing) return [];
     const { size: [w], walked } = things[s.thing];
@@ -162,14 +163,14 @@ function closed(people: OutpostPeople, made: Made, skipped: string[], land: read
 }
 
 /** The last step of its file. */
-export const lastStep = (people: OutpostPeople, growth: Growth = OUTPOSTS[people].growth): number => growth.sizes.large;
+export const lastStep = (people: VillagePeople, growth: Growth = VILLAGE_OUTPOSTS[people].growth): number => growth.sizes.large;
 
-const FAMILIES = Object.fromEntries(Object.entries(OUTPOSTS).map(([people, { place }]) => [people, familyOf(place, STREETS)])) as Record<OutpostPeople, ReturnType<typeof familyOf>>;
+const FAMILIES = Object.fromEntries(Object.entries(VILLAGE_OUTPOSTS).map(([people, { place }]) => [people, familyOf(place, STREETS)])) as Record<VillagePeople, ReturnType<typeof familyOf>>;
 
 /** The outpost after each step of its file, up to `step`, one by one; `land`: that of the engine (`GrowAsk.land`), REACH about the middle. */
-export function* outpostGrowth(people: OutpostPeople, seed: number, step: number, land?: number[], growth: Growth = OUTPOSTS[people].growth): Generator<Outpost, void> {
-  const { place } = OUTPOSTS[people], what = `outpost ${people}`, level = land ?? new Array<number>(landSide(REACH) ** 2).fill(0);
-  let stood: Stood | undefined, skipped: string[] = [], before: Outpost | undefined;
+export function* outpostGrowth<P extends VillagePeople>(people: P, seed: number, step: number, land?: number[], growth: Growth = VILLAGE_OUTPOSTS[people].growth): Generator<Outpost<P>, void> {
+  const { place } = VILLAGE_OUTPOSTS[people], what = `outpost ${people}`, level = land ?? new Array<number>(landSide(REACH) ** 2).fill(0);
+  let stood: Stood | undefined, skipped: string[] = [], before: Outpost<VillagePeople> | undefined;
   for (let i = 0; i <= Math.min(step, lastStep(people, growth)); i++) {
     for (let n = 0; ; n++) {
       if (n === TRIES) throw new Error(`${what} ${seed}: step ${i} cannot be closed`);
@@ -178,11 +179,11 @@ export function* outpostGrowth(people: OutpostPeople, seed: number, step: number
       const layout = grown && closed(people, grown.stood.made, [...skipped, ...grown.skipped], land, before, growth);
       if (!layout) continue;
       stood = grown.stood, skipped = layout.skipped, before = layout;
-      yield layout;
+      yield layout as Outpost<P>;
       break;
     }
   }
 }
-export const outpostSteps = (people: OutpostPeople, seed: number, step: number, growth?: Growth): Outpost[] => [...outpostGrowth(people, seed, step, undefined, growth)];
+export const outpostSteps = <P extends VillagePeople>(people: P, seed: number, step: number, growth?: Growth): Outpost<P>[] => [...outpostGrowth(people, seed, step, undefined, growth)];
 
-export const outpostLayout = (people: OutpostPeople, seed: number, step: number): Outpost => outpostSteps(people, seed, step).at(-1)!;
+export const outpostLayout = <P extends VillagePeople>(people: P, seed: number, step: number): Outpost<P> => outpostSteps(people, seed, step).at(-1)!;
