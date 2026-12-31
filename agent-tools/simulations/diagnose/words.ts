@@ -64,7 +64,7 @@ export type Kind = typeof KINDS[number];
 export const FILES: Record<Kind, string> = {
   "commencé trop tard": "know/forecast.ts, wish/goals.ts, lever/goals.ts",
   "atelier debout qui tourne mal": "act/crews.ts, act/jobs.ts, act/unstick.ts",
-  "extraction trop petite": "lever/posts.ts, lever/camps.ts, know/dry.ts",
+  "extraction trop petite": "lever/posts.ts, lever/camps.ts, know/keep.ts",
   "transport et réserves": "lever/carriers.ts, lever/stores.ts, know/hauls.ts",
   "pas de terrain": "place/quarters.ts, place/land.ts, lever/rearrange.ts",
   "cause non dite": "know/outlook.ts, know/aside.ts",

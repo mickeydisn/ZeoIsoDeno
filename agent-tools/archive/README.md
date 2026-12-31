@@ -12,6 +12,7 @@ Their pictures are in `agent-tools/picture-archive/` (local, not in Git), under 
 | `ville/` | towns, automatic city and quarter paths studies |
 | `equilibre/` | 500-change balance study, rocket game |
 | `histoire/` | early story notes |
+| `maire/` | the mayor in December 2026: how its code came to be, statistics of round 7, why we went in circles |
 | `a-trier/` | unused or replaced scripts (former `agent-tools/to-sort/`) |
 | `a-decider/` | open questions on tools (former `agent-tools/to-decide/`) |
 | `scripts/` | scripts archived 2026-12-30 (one-time checks of a finished build, writers already run, a double of `gaps.ts`); their imports are not kept working |

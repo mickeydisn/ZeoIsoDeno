@@ -44,7 +44,18 @@ Verdict : gain, perte, mixte, non prouvé.
 | Sous-produit | un sous-produit manque dès qu'il est sous ce que la ville garde, son atelier reste ouvert même si son produit principal suffit (`know/demand.ts` `left`) ; une voie n'est fermée que si les autres couvrent le manque | montagne 3 : 6 menuisiers fermés 2 h, 3 sciures pour 47 voulues, plus de papier | reprise à 480 : dépêches 0 → 66 | gain : tournée 14, 10 parties sur 12 à l’âge 7, avec le moulin à sciure |
 | Courant | le maire mesure la portée d'un poteau du même point que le jeu (`place/currents.ts`) | tournée 14, île 3 : laboratoire à 7,00 cases pour le maire, 7,52 pour le jeu ; radio sans courant 72 min, blocage | reprise au blocage : âge 7 à 617 min | gain : tournée 15, 11 parties sur 12 à l’âge 7 |
 | Essais | ce qui aide sans fabriquer le bien (courant) se juge quartier par quartier (`lever/means.ts`) | tournée 14, vallée 2 : centrale refusée 33 min parce que bâtie ailleurs sans effet | reprise à l'âge 6 : âge 7 à 471 min, arrêtée à 507 avant | gain : tournée 15, 11 parties sur 12 à l’âge 7 |
-| Courant | le maire pose le drapeau du joueur : le poteau pousse vers le laboratoire, ou le laboratoire vers le poteau (`lever/power.ts`) | tournée 15, montagne 3 : poteau du mauvais côté, à 7,5 et 8,9 cases pour une portée de 7 ; six laboratoires fondés pour rien | reprise au blocage : âge 7 à 590 min | à juger sur 12 nouvelles cartes |
+| Courant | le maire pose le drapeau du joueur : le poteau pousse vers le laboratoire, ou le laboratoire vers le poteau (`lever/power.ts`) | tournée 15, montagne 3 : poteau du mauvais côté, à 7,5 et 8,9 cases pour une portée de 7 ; six laboratoires fondés pour rien | reprises : âge 7 à 559 min depuis le blocage, à 533 min depuis l'âge 6 | à juger sur 12 nouvelles cartes |
+
+## Essayé et retiré avant ce tableau (29 et 30 décembre 2026)
+
+| Essai | Résultat |
+|---|---|
+| tas « Importer » près des ateliers, ou pour les produits finis | +2,9 % de biens, sous le hasard (environ 4 %) |
+| quête payable posée avant le portage | attente divisée par deux, mais perdue en recherches |
+| garde-manger des ateliers | pas de gain clair |
+| compter dans l'attente les commandes en cours | mieux à l'âge 2, moins bien aux âges 3 et 5 |
+| juger une action après 12 minutes au lieu de 6 | un peu moins bien |
+| porteurs réglés par petits pas, usage mesuré dans le chiffre à garder | boucles : la ville se réglait sur ce qu'elle venait de provoquer |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

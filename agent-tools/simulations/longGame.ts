@@ -33,10 +33,10 @@ import { checkpointOf, playthrough } from "../../libs/server/play/playthrough.ts
 import { playRules } from "../../libs/server/play/playRules.ts";
 import type { Hands as Player } from "../../libs/engine/game/mayor/act/hands.ts";
 import { realWorld } from "../../libs/server/play/world.ts";
+import { flag, positional } from "./common.ts";
 import { Archive, type Blocked, chainOf, jobsOf, WORK_EVERY } from "../../apps/game-rules/tools/robot/archive.ts";
 
-const flag = (name: string) => Deno.args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-const [land, out] = Deno.args.filter((a) => !a.startsWith("--"));
+const [land, out] = positional();
 if (land === undefined || !out) throw new Error("longGame.ts <land> <folder>");
 const DAY = 1440, SAVED = 5, TOLD = DAY / 2, latest = `${out}/dernier.json`, resume = Deno.args.includes("--resume");
 const start = flag("from") ?? (resume ? latest : undefined), from = start ? JSON.parse(Deno.readTextFileSync(start)) : undefined;

@@ -26,7 +26,7 @@ Reads `iso-config/game-rules/`.
 
 ## Memory
 - `iso-game/.agent/BALANCE.md`: past measures (add yours there, dated).
-- `documents/maire-structure.md`: measured waits and transports.
+- `agent-tools/archive/maire/structure-decembre-2026.md`: measured waits and transports.
 - Balance settings of 29/12: `agent-tools/archive/scripts/equilibre.ts` (do not rerun).
 
 ## Hand back

@@ -4,13 +4,12 @@
  *
  *   deno run -A --no-check agent-tools/simulations/history.ts <save.json> [--short] [--item=a,b] [--around=<action> --item=<id>] [--log] [--rows=8]
  */
-import { parse } from "../../libs/engine/game/saves/save.ts";
 import { around, rising, seriesOf, townAt, undone, waits } from "../../libs/engine/game/history/read.ts";
+import { flag, positional, readState } from "./common.ts";
 
-const flag = (name: string) => Deno.args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-const file = Deno.args.find((a) => !a.startsWith("--"));
+const [file] = positional();
 if (!file) throw new Error("history.ts <save.json>");
-const raw = JSON.parse(Deno.readTextFileSync(file)), h = parse(typeof raw.save === "string" ? raw.save : JSON.stringify(raw)).state?.history;
+const h = readState(file)?.history;
 if (!h?.t.length) {
   console.log("no history in this save");
   Deno.exit(0);

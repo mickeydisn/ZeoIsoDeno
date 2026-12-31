@@ -22,7 +22,7 @@ description: Use when given a game report of the app "Parties et maire" (Markdow
 Mayor part: `lack` = what the first wish waits for; the table = what holds the age back (`know/forecast.ts`; causes are
 those of `know/outlook.ts`); the wishes = `wish/*.ts` with their worth (`wish/worth.ts`); "Derniers choix" = arbiter
 (`choose/arbiter.ts`, "PAS FAIT" with the lack, `choose/rules.ts` for what it forbids itself); actions in `lever/`
-and `act/`; ground in `place/`. Read `documents/maire-structure.md` first: what was tried and dropped.
+and `act/`; ground in `place/`. Read `documents/maire-structure.md` first (how it works), then `documents/maire-memoire.md` (what was tried).
 
 ## Redo
 | Command | Does |

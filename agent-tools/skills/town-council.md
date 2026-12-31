@@ -1,12 +1,12 @@
 ---
 name: town-council
-description: Use to improve the simulated mayor - play one game, gather the inhabitants' reports, let small agents hold a council, change one thing or a set, compare.
+description: Use to judge how the mayor's towns look and feel - play to a barrier, let small agents hold a council of inhabitants on pictures and reports, change, compare. To unblock or change the mayor, use update-mayor.
 ---
-# Town council (the mayor's loop)
+# Town council (the look of the towns)
 
 ## When to use / not
 - Use when the owner asks to make the robot city better (compact, pretty, not blocked).
-- Not for the player's mayor (`libs/engine/game/cityMayor/`, `streets/`), not for drawing or balance jobs.
+- Not to reach an age or solve a block ([update-mayor](update-mayor.md)), not for drawing or balance jobs.
 
 ## The loop (owner's way of working, 29/12/2026; ask if unsure it still holds)
 1. Lead only decides and checks; a Sonnet agent plays; other Sonnet agents code; Haiku agents are the council.
@@ -39,7 +39,7 @@ In `<folder>`: `jour-N.json`, `barriere.json`, `etapes.jsonl`, `rapport.md`, `ca
 `moments --keep` rewrites `apps/game-rules/tests/moments/empreintes.json`.
 
 ## Memory
-- Read first: `documents/maire-structure.md` (floors of the mayor, what was tried and dropped). Add findings there.
+- Read first: `documents/maire-structure.md` (how the mayor works); findings go in `documents/maire-memoire.md`.
 - Code: `libs/engine/game/mayor/` (`know/habits.ts`: settings). A new idea is a wish or a lever, never an exception.
 - Owner's wishes and lessons: `../memory/mayor.md`.
 
