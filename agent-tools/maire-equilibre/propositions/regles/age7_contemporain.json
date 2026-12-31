@@ -1965,11 +1965,11 @@
       "biome": "desert",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "canned_food", "n": 5 }, "give": { "id": "steel", "n": 11 } },
-        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "coal", "n": 20 } },
-        { "want": { "id": "radio", "n": 1 }, "give": { "id": "iron_ore", "n": 21 }, "size": 2 }
+        { "want": { "id": "canned_food", "n": 26 }, "give": { "id": "steel", "n": 45 } },
+        { "want": { "id": "tape", "n": 6 }, "give": { "id": "circuit", "n": 19 } },
+        { "want": { "id": "dispatch", "n": 8 }, "give": { "id": "concrete", "n": 30 }, "size": 2 }
       ],
-      "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
+      "road": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }],
       "trust": 3,
       "text": "Derrière un mur éclairé, au milieu des sables, on fabrique des puces et on manque de rations.",
       "outpost": { "seed": 7, "size": "small" }
@@ -1981,11 +1981,11 @@
       "biome": "coast",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "stone", "n": 28 } },
-        { "want": { "id": "machine_part", "n": 2 }, "give": { "id": "brick", "n": 14 } },
-        { "want": { "id": "piston", "n": 1 }, "give": { "id": "concrete", "n": 2 }, "size": 2 }
+        { "want": { "id": "dynamo", "n": 4 }, "give": { "id": "alloy", "n": 40 } },
+        { "want": { "id": "battery", "n": 8 }, "give": { "id": "wire", "n": 70 } },
+        { "want": { "id": "boiler_part", "n": 9 }, "give": { "id": "steel", "n": 48 }, "size": 2 }
       ],
-      "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
+      "road": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }],
       "trust": 3,
       "text": "Le vent ne s'arrête jamais au cap : leurs hélices tournent, mais les pièces de rechange manquent.",
       "outpost": { "seed": 7, "size": "small" }

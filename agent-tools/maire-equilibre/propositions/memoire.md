@@ -38,8 +38,8 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
 - `donnees/premiere.json` garde les chiffres de la première proposition, pour comparer.
 
 ## État
-Appliqué au jeu le 2026-12-31 (commit 52fa9357b), joué dans la tournée 16 (`../tournees/tournee-16.html`).
-`appliquer.ts` : tout est « déjà » en place, 0 conflit.
+Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (`../tournees/tournee-16.html`).
+Troisième passe : appliquée le 2026-12-31, jamais jouée. Ne plus lancer `proposer.ts` : il pèserait une deuxième fois des prix déjà pesés.
 
 ## Ce que la tournée 16 a corrigé et appris
 - Deux cercles que `controle.ts` ne voyait pas (il ne lit ni `asks`, ni la première pièce `first` d'un quartier) : batterie dans les blocs
@@ -50,3 +50,29 @@ Appliqué au jeu le 2026-12-31 (commit 52fa9357b), joué dans la tournée 16 (`.
   grande que 7 à 14 % aux âges 3, 5 et 6 : il ne compte pas les attentes (charnière, fiole de suie ; dépêche, batterie, radio).
 - 23 objets complexes : 30 % servis avant, 47 % maintenant (19 objets, 38 -> 63 % au calcul).
 - Suppositions vues : échanges bien plus rares que supposé (4 villes sur 12 n'en font aucun), aucun train, aucun village d'après l'âge 3.
+
+## Troisième passe : ce que la tournée 16 a corrigé dans les règles (2026-12-31)
+- Tables dans `passe3/`, liste dans `changements3.json` (71 changements), rapport `rapport.html` ; l'ancien rapport est `rapport-passe2.html`.
+- Cause des âges 3 et 6 trop longs : des recherches du chemin du monument demandaient un bien de leur propre âge, à peine découvert.
+  Règle : une recherche qui mène au monument n'étudie que des biens d'un âge d'avant ; les pièces à côté peuvent garder les leurs.
+- `recalage.ts` part des durées mesurées et retire ces attentes : 599 -> 517 min, plus grand écart à la moyenne 30 -> 9 %.
+- Villages des âges 4 à 7 : le trajet (4 min) coûtait plus que le bien brut rapporté. `pesee.ts` lit les villes enregistrées sans avancer
+  le temps et refait le compte du maire : 0 ville sur 12 y trouvait un échange valable, 12 sur 12 maintenant.
+- `atteignable.ts` prouve que chaque âge s'atteint. Il a vu un cercle caché : traverse dans l'agrandissement de l'âge 6 (retirée).
+
+## Pour la tournée 17
+À surveiller :
+- Âge 3 : `outils_fer` ne doit plus arrêter la file ; durée visée 96 à 115 min. La fiole de métal est la prochaine attente (18 min).
+- Âge 6 : radio trouvée vers 35 à 45 min, batterie vers 80 à 105 ; durée visée 101 à 122 min.
+- Âge 2 : 34 min d'attente de fiole de sève, laissées car l'âge a la bonne durée.
+- Villages des âges 4 à 7 : combien ouverts, à quel âge. Le charbon de bois ne doit pas finir par manquer aux fours.
+- Pas plus de la moitié de l'acier ou du papier d'une ville par les échanges (jamais mesuré avec ces valeurs).
+Causes côté maire (non touchées, à corriger avant de jouer si possible) :
+- `act/villages.ts`, `limits` : à chaque revue, un échange dont le bien ne manque plus est éteint, puis rallumé au manque suivant.
+  D'où les 2 à 6 ouvertures par ville. Garder l'échange allumé et ne retirer que le marchand suffirait.
+- `lever/villages.ts`, `venture` : un village n'est regardé que si un bien manque déjà et que la ville n'a pas de réponse en cours.
+  Une route rentable peut donc rester fermée longtemps.
+- `know/keep.ts` : le même plancher (160 à 235 pièces au début des âges 4 à 7) pour chaque bien encore demandé, qu'il en faille 5 ou 500.
+  C'est la vraie cause des dynamos, batteries et bandes qui dorment ; aucun prix ne la corrige.
+- `act/studies.ts` : une recherche affamée cède sa place après 2 min, mais seulement à une recherche payable tout de suite.
+- `lever/trains/routes.ts` : une ligne de commerce n'est proposée que si un village demande au moins 2 marchands ; aucune en tournée 16.

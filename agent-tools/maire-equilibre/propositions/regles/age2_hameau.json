@@ -1322,8 +1322,7 @@
               { "id": "plank", "n": 4 },
               { "id": "cutstone", "n": 3 },
               { "id": "rope", "n": 1 },
-              { "id": "brick", "n": 4 },
-              { "id": "torch", "n": 1 }
+              { "id": "brick", "n": 4 }
             ],
             "seconds": 12,
             "unlock": "bas_fourneau",
@@ -2950,7 +2949,7 @@
       "id": "bas_fourneau",
       "name": "Le bas fourneau",
       "text": "Le minerai de fer fond : un bas fourneau pour ta Cour des artisans sort des lingots.",
-      "cost": [{ "id": "bark", "n": 5 }, { "id": "soot", "n": 5 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 5 }, { "id": "soot", "n": 2 }, { "id": "tablet", "n": 3 }],
       "needs": ["mines", "four_briques", "mortier"],
       "seconds": 3,
       "effects": { "builds": ["smelter_iron"] }
@@ -2979,9 +2978,9 @@
       "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
       "cost": [
         { "id": "bark", "n": 12 },
-        { "id": "soot", "n": 12 },
+        { "id": "soot", "n": 5 },
         { "id": "tablet", "n": 3 },
-        { "id": "hinge", "n": 2 }
+        { "id": "peg", "n": 3 }
       ],
       "needs": ["bas_fourneau"],
       "seconds": 3,
@@ -2995,7 +2994,7 @@
         { "id": "bark", "n": 9 },
         { "id": "soot", "n": 9 },
         { "id": "tablet", "n": 3 },
-        { "id": "tar", "n": 2 }
+        { "id": "thatch", "n": 3 }
       ],
       "needs": ["fosse_goudron"],
       "seconds": 3,
@@ -3447,7 +3446,7 @@
       "distance": [3, 5],
       "exchanges": [
         { "want": { "id": "hide", "n": 8 }, "give": { "id": "wood", "n": 24 } },
-        { "want": { "id": "thatch", "n": 12 }, "give": { "id": "plank", "n": 12 } },
+        { "want": { "id": "charcoal", "n": 10 }, "give": { "id": "plank", "n": 16 } },
         { "want": { "id": "leather", "n": 1 }, "give": { "id": "cutstone", "n": 6 }, "size": 2 }
       ],
       "road": [{ "id": "wood", "n": 25 }, { "id": "stone", "n": 15 }, { "id": "rope", "n": 3 }],

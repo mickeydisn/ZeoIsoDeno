@@ -72,8 +72,8 @@ A blocked or stopped town goes on from its save (`--minutes` and `--stuck` count
 
 ## Proposed balance (`propositions/`)
 
-Rules proposed from round 15; nothing there touches the game unless `appliquer.ts --ecrire`. No game is played, seconds each.
-Order: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then the others, `rapport.ts` last.
+Rules worked out from rounds 15 and 16; nothing there touches the game unless `appliquer.ts --ecrire`. No game is played.
+`proposer.ts` is in the game and must not be run again. Its order was: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then the others, `rapport.ts` last.
 
 | Path | Purpose | Command | State |
 |---|---|---|---|
@@ -89,7 +89,12 @@ Order: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then
 | `durees.ts` | length of each age, from `comparer`, `oeuvres` and `temps` | `propositions/durees.ts` | works |
 | `gains.ts` | length of each age with and without trade | `propositions/gains.ts` | works |
 | `controle.ts` | goods reachable, used, no loop, researches payable, every price payable without trade | `propositions/controle.ts` | works |
-| `rapport.ts` | writes `rapport.html` | `propositions/rapport.ts` | works |
+| `rapport.ts` | writes `rapport-passe2.html` (first two passes) | `propositions/rapport.ts` | works |
+| `passe3.ts` | writes `changements3.json` from `passe3/`, the third pass, after round 16 | `propositions/passe3.ts` | in the game |
+| `recalage.ts` | length of the ages set right on round 16 | `propositions/recalage.ts` | works |
+| `pesee.ts` | the mayor's own count of each outpost in the recorded towns, no tick played | `propositions/pesee.ts [--regles] [--avant]` | works |
+| `atteignable.ts` | proof that each age is reached from the one before; exit 1 on a circle | `propositions/atteignable.ts [--regles]` | works |
+| `rapport3.ts` | writes `rapport.html`, the third pass | `propositions/rapport3.ts` | works |
 
 ## Notes
 

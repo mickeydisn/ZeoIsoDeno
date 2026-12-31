@@ -249,7 +249,8 @@
         "out": [{ "id": "steel", "n": 2 }],
         "seconds": 12,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
       }
     },
     {
@@ -1453,7 +1454,6 @@
               { "id": "brick", "n": 45 },
               { "id": "cutstone", "n": 30 },
               { "id": "glass", "n": 6 },
-              { "id": "torch", "n": 2 },
               { "id": "bucket", "n": 2 }
             ],
             "seconds": 80,
@@ -2671,11 +2671,11 @@
       "biome": "coast",
       "distance": [4, 6],
       "exchanges": [
-        { "want": { "id": "cooked_fish", "n": 4 }, "give": { "id": "salt", "n": 5 } },
-        { "want": { "id": "cloth", "n": 3 }, "give": { "id": "wood", "n": 13 } },
-        { "want": { "id": "lamp", "n": 2 }, "give": { "id": "glass", "n": 4 }, "size": 2 }
+        { "want": { "id": "smoked_fish", "n": 20 }, "give": { "id": "salt", "n": 29 } },
+        { "want": { "id": "leather", "n": 7 }, "give": { "id": "glass", "n": 29 } },
+        { "want": { "id": "tar", "n": 12 }, "give": { "id": "steel", "n": 32 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
+      "road": [{ "id": "plank", "n": 15 }, { "id": "cutstone", "n": 15 }],
       "trust": 3,
       "text": "Ils ont le sel et le bois flotté, et rien pour se vêtir.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2687,11 +2687,11 @@
       "biome": "desert",
       "distance": [5, 6],
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 5 }, "give": { "id": "sand", "n": 6 } },
-        { "want": { "id": "egg", "n": 6 }, "give": { "id": "stone", "n": 11 } },
-        { "want": { "id": "wool", "n": 6 }, "give": { "id": "paper", "n": 8 }, "size": 2 }
+        { "want": { "id": "smoked_meat", "n": 19 }, "give": { "id": "sand", "n": 36 } },
+        { "want": { "id": "charcoal", "n": 24 }, "give": { "id": "paper", "n": 33 } },
+        { "want": { "id": "hinge", "n": 28 }, "give": { "id": "beam", "n": 11 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 30 }, { "id": "cutstone", "n": 30 }, { "id": "wheel", "n": 3 }],
+      "road": [{ "id": "plank", "n": 15 }, { "id": "cutstone", "n": 15 }],
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
       "outpost": { "seed": 7, "size": "small" }
