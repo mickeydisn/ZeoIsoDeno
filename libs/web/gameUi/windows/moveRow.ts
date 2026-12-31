@@ -5,7 +5,7 @@ import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { square, squares } from "../kit/goods.ts";
 import { fold, note, title } from "../kit/pieces.ts";
-import { destination, FAR, idsOf, receives, siteWants, tooFar } from "./moveGoods.ts";
+import { destination, FAR, idsOf, receives, siteWants, tooFar, type Tries } from "./moveGoods.ts";
 
 /** The one line of a window whose building is too far; its squares are dimmed by the style sheet. */
 export function farNote(s: GameState, rules: Rules, p: Placed): HTMLElement[] {
@@ -30,8 +30,8 @@ export interface BagRow {
 export function bagRow(s: GameState, rules: Rules, id: number, o: BagRow): HTMLElement[] {
   const ids = idsOf(s, id).filter((x) => receives(rules, s.placed.find((q) => q.id === x)!));
   if (!ids.length) return [];
-  const list = [...new Set(s.inventory.slots.map((x) => x.id))].map((item) => {
-    const to = destination(s, rules, ids, item, true);
+  const tries: Tries = new Map(), list = [...new Set(s.inventory.slots.map((x) => x.id))].map((item) => {
+    const to = destination(s, rules, ids, item, true, tries);
     return { item, to: to.id, n: count(s.inventory, item), why: o.why?.(item) ?? to.why };
   });
   if (!list.length && !o.buttons?.length) return [];

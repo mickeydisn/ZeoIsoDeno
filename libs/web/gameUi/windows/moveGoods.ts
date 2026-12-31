@@ -65,11 +65,15 @@ export function siteWants(s: GameState, rules: Rules, id: number, item: string):
   return !!st && st.materials.some((m) => m.id === item && (st.staged || m.brought < m.need));
 }
 
+/** The copies one question about many goods tries on, by building: one that refuses is left as it was, and serves the next good. */
+export type Tries = Map<number, GameState["placed"]>;
+
 /**
  * Why `item` cannot go to `to` from `from`; "" when it can. The engine's own checks, on a copy of the building.
- * `near`: the distance is not looked at (it is said once for the whole window).
+ * `near`: the distance is not looked at (it is said once for the whole window). `tries`: given by who asks for many goods
+ * of the same state.
  */
-export function moveWhy(s: GameState, rules: Rules, to: End, from: End, item: string, near = false): string {
+export function moveWhy(s: GameState, rules: Rules, to: End, from: End, item: string, near = false, tries?: Tries): string {
   if (to === from) return "C'est déjà là";
   if (to !== "bag" && from !== "bag") return "Passe par ton sac";
   const id = (to === "bag" ? from : to) as number, p = s.placed.find((q) => q.id === id);
@@ -80,9 +84,12 @@ export function moveWhy(s: GameState, rules: Rules, to: End, from: End, item: st
     return count(s.inventory, item) ? "" : `Tu n'as pas de ${name.toLowerCase()}`;
   }
   if (!near && tooFar(s, rules, id)) return FAR;
-  const c: Ctx = { s: { ...s, player: near ? undefined : s.player, placed: s.placed.map((q) => q === p ? structuredClone(q) : q) } as GameState, rules, events: [] };
+  const placed = tries?.get(id) ?? s.placed.map((q) => q === p ? structuredClone(q) : q);
+  tries?.set(id, placed);
+  const c: Ctx = { s: { ...s, player: near ? undefined : s.player, placed } as GameState, rules, events: [] };
   try {
     (to === "bag" ? take : deposit)(c, id, item, 1);
+    tries?.delete(id);
     return "";
   } catch (e) {
     if (!(e instanceof Refusal)) throw e;
@@ -91,10 +98,10 @@ export function moveWhy(s: GameState, rules: Rules, to: End, from: End, item: st
 }
 
 /** The first of `ids` that takes the item; else why the first does not. */
-export function destination(s: GameState, rules: Rules, ids: number[], item: string, near = false): { id: number; why: string } {
+export function destination(s: GameState, rules: Rules, ids: number[], item: string, near = false, tries?: Tries): { id: number; why: string } {
   let why = "";
   for (const id of ids) {
-    const no = moveWhy(s, rules, id, "bag", item, near);
+    const no = moveWhy(s, rules, id, "bag", item, near, tries);
     if (!no) return { id, why: "" };
     why ||= no;
   }
@@ -130,7 +137,8 @@ export function move(s: GameState, rules: Rules, on: Mover, from: End, to: "bag"
 export function fillMoves(s: GameState, rules: Rules, id: number): string[] {
   const p = s.placed.find((q) => q.id === id);
   if (!p || !p.built || buildOf(rules, p.build)?.role === "depot") return [];
-  return [...new Set(s.inventory.slots.map((x) => x.id))].filter((item) => !moveWhy(s, rules, id, "bag", item, true));
+  const tries: Tries = new Map();
+  return [...new Set(s.inventory.slots.map((x) => x.id))].filter((item) => !moveWhy(s, rules, id, "bag", item, true, tries));
 }
 
 // ---------- the mouse ----------
