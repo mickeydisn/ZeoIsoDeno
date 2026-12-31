@@ -1,6 +1,6 @@
 /**
  * Browser trial of the small map that follows the player, with the real mouse and keys: at the start, in the woods, in a
- * village (a kept game, imported by "Sauvegardes" and "Oui, charger"), at the three zooms, from the sky, on a phone.
+ * village (a kept game, imported by "Parties" and "Oui, charger"), at the three zooms, from the sky, on a phone.
  *   deno run -A --no-lock --no-check petiteCarte.ts <port> <shots folder> start|village|phone <kept game .json.gz>
  * (server of serveur.ts; the kept games are those of the robot, one for each age)
  */

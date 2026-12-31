@@ -1,5 +1,5 @@
 /**
- * Browser trial of the kept games of the robot in the real page: each is imported by "Sauvegardes" and "Oui, charger",
+ * Browser trial of the kept games of the robot in the real page: each is imported by "Parties" and "Oui, charger",
  * compared with its file, pictured by day, close, far, at night and in the rain or the snow, and its frame rate measured.
  *   deno run -A --no-lock --no-check kept.ts <port> <shots folder> <kept game .json.gz>...
  * (server of serveur.ts; the files are only read)
@@ -46,7 +46,7 @@ try {
     await wait(1500);
     save.world.id = await p.ask("__jeu.worldId()");
     await Deno.writeTextFile(file, JSON.stringify(save));
-    await p.click("Sauvegardes");
+    await p.click("Parties");
     await wait(300);
     await (await p.page.$("[data-do=file]")).uploadFile(file);
     await wait(600);
