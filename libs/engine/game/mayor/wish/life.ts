@@ -1,4 +1,5 @@
 /** What its people live on: a fire, beds just in time, food looked ahead, comfort, light, a feast. */
+import { lampKind } from "../../quarters/lamps.ts";
 import { feteAsked } from "../../roads/street.ts";
 import { SHOP_BUILDS } from "../act/idle.ts";
 import { HABITS } from "../know/habits.ts";
@@ -42,6 +43,6 @@ export const feast: Wisher = function* ({ k }) {
 export const light: Wisher = function* ({ k }) {
   const { p } = k;
   if (k.age < HABITS.wish.lightFrom) return;
-  const dark = p.s.placed.find((q) => !q.part && !p.land.isOutpost(q) && (q.grow || p.def(q.build).extractor) && !p.s.placed.some((f) => p.def(f.build).light && dist(f, q) < HABITS.wish.lightReach));
+  const dark = p.s.placed.find((q) => !q.part && !p.land.isOutpost(q) && (q.grow ? !lampKind(p.rules, p.def(q.build).grows) : p.def(q.build).extractor) && !p.s.placed.some((f) => p.def(f.build).light && dist(f, q) < HABITS.wish.lightReach));
   if (dark && k.open("campfire")) yield { topic: "light", why: "light", worth: WORTH.light(), act: () => single(k, p.def("campfire"), { x: dark.x, y: dark.y - 4 }) };
 };

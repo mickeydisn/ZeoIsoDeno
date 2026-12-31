@@ -116,7 +116,7 @@ function plans(v: GrowView): HTMLElement[] {
 
 export function quarterBuild(v: GrowView): HTMLElement[] {
   // a monument has its own tab
-  const kinds = v.g.kinds.filter((k) => k.role !== "monument" && !v.final.has(k.id) && (!v.ui.filter || filterOf(k) === v.ui.filter))
+  const kinds = v.g.kinds.filter((k) => k.role !== "monument" && !k.free && !v.final.has(k.id) && (!v.ui.filter || filterOf(k) === v.ui.filter))
     // the pieces of path last: the blocks are what is looked for
     .toSorted((a, b) => Number(!!a.way) - Number(!!b.way));
   const why = new Map(kinds.map((k) => [k.id, closedReason(v, k)]));

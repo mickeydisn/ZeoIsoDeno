@@ -157,7 +157,7 @@ export interface GrowAsk {
   seed: number;
   /** `closed` is only shown, never grown from. `relief`: levels of `grown`. */
   from?: Pick<GrowState, "names" | "grown" | "done"> & Partial<Pick<GrowState, "closed" | "relief">>;
-  units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number; group?: number; way?: GrowKind["way"] }[];
+  units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number; group?: number; way?: GrowKind["way"]; lamp?: true }[];
   /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
   blocked: string[];
   /** For a new building, apart from `blocked`: the way to its door, kept free unless it starts with its own gate. */

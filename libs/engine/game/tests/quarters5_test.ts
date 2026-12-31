@@ -33,7 +33,7 @@ function full(b: string) {
     t.order(id, kind);
     if (n() === had) failed.add(kind);
   }
-  return { t, id, size: t.at(id).grow!.done.reduce((a, d) => a + d.n, 0), done: new Set(t.at(id).grow!.done.map((d) => d.kind)) };
+  return { t, id, size: t.at(id).grow!.done.filter((d) => d.kind !== "crystal").reduce((a, d) => a + d.n, 0), done: new Set(t.at(id).grow!.done.map((d) => d.kind)) };
 }
 
 Deno.test("age 5 quarters: grown to full size, each piece at the work of its building", () => {

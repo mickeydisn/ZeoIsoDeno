@@ -4,6 +4,7 @@
  * off a building keeps off them. The flat ground under them is worked out from the state (`growGround`), never
  * written in `earth`. Pure.
  */
+import { lampFirst } from "../quarters/lamps.ts";
 import { addGift, lessGift } from "./gift.ts";
 import { placedOf, Refusal } from "../common.ts";
 import { keptOf } from "../conf.ts";
@@ -219,8 +220,12 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   }
   const g = p.grow, sat = g.grown.length ? grownSeats(c.rules, p) : [];
   if (!g.grown.length && answer.gate !== undefined && SIDES[answer.gate]) g.gate = answer.gate;
+  const lamp = unit ? lampFirst(c.rules, p) : undefined;
+  const lit = lamp ? answer.steps.filter((t) => t.unit === 0) : [], own = lamp ? answer.steps.filter((t) => t.unit === 1) : answer.steps;
   takeTiles(c, p, answer);
   if (unit) {
+    // the lamps of the quarter, free: a unit of their own, before this one
+    if (lit.length) g.done = merged([...unitsOf(g.done), lamp!.id]), g.tiles = [...g.tiles ?? [], lit.length];
     const paid = o.paid?.shift() ?? [], used = growCost(defs, [{ kind: unit, n: 1 }], g.done, g.price);
     // a saved order may have been paid at an older price
     giveBack(c, p, paid.map((x) => ({ id: x.id, n: x.n - (used.find((y) => y.id === x.id)?.n ?? 0) })));
@@ -228,16 +233,17 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
     if (!paid.length && used.length) addGift(p, unit);
     g.done = merged([...unitsOf(g.done), unit]);
     // the count of a building grown before there was one covers its last units only
-    g.tiles = [...g.tiles ?? [], answer.steps.length];
+    g.tiles = [...g.tiles ?? [], own.length];
     shiftUnit(defs, o);
-    const cells = answer.steps.map((t): [number, number] => [t.cell[0], t.cell[1]]);
+    const cells = own.map((t): [number, number] => [t.cell[0], t.cell[1]]);
     // where people will sit: the first tile of each unit (the older units first, as read from their tiles)
     if (kindOf(defs, unit)?.seats) g.seats = [...sat, [unit, ...cells[0]]];
     else if (g.seats) g.seats = sat;
   }
   if (!o.units.length) endOrder(c, p);
   clearPlants(c, p);
-  if (unit) openPart(c, p, unit, answer.steps.map((t) => t.cell)), turned(c, p);
+  if (lit.length) openPart(c, p, lamp!.id, lit.map((t) => t.cell));
+  if (unit) openPart(c, p, unit, own.map((t) => t.cell)), turned(c, p);
   else orderFirst(p, defs);
   c.events.push({ type: "grown", id, refunded: [] });
 }

@@ -679,7 +679,7 @@
             "places": 4,
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_fer" } } }
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_fer" } } }
         ],
         "family": "home",
         "levels": [{ "start": 2 }, { "start": 3 }, { "start": 4 }]
@@ -958,7 +958,7 @@
             "most": 1,
             "bonus": [{ "on": "capacity", "n": 20, "for": ["materials"] }]
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_fer" } } }
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_fer" } } }
         ],
         "family": "store",
         "levels": [
@@ -1241,7 +1241,7 @@
             "role": "monument",
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_fer" } } }
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_fer" } } }
         ],
         "family": "research",
         "levels": [{ "start": 3 }, { "start": 6 }, { "start": 9 }]
@@ -1566,7 +1566,7 @@
             "places": 4,
             "most": 1
           },
-          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_fer" } } }
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_fer" } } }
         ],
         "family": "craft",
         "levels": [

@@ -56,7 +56,7 @@ function byAge(v: GrowView, list: number[]): { shown: (age: number) => boolean; 
 const standing = (v: GrowView, kind: string) => settledOf(v.p).filter((k) => k === kind).length;
 
 function build(v: GrowView): HTMLElement[] {
-  const all = v.g.kinds.filter((k) => !v.final.has(k.id)), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
+  const all = v.g.kinds.filter((k) => !k.free && !v.final.has(k.id)), age = (k: GrowKind) => kindAge(v.rules, v.def, k);
   const { shown: inAge, bar } = byAge(v, all.map(age)), kinds = all.filter((k) => inAge(age(k)));
   const at = (id: string) => v.room.kinds.find((x) => x.id === id)!;
   const open = kinds.filter((k) => !at(k.id).locked), shut = kinds.filter((k) => at(k.id).locked);

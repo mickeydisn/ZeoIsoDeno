@@ -1,5 +1,6 @@
 /** The land about a growing building and what the generator is asked: the forbidden tiles, the lane, the ask. */
 
+import { lampFirst, LAMPS_PUT } from "../quarters/lamps.ts";
 import { placedOf } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
 import { builtTiles, pathPoints } from "../sites/built.ts";
@@ -149,7 +150,9 @@ export function nextAsk(s: GameState, rules: Rules, land: GrowGround | undefined
 /** What the generator is asked for the first unit of the order of `p`. */
 export function askOf(c: Ctx, p: Placed): GrowAsk {
   const g = growsOf(c.rules, p)!, grow = p.grow!, first = grow.order?.units[0];
-  const units = first ? askUnits(g, [first.kind]) : [];
+  const lamp = lampFirst(c.rules, p);
+  const units: GrowAsk["units"] = first ? askUnits(g, [first.kind]) : [];
+  if (lamp) units.unshift({ ...askUnits(g, [lamp.id])[0], group: LAMPS_PUT, lamp: true });
   // a new building: the lane is told apart, for one that starts with its own gate
   const { causes, ...ground } = askGround(c.s, c.rules, c.view?.growLand?.(c.s), p, grow.grown.length ? undefined : null);
   // a mine stands on its deposit, a block of water on the shore: they grow that way, whatever the flag of the player says

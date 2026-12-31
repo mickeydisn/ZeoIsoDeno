@@ -62,8 +62,10 @@ function town(build: string, land: Land, units: number, flag?: { x: number; y: n
     const was = levelsOf(p), { q, a } = ask();
     if (!a.ok || !a.steps.length) { refused++; continue; }
     take(a, q.blocked, `${build} ${i} ${kind}`);
-    p.grow!.done = merged([...unitsOf(p.grow!.done), kind]);
-    p.grow!.tiles = [...p.grow!.tiles ?? [], a.steps.length];
+    // the lamps the quarter puts are a unit of their own, before this one (growing.ts)
+    const lit = q.units[0]?.lamp ? a.steps.filter((t) => t.unit === 0).length : 0;
+    p.grow!.done = merged([...unitsOf(p.grow!.done), ...lit ? [g.kinds.find((k) => k.free)!.id] : [], kind]);
+    p.grow!.tiles = [...p.grow!.tiles ?? [], ...lit ? [lit] : [], a.steps.length - lit];
     // what stood keeps its level
     const now = levelsOf(p), built = new Set(q.from!.grown.map(([x, y]) => `${x},${y}`));
     for (const k of built) assertEquals(now.get(k), was.get(k), `${build} ${i} ${k}`);

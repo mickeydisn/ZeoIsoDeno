@@ -100,7 +100,7 @@ Deno.test("the storage places are those of the start, and more for each yard; de
 
 for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2", "granary", 900]] as const) {
   Deno.test(`${id}: every kind grows and does its job`, () => {
-    const t = game(id, 5), kinds = t.g.kinds.map((k) => k.id);
+    const t = game(id, 5), kinds = t.g.kinds.filter((k) => !k.free).map((k) => k.id);
     for (const k of ["yard", ...kinds, unit]) t.bring(k);
     for (const k of kinds) assert(t.placed().grow!.done.some((d) => d.kind === k), k);
     // two of the storage kind (four in age 2: stacks, a reserve and two granaries)

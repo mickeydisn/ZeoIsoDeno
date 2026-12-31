@@ -36,6 +36,7 @@ Verdict : gain, perte, mixte, non prouvé.
 | Cercle | une voie dont le prix attend la chose voulue n'en est pas une (`place/quarters/circle.ts`) : un quartier de plus | vallée : parchemins ← place ← poutres ← recherche ← parchemins | reprise au blocage : alchimiste 3 min après | à juger sur 24 parties |
 | Loin | ce qui dort dans une réserve que ni rue ni train ne joint ne compte pas comme assez, le maire l'apporte ; pas de tas près d'un arrêt de train | montagne : 309 charbons au loin, ville à 0, pas d'acier en 130 min | reprise au blocage : acier fait, observatoire bâti | à juger sur 24 parties |
 | Courant | un quartier qu'on ne peut plus éclairer ne compte plus comme à éclairer ; tous les autres sont essayés, puis un quartier de plus (`lever/power.ts`) | 24 parties : 3 des 17 premières finies bloquées sur la radio, toutes avec une marge de 8 | deux villes reprises au blocage : radio faite, âge 7 à 641 et 695 min | à juger sur 24 parties |
+| Marge | marge d'habitants (`demand.spare`) de 3 à 10, décidée par l'utilisateur, plus comparée | 162 parties courtes : 8 gagne 30 min jusqu'à l'âge 6 | lampes automatiques au 3e bloc, hors du maire | à juger sur 12 cartes différentes |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

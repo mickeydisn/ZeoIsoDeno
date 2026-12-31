@@ -56,7 +56,7 @@
         "setupMinutes": 6,
         "byHand": 60
       },
-      "demand": { "minutes": 20, "spare": 3, "share": 0.05 },
+      "demand": { "minutes": 20, "spare": 10, "share": 0.05 },
       "wish": {
         "lightReach": 24,
         "lightFrom": 2,

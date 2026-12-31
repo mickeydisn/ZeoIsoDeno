@@ -187,7 +187,7 @@ Deno.test("a storage: the goods above its places go elsewhere, or the unit waits
   // room in the bag: it goes on by itself
   r.inventory = { ...r.inventory, size: 400 };
   r = run(r, 6);
-  assertEquals([wealth(r), unitsOf(main(r).grow!.done).length, main(r).grow!.cut], [had, 3, undefined]);
+  assertEquals([wealth(r), unitsOf(main(r).grow!.done).filter((k) => k !== "crystal").length, main(r).grow!.cut], [had, 3, undefined]);
 });
 
 Deno.test("the last unit of a trade closes its part: its people are free, what it held comes back", () => {

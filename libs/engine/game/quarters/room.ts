@@ -91,7 +91,8 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   const judge = (k: GrowKind, t: Tally): GrowWhy | undefined => {
     const n = count.get(k.id) ?? 0;
     if (k.unlock && !unlocks.includes(k.unlock)) return "locked";
-    if (isFree(k)) return n >= (k.most ?? WAY_MOST) ? "most" : undefined;
+    // (the lamps are put by the quarter itself, never ordered: lamps.ts)
+    if (isFree(k)) return k.free || n >= (k.most ?? WAY_MOST) ? "most" : undefined;
     if (total + 1 > max) return "full";
     if (n >= (k.most ?? Infinity) || at.standing?.(k)) return "most";
     if (!k.role && t.used >= t.places) return "places";

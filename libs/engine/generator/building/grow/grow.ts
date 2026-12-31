@@ -37,6 +37,14 @@ import { growUnit, shaped } from "./units.ts";
 import { courtStart, frontage, lanes, trees, WAYS, waysPiece } from "./surrounds.ts";
 
 export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
+  const answer = laid(config, ask);
+  if (!ask.units[0]?.lamp || (answer.ok && answer.steps.some((t) => t.unit === 1))) return answer;
+  // no ground for the lamps beside the unit: it grows without them
+  const bare = laid(config, { ...ask, units: ask.units.slice(1) });
+  return bare.ok ? { ...bare, steps: bare.steps.map((t) => ({ ...t, unit: 1 })) } : bare;
+}
+
+function laid(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   if (ask.undo) return shrink(config, ask);
   // the research buildings and the homes about a court are laid out by their own rules (research.ts)
   const site = familyOf(config);
