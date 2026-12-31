@@ -74,7 +74,7 @@ export function installTitle(ctx: MenuCtx): void {
     ctx.titleMenu.replaceChildren(
       ctx.titleMeta,
       wide("Continuer", () => (ctx.jeu.setFree(false), ctx.jeu.lands && onLand(ctx.jeu.lands.current()), ctx.play()), "go"),
-      ...(freeSaved() ? [wide("Continuer « Tout débloqué »", () => (ctx.jeu.setFree(true), ctx.jeu.lands && onLand(ctx.jeu.lands.freeCurrent(), true), ctx.play()))] : []),
+      ...(freeSaved() ? [wide("Continuer « Tout débloqué »", () => ctx.withRules(() => (ctx.jeu.setFree(true), ctx.jeu.lands && onLand(ctx.jeu.lands.freeCurrent(), true), ctx.play())))] : []),
       wide("Nouvelle partie", () => askKind(!!s)),
       ...(!ctx.page.ownGames && ctx.jeu.lands && ctx.jeu.lands.list().length ? [wide("Mes parties", () => ctx.openModal("games"))] : []),
       ...own("title"),

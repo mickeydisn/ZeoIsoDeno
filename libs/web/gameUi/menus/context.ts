@@ -71,5 +71,7 @@ export interface MenuCtx {
   toast: HTMLElement;
   view: View;
   wanted: boolean;
+  /** Runs `then` once the rules are read. */
+  withRules: (then: () => void) => void;
   worldId: () => string;
 }

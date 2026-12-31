@@ -22,7 +22,7 @@ import { autoQuality, AZERTY, type Layout, useKeys, useLayout, loadSettings, typ
 import { listenToPage } from "../sound/sound.ts";
 import { type MenuCtx } from "./context.ts";
 import { head, sheet, wide } from "./pieces.ts";
-import { bar, note, stack, title } from "../kit/pieces.ts";
+import { bar, button, note, stack, title } from "../kit/pieces.ts";
 import { pixelText } from "../kit/pixelText.ts";
 import { installShell } from "./shell.ts";
 import { installTitle } from "./title.ts";
@@ -121,8 +121,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   ctx.title = h("div", { class: "layer shade", hidden: true }, brand(h("p", {}, "Un village à bâtir, au bout du monde.")), sheet("", ctx.titleMenu));
 
   ctx.storyText = stack();
-  ctx.story = h("div", { class: "layer full story", hidden: true, tabIndex: 0 },
-    ctx.storyText, note("Clique ou appuie sur une touche"), wide("Jouer", () => ctx.endStory(), "go", { do: "skip" }));
+  ctx.story = h("div", { class: "layer veil story", hidden: true, tabIndex: 0 },
+    ctx.storyText, note("Clique ou appuie sur une touche"), button({ text: "Jouer", kind: "go", data: { do: "skip" }, press: () => ctx.endStory() }));
 
   ctx.pauseMenu = h("nav", { class: "body ui-scroll list" });
   ctx.pause = h("div", { class: "layer veil", hidden: true }, sheet("", head("Pause"), ctx.pauseMenu, h("footer", { class: "ui-foot" }, note("Le temps du jeu est arrêté."))));
