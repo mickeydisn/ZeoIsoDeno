@@ -10,15 +10,18 @@ import { ownedTools } from "@iso-engine/game/land/terraform.ts";
 import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/windows/bagLogic.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
+import { found } from "../../../../../../libs/web/gameUi/research/mapOver.ts";
 import { toolLadder } from "../../../../../../libs/web/gameUi/pictures/toolLadder.ts";
 import { itemPicture, missing, price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { button, choices, facts, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { button, choices, facts, fold, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frame, Frames } from "../shell/frames.ts";
 
 type Page = Tab | "ladder" | "self";
 const ID = "bag";
+/** The words for a place where things are made; a place not listed is said by its name. */
+const AT: Record<string, string> = { hand: "À la main", slab: "Sur une pierre plate", hearth: "Au foyer" };
 
 export class BagDialog {
   private page: Page = "matter";
@@ -26,6 +29,8 @@ export class BagDialog {
   private picked: string | null = null;
   private key = "";
   private state: GameState | null = null;
+  /** The folds the player opened, "page:place". */
+  private unfolded = new Set<string>();
 
   /** `beside`: the building whose dialog is open, or null. */
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers, private beside: () => number | null) {}
@@ -36,7 +41,7 @@ export class BagDialog {
 
   open(page?: Page): void {
     if (page) this.page = page;
-    this.frames.open(ID, { title: this.say("ui_bag"), icon: "bag", size: "l", onClose: () => (this.key = "") });
+    this.frames.open(ID, { title: "Ton sac", icon: "bag", size: "l", onClose: () => (this.key = "") });
     this.key = "";
     if (this.state) this.render(this.state);
   }
@@ -63,7 +68,7 @@ export class BagDialog {
         this.about(s, beside),
         button({ text: this.say("ui_sort"), title: this.say("ui_sort_tip"), press: () => this.on.sort() }),
       ),
-      stack(title("Fabriquer à la main"), this.pages(), h("div", { class: "ui-scroll bag-list", dataset: { part: this.page } }, this.right(s))),
+      stack(this.pages(), h("div", { class: "ui-scroll bag-list", dataset: { part: this.page } }, this.right(s))),
     )]);
   }
 
@@ -84,7 +89,7 @@ export class BagDialog {
 
   private pages(): HTMLElement {
     const list = [
-      ...(["matter", "tools", "know"] as Tab[]).filter((t) => TABS.includes(t) && this.recipes(t).length).map((t) => ({ id: t as Page, label: this.say(`ui_tab_${t}`) })),
+      ...(["matter", "tools", "know"] as Tab[]).filter((t) => TABS.includes(t) && this.recipes(t).length).map((t) => ({ id: t as Page, label: t === "know" ? "Fioles" : this.say(`ui_tab_${t}`) })),
       { id: "ladder" as Page, label: "Améliorer" },
       { id: "self" as Page, label: this.say("ui_self") },
     ];
@@ -101,17 +106,39 @@ export class BagDialog {
   private right(s: GameState): HTMLElement {
     if (this.page === "ladder") return toolLadder(s, this.rules, (a) => this.on.act(a));
     if (this.page === "self") return this.self(s);
-    return table("auto minmax(0, 1fr) auto auto auto", null, ...this.recipes(this.page).map((r) => this.recipe(s, r)));
+    return this.places(s, this.page);
+  }
+
+  /** The recipes by place, by hand first. What needs nothing built or is held is shown; the rest is folded. */
+  private places(s: GameState, page: Tab): HTMLElement {
+    const list = this.recipes(page), at = [...new Set(list.map((r) => r.at))].sort((a, b) => Number(b === "hand") - Number(a === "hand"));
+    const rows = (of: Recipe[]) => table("auto minmax(0, 1fr) auto auto auto", null, ...of.map((r) => this.recipe(s, r)));
+    return stack(...at.flatMap((place) => {
+      const here = list.filter((r) => r.at === place);
+      // by hand is always in sight: the first thing asked of a new player is there
+      const shown = here.filter((r) => !s.tools.includes(r.out.id) && (place === "hand" || canMake(s, r.in) > 0));
+      const rest = here.filter((r) => !shown.includes(r)), id = `${page}:${place}`, open = this.unfolded.has(id);
+      const name = AT[place] ?? this.rules.builds.find((b) => b.id === place)?.name ?? place;
+      const flip = () => {
+        if (!this.unfolded.delete(id)) this.unfolded.add(id);
+        this.again();
+      };
+      return [
+        title(name),
+        shown.length ? rows(shown) : null,
+        rest.length ? fold(open, `${name} : le reste, ${rest.length}`, flip, h("span", { class: "ui-grow dim" }, `Le reste · ${rest.length}`)) : null,
+        open && rest.length ? rows(rest) : null,
+      ].filter((x) => !!x);
+    }));
   }
 
   private recipe(s: GameState, r: Recipe): HTMLElement {
     const tool = this.rules.items.find((i) => i.id === r.out.id)?.tool, owned = !!tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
-    const at = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
     const why = owned ? "" : missing(s, this.rules, r.in);
-    const make = (times: number) => button({ text: times === 1 ? "Faire" : `×${times}`, mini: true, kind: times === 1 && n ? "go" : undefined, title: `Faire ${times}`, off: n < times && (why || `Il en faut pour ${times}`), data: { craft: r.id }, press: () => this.on.craft(r.id, times) });
+    const make = (times: number) => button({ text: times === 1 ? "Faire" : `×${times}`, mini: true, kind: times === 1 && n ? "go" : undefined, title: `Faire ${times}`, off: n < times && (why || `Il en faut pour ${times}`), data: times === 1 ? { craft: r.id } : { craft: r.id, many: "1" }, press: () => this.on.craft(r.id, times) });
     return h("div", { dataset: { recipe: r.id } },
       itemPicture(r.out.id),
-      h("span", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name, at ? h("small", {}, ` ${this.say("ui_at", { build: at })}`) : null),
+      h("span", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name),
       price(this.rules, r.in, { s }),
       owned ? h("span", { class: "ok" }, "Tu l'as") : make(1),
       owned || tool ? h("span", {}) : make(CRAFT_MANY));
@@ -128,7 +155,7 @@ export class BagDialog {
       title(this.say("ui_numbers")),
       facts([
         line("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), line("ui_n_built", s.placed.filter((p) => p.built).length), line("ui_n_paths", Object.keys(s.paths).length),
-        line("ui_n_made", sum(s.stats.produced)), line("ui_n_crafted", sum(s.stats.crafted)), line("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`),
+        line("ui_n_made", sum(s.stats.produced)), line("ui_n_crafted", sum(s.stats.crafted)), line("ui_n_known", found(this.rules, s).join(" / ")),
       ]),
     );
   }
