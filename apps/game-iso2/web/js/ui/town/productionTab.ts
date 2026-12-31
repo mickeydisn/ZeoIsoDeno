@@ -30,7 +30,7 @@ export function productionTab(town: Town): TownTabDef {
   const chips = h("div", { class: "ui-row wrap" });
   const ageChoice = selectField({ attrs: { "aria-label": "Âge des biens" }, dataset: { k: "age" }, onchange: () => pickFilter({ age: Number(ageChoice.value) }) });
   const tools = h("div", { class: "ui-row wrap" }, search, ageChoice, chips);
-  const rate = (word: string) => h("span", {}, word, h("small", {}, "/min"));
+  const rate = (word: string) => h("span", {}, word, h("br"), h("small", {}, "/ min"));
   const relays = stack(), empty = h("p", { class: "dim", hidden: true });
   const head = table(COLS, ["", "Bien", rate("Fait"), rate("Pris"), rate("Reste"), "Stock", "État"]);
   const list = h("div", { class: "ui-table ui-scroll town-goods", style: { "--cols": COLS } });

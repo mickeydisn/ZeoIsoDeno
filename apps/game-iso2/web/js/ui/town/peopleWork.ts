@@ -119,8 +119,7 @@ export function peopleWork(page: Page) {
       r.crew = key;
       const active = globalThis.document.activeElement as HTMLElement | null, k = active && r.team.contains(active) ? active.dataset.k : undefined;
       const team = crew({ now: w.now, want: w.wanted, max: w.places, ask: (n) => ask(w.id, n), data: (n) => ({ k: `crew:${w.id}:${n}` }) });
-      if (w.off) { for (const b of [...team.children] as HTMLButtonElement[]) b.disabled = true; }
-      r.team.replaceChildren(team);
+      r.team.replaceChildren(w.off ? h("small", {}, `Éteint · ${plural(w.places, "place")}`) : team);
       if (k) r.team.querySelector<HTMLElement>(`[data-k="${k}"]`)?.focus({ preventScroll: true });
     }
     return r.root;

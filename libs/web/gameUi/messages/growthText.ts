@@ -22,7 +22,7 @@ export function blockText(s: GameState, rules: Rules, b: GrowthBlock): string {
     case "beds_closed":
       return `Plus de lit libre : ${many(b.n, "lit fermé", "lits fermés")}, rouvre-les (${name(b.id)})`;
     case "beds_full":
-      return `${many(b.beds, "lit", "lits")}, ${many(b.people, "habitant", "habitants")} : bâtis ou agrandis une maison`;
+      return `Plus de lit libre : bâtis ou agrandis une maison`;
     case "moving":
       return `${many(b.n, "habitant change", "habitants changent")} de maison d'abord`;
     case "leaving":
