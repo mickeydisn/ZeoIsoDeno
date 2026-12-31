@@ -146,8 +146,8 @@ Deno.test("a product's limit is typed in its place; Enter sets it, Escape does n
   assertEquals(field(), input);
   input.value = "100";
   input.fire("keydown", { key: "Escape" });
-  assertEquals(calls, []);
-  input = open();
+  assertEquals([calls, input.value], [[], "∞"]);
+  input = field() ?? open();
   input.value = "100";
   input.fire("keydown", { key: "Enter" });
   assertEquals(calls.length, 1);

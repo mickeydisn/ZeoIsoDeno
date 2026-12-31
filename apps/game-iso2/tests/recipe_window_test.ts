@@ -77,15 +77,13 @@ Deno.test("without a limit the bar is marked, so that it does not look empty", (
   assert(!open({ ...fed, conf: { stopAt: 60 } }).one("bw-line").classList.contains("none"));
 });
 
-Deno.test("the panel of a limit: the steps, no limit, a typed number; one click sets and shuts it", () => {
-  for (const [step, limit] of [["10", 10], ["500", 500], ["", null]] as const) {
+Deno.test("the panel of a limit: − value +, no limit, a typed number; each is sent at once", () => {
+  for (const [way, limit] of [["less", 50], ["more", 70], ["none", null]] as const) {
     const t = open({ conf: { stopAt: 60 } });
     t.gauge();
-    assertEquals(t.all((e) => e.dataset.step !== undefined).map((e) => e.textContent), ["10", "20", "60", "100", "200", "500", "∞"]);
-    assertEquals(t.all((e) => e.attrs["aria-pressed"] === "true" && e.dataset.step !== undefined).map((e) => e.textContent), ["60"]);
-    t.press((e) => e.dataset.step === step);
+    assertEquals(t.field().value, "60");
+    t.press((e) => e.dataset.limit === way);
     assertEquals(t.sent, [{ type: "configure", id: 5, set: { stopAt: limit } }]);
-    assertEquals(t.pop(), undefined);
     const after = reduce(t.state(), t.sent[0] as never, rules).state;
     assertEquals(after.placed[0].conf?.stopAt ?? null, limit);
   }
@@ -101,6 +99,7 @@ Deno.test("the panel stays with what is typed while the game draws again; Escape
   t.gauge();
   const input = t.field();
   input.value = "4";
+  input.fire("input");
   t.draw({ ...t.state(), time: t.state().time + 3 });
   assertEquals(t.field(), input);
   assertEquals([input.value, t.sent], ["4", []]);
@@ -114,15 +113,10 @@ Deno.test("the panel stays with what is typed while the game draws again; Escape
   assertEquals(t.pop(), undefined, "shut with its window");
 });
 
-Deno.test("an ingredient is poured from the bag, the product and its by-product are taken in the panel", () => {
+Deno.test("an ingredient is poured from the bag, the panel of a limit only sets it", () => {
   const t = open({ store: [{ id: made, n: 6 }] }, [{ id: need.id, n: 8 }]);
   t.press((e) => e.dataset.pour === need.id);
   assertEquals(t.sent, [{ deposit: need.id, id: 5, n: 8 }]);
-  t.sent.length = 0;
-  t.press((e) => e.dataset.do === `more:${made}`);
-  assert(t.pop().textContent.includes(`Prendre 6 : ${word(made)}`), t.pop().textContent);
-  t.press((e) => e.dataset.empty === made);
-  assertEquals(t.sent, [{ take: made, id: 5, n: 6 }]);
   // without the material in the bag, its square cannot be pressed
   assert(open().all((e) => e.dataset.pour === need.id)[0].disabled);
 });

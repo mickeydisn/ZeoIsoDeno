@@ -14,7 +14,7 @@ export function workTab(v: Win, lines: HTMLElement[] = []): HTMLElement[] {
   return [
     // a shop says what it gives, or why it is closed
     ...(def.shop ? [statusLine(s, rules, v.say, p)] : []),
-    columns([m], [row(people, grow(), priorityButton(v, p), canStop(v, p) ? runSwitch(p, def.name) : null), ...partBody(v, m)]),
+    columns([m], [row(people, grow(), priorityButton(v, p, true), canStop(v, p) ? runSwitch(p, def.name) : null), ...partBody(v, m)]),
     ...lines,
   ];
 }
