@@ -18,10 +18,12 @@
 .fam { display: flex; flex: 1 0 calc(136 * var(--u)); flex-direction: column; gap: 3px; max-width: calc(190 * var(--u)); }
 .fam > .ui-tile { flex: 1 0 auto; }
 .fam > p { text-align: center; }
-.ages { display: flex; flex-wrap: wrap; gap: 2px; }
-.ui .ages > .ui-btn { flex: 1 0 calc(22 * var(--u)); gap: 1px; padding: 0; }
+.ages { display: flex; align-items: center; gap: 2px; }
+.ui .ages > .ui-btn { flex: 1 1 calc(15 * var(--u)); min-width: 0; gap: 1px; padding: 0; }
 .ui .ages > .shut { opacity: .45; }
-.ages .ui-ico, .pieces .ui-ico { --s: calc(11 * var(--u)); }
+.pieces .ui-ico { --s: calc(11 * var(--u)); }
+/* seven ages on one row: a locked one is dimmed, the hover says why */
+.ages .ui-ico { display: none; }
 
 .bag { display: grid; grid-template-columns: calc(270 * var(--u)) minmax(0, 1fr); gap: 12px; align-items: start; }
 .bag-list { max-height: 55vh; }
