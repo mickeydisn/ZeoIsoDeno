@@ -34,3 +34,8 @@
 .ui .ui-say .choice-art { --s: calc(30 * var(--u)); }
 .ui .bonus small { color: var(--ok); }
 @media (max-width: 760px) { .bag { grid-template-columns: minmax(0, 1fr); } }
+
+/* the outing is a line of "À faire" like the others, not a box in a box */
+.ui .todo-outing > .outing { width: 100%; margin: 0; padding: 4px 9px; background: none; box-shadow: none; }
+.ui .todo-outing > .outing:hover { background: var(--up); }
+.ui .todo-outing > .outing > span { flex: 1; }

@@ -8,6 +8,7 @@ import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { bar } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Say } from "../types.ts";
+import { saidPlace } from "./saidPlace.ts";
 
 const MESSAGE_SECONDS = 4;
 /** Gains of the same item closer than this add up. */
@@ -18,6 +19,7 @@ export class Messages {
   readonly message = h("div", { class: "said-now ui-box", hidden: true, attrs: { role: "status" } });
   readonly gains = h("div", { class: "gains-up" });
   private timer = 0;
+  private follow = 0;
   private last: { item: string; n: number; el: HTMLElement; at: number } | null = null;
 
   constructor(private rules: Rules, private say: Say) {}
@@ -30,8 +32,27 @@ export class Messages {
     this.message.hidden = true;
     void this.message.offsetWidth; // starts the small jump again
     this.message.hidden = false;
+    this.place();
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => (this.message.hidden = true), MESSAGE_SECONDS * 1000);
+    clearInterval(this.follow);
+    // a window may open while it is said
+    this.follow = window.setInterval(() => this.place(), 250);
+    this.timer = window.setTimeout(() => {
+      this.message.hidden = true;
+      clearInterval(this.follow);
+    }, MESSAGE_SECONDS * 1000);
+  }
+
+  /** Out of the way of the windows (saidPlace.ts). */
+  private place(): void {
+    const style = this.message.style, home = this.message.parentElement;
+    if (!home?.getBoundingClientRect || !globalThis.document?.querySelectorAll) return;
+    Object.assign(style, { position: "", left: "", top: "", width: "", maxWidth: "" });
+    const windows = [...document.querySelectorAll(".win")].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    const column = document.querySelector(".hud-left")?.getBoundingClientRect(), at = home.getBoundingClientRect();
+    const p = saidPlace(column?.height ? column : null, windows, { w: innerWidth, h: innerHeight }, this.message.getBoundingClientRect().top);
+    // (absolute in the top bar, which is moved to the middle: its own corner is the origin)
+    if (p) Object.assign(style, { position: "absolute", left: `${Math.round(p.x - at.left)}px`, top: `${Math.round(p.y - at.top)}px`, width: "max-content", maxWidth: `${Math.round(p.w)}px` });
   }
 
   gain(item: string, n: number): void {

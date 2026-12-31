@@ -1,4 +1,4 @@
-/** One short card the first time a system opens. Seen cards are remembered in the browser. */
+/** One short card when a system opens during play. A card read is remembered in the browser and never comes back. */
 import { visitNow } from "@iso-engine/game/towns/visits.ts";
 import { hasPower } from "@iso-engine/game/machines/power.ts";
 import { townsOpen } from "@iso-engine/game/towns/towns.ts";
@@ -41,6 +41,8 @@ export class HelpCard {
   private wait = 0;
   private help: Help | null = null;
   private quiet = false;
+  /** By game: what was there when it was first seen. Nothing new: no card. */
+  private old = new Map<string, Set<string>>();
 
   /** The card asking to be read, or null. */
   get current(): Help | null {
@@ -58,11 +60,17 @@ export class HelpCard {
   /** `quiet`: the tutorial is speaking, no card then. One card at a time. */
   update(s: GameState, rules: Rules, dt: number, quiet = false): void {
     this.quiet = quiet;
+    const key = `${s.seed}:${s.world?.id ?? ""}:${s.planet ?? ""}`;
+    let old = this.old.get(key);
+    if (!old) {
+      this.old.set(key, old = new Set(HELPS.filter((x) => x.open(s, rules)).map((x) => x.id)));
+      if (this.help && old.has(this.help.id)) this.help = null;
+    }
     if (quiet) return;
     this.wait -= dt;
     if (this.wait > 0 || this.help) return;
     this.wait = 2;
-    this.help = nextHelp(s, rules, this.seen()) ?? null;
+    this.help = nextHelp(s, rules, new Set([...this.seen(), ...old])) ?? null;
   }
 
   private seen(): Set<string> {
