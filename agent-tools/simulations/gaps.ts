@@ -2,19 +2,18 @@
  * The long moments with nothing new in the robot's game: no new building, research, quest, age or
  * first time something is made. Prints, age by age, the longest gap and what was waited for.
  *
- *   deno run -A --no-lock agent-tools/simulations/gaps.ts [seed] [first age] [last age]
+ *   deno run -A --no-lock agent-tools/simulations/gaps.ts [seed] [first age] [last age] [--town=<round>/<town>]
  *
  * A save is kept at the start of each age in %TEMP%/gp-ville/<seed>/.
  */
-import { checkRules } from "../../libs/engine/game/rules.ts";
-import { readGameText } from "../../libs/server/rules/gameRules.ts";
+import { playRules } from "../../libs/server/play/playRules.ts";
 import { type Checkpoint, playthrough } from "../../libs/server/play/playthrough.ts";
-import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
+import { atAge, positional } from "./common.ts";
 import { realWorld } from "../../libs/server/play/world.ts";
 import type { Player } from "../../libs/server/play/player.ts";
 
-const [seed = "", first = "1", last = "9"] = Deno.args, LONG = 5 * 60;
-const { rules } = checkRules(JSON.parse(await readGameText()));
+const [seed = "", first = "1", last = "9"] = positional(), LONG = 5 * 60;
+const rules = await playRules();
 const dir = `${Deno.env.get("TEMP") ?? "/tmp"}/gp-ville/s${seed}`;
 Deno.mkdirSync(dir, { recursive: true });
 const seen = new Set<string>();
@@ -32,23 +31,24 @@ function close(t: number, what: string) {
   waits = new Map();
 }
 
-// without a save of this seed, the game kept in tests/checkpoints
-function saved(): Checkpoint {
+// the save this script kept for this seed; without a seed, a town of the last round
+function saved(): { from: Checkpoint; land: string } {
+  if (!seed) return atAge(Number(first));
   try {
-    return JSON.parse(Deno.readTextFileSync(`${dir}/age${first}.json`));
+    return { land: seed, from: JSON.parse(Deno.readTextFileSync(`${dir}/age${first}.json`)) };
   } catch (e) {
     if (!(e instanceof Deno.errors.NotFound)) throw e;
-    return recall(rules!, `age${first}`);
+    throw new Error(`no game of ${seed} at age ${first}: play it from age 1 first (gaps.ts ${seed} 1 ${Number(first) - 1})`);
   }
 }
-const from = first === "1" ? undefined : saved();
+const kept = first === "1" ? undefined : saved();
 // what the ages before already made is not new
-for (const b of rules!.builds) {
+for (const b of rules.builds) {
   if (b.age >= Number(first)) continue;
   for (const o of b.workshop?.out ?? []) seen.add(`made ${o.id}`);
 }
-const run = playthrough(rules!, realWorld(rules!, undefined, undefined, seed), {
-  from,
+const run = playthrough(rules, realWorld(rules, undefined, undefined, kept?.land ?? seed), {
+  from: kept?.from,
   lastAge: Number(last),
   onAge: (a, c) => Deno.writeTextFileSync(`${dir}/age${a}.json`, JSON.stringify(c)),
   onStep: (p, brain) => {

@@ -26,6 +26,8 @@ Reads `iso-config/game-rules/`.
 
 ## Memory
 - `iso-game/.agent/BALANCE.md`: past measures (add yours there, dated).
+- `deno run -A --no-check agent-tools/simulations/resources.ts <round folder> [--out=<report.md>]`: what 12 real games used of each
+  good, compared inside its level of recipe and by age, what is thrown away or stays in stock (1 s, no game played).
 - `agent-tools/archive/maire/structure-decembre-2026.md`: measured waits and transports.
 - Balance settings of 29/12: `agent-tools/archive/scripts/equilibre.ts` (do not rerun).
 

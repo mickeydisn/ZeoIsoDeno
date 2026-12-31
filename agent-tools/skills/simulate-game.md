@@ -26,9 +26,9 @@ Env: `ROBOT_SAVES=<folder>` (default `$TEMP` or `/tmp`, then `zeoiso-robot`), `R
 ## Kept reference games (none today)
 `apps/game-rules/tests/checkpoints/age*.json.gz` do not exist (removed 30/12).
 `age_run.ts` is the way to make them again, one age after the other, from age 1:
-`age_run.ts 1 1500 keep`, then `2 1500 keep`, and so on. Until then, anything that calls `recall()` for an age
-with no file in `ROBOT_SAVES` fails: age_run above age 1, `city`, `villages`, `gaps` beyond its first
-age, `robot_saves`, and the browser trials that load a kept game.
+`age_run.ts 1 1500 keep`, then `2 1500 keep`, and so on. `city`, `villages` and `gaps` do without: they start from a town of
+the last round (`--town=` for another). Until then, anything that calls `recall()` for an age
+with no file in `ROBOT_SAVES` fails: age_run above age 1, `robot_saves`, and the browser trials that load a kept game.
 
 ## Reads and writes
 - Reads `iso-config/game-rules/`, the map configs.

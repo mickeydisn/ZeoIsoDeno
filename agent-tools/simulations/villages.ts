@@ -1,24 +1,23 @@
 /**
  * The people without work, before and after "Envoyer du monde" (settlers.ts): the robot plays one age from
- * its kept save, sending its groups like in the whole game, or with `alone` keeping everybody at the camp,
+ * a town of the last round (`--town=` for another), sending its groups like in the whole game, or with `alone` keeping everybody at the camp,
  * and prints the length of the age and the jobless.
  *
- *   deno run -A --no-lock agent-tools/simulations/villages.ts <age> [alone]
+ *   deno run -A --no-lock agent-tools/simulations/villages.ts <age> [alone] [--town=<round>/<town>]
  */
-import { checkRules } from "../../libs/engine/game/rules.ts";
 import { destinations, jobless } from "../../libs/engine/game/towns/settlers.ts";
-import { readGameText } from "../../libs/server/rules/gameRules.ts";
+import { playRules } from "../../libs/server/play/playRules.ts";
 import { playthrough } from "../../libs/server/play/playthrough.ts";
-import { recall } from "../../apps/game-rules/tools/robot/checkpoints.ts";
+import { atAge, positional } from "./common.ts";
 import { shopClosed } from "../../libs/engine/game/roads/street.ts";
 import { SHOP_BUILDS } from "../../libs/engine/game/mayor/act/idle.ts";
 import { realWorld } from "../../libs/server/play/world.ts";
 
-const age = Number(Deno.args[0] ?? 5), alone = Deno.args[1] === "alone";
-const { rules } = checkRules(JSON.parse(await readGameText()));
+const [first = "5", how] = positional(), age = Number(first), alone = how === "alone";
+const rules = await playRules(), { from, land } = atAge(age);
 // FETE=0: no feast asked, to see what the feast alone changes
 if (Deno.env.get("FETE") === "0") for (const b of rules.builds) delete b.fete;
-const run = playthrough(rules, realWorld(rules), { from: recall(rules, `age${age}`), lastAge: age, alone });
+const run = playthrough(rules, realWorld(rules, undefined, undefined, land), { from, lastAge: age, alone });
 const s = run.player.s, row = run.rows[0];
 console.log(JSON.stringify({
   age,
