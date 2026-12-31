@@ -17,6 +17,7 @@ import type { QuarterIndex } from "./quarterUnder.ts";
 import type { SceneIsoParts } from "../scene/sceneIso.ts";
 import type { StationPlace } from "../things/stationPlace.ts";
 import type { Walk } from "../people/walk.ts";
+import { crystalLamps } from "./crystalLamps.ts";
 
 /** Tiles from the player or the middle of the view where the grounds of the units to come are marked. */
 const SITES = 45;
@@ -65,7 +66,7 @@ export class GrowDraw {
     list.set("monostation", this.from.station.marks(s, rules, parts.land.land.view));
     const things = growings.things();
     if (things) parts.view.changeLand({ things }), this.freePlayer(s);
-    list.set("growth", growings.sprites());
+    list.set("growth", [...growings.sprites(), ...crystalLamps(s, rules, growings.rising())]);
     // each frame: in a scene the new ground comes under the smoke
     const town = growings.town();
     if (town) parts.view.changeLand({ town });

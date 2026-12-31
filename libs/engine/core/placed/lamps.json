@@ -1,14 +1,14 @@
 {
-  "about": "The crystal lamps: which tint lights which family of quarters, the colours of a tint (faces and shade of the crystal, light it throws), the reach of the light in tiles, and the ages whose foot is also sold alone.",
+  "about": "The crystal lamps: which tint lights which family of quarters, the colours of a tint (faces and shade of the crystal, light it throws; pool: the richer colour of its pool on the ground, the picture only), the reach of the light in tiles, and the ages whose foot is also sold alone.",
   "radius": 8,
   "families": { "craft": "froide", "home": "chaude", "research": "magenta", "harvest": "verte", "farm": "verte", "mine": "bleue", "store": "neutre" },
   "tints": {
-    "froide": { "label": "froide", "name": "Cold", "face": "#d6e8f6", "shade": "#a3bfd8", "light": "#dbe8fa" },
-    "chaude": { "label": "chaude", "name": "Warm", "face": "#ffdcb0", "shade": "#e9c092", "light": "#ffd7a3" },
-    "magenta": { "label": "magenta", "name": "Magenta", "face": "#f2c8d9", "shade": "#d9a5bd", "light": "#f3c0d3" },
-    "verte": { "label": "verte", "name": "Green", "face": "#d9e8b9", "shade": "#b5cc90", "light": "#d6e6b0" },
-    "bleue": { "label": "bleue", "name": "Blue", "face": "#c4cef3", "shade": "#a0acdd", "light": "#bcc7f2" },
-    "neutre": { "label": "neutre", "name": "Neutral", "face": "#fdf3e0", "shade": "#dccbb0", "light": "#fff0dc" }
+    "froide": { "label": "froide", "name": "Cold", "face": "#d6e8f6", "shade": "#a3bfd8", "light": "#dbe8fa", "pool": "#a4c4ff" },
+    "chaude": { "label": "chaude", "name": "Warm", "face": "#ffdcb0", "shade": "#e9c092", "light": "#ff9a5c", "pool": "#ff661f" },
+    "magenta": { "label": "magenta", "name": "Magenta", "face": "#f2c8d9", "shade": "#d9a5bd", "light": "#f3c0d3", "pool": "#ec84ba" },
+    "verte": { "label": "verte", "name": "Green", "face": "#d9e8b9", "shade": "#b5cc90", "light": "#d6e6b0", "pool": "#8fd070" },
+    "bleue": { "label": "bleue", "name": "Blue", "face": "#c4cef3", "shade": "#a0acdd", "light": "#bcc7f2", "pool": "#486cff" },
+    "neutre": { "label": "neutre", "name": "Neutral", "face": "#fdf3e0", "shade": "#dccbb0", "light": "#fff0dc", "pool": "#ffd29a" }
   },
   "alone": [
     { "age": 1, "id": "bois", "label": "en bois", "name": "wooden", "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }] },

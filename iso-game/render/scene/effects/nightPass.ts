@@ -34,6 +34,7 @@ const NIGHTS = 16;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16 - .5);
 
 const COLOURS = Object.values(TONES);
+const LIGHTS = Object.keys(TONES) as Tone[];
 
 const FRAGMENT = `
 uniform highp sampler2D scene, lamps, mask, days, steps;
@@ -49,11 +50,9 @@ void main() {
   int day = int(texelFetch(days, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).r * 255. + .5);
   vec3 lit = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).rgb;
   float f = max(lit.r, max(lit.g, lit.b));
-  float soft = pow(f * f * (3. - 2. * f), .7) * ${LAMP_POWER.toFixed(2)};
+  float soft = f * ${LAMP_POWER.toFixed(2)};
   ivec2 q = (p - ivec2(origin)) & 3;
-  int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] * 2.2 + .5), 0., ${TOP}.));
-  if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
-  // the nearest of the lights known; between two, one or the other in the same pattern
+  // the nearest of the lights known
   vec3 hue = lit / max(f, .01);
   int tone = 0, next = 0;
   float least = 9., second = 9.;
@@ -62,11 +61,13 @@ void main() {
     if (d < least) second = least, next = tone, least = d, tone = i;
     else if (d < second) second = d, next = i;
   }
-  if (least / max(.001, least + second) > .5 - max(0., BAYER[q.y * 4 + q.x]) * .4) tone = next;
+  // two lights melt into one another: more and more of the next one as the hue gets half way
+  if (BAYER[q.x * 4 + q.y] + .5 < .5 * smoothstep(.3, .5, least / max(.001, least + second))) tone = next;
+  int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] + .5), 0., ${TOP}.));
+  if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
   color = vec4(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, 1.);
 }`;
 
-const LIGHTS = Object.keys(TONES) as Tone[];
 /** Steps of the night so close that a few pictures late are not seen. */
 const NEAR_NIGHTS = 2;
 

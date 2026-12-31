@@ -19,7 +19,8 @@ export class PlayerOver {
     this.sprites.alone(ctx, screen, who, night, now);
     if (night > 0.01) {
       ctx.globalCompositeOperation = "source-atop";
-      ctx.globalAlpha = 1 - darkOf(night)[0] / 255;
+      // a little less dark than the ground: he is not lit by the lamps
+      ctx.globalAlpha = 0.85 * (1 - darkOf(night)[0] / 255);
       ctx.fillStyle = "#000b30";
       ctx.fillRect(0, 0, screen.w, screen.h);
       ctx.globalAlpha = 1;

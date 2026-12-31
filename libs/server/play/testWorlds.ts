@@ -9,7 +9,7 @@ import { playRules } from "./playRules.ts";
 
 export const WORLD_PREFIX = "monde:";
 const RUNS = decodeURIComponent(new URL("../../../agent-tools/reports/games/runs", import.meta.url).pathname);
-/** The lands of a round (agent-tools/skills/update-mayor.md): a save does not keep its land code. */
+/** A save does not keep its land code: a round says it in <round>/cartes.json ({land: code}); this table is for the rounds without it. */
 const LANDS: Record<string, string> = { vallee: "V-E9YTBN4U", montagne: "M-A9HSJVBS", mer: "B-7KMPR4TWX" };
 const MAP = "bois-vallee";
 const MOMENT = /^(dernier|fin|jour-\d+|age\d+)$/;
@@ -47,6 +47,12 @@ async function dirs(path: string): Promise<string[]> {
     if (!(e instanceof Deno.errors.NotFound)) throw e;
   }
   return out.sort();
+}
+
+/** The land code of a land of a round, "" if unknown. */
+async function landCode(root: string, round: string, land: string): Promise<string> {
+  const said = await Deno.readTextFile(`${root}/${round}/cartes.json`).then((t) => JSON.parse(t), () => null);
+  return said?.[land] ?? LANDS[land] ?? "";
 }
 
 const exists = (path: string) => Deno.stat(path).then(() => true, () => false);
@@ -114,7 +120,7 @@ export async function readWorld(id: string, root = RUNS): Promise<{ id: string; 
   } catch {
     throw new Error(`monde de test illisible (peut-être en cours d'écriture) : ${id}`);
   }
-  const code = LANDS[land] ?? "";
+  const code = await landCode(root, round, land);
   if (code) state.world = { ...state.world, id: `${MAP}-${code}` };
   return { id, name: `${land}, ${momentLabel(moment)} (${round})`, land: code, text: JSON.stringify(state) };
 }

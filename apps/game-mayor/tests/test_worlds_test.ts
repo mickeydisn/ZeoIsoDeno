@@ -18,6 +18,8 @@ Deno.test("test worlds: rounds only, the latest by land, no path out of the runs
   assertEquals(others, []);
   assertEquals([only.round, only.land, only.latest?.people, only.moments.map((m) => m.id)], ["r1", "vallee", 1, ["r1/vallee/dernier"]]);
   assert((await readWorld("r1/vallee/dernier", root)).text.includes("bois-vallee-V-"));
+  await Deno.writeTextFile(`${root}/r1/cartes.json`, JSON.stringify({ vallee: "V-S4MHYU7ED" }));
+  assertEquals((await readWorld("r1/vallee/dernier", root)).land, "V-S4MHYU7ED");
   for (const id of ["../outside", "r1/../../outside", "r1/vallee/suivi", "r1/vallee/jour-1"]) await assertRejects(() => readWorld(id, root));
   await Deno.remove(dir, { recursive: true });
 });

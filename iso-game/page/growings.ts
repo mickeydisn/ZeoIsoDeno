@@ -20,6 +20,8 @@ import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from 
 import { growQueue } from "@iso-engine/game/growing/pay.ts";
 
 const ITEM_PX = 39;
+/** The crystal lamps: the game draws them as the lamps set alone, so that they shine. */
+const CRYSTAL = /lamp\d_crystal/;
 
 /** The pictures of the ground of the courts and paths (not the galleries and gates, that stand over who goes through). */
 const FLOOR = /_(yard|ground|path|way)_/;
@@ -90,6 +92,8 @@ export class Growings {
   private walks = new WeakMap<object, { cells: Placed["cells"]; walk: ReadonlySet<string> }>();
   private dirty = new Set<number>();
   private gone: number[] = [];
+  /** The quarters that have their crystal lamps: no other light is given to them. */
+  private lamped: ReadonlySet<number> = new Set();
   private bare = new Set<number>();
 
   private light: { id: number; colors: ReadonlyMap<string, string> } | null = null;
@@ -135,6 +139,7 @@ export class Growings {
       this.taken = new Set(s.placed.flatMap((p) => p.grow ? [] : p.cells.map((c) => tileKey(c.x, c.y))));
     }
     const sites = new Map<number, string[]>();
+    this.lamped = new Set(s.placed.flatMap((q) => q.part?.kind === "crystal" && (q.built || q.stage === undefined) ? [q.part.of] : []));
     for (const q of s.placed) if (q.part && !q.built && q.stage !== undefined) sites.set(q.part.of, [...sites.get(q.part.of) ?? [], ...q.cells.map((c) => tileKey(c.x, c.y))]);
     for (const p of s.placed) {
       const g = p.grow, config = g ? this.configOf(p.build) : undefined;
@@ -191,6 +196,14 @@ export class Growings {
     if (!plan.seconds) return void (now.drawn = to);
     now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}), ...(this.whole ? { whole: true as const } : {}), ...(pace === 1 ? {} : { pace }) } };
     this.onScene({ x: p.x, y: p.y }, growBeats(plan));
+  }
+
+  /** The tiles the scenes draw themselves ("x,y"). */
+  rising(): Set<string> {
+    return new Set([...this.shown.values()].flatMap(({ scene }) => {
+      const still = new Set(scene?.plan.still.map((t) => `${t.x},${t.y}`));
+      return scene?.to.map((t) => `${t.x},${t.y}`).filter((k) => !still.has(k)) ?? [];
+    }));
   }
 
   sprites(): SceneThing[] {
@@ -262,7 +275,7 @@ export class Growings {
       const shown = this.shown.get(id), light = this.light?.id === id && !shown?.scene ? this.light.colors : null;
       const tiles = (shown?.scene ? shown.scene.plan.still : shown?.drawn)?.filter((t) => !light?.has(tileKey(t.x, t.y))), calm = this.calm();
       if (shown) shown.turning = calm ? [] : turningOf(tiles ?? [], id);
-      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => {
+      const things = tiles?.flatMap((t) => t.items.filter((i) => (calm || !isSail(i.key)) && !CRYSTAL.test(i.key)).map((i) => {
         const floor = t.walk && !i.up && FLOOR.test(i.key);
         return { key: floor && !i.key.includes("#") && shown?.climbs?.has(tileKey(t.x, t.y)) ? i.key + CLIMBS : i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true, ...(floor ? { floor: true } : {}) };
       }));
@@ -330,7 +343,8 @@ export class Growings {
   }
 
   lights(): SceneLight[] {
-    return [...this.shown.values()].flatMap(({ tiles }) => {
+    return [...this.shown].flatMap(([id, { tiles }]) => {
+      if (this.lamped.has(id)) return [];
       const house = tiles.filter((t) => t.solid === "house"), n = house.length;
       return n ? [{ x: house.reduce((a, t) => a + t.x, 0) / n + 0.5, y: house.reduce((a, t) => a + t.y, 0) / n + 0.5, r: 3 }] : [];
     });

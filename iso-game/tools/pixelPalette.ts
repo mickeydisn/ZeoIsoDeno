@@ -9,7 +9,8 @@
 import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/land/ground.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { darkOf } from "@iso-game/render/scene/light/mood.ts";
-import { toOklab } from "@iso-engine/asset/pixelPalette.ts";
+import { PALETTE, paletteIndex, paletteTable, toOklab } from "@iso-engine/asset/pixelPalette.ts";
+import { nightColour, type Tone } from "@iso-engine/asset/pixelNight.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const CONFIGS = `${ROOT}iso-config/asset-manager`;
@@ -64,8 +65,8 @@ const hex = ([r, g, b]: Rgb): number => (Math.round(r) << 16) | (Math.round(g) <
 const dist = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
 /** `count` colours for these px, besides those already `taken` (which stay as they are). Strong colours weigh more. */
-function cluster(px: Rgb[], count: number, taken: number[]): number[] {
-  const points = px.map((c) => toOklab(...c)), weight = points.map(([, a, b]) => 1 + 8 * Math.hypot(a, b));
+function cluster(px: Rgb[], count: number, taken: number[], times?: number[]): number[] {
+  const points = px.map((c) => toOklab(...c)), weight = points.map(([, a, b], i) => (1 + 8 * Math.hypot(a, b)) * (times?.[i] ?? 1));
   const fixed = taken.map((c) => toOklab(c >> 16, (c >> 8) & 255, c & 255));
   const near = points.map((p) => fixed.reduce((m, f) => Math.min(m, dist(p, f)), 1));
   const centres: number[][] = [];
@@ -95,6 +96,54 @@ function cluster(px: Rgb[], count: number, taken: number[]): number[] {
     if (turn === 19) return sums.filter((s) => s[6]).map((s) => hex([s[3] / s[6], s[4] / s[6], s[5] / s[6]]));
   }
   return [];
+}
+
+// ---------- the colours of the night (argument "night": the day palette stays as it is) ----------
+
+/** How often each light is met, and each step of it (0: no lamp): the rest of the map is in the weak tails. */
+const MET: Record<Tone, number> = { lamp: 3, fire: 3, cold: 3, pink: 1.5, green: 1.5, blue: 1.5, red: .2, yellow: .2, teal: .2, violet: .2 };
+const SEEN = [8, 5, 4, 3, 3, 2, 2, 1.5, 1, .4, .2, .2, .3];
+
+/** The least green of a lawn at night. */
+const DARKEST = 0x1f;
+
+async function nightSet(): Promise<void> {
+  const { buildings, plants } = sheets(), table = paletteTable();
+  const often = new Map<number, number>(PALETTE.map((c) => [c, 20]));
+  const meet = (c: Rgb, times: number) => {
+    const k = paletteIndex(...c) * 4, to = table[k] << 16 | table[k + 1] << 8 | table[k + 2];
+    often.set(to, (often.get(to) ?? 20) + times);
+  };
+  for (const c of (await Promise.all([...buildings, ...plants].map(samples))).flat()) meet(c, 1);
+  // the ground covers more of a picture than what stands on it
+  for (const land of ["grass", "dirt", "stone", "sand"] as const) TONES[land].forEach((c) => meet(c, 1500));
+  const points = new Map<number, number>();
+  for (const [c, times] of often) {
+    for (const tone of Object.keys(MET) as Tone[]) {
+      SEEN.forEach((seen, s) => {
+        for (const [night, part] of [[1, 1], [.5, .2]]) {
+          const to = hex(nightColour(c, tone, s, night));
+          points.set(to, (points.get(to) ?? 0) + times * seen * part * MET[tone]);
+        }
+      });
+    }
+  }
+  // the lawns and the trees without a lamp keep a colour each, or the dark of a night is one flat green
+  const lawns = [...new Set(PALETTE.filter((c) => (c >> 8 & 255) > (c >> 16) * 1.15 && (c >> 8 & 255) > (c & 255) * 1.5).map((c) => {
+    const [r, g, b] = nightColour(c, "lamp", 0, 1);
+    return hex([r, Math.max(g, DARKEST), b]);
+  }))];
+  const rest = cluster([...points.keys()].map((c): Rgb => [c >> 16, (c >> 8) & 255, c & 255]), Math.round(PALETTE.length * 1.3) - lawns.length, [...PALETTE, ...lawns], [...points.values()]);
+  // none of the others darker than the darkest lawn: the lawns would fall on it, nearly black
+  const set = [...lawns, ...rest.filter((c) => (c >> 8 & 255) >= DARKEST || (c >> 8 & 255) <= (c >> 16))];
+  const lines: string[] = [];
+  for (let i = 0; i < set.length; i += 12) lines.push("  " + set.slice(i, i + 12).map((c) => "0x" + c.toString(16).padStart(6, "0")).join(", ") + ",");
+  await Deno.writeTextFile(`${ROOT}libs/engine/asset/pixelNightColours.ts`, `/** What the night shows besides the day palette: written by iso-game/tools/pixelPalette.ts (argument "night"). */\nexport const NIGHT_COLOURS: readonly number[] = [\n${lines.join("\n")}\n];\n`);
+  console.log(`${set.length} night colours from ${points.size} lit ones`);
+}
+if (Deno.args[0] === "night") {
+  await nightSet();
+  Deno.exit(0);
 }
 
 // ---------- the palette ----------

@@ -82,7 +82,16 @@ export class SceneIso implements GameScene {
   readonly shift = 0.5;
   tellHour = false;
   /** The light chosen in the settings: the game's clock, or a forced day, dusk or night on the picture only. */
-  sky: Sky = "normal";
+  private skyNow: Sky = "normal";
+  private hourNow?: number;
+  get sky(): Sky {
+    return this.skyNow;
+  }
+  /** Lit at once: a paused game (the window of the settings) calls no clock. */
+  set sky(s: Sky) {
+    this.skyNow = s;
+    if (this.hourNow !== undefined) this.mood.clock(this.hourNow, 0);
+  }
   onFrame: (dt: number) => void = () => {};
   private works: (() => void)[] = [];
   later = (work: () => void): void => void this.works.push(work);
@@ -418,8 +427,11 @@ export class SceneIso implements GameScene {
   readonly mood: SceneMood = {
     clock: (hour) => {
       const lit = skyHour(this.sky, hour);
-      this.shown = { ...this.shown, night: Math.round(nightAt(lit) * 50) / 50, ...(this.tellHour ? { hour: Math.round(lit * 20) / 20 } : { hour: undefined }) };
+      this.shown = { ...this.shown, night: Math.round(nightAt(lit) * 50) / 50, ...(this.tellHour ? { hour: Math.round(lit * 20) / 20 } : { hour: undefined }),
+        // without the effects no hour is told: the pink of a forced dusk is a veil
+        dusk: this.sky === "dusk" && !this.tellHour ? { color: "#ff8a70", strength: 0.5 } : undefined };
     },
+      this.hourNow = hour;
     night: (hour) => nightAt(hour),
     storm: (on) => void (this.storm = on),
     fog: (key, seen) => this.explore(key, seen),

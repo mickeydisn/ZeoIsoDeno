@@ -1,4 +1,5 @@
 /** Lamp light on the graphics card, with shadows from the map of the tops. Pixel art: nightPass.ts. */
+import { CEIL, KNEE } from "@iso-engine/asset/pixelNight.ts";
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -45,8 +46,8 @@ const f = (v: number) => v.toFixed(4);
 const LAMP = `
 uniform highp sampler2D faces, tops, feet, levels;
 uniform vec2 origin, size, lead;
-uniform float zoom, radius, px, squash, soft, wide, power;
-uniform vec3 lamp, color;
+uniform float zoom, radius, px, squash, soft, wide, power, tint;
+uniform vec3 lamp, color, dark;
 // a beam: its way, how much wider at each tile (0: a lamp that shines all round); the level of the ground under it
 uniform vec3 beam;
 uniform float low;
@@ -56,10 +57,23 @@ uniform vec2 heights;
 in vec2 uv;
 out vec4 light;
 
+// lamps do not add up: at each place the strongest one, and never more than the ceiling of pixelNight.ts
+vec4 shine(float lit) {
+  // the second pass of an orange lamp: what it keeps of the light already there, whoever gave it
+  if (tint > .5) {
+    vec3 kept = mix(vec3(1.), soft < .5 ? color : mix(color, vec3(1.), soft < .5 ? .22 : .4), smoothstep(0., soft < .5 ? .6 : .85, lit));
+    return vec4(soft < .5 ? 1. - kept : kept, 1.);
+  }
+  if (soft < .5) return vec4(1. - color * lit, 1.);
+  vec3 v = color * lit * power + dark * (1. - lit * lit * power);
+  float most = max(v.r, max(v.g, v.b)), knee = max(${f(KNEE)}, max(dark.r, max(dark.g, dark.b))), ceil_ = max(${f(CEIL)}, knee);
+  if (most > knee) v *= (knee + (ceil_ - knee) * (most - knee) / max(most - knee + ceil_ - knee, .0001)) / most;
+  return vec4(v, 1.);
+}
+// strong by the lamp, then a long weak tail that dies flat: no edge to see
 float fall(float d) {
-  float near = 1. - min(d, 1.);
-  // pixel art bends it later (nightPass.ts); no edge may show around a lone fire
-  return soft < .5 ? near : pow(near * near * (3. - 2. * near), .8);
+  float near = max(0., 1. - d * d);
+  return near * near / (1. + 9. * d * d);
 }
 vec2 place(vec2 at, float z) {
   float across = (at.x - origin.x) / (${f(SX)} * zoom), deep = ((origin.y - at.y) / zoom - z * ${f(LEVEL_PX)}) / ${f(SY)};
@@ -143,7 +157,7 @@ void main() {
   if (beam.z > 0.) {
     float lit = beamed(at, centre, way, z);
     if (lit < .004) discard;
-    light = soft < .5 ? vec4(1. - color * lit, 1.) : vec4(color * lit, lit * lit) * power;
+    light = shine(lit);
     return;
   }
   vec2 from = place(at, z);
@@ -169,12 +183,15 @@ void main() {
   // what stands before a fire takes some of its glow, however far it is on the ground
   float lit = max(fall(far) * facing, way == 0 ? 0. : ${f(GLOW)} * fall(flat_) * (way == ${WAYS.round} ? facing : 1.));
   // close to a lamp its colour takes the place of the blue of the night: added to it, every lamp would end white
-  light = soft < .5 ? vec4(1. - color * lit, 1.) : vec4(color * lit, lit * lit) * power;
+  light = shine(lit);
 }`;
 
 const WHITE = [1, 1, 1] as const;
-/** What a lamp lights is paler than the lamp. */
-const PALE = .35;
+/** What a lamp lights is paler than the lamp; less for the orange of the homes and the cold of the workshops, or earth turns both to mud. */
+const PALE = .35, DEEP = .05;
+/** The orange of the homes. */
+const deep = (rgb?: readonly [number, number, number]) => !!rgb && rgb[0] > .9 && rgb[2] < .3;
+const paleOf = ([r, g, b]: readonly [number, number, number]) => b < .3 || (b > r && g > r) ? DEEP : PALE;
 
 export class LampLight {
   private lamp: Program;
@@ -203,23 +220,31 @@ export class LampLight {
     gl.clearColor(r, g, b, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    if (soft) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    // the strongest lamp: the most light, or the least of what is kept of the dark
+    gl.blendEquation(soft ? gl.MAX : gl.MIN);
     gl.enable(gl.SCISSOR_TEST);
     const textures = { faces: this.faces, tops: this.tops.heights, feet: this.tops.feet, levels: this.levels };
     const same = {
-      origin: [scene.ox, scene.oy], size: [w, h], lead: [X, Y], zoom, px, soft: soft ? 1 : 0,
+      origin: [scene.ox, scene.oy], size: [w, h], lead: [X, Y], zoom, px, soft: soft ? 1 : 0, dark: [r, g, b],
       map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
     };
-    for (const { x, y, rx, ry, at, r, rgb = WHITE, beam } of scene.lamps) {
+    const one = ({ x, y, rx, ry, at, r, rgb = WHITE, beam }: Lamp, tint: number) => {
       const [x0, y0, x1, y1] = beam?.box ?? [x - rx, y - ry, x + rx, y + ry];
       const left = Math.max(0, Math.floor((x0 + X) / px)), right = Math.min(w, Math.ceil((x1 + X) / px));
       const top = Math.max(0, Math.floor((y0 + Y - ABOVE * zoom) / px)), bottom = Math.min(h, Math.ceil((y1 + Y + BELOW * zoom) / px));
-      if (right <= left || bottom <= top) continue;
+      if (right <= left || bottom <= top) return;
       const most = Math.max(...rgb, .001);
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
-    }
+      this.lamp.draw(to, { w, h }, textures, { ...same, tint, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : paleOf(rgb))) : rgb.map((c) => c / most) });
+    };
+    for (const lamp of scene.lamps) one(lamp, 0);
+    // a home's lamp turns orange all it reaches, or the plain lights around would drown it: kept * light in the fine
+    // picture, the same on the light (1 - px) in pixel art
+    gl.blendEquation(gl.FUNC_ADD);
+    if (soft) gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    for (const lamp of scene.lamps) if (deep(lamp.rgb)) one(lamp, 1);
+    gl.blendFunc(gl.ONE, gl.ZERO);
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
   }

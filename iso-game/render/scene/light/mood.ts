@@ -11,6 +11,7 @@ import type { SceneLand } from "../ground/land.ts";
 import type { Glow } from "../spritePass.ts";
 import type { SceneScreen } from "../camera/screen.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import { DARK } from "@iso-engine/asset/pixelNight.ts";
 import { type Faces, leadOf } from "./lightFaces.ts";
 import type { Lamp, SoftLamps } from "../effects/lampLight.ts";
 import type { NightLight } from "../effects/nightPass.ts";
@@ -24,12 +25,14 @@ const LOW = 6;
 /** The same for the clouds over the unknown map (px at zoom 1), the px kept around them, and their colour. */
 const HAZE = 24, EDGE = 8, CLOUD = "rgba(38, 50, 62, .93)";
 /** Colour the scene is multiplied by at full night */
-const NIGHT = [106, 124, 186];
+const NIGHT = DARK.map((c) => Math.round(c * 255));
 const LAMP = "#ffc27a";
-/** On the card the light dies out more softly: its circles are larger. */
-const ON_CARD = 1.5;
+/** Of a plain circle of light over the dark: its heart stays under daylight. */
+const LAMP_MOST = 0.65;
+/** On the card the light dies out softly; wider circles left no dark between the lamps. */
+const ON_CARD = 2;
 /** The light of a lamp goes so many times further than told, at most (pixel art). */
-export const LAMP_WIDE = 1.6;
+export const LAMP_WIDE = 2.1;
 
 type Coloured = Lamp & { color: string };
 
@@ -131,9 +134,11 @@ export class MoodPass {
       l.fillStyle = `rgb(${dark})`;
       l.fillRect(0, 0, w, h);
     }
-    l.globalCompositeOperation = "lighter";
-    l.globalAlpha = Math.min(1, mood.night);
+    // the strongest lamp, not their sum, and held under daylight
+    l.globalCompositeOperation = "lighten";
+    l.globalAlpha = Math.min(1, mood.night) * LAMP_MOST;
     for (const { x, y, rx, ry, color } of onCard ? [] : this.lamps(screen, mood, 1, 0.7)) l.drawImage(this.spot(color), (x + X - rx) / low, (y + Y - ry) / low, 2 * rx / low, 2 * ry / low);
+    l.globalCompositeOperation = "lighter";
     for (const { cell: { image, sx, sy, box, scale: s = 1 }, x, y, q, alpha } of glows) {
       const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
       l.globalAlpha = Math.min(1, mood.night * alpha);

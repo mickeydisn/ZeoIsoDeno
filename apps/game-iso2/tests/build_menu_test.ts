@@ -87,7 +87,7 @@ Deno.test("the special ones and those sold by the unit: under their headings, in
 Deno.test("the decor has its tab, the lights first, weak and strong, warm and cold", () => {
   assertEquals(menu(at(7)).decor.map((g) => g.id), ["light", "seat", "plant", "statue", "thing"]);
   const lights = (age: number) => menu(at(age)).decor[0].open;
-  assertEquals(lights(1).map((b) => b.id), ["deco_petit_feu", "deco_bol_feu"]);
+  assertEquals(lights(1).map((b) => b.id), ["deco_petit_feu", "deco_bol_feu", ...["froide", "chaude", "magenta", "verte", "bleue", "neutre"].map((t) => `deco_lampe_${t}_bois`)]);
   assert(lights(2).some((b) => b.id === "street_lamp") && lights(6).some((b) => b.id === "streetlamp"));
   const says = lights(7).map((b) => lightSays(b.light!));
   for (const word of ["Douce", "Moyenne", "Forte", "très chaude", " chaude", "froide"]) assert(says.some((t) => t.includes(word)), word);

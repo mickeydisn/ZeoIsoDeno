@@ -22,7 +22,9 @@ Deno.test("night 0: each colour stays itself, at every step", () => {
 
 Deno.test("full night: darker than the day, a lamp brighter than the night, only colours of the two palettes", () => {
   const t = nightTable(1), known = new Set([...PALETTE, ...NIGHT_COLOURS]);
-  assert(light(t, 0) < light(nightTable(0), 0) * .8 && light(t, TOP) > light(t, 0) * 1.5);
+  assert(light(t, 0) < light(nightTable(0), 0) * .8 && light(t, TOP) > light(t, 0) * 1.25);
+  // the ceiling of the night: a lit place stays under daylight
+  assert(light(t, TOP) < light(nightTable(0), 0) * .85);
   for (let s = 0; s <= TOP; s++) PALETTE.forEach((_, i) => assert(known.has(colour(t, s, i))));
 });
 
@@ -40,5 +42,6 @@ Deno.test("full night: the greens of the lawns and the trees stay apart, and non
   const t = nightTable(1), greens = PALETTE.flatMap((c, i) => ((c >> 8) & 255) > (c >> 16) * 1.15 && ((c >> 8) & 255) > (c & 255) * 1.5 ? [i] : []);
   const seen = new Set(greens.map((i) => colour(t, 0, i)));
   assert(greens.length > 12 && seen.size >= 8, `${seen.size} of ${greens.length}`);
-  for (const c of seen) assert(((c >> 8) & 255) >= 0x33, c.toString(16));
+  // the night is dark where no lamp shines: the darkest lawns are low, never black
+  for (const c of seen) assert(((c >> 8) & 255) >= 0x1e, c.toString(16));
 });

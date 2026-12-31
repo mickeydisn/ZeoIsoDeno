@@ -1,4 +1,5 @@
 /** What shines, what is explored, and the town totem when it changes its look. */
+import { LAMPS } from "@iso-engine/core/placed/lamps.ts";
 import type { SceneLight, SceneMood } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { isTownTotem, totemLook } from "../../../../../../libs/engine/game/goals/totem.ts";
@@ -6,7 +7,7 @@ import type { Effects } from "./effects.ts";
 import { boxOf } from "../hand/marks.ts";
 
 /** The lit pool of a lamp, part of the reach of its light in the rules. */
-const POOL = 0.3;
+const POOL = 0.3, CRYSTAL_POOL = 0.38;
 /** Tiles of a side of the areas asked to the fog, and how many on each side of the player's own. */
 export const AREA = 16, AREAS = 14;
 
@@ -14,7 +15,9 @@ export function lampLights(s: GameState, rules: Rules): SceneLight[] {
   return s.placed.flatMap((p) => {
     const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
     if (!light) return [];
-    const lit = { r: light.radius * POOL, ...(light.color ? { color: light.color } : {}) };
+    // a crystal of a quarter or alone: the pool is larger and of a richer colour than the light of the rules
+    const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1], color = tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color;
+    const lit = { r: light.radius * (tint ? CRYSTAL_POOL : POOL), ...(color ? { color } : {}) };
     return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
   });
 }
