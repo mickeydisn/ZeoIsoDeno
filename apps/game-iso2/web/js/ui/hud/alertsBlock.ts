@@ -71,7 +71,8 @@ export class AlertsBlock extends Block {
     const short = a.short ?? cause;
     const line = h("div", { class: "ui-row", dataset: { kind: a.code } },
       a.nobody ? icon("people") : a.item ? itemPicture(a.item) : icon("warn"),
-      h("button", { type: "button", class: cls("ui-grow ui-cut", serious(a) && "bad"), dataset: { do: "detail" }, title: a.text, attrs: { "aria-expanded": String(!!detail), "aria-label": `${short}, ${a.ids.length}` }, onclick: () => {
+      // the text wraps on at most two lines; the number and the button stay at the right
+      h("button", { type: "button", class: cls("ui-grow", "al-text", serious(a) && "bad"), dataset: { do: "detail" }, title: a.text, attrs: { "aria-expanded": String(!!detail), "aria-label": `${short}, ${a.ids.length}` }, onclick: () => {
         this.shown = this.shown === a.code ? "" : a.code;
         this.again();
       } }, short),

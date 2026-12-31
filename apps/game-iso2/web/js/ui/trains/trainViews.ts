@@ -38,10 +38,11 @@ export function trainCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
 export function trainList(v: Panel): HTMLElement {
   const m = monoOf(v.s), list = [...m.trains].sort((a, b) => Number(isStuck(b)) - Number(isStuck(a)) || a.id - b.id);
   if (!list.length) return part("no-train", note("Aucun train. Construis-en un à un dépôt."));
-  return part("trains", table("auto minmax(0, 1fr) minmax(0, 1fr) auto", null, ...list.map((t) => {
+  return part("trains", table("auto minmax(0, 1fr) auto", null, ...list.map((t) => {
     const l = m.lines.find((x) => x.id === t.line);
+    // line name above its state, both readable in one column
     return h("button", { type: "button", title: t.name, dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
-      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "ui-cut" }, l?.name ?? "Sans trajet"), trainState(m, t), drawnTrain(v, t, true));
+      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", { class: "ui-cut" }, l?.name ?? "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
   })));
 }
 

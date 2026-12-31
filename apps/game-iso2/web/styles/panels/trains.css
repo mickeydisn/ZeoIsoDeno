@@ -3,6 +3,8 @@
 [data-dialog=trains] > .ui-foot:not(:empty) { display: flex; flex-wrap: wrap; gap: 4px; }
 [data-dialog=trains] .ui-pick { width: 100%; }
 .tr-chip { flex: none; min-width: calc(18 * var(--u)); padding: 0 5px; background: var(--c); color: var(--deep); text-align: center; }
+/* the row's name and state, one column; the state wraps */
+.tr-info { display: flex; flex-direction: column; min-width: 0; }
 /* the line drawn: its stops, the trains at their place */
 .tr-rib { position: relative; height: calc(24 * var(--u)); margin: 0 9px; }
 .tr-rib::before { content: ""; position: absolute; left: 0; right: 0; top: calc(10 * var(--u)); height: 4px; background: repeating-linear-gradient(90deg, var(--c) 0 6px, var(--deep) 6px 8px); }

@@ -53,7 +53,7 @@ export function productionTab(town: Town): TownTabDef {
     const word = g.why || (g.state === "falling" ? "Le stock baisse" : g.state === "ok" ? "Tout va bien" : "Ne bouge pas");
     write(r.why, word);
     r.why.title = word;
-    dress(r.why, `ui-cut ${g.state === "stopped" ? "bad" : g.state === "falling" ? "gold" : "dim"}`);
+    dress(r.why, `${g.state === "stopped" ? "bad" : g.state === "falling" ? "gold" : "dim"}`);
   }
 
   /** Who makes the good picked, who uses it, and what would start it again. */

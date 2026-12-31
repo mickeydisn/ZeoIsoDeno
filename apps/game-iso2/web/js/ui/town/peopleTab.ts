@@ -49,7 +49,7 @@ function drawer(clock: () => number): TownTabDef["body"] {
       cols(t.gauges.length, ...t.gauges.map((g) => {
         const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "gold";
         return h("button", { type: "button", class: `ui-pick${g.id === shown.id ? " on" : ""}`, dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
-          h("div", { class: "ui-row" }, icon(PICTURE[g.id as keyof typeof PICTURE] ?? "info"), h("span", { class: "ui-grow ui-cut" }, g.label), h("b", { class: tone }, `${Math.round(part * 100)} %`)),
+          h("div", { class: "ui-row" }, icon(PICTURE[g.id as keyof typeof PICTURE] ?? "info"), h("span", { class: "ui-grow" }, g.label), h("b", { class: tone }, `${Math.round(part * 100)} %`)),
           bar(part, g.label, tone));
       })),
       line(shown.text, [shown.todo, shown.cost].filter(Boolean).join(" ")),

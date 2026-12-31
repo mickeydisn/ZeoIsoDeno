@@ -19,6 +19,8 @@
 .ui .ui-tile.st-known { background: var(--known); }
 .ui .ui-tile.st-blocked > .ui-pic { filter: grayscale(1); opacity: .5; }
 .ui .age-open { display: block; width: 100%; }
+/* the name, then its state or reason on its own line */
+.ui .age-open > small { display: block; }
 .kn-sheet { position: absolute; z-index: 6; inset: 0; padding: var(--m); background: var(--veil); }
 .kn-sheet > div { max-width: var(--win-m); margin: auto; padding: var(--m); text-align: right; }
 .kn-sheet > div > section { text-align: left; }
@@ -41,7 +43,7 @@
 .links .tipout { fill: var(--blue); }
 .ui .nd { z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 1px 2px; line-height: 1.1; text-align: center; background: var(--shut); color: var(--dim); }
 .ui .nd > .ui-pic { flex: 0 1 26px; min-height: 0; width: 40px; }
-.nd b { display: -webkit-box; flex: none; max-width: 100%; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nd b { display: -webkit-box; flex: none; max-width: 100%; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; line-height: 1; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .ui .nd.quarter { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 16px 0 20px; text-align: left; font-size: var(--text); }
 .group-art { display: flex; flex: none; }
 .group-art .ui-pic { width: 36px; height: 40px; margin-right: -10px; }

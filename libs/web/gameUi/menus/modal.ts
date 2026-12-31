@@ -101,7 +101,8 @@ export function installModal(ctx: MenuCtx): void {
           const on = found.has(t.id);
           return h("article", { class: on ? "ui-well" : "ui-well dim", dataset: { id: t.id } },
             h("b", { class: on ? "gold" : "" }, `${i + 1}. ${on ? t.nom : "???"}`),
-            h("p", {}, h("small", {}, on ? t.lieu : "Page vide")),
+            // an unfound card says only "À trouver."
+            on ? h("p", {}, h("small", {}, t.lieu)) : null,
             h("p", {}, on ? t.phrase : "À trouver."));
         })),
       ),
