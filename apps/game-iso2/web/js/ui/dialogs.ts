@@ -41,6 +41,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
   listen("zeoiso-choice", (build) => choices.open(build));
+  listen("zeoiso-summary", () => s.openTown("apercu"));
   listen("zeoiso-monument", (build) => s.openMonument(build));
   listen("zeoiso-building", (id) => s.openDepot(id));
   listen("zeoiso-book", () => s.showJournal("trouvailles"));
