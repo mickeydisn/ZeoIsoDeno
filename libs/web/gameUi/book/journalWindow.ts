@@ -55,7 +55,8 @@ function section(name: string, cards: Card[], again: () => void, folds = false):
 function finds(s: GameState, rules: Rules, again: () => void): HTMLElement[] {
   const found = new Set(foundNow()), pages = bookPages(s, rules), page = (name: string) => pages.find((p) => p.title === name)?.cards ?? [];
   const book = TROUVAILLES.map((t, i) => ({ sign: String(i + 1), name: t.nom, text: `${t.lieu}. ${t.phrase}`, hint: `À chercher : ${t.lieu}.`, known: found.has(t.id) }));
-  return [...section("Pages du livre", book, again), ...section("Pièces de la capsule", page("Pièces de la capsule"), again), ...section("Reliques", page("Reliques"), again)];
+  // nothing in the world gives a page yet: an album that cannot fill up is not shown
+  return [...(found.size ? section("Pages du livre", book, again) : []), ...section("Pièces de la capsule", page("Pièces de la capsule"), again), ...section("Reliques", page("Reliques"), again)];
 }
 
 /** The bonuses kept from the finished monuments. */
