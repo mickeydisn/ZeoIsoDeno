@@ -26,6 +26,7 @@ All commands start with `deno run -A --no-check agent-tools/maire-equilibre/`.
 ## 1. The cause, computed
 - `goalRound.ts --read <round>`: who stopped, when, on what. `diagnose.ts <round> [--block=<n>]`: what blocks and why.
 - `history.ts <save> [--item=a,b|--log|--around=<action> --item=<id>]`: what was made, used, ordered over time.
+- `minesOf.ts <round>`: how far each quarter of mines stands from its deposit, how many mines it has and could have.
 - `powerOf.ts <save>`: machines without current, distance to the nearest pole.
 - Compute the figure that explains the stop (a distance, a missing piece, a count of refusals) **before** writing code. If
   the script cannot name it, extend the script.

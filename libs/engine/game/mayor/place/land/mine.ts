@@ -10,7 +10,7 @@ import { revealed } from "../../../land/fog.ts";
 import type { BuildDef, Point } from "../../../types.ts";
 import { type Box, cross } from "../../../streets/plots.ts";
 import { PLAZA } from "../square.ts";
-import { DEPOSITS, NEXT_SEAM, TWICE } from "../landConfig.ts";
+import { APART, CLOSER, COMPARED, DEPOSITS, NEXT_SEAM, SEVERAL, TWICE } from "../landConfig.ts";
 import { dist } from "../../../common.ts";
 
 /** Worse than any distance to the city. */
@@ -74,7 +74,10 @@ export class Mines extends Boxes {
     const also = [...new Set(def.grows!.kinds.flatMap((k) => k.near === "ore" ? p.def(k.gives!.work!.build).extractor?.item ?? [] : []))].filter((i) => i !== item).map((i) => about(i).filter((s) => dist(s, ore) < 60)).filter((l) => l.length);
     // the square is left clear when a mine can stand elsewhere, never at the price of the mine: its deposit does not move
     const plaza = this.plaza(PLAZA), onSquare = (t: Point) => !outpost && cross(this.planned(def, t, false), plaza) ? OFF_SQUARE : 0;
-    const worth = (t: Point) => onSquare(t) + dist(t, this.camp) - TWICE * also.filter((l) => l.some(inReach(t))).length;
+    // against its deposit, on the side of the city: each tile farther is a tile of courts its miners walk, and room lost for a second mine
+    const apart = (t: Point, l: readonly Point[]) => l.reduce((n, s) => Math.min(n, dist(s, t)), Infinity);
+    const left = seams.filter((s) => p.s.harvested[key(s.x, s.y)] === undefined), dug = left.length ? left : seams;
+    const worth = (t: Point) => onSquare(t) + dist(t, this.camp) + CLOSER * apart(t, dug) - also.filter((l) => l.some(inReach(t))).reduce((n, l) => n + Math.max(0, TWICE - apart(t, l) * TWICE / reach), 0);
     const listed = new Set<string>(), list: (Point & { worth: number })[] = [];
     for (const s of seams) {
       for (let x = s.x - reach; x <= s.x + reach; x++) {
@@ -97,13 +100,24 @@ export class Mines extends Boxes {
     }).length;
     const ground = `${print} ${streets} ${p.s.unlocks.length}`;
     if (this.none.get(id) === ground) return null;
+    // of the first places that hold a mine, the one that holds the most of them: the next ones come to this quarter
+    let best: (Point & { mines: number }) | undefined;
+    const tried: Point[] = [];
     for (const { x, y } of list.sort((a, b) => a.worth - b.worth)) {
       const t = { x, y };
-      if (!this.allowed(def, t, held.cells) || !this.stands(def, t, outpost, held) || !this.reaches(def, t, item)) continue;
-      this.dug.set(id, t);
-      return { x, y, cells: [t], road: [] };
+      if (tried.some((o) => dist(o, t) < APART) || !this.allowed(def, t, held.cells) || !this.stands(def, t, outpost, held)) continue;
+      const mines = this.reaches(def, t, item, SEVERAL);
+      if (!mines) continue;
+      tried.push(t);
+      if (mines > (best?.mines ?? 0)) best = { x, y, mines };
+      if (mines >= SEVERAL || tried.length >= COMPARED) break;
     }
-    this.none.set(id, ground);
-    return null;
+    if (!best) {
+      this.none.set(id, ground);
+      return null;
+    }
+    const at = { x: best.x, y: best.y };
+    this.dug.set(id, at);
+    return { ...at, cells: [at], road: [] };
   }
 }

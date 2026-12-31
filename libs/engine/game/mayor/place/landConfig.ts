@@ -46,6 +46,12 @@ export const WIDEST = 3;
 /** When the city is full: how much of a new quarter's box may lie on land another one keeps for its growth. */
 export const SQUEEZE = 0.1;
 
+/** What a tile between a quarter of mines and its deposit costs, in tiles to the city. */
+export const CLOSER = 3;
+
+/** Mines hoped for in one quarter; the places that hold fewer are compared, so many at most, these tiles apart. */
+export const SEVERAL = 3, COMPARED = 4, APART = 3;
+
 /** What a second deposit in reach of the same mines is worth, in tiles. */
 export const TWICE = 15;
 

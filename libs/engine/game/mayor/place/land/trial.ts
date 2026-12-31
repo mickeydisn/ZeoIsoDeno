@@ -112,12 +112,22 @@ export class Trial extends Far {
     return bridgeCost(s, rules) !== undefined;
   }
 
-  /** Would a quarter of mines founded at `t` grow a mine of `item`? Tried with the generator: the way to a deposit may be shut. */
-  protected reaches(def: BuildDef, t: Point, item: string): boolean {
+  /**
+   * The mines of `item` a quarter founded at `t` would grow, `most` at most, by its generator: the way to a deposit may
+   * be shut, and there may be no room for a second one.
+   */
+  protected reaches(def: BuildDef, t: Point, item: string, most = 1): number {
     const { p } = this, { s, rules, world: { view } } = p;
     const kind = p.quarters.digger(def, item);
-    if (!p.answer || !kind) return true;
+    if (!p.answer || !kind) return most;
     const start = p.answer(def, startAsk(s, rules, view.growLand!(s), def.id, 0, [t])!);
-    return start.ok && p.answer(def, firstAsk(s, rules, view, def.id, t, start, kind.id)).ok;
+    if (!start.ok) return 0;
+    let n = 0, ask = firstAsk(s, rules, view, def.id, t, start, kind.id);
+    for (; n < most; n++) {
+      const a = p.answer(def, ask);
+      if (!a.ok || !a.steps.length) break;
+      ask = firstAsk(s, rules, view, def.id, t, a, kind.id);
+    }
+    return n;
   }
 }
