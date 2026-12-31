@@ -11,7 +11,7 @@ import { cityBoost } from "../towns/city.ts";
 import { beltFeeds } from "../machines/belts.ts";
 import type { Ctx } from "../ctx.ts";
 import { powerFactor, powerWhy } from "../machines/power.ts";
-import { route } from "../roads/graph.ts";
+import { newGraphIndex, route } from "../roads/graph.ts";
 import { builtOf, ofKind } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { made, used } from "../goods/stats.ts";
@@ -174,7 +174,7 @@ function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn):
 export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
 
 /** Why a workshop does not work now, or null when it works (or is about to: its worker is on the way). */
-export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route, there?: Citizen): Why | null {
+export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = oneGraph(rules), there?: Citizen): Why | null {
   let def: BuildDef | undefined = buildOf(rules, p.build);
   // a table part is judged on the ticked recipe it could make next
   if (def?.tableOf && p.cycle === undefined) {
@@ -243,8 +243,11 @@ function inputWhy(s: GameState, rules: Rules, p: Placed, def: BuildDef, lacking:
   return why("input_empty", { item });
 }
 
+/** The routes of one question: its reserves and relays share one graph of the paths. */
+const oneGraph = (rules: Rules, index = newGraphIndex()): RouteFn => (s, a, b) => route(s, a, b, rules, undefined, index);
+
 /** Why nothing comes to a growing building that waits for resources, null when the carriers bring them (or nothing lacks): */
-export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = (s, a, b) => route(s, a, b, rules)): Why | null {
+export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = oneGraph(rules)): Why | null {
   const missing = growMissing(rules, p, p.input);
   if (!missing.length) return null;
   if (!builtOf(s, rules, "depot").length) return why("no_depot_built");

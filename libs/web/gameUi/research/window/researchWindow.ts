@@ -22,6 +22,9 @@ import { sidePanel } from "../side.ts";
 import { researchAge } from "../status.ts";
 import { emit } from "../../events.ts";
 
+/** Ms between two looks at the pictures that arrived. */
+const PICTURES_EVERY = 1000;
+
 /** What the window asks of the game. */
 export interface ResearchDeps {
   rules(): Rules | null;
@@ -50,6 +53,7 @@ export class ResearchUi {
   private folded = { open: false };
   /** A button or a finger is down: nothing is drawn under it. */
   private pressed = false;
+  private looked = { at: -Infinity, stamp: 0 };
 
   constructor(host: HTMLElement, private d: ResearchDeps) {
     this.map = new SavoirMap({ rules: () => d.rules(), state: () => d.state(), pick: (id) => this.pick(id) });
@@ -161,8 +165,15 @@ export class ResearchUi {
     this.d.build(id);
   }
 
+  /** The stamp of the pictures, looked at once a second: at first they come one by one for a while, and each would make the whole tree again. */
+  private pictures(): number {
+    const now = performance.now();
+    if (now - this.looked.at >= PICTURES_EVERY) this.looked = { at: now, stamp: picturesStamp() };
+    return this.looked.stamp;
+  }
+
   private treeOf(rules: Rules, s: GameState): string {
-    return JSON.stringify([s.unlocks, s.research?.unlock, s.studies, s.age, rules.unlocks.map((u) => u.id), this.scale, picturesStamp()]);
+    return JSON.stringify([s.unlocks, s.research?.unlock, s.studies, s.age, rules.unlocks.map((u) => u.id), this.scale, this.pictures()]);
   }
 
   /** Once per frame: the window when what it shows has changed. */

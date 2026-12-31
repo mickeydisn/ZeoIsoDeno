@@ -140,10 +140,21 @@ export class GameSession {
     this.sinceSave += real;
     this.sinceAuto += real;
     // beside the page when it can: with a save just packed, the autosave is written at once
-    const aside = !!this.store.prepare && this.written !== null && !this.troubled && !this.aloud;
+    const aside = this.canAside;
     if (this.sinceAuto >= AUTO_EVERY && !aside) this.autoSave();
     // a change is written soon; the clock alone (time, crafts, regrowth) only every SAVE_EVERY seconds
     if ((this.dirty && this.sinceChange >= SAVE_AFTER) || (this.ticked && this.sinceSave >= SAVE_EVERY)) aside ? this.saveAside() : this.save();
+  }
+
+  private get canAside(): boolean {
+    return !!this.store.prepare && this.written !== null && !this.troubled && !this.aloud;
+  }
+
+  /** Writes the game of now, beside the page when it can: the player who goes on looking waits for nothing. Leaving the game calls `save()`. */
+  saveSoon(): void {
+    if (!this.canAside) return void this.save();
+    this.coming = null;
+    this.saveAside();
   }
 
   /** `save()` by the clock: the text of now is packed in another thread, then written, unless something else was written meanwhile. */

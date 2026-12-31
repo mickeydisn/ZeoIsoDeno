@@ -48,6 +48,8 @@ export class SavoirMap {
   age = 1;
   view: View = { x: 0, y: 0, z: 1 };
   private tree: Cards | null = null;
+  /** What `tree` was laid out for: the same is not laid out again. */
+  private laidFor: { rules: Rules; port: string; scale: number } | null = null;
   /** The view the cards were sized for. */
   private sized = "";
   private seen = "";
@@ -120,8 +122,9 @@ export class SavoirMap {
   draw(): void {
     const rules = this.d.rules(), s = this.d.state();
     if (!rules || !s) return;
-    const { w, h: high } = this.port;
-    const tree = this.tree = treeCards(rules, w ? { w: w - 2 * MARGIN, h: high - 2 * MARGIN } : { w: 0, h: 0 }, this.scale);
+    const { w, h: high } = this.port, laid = this.laidFor, same = !!this.tree && laid?.rules === rules && laid.port === this.portKey && laid.scale === this.scale;
+    const tree = this.tree = same ? this.tree! : treeCards(rules, w ? { w: w - 2 * MARGIN, h: high - 2 * MARGIN } : { w: 0, h: 0 }, this.scale);
+    this.laidFor = { rules, port: this.portKey, scale: this.scale };
     this.sized = this.portKey;
     this.early = found(rules, s)[0] < EARLY && rules.unlocks.some((u) => statusOf(s, rules, u).kind === "possible");
     this.world.className = this.worldClass();

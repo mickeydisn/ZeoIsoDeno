@@ -108,7 +108,7 @@ export class Asks {
     if (!s || !this.play.rules) return;
     s.state.inventory = sortBag(s.state.inventory, this.play.rules);
     sound.play("sort");
-    s.save();
+    s.saveSoon();
     this.play.screen.hud.render(s.state);
   }
 

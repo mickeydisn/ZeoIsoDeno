@@ -94,11 +94,21 @@ export function ancestorsOf(rules: Rules, u: UnlockDef): Set<string> {
   return out;
 }
 
+const AGES = new WeakMap<Rules["unlocks"], { builds: Rules["builds"]; of: Map<UnlockDef, number> }>();
+/** `ageFound`, kept while the rules are the same lists: the research window and the goals ask it thousands of times. */
+export function ageOf(rules: Rules, u: UnlockDef): number {
+  let kept = AGES.get(rules.unlocks);
+  if (kept?.builds !== rules.builds) AGES.set(rules.unlocks, kept = { builds: rules.builds, of: new Map() });
+  let age = kept!.of.get(u);
+  if (age === undefined) kept!.of.set(u, age = ageFound(rules, u));
+  return age;
+}
+
 /**
  * The age a research belongs to, the one rule of the engine and of the window: the latest of its own, of the
  * earliest building it opens, of the buildings it asks for, and of what comes before it.
  */
-export function ageOf(rules: Rules, u: UnlockDef): number {
+function ageFound(rules: Rules, u: UnlockDef): number {
   const builds = new Map(rules.builds.map((b) => [b.id, b.age ?? 1]));
   let age = 1;
   for (const x of [u, ...[...ancestorsOf(rules, u)].map((id) => unlockOf(rules, id)!)]) {

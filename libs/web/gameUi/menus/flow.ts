@@ -121,7 +121,7 @@ export function installFlow(ctx: MenuCtx): void {
   function openPause(): void {
     ctx.stage.paused = true;
     ctx.stage.release();
-    ctx.jeu.session?.save();
+    ctx.jeu.session?.saveSoon();
     ctx.pauseMenu.replaceChildren(
       wide("Reprendre", () => resume(), "go"),
       ...ctx.own("pause"),

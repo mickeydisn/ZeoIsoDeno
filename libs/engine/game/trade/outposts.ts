@@ -75,13 +75,16 @@ export function growOutpost(c: Ctx, id: string): Why | null {
   return null;
 }
 
-/** The village as its panel shows it, seen from `post` (its number or itself; absent: from the city). */
-export function outpostView(s: GameState, rules: Rules, id: string, view?: WorldView, post?: Placed | number | null): OutpostView | null {
+const postAt = (s: GameState, post?: Placed | number | null): Placed | null => typeof post === "number" ? s.placed.find((p) => p.id === post) ?? null : post ?? null;
+const storesOf = (s: GameState, rules: Rules, from: Placed | null, view?: WorldView): Placed[] => linkedStores({ s, rules, events: [], view }, from);
+
+/** The village as its panel shows it, seen from `post` (its number or itself; absent: from the city). `stores`: the reserves linked to it, when they are known. */
+export function outpostView(s: GameState, rules: Rules, id: string, view?: WorldView, post?: Placed | number | null, stores?: Placed[]): OutpostView | null {
   const def = villageOf(s, rules, id), settings = rules.settings.trade!;
   if (!def) return null;
-  const from = typeof post === "number" ? s.placed.find((p) => p.id === post) ?? null : post ?? null;
+  const from = postAt(s, post);
   const way = tradeWay(s, rules, from, id, view), size = outpostSize(s, id), most = mostSize(id, view), open = !!s.tradeRoads?.[id];
-  const deals = dealsOf(s, rules, id, linkedStores({ s, rules, events: [], view }, from));
+  const deals = dealsOf(s, rules, id, stores ?? storesOf(s, rules, from, view));
   const posts = tradePosts(s, rules).flatMap((p) => {
     const route = p.trade?.find((r) => r.village === id);
     if (!route && p.id !== from?.id) return [];
@@ -133,5 +136,7 @@ export function outpostView(s: GameState, rules: Rules, id: string, view?: World
 }
 
 /** Every village of the ages reached. */
-export const outpostViews = (s: GameState, rules: Rules, view?: WorldView, post?: Placed | number | null): OutpostView[] =>
-  (rules.neighbours ?? []).flatMap((v) => outpostView(s, rules, v.id, view, post) ?? []);
+export function outpostViews(s: GameState, rules: Rules, view?: WorldView, post?: Placed | number | null): OutpostView[] {
+  const from = postAt(s, post), stores = storesOf(s, rules, from, view);
+  return (rules.neighbours ?? []).flatMap((v) => outpostView(s, rules, v.id, view, from, stores) ?? []);
+}

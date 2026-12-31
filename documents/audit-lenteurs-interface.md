@@ -56,3 +56,27 @@ Le canal et la pose de bâtiments en rangée, lents eux aussi, ont été retiré
 
 Mêmes états finaux, à l'identique, avant et après : 400 pas sur deux villes, et 80 actions mêlées sur deux autres.
 Chaque carte des routes mise à jour a aussi été comparée à une carte refaite en entier sur trois villes (163 fois) : aucun écart.
+
+## Deuxième passe : les fenêtres et les menus
+
+Même ville, dans la vraie page. Une seule série de mesures après correction (trois essais avant, un à trois après).
+
+| Action | Avant (ms) | Après (ms) |
+|---|---|---|
+| Commander un bloc dans un quartier | 381 | 65 |
+| Ouvrir la recherche, première fois | 525 | 258 |
+| Bâtiment fermé, vers sa recherche | 168 | 161 |
+| Menu pause (Échap) | 230 | 10 |
+| Onglet Échanges, première fois | 258 | 173 |
+| Onglet Échanges, ensuite | 80 | 11 |
+
+1. **Commande d'un bloc** : la carte des routes était refaite pour chacune des 28 réserves. Une seule sert maintenant.
+2. **Recherche** : l'arbre entier était redessiné à chaque image reçue, et l'âge de chaque recherche recalculé sans arrêt.
+   Il est redessiné au plus une fois par seconde, et l'âge est gardé.
+3. **Pause et tri du sac** : la partie est préparée à côté de la page, puis écrite un instant plus tard. Quitter la partie ou la
+   page l'enregistre toujours tout de suite.
+4. **Échanges** : les réserves liées sont cherchées une fois pour les 14 villages.
+
+Rapides, rien à faire : bâtiments simples, menu Construire, survol, récolte, zoom, rotation, marche, trains, ville.
+Restent lents : Ctrl+clic pour tout ranger dans une réserve (90 à 130 ms), première ouverture de la grande carte (une image de 200 ms).
+Non mesurés : ajouter ou retirer un ouvrier, fenêtre « Parties », vraie carte graphique, téléphone.
