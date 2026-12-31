@@ -18,7 +18,7 @@ State: run on 2026-12-31. "Reference games" are `apps/game-rules/tests/checkpoin
 | `council.ts` | town council: barrier to barrier | `council.ts <folder>` | works (2 days) |
 | `city.ts` | the living city, 30 minutes per age, from a town of the last round | `city.ts [ages...] [--town=]` | works (ages 2, 4) |
 | `gaps.ts` | long moments with nothing new; above age 1, a town of the last round | `gaps.ts [seed] [first] [last] [--town=]` | works (age 2) |
-| `villages.ts` | jobless people before and after sending groups, one age of a town of the last round | `villages.ts <age> [alone] [--town=<round>/<town>]` | starts from the town; a whole age takes minutes |
+| `villages.ts` | jobless people before and after sending groups, one age of a town of the last round | `villages.ts <age> [alone] [--town=<round>/<town>]` | works (age 2, a few minutes; not age 1) |
 
 A blocked or stopped town goes on from its save (`--minutes` and `--stuck` count in this run):
 `longGame.ts <land> <new folder> --from=<folder>/fin.json --stuck=3 --minutes=600`
