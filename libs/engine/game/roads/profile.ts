@@ -102,6 +102,8 @@ export function gradeRoad(plain: Grade, line: readonly Point[], road: readonly P
   const places = rowsOf(line, road);
   const rows = places.map((tiles) => tiles.map((t) => ({ at: t, ground: land.level(t.x, t.y), held: held(t), water: land.water(t.x, t.y) })));
   const seen = rows.flatMap((r) => r.map((t) => t.held ?? t.ground));
+  // nothing of the road is left on its own line: the rest stands beside what is already there
+  if (!seen.length) return neat ? { levels: [], ramps: [], bridges: [], change: [], refused: "grade_clean" } : plain;
   const low = Math.min(...seen) - 1, high = Math.max(...seen) + 1;
   const price = (i: number, level: number) => rows[i].reduce((n, t) => {
     // the bed of the water asks nothing of the deck

@@ -64,3 +64,11 @@ Deno.test("undoing the second path gives every tile back", () => {
   giveBack(s, g.change.map((c) => [c.x, c.y, before[tileKey(c.x, c.y)] ?? null]));
   assertEquals(s.earth, before);
 });
+
+Deno.test("a road two wide whose own line is all taken: a clean refusal, no crash", () => {
+  const land = gradeLandOf(game(), { level: skew, water: () => false }), line = row(0).slice(0, 5);
+  // only the tiles beside the line are left to lay
+  const road = line.map((c) => ({ x: c.x, y: 1 }));
+  assertEquals(gradeLine("earth", line, land, { road, clean: true }).refused, "grade_clean");
+  assertEquals(gradeLine("earth", line, land, { road }).refused, undefined);
+});
