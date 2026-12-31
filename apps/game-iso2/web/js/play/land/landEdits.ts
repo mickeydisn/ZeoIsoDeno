@@ -63,14 +63,20 @@ export class LandEdits {
     this.effects.sway(x, y, this.pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
   }
 
+  /** The level another than `owner` gives to a tile (the last one who does). The earth is looked up by tile, not walked. */
+  private heldBy(owner: string, x: number, y: number): number | undefined {
+    let kept: number | undefined;
+    for (const [other, list] of this.flats) if (other !== owner) kept = (other === "earth" ? this.earthLevels.get(tileKey(x, y)) : list.find((t) => t.x === x && t.y === y))?.level ?? kept;
+    return kept;
+  }
+
   /** The levels `owner` gives to some tiles, in the place of those it gave before; none: the land as it was. Only what changes is drawn again. */
   setLevels(owner: string, tiles: TileLevel[]): void {
     const { land } = this.parts, now = new Set(tiles.map((t) => tileKey(t.x, t.y))), old = new Map(this.flats.get(owner)?.map((t) => [tileKey(t.x, t.y), t]));
     for (const { x, y } of old.values()) {
       if (now.has(tileKey(x, y))) continue;
       // another owner may hold this tile, or the game's earth: the drawing does not go back to the map's ground
-      let kept: number | undefined;
-      for (const [other, list] of this.flats) if (other !== owner) kept = list.find((t) => t.x === x && t.y === y)?.level ?? kept;
+      const kept = this.heldBy(owner, x, y);
       land.setLevel(x, y, kept ?? null);
       this.touched.add(tileKey(x, y));
       this.changed.level.push({ x, y, level: kept ?? land.land?.movedAt?.(x, y) ?? null });
@@ -81,6 +87,7 @@ export class LandEdits {
       this.touched.add(tileKey(t.x, t.y));
       this.changed.level.push({ ...t });
     }
+    if (owner === "earth") this.firstEarth(tiles);
     if (tiles.length) this.flats.set(owner, tiles);
     else this.flats.delete(owner);
   }
@@ -100,8 +107,7 @@ export class LandEdits {
       if (level === undefined) {
         this.earthLevels.delete(k);
         // as setLevels: another owner may hold this tile
-        let kept: number | undefined;
-        for (const [other, list] of this.flats) if (other !== "earth") kept = list.find((t) => t.x === x && t.y === y)?.level ?? kept;
+        const kept = this.heldBy("earth", x, y);
         land.setLevel(x, y, kept ?? null);
         this.changed.level.push({ x, y, level: kept ?? null });
         continue;

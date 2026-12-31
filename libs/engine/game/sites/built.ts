@@ -58,8 +58,11 @@ let kept: { cells: Point[][]; ids: number[]; owners: Map<string, number[]> }[] =
 export function builtTiles(placed: readonly Placed[]): ReadonlyMap<string, readonly number[]> {
   const same = kept.find((k) => k.cells.length === placed.length && placed.every((p, i) => p.cells === k.cells[i] && p.id === k.ids[i]));
   if (same) return same.owners;
-  const owners = new Map<string, number[]>();
-  for (const p of placed) {
+  // one more building at the end (set, or tried by the hand): the others as they were
+  const n = placed.length - 1, most = kept.find((k) => k.cells.length === n && k.cells.every((c, i) => c === placed[i].cells && k.ids[i] === placed[i].id));
+  const owners = new Map<string, number[]>(most?.owners);
+  if (most) for (const k of cellKeys(placed[n].cells)) owners.set(k, [...owners.get(k) ?? []]);
+  for (const p of most ? placed.slice(n) : placed) {
     for (const k of cellKeys(p.cells)) {
       const at = owners.get(k);
       if (at) at.push(p.id);

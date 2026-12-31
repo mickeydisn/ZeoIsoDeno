@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { CARRY } from "../roads/carry.ts";
 import { route } from "../roads/graph.ts";
-import type { GameState, Point } from "../types.ts";
+import type { GameState, Point, Rules } from "../types.ts";
 import { act, game } from "./helpers.ts";
 
 const hut = (id: number, x: number, y: number) => ({ id, build: "hut", x, y, r: 0, cells: [{ x, y }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
@@ -35,4 +35,23 @@ Deno.test("a carried grid gives the full grid after each change of a small camp"
   }
   assert(CARRY.derived > before.derived, "the change was carried at least once");
   assert(CARRY.kept + CARRY.dropped > before.kept);
+});
+
+Deno.test("two who ask in turn each keep their grid, and a building set or taken off is carried", () => {
+  const kinds = { settings: { pathKinds: {} } } as unknown as Rules, before = { ...CARRY };
+  CARRY.check = true;
+  try {
+    let s = lay(camp([{ x: 0, y: 0 }, { x: 6, y: 0 }]), line(1, 5, 0));
+    const ask = () => [route(s, 1, 2), route(s, 1, 2, kinds)].every((r) => r !== null);
+    assert(ask());
+    const full = CARRY.full;
+    s = { ...s, placed: [...s.placed, hut(3, 3, 1)] };
+    assert(ask() && linked(s, 1, 3));
+    s = { ...s, placed: s.placed.filter((p) => p.id !== 3) };
+    assert(ask());
+    assertEquals(CARRY.full, full, "no full build");
+  } finally {
+    CARRY.check = false;
+  }
+  assert(CARRY.derived > before.derived);
 });

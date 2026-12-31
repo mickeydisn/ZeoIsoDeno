@@ -7,7 +7,7 @@ import { isTownTotem, totemLook, totemSquare } from "@iso-engine/game/goals/tote
 import { tileKey } from "@iso-engine/game/roads/graph.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "@iso-engine/game/quarters/quarters.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { reduce } from "@iso-engine/game/state.ts";
+import { refusalOf } from "@iso-engine/game/state.ts";
 import type { Action, BuildConf, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import { hasSettings, pasteSet } from "../../build/copyConf.ts";
 import { afterPlace, type Help } from "../../build/extend.ts";
@@ -304,13 +304,13 @@ export class Hand {
 
   private ask(rules: Rules, s: GameSession, a: PlaceAction | Extract<Action, { type: "moveMonument" }>, t: { id: string; model: string }): void {
     const { view, scene } = this.play;
-    const no = reduce(s.state, a, rules, view).events.find((e) => e.type === "refused");
+    const no = refusalOf(s.state, a, rules, view);
     // the ground says no: the ghost goes to the nearest free place, and a click builds there (not while a row is dragged)
-    this.beside = a.type === "place" && !this.series && no?.type === "refused" && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, view) : null;
+    this.beside = a.type === "place" && !this.series && no && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, view) : null;
     // the relief said no and there is a good place beside: say why, and how far it is
-    const far = this.beside && no?.type === "refused" && no.reason.startsWith("grade_") ? Math.max(Math.abs(this.beside.x - a.x), Math.abs(this.beside.y - a.y)) : 0;
-    this.why = no?.type === "refused" && !this.beside ? no.text : "";
-    this.note = far && no?.type === "refused" ? `${no.text} Bonne place à ${far} case${far > 1 ? "s" : ""}.` : "";
+    const far = this.beside && no && no.reason.startsWith("grade_") ? Math.max(Math.abs(this.beside.x - a.x), Math.abs(this.beside.y - a.y)) : 0;
+    this.why = no && !this.beside ? no.text : "";
+    this.note = far && no ? `${no.text} Bonne place à ${far} case${far > 1 ? "s" : ""}.` : "";
     const rocks = this.why ? 0 : rocksUnder(s.state, view, this.beside?.cells ?? a.cells ?? []);
     if (rocks) this.note = `${this.note} ${rocks > 1 ? "Les rochers seront enlevés." : "Le rocher sera enlevé."}`.trim();
     // a page that grades its land: the earth to move under the ghost

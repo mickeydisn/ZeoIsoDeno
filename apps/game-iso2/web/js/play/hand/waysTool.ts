@@ -6,7 +6,7 @@ import { canalPrice, type CanalPlan } from "../../../../../../libs/engine/game/w
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
 import { kindOf, stockOf } from "../../../../../../libs/engine/game/roads/roads.ts";
 import { say } from "../../../../../../libs/engine/game/rules.ts";
-import { reduce } from "../../../../../../libs/engine/game/state.ts";
+import { refusalOf } from "../../../../../../libs/engine/game/state.ts";
 import { widen } from "../../../../../../libs/engine/game/roads/streetWidth.ts";
 import { bestKind, stretchAt, stretchBill } from "../../../../../../libs/engine/game/streets/stretch.ts";
 import { KIND_NAME } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
@@ -28,8 +28,8 @@ export const CANAL_WIDTHS = [1, 2, 3];
 
 /** What a canal along `tiles` would do now, the words of its refusal, and its price. */
 export function tryCanal(s: GameSession["state"], rules: Rules, view: WorldView, tiles: Point[], on: boolean, high: boolean) {
-  const plan = view.canal!(tiles, s, on), no = reduce(s, { type: "canal", tiles, on, high }, rules, view).events.find((e) => e.type === "refused");
-  return { plan, refused: no?.type === "refused" ? no.text : "", price: on && !plan.refused ? canalPrice(s, rules, plan, high) : [] };
+  const plan = view.canal!(tiles, s, on), no = refusalOf(s, { type: "canal", tiles, on, high }, rules, view);
+  return { plan, refused: no?.text ?? "", price: on && !plan.refused ? canalPrice(s, rules, plan, high) : [] };
 }
 
 export class WaysTool extends RouteTool {

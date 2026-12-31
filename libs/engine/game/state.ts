@@ -158,6 +158,26 @@ const monoKeepsRoutes = (a: Action) => a.type === "mono" && ["train", "removeTra
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
 export const TICK_CLONE = { fast: true };
 
+function ctxFor(state: GameState, action: Action, rules: Rules, view: WorldView | undefined): Ctx {
+  // time changes little of the state: a tick copies only that (see clone.ts), as the setting, the stock and the work of a building; the other actions copy all but the tiles and the routes
+  const c: Ctx = { s: copyFor(state, action.type), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
+  convertFilters(c.s, c.rules); // an older save
+  convertGrown(c.s, c.rules);
+  return c;
+}
+
+/** The refusal `reduce` would answer to `action`, or null: for who only asks, as the hand does at each tile, the state it would give is not made ready. */
+export function refusalOf(state: GameState, action: Exclude<Action, { type: "move" }>, rules: Rules, view?: WorldView): Extract<GameEvent, { type: "refused" }> | null {
+  const c = ctxFor(state, action, rules, view);
+  try {
+    handle(c, action);
+  } catch (e) {
+    if (!(e instanceof Refusal)) throw e;
+    return { type: "refused", action: action.type, reason: e.code, text: say(rules, e.code, e.vars) };
+  }
+  return null;
+}
+
 export function reduce(
   state: GameState,
   action: Action,
@@ -172,11 +192,7 @@ export function reduce(
     }
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
-  // time changes little of the state: a tick copies only that (see clone.ts), as the setting, the stock and the work of a building; the other actions copy all but the tiles and the routes
-  const c: Ctx = { s: copyFor(state, action.type), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
-  convertFilters(c.s, c.rules); // an older save
-  convertGrown(c.s, c.rules);
-  const memory = ROUTE_MEMORY.get(state.paths);
+  const c = ctxFor(state, action, rules, view), memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   if (c.rules.settings.history.step) startHistory(c.s);
   try {

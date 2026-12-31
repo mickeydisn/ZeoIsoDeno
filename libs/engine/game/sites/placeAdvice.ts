@@ -74,19 +74,24 @@ export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Poin
   if (!me) return null;
   const road = (k: string) => !!s.paths[k] && !isBelt(s.paths[k]);
   const beside = (cells: readonly Point[], is: (k: string) => boolean) => cells.flatMap((c) => AROUND.map((d) => ({ x: c.x + d.x, y: c.y + d.y }))).filter((p) => is(tileKey(p.x, p.y)));
-  const around = (cells: readonly Point[]) => beside(cells, road), courts = courtTiles(s);
+  const around = (cells: readonly Point[]) => beside(cells, road), courts = courtTiles(s), way = (k: string) => road(k) || courts.has(k);
   const decor = new Set(rules.builds.filter((b) => b.role === "decor").map((b) => b.id));
   // the paths that serve the homes (else any other building): a piece of path left alone, or the one of another far post, joins nothing
   const served = new Map<string, Point>();
   const others = s.placed.filter((p) => p.id !== id && !decor.has(p.build)), homes = new Set(rules.builds.filter((b) => b.houses).map((b) => b.id));
   const lived = others.filter((p) => homes.has(p.build)).flatMap((p) => around(p.cells)), todo = lived.length ? lived : others.flatMap((p) => around(p.cells));
+  // most often a way beside it leads there in a few steps: the whole village is walked only when none does
+  const seeds = new Set(todo.map((t) => tileKey(t.x, t.y))), near = beside(me.cells, way), met = new Set(near.map((t) => tileKey(t.x, t.y)));
+  for (let t = near.pop(); t; t = near.pop()) {
+    if (seeds.has(tileKey(t.x, t.y))) return [];
+    for (const n of beside([t], (k) => !met.has(k) && way(k))) met.add(tileKey(n.x, n.y)), near.push(n);
+  }
   while (todo.length) {
     const t = todo.pop()!, k = tileKey(t.x, t.y);
     if (served.has(k)) continue;
     served.set(k, t);
-    todo.push(...beside([t], (n) => road(n) || courts.has(n)));
+    todo.push(...beside([t], (n) => !served.has(n) && way(n)));
   }
-  if (beside(me.cells, (k) => served.has(k)).some((t) => served.has(tileKey(t.x, t.y)))) return [];
   return served.size ? linkTiles(me.cells, [...served.values()], free, max) : null;
 }
 
