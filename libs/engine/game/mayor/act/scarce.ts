@@ -142,7 +142,7 @@ export function run({ b }: Ways, act: Act, key: string): Move | null {
     return { key: `${key} study`, what: `recherche ${ids.join(", ")}`, on: ids.join(), gauge: built, run: () => (b.prepared.push(...gates), now(true)) };
   }
   if (act.do !== "pay" || p.lacks(act.cost)) return null;
-  return { key: `${key} ${act.what}`, what: act.what, on: `${b.memory.failed.list[`place ${act.what} ${act.item ?? ""}`] ?? ""} ${p.s.unlocks.length} ${p.land.wide}`, gauge: built, run: act.run };
+  return { key: `${key} ${act.what}`, what: act.what, on: b.memory.ground(), gauge: built, run: act.run };
 }
 
 /** By hand: pick it, make it, feed or help its workshop, put people where it is made. */

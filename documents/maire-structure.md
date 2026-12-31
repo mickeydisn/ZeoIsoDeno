@@ -72,5 +72,4 @@ d'aller la chercher plus loin, de changer de but. Une marche ratée n'est refait
 - Des villes bloquées perdent des habitants : pas encore étudié.
 - Les trains partent peu remplis.
 - La recherche d'un départ près d'un poteau (`place/land/search.ts`) a pris jusqu'à 38 s sur une ville.
-- `act/scarce.ts` cherche un échec « place … » sans l'endroit que `know/memory.ts` y écrit : il ne le retrouve jamais.
 - « Pas de terrain » est retenu à trois endroits (deux dans `place/quarters/fit.ts`, un dans la mémoire des échecs).

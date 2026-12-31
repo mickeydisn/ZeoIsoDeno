@@ -71,7 +71,7 @@ export class Memory {
   readonly failed = new Failures();
 
   /** `ground`: what a refused place depends on; `stock`: what a wish left for its price depends on; `held`: is that price all in the city? */
-  constructor(private now: () => number, private ground: () => string = () => "", private stock: (item: string) => string = () => "", private held: (cost: Stack[]) => boolean = () => false) {}
+  constructor(private now: () => number, readonly ground: () => string = () => "", private stock: (item: string) => string = () => "", private held: (cost: Stack[]) => boolean = () => false) {}
 
   // ---------- when ----------
 
