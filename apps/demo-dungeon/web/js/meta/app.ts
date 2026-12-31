@@ -160,10 +160,10 @@ export class App {
   /** All of an arena: what one meets there, the level, then the night begins; where one builds, what else can be done with it. */
   night(save: ArenaSave): void {
     const names: Record<Level, string> = { easy: "Facile", normal: "Normal", hard: "Difficile" };
-    const top = topOf(save, this.progress), next = LEVEL_IDS.find((l) => lacksOf(save, l, this.progress).length);
+    const top = save.level ?? topOf(save, this.progress), levels = save.level ? [save.level] : LEVEL_IDS, next = levels.find((l) => lacksOf(save, l, this.progress).length);
     this.sheet(save.name, h("div", { class: "about" }, h("span", {}, picture(sizeOfSave(save)), SIZE_NAMES[sizeOfSave(save)]), h("span", {}, picture(save.relief === "gentle" ? "flat" : save.relief), RELIEFS.find((r) => r.id === save.relief)?.name ?? "Plat")),
-      h("ul", { class: "asks deck-asks" }, ...save.decks.map((d) => h("li", { style: { "--sign": GAME_SIGNS[DECKS[d].game].color } }, glyph(GAME_SIGNS[DECKS[d].game].glyph), h("span", {}, BRINGS[DECKS[d].game], h("small", {}, DECKS[d].name)), save.lent?.includes(d) ? h("em", {}, "prêté") : null))),
-      save.complete ? h("div", { class: "levels" }, ...LEVEL_IDS.map((level) => {
+      h("ul", { class: "asks deck-asks" }, ...save.decks.map((d) => h("li", { style: { "--sign": GAME_SIGNS[DECKS[d].game].color } }, glyph(GAME_SIGNS[DECKS[d].game].glyph), h("span", {}, BRINGS[DECKS[d].game], h("small", {}, DECKS[d].name))))),
+      save.complete ? h("div", { class: `levels${save.level ? " single" : ""}` }, ...levels.map((level) => {
         const shut = lacksOf(save, level, this.progress).length > 0, b = this.button(shut ? "shut" : level === top ? "main" : "", () => shut ? (this.refuse(b), this.toast("Gagne d’abord les étoiles qui manquent")) : this.act.playArena(save, level), shut ? glyph("lock") : picture(level),
           h("span", {}, names[level], h("small", {}, shut ? "Fermé" : save.best[level] ? `Record ${points(save.best[level]!)}` : `Points ×${String(WORTH[level]).replace(".", ",")}`)));
         return b;

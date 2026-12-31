@@ -45,13 +45,13 @@ export function nameField(name: string): HTMLInputElement {
 
 /** An arena, over the whole width: its picture with its games, and how hard, on what ground and how large it is. */
 export function arenaCard(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress): HTMLElement {
-  const best = bestOf(a), lent = a.lent?.length ?? 0, top = topOf(a, progress), size = sizeOfSave(a), level = LEVEL_IDS.findIndex((l) => l === top);
-  const says = !a.complete ? "À finir" : best ? `Record ${points(best)}` : lent ? `${lent} deck${lent > 1 ? "s" : ""} prêté${lent > 1 ? "s" : ""}` : top ? "Prête à jouer" : "Il manque des étoiles";
+  const best = bestOf(a), top = a.level ?? topOf(a, progress), size = sizeOfSave(a), level = LEVEL_IDS.findIndex((l) => l === top);
+  const says = !a.complete ? "À finir" : best ? `Record ${points(best)}` : top ? "Prête à jouer" : "Il manque des étoiles";
   const fact = (what: string, sign: HTMLElement, name: string) => h("span", {}, sign, h("small", {}, what), h("b", {}, name));
   return menu.button(`arena-card${top ? "" : " shut"}`, () => acts.play(a),
     h("span", { class: "view" }, a.photo ? h("img", { src: a.photo, alt: "", draggable: false }) : strip(a.decks), gamesRow(a.decks), h("span", { class: "tell" }, h("b", {}, a.name), h("small", {}, says)), glyph(!a.complete ? "hammer" : top ? "play" : "lock")),
     h("span", { class: "facts-row" },
-      fact("Difficulté max", top ? picture(top) : glyph("lock"), top ? AXES[0].all[level].name : "Aucune"),
+      fact(a.level ? "Difficulté" : "Difficulté max", top ? picture(top) : glyph("lock"), top ? AXES[0].all[level].name : "Aucune"),
       fact("Terrain", picture(a.relief === "gentle" ? "flat" : a.relief), RELIEFS.find((r) => r.id === a.relief)?.name ?? "Plat"),
       fact("Taille", picture(size), SIZE_NAMES[size])));
 }

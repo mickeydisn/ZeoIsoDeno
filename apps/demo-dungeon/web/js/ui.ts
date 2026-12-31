@@ -21,7 +21,7 @@ import { h } from "../../../../libs/web/dom.ts";
 import { endCard, glyph, points } from "./ending.ts";
 import { howTo, howToGrand } from "./howto.ts";
 import type { Level } from "./beasts/hero.ts";
-import { isOfDay, isThrown, ownOf } from "./decks/daily.ts";
+import { isThrown, ownOf } from "./decks/daily.ts";
 import { topOf } from "./decks/rights.ts";
 import type { Contest } from "./grand/contest.ts";
 import { nightCard, saysOfEnd } from "./grand/ending.ts";
@@ -68,7 +68,7 @@ const KEYS: Record<PlayedId, string> = { dungeon: "Espace : frapper · Maj : esq
 const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
   fell: ["Trop de fumée", "Garde tes distances : le jet va loin."],
   burnt: ["Le quartier a brûlé", `Plus de ${Math.round((1 - KEEP) * 100)} % des bâtiments sont en cendres.`],
-  people: ["Trop de disparus", "Réponds plus vite aux colonnes orange."],
+  people: ["Trop de disparus", "Réponds plus vite aux appels au secours."],
   rocket: ["La fusée a explosé", "Quand elle prend feu, elle passe avant tout le reste."],
 };
 /** What each seal is. */
@@ -273,15 +273,16 @@ export class Ui {
     if (performance.now() - great.fell > 1500) this.dawns(great, c);
   }
   private dawns({ save, level }: Great, c: Contest): void {
-    const sum = c.sum(), was = save.best[level] ?? 0, fresh = isOfDay(save) && !Object.keys(save.best).length, record = this.arenas.best(save.id, level, sum.score);
+    const sum = c.sum(), was = save.best[level] ?? 0, fresh = this.arenas.fresh(save), record = this.arenas.best(save.id, level, sum.score);
     const gains = this.progress.night(sum.won, level, dayOf(new Date()), fresh);
     // (the arena that is kept has the record; the one at hand too)
     if (record) save.best = { ...save.best, [level]: sum.score };
     this.nights++;
     this.end.dataset.game = "arena";
     this.end.replaceChildren(nightCard({ sum, says: saysOfEnd(sum, c.hero.life, c.clock), was, record, xp: gains, trophies: gains.trophies }, {
-      tell: this.act.tell, again: () => this.start(), mine: () => this.leave(), // (a thrown arena with a deck that is only lent is not one's own to change)
-      ...(save.lent?.length || isThrown(save) && !topOf(ownOf(save, [], 0), this.progress) ? {} : { change: () => (this.leave(), this.builds(isThrown(save) ? ownOf(save, this.arenas.list(), Date.now()) : save)) }), changes: isThrown(save) ? "La garder et la changer" : "Changer l’arène",
+      tell: this.act.tell, again: () => this.start(), mine: () => this.leave(),
+      // (a thrown arena is one's own to change if its decks were won on its ground too)
+      ...(isThrown(save) && !topOf(ownOf(save, [], 0), this.progress) ? {} : { change: () => (this.leave(), this.builds(isThrown(save) ? ownOf(save, this.arenas.list(), Date.now()) : save)) }), changes: isThrown(save) ? "La garder et la changer" : "Changer l’arène",
     }));
     this.over();
   }

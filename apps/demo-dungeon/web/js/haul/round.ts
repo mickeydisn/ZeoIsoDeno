@@ -40,6 +40,8 @@ const BREAKS = { wall: 0.6, slow: 0.12 };
 export const aheadOf = (level: Level): number => Math.round(HARD[level].most * 0.35);
 /** Tiles a second with nothing in the arms, and the share left with one, two, three, four parcels. */
 const SPEED = 4.2 * 1.7;
+/** What a delivery gives: so much faster, for so many seconds. */
+export const FAST = { pace: 1.2, lasts: 5 };
 export const LOAD = [1, 0.97, 0.93, 0.89, 0.85];
 export const ARMS = 4;
 /** Tiles about a mark from where one takes and leaves. */
@@ -114,6 +116,8 @@ export class Round {
   row = 0;
   longest = 0;
   slow = 0;
+  /** Seconds one still runs faster, after a delivery: as in « La Grande Arène ». */
+  fast = 0;
   score = 0;
   bonus = 0;
   won = false;
@@ -263,7 +267,7 @@ export class Round {
     this.hazards = new Hazards(this);
     this.drops = [], this.makes = this.broken = this.does = this.aim = null, this.flashes = [], this.events = [];
     this.time = this.done = this.row = this.longest = this.slow = this.score = this.bonus = this.beat = this.spent = this.rest = this.wish = this.wait = 0;
-    this.won = this.lost = false, this.prize = { points: 0, seconds: 0, says: "", at: -9 };
+    this.won = this.lost = false, this.fast = 0, this.prize = { points: 0, seconds: 0, says: "", at: -9 };
     this.clock = Math.min(HARD[this.level].most, HARD[this.level].more + this.gives(0));
     const { x, y, z } = this.gates.in;
     this.drone = this.place.twist === "drone" ? { x: x + 1, y, z: z + 3, drop: null, full: false } : null;
@@ -382,7 +386,7 @@ export class Round {
     if (!hero || !input || this.won || this.lost) { if (hero) this.time += dt; return; }
     if (this.own.bare) return void (this.time += dt, this.walks(hero, input, dt), this.hands(hero, input, dt), this.flies(dt), this.cools(dt), this.hazards.update(dt));
     const low = this.clock > 10;
-    this.time += dt, this.clock -= dt, this.spent += dt;
+    this.time += dt, this.clock -= dt, this.spent += dt, this.fast = Math.max(0, this.fast - dt);
     if (low && this.clock <= 10) this.events.push("low");
     this.walks(hero, input, dt);
     this.hands(hero, input, dt);
@@ -401,7 +405,7 @@ export class Round {
   private walks(hero: NonNullable<Round["hero"]>, { dx, dy }: Input, dt: number): void {
     const go = Math.min(1, Math.hypot(dx, dy)), i = tileAt(this.grid, hero.x, hero.y), { hazards } = this;
     hero.muddy = this.place.twist === "mud" && (!this.streets.has(i) || hazards.wet(hero)) && !hazards.dry(hero) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6);
-    const own = SPEED * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
+    const own = SPEED * (this.fast > 0 ? FAST.pace : 1) * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
     if (go > 0.05) {
       const to = stroll(this.grid, hero, dx * own * dt, dy * own * dt);
       hero.x = to.x, hero.y = to.y, hero.look = Math.atan2(dy, dx);
@@ -481,7 +485,7 @@ export class Round {
     if (pace < QUICK) this.row++; else this.row = 0, this.slow++;
     this.longest = Math.max(this.longest, this.row);
     const n = [...beats.slice(0, -1).flatMap((b) => b.drops), ...done].reduce((n, d) => n + d.n, 0), final = this.done + 1 === this.count.goal, points = Math.round(50 * n * (1 + care)) * timesOf(this.row) * (last.gold ? 2 : 1) * (final ? 2 : 1) + way.points;
-    this.score += points, this.done++, this.beat = 0, this.spent = 0;
+    this.score += points, this.done++, this.beat = 0, this.spent = 0, this.fast = FAST.lasts;
     // (never less than the next one takes)
     const next = this.gives(this.done), was = this.clock, full = Math.max(HARD[this.level].most, next * 1.15), seconds = final ? 0 : Math.max(0, Math.round(Math.min(full, was + next + (last.warm > 0 ? EXTRA.warm : 0) + (last.gold ? EXTRA.gold : 0) + Math.round(EXTRA.fragile * care) + way.seconds) - was));
     this.clock += seconds, this.prize = { points, seconds, says: last.gold ? "Livraison d’or !" : last.warm > 0 ? "Encore chaud !" : care >= 0.99 ? "Pas une rayure !" : says, at: this.time };

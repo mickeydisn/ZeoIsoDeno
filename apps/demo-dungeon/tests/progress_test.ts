@@ -152,10 +152,14 @@ const arena = (n: number, more: Partial<ArenaSave> = {}): ArenaSave => ({ v: 1, 
 Deno.test("arenas are kept newest first, 24 at most, with their best scores; those of the day too", () => {
   const s = store(), a = new Arenas(s);
   assertEquals([a.keep(arena(1)), a.keep(arena(2, { complete: true }))], ["kept", "kept"]);
-  // (three a day, even with no deck; one that was played stays as it is)
-  const day = a.today("2026-12-30", []);
-  assertEquals([day.length, day.every((d) => d.decks.length >= 3 && d.lent!.length === d.decks.length), a.best(day[0].id, "easy", 5)], [3, true, true]);
-  assertEquals(new Arenas(s).today("2026-12-30", ["fire1"])[0].best, { easy: 5 });
+  // (three a day, only of one's own decks, none with fewer than three games; one that was played stays as it is)
+  const own: DeckId[] = ["fire1", "haul1", "feast1"], day = a.today("2026-12-30", own, "easy");
+  assertEquals([a.today("2026-12-30", ["fire1", "haul1"], "normal"), day.length, day.every((d) => d.decks.length === 3 && d.decks.every((o) => own.includes(o))), a.fresh(day[0])], [[], 3, true, true]);
+  assertEquals([a.best(day[0].id, "easy", 5), a.fresh(day[0]), a.fresh(day[1])], [true, false, true]);
+  assertEquals(new Arenas(s).today("2026-12-30", [...own, "fire2"], "easy")[0].best, { easy: 5 });
+  // each level has its own, and the level is kept
+  a.level = "hard";
+  assertEquals([new Arenas(s).level, a.today("2026-12-30", own, "hard")[0].best], ["hard", {}]);
   a.rename("a1", "  La mienne "), a.remove("a2");
   assertEquals([a.best("a1", "normal", 50), a.best("a1", "normal", 40), a.best("a1", "hard", 10), a.best("none", "easy", 9)], [true, false, true, false]);
   const back = new Arenas(s);
@@ -197,19 +201,21 @@ Deno.test("an arena is played up to the level where all its blocks were won, on 
   assertEquals([topOf(of(piece("bronze")), p), lacksOf(of(piece("gold")), "easy", p)], [null, [{ deck: first, stars: 3 }]]);
   p.add(run({ goals: [true, true, true] }), DAY), p.add(run({ level: "hard" }), DAY);
   assertEquals([topOf(of(piece("bronze")), p), topOf(of(piece("gold")), p), topOf({ ...of(piece("bronze")), relief: "steep" }, p)], ["hard", "normal", null]);
-  assertEquals(topOf(new Arenas(store()).today(DAY, [])[0], p), "hard");
+  // a thrown one asks for one star at its level, whatever its ground
+  const day = new Arenas(store()).today(DAY, [first, "fire1", "haul1"], "hard")[0];
+  assertEquals([lacksOf(day, "hard", p).map((l) => l.deck).sort(), lacksOf(day, "hard", p).every((l) => l.stars === 1)], [["fire1", "haul1"], true]);
 });
 
 Deno.test("all unlocked: the arenas of the day are thrown from all the decks, and come back as they were", () => {
-  const s = store(), a = new Arenas(s), own: DeckId[] = ["fire1"], won = a.today(DAY, own);
+  const s = store(), a = new Arenas(s), own: DeckId[] = ["fire1", "haul1", "feast1"], won = a.today(DAY, own, "easy");
   a.best(won[0].id, "easy", 5);
-  const all = a.today(DAY, DECK_IDS, true);
-  assert(all.every((o) => !o.lent?.length && !Object.keys(o.best).length));
+  const all = a.today(DAY, DECK_IDS, "easy", true);
+  assert(all.every((o) => !Object.keys(o.best).length));
   assert(JSON.stringify(all.map((o) => o.decks)) !== JSON.stringify(won.map((o) => o.decks)));
   a.best(all[0].id, "easy", 9);
   const back = new Arenas(s);
-  assertEquals(back.today(DAY, own)[0].best, { easy: 5 });
-  assertEquals(back.today(DAY, DECK_IDS, true)[0].best, { easy: 9 });
+  assertEquals(back.today(DAY, own, "easy")[0].best, { easy: 5 });
+  assertEquals(back.today(DAY, DECK_IDS, "easy", true)[0].best, { easy: 9 });
   // over many throws, each deck comes out
-  assertEquals(new Set(Array.from({ length: 600 }, (_, i) => surpriseOf(i + 1, DECK_IDS).decks).flat()).size, DECK_IDS.length);
+  assertEquals(new Set(Array.from({ length: 600 }, (_, i) => surpriseOf(i + 1, DECK_IDS, "easy").decks).flat()).size, DECK_IDS.length);
 });

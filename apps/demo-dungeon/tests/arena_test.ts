@@ -86,6 +86,17 @@ Deno.test("ages 1, 4 and 7 grow together; the same save gives the same tiles; un
   assertEquals(again.blocks, blocks.slice(0, -1));
 });
 
+Deno.test("an arena that is played has more room than the one that is built, and the same blocks", async () => {
+  const { arena, draw } = await arenaOf(["fire3", "haul6", "feast4"], 21);
+  let n = 5;
+  fill(arena, () => (n = (n * 48271 + 1) % 2147483647) / 2147483647, draw);
+  const built = groundOf(arena.stage(draw), arena.decks), roomy = arena.stage(draw, true), played = groundOf(roomy, arena.decks);
+  const open = ({ grid }: typeof built) => grid.solid.reduce((n, s) => n + 1 - s, 0);
+  assert(open(played) > open(built) * 1.1, `${open(played)} of ${open(built)}`);
+  const does = (g: typeof built) => g.arena!.houses.map((h) => [h.target, h.cells.length, h.does.map((e) => e.n)].join());
+  assertEquals(does(played).sort(), does(built).sort());
+});
+
 Deno.test("fill is complete for six sets of decks", async () => {
   const sets: DeckId[][] = [["barrows", "reed_fishers", "fire1"], ["haul1", "feast1", "camp"], ["fire3", "haul6", "feast4", "hidden_lab"], ["launchsite", "coast_salters", "haul7"], ["necropolis", "dune_nomads", "fire6", "feast2"], ["cathedral", "relay_station", "haul5"]];
   for (const [i, decks] of sets.entries()) {

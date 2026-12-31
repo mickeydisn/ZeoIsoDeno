@@ -9,7 +9,7 @@ import { FAR, type Field, fieldTo, follow, middle, tileAt } from "../beasts/fiel
 import type { Level } from "../beasts/hero.ts";
 import type { Packed } from "../pack.ts";
 import { type Grid, levelAt, walk } from "../walk.ts";
-import { type GiftId } from "./gifts.ts";
+import { type GiftId, GIFTS } from "./gifts.ts";
 import { FIRE_QUARTERS, type FireQuarter, STUFF, type Stuff } from "./quarters.ts";
 import {
   BACK, BAND, BURST, CALLS, type Cell, COALS, COOLS, COUNTS, type Ember, FINALE, FIRST, type Flash, type Folk, type Fuse, type Gift, GROWS, HARD, HEAT, type Hero,
@@ -436,7 +436,9 @@ export class Blaze {
       this.flashes.push({ kind: "saved", x: mean((c) => c.x), y: mean((c) => c.y), z: Math.max(...own.map((c) => c.z + c.top)), r: 1 + Math.sqrt(own.length) / 2, age: 0, long: 1.6 });
       const top = this.flashes.at(-1)!;
       if (!this.paid.has(lot)) this.paid.add(lot), this.earn(POINTS.house, top.x, top.y, top.z + 0.6, true);
-      if (this.news.left < 2) this.tell("Bâtiment sauvé !");
+      // (the great arena gives its own shield for it)
+      if (!this.bare) this.hero!.held.shield = GIFTS.shield.holds, this.tell("Bâtiment sauvé : bouclier !");
+      else if (this.news.left < 2) this.tell("Bâtiment sauvé !");
     }
     this.alight = now;
   }
@@ -447,7 +449,7 @@ export class Blaze {
       f.goes = 0;
       if (f.state === "home" || f.state === "calls") {
         const own = this.lots[f.lot].map((i) => this.cells[i]), burns = own.some((c) => c.state === "fire");
-        if (f.state === "home" && burns) f.state = "calls", this.tell("Quelqu’un appelle : colonne orange !");
+        if (f.state === "home" && burns) f.state = "calls", this.tell("Quelqu’un appelle au secours !");
         if (f.state !== "calls") continue;
         if (own.filter((c) => c.state === "ash").length + own.reduce((s, c) => s + (c.state === "fire" ? 1 - c.left : 0), 0) >= own.length * LOST) { f.state = "lost", this.tell("Trop tard pour quelqu’un…", true); continue; }
         const here = Math.hypot(f.door.x - hero.x, f.door.y - hero.y) < NEAR.door && hero.back <= 0;

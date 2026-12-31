@@ -11,6 +11,7 @@ import { type Family, familyWith, type SiteKind } from "@iso-engine/generator/bu
 import { researchGrow } from "@iso-engine/generator/building/grow/research.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { MANNERS } from "../fire/quarters.ts";
+import { drawnApart } from "../fire/widen.ts";
 import { type Drawings, drawingsOf, inOrder, type Kits, laySite, LIGHT } from "../fire/stage.ts";
 import { gate, type House, housesOf, spots } from "../haul/stage.ts";
 import type { OutpostStage } from "../outpost.ts";
@@ -44,6 +45,8 @@ const SPREAD: Record<ActionId, { near: number; wider: number; turn: number; off:
   dungeon: { near: 13, wider: 2.2, turn: 0.62, off: 3 }, mission: { near: 17, wider: 0.25, turn: 0.12, off: 4 },
   fire: { near: 8, wider: 1.5, turn: 0.34, off: 2 }, haul: { near: 9, wider: 1.5, turn: 0.34, off: 2 }, feast: { near: 8, wider: 1.4, turn: 0.38, off: 2 },
 };
+/** An arena that is played: tiles wanted between two buildings, and lines at most each way. */
+const ROOMY = { room: 6, most: 14 };
 /** Tiles from all that stands, from which a street and a square come first. */
 const APART = 8;
 type Unit = Parameters<typeof researchGrow>[1]["units"][number];
@@ -184,15 +187,18 @@ export class ArenaGrowing {
     return { layer: (name) => of(name).layer(name), faces: (name, turn) => of(name).faces(name, turn) };
   }
 
-  stage(draw: Drawings): ArenaStage {
-    const { tiles, stand, ways, loose } = laySite(GROUNDS[this.age], this.family, this.seed, { made: this.made, land: this.land }, draw, REACH);
+  /** `roomy`: its buildings drawn apart, to be played in; as it is built, a touch asks for the very tile. */
+  stage(draw: Drawings, roomy = false): ArenaStage {
+    const things = Object.keys(this.family.kinds).filter((k) => this.family.kinds[k].how === "thing");
+    const { made, from } = roomy ? drawnApart([this.made], (name) => things.includes(draw.layer(name)), ROOMY)[0] : { made: this.made, from: null };
+    const { tiles, stand, ways, loose } = laySite(GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH);
     const built = stand.filter((s) => Object.hasOwn(this.family.kinds, s.kind) && !Object.values(this.family.courts).includes(s.kind));
     const houses = housesOf(built).map((h): ArenaHouseAt => {
-      const d = this.dealt.get(h.kind), mine = h.cells.map((c) => this.owner.get(`${c.x},${c.y}`)).filter((i) => i !== undefined && this.blocks[i].target === h.kind);
+      const d = this.dealt.get(h.kind), mine = h.cells.map((c) => `${c.x},${c.y}`).map((k) => this.owner.get(from?.get(k) ?? k)).filter((i) => i !== undefined && this.blocks[i].target === h.kind);
       return { ...h, target: h.kind, deck: d?.deck ?? null, roles: d?.roles ?? [], does: together(d?.does ?? [], Math.max(1, new Set(mine).size)) };
     }).filter((h) => h.does.length);
     // the court the arena starts with: a well and a place to mend
-    const court = this.family.courts[this.age], yard = [...this.made.grown, ...this.made.closed].filter(([, , n]) => draw.layer(this.made.names[n]) === court);
+    const court = this.family.courts[this.age], yard = [...made.grown, ...made.closed].filter(([, , n]) => draw.layer(made.names[n]) === court);
     const cells = [...new Map(yard.map(([x, y]) => [`${x},${y}`, { x, y }])).values()];
     if (cells.length) houses.push({ kind: court, cells, top: 0.2, target: court, deck: null, roles: [], does: [{ id: "water", n: 1 }, { id: "heals", n: 1 }] });
     return {

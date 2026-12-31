@@ -1,5 +1,8 @@
 /** What is found in the quarters while they burn: each has two to four kinds of its own. Pure data. */
-export type GiftId = "rain" | "coat" | "tank" | "calm" | "helper" | "boots" | "bell" | "bomb" | "jet" | "foam" | "freeze";
+import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
+import { BOOST_NAMES } from "../beasts/names.ts";
+
+export type GiftId = "rain" | "coat" | "tank" | "calm" | "helper" | "boots" | "bell" | "bomb" | "jet" | "foam" | "freeze" | "shield";
 export interface GiftKind {
   /** By the age of the quarter, when it has a name of its own there. */
   name: string;
@@ -22,6 +25,8 @@ export const GIFTS: Record<GiftId, GiftKind> = {
   bomb: { name: "Tonneau d’eau", names: { 5: "Château d’eau", 6: "Hydravion" }, says: "tombe sur le plus gros feu", holds: 0, color: "#3f8cff", sign: ["...#...", "..###..", "..###..", ".#####.", "#######", "#######", ".#####."] },
   jet: { name: "Seringue à feu", names: { 5: "Pompe à vapeur" }, says: "ton jet va plus loin et frappe plus fort", holds: 15, color: "#bfe6ff", sign: ["......#", "....##.", "#####..", "#######", "#####..", "....##.", "......#"] },
   foam: { name: "Mousse", says: "ce qu’elle couvre ne brûle plus, même sous tension", holds: 15, color: "#ffffff", sign: [".##.##.", "#######", "#######", ".#####.", "#######", "#######", ".##.##."] },
+  // (never found: a house that is saved gives it, as in « La Grande Arène »)
+  shield: { name: BOOST_NAMES.armor, says: "la chaleur ne te touche plus", holds: 6, color: BOOSTS.armor, sign: ["#######", "#######", "#######", "#######", ".#####.", "..###..", "...#..."] },
   freeze: { name: "Azote liquide", says: "le feu et les comptes à rebours s’arrêtent", holds: 9, color: "#9fe8ff", sign: ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"] },
 };
 export const giftName = (id: GiftId, age: number): string => GIFTS[id].names?.[age] ?? GIFTS[id].name;

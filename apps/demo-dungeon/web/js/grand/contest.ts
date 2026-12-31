@@ -21,7 +21,8 @@ import { Watch } from "../stealth/watch.ts";
 import { levelAt, SLIM, stroll, walk } from "../walk.ts";
 import { type Button, buttonOf } from "./button.ts";
 import { armsOf, bought, type Gain, lays, type Present, presentsOf, rewards } from "./gifts.ts";
-import { type Aim, aimOf, type Goal, type GoalId, goalsOf } from "./goals.ts";
+import type { Look } from "../shared/guide.ts";
+import { type Aim, aimOf, type Goal, goalsOf } from "./goals.ts";
 import { type Grand, groundOf, type Spot } from "./ground.ts";
 import * as links from "./links.ts";
 import { askingOf, calms, grows, holds, type Night, nightOf } from "./night.ts";
@@ -69,10 +70,10 @@ export class Contest {
   /** The great vault, in an arena with no Donjon. */
   readonly vault: Vault | null;
   goals: Goal[] = [];
-  /** The nearest goal, for the one arrow. */
+  /** The nearest goal, for the arrows. */
   aim: Aim | null = null;
-  /** The goal the player chose to be led to. */
-  chosen: GoalId | null = null;
+  /** The game (or the vault) the player chose to be led to. */
+  chosen: Look | null = null;
   /** What lies at the blocks to help; the weapons there are, how many the orders made; how many parties of guests gave life. */
   readonly presents: Present[];
   readonly arms: ReturnType<typeof armsOf>;

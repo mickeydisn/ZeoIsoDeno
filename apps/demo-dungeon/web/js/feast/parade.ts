@@ -31,6 +31,9 @@ const SULKS = 8;
 export const GIFTS = { music: { name: "Musique", says: "Tout le monde accélère", lasts: 14 }, chain: { name: "Farandole", says: "Rien ne coupe la file", lasts: 15 }, cake: { name: "Gâteau", says: "Prochaine arrivée ×2", lasts: 0 }, time: { name: "Sablier", says: "+12 secondes", lasts: 0 },
   whistle: { name: "Sifflet", says: "Tous les perdus reviennent", lasts: 0 }, bell: { name: "Clochette", says: "La maison la plus proche se lève et te suit", lasts: 0 }, lull: { name: "Berceuse", says: "Les grognons s’endorment", lasts: 9 }, lamps: { name: "Lampions", says: "Tu réveilles de plus loin", lasts: 14 } } as const;
 export type GiftId = keyof typeof GIFTS;
+/** Guests who give a heart, the most one can have, seconds nothing cuts the line once one is used. */
+export const PARTY = 4;
+const HEARTS = 2, SPARED = 2;
 /** Tiles more from which the lamps wake a house. */
 const LAMPS = 1.2, MORE = 12, SHY = 150, SPARE = 20;
 /** Points of so many who come at once. */
@@ -88,6 +91,9 @@ export class Parade {
   /** All who are up. */
   folk: Folk[] = [];
   gifts: Gift[] = [];
+  /** So many guests bring one: it keeps the line whole once. In « La Grande Arène » they give life. */
+  hearts = 0;
+  private spared = -9;
   grumps: Grump[] = [];
   held: Record<"music" | "chain" | "lull" | "lamps", number> = { music: 0, chain: 0, lull: 0, lamps: 0 };
   /** The rule that runs here, and what it remembers. */
@@ -212,6 +218,7 @@ export class Parade {
     if (kind.pair) this.grumps.forEach((g, i) => { if (i % 2) g.leads = this.grumps[i - 1], g.x = g.leads.x, g.y = g.leads.y, g.z = g.leads.z; });
     this.line = [], this.folk = [], this.events = [], this.flashes = [], this.trail = [];
     this.time = this.guests = this.biggest = this.found = this.cuts = this.score = this.beat = 0, this.clock = this.count.time;
+    this.hearts = 0, this.spared = -9;
     this.won = this.lost = this.cake = false, this.held = { music: 0, chain: 0, lull: 0, lamps: 0 }, this.couples = this.extra = 0, this.prize = { n: 0, points: 0, twice: false, at: -9 }, this.news = { big: "", small: "", at: -9, bad: false };
     this.ruling = ruling(this), begin(this);
   }
@@ -244,19 +251,6 @@ export class Parade {
     const to = left.reduce((a, b) => wayLeft(this.grid, b.field, hero.x, hero.y) < wayLeft(this.grid, a.field, hero.x, hero.y) ? b : a);
     return { to, field: to.field };
   }
-  /** The points of a way from the player, half a tile apart. */
-  way(field: Field): At[] {
-    const all: At[] = [];
-    let { x, y } = this.hero!;
-    for (let n = 0; n < 160; n++) {
-      const to = follow(this.grid, field, x, y);
-      if (!to) break;
-      const d = Math.hypot(to.x - x, to.y - y), k = Math.min(1, 0.5 / Math.max(d, 0.01));
-      x += (to.x - x) * k, y += (to.y - y) * k, all.push({ x, y });
-    }
-    return all;
-  }
-
   /** `from`: who calls already moved the player, from there. */
   update(dt: number, input: { dx: number; dy: number; from?: At } | null): void {
     for (const f of this.flashes) f.age += dt;
@@ -357,7 +351,7 @@ export class Parade {
   tells(big: string, small: string, bad = false): void { this.news = { big, small, at: this.time, bad }; }
 
   /** Nothing cuts the line. */
-  get safe(): boolean { return this.held.chain > 0 || (this.ruling.band?.with ?? 0) > 0; }
+  get safe(): boolean { return this.held.chain > 0 || this.time - this.spared < SPARED || (this.ruling.band?.with ?? 0) > 0; }
 
   /** One walks through one's own line: it is cut there. */
   private crosses(hero: NonNullable<Parade["hero"]>): void {
@@ -366,6 +360,7 @@ export class Parade {
     if (i >= 0) this.cut(i, "snap");
   }
   cut(i: number, why: "snap" | "grump"): void {
+    if (this.hearts > 0) return this.hearts--, this.spared = this.time, this.events.push("gift"), void this.tells("Cœur utilisé", "Il a gardé ta file entière");
     const gone = this.line.splice(i);
     for (const f of gone) {
       const a = this.rng() * 6.283, to = walk(this.grid, f, Math.cos(a) * 0.8, Math.sin(a) * 0.8);
@@ -380,6 +375,7 @@ export class Parade {
     this.couples = this.rule === "ball" ? pairs(this.line) : 0;
     const n = this.line.length, points = (worth(n) + this.couples * PAIR) * (this.cake ? 2 : 1);
     this.line.forEach((f, i) => (f.state = "comes", f.since = 0, f.to = this.floor[(this.guests + i) % this.floor.length] ?? this.square));
+    if (!this.own.bare) this.hearts = Math.min(HEARTS, this.hearts + Math.floor((this.guests + n) / PARTY) - Math.floor(this.guests / PARTY));
     this.line = [], this.guests += n, this.biggest = Math.max(this.biggest, n), this.score += points;
     this.prize = { n, points, twice: this.cake, at: this.time }, this.cake = false;
     this.events.push("arrive"), this.flash("arrive", this.square, n);

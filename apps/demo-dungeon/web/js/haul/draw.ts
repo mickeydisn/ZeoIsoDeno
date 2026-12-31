@@ -7,10 +7,14 @@ import * as THREE from "three";
 import { Cubes, lend, type Lent } from "../beasts/effects.ts";
 import { PATROLS } from "./hazards.ts";
 import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
+import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { chance } from "../shared/chance.ts";
+import { Guide, LOOKS } from "../shared/guide.ts";
 
-/** The only colours that say something: where to take, where to leave, what to mend. The menus say the same. */
-export const MARKS: Record<Act, string> = { take: "#ffd23c", put: "#5dff8f", fix: "#ff7a4a" };
+/** The colour of the game, for where to take, where to leave, what to mend: the sign over it tells which. */
+export const MARKS: Record<Act, string> = { take: LOOKS.haul, put: LOOKS.haul, fix: LOOKS.haul };
+/** Tiles from which a mark shows, in an arena. */
+const NEARBY = 9;
 const GATES = { in: "#3f9cff", out: "#7dff9a" };
 /** Tiles the light of a mark reaches by night, and that of the player. */
 const GLOW = 4;
@@ -34,7 +38,8 @@ export class Freight {
   /** The way to what is next, looked up a few times a second, and the one after it. */
   private goal: ReturnType<Round["goal"]> = null;
   private path: { x: number; y: number }[] = [];
-  private then: { x: number; y: number }[] = [];
+  /** Not where another one leads (grand/view.ts). */
+  private guide: Guide | null;
   /** When a parcel last came on the head. */
   private took = -9;
 
@@ -43,6 +48,7 @@ export class Freight {
     this.bright = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.86, depthWrite: false }));
     this.smoke = lent ? lend(lent.smoke) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false }));
     this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+    this.guide = lent ? null : new Guide(round.grid, round.ground);
     const { grid: { w, h, solid }, made, place } = round, map = (size: number, format: THREE.PixelFormat) => {
       const t = new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format);
       t.magFilter = t.minFilter = THREE.LinearFilter, t.unpackAlignment = 1, t.needsUpdate = true;
@@ -55,6 +61,7 @@ export class Freight {
     }
     this.bright.mesh.renderOrder = 3, this.smoke.mesh.renderOrder = 4, this.beacons.mesh.renderOrder = 8;
     this.group.add(this.solid.mesh, this.bright.mesh, this.smoke.mesh, this.beacons.mesh);
+    if (this.guide) this.group.add(this.guide.group);
   }
   private color(hex: string): THREE.Color {
     const had = this.named.get(hex) ?? new THREE.Color(hex);
@@ -66,12 +73,12 @@ export class Freight {
   draw(clock: number): void {
     const { round: r, solid, bright, smoke, beacons } = this, dt = r.time - this.was;
     this.was = r.time;
-    for (const c of [solid, bright, smoke, beacons]) c.start();
+    for (const c of [solid, bright, smoke, beacons, this.guide]) c?.start();
     if (clock >= this.born) {
       this.look(dt);
       // (in an arena no gate is used, and its one arrow is drawn there)
       if (!this.lent) this.gate(r.gates.in, 1), this.gate(r.gates.out, -1), this.cart(r.gates.in), this.cart(r.gates.out);
-      if (r.hero && !r.won && !r.lost) this.lent || this.ways(), r.marks().forEach((m) => this.mark(m));
+      if (r.hero && !r.won && !r.lost) this.leads(), r.marks().forEach((m) => this.mark(m));
       if (r.makes) this.works(r.makes.site, r.makes.done, !r.broken);
       if (r.broken) this.sparks(r.broken);
       for (const f of r.flashes) this.flash(f);
@@ -80,7 +87,7 @@ export class Freight {
       if (r.hero) this.hero();
       if (r.won) this.party();
     }
-    for (const c of [solid, bright, smoke, beacons]) c.end();
+    for (const c of [solid, bright, smoke, beacons, this.guide]) c?.end();
   }
 
   /** A few times a second: the way, and the light by night. */
@@ -89,9 +96,6 @@ export class Freight {
     if ((this.lit -= Math.max(0, dt)) > 0 && goal?.site === this.goal?.site && goal?.act === this.goal?.act) return;
     this.lit = 0.1, this.goal = goal;
     this.path = hero && goal && !this.lent ? r.way(goal.site, hero) : [];
-    // where it goes afterwards, as long as there is but one thing to bring
-    const [drop, more] = r.drops;
-    this.then = !this.lent && goal?.act === "take" && drop && r.drops.every((d) => d.to === drop.to) && !(more && more.from !== drop.from) ? r.way(drop.to, drop.from) : [];
     this.glow();
   }
   /** The light of the way, of the marks and of the player, by night. */
@@ -116,11 +120,6 @@ export class Freight {
       const a = spin + i / n * 2 * Math.PI;
       this.bright.add(x + Math.cos(a) * r, y + Math.sin(a) * r, z + 0.08, size, 0.05, c, a);
     }
-  }
-  private beacon(x: number, y: number, z: number, tall: number, hex: string, wide: number): void {
-    const { beacons, round: { time } } = this, c = this.color(hex), white = this.color("#ffffff"), top = z + tall + 0.5 + 0.12 * Math.sin(time * 2.5);
-    beacons.add(x, y, z + tall / 2, wide, tall, c), beacons.add(x, y, z + tall / 2, wide * 0.36, tall, white);
-    beacons.add(x, y, top, wide * 2, wide * 2, c, time * 1.6), beacons.add(x, y, top, wide, wide, white, time * 1.6);
   }
   /** A crate with its two dark bands, what is in it seen on top. */
   private crate(item: string, x: number, y: number, z: number, size = CRATE, turn = 0): void {
@@ -147,31 +146,24 @@ export class Freight {
     else solid.add(x - 1.05, y, z + 0.4, 0.1, 0.1, bed), solid.add(x - 1.25, y, z + 0.45, 0.34, 0.5, this.color("#a8835c")), solid.add(x - 1.5, y, z + 0.75, 0.22, 0.24, this.color("#a8835c"));
   }
 
-  /** The way: wide arrows that run from the feet to what is next; then, pale, dots to where it goes. */
-  private ways(): void {
-    const { round: { time, ground }, bright, path, then, goal } = this, white = this.color("#ffffff");
-    if (goal) {
-      const c = this.color(MARKS[goal.act]), run = time * 6 % 4;
-      for (let i = run + 1.5; i < path.length - 1; i += 4) {
-        const k = Math.floor(i), p = path[k], q = path[k + 1], u = i - k, a = Math.atan2(q.y - p.y, q.x - p.x), x = p.x + (q.x - p.x) * u, y = p.y + (q.y - p.y) * u, z = ground(x, y) + 0.09, cs = Math.cos(a), sn = Math.sin(a);
-        const size = 0.36 * Math.min(1, (i - 1.2) / 2, (path.length - i) / 2);
-        for (const [f, v] of [[0.36, 0], [0.12, 0.26], [0.12, -0.26], [-0.12, 0.52], [-0.12, -0.52]]) bright.add(x + cs * f - sn * v, y + sn * f + cs * v, z, size, 0.06, c, a), this.beacons.add(x + cs * f - sn * v, y + sn * f + cs * v, z, size * 0.6, 0.05, c, a);
-      }
-    }
-    for (let i = 2; i < then.length - 2; i += 3) bright.add(then[i].x, then[i].y, ground(then[i].x, then[i].y) + 0.06, 0.15, 0.04, white, Math.PI / 4);
+  /** To what is next: a parcel to take, a place to leave it, what is to be mended. */
+  private leads(): void {
+    const { round: { hero, time }, goal, guide } = this;
+    if (guide && hero && goal) guide.lead(hero, { look: "haul", what: goal.act, x: goal.site.x, y: goal.site.y, z: goal.site.z + (goal.act === "take" ? 0.5 : 0) }, time);
   }
 
   /** A place that matters: a ring that beats, a tall light, and the parcels that wait there. */
   private mark({ site: s, act, items }: ReturnType<Round["marks"]>[number]): void {
-    const { round: r, bright } = this, { time } = r, c = this.color(MARKS[act]), here = r.can()?.site === s, beat = Math.sin(time * 6);
+    const { round: r, bright } = this, { time } = r, near = !!r.hero && Math.hypot(s.x - r.hero.x, s.y - r.hero.y) < NEARBY;
+    if (this.lent && !near) return;
+    const c = this.color(MARKS[act]), here = r.can()?.site === s, beat = Math.sin(time * 6);
     this.ring(s.x, s.y, s.z, PAD * (here ? 0.95 + 0.06 * beat : 0.85 + 0.03 * beat), 30, here ? 0.24 : 0.17, here ? this.color("#ffffff") : c, 1, time * 0.8);
     // (seen through the walls too)
-    for (let i = 0; i < 24; i++) this.beacons.add(s.x + Math.cos(i * 0.2618) * PAD * 0.85, s.y + Math.sin(i * 0.2618) * PAD * 0.85, s.z + 0.08, 0.1, 0.04, c, i * 0.2618);
+    if (!this.lent) for (let i = 0; i < 24; i++) this.beacons.add(s.x + Math.cos(i * 0.2618) * PAD * 0.85, s.y + Math.sin(i * 0.2618) * PAD * 0.85, s.z + 0.08, 0.1, 0.04, c, i * 0.2618);
     // a wave that goes out for who brings, that comes in for who takes
     const u = time * 0.9 % 1, wide = act === "take" ? u : 1 - u;
     this.ring(s.x, s.y, s.z, 0.3 + (PAD - 0.4) * wide, 18, 0.13 * Math.sin(u * Math.PI), c, 1, -time);
-    // (not over the player)
-    if (!here) this.beacon(s.x, s.y, s.z, 5, MARKS[act], 0.18);
+    if (s !== this.goal?.site) this.guide?.sign({ look: "haul", what: act, x: s.x, y: s.y, z: s.z + (act === "take" ? 0.5 : 0) }, time);
     if (act !== "take") return;
     const all = items.flatMap((i) => Array<typeof i>(i.n).fill(i)).slice(0, 8);
     all.forEach((i, k) => {
@@ -210,6 +202,7 @@ export class Freight {
       if (d.gold) for (let n = 0; n < 3; n++) { const u = (time * 1.3 + n / 3) % 1, a = n * 2.1 + time * 3; this.bright.add(x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, h + u * 0.7, 0.09 * (1 - u), 0.09 * (1 - u), this.color("#ffe14d"), a); }
       if (d.warm > 0) for (let n = 0; n < 2; n++) { const u = (time * 0.9 + n / 2 + i * 0.3) % 1; this.smoke.add(x, y, h + 0.4 + u * 0.8, 0.26 * (1 - u), 0.26 * (1 - u), this.color("#ffffff"), n); }
     });
+    if (r.fast > 0) this.ring(hero.x, hero.y, z, 0.5, 8, 0.1, this.color(BOOSTS.speed), 1, time * 4);
     if (hero.goes > 2) for (let i = 0; i < 9; i++) {
       const u = (time * 2.2 + i / 9) % 1, a = hero.look + Math.PI + (chance(i, 4) - 0.5) * (hero.muddy ? 2.4 : 1.2);
       if (hero.muddy) this.solid.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.05 + 1.5 * u * (1 - u), 0.13 * (1 - u * 0.5), 0.12, this.color("#5e452f"), i);
@@ -292,6 +285,6 @@ export class Freight {
 
   dispose(): void {
     this.marks.dispose(), this.light.dispose();
-    for (const c of [this.solid, this.bright, this.smoke, this.beacons]) c.dispose();
+    for (const c of [this.solid, this.bright, this.smoke, this.beacons, this.guide]) c?.dispose();
   }
 }

@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 /** What lies over « La Grande Arène » while it is played, 390 px wide first: nothing over the middle. And the few words before it. */
 import { h } from "../../../../../libs/web/dom.ts";
-import { GAME_SIGNS } from "../decks/signs.ts";
 import type { ActionId } from "../decks/types.ts";
 import { BOOST_TIME, HERO_LIFE } from "../beasts/hero.ts";
 import { BOOST_NAMES, boostName } from "../beasts/names.ts";
@@ -10,6 +9,8 @@ import type { Button } from "./button.ts";
 import type { Contest } from "./contest.ts";
 import { COLORS, GIVES } from "./gifts.ts";
 import type { Goal, GoalId } from "./goals.ts";
+import { GAMES } from "../meta/places.ts";
+import { glyphOf, type Look, LOOKS } from "../shared/guide.ts";
 import { LOCK_SAYS } from "./vault.ts";
 
 export const BUTTON_SIGNS: Record<Button["does"], string> = { take: "take", put: "put", fix: "fix", water: "drop", throw: "stone", strike: "sword" };
@@ -19,12 +20,12 @@ const SAID: Partial<Record<Contest["events"][number], string>> = {
   taken: "Les gardes sont en alerte", fire: "Un feu se déclare !", ruin: "Un bâtiment a brûlé", cleansed: "Repaire nettoyé", lock: "Un verrou s’ouvre !", lever: "La commande te paie un levier !", told: "Les invités te disent le mot de passe !", open: "Le coffre est ouvert !", brought: "Le trésor est à toi !", hide: "Des invités se cachent",
 };
 
-/** The goals of one game, as one gauge. */
-export interface Gauge { game: ActionId; got: number; need: number; share: number; done: boolean; aimed: boolean }
-export function gaugesOf(goals: readonly Goal[], aimed?: ActionId): Gauge[] {
-  return [...new Set(goals.map((g) => g.game))].map((game) => {
-    const own = goals.filter((g) => g.game === game), sum = (of: (g: Goal) => number) => own.reduce((n, g) => n + of(g), 0);
-    return { game, got: sum((g) => g.got), need: sum((g) => g.need), share: sum((g) => g.share) / own.length, done: own.every((g) => g.done), aimed: game === aimed };
+/** The goals of one game, as one gauge; the vault is one of its own. */
+export interface Gauge { look: Look; game: ActionId; got: number; need: number; share: number; done: boolean; aimed: boolean; main: boolean }
+export function gaugesOf(goals: readonly Goal[], aimed?: Look): Gauge[] {
+  return [...new Set(goals.map((g) => g.look))].map((look) => {
+    const own = goals.filter((g) => g.look === look), sum = (of: (g: Goal) => number) => own.reduce((n, g) => n + of(g), 0);
+    return { look, game: own[0].game, got: sum((g) => g.got), need: sum((g) => g.need), share: sum((g) => g.share) / own.length, done: own.every((g) => g.done), aimed: look === aimed, main: own.some((g) => g.main) };
   });
 }
 export const clockOf = (s: number): string => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, "0")}`;
@@ -33,8 +34,6 @@ const button = (look: string, sign: string, says: string) => h("button", { type:
 
 /** Those that wear out, in the order they are shown; a weapon is on the button. */
 const LASTING = ["armor", "speed", "damage"] as const;
-/** The signs of the goals: two of the same game are not the same. */
-const GOAL_SIGNS: Record<GoalId, string> = { nests: "skull", boss: "sword", loot: "gem", guests: "people", orders: "box", fires: "flame", vault: "lock" };
 const isHelp = (id: GoalId): id is keyof typeof GIVES => id in GIVES;
 
 export class GrandPanel {
@@ -46,7 +45,6 @@ export class GrandPanel {
   private points = h("b", {});
   private chain = h("span", { class: "times" });
   private asked = h("div", { class: "asked" });
-  private helps = h("div", { class: "helps" });
   private way = h("p", { class: "way" });
   private news = h("p", { class: "grand-news", attrs: { role: "status" } });
   private won = h("div", { class: "gains", attrs: { role: "status" } });
@@ -56,7 +54,7 @@ export class GrandPanel {
   readonly el = h("div", { class: "grand-hud", hidden: true }, this.won,
     h("div", { class: "body" }, this.way, this.news, h("div", { class: "boosts" }, ...this.boosts.map((b) => b.el)), h("div", { class: "hearts" }, glyph("heart"), this.meter, this.left)), this.act, this.roll, this.intro);
   /** For the line at the top: the points, the goals, the time left. */
-  readonly top = [h("div", { class: "score" }, this.points, this.chain), h("div", { class: "aims" }, this.asked, this.helps), this.clock];
+  readonly top = [h("div", { class: "score" }, this.points, this.chain), h("div", { class: "aims" }, this.asked), this.clock];
   set hidden(on: boolean) {
     for (const el of [this.el, ...this.top]) el.hidden = on;
   }
@@ -77,7 +75,7 @@ export class GrandPanel {
   open(c: Contest, then: () => void): void {
     this.shown = this.does = "", this.until = 0, this.news.textContent = "", this.won.replaceChildren(), this.done = then;
     this.show(c);
-    const line = (g: Goal, says: string, more: string) => h("li", { style: { "--sign": GAME_SIGNS[g.game].color } }, glyph(GOAL_SIGNS[g.id]), h("span", {}, says, more ? h("small", {}, more) : null), g.id === "boss" ? null : h("b", {}, String(g.need)));
+    const line = (g: Goal, says: string, more: string) => h("li", { style: { "--sign": LOOKS[g.look] } }, glyph(glyphOf(g.look, g.id === "boss" ? "boss" : undefined)), h("span", {}, says, more ? h("small", {}, more) : null), g.id === "boss" ? null : h("b", {}, String(g.need)));
     const asked = c.goals.filter((g) => g.main), helps = c.goals.filter((g) => !g.main), gives = (g: Goal) => isHelp(g.id) ? g.id === "orders" && !c.awake.dungeon ? "de la vitesse à chaque commande" : GIVES[g.id].says : "";
     this.intro.replaceChildren(h("section", {},
       h("div", {}, h("h2", {}, "Tes objectifs"), h("ul", {}, ...asked.map((g) => line(g, g.says, g.id === "vault" ? `Il faut ${c.vault!.locks.map((l) => LOCK_SAYS[l.game]).join(", ")}` : helps.length ? "" : gives(g))))),
@@ -95,13 +93,11 @@ export class GrandPanel {
     this.intro.hidden = true, this.done = null;
   }
 
-  /** A press leads there; another one, to the nearest again. */
-  private pill(g: Goal, c: Contest): HTMLElement {
-    const { boost, sign } = isHelp(g.id) ? GIVES[g.id] : { boost: null, sign: "" }, chosen = c.chosen === g.id;
-    const el = h("button", { type: "button", class: `aim${c.aim?.id === g.id ? " aimed" : ""}${g.done ? " done" : ""}${chosen ? " chosen" : ""}`, onpointerdown: () => this.night && (this.night.chosen = this.night.chosen === g.id ? null : g.id), style: { "--sign": GAME_SIGNS[g.game].color, "--had": `${g.share * 100}%` }, attrs: { "aria-label": `${g.says} ${g.got} sur ${g.need}`, "aria-pressed": String(chosen) } },
-      glyph(g.done ? "check" : GOAL_SIGNS[g.id]), g.main && c.goals.length < 5 ? h("span", {}, g.name) : null, g.id === "boss" ? null : h("b", {}, `${g.got}/${g.need}`));
-    if (!g.main && boost) el.append(h("i", { class: "gives", style: { color: COLORS[boost] } }, glyph(sign)));
-    return el;
+  /** One a game, with the sign and the colour it has in the menus. A press leads there; another one, to the nearest again. */
+  private pill(g: Gauge, c: Contest): HTMLElement {
+    const chosen = c.chosen === g.look, name = g.look === "vault" ? "Coffre" : GAMES[g.game].short;
+    return h("button", { type: "button", class: `aim${g.aimed ? " aimed" : ""}${g.done ? " done" : ""}${chosen ? " chosen" : ""}`, onpointerdown: () => this.night && (this.night.chosen = this.night.chosen === g.look ? null : g.look), style: { "--sign": LOOKS[g.look], "--had": `${g.share * 100}%` }, attrs: { "aria-label": `${name} : ${g.got} sur ${g.need}`, "aria-pressed": String(chosen) } },
+      glyph(g.done ? "check" : glyphOf(g.look)), h("b", {}, `${g.got}/${g.need}`));
   }
   private weapons(c: Contest): void {
     const { does, word } = c.button, { weapon } = c.arena.hero, armed = does === "strike" && weapon !== "sword", says = armed ? boostName(weapon, c.grand.dungeon.id) : word, now = `${does} ${says}`;
@@ -123,19 +119,17 @@ export class GrandPanel {
     this.clock.textContent = clockOf(c.clock), this.clock.classList.toggle("soon", c.clock < 30);
     this.points.textContent = points(c.score);
     this.chain.hidden = c.chain < 2, this.chain.textContent = `×${c.chain}`, this.chain.classList.toggle("top", c.chain > 3);
-    const now = JSON.stringify([c.goals.map((g) => [g.id, g.got, g.need, g.done, g.main, Math.round(g.share * 50)]), c.aim?.id, c.chosen]);
+    const now = JSON.stringify([c.goals.map((g) => [g.id, g.got, g.need, g.done, g.main, Math.round(g.share * 50)]), c.aim?.look, c.chosen]);
     if (now !== this.shown) {
       this.shown = now;
-      this.asked.replaceChildren(...c.goals.filter((g) => g.main).map((g) => this.pill(g, c)));
-      this.helps.replaceChildren(...c.goals.filter((g) => !g.main).map((g) => this.pill(g, c)));
+      this.asked.replaceChildren(...gaugesOf(c.goals, c.aim?.look).sort((a, b) => Number(b.main) - Number(a.main)).map((g) => this.pill(g, c)));
     }
     const { aim } = c, far = aim ? Math.round(Math.hypot(aim.x - c.hero.x, aim.y - c.hero.y)) : 0, way = aim ? `${aim.says.replace(/\.$/, "")}${far > 2 ? ` · ${far} m` : ""}` : "";
-    if (this.way.textContent !== way) this.way.textContent = way, this.way.style.setProperty("--sign", aim?.game ? GAME_SIGNS[aim.game].color : COLORS.life);
+    if (this.way.textContent !== way) this.way.textContent = way, this.way.style.setProperty("--sign", aim ? LOOKS[aim.look] : "");
     this.weapons(c);
     for (const { boost, says } of c.gains) {
       const el = h("b", { style: { "--sign": COLORS[boost] } }, says);
-      this.won.append(el), setTimeout(() => el.remove(), WON * 1000);
-      while (this.won.children.length > 3) this.won.firstElementChild!.remove();
+      this.won.replaceChildren(el), setTimeout(() => el.remove(), WON * 1000);
     }
     const said = c.events.map((e) => SAID[e]).find((s) => s);
     if (said) this.news.textContent = said, this.until = c.time + NEWS;
@@ -143,5 +137,7 @@ export class GrandPanel {
     else if (c.awake.feast && c.parade.news.at >= 0 && c.parade.news.at !== this.heard) this.heard = c.parade.news.at, this.news.textContent = `${c.parade.news.big} ${c.parade.news.small}`, this.until = c.time + NEWS * 1.5;
     else if (c.time > this.until && c.parade.ruling.riddle) this.news.textContent = c.parade.ruling.riddle.says;
     else if (c.time > this.until) this.news.textContent = "";
+    // (one line at a time)
+    this.way.hidden = !!this.news.textContent;
   }
 }

@@ -68,7 +68,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 ## « Mes belles arènes »
 
 - The stars of a place give its deck: one star bronze, two silver, three gold (`tierOn` a way, `tierOf` at its best). The end card says so.
-- Two pages: « La Grande Arène » to play (a surprise, three arenas of the day, one's own), « Mes belles arènes » to build (the decks one has, a new one, at most 24 of one's own, each with its games, its highest difficulty, its ground and its size). Missing decks are lent for the first four.
+- Two pages: « La Grande Arène » to play (a surprise, three arenas of the day, one's own), « Mes belles arènes » to build (the decks one has, a new one, at most 24 of one's own, each with its games, its highest difficulty, its ground and its size). No deck is lent: the arenas that are thrown take only those one has, at the difficulty chosen on the page.
 - Decks: 3 or 4, one a game; 18 kinds at most are dealt. Those of the Donjon and the Mission bring the own buildings of their place (`places.ts`).
 - Building: « Par cartes » (three a turn, one answers what is lacking) or « À la main » (all the pieces, to the flag one plants); « Compléter au hasard » takes
   the arena up one size over what stands. 8 to 48 buildings: small, medium from 20, large from 32. Complete once all is ticked, then « Terminer ».
@@ -81,7 +81,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - One game, all from the first second: the games of its 3 or 4 decks, each with the twist of its deck, one hero, one life, one button, one night.
   All that happens comes from a block that was built. Things done soon one after the other add to a factor (up to ×5), the more from one game to another.
 - The goals are those of the Donjon and the Mission; the other games make one stronger (`grand/gifts.ts`): shield, weapons, more life. Hearts and weapons lie at the blocks.
-- One light map, one set of cubes and one arrow for all. The best score of each level is kept by arena; it gives experience, no stars of a place.
+- One light map, one set of cubes for all. The arrows, signs and bonuses are those of the five games (`shared/guide.ts`), each in its colour and shape. The best score of each level is kept by arena; it gives experience, no stars of a place.
 
 ## The twists
 
@@ -175,7 +175,7 @@ of those who live there lost, or no life left.
 The recipes are those of the rules (`iso-config/game-rules`), read by the server with the pictures of the goods (`kits.ts`, `api/haul/<id>`).
 
 - One delivery after the other, each map in its own order (`order` in `places.ts`): parcels, a recipe (what it needs to the workshop, then what it made away), two at once. The last one counts double.
-- One picture shows where to go, with one way of arrows on the ground: yellow to take, green to leave. Out of sight, it stays at the edge of the screen.
+- One picture shows where to go, with one way of blue arrows on the ground. Out of sight, it stays at the edge of the screen.
 - One button for all (Space, Shift, a short touch, or the large round one): it takes or leaves after where one stands, all parcels at one press.
 - Each delivery gives back time after how far it was to walk (`HARD`), never more than `most`, and less from a map to the next (`RAMP`); a quick one raises the points up to ×5, a warm or a gold one gives seconds besides.
 - A twist by map: mud, warm goods, gold, coal besides, cuts of the current, a drone.
@@ -204,7 +204,7 @@ With half its life gone (`RAGE`) a boss roars and takes its second list of moves
 breath.
 
 Each gives up when the player is too far by the way, goes home and mends there. A beast that is stunned or out of breath
-loses half as much life again at each blow. It is won when the boss falls. An arrow at the feet of the player points at the nearest seal, then at the boss. How many beasts there are goes by the size:
+loses half as much life again at each blow. It is won when the boss falls. A way of arrows leads to the nearest seal, then to the boss. How many beasts there are goes by the size:
 8, 13 or 20 with the boss (`GROUPS` in `catalog.ts`).
 
 ## Decorations and boosts

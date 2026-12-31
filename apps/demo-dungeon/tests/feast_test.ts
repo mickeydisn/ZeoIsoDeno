@@ -175,3 +175,17 @@ Deno.test("the new gifts: the whistle brings back the lost, the bell wakes a hou
   gift("lull");
   assert(p.grumps.length > 0 && p.grumps.every((g) => g.sulks > 0));
 });
+
+Deno.test("four guests give a heart, which keeps the line whole once", () => {
+  const p = game(first);
+  wakes(p, 3);
+  assert(p.line.length >= 4 && p.hearts === 0);
+  p.hero.x = p.square.x, p.hero.y = p.square.y, run(p, 0.1);
+  assertEquals(p.hearts, Math.min(2, Math.floor(p.guests / 4)));
+  for (const d of p.homes.filter((d) => d.folk).slice(0, 2)) p.hero.x = d.x, p.hero.y = d.y, run(p, 0.05);
+  const long = p.line.length, had = p.hearts;
+  p.cut(0, "grump");
+  assertEquals([p.line.length, p.hearts, p.safe, p.cuts], [long, had - 1, true, 0]);
+  p.hearts = 0, p.cut(0, "grump");
+  assertEquals([p.line.length, p.cuts], [0, 1]);
+});

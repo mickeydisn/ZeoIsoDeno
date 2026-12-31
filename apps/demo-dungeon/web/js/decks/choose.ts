@@ -7,10 +7,11 @@ import { h } from "../../../../../libs/web/dom.ts";
 import { glyph, starRow } from "../ending.ts";
 import { picture } from "../icons.ts";
 import { type Arenas, MOST_ARENAS } from "../meta/arenas.ts";
-import { AXES, EASIEST, saysOfWay, type Way } from "../meta/badges.ts";
-import { GAMES, type Place, placeOf } from "../meta/places.ts";
+import type { Level } from "../beasts/hero.ts";
+import { AXES, EASIEST, LEVEL_IDS, saysOfWay, type Way } from "../meta/badges.ts";
+import { GAMES, type Place, placeOf, placesOf } from "../meta/places.ts";
 import { dayOf, type Progress } from "../meta/progress.ts";
-import { surpriseOf } from "./daily.ts";
+import { enough, FEW, gamesOf, surpriseOf } from "./daily.ts";
 import { DECK_IDS, DECKS } from "./decks.ts";
 import { deal } from "./fill.ts";
 import { newArena } from "./hand.ts";
@@ -18,7 +19,7 @@ import { type ArenaActs, arenaCard, type Menu } from "./mine.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./signs.ts";
 import { ACTIONS, type ActionId, type ArenaSave, type DeckId } from "./types.ts";
 
-const FEW = 3, MANY = 4;
+const MANY = 4;
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
 /** What a deck of each game brings. */
 export const BRINGS: Record<ActionId, string> = {
@@ -51,13 +52,19 @@ export class Shelf {
   /** Those one may build with, that way. */
   private ownOn = (way: Way): DeckId[] => DECK_IDS.filter((id) => this.progress.tierOn(id, way) !== "shut");
   /** Enough of them, of enough games. */
-  private can = (way: Way): boolean => new Set(this.ownOn(way).map((d) => DECKS[d].game)).size >= FEW;
+  private can = (way: Way): boolean => enough(this.ownOn(way));
   get title(): string {
     return TITLES[this.screen];
   }
-  /** Those of today. */
+  /** The level the arenas are thrown at: that one chose, else the hardest one has decks enough for. */
+  private get level(): Level {
+    const { level } = this.arenas, can = LEVEL_IDS.filter((l) => this.can({ ...EASIEST, level: l }));
+    return !can.length || can.includes(level) ? level : can.at(-1)!;
+  }
+  /** Those of today, at that level. */
   today(): ArenaSave[] {
-    return this.arenas.today(dayOf(new Date()), this.own, this.progress.all);
+    const { level } = this;
+    return this.arenas.today(dayOf(new Date()), this.ownOn({ ...EASIEST, level }), level, this.progress.all);
   }
   /** What is unlocked has changed: nothing chosen before holds, the arenas of the day are thrown again. */
   renew(): void {
@@ -80,14 +87,37 @@ export class Shelf {
   }
   /** « La Grande Arène »: one is chosen to be played, nothing is built there. */
   toPlay(): Node[] {
-    const { menu, acts, progress } = this, mine = this.arenas.list().filter((a) => a.complete);
+    const { menu, acts, progress, level } = this, mine = this.arenas.list().filter((a) => a.complete), own = this.ownOn({ ...EASIEST, level });
     return [
-      this.wide("", "redo", "Arène surprise", "Une nouvelle carte à chaque fois", "play", () => acts.play(surpriseOf(seedNow(), this.own))),
-      h("h2", {}, "Les arènes du jour"),
-      h("div", { class: "arena-cards" }, ...this.today().map((a) => arenaCard(a, menu, acts, progress))),
+      ...(enough(own) ? [
+        h("div", { class: "board" }, this.hardness(level)),
+        this.wide("", "redo", "Arène surprise", "Une nouvelle carte à chaque fois", "play", () => acts.play(surpriseOf(seedNow(), own, level))),
+        h("h2", {}, "Les arènes du jour"),
+        h("div", { class: "arena-cards" }, ...this.today().map((a) => arenaCard(a, menu, acts, progress))),
+      ] : this.poor(own)),
       h("h2", {}, "Mes arènes"),
       ...(mine.length ? [h("div", { class: "arena-cards" }, ...mine.map((a) => arenaCard(a, menu, acts, progress)))] : []),
       menu.button("to-build", acts.toBuild, glyph("hammer"), h("span", {}, mine.length ? "Mes belles arènes" : "Construis ta première arène")),
+    ];
+  }
+  /** How hard the surprise and the arenas of the day are: only decks won there, or on a harder level, come in them. */
+  private hardness(now: Level): HTMLElement {
+    const [axis] = AXES, { menu } = this;
+    return h("div", { class: "line", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name), ...LEVEL_IDS.map((id, i) => {
+      const on = id === now, shut = !this.can({ ...EASIEST, level: id }), { name } = axis.all[i];
+      const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord des decks de ${FEW} jeux en ${name.toLowerCase()}`) : (this.arenas.level = id, menu.redraw()), shut ? glyph("lock") : picture(id), h("span", {}, name));
+      return b.setAttribute("aria-pressed", String(on)), b;
+    }));
+  }
+  /** Not enough decks to throw an arena: the games to win one in. */
+  private poor(own: readonly DeckId[]): Node[] {
+    const had = gamesOf(own), left = FEW - had.length;
+    return [
+      h("p", { class: "missing" }, `Il te faut des decks de ${FEW} jeux. Encore ${left} : gagne une étoile dans ${left > 1 ? `${left} de ces jeux` : "un de ces jeux"}.`),
+      ...ACTIONS.filter((g) => !had.includes(g)).map((g) => {
+        const b = this.menu.button("to-win", () => this.acts.open(placesOf(g)[0], { ...EASIEST }), glyph(GAME_SIGNS[g].glyph), h("span", {}, GAMES[g].name), glyph("arrow"));
+        return b.style.setProperty("--sign", GAME_SIGNS[g].color), b;
+      }),
     ];
   }
   nodes(): Node[] {
@@ -143,7 +173,7 @@ export class Shelf {
           const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord des decks de ${FEW} jeux en ${saysOfWay(to)}`) : (this.way = to, menu.redraw()), shut ? glyph("lock") : picture(o.id), h("span", {}, o.name));
           return b.setAttribute("aria-pressed", String(on)), b;
         })))),
-      can ? h("p", { class: "note" }, "Tes étoiles décident : un deck va jusqu’au niveau où tu l’as gagné. Qui gagne le plus dur a aussi le plus facile.") : h("p", { class: "missing" }, `Il te faut des decks de ${FEW} jeux. Gagne une étoile dans un autre jeu, ou joue aux arènes du jour.`),
+      can ? h("p", { class: "note" }, "Tes étoiles décident : un deck va jusqu’au niveau où tu l’as gagné. Qui gagne le plus dur a aussi le plus facile.") : h("p", { class: "missing" }, `Il te faut des decks de ${FEW} jeux. Gagne une étoile dans un autre jeu.`),
       h("div", { class: "sticky" }, next),
     ];
   }

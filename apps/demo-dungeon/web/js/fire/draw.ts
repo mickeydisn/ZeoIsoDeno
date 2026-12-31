@@ -10,9 +10,12 @@ import { Player } from "../player.ts";
 import { type Blaze, type Cell, type Folk, JET, ROW, WAVE } from "./blaze.ts";
 import { GIFTS } from "./gifts.ts";
 import { chance } from "../shared/chance.ts";
+import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
 
 /** What each tall light means; the menus say the same. */
-export const LIGHTS = { fire: "#ff4a3a", people: "#ff9a2e", water: "#3f9cff", current: "#ffe14d", gate: "#7dff9a" };
+export const LIGHTS = { fire: "#ff4a3a", people: LOOKS.fire, water: "#8fd8ff", current: "#ffe14d", gate: LOOKS.fire };
+/** Tiles from which a well and a breaker show, in an arena. */
+const NEARBY = 9;
 /** Tiles the light of a flame reaches, by night. */
 const GLOW = 3;
 /** How the people are dressed, one after the other. */
@@ -38,12 +41,15 @@ export class Brigade {
   private cold = ["#ffffff", "#d8f6ff", "#aee9ff", "#7fd3ff", "#5bb8ef", "#3f8fd0"].map((c) => new THREE.Color(c));
   private was = 0;
   private lit = -1;
+  /** Not where another one leads (grand/view.ts). */
+  private guide: Guide | null;
 
   constructor(readonly blaze: Blaze, private born: number, private lent?: Lent) {
     this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
     this.bright = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.82, depthWrite: false }));
     this.smoke = lent ? lend(lent.smoke) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false }));
     this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+    this.guide = lent ? null : new Guide(blaze.grid, blaze.ground);
     const { w, h } = blaze.grid, map = (size: number, format: THREE.PixelFormat) => {
       const t = new THREE.DataTexture(new Uint8Array(w * h * size), w, h, format);
       t.magFilter = t.minFilter = THREE.LinearFilter, t.unpackAlignment = 1;
@@ -52,6 +58,7 @@ export class Brigade {
     this.marks = map(4, THREE.RGBAFormat), this.light = map(1, THREE.LuminanceFormat);
     this.bright.mesh.renderOrder = 3, this.smoke.mesh.renderOrder = 4, this.beacons.mesh.renderOrder = 8;
     this.group.add(this.solid.mesh, this.bright.mesh, this.smoke.mesh, this.beacons.mesh);
+    if (this.guide) this.group.add(this.guide.group);
   }
   private color(hex: string): THREE.Color {
     const had = this.named.get(hex) ?? new THREE.Color(hex);
@@ -62,7 +69,7 @@ export class Brigade {
   draw(clock: number): void {
     const { blaze: b, solid, bright, smoke, beacons } = this, dt = Math.min(0.1, Math.max(0, b.time - this.was));
     this.was = b.time;
-    for (const c of [solid, bright, smoke, beacons]) c.start();
+    for (const c of [solid, bright, smoke, beacons, this.guide]) c?.start();
     if (clock >= this.born) {
       this.paint(dt);
       for (let i = 0; i < b.cells.length; i++) this.flame(b.cells[i], i);
@@ -74,7 +81,7 @@ export class Brigade {
       for (const p of b.pops) this.number(p.points, p.x, p.y, p.z + 0.5 + 1.8 * (1 - (1 - p.age / 1.1) ** 2), this.color(p.big ? "#7dff9a" : p.points > 30 ? "#ff9a2e" : p.points > 10 ? "#ffe14d" : "#ffffff"), (p.big ? 0.2 : 0.11) * Math.min(1, p.age * 9, (1.1 - p.age) * 4));
     }
     b.folk.forEach((f, i) => this.person(f, i, dt));
-    for (const c of [solid, bright, smoke, beacons]) c.end();
+    for (const c of [solid, bright, smoke, beacons, this.guide]) c?.end();
   }
 
   /** The two maps the shader reads. */
@@ -154,7 +161,8 @@ export class Brigade {
     for (const p of b.wells) {
       for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * Math.PI; solid.add(p.x + Math.cos(a) * 0.55, p.y + Math.sin(a) * 0.55, p.z + 0.13, 0.32, 0.26, stone, a); }
       bright.add(p.x, p.y, p.z + 0.14, 0.8, 0.06, water, 0.4), bright.add(p.x, p.y, p.z + 0.3 + 0.08 * Math.sin(time * 4), 0.18, 0.4, pale, time);
-      this.beacon(p.x, p.y, p.z, thirsty ? 7 + Math.sin(time * 6) * 0.4 : 3, LIGHTS.water, thirsty ? 0.5 : 0.22);
+      // (a full tank asks for no well)
+      if (thirsty || hero && hero.water < 0.7 && Math.hypot(p.x - hero.x, p.y - hero.y) < NEARBY) this.guide?.sign({ look: "fire", what: "water", x: p.x, y: p.y, z: p.z }, time);
     }
     for (const s of b.switches) {
       const on = !s.off, lit = this.color(on ? LIGHTS.current : "#4a9e5c");
@@ -162,7 +170,7 @@ export class Brigade {
       if (!on) continue;
       this.ring(s.x, s.y, s.z, 0.7, 14, 0.1, lit, 1, time);
       if (s.held > 0) this.ring(s.x, s.y, s.z, 0.95, 24, 0.16, white, s.held);
-      if (b.cells.some((c) => c.lot === s.lot && c.state === "fire")) this.beacon(s.x, s.y, s.z, 5.5, LIGHTS.current);
+      if (!this.lent && b.cells.some((c) => c.lot === s.lot && c.state === "fire")) this.beacon(s.x, s.y, s.z, 5.5, LIGHTS.current);
     }
     const red = this.color("#d23c2e"), steel = this.color("#e8e4da");
     for (const f of b.fuses) if (f.barrel && !f.done) {
@@ -189,14 +197,14 @@ export class Brigade {
       if (g.away > 0) continue;
       const { sign, color } = GIFTS[g.id], tint = this.color(color), a = -Math.PI / 4 + Math.sin(time * 1.6) * 0.4, c = Math.cos(a), s = Math.sin(a), cell = 0.095;
       sign.forEach((row, j) => [...row].forEach((on, i) => on === "#" && solid.add(g.x + c * (i - 3) * cell, g.y + s * (i - 3) * cell, g.z + 0.5 + 0.07 * Math.sin(time * 3) + (6 - j) * cell, cell, cell, tint, a)));
-      this.ring(g.x, g.y, g.z, 0.75, 14, 0.12, tint, 1, time), this.beacon(g.x, g.y, g.z + 1.4, 1.6, color, 0.16);
+      this.ring(g.x, g.y, g.z, 0.75, 14, 0.12, tint, 1, time);
     }
     if (b.has("helper")) {
       const { x, y, z, on } = b.helper;
       solid.add(x, y, z, 0.5, 0.3, stone, time), solid.add(x, y, z + 0.24, 0.95, 0.05, dark, time * 14), bright.add(x, y, z - 0.18, 0.34, 0.12, water, time);
       if (on >= 0) for (let i = 0; i < 9; i++) { const u = (time * 2 + i / 9) % 1; bright.add(x + (chance(i, 1) - 0.5) * u, y + (chance(i, 2) - 0.5) * u, z - 0.2 - u * 1.5, 0.13, 0.22, pale); }
     }
-    if (b.folk.some((f) => f.state === "follows" || f.state === "flees")) this.beacon(b.gate.x, b.gate.y, b.gate.z, 7, LIGHTS.gate, 0.5), this.ring(b.gate.x, b.gate.y, b.gate.z, 1.8, 30, 0.18, this.color(LIGHTS.gate), 1, time);
+    if (b.folk.some((f) => f.state === "follows" || f.state === "flees")) this.guide?.sign({ look: "fire", what: "out", ...b.gate }, time), this.ring(b.gate.x, b.gate.y, b.gate.z, 1.8, 30, 0.18, this.color(LIGHTS.gate), 1, time);
   }
 
   /** What is about the player: its jet, what it wears, the way to go. */
@@ -225,7 +233,7 @@ export class Brigade {
     // so many flames in a row; the great wave is ready
     if (hero.combo > 2 && hero.row < ROW) this.number(hero.combo, hero.x, hero.y, z + 1.5 + 0.4 * Math.max(0, 1 - hero.row * 5), this.color(hero.combo > 9 ? "#ff9a2e" : "#ffe14d"));
     if (hero.power >= 1 && !hero.back) for (let i = 0; i < 14; i++) { const a = time * 3 + i / 14 * 2 * Math.PI; bright.add(hero.x + Math.cos(a) * 0.7, hero.y + Math.sin(a) * 0.7, z + 0.1 + (time * 1.4 + i / 14 * 3) % 1, 0.1, 0.18, this.color("#ffd23c"), a); }
-    for (const [id, tint] of [["coat", "#ff9a4d"], ["boots", "#ffe14d"], ["foam", "#ffffff"], ["jet", "#bfe6ff"]] as const) if (b.has(id)) this.ring(hero.x, hero.y, z, 0.5, 8, 0.1, this.color(tint), 1, time * 4 + tint.charCodeAt(1));
+    for (const [id, tint] of [["coat", "#ff9a4d"], ["shield", GIFTS.shield.color], ["boots", "#ffe14d"], ["foam", "#ffffff"], ["jet", "#bfe6ff"]] as const) if (b.has(id)) this.ring(hero.x, hero.y, z, 0.5, 8, 0.1, this.color(tint), 1, time * 4 + tint.charCodeAt(1));
     // how hot it gets
     if (hero.life < 0.95 && !hero.back) this.ring(hero.x, hero.y, z, 0.66, 20, 0.12, this.color(hero.life < 0.4 ? LIGHTS.fire : "#ffd23c"), hero.life);
     if (b.has("rain")) for (let i = 0; i < 170; i++) {
@@ -236,11 +244,9 @@ export class Brigade {
     // toward the gate with people behind, the well when dry, those who call, the fire
     const by = <T extends { x: number; y: number }>(all: T[]) => all.reduce<T | null>((a, o) => !a || Math.hypot(o.x - hero.x, o.y - hero.y) < Math.hypot(a.x - hero.x, a.y - hero.y) ? o : a, null);
     const calls = b.folk.filter((f) => f.state === "calls").map((f) => f.door), band = b.folk.filter((f) => f.state === "follows").length;
-    const goals: [{ x: number; y: number } | null, string][] = [[hero.water <= 0.02 ? by(b.wells) : null, LIGHTS.water], [band >= 3 || (band && !calls.length) ? b.gate : null, LIGHTS.gate], [by(calls), LIGHTS.people], [by(b.cells.filter((c) => c.state === "fire" || c.coals > 0)), LIGHTS.fire]];
-    const goal = goals.find(([g]) => g);
-    if (!goal) return;
-    const [g, tint] = goal, a = Math.atan2(g!.y - hero.y, g!.x - hero.x), c = Math.cos(a), s = Math.sin(a), beat = 0.08 * Math.sin(time * 6);
-    if (Math.hypot(g!.x - hero.x, g!.y - hero.y) > 3) for (const [u, v] of [[1.5, 0], [1.3, 0.15], [1.3, -0.15], [1.1, 0.3], [1.1, -0.3]]) bright.add(hero.x + c * (u + beat) - s * v, hero.y + s * (u + beat) + c * v, z + 0.14, 0.16, 0.06, this.color(tint), a);
+    const flame = by(b.cells.filter((c) => c.state === "fire" || c.coals > 0)), call = by(calls), at = (o: { x: number; y: number }, what?: Sought["what"], up = 0): Sought => ({ look: "fire", ...(what && { what }), x: o.x, y: o.y, z: b.ground(o.x, o.y) + up });
+    const goal = hero.water <= 0.02 && b.wells.length ? at(by(b.wells)!, "water") : band >= 3 || (band && !calls.length) ? at(b.gate, "out") : call ? at(call, "person", 0.7) : flame ? at(flame, undefined, flame.top) : null;
+    if (goal) this.guide?.lead(hero, goal, time);
   }
 
   /** All is out: rockets over the quarter, one after the other. */
@@ -309,7 +315,7 @@ export class Brigade {
     if (f.state === "calls") {
       // it jumps and waves toward the screen
       body.update(dt, 0, 0, { name: "Panic", at: b.time * 5 % 3, angle: -0.75 * Math.PI });
-      this.beacon(f.door.x, f.door.y, f.z, 6, LIGHTS.people), this.ring(f.door.x, f.door.y, f.z, 0.8, 16, 0.12, this.color(LIGHTS.people), 1, b.time);
+      this.guide?.sign({ look: "fire", what: "person", x: f.door.x, y: f.door.y, z: f.z + 0.7 }, b.time), this.ring(f.door.x, f.door.y, f.z, 0.8, 16, 0.12, this.color(LIGHTS.people), 1, b.time);
       if (f.held > 0) this.ring(f.door.x, f.door.y, f.z, 1.05, 26, 0.18, this.color("#ffffff"), f.held);
     } else body.update(dt, f.goes > 0.3 ? Math.cos(f.look) : 0, f.goes > 0.3 ? Math.sin(f.look) : 0);
     body.body.position.set(f.x, f.y, f.z);
@@ -321,6 +327,6 @@ export class Brigade {
       p.body.body.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose());
     }
     this.marks.dispose(), this.light.dispose();
-    for (const c of [this.solid, this.bright, this.smoke, this.beacons]) c.dispose();
+    for (const c of [this.solid, this.bright, this.smoke, this.beacons, this.guide]) c?.dispose();
   }
 }

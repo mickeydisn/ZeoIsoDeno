@@ -6,7 +6,8 @@ import { type Arm, type Boost, BOOSTS } from "@iso-engine/generator/voxelBuildin
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
 import { FOLK } from "../beasts/catalog.ts";
 import { ARMS, CARE } from "../beasts/hero.ts";
-import { boostName } from "../beasts/names.ts";
+import { BOOST_NAMES, boostName } from "../beasts/names.ts";
+import { PARTY } from "../feast/parade.ts";
 import type { Contest } from "./contest.ts";
 import { type Block, effect, type Grand, type Spot } from "./ground.ts";
 import { about, type At, spread } from "./plan.ts";
@@ -17,7 +18,6 @@ export interface Present extends At { boost: Boost }
 export interface Gain { boost: Boost | "whole" | "water" | "time"; says: string }
 
 /** Guests for one more piece of life; how much that is, how much it mends, the most life there can be. */
-export const PARTY = 4;
 const MORE_LIFE = 15, MENDS = 40, MOST_LIFE = 175;
 /** Seconds the shield of a fire put out lasts, and the run of an order where nothing is fought. */
 const SHIELDS = 40, RUNS = 40;
@@ -67,7 +67,7 @@ export const GIVES: Record<"fires" | "orders" | "guests", { sign: string; says: 
 /** A thing of these games is done: the hero is helped for it. */
 export function rewards(c: Contest, what: "fire" | "order" | "guest", at: Spot): void {
   const own = c.arena.hero;
-  if (what === "fire") own.give("armor", SHIELDS), gains(c, "armor", `${boostName("armor", c.grand.dungeon.id)} !`);
+  if (what === "fire") own.give("armor", SHIELDS), gains(c, "armor", `${BOOST_NAMES.armor} !`);
   else if (what === "order") {
     if (!c.awake.dungeon) return own.give("speed", RUNS), gains(c, "speed", "Vitesse !");
     // (made for who brought it: beside it, to be taken or left)

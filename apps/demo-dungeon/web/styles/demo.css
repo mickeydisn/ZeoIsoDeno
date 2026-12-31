@@ -127,7 +127,6 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .tank.wide { width: min(360px, 74vw); }
 .tank.low .life i { background: #ff9a2e; }
 .wind { display: block; flex: none; width: 24px; height: 16px; background: #dfe8ef; clip-path: polygon(0 36%, 58% 36%, 58% 0, 100% 50%, 58% 100%, 58% 64%, 0 64%); }
-.blow.jet { background: linear-gradient(#3f8fe0, #1f528f); }
 .tank .power { width: 60%; height: 10px; margin: 4px auto 0; padding: 2px; }
 .tank .life.power i { background: #ffd23c; }
 .blow.wave { bottom: calc(var(--bottom) + 134px); background: #ffd23c; color: #1d1d1f; animation: ready .7s ease-in-out infinite alternate; }
@@ -143,9 +142,8 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .steps i { width: 9px; height: 9px; border-radius: 50%; background: #1d1d1f; }
 .steps .done { background: #5dff8f; }
 .steps .now { background: var(--gold); transform: scale(1.35); }
-.task { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 14px; border-radius: 18px; background: rgba(20, 19, 26, .86); color: #ffd23c; font-size: 15px; font-weight: 700; animation: rises .25s; }
-.task.put { color: #5dff8f; }
-.task.fix { color: #ff9a7a; }
+.task { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 14px; border-radius: 18px; background: rgba(20, 19, 26, .86); color: #cfe4ff; font-size: 15px; font-weight: 700; animation: rises .25s; }
+.world[data-kind="feast"] .task { color: #ffc4e0; }
 .task.makes { color: #ffb04a; }
 .task img, .task .swatch { flex: none; width: 34px; height: 34px; object-fit: contain; }
 .swatch { border-radius: 8px; }
@@ -170,9 +168,7 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .shout span { font-size: 22px; font-weight: 800; color: #8dffb0; }
 .act { position: absolute; right: calc(var(--right) + 14px); bottom: calc(var(--bottom) + 14px); width: 122px; height: 122px; flex-direction: column; gap: 0; padding: 0; border-radius: 50%; background: var(--panel); font-size: 17px; font-weight: 800; opacity: .55; touch-action: none; }
 .act .glyph { width: 40px; height: 40px; }
-.act.can { opacity: 1; color: #1d1d1f; background: #ffd23c; box-shadow: 0 6px 0 #a87412, 0 8px 22px rgba(0, 0, 0, .5); animation: ready .35s ease-in-out infinite alternate; }
-.act.put.can { background: #5dff8f; box-shadow: 0 6px 0 #1f8f48, 0 8px 22px rgba(0, 0, 0, .5); }
-.act.fix.can { background: #ff8a5a; box-shadow: 0 6px 0 #a03d18, 0 8px 22px rgba(0, 0, 0, .5); }
+.act.can { opacity: 1; color: #fff; background: linear-gradient(#5a9ef0, var(--own)); box-shadow: 0 6px 0 var(--low), 0 8px 22px rgba(0, 0, 0, .5); animation: ready .35s ease-in-out infinite alternate; }
 .act:active, .act.can:active { transform: translateY(5px) scale(.96); animation: none; box-shadow: none; }
 @keyframes pops { from { opacity: 0; scale: .2; } }
 @keyframes shouts { 0% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; transform: scale(1.12); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }

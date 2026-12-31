@@ -73,8 +73,8 @@ export interface ArenaSave {
   size?: ArenaSize;
   /** The size it may grow to, chosen before it is built; missing: the largest. */
   most?: ArenaSize;
-  /** Decks that are not won: they are lent, to play it only. */
-  lent?: DeckId[];
+  /** Of a thrown one: the level it is played at; its decks were won there, or at a harder one. */
+  level?: "easy" | "normal" | "hard";
   /** 0 to 100. */
   shine: number;
   complete: boolean;

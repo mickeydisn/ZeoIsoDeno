@@ -9,7 +9,7 @@ import { ArenaGrowing } from "../web/js/decks/ground.ts";
 import type { DeckId, EffectId } from "../web/js/decks/types.ts";
 import type { Kits } from "../web/js/fire/stage.ts";
 import { Contest, type Pressed } from "../web/js/grand/contest.ts";
-import { PARTY } from "../web/js/grand/gifts.ts";
+import { PARTY } from "../web/js/feast/parade.ts";
 import { saysOfEnd } from "../web/js/grand/ending.ts";
 import { mergeLight } from "../web/js/grand/light.ts";
 import { clockOf, gaugesOf } from "../web/js/grand/panel.ts";
@@ -31,7 +31,7 @@ async function arena(decks: DeckId[], seed: number): Promise<Packed> {
   const draw = own.drawings(Object.assign({}, ...await Promise.all(decks.map(async (d) => (await deckPack(d, `${CONFIG}/asset-voxel-building-kit`)).kits as Kits))), 0.0015);
   let n = seed;
   fill(own, () => (n = (n * 48271 + 1) % 2147483647) / 2147483647, draw);
-  return packArena(own.stage(draw), seed, "medium", own.decks).packed;
+  return packArena(own.stage(draw, true), seed, "medium", own.decks).packed;
 }
 // four games; three with deliveries and fire; three without them
 const SETS: DeckId[][] = [["barrows", "fire1", "haul4", "feast1"], ["reed_fishers", "haul6", "fire6"], ["camp", "feast3", "coast_salters"]];
@@ -173,7 +173,7 @@ Deno.test("the games that are no fight help: a shield for a fire, a weapon for a
   c.parade.guests = PARTY, c.did("feast", "guest", c.hero), assert(own.whole > 100);
   // (the arrow: a heart when life is low, else what was chosen, else what is to be done)
   c.step(DT, STILL), assertEquals(c.goals.find((g) => g.id === c.aim!.id)!.main, true);
-  c.chosen = "orders", c.step(DT, STILL), assertEquals(c.aim!.id, "orders");
+  c.chosen = "haul", c.step(DT, STILL), assertEquals(c.aim!.id, "orders");
   own.life = 10;
   for (let i = 0; i < 20 && !c.over; i++) own.life = 10, c.step(DT, STILL);
   assertEquals(c.aim!.id, "heart");
@@ -354,8 +354,8 @@ Deno.test("one light: the lamps point by point, the strongest of the rest tile b
 });
 
 Deno.test("the gauges and the card: one gauge a game, why it ended in simple words", () => {
-  const c = night(maps[0]), gauges = gaugesOf(c.goals, c.aim?.game ?? undefined);
-  assertEquals(gauges.length, new Set(c.goals.map((g) => g.game)).size);
+  const c = night(maps[0]), gauges = gaugesOf(c.goals, c.aim?.look);
+  assertEquals(gauges.length, new Set(c.goals.map((g) => g.look)).size);
   assertEquals(gauges.filter((g) => g.aimed).length, 1);
   assertEquals([clockOf(241), clockOf(59.2), clockOf(0)], ["4:01", "1:00", "0:00"]);
   const goals = c.goals;

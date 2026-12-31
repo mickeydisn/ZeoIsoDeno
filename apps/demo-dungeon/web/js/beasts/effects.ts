@@ -4,6 +4,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { GAME_SIGNS } from "../decks/signs.ts";
 import { type Boost, BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { grown } from "../pack.ts";
 import { CHARGED } from "./hero.ts";
@@ -46,8 +47,8 @@ export class Cubes {
   private turn = new THREE.Quaternion();
   private m = new THREE.Matrix4();
 
-  constructor(material: THREE.Material) {
-    this.mesh = new THREE.InstancedMesh(CUBE, material, MOST);
+  constructor(material: THREE.Material, private most = MOST) {
+    this.mesh = new THREE.InstancedMesh(CUBE, material, most);
     // (the colours are there from the first picture: the material is made with them)
     this.mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     this.mesh.frustumCulled = false;
@@ -57,7 +58,7 @@ export class Cubes {
     this.n = 0;
   }
   add(x: number, y: number, z: number, w: number, tall: number, color: THREE.Color, angle = 0): void {
-    if (this.n >= MOST) return;
+    if (this.n >= this.most) return;
     this.m.compose(this.at.set(x, y, z), angle ? this.turn.setFromAxisAngle(Z, angle) : FLAT, this.size.set(w, w, tall));
     this.mesh.setMatrixAt(this.n, this.m);
     this.mesh.setColorAt(this.n++, color);
@@ -87,6 +88,8 @@ export class Effects {
   private pale = new THREE.Color("#eaf6ff");
   private red = new THREE.Color(RED);
   private gold = new THREE.Color("#ffe14d");
+  /** What is to be done, in the colour of the game. */
+  private own = new THREE.Color(GAME_SIGNS.dungeon.color);
   private named = new Map<string, THREE.Color>();
   private color(hex: string): THREE.Color {
     const had = this.named.get(hex) ?? new THREE.Color(hex);
@@ -95,8 +98,7 @@ export class Effects {
   }
   private tints = Object.fromEntries(Object.entries(BOOSTS).map(([b, c]) => [b, new THREE.Color(c)])) as Record<Boost, THREE.Color>;
 
-  /** `lent`: of an arena, where the one arrow is not drawn here. */
-  constructor(private lent?: Lent) {
+  constructor(lent?: Lent) {
     this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
     this.light = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.72, depthWrite: false }));
     this.group.add(this.solid.mesh, this.light.mesh);
@@ -156,12 +158,6 @@ export class Effects {
           light.add(prey.x + Math.cos(a) * r, prey.y + Math.sin(a) * r, prey.z + 0.15 + 0.5 * k, 0.07 + 0.08 * k, 0.07 + 0.08 * k, full ? this.gold : this.pale, a);
         }
       }
-      // the nearest seal is pointed at, then the boss
-      const goals = won || this.lent ? [] : (shut.length ? shut : beasts.filter((b) => b.role === "boss" && b.life > 0)).map((s) => ({ x: s.x, y: s.y, near: Math.hypot(s.x - prey.x, s.y - prey.y) }));
-      if (goals.length) {
-        const to = goals.reduce((a, b) => b.near < a.near ? b : a), a = Math.atan2(to.y - prey.y, to.x - prey.x), c = Math.cos(a), s = Math.sin(a), beat = 0.08 * Math.sin(time * 6);
-        if (to.near > 5) for (const [u, v] of [[1.5, 0], [1.3, 0.15], [1.3, -0.15], [1.1, 0.3], [1.1, -0.3]]) light.add(prey.x + c * (u + beat) - s * v, prey.y + s * (u + beat) + c * v, prey.z + 0.12, 0.16, 0.06, this.gold, a);
-      }
     }
     solid.end(), light.end();
   }
@@ -170,11 +166,11 @@ export class Effects {
     const { light } = this, r = s.kind === "altar" ? ALTAR.reach : s.kind === "camp" ? 1.6 : 0.95, n = Math.round(r * 14), beat = 0.5 + 0.5 * Math.sin(time * 4);
     for (let i = 0; i < n; i++) {
       const a = i / n * 2 * Math.PI, on = i / n < (s.kind === "run" && s.waves ? s.left * 0.25 : s.share);
-      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.06, on ? 0.26 : 0.15, on ? 0.12 : 0.04, on ? this.gold : this.pale, a);
+      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.06, on ? 0.26 : 0.15, on ? 0.12 : 0.04, on ? this.own : this.pale, a);
     }
     // over the head of the elite, over the ground elsewhere
     const low = s.kind === "elite" ? 1.9 : 0.7;
-    for (let i = 0; i < 9; i++) light.add(s.x, s.y, s.z + low + i * 0.3, (0.2 - i * 0.016) * (0.8 + 0.3 * beat), 0.2, this.gold, time * 2 + i * 0.5);
+    for (let i = 0; i < 9; i++) light.add(s.x, s.y, s.z + low + i * 0.3, (0.2 - i * 0.016) * (0.8 + 0.3 * beat), 0.2, this.own, time * 2 + i * 0.5);
     // the altar itself
     if (s.kind === "altar") for (let i = 0; i < 3; i++) this.solid.add(s.x, s.y, s.z + 0.1 + i * 0.17, 0.9 - i * 0.22, 0.17, this.low, i % 2 ? Math.PI / 4 : 0);
   }
@@ -183,7 +179,7 @@ export class Effects {
     const n = seals * 5;
     for (let i = 0; i < n; i++) {
       const a = time * 0.35 + i / n * 2 * Math.PI, x = b.x + Math.cos(a) * 1.25, y = b.y + Math.sin(a) * 1.25;
-      for (let k = 0; k < 7; k++) this.light.add(x, y, b.z + 0.1 + k * 0.28, 0.13, 0.24, k === 6 ? this.pale : this.gold, a);
+      for (let k = 0; k < 7; k++) this.light.add(x, y, b.z + 0.1 + k * 0.28, 0.13, 0.24, k === 6 ? this.pale : this.own, a);
     }
   }
   /** A blow that landed: a star of cubes that opens, and what it took, which rises. All along the screen. */

@@ -19,7 +19,7 @@ export const LINKS: Record<number, string> = {
 /** The title of the card and why, in simple words. `life`: 0 to 1; `clock`: seconds of night left. */
 export function saysOfEnd(sum: Pick<Sum, "won" | "goals">, life: number, clock: number): [string, string] {
   if (sum.won) return sum.goals.every((g) => g.done || !g.main) ? ["Tout est fait !", "Ton arène est sauvée."] : ["Le jour se lève", "Tu as fait au moins la moitié de chaque objectif."];
-  if (life <= 0) return ["Tu es tombé", "Quand ta vie baisse, suis la flèche rouge : elle mène à un cœur."];
+  if (life <= 0) return ["Tu es tombé", "Quand ta vie baisse, suis les flèches rouges : elles mènent à un cœur."];
   if (clock <= 0) return ["Le jour se lève", "Il faut au moins la moitié de chaque objectif."];
   return ["L’arène a brûlé", "Plus de la moitié des maisons sont en cendres."];
 }

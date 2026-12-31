@@ -12,9 +12,13 @@ import { chance } from "../shared/chance.ts";
 import { GRUMPS } from "./places.ts";
 import { CART, HOT, TRACKS } from "./rules.ts";
 import { middle } from "../beasts/field.ts";
+import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
 
-/** The colours that say something: a door to wake, the square, who hides, who sends to bed. The menus say the same. */
-export const HUES = { door: "#ffd23c", square: "#ff9a3c", shy: "#8fe3ff", gift: "#ff8ac6", grump: "#ff5a4d", red: "#ff4d4d", blue: "#4da3ff", carpet: "#7dfff0", band: "#ffd23c", cart: "#ff8ac6", lit: "#c79bff", track: "#f4ecd2" };
+
+/** The colours that say something: that of the game for who is to be brought and where, gold for what helps, red for who sends to bed. The menus say the same. */
+export const HUES = { door: LOOKS.feast, square: LOOKS.feast, shy: LOOKS.feast, gift: "#ffc94a", grump: "#ff5a4d", red: "#ff4d4d", blue: "#4da3ff", carpet: "#7dfff0", band: "#ffc94a", cart: "#ffc94a", lit: "#c79bff", track: "#f4ecd2" };
+/** Tiles from which a door shows its ring, in an arena. */
+const NEARBY = 9;
 /** The two colours of the ball: each with its own mark, a disc and a triangle. */
 const BALL = [{ hue: HUES.red, sign: [".##.", "####", "####", ".##."] }, { hue: HUES.blue, sign: ["..#..", ".###.", "#####"] }];
 const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ff9a3c"];
@@ -34,8 +38,9 @@ export class Carnival {
   private named = new Map<string, THREE.Color>();
   private lit = 0;
   private was = 0;
-  private path: { x: number; y: number }[] = [];
-  private to = HUES.door;
+  private to: Sought | null = null;
+  /** Not where another one leads (grand/view.ts). */
+  private guide: Guide | null;
   private posts: { x: number; y: number; z: number }[] = [];
 
   constructor(readonly parade: Parade, private born: number, private lent?: Lent) {
@@ -43,6 +48,7 @@ export class Carnival {
     this.bright = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false }));
     this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }));
     const { grid: g, square: s, ground } = parade;
+    this.guide = lent ? null : new Guide(g, ground);
     this.light = new THREE.DataTexture(new Uint8Array(g.w * g.h), g.w, g.h, THREE.LuminanceFormat);
     this.light.magFilter = this.light.minFilter = THREE.LinearFilter, this.light.unpackAlignment = 1, this.light.needsUpdate = true;
     for (let i = 0; i < 8; i++) {
@@ -51,6 +57,7 @@ export class Carnival {
     }
     this.bright.mesh.renderOrder = 3, this.beacons.mesh.renderOrder = 8;
     this.group.add(this.crowd.group, this.solid.mesh, this.bright.mesh, this.beacons.mesh);
+    if (this.guide) this.group.add(this.guide.group);
   }
   private color(hex: string): THREE.Color {
     const had = this.named.get(hex) ?? new THREE.Color(hex);
@@ -61,16 +68,16 @@ export class Carnival {
   draw(clock: number): void {
     const { parade: p, crowd, solid, bright, beacons } = this, { time, hero } = p, dt = time - this.was;
     this.was = time;
-    for (const c of [crowd, solid, bright, beacons]) c.start();
+    for (const c of [crowd, solid, bright, beacons, this.guide]) c?.start();
     if (clock >= this.born) {
       if ((this.lit -= Math.abs(dt)) <= 0) {
         this.lit = 0.1, this.glow();
-        const next = this.lent ? null : p.next();
-        this.path = next ? p.way(next.field) : [], this.to = next?.to ? HUES.door : HUES.square;
+        const next = this.lent ? null : p.next(), at = next?.to ?? p.square;
+        this.to = next && { look: "feast", ...(next.to ? {} : { what: "home" as const }), x: at.x, y: at.y, z: at.z };
       }
       this.fire(), this.lanterns();
       for (const d of p.homes) this.home(d);
-      if (hero && !p.over) this.lent || this.ways(), this.nooks();
+      if (hero && !p.over) this.to && this.guide?.lead(hero, this.to, time), this.nooks();
       this.people();
       p.grumps.forEach((g, i) => this.grump(g, i % 2 === 1 && !!g.leads));
       for (const f of p.flashes) this.flash(f);
@@ -82,7 +89,7 @@ export class Carnival {
       if (hero) this.drum();
       if (p.won) this.fireworks();
     }
-    for (const c of [crowd, solid, bright, beacons]) c.end();
+    for (const c of [crowd, solid, bright, beacons, this.guide]) c?.end();
   }
 
   /** The light by night: the square, the more the more guests; the houses that are up; the lanterns of the line. */
@@ -120,7 +127,7 @@ export class Carnival {
       const u = (time * (0.8 + 0.5 * chance(i, 3)) + chance(i, 1)) % 1, a = chance(i, 2) * 6.283 + time, r = 0.3 * (1 - u) * big;
       bright.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.3 + u * 1.7 * big, 0.34 * (1 - u) * big, 0.34 * (1 - u) * big, this.color(u < 0.3 ? "#ffe14d" : u < 0.65 ? "#ff9a2e" : "#ff5a2e"), i + time);
     }
-    this.ring(this.beacons, s.x, s.y, s.z, SQUARE, 44, this.parade.line.length ? 0.15 + 0.04 * Math.sin(time * 6) : 0.09, this.color(HUES.square), time * 0.2);
+    if (!this.lent || this.parade.line.length) this.ring(this.beacons, s.x, s.y, s.z, SQUARE, 44, this.parade.line.length ? 0.15 + 0.04 * Math.sin(time * 6) : 0.09, this.color(HUES.square), time * 0.2);
   }
   /** Posts about the square, and lamps on strings between them; they light up with the guests. */
   private lanterns(): void {
@@ -147,20 +154,11 @@ export class Carnival {
     }
     if (d.folk && !over) {
       const k = 0.92 + 0.05 * Math.sin(time * 4 + n), c = this.color(HUES.door);
-      if (hero) this.ring(this.beacons, d.x, d.y, d.z, (PAD - 0.5) * k * 0.62, 18, 0.12, rule === "ball" ? this.color(BALL[d.colour].hue) : c, time * 0.6);
+      if (hero && (!this.lent || Math.hypot(d.x - hero.x, d.y - hero.y) < NEARBY)) this.ring(this.beacons, d.x, d.y, d.z, (PAD - 0.5) * k * 0.62, 18, 0.12, rule === "ball" ? this.color(BALL[d.colour].hue) : c, time * 0.6);
       for (let i = 0; i < 2; i++) { const u = (time * 0.35 + i / 2 + chance(n, 5)) % 1; this.sign(this.bright, SIGNS.z, d.roof.x + u * 0.8, d.roof.y - u * 0.3, d.roof.z + 0.2 + u * 1.5, 0.1 * Math.sin(u * Math.PI), this.color("#cfdcff")); }
     } else if (d.awake && d.since < 5) for (let i = 0; i < 3; i++) {
       const u = (d.since * 0.5 + i / 3) % 1;
       this.sign(this.bright, SIGNS.note, d.roof.x + (i - 1) * 0.9, d.roof.y - (i - 1) * 0.5, d.roof.z + 0.1 + u * 1.8, 0.11 * Math.sin(u * Math.PI) * Math.min(1, (5 - d.since) / 2), this.color(PARTY[i]));
-    }
-  }
-
-  /** Arrows on the ground to what comes next. */
-  private ways(): void {
-    const { path, bright, parade: { time, ground } } = this, c = this.color(this.to), run = time * 6 % 4;
-    for (let i = run + 2; i < path.length - 1; i += 4) {
-      const k = Math.floor(i), p = path[k], q = path[k + 1], u = i - k, a = Math.atan2(q.y - p.y, q.x - p.x), x = p.x + (q.x - p.x) * u, y = p.y + (q.y - p.y) * u, z = ground(x, y) + 0.09, cs = Math.cos(a), sn = Math.sin(a), size = 0.27 * Math.min(1, (i - 1.6) / 2, (path.length - i) / 2);
-      for (const [f, v] of [[0.28, 0], [0.09, 0.2], [0.09, -0.2], [-0.1, 0.4], [-0.1, -0.4]]) bright.add(x + cs * f - sn * v, y + sn * f + cs * v, z, size, 0.05, c, a);
     }
   }
 
@@ -334,6 +332,6 @@ export class Carnival {
 
   dispose(): void {
     this.light.dispose(), this.crowd.dispose();
-    for (const c of [this.solid, this.bright, this.beacons]) c.dispose();
+    for (const c of [this.solid, this.bright, this.beacons, this.guide]) c?.dispose();
   }
 }

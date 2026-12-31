@@ -5,20 +5,16 @@
 .dawn[hidden] { display: none; }
 .dawn.soon { color: #ff7a6a; }
 .aims { display: flex; flex-wrap: wrap; gap: 5px; }
-.asked, .helps { display: contents; }
+.asked { display: contents; }
 /* a goal: filled as it is done; a press leads there */
 .aim { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 32px; padding: 0 9px 0 7px; border-radius: 12px; pointer-events: auto; font-size: 14px; white-space: nowrap; color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--sign) 42%, transparent) var(--had), transparent 0), var(--panel); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14); }
 .aim > .glyph { width: 18px; height: 18px; color: var(--sign); }
-/* (the names were told before the night) */
-.aim > span { display: none; }
 .aim b { font-variant-numeric: tabular-nums; }
-.aim .gives { display: grid; padding-left: 6px; border-left: 2px solid rgba(255, 255, 255, .2); }
-.aim .gives .glyph { width: 16px; height: 16px; }
 .aim.aimed { box-shadow: inset 0 0 0 3px var(--sign); }
 .aim.chosen { box-shadow: inset 0 0 0 3px #fff; }
 .aim.done { opacity: .6; }
 .way { padding: 3px 12px 4px; border-radius: 11px; background: var(--panel); color: var(--sign); font-size: 14px; font-weight: 800; }
-.way:empty { display: none; }
+.way:empty, .way[hidden] { display: none; }
 /* what was just won */
 .gains { position: absolute; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .gains b { color: var(--sign); font-size: 25px; font-weight: 900; text-shadow: 0 2px 0 #17151f, 0 0 8px #000; animation: gain 1.8s both; }
@@ -38,9 +34,11 @@
 .grand-hud .blow small { color: inherit; font-size: 13px; font-weight: 800; }
 .grand-hud .blow .glyph { width: 38px; height: 38px; }
 .grand-hud .blow.roll .glyph { width: 28px; height: 28px; }
-.grand-hud .blow[data-does="water"] { background: linear-gradient(#3f8fe0, #1f528f); }
-.grand-hud .blow[data-does="take"] { background: #ffd23c; color: #1d1d1f; }
-.grand-hud .blow[data-does="put"] { background: #5dff8f; color: #1d1d1f; }
+/* the colour of the game whose gesture it is */
+.grand-hud .blow[data-does="strike"] { background: linear-gradient(var(--dungeon), #3f3070); }
+.grand-hud .blow[data-does="throw"] { background: linear-gradient(var(--mission), #17522f); }
+.grand-hud .blow[data-does="water"] { background: linear-gradient(var(--fire), #7f2c0e); }
+.grand-hud .blow:is([data-does="take"], [data-does="put"], [data-does="fix"]) { background: linear-gradient(var(--haul), #173f73); }
 /* before the night: what is to be done, and what helps */
 .intro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; overflow: auto; pointer-events: auto; background: rgba(10, 9, 14, .6); }
 .intro[hidden] { display: none; }

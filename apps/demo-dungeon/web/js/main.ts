@@ -54,12 +54,12 @@ const before = (): Room => innerWidth > innerHeight ? { top: 24, bottom: 24, rig
 const FEAST = 3300, PHOTO = 320;
 
 /** A thread that grows an arena: asked to open it, with the decks it is drawn with. */
-function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: string) => void): void {
+function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: string) => void, played = false): void {
   const own = maker = MAKERS.arena();
   const from = save.decks.map((id) => new URL(`api/deck/${id}.json`, document.baseURI).href);
   own.onerror = (e) => (console.error(e), failed(e.message));
   own.onmessage = ({ data }: MessageEvent<ArenaTold>) => told(data);
-  own.postMessage({ open: { save: { seed: save.seed, relief: save.relief, decks: save.decks, pieces: save.pieces, blocks: save.blocks, size: save.size, most: save.most }, from } } satisfies ArenaAsk);
+  own.postMessage({ open: { save: { seed: save.seed, relief: save.relief, decks: save.decks, pieces: save.pieces, blocks: save.blocks, size: save.size, most: save.most }, from, played } } satisfies ArenaAsk);
 }
 /** The arena being built is opened. */
 function arena(save: ArenaSave): void {
@@ -93,7 +93,7 @@ function playArena(save: ArenaSave, level: Level): void {
     } catch (e) {
       console.error(e), failed((e as Error).message);
     }
-  }, failed);
+  }, failed, true);
 }
 
 const ui: Ui = new Ui(byId("ui"), {

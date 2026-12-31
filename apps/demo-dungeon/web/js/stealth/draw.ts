@@ -7,6 +7,7 @@ import { Figure, type Posed } from "../beasts/figure.ts";
 import { middle } from "../beasts/field.ts";
 import { loop } from "../beasts/tools.ts";
 import { grown } from "../pack.ts";
+import { Guide, LOOKS } from "../shared/guide.ts";
 import { PEBBLE, RUN, SCENT, SENSES } from "./guards.ts";
 import { Lines } from "./lines.ts";
 import type { Spell } from "./tools.ts";
@@ -15,8 +16,8 @@ import { type Keeper, SAFE, type Watch } from "./watch.ts";
 
 /** Radians between two rays; the corners there may be. */
 const RAYS = 0.02, MOST = 12000;
-/** How high the light over a thing to take goes, tiles, and over the way out. */
-const TALL = 5.5, OUT = 7;
+/** Tiles from which the ring of a thing to take shows, in an arena. */
+const NEARBY = 9;
 const WARM = "#ffd23c", RED = "#ff4a3a", GOLD = "#ffe14d";
 
 // aLook: how far along its reach, where the far part begins, how sure it is, how strong it shows
@@ -97,16 +98,16 @@ export class Patrol {
   private named = new Map<string, THREE.Color>();
   private was = 0;
   private lines: Lines;
-  /** What is to be reached, seen over and through all. */
-  private beacons: Cubes;
+  /** To what is to be reached; not where another one leads (grand/view.ts). */
+  private guide: Guide | null;
 
   /** `born`: when, on the clock of the place, they appear. */
   constructor(readonly watch: Watch, private born: number, private lent?: Lent) {
     this.solid = lent ? lend(lent.solid) : new Cubes(new THREE.MeshLambertMaterial());
     this.light = lent ? lend(lent.bright) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }));
-    this.beacons = lent ? lend(lent.beacons) : new Cubes(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }));
+    this.guide = lent ? null : new Guide(watch.grid, watch.ground);
     this.lines = new Lines(watch);
-    this.beacons.mesh.renderOrder = 8;
+    if (this.guide) this.group.add(this.guide.group);
     this.light.mesh.renderOrder = 3;
     const glow = new THREE.Color();
     this.beasts = watch.keepers.flatMap((k) => {
@@ -119,7 +120,7 @@ export class Patrol {
       const posed = { x: k.x, y: k.y, z: k.z, lift: 0, role: "hunter" as const, emoji: "", said: 0 };
       this.heads.push({ k, posed, bubble: new Bubble(posed, 1.6) });
     }
-    this.group.add(this.lines.group, this.beacons.mesh, this.cones.mesh, ...this.beasts.flatMap((b) => [b.figure.body, b.bubble.sprite]), ...this.heads.map((b) => b.bubble.sprite), this.solid.mesh, this.light.mesh);
+    this.group.add(this.lines.group, this.cones.mesh, ...this.beasts.flatMap((b) => [b.figure.body, b.bubble.sprite]), ...this.heads.map((b) => b.bubble.sprite), this.solid.mesh, this.light.mesh);
   }
   private color(hex: string): THREE.Color {
     const had = this.named.get(hex) ?? new THREE.Color(hex);
@@ -141,24 +142,18 @@ export class Patrol {
     this.cones.mesh.visible = this.lines.group.visible = here > 0;
     if (here > 0) this.cones.draw(w, here), this.lines.update();
 
-    solid.start(), light.start(), this.beacons.start();
+    solid.start(), light.start(), this.guide?.start();
     if (here > 0) this.things(w, grown(here)), this.twist(w, grown(here));
-    solid.end(), light.end(), this.beacons.end();
+    solid.end(), light.end(), this.guide?.end();
   }
 
   private things(w: Watch, up: number): void {
-    const { solid, light } = this, { hero, time } = w, wood = this.color("#6b4a30"), dark = this.color("#3a3f4a"), gold = this.color(GOLD), pale = this.color("#eaf6ff");
+    const { solid, light } = this, { hero, time } = w, wood = this.color("#6b4a30"), dark = this.color("#3a3f4a"), pale = this.color("#eaf6ff");
     const ring = (x: number, y: number, z: number, r: number, n: number, size: number, c: THREE.Color, share = 1, spin = 0) => {
       for (let i = 0; i < n * share; i++) {
         const a = spin + i / n * 2 * Math.PI;
         light.add(x + Math.cos(a) * r, y + Math.sin(a) * r, z + 0.09, size, 0.04, c, a);
       }
-    };
-    // a tall light with a stone that turns on top of it
-    const beacon = (x: number, y: number, z: number, tall: number, c: THREE.Color, white: THREE.Color) => {
-      const h = tall * up, top = z + h + 0.5 + 0.12 * Math.sin(time * 2.5);
-      this.beacons.add(x, y, z + h / 2, 0.44, h, c), this.beacons.add(x, y, z + h / 2, 0.16, h, white);
-      this.beacons.add(x, y, top, 0.85, 0.85, c, time * 1.6), this.beacons.add(x, y, top, 0.6, 0.6, c, time * 1.6), this.beacons.add(x, y, top, 0.34, 0.34, white, time * 1.6);
     };
     for (const l of w.lamps) {
       const z = w.ground(l.x, l.y);
@@ -172,14 +167,18 @@ export class Patrol {
       if (k.blind > 0 || k.asleep) continue;
       light.add(k.x + c * 0.44, k.y + s * 0.44, k.z + 1.06 * up, 0.14, 0.14 * up, hot, k.look), light.add(k.x, k.y, k.z + 1.32 * up, 0.16, 0.12 * up, hot, k.look);
     }
-    const tint = this.color(w.post.tint);
+    const tint = this.color(w.post.tint), own = this.color(LOOKS.mission), near = (o: { x: number; y: number }) => hero ? Math.hypot(o.x - hero.x, o.y - hero.y) : 0;
+    // the nearest thing to take, then the way out: arrows and a large sign; a small one over the other things
+    const left = w.loot.filter((l) => l.got < 1), over = w.won || w.dead, to = !hero || over ? null : left.length ? left.reduce((a, b) => near(b) < near(a) ? b : a) : { ...w.way, z: w.ground(w.way.x, w.way.y) };
+    if (this.guide && hero && to) this.guide.lead(hero, { look: "mission", ...(left.length ? {} : { what: "out" }), x: to.x, y: to.y, z: to.z }, time);
     for (const l of w.loot) {
       if (l.got >= 1) continue;
       const a = time * 1.2, h = l.z + 0.36 + 0.06 * Math.sin(time * 3);
       solid.add(l.x, l.y, h, 0.52 * up, 0.44 * up, tint, a), solid.add(l.x, l.y, h + 0.26 * up, 0.36 * up, 0.1 * up, wood, a);
-      ring(l.x, l.y, l.z, 0.62, 14, 0.1, tint, 1, time);
-      if (l.got > 0) ring(l.x, l.y, l.z, 0.85, 24, 0.16, gold, l.got);
-      beacon(l.x, l.y, l.z, TALL, tint, pale);
+      // (in an arena the ring shows once one is near)
+      if (!this.lent || near(l) < NEARBY) ring(l.x, l.y, l.z, 0.62, 14, 0.1, own, 1, time);
+      if (l.got > 0) ring(l.x, l.y, l.z, 0.85, 24, 0.16, pale, l.got);
+      if (l !== to) this.guide?.sign({ look: "mission", x: l.x, y: l.y, z: l.z }, time);
     }
     for (const d of w.darts) {
       solid.add(d.x, d.y, d.h, 0.2, 0.2, dark, d.age * 9), light.add(d.x, d.y, d.h, 0.3, 0.3, this.color(d.net ? "#d8d2c0" : RED), -d.age * 9);
@@ -203,17 +202,7 @@ export class Patrol {
     if (w.spell) this.spell(w, w.spell, ring);
     if (hero.marked > 0) ring(hero.x, hero.y, z, 0.8, 16, 0.14, this.color("#ffe6a0"), 1, -time * 3);
     if (hero.slow > 0) ring(hero.x, hero.y, z, 0.4, 8, 0.1, pale);
-    // to the nearest thing to take, then out
-    const left = w.loot.filter((l) => l.got < 1), goals = left.length ? left : [w.way];
-    if (!w.won && !w.dead && !this.lent) {
-      const near = (g: { x: number; y: number }) => Math.hypot(g.x - hero.x, g.y - hero.y), to = goals.reduce((a, b) => near(b) < near(a) ? b : a), a = Math.atan2(to.y - hero.y, to.x - hero.x), c = Math.cos(a), s = Math.sin(a);
-      if (near(to) > 2.5) for (const [u, v] of [[1, 0], [0.86, 0.12], [0.86, -0.12]]) light.add(hero.x + c * u - s * v, hero.y + s * u + c * v, z + 0.12, 0.12, 0.05, gold, a);
-    }
-    if (!left.length && !w.won) {
-      const o = w.way, h = w.ground(o.x, o.y);
-      ring(o.x, o.y, h, 1.4, 26, 0.18, gold, 1, time);
-      beacon(o.x, o.y, h, OUT, gold, pale);
-    }
+    if (!left.length && !w.won && !this.lent) ring(w.way.x, w.way.y, w.ground(w.way.x, w.way.y), 1.4, 26, 0.18, own, 1, time);
     if (hero.struck < SAFE && !w.dead) ring(hero.x, hero.y, z, 0.55, 12, 0.1, this.color(RED), 1 - hero.struck / SAFE, time * 4);
   }
   /** What a tool left on the ground: how far it works, and in cubes what it is. */
@@ -278,6 +267,6 @@ export class Patrol {
   dispose(): void {
     for (const b of this.beasts) b.figure.dispose(), b.bubble.dispose();
     for (const b of this.heads) b.bubble.dispose();
-    this.cones.dispose(), this.beacons.dispose(), this.lines.dispose(), this.solid.dispose(), this.light.dispose();
+    this.cones.dispose(), this.guide?.dispose(), this.lines.dispose(), this.solid.dispose(), this.light.dispose();
   }
 }

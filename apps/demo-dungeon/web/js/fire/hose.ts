@@ -52,7 +52,7 @@ export function act(w: Blaze, dt: number, input: Asked): void {
     dx = (held.x - hero.x) / d, dy = (held.y - hero.y) / d, wants = false;
   }
   if (input.stays) dx = dy = 0;
-  if (wants && hero.water <= 0 && !hero.dry) hero.dry = true, w.tell("Plus d’eau : va à un puits (colonne bleue)");
+  if (wants && hero.water <= 0 && !hero.dry) hero.dry = true, w.tell("Plus d’eau : suis les flèches jusqu’au puits");
   if (wants && !stunned && hero.water > 0) {
     // the feet stay where they are: what moves is the jet
     hero.sprays = true, dx = dy = 0;
@@ -71,7 +71,7 @@ export function act(w: Blaze, dt: number, input: Asked): void {
   // the heat of what burns close by
   let hot = 0;
   for (const c of w.cells) if (c.state === "fire" && Math.abs(c.x - hero.x) < 1.5 && Math.abs(c.y - hero.y) < 1.5) hot += c.fire * Math.max(0, 1.5 - Math.hypot(c.x - hero.x, c.y - hero.y));
-  if (hot > 0.1 && !w.has("coat") && !w.has("freeze")) w.harm(Math.min(0.42, hot * 0.2) * dt);
+  if (hot > 0.1 && !w.has("coat") && !w.has("shield") && !w.has("freeze")) w.harm(Math.min(0.42, hot * 0.2) * dt);
   else if (hero.hurt > 1.5) hero.life = Math.min(1, hero.life + dt * 0.12);
   if (w.wells.some((w) => Math.hypot(w.x - hero.x, w.y - hero.y) < NEAR.well)) hero.water = Math.min(hero.holds, hero.water + dt / JET.fills), hero.dry = false;
   for (const s of w.switches) {

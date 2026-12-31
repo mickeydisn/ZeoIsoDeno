@@ -5,6 +5,7 @@
  * one large button that takes, leaves or mends.
  */
 import { h } from "../../../../../libs/web/dom.ts";
+import { BOOST_NAMES } from "../beasts/names.ts";
 import type { Book } from "./book.ts";
 import { MARKS } from "./draw.ts";
 import { type Act, type Kind, type Round, type Site } from "./round.ts";
@@ -59,7 +60,7 @@ export class HaulPanel {
     this.clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, this.clock.classList.toggle("low", left <= 10);
     this.write(this.steps, `${r.done}`, () => r.tasks.map((_, i) => h("i", { class: i < r.done ? "done" : i === r.done ? "now" : "" })));
 
-    if (r.prize.at > this.told.prize) this.told.prize = r.prize.at, this.shouts("great", h("b", {}, r.prize.says), h("span", {}, `+${r.prize.points}${r.prize.seconds ? `   +${r.prize.seconds} s` : ""}`));
+    if (r.prize.at > this.told.prize) this.told.prize = r.prize.at, this.shouts("great", h("b", {}, r.prize.says), h("span", {}, `+${r.prize.points}${r.prize.seconds ? `   +${r.prize.seconds} s` : ""}${r.won ? "" : `   ${BOOST_NAMES.speed} !`}`));
     else if (task && r.drops.length && this.told.task !== r.done && r.time - r.prize.at > 0.8) this.told.task = r.done, this.shouts("next", h("small", {}, r.done + 1 === r.count.goal ? "La dernière : points doublés !" : `Livraison ${r.done + 1} / ${r.count.goal}`), h("b", {}, SAYS[task.kind.kind](task.kind.n)));
 
     // one line: what, and where to
@@ -100,6 +101,8 @@ export class HaulPanel {
       if (act === "makes") face.style.setProperty("--done", `${r.makes!.done * 360}deg`);
       const [x, y] = seen(site.x, site.y, site.z + 2.1), px = Math.max(EDGE.side, Math.min(innerWidth - EDGE.side, x)), py = Math.max(Math.min(EDGE.top, innerHeight * 0.26), Math.min(innerHeight - Math.min(EDGE.bottom, innerHeight * 0.2), y)), off = Math.hypot(x - px, y - py) > 30;
       el.classList.toggle("off", off);
+      // (in sight, its sign is there already: the picture is for what one cannot see, a workshop, a choice)
+      el.hidden = !off && act !== "makes" && !r.choosing;
       el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
       (el.lastElementChild as HTMLElement).style.transform = off ? `rotate(${Math.atan2(y - py, x - px) - Math.PI / 2}rad) translateY(38px)` : "translateY(38px)";
     }

@@ -9,38 +9,41 @@ import { key } from "@iso-engine/game/roads/tileKeys.ts";
 
 type Made = Extract<GrowAnswer, { ok: true }>;
 /** Tiles there must be between two buildings, lines at most in each of the two directions, and tiles of narrow gap a line must widen. */
-const ROOM = 4, MOST = 7, WORTH = 3;
+export interface Room { room: number; most: number }
+const USUAL: Room = { room: 4, most: 7 }, WORTH = 3;
 /** Tiles a line goes aside from one row to the next, and what each costs. */
 const ASIDE = 4, BEND = 0.7;
 const WAY = /^Ground\d/, SOFT = /^(Ground\d|Grass|Plants|Grove)/;
 
-interface Tile { cell: GrowCell; up: number; closed: boolean; name: string }
+interface Tile { cell: GrowCell; up: number; closed: boolean; name: string; from: string }
 /** All that a step has on each tile, the last one is seen. */
 type Step = Map<string, Tile[]>;
 /** The tile doubled in each row, from the row `first`; `turned`: in each column. */
 interface Line { first: number; at: number[]; turned: boolean }
 
+export const widen = (steps: Made[], isThing: (name: string) => boolean): Made[] => drawnApart(steps, isThing).map((s) => s.made);
 
-export function widen(steps: Made[], isThing: (name: string) => boolean): Made[] {
+/** The same, with the tile each one was before ("x,y" to "x,y"). */
+export function drawnApart(steps: Made[], isThing: (name: string) => boolean, { room, most }: Room = USUAL): { made: Made; from: Map<string, string> }[] {
   let all = steps.map((m): Step => {
     const out: Step = new Map(), n = m.grown.length;
     [...m.grown, ...m.closed].forEach((cell, i) => {
       const k = key(cell[0], cell[1]);
-      out.set(k, [...out.get(k) ?? [], { cell, up: m.relief?.[i] ?? 0, closed: i >= n, name: m.names[cell[2]] }]);
+      out.set(k, [...out.get(k) ?? [], { cell, up: m.relief?.[i] ?? 0, closed: i >= n, name: m.names[cell[2]], from: k }]);
     });
     return out;
   });
   const done = [0, 0];
-  for (let k = 0; k < MOST * 2; k++) {
-    const turned = k % 2 === 1, line = done[+turned] < 0 ? null : narrowest(all.at(-1)!, turned);
+  for (let k = 0; k < most * 2; k++) {
+    const turned = k % 2 === 1, line = done[+turned] < 0 ? null : narrowest(all.at(-1)!, turned, room);
     if (!line) { done[+turned] = -1; continue; }
     all = all.map((s) => apart(s, line));
   }
-  return steps.map((m, i) => paved(m, all[i], isThing));
+  return steps.map((m, i) => ({ made: paved(m, all[i], isThing), from: new Map([...all[i]].map(([k, tiles]) => [k, tiles.at(-1)!.from])) }));
 }
 
 /** The line through the most narrow gaps; null: there is room everywhere. */
-function narrowest(step: Step, turned: boolean): Line | null {
+function narrowest(step: Step, turned: boolean, room: number): Line | null {
   const firm = (u: number, v: number) => { const t = step.get(turned ? key(v, u) : key(u, v)); return !!t && !SOFT.test(t.at(-1)!.name); };
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
   for (const k of step.keys()) {
@@ -52,7 +55,7 @@ function narrowest(step: Step, turned: boolean): Line | null {
   const want = solid.map((row) => {
     const out = new Array<number>(w).fill(0);
     for (let c = 0, from = -1; c < w; c++) if (row[c]) {
-      if (from >= 0 && c - from - 1 < ROOM) for (let i = from + 1; i < c; i++) out[i] = ROOM - (c - from - 1);
+      if (from >= 0 && c - from - 1 < room) for (let i = from + 1; i < c; i++) out[i] = room - (c - from - 1);
       from = c;
     }
     return out;

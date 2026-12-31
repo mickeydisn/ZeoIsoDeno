@@ -6,7 +6,9 @@ import { FIRE_QUARTERS, type QuarterId, STUFF, type Stuff } from "./fire/quarter
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { FOLK, type SealKind } from "./beasts/catalog.ts";
 import { boostName } from "./beasts/names.ts";
-import { giftName } from "./fire/gifts.ts";
+import { giftName, GIFTS as GIFT_KINDS } from "./fire/gifts.ts";
+import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
+import { LOOKS } from "./shared/guide.ts";
 import { HUES } from "./feast/draw.ts";
 import { GIFTS } from "./feast/parade.ts";
 import { FEAST_PLACES, type FeastId, GRUMPS } from "./feast/places.ts";
@@ -22,29 +24,32 @@ const HOW: Record<PlayedId, Line[]> = {
   dungeon: [
     ["sword", "Frappe. Garde appuyé pour un coup chargé"],
     ["roll", "Esquive au tout dernier moment : le monstre est sonné"],
-    ["seal", "Brise les sceaux, puis bats le boss. La flèche à tes pieds montre le chemin", "#b8a4ff"],
+    ["seal", "Brise les sceaux, puis bats le boss. Les flèches te mènent au plus proche", LOOKS.dungeon],
   ],
   mission: [
     ["eye", "Reste hors des faisceaux. Dans la partie pâle, accroupi, on ne te voit pas", "#58e07a"],
     ["sneak", "Accroupi : lent, mais silencieux"],
     ["stone", "Le bouton lance l’outil du lieu : chaque lieu a le sien"],
-    ["box", "À chaque objet pris, ils accélèrent", "#ffd23c"],
+    ["mission", "Suis les flèches jusqu’aux objets. À chaque objet pris, ils accélèrent", LOOKS.mission],
   ],
   fire: [
-    ["drop", "Garde appuyé près d’un feu : le jet vise tout seul. Remplis ta cuve aux puits bleus", "#5ab4ff"],
-    ["people", "Colonne orange : quelqu’un appelle. Ramène-le à la porte verte", "#ff9a3c"],
+    ["drop", "Garde appuyé près d’un feu : le jet vise tout seul. Remplis ta cuve aux puits", "#8fd8ff"],
+    ["people", "Quelqu’un appelle : va le chercher, ramène-le à la porte", LOOKS.fire],
     ["wave", "Barre jaune pleine : la grande vague éteint tout autour de toi", "#ffd23c"],
+    ["shield", "Un bâtiment sauvé te donne un bouclier contre la chaleur", GIFT_KINDS.shield.color],
     ["house", "Perdu si la moitié des maisons brûle, ou si trop d’habitants disparaissent", "#ff5a4d"],
     ["flame", "Baril rouge près d’un feu : arrose-le ou recule, il explose", "#ff5a4d"],
   ],
   haul: [
-    ["take", "Suis les flèches jaunes : prends les colis", MARKS.take],
-    ["put", "Suis les flèches vertes : pose-les", MARKS.put],
+    ["take", "Suis les flèches et prends les colis", MARKS.take],
+    ["put", "Puis va les poser", MARKS.put],
+    ["fast", "Une livraison finie te fait courir plus vite un moment", BOOSTS.speed],
     ["timer", "Chaque livraison te rend du temps. Sans traîner, les points montent jusqu’à ×5"],
   ],
   feast: [
-    ["house", "Cours devant une porte jaune : toute la maison se lève et te suit", HUES.door],
+    ["house", "Suis les flèches jusqu’à une porte : toute la maison se lève et te suit", HUES.door],
     ["feast", "Mène la file au feu de joie. Plus elle est longue, plus elle rapporte", HUES.square],
+    ["heart", "4 invités ramenés donnent un cœur : il protège ta file une fois", "#ff6a5d"],
     ["close", "Ne coupe pas ta propre file : ceux de derrière s’arrêtent. Repasse vite les chercher", HUES.grump],
   ],
 };
@@ -77,10 +82,10 @@ function own(p: Place, pick: Choice): Line[] {
 const line = ([sign, says, color]: Line): HTMLElement => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says));
 /** Of « La Grande Arène ». */
 export const howToGrand = (): HTMLElement => h("ul", { class: "how" }, ...([
-  ["arena", "Fais tes objectifs dans l’ordre que tu veux. Touche un objectif en haut : la flèche t’y mène"],
+  ["arena", "Fais tes objectifs dans l’ordre que tu veux. Chaque jeu garde sa couleur et ses flèches. Touche un signe en haut pour y aller"],
   ["sword", "Un seul bouton : il prend, pose, arrose ou frappe. Ton arme reste jusqu’à la suivante"],
   ["heart", "Les cœurs, les armes et les boucliers se ramassent près des bâtiments", "#ff6a5d"],
-  ["up", "Commandes : des armes. Feux éteints : un bouclier. Invités : plus de vie", "#ffc94a"],
+  ["up", "Commandes : une arme, ou de la vitesse. Feux éteints : un bouclier. 4 invités : plus de vie", "#ffc94a"],
   ["timer", "Enchaîne vite, et change de jeu : les points montent jusqu’à ×5"],
   ["skull", "Perdu sans vie, ou si la moitié des maisons brûle", "#ff6a5d"],
 ] as Line[]).map(line));
