@@ -15,6 +15,7 @@ import type { Cause } from "../know/outlook.ts";
 import type { Means } from "../lever/means.ts";
 import { WIDEST } from "../place/landConfig.ts";
 import { nearest } from "../see/atlas.ts";
+import { givesWay } from "./giveWay.ts";
 import { Hands } from "./hands.ts";
 import type { Outposts } from "./outposts.ts";
 import type { Act } from "./option.ts";
@@ -120,6 +121,18 @@ const hollow: Lever = function* (w) {
       run: () => now(!p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")),
     };
   }
+};
+
+/** No room near where it grows: the quarter there that serves the least gives its ground to those who pick it (giveWay.ts). */
+const yields: Lever = function* (w, { item }) {
+  const { b } = w, way = item && w.free() ? givesWay(b, item) : null;
+  if (way) yield {
+    key: `ground ${item}`,
+    what: `remplace ${b.p.def(way.q.build).name} n°${way.q.id} pour ${name(w, item!)}`,
+    on: `${way.q.id}`,
+    gauge: () => makersOf(b, item!).length,
+    run: way.run,
+  };
 };
 
 // ---------- 2. more of it ----------
@@ -232,7 +245,7 @@ const wider: Lever = function* ({ b }) {
 export const SCARCE: Record<Scarce, { name: string; ladder: [Lever[], Lever[], Lever[]] }> = {
   goods: { name: "matière", ladder: [[holders], [hands, answer], [patch]] },
   room: { name: "place en réserve", ladder: [[], [answer], [wider]] },
-  shop: { name: "place d'atelier", ladder: [[hollow], [answer], [wider]] },
+  shop: { name: "place d'atelier", ladder: [[hollow], [answer], [yields, wider]] },
   hands: { name: "bras", ladder: [[], [hands, answer], []] },
   beds: { name: "lits", ladder: [[], [answer], [wider]] },
   ground: { name: "terrain", ladder: [[hollow], [], [wider]] },
