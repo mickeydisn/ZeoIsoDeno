@@ -142,17 +142,23 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
   }) ?? null;
 }
 
+const ROOMS = new WeakMap<Point[], ReadonlySet<string>>();
+/** The tiles kept bare round one of them, kept while its cells are the same list. */
+function roomOf(cells: Point[]): ReadonlySet<string> {
+  let out = ROOMS.get(cells) as Set<string> | undefined;
+  if (out) return out;
+  ROOMS.set(cells, out = new Set());
+  for (const k of cells) for (let dx = -GROWTH_ROOM; dx <= GROWTH_ROOM; dx++) for (let dy = -GROWTH_ROOM; dy <= GROWTH_ROOM; dy++) out.add(tileKey(k.x + dx, k.y + dy));
+  return out;
+}
+
 let lastRoom: { cells: Point[][]; keys: ReadonlySet<string> } | null = null;
 /** The tiles kept bare round the growing buildings: worked out again only when one grows or moves. */
 function growthRoom(placed: readonly Placed[]): ReadonlySet<string> {
   const cells = placed.filter((q) => q.grow).map((q) => q.cells);
   if (lastRoom && lastRoom.cells.length === cells.length && cells.every((x, i) => x === lastRoom!.cells[i])) return lastRoom.keys;
   const keys = new Set<string>();
-  for (const list of cells) {
-    for (const k of list) {
-      for (let dx = -GROWTH_ROOM; dx <= GROWTH_ROOM; dx++) for (let dy = -GROWTH_ROOM; dy <= GROWTH_ROOM; dy++) keys.add(tileKey(k.x + dx, k.y + dy));
-    }
-  }
+  for (const list of cells) for (const k of roomOf(list)) keys.add(k);
   lastRoom = { cells, keys };
   return keys;
 }

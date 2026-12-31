@@ -12,7 +12,7 @@ import { holds } from "@iso-engine/game/mono/run.ts";
 import type { Mono, MonoLevel, MonoSignal, MonoStep, MonoTile, Side } from "@iso-engine/game/mono/types.ts";
 import { stockOf } from "@iso-engine/game/roads/roads.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { reduce } from "@iso-engine/game/state.ts";
+import { refusalOf } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, Stack, WorldView } from "@iso-engine/game/types.ts";
 import { follow, straightLine } from "../../paths/routing.ts";
 import type { GameSession } from "../../games/session.ts";
@@ -58,8 +58,8 @@ const WHY: Record<string, string> = {
 
 /** The words of the rules when they refuse this track, or "". */
 function refusal(st: GameState, rules: Rules, view: WorldView, steps: MonoStep[]): string {
-  const no = reduce(st, { type: "mono", op: "track", steps }, rules, view).events.find((e) => e.type === "refused");
-  return no?.type === "refused" ? no.text : "";
+  const no = refusalOf(st, { type: "mono", op: "track", steps }, rules, view);
+  return no?.text ?? "";
 }
 
 const KIND_NAMES = { block: "Feu de section", path: "Feu de trajet", remove: "Retirer un feu" };

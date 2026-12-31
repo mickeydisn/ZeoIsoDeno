@@ -34,8 +34,7 @@ export function startsOf(s: GameState, rules: Rules, post: Placed | null): Place
 }
 
 /** Where one walks: the paths and the courts of the quarters, as the graph of the city has them (graph.ts). */
-export function walkable(s: GameState): (k: string) => boolean {
-  const courts = courtTiles(s);
+export function walkable(s: GameState, courts: { has(k: string): boolean } = courtTiles(s)): (k: string) => boolean {
   return (k) => {
     const v = s.paths[k];
     return v ? !isBelt(v) : courts.has(k);
@@ -75,13 +74,33 @@ export function tradeWay(s: GameState, rules: Rules, post: Placed | null, villag
   let kept = known.get(s.paths);
   if (!kept) known.set(s.paths, kept = new Map());
   let way = kept.get(key);
-  if (way === undefined) kept.set(key, way = search(s, rules, startsOf(s, rules, post), door));
+  if (way === undefined) kept.set(key, way = searched(s, rules, post, door));
   return way;
 }
 
-function search(s: GameState, rules: Rules, list: Placed[], door: Point): TradeWay | null {
-  const open = walkable(s), back = new Map<string, Point | null>();
-  for (const p of spread(doorsOf(list, open), open, back)) {
+/** The last searches on these paths, with what they were made from: a building set elsewhere changes nothing of the way. */
+const made = new WeakMap<object, Map<string, { courts: ReadonlyMap<string, number>; doors: Point[]; way: TradeWay | null }>>();
+
+function searched(s: GameState, rules: Rules, post: Placed | null, door: Point): TradeWay | null {
+  const key = `${post?.id ?? "city"}:${door.x},${door.y}`, courts = courtTiles(s), open = walkable(s, courts), doors = doorsOf(startsOf(s, rules, post), open);
+  let of = made.get(s.paths);
+  if (!of) made.set(s.paths, of = new Map());
+  const old = of.get(key);
+  if (old && sameDoors(old.doors, doors) && sameTiles(old.courts, courts)) return old.way;
+  const way = search(s, rules, doors, open, door);
+  of.set(key, { courts, doors, way });
+  return way;
+}
+const sameDoors = (a: Point[], b: Point[]) => a.length === b.length && a.every((p, i) => p.x === b[i].x && p.y === b[i].y);
+function sameTiles(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean {
+  if (a.size !== b.size) return false;
+  for (const k of a.keys()) if (!b.has(k)) return false;
+  return true;
+}
+
+function search(s: GameState, rules: Rules, from: Point[], open: (k: string) => boolean, door: Point): TradeWay | null {
+  const back = new Map<string, Point | null>();
+  for (const p of spread(from, open, back)) {
     if (Math.max(Math.abs(p.x - door.x), Math.abs(p.y - door.y)) > REACH) continue;
     const points: Point[] = [];
     for (let at: Point | null = p; at; at = back.get(tileKey(at.x, at.y)) ?? null) points.unshift(at);

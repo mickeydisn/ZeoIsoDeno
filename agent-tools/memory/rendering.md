@@ -57,3 +57,9 @@ Check any speed work on the rules by the final state of saved games (`display-sp
 While a line is drawn, the preview is asked at each frame: give the same `paths` object until it changes (`hand/paths.ts`), a new one has
 all the courts and the network looked at again. Drawing 30 tiles: 73 late pictures before, 21 after (about 13 of them there without drawing).
 A path is laid in one action at the release. A road two wide is works: in a big city the player's is laid whole, for one search of the routes.
+
+## Placing buildings, rails, quarters in a big town (2026-12-31)
+All gestures measured, before and after: `documents/audit-lenteurs-interface.md`. The step after a building went from 56 to 23 ms.
+`roads/carry.ts` carries the grid when buildings come or go too, and keeps one grid per asker (path kinds and water): the page asks without rules
+or land, and with one memory for all it chased away the grid of the rules, and the reverse. A bench of the rules alone did not show it: count
+the hits in the page. To know only if an action is refused, use `refusalOf` (state.ts), not `reduce`.

@@ -1,0 +1,56 @@
+# Audit des lenteurs quand on pose des choses (31 décembre 2026)
+
+Ville d'âge 7 : 380 bâtiments, 6 600 cases de chemin, 1 058 cases de rail, 15 gares. Quatorze gestes faits à la souris
+dans la vraie page, un à la fois. Une image dure 16 ms : au-delà d'environ 30 ms, on voit un accroc.
+Une seule mesure par geste et par version : un écart de quelques ms ne veut rien dire.
+
+## Avant et après
+
+« Geste » : le calcul à chaque case survolée (valeur courante). « Clic » : la pose elle-même.
+« Pas suivant » : le premier calcul des règles juste après.
+
+| Geste | Geste (ms) | Clic (ms) | Pas suivant (ms) |
+|---|---|---|---|
+| Rangée de bâtiments | 31 → 27 | 22 → 19 | 56 → 26 |
+| Quartier | 22 → 14 | 51 → 39 | 59 → 35 |
+| Petit bâtiment | 9 → 6 | 40 → 24 | 56 → 23 |
+| Démolir | – | 42 → 20 | 68 → 26 (le plus long) |
+| Annuler un chemin | – | 38 → 18 | 77 → 57 (le plus long) |
+| Gare | 2 → 1 | 14 → 8 | 47 → 19 |
+| Rails | 7 → 5 | 5 → 6 | 42 → 26 |
+| Canal | 8 → 5 | 43 → 46 | 41 → 41 |
+| Effacer un chemin | 18 → 21 | 16 → 17 | 38 → 21 |
+| Améliorer un chemin | 2 → 0 | 16 → 16 | 34 → 20 |
+| Chemin | 4 → 5 | 13 → 13 | 32 → 32 |
+| Chemin large | 4 → 4 | 10 → 10 | 20 → 34 |
+| Chemin aplani | 7 → 8 | 10 → 11 | 22 → 20 |
+| Terrain | 1 → 1 | 16 → 14 à 33 | 11 → 9 |
+
+Rien ne prend des secondes. Les pires gestes étaient ceux qui posent ou retirent un bâtiment.
+
+## Corrigé
+
+1. **Toute la carte des routes refaite à chaque bâtiment posé ou retiré.** Seul le voisinage est maintenant recalculé.
+2. **Les règles et l'affichage s'effaçaient l'un l'autre leur carte des routes** : elle était refaite en entier bien plus
+   souvent que nécessaire. Chacun garde la sienne.
+3. **Recherche de la place libre** sous la souris : deux fois plus rapide, mêmes réponses.
+4. **Trajets des marchands** cherchés à nouveau dans toute la ville après chaque bâtiment : gardés si rien n'a bougé pour eux.
+5. **Chemin posé tout seul** entre un nouveau bâtiment et le village : la ville entière n'est parcourue que si besoin.
+6. **Niveaux du sol** retrouvés directement, au lieu de relire toute la liste pour chaque case.
+7. **Terrains gardés libres autour des quartiers** : gardés en mémoire quartier par quartier.
+
+## Reste à décider
+
+- **Rangée de bâtiments** : encore 17 images en retard sur 37. Chaque bâtiment est une vraie pose (environ 17 ms), dont une
+  bonne part met à jour le terrain. Piste : tout poser au relâchement, comme les chemins. Cela change le geste.
+- **Quartier, clic** (39 ms) : la mise en forme du terrain autour, dans un dossier du générateur que je ne devais pas toucher.
+- **Canal, relâchement** (46 ms) : le terrain et l'eau redessinés d'un coup. Pas traité.
+- **Annuler** : un pas à 57 ms reste possible.
+- **Pauses de 100 à 180 ms** vues quand le joueur vient d'être déplacé d'un coup, avant le geste : cause non cherchée.
+- **Lu dans le code, coût non mesuré** : l'aperçu des rails recopie toute la voie à chaque image ; l'aperçu du sol
+  des quartiers et la recherche des cases au bord de l'eau sont refaits très souvent.
+
+## Preuve que les règles n'ont pas changé
+
+Mêmes états finaux, à l'identique, avant et après : 400 pas sur deux villes, et 80 actions mêlées sur deux autres.
+Chaque carte des routes mise à jour a aussi été comparée à une carte refaite en entier sur trois villes (163 fois) : aucun écart.

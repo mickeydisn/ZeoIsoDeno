@@ -1,5 +1,5 @@
 /**
- * The grid of the roads carried from the last one made. When a few path tiles change, only the ways around them are
+ * The grid of the roads carried from the last one made. When a few path tiles or buildings change, only the ways around them are
  * worked out again (field.ts), and the doors, fields and networks that did not see the change are kept. Arrays are
  * copied, never changed: an older index keeps its own grid. `CARRY.check` makes a full build after each carried grid
  * and throws when they differ (the proof of the test files).
@@ -10,23 +10,28 @@ import { AROUND, blockedNow, COURT_HALF, grow, halfOf, idsOf, newField, newGrid,
 import { isBelt } from "./roads.ts";
 import type { Placed, Point } from "../types.ts";
 
-export const CARRY = { check: false, derived: 0, full: 0, kept: 0, dropped: 0, quiet: 0, first: 0, incompatible: 0, many: 0, room: 0 };
+export const CARRY = { check: false, derived: 0, full: 0, kept: 0, dropped: 0, quiet: 0, first: 0, many: 0, room: 0 };
 /** Past this many changed tiles a full build is as quick as the ways of all of them. */
-const MAX_CHANGES = 200;
+const MAX_CHANGES = 600;
 
 /** The last index whose grid was made, and the full builds still owed after the canals changed (the water follows them a step late). */
-let last: GraphIndex | undefined;
-let quiet = 0;
+interface Last {
+  g: GraphIndex;
+  quiet: number;
+}
+/** One for each who asks: the rules and the drawing ask with other kinds and another water, and must not chase each other's grid away. */
+let lasts: Last[] = [];
+const LASTS = 3;
 
 /** The grid of `g`: carried from the last index when they agree, else made in full. */
 export function gridFor(g: GraphIndex, built: { has(place: number): boolean }): Grid {
-  const old = last;
+  const mine = lasts.find((l) => l.g.kinds === g.kinds && l.g.water === g.water), old = mine?.g;
+  let quiet = mine?.quiet ?? 0;
   if (old && old.canals !== g.canals) quiet = 2;
   let derived: Derived | null = null;
   if (quiet > 0) quiet--, CARRY.quiet++;
   else if (!old?.grid) CARRY.first++;
-  else if (!compatible(old, g)) CARRY.incompatible++;
-  else derived = deriveGrid(old.grid, g, built);
+  else derived = deriveGrid(old.grid, g, built, stoodOf(old, g));
   if (derived) {
     g.grid = derived.grid;
     CARRY.derived++;
@@ -36,20 +41,33 @@ export function gridFor(g: GraphIndex, built: { has(place: number): boolean }): 
     CARRY.full++;
   }
   // a copy: `g` starts from nothing when it is asked about other paths (refresh)
-  last = { ...g };
+  lasts = [{ g: { ...g }, quiet }, ...lasts.filter((l) => l !== mine)].slice(0, LASTS);
   if (CARRY.check) verify(g, built);
   return g.grid;
 }
 
-/** The same kinds, water, canals and walls, and the same buildings in the same order, grown alike (the monorail reaches the grid only through its walls). */
-function compatible(a: GraphIndex, b: GraphIndex): boolean {
-  if (a.kinds !== b.kinds || a.water !== b.water || a.canals !== b.canals || !sameSet(a.walls, b.walls)) return false;
-  if (a.buildings.size !== b.buildings.size) return false;
-  const bs = [...b.buildings.values()];
-  return [...a.buildings.values()].every((p, i) => sameBuilding(p, bs[i]));
+/** What stands otherwise than before: the buildings set, taken off or grown (by the id of the whole), and the tiles they and the walls of the monorail took or left. */
+interface Stood {
+  ids: Set<number>;
+  tiles: Point[];
 }
-function sameSet(a: ReadonlySet<string> | undefined, b: ReadonlySet<string> | undefined): boolean {
-  return a === b || (!!a && !!b && a.size === b.size && [...a].every((k) => b.has(k)));
+function stoodOf(a: GraphIndex, b: GraphIndex): Stood {
+  const ids = new Set<number>(), tiles: Point[] = [];
+  // one that only grew inside its tiles: its courts tell what changes about it
+  const other = (p: Placed, q: Placed | undefined) => {
+    if (q && sameBuilding(p, q)) return;
+    ids.add(p.id).add(p.part?.of ?? p.id);
+    if (p.cells !== q?.cells) tiles.push(...p.cells);
+  };
+  for (const p of a.buildings.values()) other(p, b.buildings.get(p.id));
+  for (const q of b.buildings.values()) other(q, a.buildings.get(q.id));
+  if (a.walls !== b.walls) {
+    for (const [one, two] of [[a.walls, b.walls], [b.walls, a.walls]]) for (const k of one ?? []) if (!two?.has(k)) {
+      const at = k.indexOf(",");
+      tiles.push({ x: Number(k.slice(0, at)), y: Number(k.slice(at + 1)) });
+    }
+  }
+  return { ids, tiles };
 }
 function sameBuilding(p: Placed, q: Placed): boolean {
   const a = p.grow, b = q.grow;
@@ -101,10 +119,12 @@ interface Derived {
   ways: Set<number>;
   /** The dearest way grew: the rings of the fields are too short for it. */
   grew: boolean;
+  /** The buildings that are not as they were. */
+  stood: ReadonlySet<number>;
 }
 
 /** The grid of `g` as the grid `old` changes in the tiles that differ; null: too many, or no room for the new ones. */
-function deriveGrid(old: Grid, g: GraphIndex, built: { has(place: number): boolean }): Derived | null {
+function deriveGrid(old: Grid, g: GraphIndex, built: { has(place: number): boolean }, stood: Stood): Derived | null {
   const paths = g.paths!, courts = g.courts!, kinds = g.kinds!, tiles = courts.tiles;
   const isPath = (k: string) => {
     const v = paths[k];
@@ -160,9 +180,9 @@ function deriveGrid(old: Grid, g: GraphIndex, built: { has(place: number): boole
     grid.path[i] = path ? 1 : 0;
     grid.half[i] = path ? halfOf(kinds, paths[k]!) : COURT_HALF;
   }
-  // the tiles whose ways may change: those within two tiles of a changed one
+  // the tiles whose ways may change: those within two tiles of a changed one, or of what is built on or no more
   const near = new Set<number>();
-  for (const { x, y } of changed.values()) {
+  for (const { x, y } of [...changed.values(), ...stood.tiles]) {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const i = grid.place.get(placeOf(x + dx, y + dy));
       if (i !== undefined) near.add(i);
@@ -183,12 +203,12 @@ function deriveGrid(old: Grid, g: GraphIndex, built: { has(place: number): boole
     setWays(grid, i, at, blocked, courts.opens);
     for (let d = 0; d < 8; d++) if (before[d] !== grid.next[i * 8 + d] || before[8 + d] !== grid.cost[i * 8 + d]) ways.add(i);
   }
-  return { grid, changed, ways, grew: grid.max !== old.max };
+  return { grid, changed, ways, grew: grid.max !== old.max, stood: stood.ids };
 }
 
 /** Carries the doors and the fields of `old` that the change leaves as they were; the rest is worked out again. */
 function carry(old: GraphIndex, g: GraphIndex, d: Derived): void {
-  const courtPlaces = placesOf(g.courts!.tiles), groups = new Set<number>();
+  const courtPlaces = placesOf(g.courts!.tiles), groups = new Set<number>(d.stood);
   for (const p of g.buildings.values()) {
     if (p.part && g.buildings.has(p.part.of)) continue; // by the doors of the whole
     // the ground a plain building opens a court from is read from the land, which may have changed
@@ -201,7 +221,7 @@ function carry(old: GraphIndex, g: GraphIndex, d: Derived): void {
   }
   for (const [a, f] of [...old.fields]) {
     const pa = g.buildings.get(a);
-    const keep = !!pa && !d.grew && sameIds(doorsAt(g, pa), old.doors.get(a)) && ![...d.ways].some((i) => f.rank[i] >= 0);
+    const keep = !!pa && !d.stood.has(a) && !d.grew && sameIds(doorsAt(g, pa), old.doors.get(a)) && ![...d.ways].some((i) => f.rank[i] >= 0);
     if (!keep) {
       CARRY.dropped++;
       continue;
