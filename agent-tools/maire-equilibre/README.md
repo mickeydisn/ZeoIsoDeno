@@ -56,6 +56,8 @@ A blocked or stopped town goes on from its save (`--minutes` and `--stuck` count
 | `needs.ts` | what each research and monument takes (no save) | `needs.ts [--age=5]` | works |
 | `waits.ts` | long waits of a long game | `waits.ts <folder>` | works |
 | `roundTable.ts` | the report table of a full round | `roundTable.ts <round> [<last round>]` | works |
+| `roundTrade.ts` | length of each age against another round, what the outposts brought, what stops a research (`echanges.jsonl`) | `roundTrade.ts <round> [<older round>] [--json=<file>]` | works |
+| `villageWeights.ts` | how the mayor weighs each exchange in a saved town | `villageWeights.ts <land> <save.json>` | works |
 | `diagnose.ts` | what blocks the rounds, short, in French (waits.ts blocks, anomalies; `--block=<n>`) | `diagnose.ts <round> [older rounds...]` | works |
 | `stages.ts` | a `council.ts` game against its graph (writes etapes.md) | `stages.ts <folder>...` | works |
 | `journal.ts` | remakes the report of a cut `council.ts` run | `journal.ts <folder>` | works |

@@ -11,6 +11,7 @@
  * It stops when nothing was passed for `stuck` days of the game. It also stops (`BLOCAGE` in the channel) when a thing
  * the age needs, not held in enough and not waiting for a research, was made not once for `blocked` days of the game while
  * a workshop or post for it stood or was ordered all that time (0: never); `--resume` goes on, the count starts anew.
+ * `echanges.jsonl` (longGame/trade.ts): the outposts, what they bring, and why a research stands still.
  * `reserves.jsonl`, `ateliers.jsonl` and `commandes.jsonl` (robot/archive.ts) are read with `suivi.jsonl` by waits.ts.
  *
  * It tells how it goes in the channel, `canal.log` beside the folder, one for all the games: a line every half day of
@@ -35,6 +36,7 @@ import type { Hands as Player } from "../../libs/engine/game/mayor/act/hands.ts"
 import { realWorld } from "../../libs/server/play/world.ts";
 import { flag, positional } from "./common.ts";
 import { Archive, type Blocked, chainOf, jobsOf, WORK_EVERY } from "../../apps/game-rules/tools/robot/archive.ts";
+import { TradeLog } from "./longGame/trade.ts";
 
 const [land, out] = positional();
 if (land === undefined || !out) throw new Error("longGame.ts <land> <folder>");
@@ -82,7 +84,7 @@ const shares = (o: Record<string, number>) => {
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(100 * v / all)]));
 };
 
-const archive = new Archive(write, blockedAfter);
+const archive = new Archive(write, blockedAfter), trade = new TradeLog(rules, write);
 let blocked: Blocked | undefined, P: Player | undefined, B: Brain, lostAt = 0, asks = 0, told = -1e9, alarmed = false, halted = false, barred = "", begin = -1, next = 0, day = -1, saved = -1, last = 0, aged = 0, heard = -1, acted = -1, idle = false;
 /** Why people stand still, the most common first: "steelworks input_empty"... */
 function halts(p: Player): Record<string, number> {
@@ -172,6 +174,7 @@ function look(p: Player, b: Brain): void {
     perdus: p.quarters.lost.filter((x) => x.at > lostAt).map((x) => ({ t: min(x.at), quoi: x.what })), ...(s.mono?.trains.length ? { trains: { lignes: s.mono.lines.length, trains: s.mono.trains.length, livre: { ...left } } } : {}), temps: shares(b.know.daily.note.doing), arrets: halts(p), porteurs: porters(p), metiers: jobsOf(p), chaine: chainOf(b), chantiers: Object.fromEntries([...p.quarters.owed()].filter(([id, n]) => n > p.have(id)).map(([id, n]) => [id, n - p.have(id)])),
   });
   lostAt = s.time, mayor = undefined;
+  trade.look(s, p.world.view, Object.keys(b.know.memory.failed.list));
   for (const id in left) delete left[id];
   const still = s.time - last, waits = `attend ${b.know.goals[0]?.id ?? "le monument"} depuis ${min(b.know.told())} min${b.lack ? `, il manque ${b.lack}` : ""}${o ? ` ; frein ${o.path.join(" < ")} (${o.links.find((l) => l.item === o.path.at(-1))?.cause})` : ""}`;
   const shut = rules.objectives.find((q) => q.id === currentObjective(s, rules, "minute")?.id);
@@ -205,7 +208,7 @@ const run = playthrough(rules, world, {
     Deno.writeTextFileSync(latest, save);
     if (date % SAVED === 0) Deno.writeTextFileSync(`${out}/jour-${date}.json`, save);
   },
-  watch: (s) => (ride(s), P && look(P, B)),
+  watch: (s) => (ride(s), trade.watch(s), P && look(P, B)),
   stop: () => !!P && (halted || !!blocked || P.s.time - last > stuck || (!!minutes && P.s.time - begin > Number(minutes) * 60)),
 });
 const end = run.player.s;
