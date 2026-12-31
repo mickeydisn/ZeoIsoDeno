@@ -62,6 +62,18 @@ Deno.test("two tiles wide", () => {
   assertEquals(count(done.inventory, "wood"), 80 - 42);
 });
 
+Deno.test("in a big city the road is laid whole, once its ground has settled", () => {
+  let s = game(), times = 0;
+  s.paths = Object.fromEntries(Array.from({ length: 5100 }, (_, i) => [`${i % 100},${50 + Math.floor(i / 100)}`, true as const]));
+  s = act(s, road).state;
+  for (let i = 0; i < 120 && s.roadWorks; i++) {
+    const was = Object.keys(s.paths).length;
+    s = act(s, { type: "tick", dt: 0.25 }).state;
+    if (Object.keys(s.paths).length !== was) times++;
+  }
+  assertEquals([times, line.every((t) => !!s.paths[`${t.x},${t.y}`]), s.roadWorks], [1, true, undefined]);
+});
+
 Deno.test("a tile built over meanwhile is passed over, the rest is laid; a stop keeps what is done", () => {
   let s = act(game(), road).state;
   s.placed.push({ id: 999, build: "granary", x: 10, y: 0, r: 0, cells: [{ x: 10, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });

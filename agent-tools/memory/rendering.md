@@ -54,3 +54,6 @@ about the changed tiles only (`roads/carry.ts`, `CARRY.check = true` compares ea
 state shares the records no action changes in place (`saves/clone.ts`). In the page the longest picture of a placing goes from 75 to 57 ms.
 A plain step takes 8 ms, in the page too: 30 to 55 ms was read under Chrome's trace, which inflates it. Time the rules without a trace.
 Check any speed work on the rules by the final state of saved games (`display-speed/ticks.ts` prints its hash) and of a mayor game.
+While a line is drawn, the preview is asked at each frame: give the same `paths` object until it changes (`hand/paths.ts`), a new one has
+all the courts and the network looked at again. Drawing 30 tiles: 73 late pictures before, 21 after (about 13 of them there without drawing).
+A path is laid in one action at the release. A road two wide is works: in a big city the player's is laid whole, for one search of the routes.
