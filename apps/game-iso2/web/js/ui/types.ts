@@ -67,8 +67,6 @@ export interface ShellHost {
   /** Camera on a tile. */
   look?(x: number, y: number): void;
   options?(): void;
-  /** Keys of this page alone, shown with the others: [key, what it does]. */
-  keys?: [string, string][];
 }
 
 /** What a strip is drawn from. */

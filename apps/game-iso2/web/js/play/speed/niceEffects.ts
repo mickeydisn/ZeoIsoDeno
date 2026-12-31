@@ -30,6 +30,23 @@ export const PARTS: readonly [Part, label: string, note: string][] = [
 ];
 export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal", ...Object.fromEntries(PARTS.map(([id]) => [id, true])) };
 
+/** The one choice on top of the window; "custom" shows the switches. */
+export const LOOK_LABEL = "Beauté de l'image";
+type Level = "light" | "normal" | "fine" | "custom";
+const LEVELS: [Level, string, Partial<SceneEffects> | null][] = [
+  ["light", "Légère", { on: false }],
+  ["normal", "Normale", DEFAULT_EFFECTS],
+  ["fine", "Belle", { ...DEFAULT_EFFECTS, strength: "strong" }],
+  ["custom", "À la carte", null],
+];
+
+/** The level these switches are; "custom": none of the three. */
+export function levelOf(w: SceneEffects): Level {
+  if (!w.on) return "light";
+  const found = LEVELS.find(([id, , set]) => id !== "light" && set && set.strength === w.strength && PARTS.every(([part]) => w[part] !== false));
+  return found ? found[0] : "custom";
+}
+
 const STRENGTHS: [EffectsStrength, string][] = [["light", "Léger"], ["normal", "Normal"], ["strong", "Fort"]];
 
 /** What was kept; anything broken takes its first value again. */
@@ -59,6 +76,8 @@ export class NiceEffects {
   private state: SceneToPage["effects"] | null = null;
   /** Told of each change of the choice. */
   onChange: () => void = () => {};
+  /** The switches one by one are shown. */
+  private unfolded = false;
   /** Shows the choice on the rows of the window now open (set by rows()). */
   private paint: () => void = () => {};
 
@@ -99,7 +118,7 @@ export class NiceEffects {
     this.onChange();
   }
 
-  /** The rows of the window "Paramètres": the switch, the strength, the parts one may switch off alone. */
+  /** The rows of the window "Paramètres": the level, then under "À la carte" the switch, the strength and the parts. */
   rows(): HTMLElement[] {
     const note = h("small");
     const power = switcher(EFFECTS_LABEL, this.on, (on) => this.set({ on }));
@@ -112,6 +131,15 @@ export class NiceEffects {
       return { id, button, row: setting(label, note, button) };
     });
     const rowStrength = setting("Force", "", strength.el);
+    const each = h("div", { class: "ui-stack" });
+    const level = segment(LOOK_LABEL, () => LEVELS.map(([id, label]) => ({ id, label })),
+      () => this.unfolded ? "custom" : levelOf({ ...this.wanted, on: this.on }),
+      (id) => {
+        const set = LEVELS.find((l) => l[0] === id)![2];
+        this.unfolded = !set && !this.unfolded;
+        if (set) this.set(set);
+        else this.paint();
+      });
     this.paint = () => {
       const on = this.on;
       note.textContent = effectsNote(this.wanted, this.state);
@@ -123,8 +151,11 @@ export class NiceEffects {
       }
       rowStrength.classList.toggle("off", !on);
       strength.draw();
+      each.hidden = !this.unfolded;
+      level.draw();
     };
+    each.append(setting(EFFECTS_LABEL, "", power), rowStrength, ...parts.map((p) => p.row));
     this.paint();
-    return [setting(EFFECTS_LABEL, note, power), rowStrength, ...parts.map((p) => p.row)];
+    return [setting(LOOK_LABEL, note, level.el), each];
   }
 }

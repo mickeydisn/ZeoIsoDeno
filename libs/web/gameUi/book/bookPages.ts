@@ -1,12 +1,7 @@
-/// <reference lib="dom" />
-/** The window "Livre": parts, relics, neighbours, monuments, ages and district stars. Unknown = a silhouette. */
-import { h } from "../../dom.ts";
+/** What the journal shows of the world: parts, relics, neighbours, monuments, ages and district stars. Pure. */
 import { biomeLevel, biomesLinked } from "@iso-engine/game/land/biomeTiers.ts";
 import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/goals/book.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import type { WindowDef } from "../dock/windows.ts";
-import { fold, title } from "../kit/pieces.ts";
-import { tile, tiles } from "../kit/tile.ts";
 
 const KINDS: [BookEntry["kind"], string, string][] = [["part", "Pièces de la capsule", "■"], ["relic", "Reliques", "▲"], ["village", "Voisins", "●"], ["monument", "Monuments", "⬟"]];
 
@@ -46,29 +41,3 @@ function levelCards(s: GameState, rules: Rules): BookPage["cards"] {
     return { sign: String(n), known: n <= linked, name: `Niveau ${n}`, text: `${count} recette${count > 1 ? "s" : ""}. ${lands}` };
   });
 }
-
-/** The sections opened under the first one stay open while the window is drawn again. */
-const opened = new Set<string>();
-
-/** One card: a sign and a name; its story under the mouse. Unknown: only a dark shape. */
-const card = (c: BookPage["cards"][number]) =>
-  tile({ name: c.known ? c.name : "?", picture: h("span", { class: "book-sign" }, c.sign), title: c.text, shape: "line", cls: c.known ? undefined : "book-unknown" });
-
-export const bookWindow: WindowDef = {
-  id: "book",
-  label: "Trouvailles",
-  action: "livre",
-  // from the second age: the first minutes stay simple
-  visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,
-  stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules), biomesLinked(state, rules)],
-  // the parts of the capsule are what the player looks for: they are shown; the other sections open on a click
-  body: ({ state, rules }, again) =>
-    bookPages(state, rules).flatMap((page, i) => {
-      const name = `${page.title} ${page.cards.filter((c) => c.known).length} / ${page.cards.length}`;
-      const grid = () => tiles(page.cards.map(card), true);
-      if (i === 0) return [title(name), grid()];
-      const open = opened.has(page.title);
-      const flip = () => (open ? opened.delete(page.title) : opened.add(page.title), again());
-      return [fold(open, name, flip, h("span", { class: "ui-grow" }, name)), ...(open ? [grid()] : [])];
-    }),
-};

@@ -3,6 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { journalTab } from "../../../libs/web/gameUi/book/journalWindow.ts";
 import type { WindowDef } from "../../../libs/web/gameUi/dock/windows.ts";
 import { COMMANDS } from "../../../libs/web/gameUi/play/input/commands.ts";
 import { Hand } from "../../../libs/web/gameUi/play/tools/hand.ts";
@@ -70,7 +71,7 @@ function game() {
   const none = () => {};
   const hud = new IsoHud(new Node_("div") as unknown as HTMLElement, rules, (c) => c, new Proxy({}, { get: () => none }) as never);
   const window_ = (id: string, action?: string): WindowDef => ({ id, label: id, action, visible: () => true, stamp: () => 0, body: () => [] });
-  const windows = new IsoWindows([window_("map", "carte"), window_("book", "livre"), window_("city")], hud.frames);
+  const windows = new IsoWindows([window_("map", "carte"), window_("journal"), window_("city")], hud.frames);
   hud.useWindows(windows);
   const scene = { draw: { ghost: none, squares: none, quarter: none, route: none }, models: { modelOf: () => "hut" } };
   const trail = new WaysTool(scene as never, { unlock: "none", widen: (l) => l, picker: { width: 1, grow: { on: true, set: none }, show: none } });
@@ -89,7 +90,7 @@ function game() {
     tab: (id: string) => (nodes(hud.root).find((e) => e.dataset.tab === id)!.parent as unknown as Node_).fire("click", { target: Object.assign(nodes(hud.root).find((e) => e.dataset.tab === id)!, { blur: none }) }),
     lit: () => nodes(hud.root).filter((e) => e.dataset.tab && e.classList.contains("on")).map((e) => e.dataset.tab),
     bar: () => strip().hidden ? null : strip().dataset.strip,
-    dialogs: () => ["bag", "city", "map", "book", "quests", "building"].filter((id) => hud.frames.has(id)),
+    dialogs: () => ["bag", "city", "map", "journal", "building"].filter((id) => hud.frames.has(id)),
     ops: () => nodes(strip()).filter((e) => e.dataset.hand).map((e) => e.dataset.hand),
     params: () => nodes(hud.root).find((e) => e.classList.contains("params"))!,
     cards: () => nodes(strip()).filter((e) => e.dataset.card).map((e) => e.dataset.card),
@@ -159,7 +160,7 @@ Deno.test("a window that is not a tab leaves the bar open", () => {
   const g = game();
   g.tab("build");
   g.hud.toggleJournal();
-  assertEquals([g.bar(), g.dialogs()], ["build", ["quests"]]);
+  assertEquals([g.bar(), g.dialogs()], ["build", ["journal"]]);
 });
 
 Deno.test("the path bar opens with its tool and closes with it", () => {
@@ -252,13 +253,12 @@ Deno.test("no quick bar: nothing of it on the screen, and its keys do nothing", 
   assert(!("case1" in COMMANDS));
 });
 
-Deno.test("the book waits under the quest, with the journal, once the game has it", () => {
+Deno.test("one journal: the two keys open it on their tab, and close it on the same one", () => {
   const g = game();
-  const button = (lead: string) => nodes(g.hud.root).find((e) => e.dataset.lead === lead)!;
-  g.hud.render(g.s);
-  (g.hud as unknown as { slowT: number }).slowT = 1;
-  g.hud.render(g.s);
-  assertEquals(button("book").hidden, false);
-  (button("book") as unknown as { onclick(): void }).onclick();
-  assertEquals([g.dialogs(), button("book").classList.contains("on")], [["book"], true]);
+  g.key("livre");
+  assertEquals([g.dialogs(), journalTab()], [["journal"], "trouvailles"]);
+  g.key("journal");
+  assertEquals([g.dialogs(), journalTab()], [["journal"], "quetes"]);
+  g.key("journal");
+  assertEquals(g.dialogs(), []);
 });

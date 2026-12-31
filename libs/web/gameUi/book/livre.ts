@@ -1,5 +1,5 @@
 /**
- * Le « Livre de la civilisation » : ce qui est trouvé, par monde. Une page vide (« ??? ») tant que la chose
+ * Les pages du livre, dans le Journal : ce qui est trouvé, par monde. Un petit carré tant que la chose
  * n'est pas trouvée. Pour la remplir depuis le monde, appeler `markFound(store, worldId, id)` (ou, dans la page,
  * `menus.livre.trouver(id)`) quand le joueur découvre la chose : la page s'allume, le reste est fait.
  */
@@ -9,6 +9,10 @@ export interface LivreStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
+
+/** What the page has found in the game now played (set by the menus). */
+export let foundNow: () => string[] = () => [];
+export const useFound = (read: () => string[]): void => void (foundNow = read);
 
 export const livreKey = (worldId: string) => `zeoiso-livre-${worldId}`;
 

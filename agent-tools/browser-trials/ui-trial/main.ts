@@ -11,7 +11,7 @@ import { pathBill } from "@iso-engine/game/roads/roads.ts";
 import { rowPlaces } from "@iso-engine/game/towns/townLaying.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { sortBag } from "../../../libs/web/gameUi/windows/bagLogic.ts";
-import { bookWindow } from "../../../libs/web/gameUi/book/bookWindow.ts";
+import { journalWindow } from "../../../libs/web/gameUi/book/journalWindow.ts";
 import { KIND_NAME, openKinds } from "../../../libs/web/gameUi/build/pathKinds.ts";
 import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import type { Tip } from "../../../libs/web/gameUi/play/screen/hudFace.ts";
@@ -88,7 +88,7 @@ class TrialGame {
         if (p) this.land.eye = { ...p.cells[0] };
       },
     });
-    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, bookWindow, launchWindow, travelWindow]), this.hud.frames);
+    this.windows = new IsoWindows(this.hud.windowDefs([mapWindow, journalWindow, launchWindow, travelWindow]), this.hud.frames);
     this.hud.useWindows(this.windows);
     this.tutorial = new TutorialView(rules, say, this.store, { go: () => this.hud.message("La caméra y va"), visit: () => {} });
     this.hud.takeCards({ tutorial: this.tutorial });

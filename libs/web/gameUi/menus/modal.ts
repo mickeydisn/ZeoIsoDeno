@@ -1,11 +1,7 @@
-import { h } from "../../dom.ts";
 import { type PageEntry, type PageWindow } from "./pageEntries.ts";
-import { foundIds } from "../book/livre.ts";
-import { TROUVAILLES } from "../book/livreDonnees.ts";
 import { autoKey } from "../games/saves.ts";
 import { type MenuCtx, type Modal } from "./context.ts";
 import { body, head } from "./pieces.ts";
-import { cols, note, plural } from "../kit/pieces.ts";
 
 export function installModal(ctx: MenuCtx): void {
 
@@ -60,7 +56,7 @@ export function installModal(ctx: MenuCtx): void {
   function openModal(m: Exclude<Modal, null>): void {
     ctx.modal = m;
     ctx.listening = null;
-    ctx.modalBox.replaceChildren(...(m === "settings" ? ctx.settingsBody() : m === "saves" ? ctx.savesBody() : livreBody()));
+    ctx.modalBox.replaceChildren(...(m === "settings" ? ctx.settingsBody() : ctx.savesBody()));
     ctx.modalLayer.hidden = false;
     ctx.modalBox.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   }
@@ -75,23 +71,6 @@ export function installModal(ctx: MenuCtx): void {
     ctx.root.querySelector<HTMLElement>(".layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
   }
 
-  function livreBody(): HTMLElement[] {
-    const found = new Set(foundIds(ctx.keep(), ctx.worldId()));
-    return [
-      ctx.head("Livre de la civilisation"),
-      body(
-        note(`${plural(found.size, "trouvaille")} sur ${TROUVAILLES.length}. Chaque page se remplit quand tu trouves la chose dans le monde.`),
-        cols(3, ...TROUVAILLES.map((t, i) => {
-          const on = found.has(t.id);
-          return h("article", { class: on ? "ui-well" : "ui-well dim", dataset: { id: t.id } },
-            h("b", {}, `${i + 1}. ${on ? t.nom : "???"}`),
-            // an unfound card says only "À trouver."
-            on ? h("p", {}, h("small", {}, t.lieu)) : null,
-            h("p", {}, on ? t.phrase : "À trouver."));
-        })),
-      ),
-    ];
-  }
   ctx.closeModal = closeModal;
   ctx.head = (text) => head(text, () => closeModal());
   ctx.openModal = openModal;

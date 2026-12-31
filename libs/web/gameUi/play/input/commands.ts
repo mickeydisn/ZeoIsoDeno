@@ -29,7 +29,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   trains: (p) => p.screen.hud.keyTab("mono"),
   terrain: (p) => p.screen.hud.keyTab("ground"),
   production: (p) => p.screen.hud.toggleFlows(),
-  journal: (p) => p.screen.hud.toggleJournal(),
+  journal: (p) => p.screen.hud.toggleJournal("quetes"),
+  livre: (p) => p.screen.hud.toggleJournal("trouvailles"),
   aide: (p) => p.screen.hud.toggleHelp(),
   // Shift keeps what is in hand in the slot; Alt belongs to the browser
 };

@@ -43,14 +43,16 @@ export function installShell(ctx: MenuCtx): void {
   listen("zeoiso-orders", () => ctx.view === "none" && !ctx.modal && ctx.orders.toggle());
   listen("zeoiso-pause", () => ctx.view === "none" && !ctx.modal && ctx.stage.mode === "player" && ctx.openPause());
   /** A window of the menus asked for from the game: paused meanwhile, and back to it when closed. */
-  const overGame = (m: "settings" | "livre") => {
+  const overGame = () => {
     if (ctx.view !== "none" || ctx.modal || ctx.stage.mode !== "player") return;
     ctx.openPause();
     ctx.fromGame = true;
-    ctx.openModal(m);
+    ctx.openModal("settings");
   };
-  listen("zeoiso-settings", () => overGame("settings"));
-  listen("zeoiso-book", () => overGame("livre"));
+  listen("zeoiso-settings", (tab) => {
+    if (tab) ctx.settingsTab = tab;
+    overGame();
+  });
   const blocking = () => ctx.leaving || ctx.view !== "none" || ctx.modal !== null || ctx.research.isOpen || ctx.orders.isOpen;
 
 
@@ -109,7 +111,7 @@ export function installShell(ctx: MenuCtx): void {
     }
     const inside = ctx.root.contains(e.target as Node);
     const action = actionOf(ctx.settings.keys, e);
-    if (down && action === "civilisation" && ctx.modal === "livre" && !e.repeat) {
+    if (down && action === "aide" && ctx.modal === "settings" && ctx.settingsTab === "touches" && !e.repeat) {
       ctx.closeModal(); // its key shuts it too
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -135,12 +137,6 @@ export function installShell(ctx: MenuCtx): void {
     if (down && action === "perf" && !e.repeat && !e.ctrlKey) {
       ctx.settings = { ...ctx.settings, perf: !ctx.settings.perf };
       commit();
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
-    if (down && action === "civilisation" && !e.repeat && !e.ctrlKey) {
-      overGame("livre");
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
@@ -187,7 +183,7 @@ export function installShell(ctx: MenuCtx): void {
   };
   requestAnimationFrame(frame);
 
-  // ---------- the book ----------
+  // ---------- what is said ----------
 
   let toastTimer = 0;
   function say(text: string, ms = 4000): void {

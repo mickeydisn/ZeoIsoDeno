@@ -1,18 +1,18 @@
 import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../../dom.ts";
 import { detailMode, ACTIONS, AUTO_SCALE, autoScale, defaultSettings, describeQuality, actionKey, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
-import { type MenuCtx } from "./context.ts";
+import { type MenuCtx, type SettingsTab } from "./context.ts";
 import { body, foot, segment, setting, switcher } from "./pieces.ts";
-import { bareInput, button, cap, note, plural, tabBar, table, title } from "../kit/pieces.ts";
+import { bareInput, button, cap, note, plural, tabBar, title } from "../kit/pieces.ts";
 
-type Tab = "image" | "son" | "confort" | "touches";
+type Tab = SettingsTab;
 const TABS: { id: Tab; label: string }[] = (["image", "son", "confort", "touches"] as const).map((id) => ({ id, label: cap(id) }));
+/** The gestures of the mouse and Escape: fixed, listed first. */
+const MOUSE: [what: string, key: string][] = [["Récolter, bâtir, poser", "Clic tenu"], ["Retirer", "Clic droit"], ["Zoom", "Molette"], ["Fermer, pause", "Échap"], ["Marcher aussi", "Flèches"]];
 
 export function installSettings(ctx: MenuCtx): void {
   // ---------- modals: settings and the book ----------
 
-  /** The tab open; kept while the window is drawn again. */
-  let tab: Tab = "image";
   const keysBox = h("div", { class: "keys" });
   /** An on/off setting, kept in the settings at once. */
   function onOff(key: "calm" | "shapes" | "muted" | "perf", label: string): HTMLElement {
@@ -80,11 +80,11 @@ export function installSettings(ctx: MenuCtx): void {
     const own = ctx.stage.own?.rows() ?? [];
     const tabs = h("div"), pane = body();
     const show = (): void => {
-      tabs.replaceChildren(tabBar(TABS, tab, (id) => {
-        tab = id;
+      tabs.replaceChildren(tabBar(TABS, ctx.settingsTab, (id) => {
+        ctx.settingsTab = id;
         show();
       }));
-      pane.replaceChildren(...panes[tab]().filter((n): n is HTMLElement => !!n));
+      pane.replaceChildren(...panes[ctx.settingsTab]().filter((n): n is HTMLElement => !!n));
     };
     show();
     return [
@@ -110,22 +110,23 @@ export function installSettings(ctx: MenuCtx): void {
     // a game with no quick bar does not list its keys
     const listed = ACTIONS;
     const warn = keyWarnings(ctx.settings.keys, listed);
+    const entry = (what: (string | Node | null)[], key: Node, warned = false) => h("div", { class: warned ? "line warn" : "line" }, h("span", {}, ...what), key);
     const line = (a: (typeof ACTIONS)[number]) =>
-      h("div", { class: warn[a.id] ? "warn" : "" },
-        h("span", {}, a.label, warn[a.id] ? h("small", { class: "warn" }, ` ${warn[a.id]}`) : null),
+      entry([a.label, warn[a.id] ? h("small", { class: "warn" }, ` ${warn[a.id]}`) : null],
         button({ text: ctx.listening === a.id ? "Appuie sur une touche…" : actionKey(a.id, ctx.settings.keys[a.id], ctx.layout), mini: true, on: ctx.listening === a.id, data: { action: a.id }, press: () => {
           ctx.listening = ctx.listening === a.id ? null : a.id;
           ctx.refused = "";
           drawKeys();
-        } }));
-    const list = (rows: HTMLElement[]) => table("minmax(0, 1fr) auto", null, ...rows);
-    const clashes = Object.keys(warn).length, extra = ctx.stage.own?.keys ?? [];
+        } }), !!warn[a.id]);
+    const fixed = ([what, key]: [string, string]) => entry([what], h("kbd", {}, key));
+    const clashes = Object.keys(warn).length, extra = (ctx.stage.own?.keys ?? []).map(([key, what]): [string, string] => [what, key]);
+    const alt = detailMode.stays ? "Contenu des réserves, puis ouvriers et lits, puis rien" : "Voir les réglages des bâtiments (tenu)";
     keysBox.replaceChildren(
       ...(ctx.refused ? [note(ctx.refused, "warn")] : []),
       ...(clashes ? [note(`${plural(clashes, "touche")} en conflit, marquées en dessous.`, "warn")] : []),
-      ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [h("div", {}, title(g), list(listed.filter((a) => a.group === g).map(line)))]),
-      ...(extra.length ? [list(extra.map(([key, what]) => h("div", {}, h("span", {}, what), h("kbd", {}, key))))] : []),
-      note(`Fixes : ${detailMode.stays ? "Alt (contenu des réserves, puis ouvriers, lits, porteurs et améliorations possibles, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
+      title("Souris et touches fixes"), ...[...MOUSE, [alt, "Alt"] as [string, string]].map(fixed),
+      ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [title(g), ...listed.filter((a) => a.group === g).map(line)]),
+      ...(extra.length ? [title("Aussi"), ...extra.map(fixed)] : []),
     );
   }
   ctx.drawKeys = drawKeys;

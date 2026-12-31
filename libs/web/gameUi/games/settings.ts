@@ -84,9 +84,8 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Fenêtres", "commandes", "KeyO", "Demandes de la capsule"),
   act("Fenêtres", "production", "KeyP", "Production"),
   act("Fenêtres", "carte", "KeyM", "Carte"),
-  act("Fenêtres", "livre", "KeyL", "Trouvailles"),
-  act("Fenêtres", "civilisation", "Digit2", "Livre de la civilisation"),
-  act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
+  act("Fenêtres", "livre", "KeyL", "Journal : trouvailles"),
+  act("Fenêtres", "journal", "KeyJ", "Journal : quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
   act("Fenêtres", "perf", "Backquote", "Afficher les performances"),
 ];

@@ -23,7 +23,6 @@ import type { GrowBlocks } from "../play/growing/growBlocks.ts";
 import type { GrowChoice } from "../play/growing/growChoice.ts";
 import type { GrowFlag } from "../../../../../iso-game/page/growFlag.ts";
 import type { StationPlace } from "../play/things/stationPlace.ts";
-import type { QuestDialog } from "./story/questDialog.ts";
 import { usePictures } from "../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
@@ -86,7 +85,6 @@ export class IsoHud extends HudActions implements HudFace {
   private stock = new StockCard();
   readonly bag: BagDialog;
   readonly building: BuildingDialog;
-  readonly journal: QuestDialog;
   readonly grow: GrowDialog;
   private choices: ChoiceWindow;
   readonly outpost: OutpostDialog;
@@ -96,10 +94,9 @@ export class IsoHud extends HudActions implements HudFace {
   readonly town: TownWindow;
   private pinned = new PinnedGoal();
   windows: IsoWindows | null = null;
-  private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.journal.toggle());
-  private bookButton = this.side("book", "book", "Trouvailles", "livre", () => this.windows?.toggle("book"));
-  /** The book of the civilisation, as the pause menu opens it. */
-  private civButton = button({ text: "Livre", icon: "book", mini: true, data: { lead: "civ" }, key: keyName("civilisation"), press: () => emit("zeoiso-book") });
+  private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.toggleJournal());
+  /** The journal on its finds. */
+  private civButton = button({ text: "Livre", icon: "book", mini: true, data: { lead: "civ" }, key: keyName("livre"), press: () => emit("zeoiso-book") });
   state: GameState | null = null;
   private lastT = performance.now();
   private slowT = SLOW;
@@ -108,7 +105,7 @@ export class IsoHud extends HudActions implements HudFace {
     super();
     usePictures(() => this.state?.age ?? 1);
     this.messages = new Messages(rules, say);
-    ({ bag: this.bag, building: this.building, journal: this.journal, grow: this.grow, choices: this.choices, trains: this.trains, outpost: this.outpost, town: this.town } = makeDialogs(this, this.pinned));
+    ({ bag: this.bag, building: this.building, grow: this.grow, choices: this.choices, trains: this.trains, outpost: this.outpost, town: this.town } = makeDialogs(this, this.pinned));
     this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu") });
@@ -117,8 +114,7 @@ export class IsoHud extends HudActions implements HudFace {
     this.frames.changed = (id, open) => this.nav.shown(id, open);
     listen("zeoiso-research-shown", (on) => this.nav.shown("research", !!on));
     this.top.append(this.tabs.root, this.messages.message);
-    this.bookButton.hidden = true;
-    this.column.foot.append(this.journalButton, this.civButton, this.bookButton);
+    this.column.foot.append(this.journalButton, this.civButton);
     this.left.append(...this.column.blocks, this.pinned.root);
     this.right.append(this.day.root, this.stock.root);
     this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, this.strip.root);
@@ -189,8 +185,7 @@ export class IsoHud extends HudActions implements HudFace {
 
   protected lightTab(id: string | null): void {
     this.tabs.light(id);
-    this.journalButton.classList.toggle("on", this.frames.has("quests"));
-    this.bookButton.classList.toggle("on", this.frames.has("book"));
+    this.journalButton.classList.toggle("on", this.frames.has("journal"));
   }
 
   // ---------- what the quarters and the trains show on the map ----------
@@ -271,9 +266,7 @@ export class IsoHud extends HudActions implements HudFace {
     this.tabs.update(openTabs(s, this.rules, mapOpen(s, this.rules)));
     this.people.update(s);
     this.stock.update(s, this.rules);
-    this.bookButton.hidden = !this.windows?.available().some((d) => d.id === "book");
     this.column.update(s, this.rules);
-    this.journal.render(s);
     this.pinned.update((item) => stockOf(s, this.rules, item));
   }
 }

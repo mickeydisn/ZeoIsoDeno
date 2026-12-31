@@ -56,7 +56,8 @@ export interface HudFace {
   togglePanel(): void;
   toggleBuilds(): void;
   toggleFlows(): void;
-  toggleJournal(): void;
+  /** The window "Journal" on a tab: opens it, or closes it when that tab is shown. */
+  toggleJournal(tab?: "quetes" | "trouvailles"): void;
   closeJournal(): void;
   toggleHelp(): void;
   /** The key of a head tab: as a click on it, once the game has that tab. */
