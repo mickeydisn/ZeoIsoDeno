@@ -11,7 +11,6 @@ import { BuildingDialog } from "./building/buildingDialog.ts";
 import { GrowDialog } from "./quarter/growDialog.ts";
 import { OutpostDialog } from "./outpost/outpostDialog.ts";
 import { ChoiceWindow } from "./story/choiceWindow.ts";
-import { QuestDialog } from "./story/questDialog.ts";
 import { MonoWindow } from "./trains/trainsWindow.ts";
 
 export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
@@ -21,7 +20,6 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   const building = new BuildingDialog(frames, rules, say, on);
   building.onBuilt = (id) => s.openDepot(id);
   building.openTown = () => s.openTown("apercu");
-  const journal = new QuestDialog(frames, rules, say);
   const grow = new GrowDialog(frames, rules, say, on);
   grow.look = look;
   grow.openTrains = (at) => s.openTrains(at);
@@ -36,14 +34,16 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     fixer: on,
     act: (a) => on.act(a),
     pin: (item, name) => pinned.pin(item, name, stockOf(s.state!, rules, item)),
-    open: (what) => (what === "bag" ? s.togglePanel() : journal.toggle()),
+    open: (what) => (what === "bag" ? s.togglePanel() : s.toggleJournal()),
     others: () => s.townOthers(),
     send: (ids) => s.sendPeople(ids),
     close: () => void frames.close("city"),
   });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
   listen("zeoiso-choice", (build) => choices.open(build));
+  listen("zeoiso-summary", () => s.openTown("apercu"));
   listen("zeoiso-monument", (build) => s.openMonument(build));
   listen("zeoiso-building", (id) => s.openDepot(id));
-  return { bag, building, journal, grow, choices, trains, outpost, town };
+  listen("zeoiso-book", () => s.showJournal("trouvailles"));
+  return { bag, building, grow, choices, trains, outpost, town };
 }

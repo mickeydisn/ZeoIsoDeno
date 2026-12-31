@@ -6,7 +6,7 @@
 import type { Outing } from "@iso-engine/game/towns/outings.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
-import { bookWindow } from "../../book/bookWindow.ts";
+import { journalWindow } from "../../book/journalWindow.ts";
 import { buildIconUrl } from "../../pictures/buildIcons.ts";
 import { showChoice } from "../../windows/choiceCard.ts";
 import { dayInfo } from "../../day/dayText.ts";
@@ -39,7 +39,7 @@ import { listen } from "../../events.ts";
 /** The pictures of what was picked fly at most this often (ms). */
 const FLY_EVERY = 450;
 
-const WINDOWS = [mapWindow, bookWindow, launchWindow, travelWindow];
+const WINDOWS = [mapWindow, journalWindow, launchWindow, travelWindow];
 
 export class PageScreen implements PlayScreen {
   hud!: HudFace;

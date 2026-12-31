@@ -15,7 +15,7 @@ import { monoStamp } from "../trains/shared.ts";
 import type { TrainsAt } from "../trains/trainsWindow.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../shell/frames.ts";
-import { atDoor, dealCards, type DealHost, hereButton, stocked, swap } from "./dealCards.ts";
+import { atDoor, dealCards, type DealHost, hereButton, later, stocked, swap } from "./dealCards.ts";
 import { LimitPopover } from "../building/limitEdit.ts";
 import { outpostTrain, type TrainSteps } from "./outpostTrain.ts";
 
@@ -74,6 +74,7 @@ export class OutpostDialog {
       s,
       rules: this.rules,
       act: (a: Action) => (this.on.act(a), this.redraw()),
+      redraw: () => this.redraw(),
       limit: (of) => this.pop.show({ ...of, id: 0, within: this.frames.get(ID)!.body, s, rules: this.rules, on: this.on, redraw: () => this.redraw() }),
       from: this.from,
       pick: (id) => (this.from = id, this.redraw()),
@@ -100,9 +101,12 @@ export class OutpostDialog {
     if (!o) return this.close();
     frame.say(o.open ? `${SIZES[o.size - 1]} · ${BY[o.by]}` : SIZES[o.size - 1]);
     const v = this.host(s), keep = anchor(frame.body);
-    const parts = o.open ? [this.road(v, o), title("Échanges"), ...dealCards(v, o), ...this.growth(v, o), ...outpostTrain(v, o)] : this.closed(v, o);
+    // state and road, exchanges, people to send, growing
     const send = sendPeopleTo({ state: s, rules: this.rules, act: v.act, look: this.look }, id, () => this.redraw());
-    morph(frame.body, [h("div", { class: "ui-stack" }, ...parts, ...send)]);
+    const parts = o.open
+      ? [this.road(v, o), title("Échanges"), ...dealCards(v, o), ...send, ...this.growth(v, o), ...outpostTrain(v, o)]
+      : [...this.closed(v, o), ...send];
+    morph(frame.body, [h("div", { class: "ui-stack" }, ...parts)]);
     keep();
     this.pop.update(s);
   }
@@ -129,7 +133,7 @@ export class OutpostDialog {
       this.paid(v, o.price, o.noOpen, "Ouvrir la route", "open", { type: "openRoute", id: o.id }),
       h("small", {}, atDoor(v, o) ? "Leurs échanges" : "Leurs échanges (aussi à leur porte)"),
       ...o.deals.map((d) => h("div", { class: "ui-row wrap", dataset: { part: `deal:${d.key}` } },
-        swap(v, d), d.open ? null : h("small", { class: "gold" }, SIZES[d.size - 1]), hereButton(v, o, d))),
+        swap(v, d), d.open ? null : later(d), hereButton(v, o, d))),
     ];
   }
 

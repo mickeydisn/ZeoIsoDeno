@@ -252,7 +252,7 @@ Deno.test("a research building's tab: idle it advises one, running it shows the 
   page();
   const s = game();
   const sent: Action[] = [];
-  const draw = () => researchPanel(s, rules, () => {}, (a) => sent.push(a)) as unknown as El;
+  const draw = () => researchPanel(s, rules, (a) => sent.push(a)) as unknown as El;
   let tab = draw();
   assert(tab.textContent.includes("À chercher"));
   click(byData(tab, "start"));

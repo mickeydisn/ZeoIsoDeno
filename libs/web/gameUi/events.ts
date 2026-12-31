@@ -12,16 +12,18 @@ export type UiEvents = {
   "zeoiso-choice": string | undefined;
   /** showMonument (research/text.ts) -> HUD: the quarter window of this monument. */
   "zeoiso-monument": string;
+  /** The research tab of a building -> HUD: the window "Ville" on its summary. */
+  "zeoiso-summary": undefined;
   /** openBuilding (messages/repair.ts) -> HUD: the window of this standing building. */
   "zeoiso-building": number;
-  /** HUD "À faire" -> menus/shell.ts: open the book of the civilisation. */
+  /** HUD "À faire" -> HUD (dialogs.ts): the journal, on its finds. */
   "zeoiso-book": undefined;
   /** HUD "À faire" -> menus/shell.ts: toggle the capsule's demands. */
   "zeoiso-orders": undefined;
   /** Game keys (play/gameIso.ts) -> menus/shell.ts: pause. */
   "zeoiso-pause": undefined;
-  /** Game keys (play/gameIso.ts) -> menus/shell.ts: open the settings. */
-  "zeoiso-settings": undefined;
+  /** Game keys, the key of the help -> menus/shell.ts: open the settings (on "Touches"). */
+  "zeoiso-settings": "touches" | undefined;
   /** No sender today; play/screen/pageScreen.ts listens: toggle the town window. */
   "zeoiso-town": undefined;
 };

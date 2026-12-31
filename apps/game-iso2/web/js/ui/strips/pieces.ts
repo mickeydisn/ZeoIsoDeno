@@ -21,3 +21,7 @@ export const saidBy = (list: HandButton[] = []): unknown[] => list.map((b) => [b
 
 /** Tiles on one line. */
 export const line = (...list: Bit[]): HTMLElement => h("div", { class: "strip-tiles" }, ...list);
+
+/** "Annuler" and "Refaire": the last group of every bar, at the same place. */
+export const undoRedo = (list: HandButton[] = [], again: () => void): HTMLElement =>
+  group("edit", "Modifier", [handButtons(list.filter((b) => b.id === "undo" || b.id === "redo"), again)]);

@@ -1,6 +1,6 @@
 /**
  * Les parties pures des écrans du jeu : paramètres (gardés, réparés), touches et doublons,
- * placement de l'arbre des recherches, état des cartes, Livre de la civilisation.
+ * placement de l'arbre des recherches, état des cartes, pages du livre.
  *
  *   deno test -A apps/game-iso2/tests/menus_test.ts
  */

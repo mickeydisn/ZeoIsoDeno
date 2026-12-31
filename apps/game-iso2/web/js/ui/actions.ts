@@ -12,12 +12,11 @@ import type { BuildingDialog } from "./building/buildingDialog.ts";
 import type { GrowDialog } from "./quarter/growDialog.ts";
 import type { OutpostDialog } from "./outpost/outpostDialog.ts";
 import type { MonoWindow, TrainsAt } from "./trains/trainsWindow.ts";
-import type { QuestDialog } from "./story/questDialog.ts";
+import { type JournalTab, journalTab, showTab } from "../../../../../libs/web/gameUi/book/journalWindow.ts";
 import type { Frames } from "./shell/frames.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
 import { Nav } from "./shell/nav.ts";
 import type { Tabs } from "./shell/tabs.ts";
-import { keysHelp } from "../../../../../libs/web/gameUi/help/keysHelp.ts";
 import { sendToPosts } from "../../../../../libs/web/gameUi/messages/troubles.ts";
 import type { Say, ShellHost } from "./types.ts";
 
@@ -37,7 +36,6 @@ export abstract class HudActions {
   abstract readonly grow: GrowDialog;
   abstract readonly outpost: OutpostDialog;
   abstract readonly trains: MonoWindow;
-  abstract readonly journal: QuestDialog;
   private nav_?: Nav;
 
   abstract message(text: string, kind?: "info" | "bad" | "good", item?: string): void;
@@ -77,7 +75,7 @@ export abstract class HudActions {
 
   /** What else the town opens: trains, travel and launch. */
   townOthers(): { id: string; label: string; go(): void }[] {
-    return (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))
+    return (this.windows?.available() ?? []).filter((d) => !["city", "journal", "map"].includes(d.id))
       .map((d) => ({ id: d.id, label: d.label, go: () => this.windows!.toggle(d.id) }));
   }
 
@@ -93,11 +91,17 @@ export abstract class HudActions {
 
   // ---------- the journal ----------
 
-  toggleJournal(): void {
-    this.journal.toggle();
+  /** Opens it on this tab; closes it when that tab is the one shown. */
+  toggleJournal(tab: JournalTab = "quetes"): void {
+    if (this.windows?.isShown("journal") && journalTab() === tab) return this.closeJournal();
+    this.showJournal(tab);
+  }
+  showJournal(tab: JournalTab): void {
+    showTab(tab);
+    if (!this.windows?.isShown("journal")) this.windows?.toggle("journal");
   }
   closeJournal(): void {
-    this.frames.close("quests");
+    this.frames.close("journal");
   }
 
   // ---------- what stands on the map ----------
@@ -186,9 +190,9 @@ export abstract class HudActions {
 
   // ---------- the keys ----------
 
+  /** The key of the help: the tab "Touches" of the settings. */
   toggleHelp(): void {
-    if (this.frames.close("help")) return;
-    this.frames.open("help", { title: "Touches", icon: "help", size: "s" }).body.append(keysHelp(this.shell.keys));
+    emit("zeoiso-settings", "touches");
   }
   /** The key of a head tab: as a click on it, once the game has that tab. */
   keyTab(id: string): void {

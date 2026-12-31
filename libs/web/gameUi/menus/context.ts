@@ -9,7 +9,8 @@ import type { Store } from "../games/session.ts";
 
 /** The state and the functions the screens of the menus share (menus/*.ts). Filled by mountMenus. */
 export type View = "loading" | "title" | "story" | "pause" | "none";
-export type Modal = "settings" | "livre" | "saves" | "page" | null;
+export type SettingsTab = "image" | "son" | "confort" | "touches";
+export type Modal = "settings" | "saves" | "page" | null;
 
 export interface MenuCtx {
   askLoad: (text: string, what: string, back?: () => void) => void;
@@ -59,6 +60,8 @@ export interface MenuCtx {
   setView: (v: View) => void;
   settings: Settings;
   settingsBody: () => HTMLElement[];
+  /** The tab of "Paramètres" shown; kept while the window is drawn again. */
+  settingsTab: SettingsTab;
   showTitle: () => void;
   shown: number;
   shownPage: number;

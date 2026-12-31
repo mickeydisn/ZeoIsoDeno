@@ -12,13 +12,12 @@ import { button, row, tabBar } from "../../../../../../libs/web/gameUi/kit/piece
 import { type Repair, runFix } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { Keeper, type Town, type TownHooks } from "./common.ts";
 import { productionTab } from "./productionTab.ts";
-import { rankTab } from "./rankTab.ts";
 import { summaryTab } from "./summaryTab.ts";
 import { extraTabs, type TownTabDef } from "./tabs.ts";
 import { townsTab } from "./townsTab.ts";
 
 export type { TownHooks } from "./common.ts";
-/** "apercu", "production", "rang", "villes", or the id of a tab of tabs.ts. */
+/** "apercu", "production", "villes", or the id of a tab of tabs.ts ("rang", a tab of old, leads to "apercu"). */
 export type TownTab = string;
 
 export class TownWindow implements Town {
@@ -34,8 +33,9 @@ export class TownWindow implements Town {
   private forced = true;
   private root: HTMLElement;
 
-  constructor(readonly hooks: TownHooks, extra: TownTabDef[] = extraTabs((ids) => hooks.send(ids))) {
-    this.defs = [summaryTab(this), ...extra, productionTab(this), rankTab(this), townsTab(this)];
+  constructor(readonly hooks: TownHooks, extra: TownTabDef[] = extraTabs((ids) => hooks.send(ids), hooks.say)) {
+    const last = extra.filter((t) => t.id === "maire");
+    this.defs = [summaryTab(this), ...extra.filter((t) => !last.includes(t)), productionTab(this), townsTab(this), ...last];
     for (const { id } of this.defs) this.panels.set(id, h("div", { class: "ui-stack", dataset: { panel: id }, attrs: { role: "tabpanel" } }));
     this.root = h("div", { class: "town" }, this.tabs, ...this.panels.values(), this.foot);
   }
@@ -66,6 +66,11 @@ export class TownWindow implements Town {
   show(tab: TownTab): void {
     this.tab = tab;
     this.again();
+  }
+  /** "Production" on one good (a click in the stocks). */
+  pickGood(item: string): void {
+    this.defs.find((t) => t.id === "production")?.pick?.(item);
+    this.show("production");
   }
   has(tab: TownTab): boolean {
     return this.shownTabs().some((t) => t.id === tab);

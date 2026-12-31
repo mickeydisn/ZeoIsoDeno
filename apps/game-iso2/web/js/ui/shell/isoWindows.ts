@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The windows of the later systems (map, book, town, trains, launch...) in the dialogs of the iso game. Each
+ * The windows of the later systems (map, journal, town, trains, launch...) in the dialogs of the iso game. Each
  * is a `WindowDef` of gameUi; the tabs open them.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
@@ -13,7 +13,7 @@ import type { Frames, FrameSize } from "./frames.ts";
 
 const LOOK: Record<string, { icon: IconName; size: FrameSize }> = {
   map: { icon: "map", size: "whole" },
-  book: { icon: "book", size: "l" },
+  journal: { icon: "quest", size: "m" },
   city: { icon: "town", size: "l" },
   launch: { icon: "rocket", size: "m" },
   travel: { icon: "rocket", size: "l" },

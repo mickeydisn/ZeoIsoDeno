@@ -167,7 +167,9 @@ export class GrowDialog {
     const host = part ? part.part!.of : s.placed.find((q) => q.built && q.grow && has(q))?.id;
     if (host === undefined) return false;
     this.open(host);
-    this.ui.tab = "monument";
+    this.ui.tab = "recherche";
+    // a monument already finished is folded there
+    this.ui.open = [...this.ui.open, "monument"];
     this.redraw();
     return true;
   }

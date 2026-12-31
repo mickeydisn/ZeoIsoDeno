@@ -215,6 +215,11 @@ export class GameIso extends PlayController {
     });
   }
 
+  /** Keys of this page alone, shown with the others in "Paramètres > Touches": [key, what it does]. */
+  pageKeys(): [string, string][] {
+    return [[`${keyName("tourner")} (mains vides), Maj + ${keyName("tourner")}`, "Tourner la vue d'un quart de tour"], [SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]];
+  }
+
   /** What the interface can ask besides the handlers of the hud. */
   private shell(): ShellHost {
     const { camera } = this.client;
@@ -243,7 +248,6 @@ export class GameIso extends PlayController {
       openTrains: () => this.isoHud?.openTrains(),
       edits: () => editButtons(this.trail, this.hand),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
-      keys: [[`${keyName("tourner")} (mains vides), Maj + ${keyName("tourner")}`, "Tourner la vue d'un quart de tour"], [SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]],
       options: () => emit("zeoiso-settings"),
     };
   }

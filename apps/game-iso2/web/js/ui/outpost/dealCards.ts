@@ -10,7 +10,7 @@ import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { SIZES, tradeWhy } from "../../../../../../libs/web/gameUi/build/tradeText.ts";
 import { square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { apart, button, cols, row, toggle } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, bareButton, button, cols, row, toggle } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 
 /** One number of an exchange, set in the small panel of the limits (limitEdit.ts). */
 export interface DealLimit {
@@ -24,7 +24,14 @@ export interface DealHost {
   rules: Rules;
   act(a: Action): void;
   limit(of: DealLimit): void;
+  redraw(): void;
 }
+
+/** The exchange whose limits are shown although it is off. */
+let picked = "";
+
+/** An exchange that waits for a larger outpost, in words. */
+export const later = (d: DealView): HTMLElement => h("small", { class: "dim" }, `Quand l’avant-poste sera ${SIZES[d.size - 1].toLowerCase()}`);
 
 export const atDoor = (v: DealHost, o: OutpostView): boolean =>
   !!v.s.player && Math.hypot(v.s.player.x - o.at.x, v.s.player.y - o.at.y) <= (v.rules.settings.findReach ?? 8);
@@ -71,14 +78,16 @@ function bound(v: DealHost, o: OutpostView, d: DealView, which: "keep" | "limit"
   );
 }
 
+/** One line: gives → receives, its switch at the right. The limits come when it is on, or picked by its goods. */
 function card(v: DealHost, o: OutpostView, d: DealView): HTMLElement {
-  const mark = `${o.id}:${d.key}:on`;
+  const mark = `${o.id}:${d.key}:on`, id = `${o.id}:${d.key}`;
   const label = `${nameOf(v.rules, d.want.id)} contre ${nameOf(v.rules, d.give.id)}`;
-  return h("div", { class: "ui-well ui-stack", dataset: { part: `deal:${o.id}:${d.key}` } },
-    apart(swap(v, d), d.open
-      ? toggle(d.on, label, () => v.act({ type: "setDeal", village: o.id, deal: d.key, on: !d.on }), { deal: mark, focus: mark })
-      : h("small", { class: "gold" }, SIZES[d.size - 1])),
-    d.open ? cols(2, bound(v, o, d, "keep"), bound(v, o, d, "limit")) : null,
+  const goods = d.open
+    ? bareButton({ class: "ui-pick", title: `${label} : voir les limites`, dataset: { deal: `${id}:pick`, focus: `${id}:pick` }, onclick: () => (picked = picked === id ? "" : id, v.redraw()) }, swap(v, d))
+    : swap(v, d);
+  return h("div", { class: "ui-well ui-stack", dataset: { part: `deal:${id}` } },
+    apart(goods, d.open ? toggle(d.on, label, () => v.act({ type: "setDeal", village: o.id, deal: d.key, on: !d.on }), { deal: mark, focus: mark }) : later(d)),
+    d.open && (d.on || picked === id) ? cols(2, bound(v, o, d, "keep"), bound(v, o, d, "limit")) : null,
     d.open && d.on && d.why ? h("small", { class: "gold" }, tradeWhy(d.why)) : null,
     hereButton(v, o, d));
 }

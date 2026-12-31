@@ -1,5 +1,8 @@
 /// <reference lib="dom" />
-/** The transporter of a mine or a harvest quarter (transport.ts): who, toward which reserve, how fast, what waits. */
+/** Who carries: the porters of a storage, the transporter of a mine or a harvest quarter (transport.ts). */
+import { priorityOf } from "@iso-engine/game/conf.ts";
+import { carriersReach } from "@iso-engine/game/goods/storeFlow.ts";
+import { relayWords } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { transportOf } from "@iso-engine/game/carriers/transport.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GrowKind } from "@iso-engine/game/growing/types.ts";
@@ -7,9 +10,10 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { buildPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { facts, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { choices, facts, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { closedWhy, type GrowView } from "./growView.ts";
+import type { Win } from "../parts/win.ts";
 
 /** The pieces of this quarter that bring a transporter. */
 const carterKinds = (v: GrowView): GrowKind[] => v.g.kinds.filter((k) => !!v.rules.builds.find((b) => b.id === k.gives?.work?.build)?.carry);
@@ -51,5 +55,31 @@ export function transportTab(v: GrowView): HTMLElement[] {
       return square({ id, n, title: `${nameOf(v.rules, id)} : ${n}` });
     })) : note("Rien n'attend."),
     ...(kinds.length ? [h("h3", {}, seats.length ? "Un transporteur de plus" : "À construire"), tiles(kinds.map((k) => offer(v, k)))] : []),
+  ];
+}
+
+const FLOW = {
+  normal: ["Laisser faire", "Ils ne déplacent rien exprès entre vos réserves."],
+  in: ["Remplir ici", "Ils apportent ici ce que vos autres réserves ont."],
+  out: ["Vider d'ici", "Ils emportent ce qui est ici vers vos autres réserves."],
+} as const;
+
+// the clicks of these two are read by the window (buildingClicks.ts, `data-set`)
+const set = (name: string, list: [id: string, label: string][], now: string): HTMLElement[] =>
+  [h("h3", {}, name), choices(list.map(([id, label]) => ({ id, label })), now, () => {}, "set")];
+
+/** "Passe avant les autres ?", for a storage or a workshop. */
+export const rankChoice = (first: number): HTMLElement[] =>
+  set("Passe avant les autres ?", ["Après", "Comme les autres", "Avant"].map((label, n) => [`priority:${n}`, label]), `priority:${first}`);
+
+/** The tab of transport of a storage: what its carriers do, those who carry (`rows`), and its turn. */
+export function carriersPart(v: Win, rows: HTMLElement[] = []): HTMLElement[] {
+  const { s, rules, p } = v, flow = p.conf?.flow ?? "normal";
+  return [
+    ...set("Les porteurs", (["normal", "in", "out"] as const).map((f) => [`flow:${f}`, FLOW[f][0]]), `flow:${flow}`),
+    note(FLOW[flow][1]),
+    ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "warn")]),
+    ...rows,
+    ...rankChoice(priorityOf(p)),
   ];
 }

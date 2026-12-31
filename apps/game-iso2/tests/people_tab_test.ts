@@ -33,7 +33,7 @@ Deno.test("the top: people, beds, the next arrival or what stops it", () => {
   assert(/^Prochain habitant dans \d+ (s|min)$/.test(growthLine({ ...s, citizens: lodged }, rules).text), growthLine({ ...s, citizens: lodged }, rules).text);
   const full = { ...s, citizens: Array.from({ length: 38 }, (_, i) => ({ ...s.citizens[i % 22], id: 500 + i })) };
   full.citizens.forEach((z, i) => z.home = s.placed.filter((p) => homeView(s, rules, p)).flatMap((p) => Array(homeView(s, rules, p)!.all).fill(p.id))[i]);
-  assertEquals(growthLine(full, rules).text, "38 lits, 38 habitants : bâtis ou agrandis une maison");
+  assertEquals(growthLine(full, rules).text, "Plus de lit libre : bâtis ou agrandis une maison");
 });
 
 Deno.test("the work: every place once, grouped by building, the crew of each; the people: one line each", () => {

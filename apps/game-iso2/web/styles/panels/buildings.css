@@ -26,5 +26,13 @@
 .bw-steps { display: flex; flex-wrap: wrap; gap: 2px; }
 .bw-steps .ui-field { width: calc(64 * var(--u)); }
 .bw-failed { padding: 6px 9px; background: var(--well); }
-/* a card whose drawing is being prepared */
-.ui-pic.bw-wait { background: var(--deep); }
+/* « Bâtir ici »: the three measures on one line, the sign of an improvement to have */
+.bw-meters { display: flex; flex-wrap: wrap; gap: 4px; }
+.bw-meters > div { display: grid; flex: 1; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; padding: 3px 8px 5px; background: var(--well); }
+.bw-meters b { justify-self: end; white-space: nowrap; }
+.bw-meters > div > .ui-bar { grid-column: 1 / -1; height: 3px; }
+.ui .ui-seg button.bw-ready::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--ok); }
+/* « Bâtir »: the ages under a family */
+.ages > small { align-self: center; margin-right: 2px; }
+/* what is pointed at on the map is not said over a bar or a window */
+:root:has(:is(.strip, .win):hover) .aim { display: none; }

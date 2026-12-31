@@ -9,6 +9,7 @@ import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { SoundName } from "../../sound/sound.ts";
 import { SIZES } from "../../build/tradeText.ts";
 import { leftText } from "../../messages/growthText.ts";
+import { gradesSaid, masterSaid } from "../../messages/masters.ts";
 import { momentsOf } from "../../messages/moments.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 
@@ -96,7 +97,10 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
       return [bell];
     case "graded": {
       const who = s.citizens.find((z) => z.id === e.id);
-      return who ? [line(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good")] : [];
+      if (!who) return [];
+      // the masters come all the time in a big town (messages/masters.ts)
+      const said = e.grade < 2 ? gradesSaid(s) && `${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}` : masterSaid(s, rules, who.name);
+      return said ? [line(said, "good")] : [];
     }
     case "roadTraced": {
       const v = rules.neighbours?.find((x) => x.id === e.id);

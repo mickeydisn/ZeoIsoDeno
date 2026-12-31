@@ -24,7 +24,7 @@ export function growClick({ host, p, on, choice, flag }: GrowClick, b: HTMLEleme
   if (right) e.preventDefault();
   const [what, arg] = b.dataset.do?.split(":") ?? [];
   if (buttonClick(host, p, b, e)) return "stale";
-  if (!what || right) return null;
+  if (!what || what === "fold" || right) return null;
   if (what === "flag") {
     if (flag) flag.send = (a) => void on.act(a);
     if (arg === "put") flag?.take(p.id);

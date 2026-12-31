@@ -26,6 +26,9 @@ export class StockCard {
   private body = h("div", { class: "stock-in ui-scroll", hidden: !this.open });
   readonly root = h("div", { class: "stock ui-box" }, this.head, this.body);
 
+  /** `pick`: a click on a good. */
+  constructor(private pick: (item: string) => void = () => {}) {}
+
   private flip(): void {
     this.open = !this.open;
     if (globalThis.localStorage) gameStore().setItem(STOCK_KEY, this.open ? "1" : "0");
@@ -71,7 +74,7 @@ export class StockCard {
   }
 
   private cell(i: StockItem): HTMLElement {
-    const root = square({ id: i.id, title: "", n: "" });
+    const root = square({ id: i.id, title: "", n: "", press: () => this.pick(i.id) });
     root.dataset.item = i.id;
     this.cells.set(i.id, { root, count: root.lastElementChild as HTMLElement, title: "" });
     return root;

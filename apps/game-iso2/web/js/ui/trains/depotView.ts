@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
-/** The first view, by tabs: the lines, the trains, the depots with their waiting trains and the building of a new one. */
-import type { Mono, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
+/** The first view, by tabs: the lines, each opening on its trains; the depots with their free trains and the building of a new one. */
+import type { Mono, MonoLine, MonoStation, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { apart, button, note, plural, row, say, stack, tabBar, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, button, fold, grow, note, plural, row, stack, tabBar, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { depotFor, type Page, type Panel, stationAt, stopsList } from "./panel.ts";
 import { lineCard } from "./ribbon.ts";
-import { act, dot, lineName, lookAt, monoOf, part, rename } from "./shared.ts";
-import { sell, trainList, wagonsOf } from "./trainViews.ts";
+import { act, dot, isStuck, lineName, lookAt, monoOf, part, rename } from "./shared.ts";
+import { sell, trainRows, wagonsOf } from "./trainViews.ts";
 import { builder } from "./wagons.ts";
 
 /** Waiting in a depot, free to be changed. */
@@ -25,19 +25,27 @@ function idleCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
     })))));
 }
 
-function depotCard(v: Panel, m: Mono, d: MonoStation): HTMLElement {
+function depotLine(v: Panel, m: Mono, d: MonoStation): HTMLElement {
   const parked = m.trains.filter((t) => t.depot === d.id).length;
-  return say([rename(v, "station", d.id, d.name), h("small", {}, ` ${parked ? `${plural(parked, "train")} au dépôt` : "vide"}`)], "", {
-    picture: icon("depot"), data: { part: `depot-${d.id}` },
-    actions: [act("Voir", `see:${d.id}`, () => lookAt(v, d)), act("Retirer", `remove-station:${d.id}`, () => void v.send({ op: "removeStation", id: d.id }), parked > 0)],
-  });
+  return part(`depot-${d.id}`, well(row(icon("depot"), rename(v, "station", d.id, d.name), h("small", {}, parked ? plural(parked, "train") : "vide"),
+    act("Voir", `see:${d.id}`, () => lookAt(v, d)), act("Retirer", `remove-station:${d.id}`, () => void v.send({ op: "removeStation", id: d.id }), parked > 0))));
+}
+
+/** A line of the list, and under it its trains with their wagons. */
+function lineBlock(v: Panel, m: Mono, l: MonoLine): HTMLElement {
+  const trains = m.trains.filter((t) => t.line === l.id), open = v.ui.folds[l.id] ?? trains.some(isStuck);
+  const label = `${plural(trains.length, "train")}, ${plural(trains.reduce((n, t) => n + t.wagons, 0), "wagon")}`;
+  const flip = () => v.set({ folds: { ...v.ui.folds, [l.id]: !open } });
+  const head = trains.length ? fold(open, label, flip, grow(label)) : null;
+  if (head) head.dataset.mono = head.dataset.part = `open:${l.id}`;
+  return part(`block-${l.id}`, stack(lineCard(v, l), head, open && trains.length ? trainRows(v, m, trains, `trains-${l.id}`) : null));
 }
 
 function depots(v: Panel, m: Mono): HTMLElement[] {
   const list = m.stations.filter((x) => x.kind === "depot"), free = m.trains.filter((t) => idle(m, t));
   const home = depotFor(m, stopsList(m).map((s) => s.id), v.ui.depot) ?? stationAt(m, v.ui.depot) ?? list[0];
   return [
-    ...list.map((d) => depotCard(v, m, d)),
+    ...list.map((d) => depotLine(v, m, d)),
     title("Au dépôt, libres"), ...free.map((t) => idleCard(v, m, t)), ...(free.length ? [] : [part("no-free", note("Aucun train libre."))]),
     title("Construire un train"),
     builder(v, "Construire", "buy", home ? "" : "Pose d'abord un dépôt.", (wagons) => void v.send({ op: "train", depot: home!.id, wagons })),
@@ -46,12 +54,17 @@ function depots(v: Panel, m: Mono): HTMLElement[] {
 
 export function depotView(v: Panel): Page {
   const m = monoOf(v.s), tab = v.ui.tab;
-  const tabs = tabBar([{ id: "lines", label: "Trajets" }, { id: "trains", label: "Trains" }, { id: "depots", label: "Dépôts" }], tab, (id) => v.set({ tab: id }));
-  if (tab === "trains") return { tabs, body: [trainList(v)] };
+  const tabs = tabBar([{ id: "lines", label: "Trajets" }, { id: "depots", label: "Dépôts" }], tab, (id) => v.set({ tab: id }));
   if (tab === "depots") return { tabs, body: depots(v, m) };
+  // on the way without a line: no line of the list holds them
+  const astray = m.trains.filter((t) => !m.lines.some((l) => l.id === t.line) && !idle(m, t));
   return {
     tabs,
-    body: [...m.lines.map((l) => lineCard(v, l)), m.lines.length ? null : part("none", note("Aucun trajet. Crée le premier."))],
+    body: [
+      ...m.lines.map((l) => lineBlock(v, m, l)),
+      m.lines.length ? null : part("none", note("Aucun trajet. Crée le premier.")),
+      ...(astray.length ? [title("Sans trajet"), trainRows(v, m, astray, "astray")] : []),
+    ],
     foot: [button({ text: "Nouveau trajet", icon: "plus", kind: "go", wide: true, data: { mono: "new" }, press: () => v.set({ view: "new", from: null, to: null, take: [] }) })],
   };
 }

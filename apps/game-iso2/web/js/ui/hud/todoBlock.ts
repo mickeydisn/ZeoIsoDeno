@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * "À faire", the one block of what to do: the bonuses to choose, the next step (the steps of the tutorial at first),
- * the quest it serves, what the capsule asks, the outing of the moment, and the way to the journal and the books.
+ * the quest it serves, what the capsule and the town ask, the outing of the moment, and the way to the journal and the books.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { ACTIONS, keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
@@ -18,6 +18,7 @@ import { itemPicture, square, squares } from "../../../../../../libs/web/gameUi/
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, bar, button, fold as foldLine, grow, note, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Say } from "../types.ts";
+import { cityAsk, cityAskRow } from "../town/cityAsk.ts";
 import { showChoice } from "../story/choiceArt.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
 
@@ -52,7 +53,7 @@ export class TodoBlock extends Block {
   private tutorial: TutorialView | null = null;
   private last: [GameState, Rules] | null = null;
 
-  constructor(private say: Say, private folds: Folds) {
+  constructor(private say: Say, private folds: Folds, private give: (yes: boolean) => void = () => {}) {
     super("todo");
     this.root.append(this.outing, this.foot);
   }
@@ -78,15 +79,15 @@ export class TodoBlock extends Block {
     const count = t?.need ? `${Math.floor(Math.min(t.have ?? 0, t.need))}/${t.need}` : "";
     const text = g ? view!.guideText(g) : "", keys = view && t ? view.keys() : [];
     const see = !!t && (t.place !== undefined || !!t.item || !!t.research);
-    const choices = openChoices(s, rules), asked = capsule(s, rules);
-    const said = [choices.map((c) => c.build), asked?.said, line, count, t?.icon, t?.where, keys, see, g && [g.id, text, g.hold, g.done, g.skippable, g.needs], q && [q.text, q.have, q.need], world?.goals];
+    const choices = openChoices(s, rules), asked = capsule(s, rules), town = world ? null : cityAsk(s);
+    const said = [choices.map((c) => c.build), asked?.said, town, line, count, t?.icon, t?.where, keys, see, g && [g.id, text, g.hold, g.done, g.skippable, g.needs], q && [q.text, q.have, q.need], world?.goals];
     this.foot.hidden = !open;
     this.draw(said, () => {
       const head = foldLine(open, `À faire : ${line}${count ? `, ${count}` : ""}`, () => (this.folds.flip(fold, !!g), this.again()),
         t?.icon ? itemPicture(t.icon) : icon("quest"), grow(line), h("b", {}, count));
       // a gift is no trouble: it stands at the top
       const top = choices.map((c) => button({ text: `${c.name} : choisir ton bonus`, kind: "go", wide: true, data: { do: "choose" }, press: () => showChoice(c.build) }));
-      const around = [...top, head, ...(asked ? [asked.line()] : [])];
+      const around = [...top, head, ...(asked ? [asked.line()] : []), ...(town ? [cityAskRow(rules, town, this.give)] : [])];
       if (!open) return around;
       const body: Node[] = [];
       if (g) {

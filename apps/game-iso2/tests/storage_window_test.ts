@@ -6,8 +6,8 @@ import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
-import { carriersPart, filtersTab } from "../web/js/ui/quarter/filtersTab.ts";
-import { inventoryTab } from "../web/js/ui/quarter/inventoryTab.ts";
+import { reserveTab } from "../web/js/ui/quarter/inventoryTab.ts";
+import { carriersPart } from "../web/js/ui/quarter/transportTab.ts";
 import { newUi, type Win } from "../web/js/ui/parts/win.ts";
 import type { BuildDef, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { El, page } from "./stand_in_page.ts";
@@ -25,6 +25,8 @@ const box = (list: HTMLElement[]): El => {
   e.append(...list as unknown as El[]);
   return e;
 };
+/** What the gauge says on hover. */
+const hover = (e: El): string => e.all().find((x) => x.attrs.role === "progressbar")!.title;
 const all = (e: El, test: (e: El) => boolean) => e.all().filter(test);
 
 Deno.test("filters: squares keep their place; the one picked gets quantities that set the right conf", () => {
@@ -35,7 +37,9 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   s.placed.push(p);
   s.stats.produced.wood = 1;
   const sent: unknown[] = [], v = view(s, p, def, sent);
-  const draw = () => box(filtersTab(v));
+  // the line of the rules opened: a click picks a good
+  v.ui.open = ["rules"];
+  const draw = () => box(reserveTab(v));
   const ids = () => all(draw(), (e) => !!e.dataset.choose).map((e) => e.dataset.choose);
   const order = ids();
   assert(order.includes("wood") && order.includes("stone"));
@@ -61,7 +65,7 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   const text = draw().textContent;
   assert(!text.includes("Servi") && !text.includes("Échanges"), text);
   p.conf = {};
-  assert(draw().textContent.includes("Aucun choix : elle prend de tout."));
+  assert(draw().textContent.includes("Prend : tout"));
 });
 
 Deno.test("inventory: a square takes, the bag puts in, what is refused is grey with its reason", () => {
@@ -72,11 +76,11 @@ Deno.test("inventory: a square takes, the bag puts in, what is refused is grey w
   s.placed.push(p);
   s.inventory = { ...s.inventory, slots: [{ id: "wood", n: 4 }, { id: "stone", n: 2 }] as never };
   const sent: unknown[] = [];
-  const body = box(inventoryTab(view(s, p, def, sent)));
+  const body = box(reserveTab(view(s, p, def, sent)));
   assertEquals(all(body, (e) => !!e.dataset.take).map((e) => e.dataset.take), ["stone"]);
   const [wood, stone] = all(body, (e) => !!e.dataset.deposit);
   assert(!wood.disabled && stone.disabled);
-  assert(body.textContent.includes("Pierre : les filtres la refusent"), body.textContent);
+  assert(stone.attrs["aria-label"].endsWith("les filtres la refusent") && body.textContent.includes("1 objet n'entre pas ici"), body.textContent);
   (all(body, (e) => e.textContent === "Tout ranger ici" && e.tag === "button")[0] as Pressed).onclick();
   assertEquals(sent, [{ deposit: 7, item: "wood", n: 4 }]);
 });
@@ -88,12 +92,14 @@ Deno.test("a depot of age 1 offers items of age 1 only and has no line of carrie
   const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null };
   s.placed.push(p);
   for (const i of rules.items) s.stats.produced[i.id] = 1;
-  const filters = box(filtersTab(view(s, p, def)));
+  const setting = view(s, p, def);
+  setting.ui.open = ["rules"];
+  const filters = box(reserveTab(setting));
   const offered = all(filters, (e) => !!e.dataset.choose).map((e) => e.dataset.choose!);
   assert(offered.length > 0);
   assert(offered.every((id) => itemAge(rules, id) === 1));
-  const body = box(inventoryTab(view(s, p, def)));
-  assert(body.textContent.includes("Âge 1 : 0 / 180 pièces, 180 libres"), body.textContent);
+  const body = box(reserveTab(view(s, p, def)));
+  assert(hover(body).includes("Âge 1 : 0 / 180 pièces, 180 libres"), hover(body));
   assert(!body.textContent.includes("Porteurs :"));
 });
 
@@ -112,7 +118,10 @@ Deno.test("places of age N hold things of age N only; what is misplaced stays, a
   assertEquals(overAge(rules, p, { plank: 5, wood: 3 }), { age: 1, total: 2 });
   // the unit's places are for its list, whatever the age; the base ones for their age
   assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }).map((x) => [!!x.accepts, x.age, x.used, x.total]), [[true, Infinity, 2, 2], [false, 2, 1, 5]]);
-  const draw = () => box(inventoryTab(view(s, p, g))).textContent;
+  const draw = () => {
+    const e = box(reserveTab(view(s, p, g)));
+    return `${hover(e)} ${e.textContent}`;
+  };
   assert(draw().includes("Tas couverts : 110 / 120 pièces, 10 libres") && draw().includes("290 / 300 pièces, 10 libres"), draw());
   // a save of before: wood in a storage with no place of age 1
   p.grow!.done = [{ kind: "granary", n: 1 }];

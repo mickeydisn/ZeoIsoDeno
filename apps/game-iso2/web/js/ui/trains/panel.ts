@@ -6,7 +6,9 @@ import type { MonoHost } from "./shared.ts";
 
 export interface PanelUi {
   view: "depot" | "line" | "new" | "station" | "train";
-  tab: "lines" | "trains" | "depots";
+  tab: "lines" | "depots";
+  /** The lines of the list opened or shut by the player; not said: open when a train is stuck. */
+  folds: Record<number, boolean>;
   sub: "stops" | "trains";
   line: number | null;
   train: number | null;
@@ -25,7 +27,7 @@ export interface PanelUi {
   slot: string | null;
 }
 
-export const newPanelUi = (): PanelUi => ({ view: "depot", tab: "lines", sub: "stops", line: null, train: null, station: null, depot: null, from: null, to: null, take: [], wagons: 2, adding: false, slot: null });
+export const newPanelUi = (): PanelUi => ({ view: "depot", tab: "lines", folds: {}, sub: "stops", line: null, train: null, station: null, depot: null, from: null, to: null, take: [], wagons: 2, adding: false, slot: null });
 
 export interface Panel extends MonoHost {
   s: GameState;

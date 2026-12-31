@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Les écrans autour du jeu : le chargement (vraie barre), l'écran titre, l'ouverture de l'histoire, le menu pause,
- * les paramètres, le Livre de la civilisation, et la fenêtre de recherche (researchWindow.ts).
+ * les paramètres, et la fenêtre de recherche (researchWindow.ts).
  * La page n'a qu'une chose à faire : `mountMenus(...)` au début, puis `menus.start()` quand le monde est lancé.
  *
  * `?direct` dans l'adresse entre dans la partie sans écran titre (pour les scripts d'essai).
@@ -11,7 +11,7 @@ import { h } from "../../dom.ts";
 import { type PageMenus } from "./pageEntries.ts";
 import { parse } from "@iso-engine/game/saves/save.ts";
 import { type GameHost, type GameStage } from "./stage.ts";
-import { foundIds, markFound } from "../book/livre.ts";
+import { foundIds, markFound, useFound } from "../book/livre.ts";
 import { TROUVAILLES } from "../book/livreDonnees.ts";
 import { OrdersUi } from "../windows/ordersWindow.ts";
 import { ResearchUi } from "../research/window/researchWindow.ts";
@@ -34,7 +34,7 @@ import { installSettings } from "./settingsWindow.ts";
 export interface Menus {
   /** À appeler quand le monde est lancé (la page a fini de tout lire). */
   start(): void;
-  /** Le Livre de la civilisation : `trouver(id)` allume la page de cette trouvaille. */
+  /** Les pages du livre (Journal) : `trouver(id)` allume la page de cette trouvaille. */
   livre: { trouver(id: string): boolean; trouvees(): string[] };
   settings(): Settings;
   /** Goes into the game as "Continuer" does, the loading bar first when the world is not drawn yet. */
@@ -54,6 +54,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   ctx.wanted = false;
   ctx.listening = null;
   ctx.refused = "";
+  ctx.settingsTab = "image";
 
   /** Locked: a page window is doing something that cannot be left. */
   ctx.locked = false;
@@ -103,6 +104,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     const text = store.getItem(saveKey(ctx.worldId()));
     return text ? parse(text).state : null;
   };
+  useFound(() => foundIds(ctx.keep(), ctx.worldId()));
   installShell(ctx);
   ctx.commit();
   listenToPage();
@@ -150,8 +152,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       trouver(id) {
         const fresh = markFound(ctx.keep(), ctx.worldId(), id);
         const t = TROUVAILLES.find((x) => x.id === id);
-        if (fresh && t) ctx.say(`Livre de la civilisation : ${t.nom}`);
-        if (fresh && ctx.modal === "livre") ctx.openModal("livre");
+        if (fresh && t) ctx.say(`Journal, nouvelle page : ${t.nom}`);
         return fresh;
       },
       trouvees: () => foundIds(ctx.keep(), ctx.worldId()),

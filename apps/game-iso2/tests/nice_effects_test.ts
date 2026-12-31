@@ -1,7 +1,7 @@
 /** The player's choice of the beautiful effects: kept, repaired, said in French; its key is free. */
 import { assert, assertEquals } from "@std/assert";
 import { ACTIONS } from "../../../libs/web/gameUi/games/settings.ts";
-import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, PARTS, readEffects, SWITCH_KEY } from "../web/js/play/speed/niceEffects.ts";
+import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, levelOf, NiceEffects, PARTS, readEffects, SWITCH_KEY } from "../web/js/play/speed/niceEffects.ts";
 
 const storeOf = (text: string | null) => ({ kept: text, getItem: () => storeOf.last!.kept, setItem(_k: string, v: string) { this.kept = v; } });
 storeOf.last = null as null | { kept: string | null };
@@ -60,4 +60,9 @@ Deno.test("each part may be switched off alone, and says what it does", () => {
     fx.set({ [id]: false });
     assertEquals([sent[1], readEffects(s)], [{ ...DEFAULT_EFFECTS, [id]: false }, { ...DEFAULT_EFFECTS, [id]: false }]);
   }
+});
+
+Deno.test("the one choice on top says which level the switches are", () => {
+  assertEquals([levelOf({ ...DEFAULT_EFFECTS, on: false }), levelOf(DEFAULT_EFFECTS), levelOf({ ...DEFAULT_EFFECTS, strength: "strong" })], ["light", "normal", "fine"]);
+  assertEquals([levelOf({ ...DEFAULT_EFFECTS, strength: "light" }), levelOf({ ...DEFAULT_EFFECTS, fireflies: false })], ["custom", "custom"]);
 });

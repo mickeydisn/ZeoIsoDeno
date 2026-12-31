@@ -1,5 +1,5 @@
 /**
- * Les données du « Livre de la civilisation » : une page par trouvaille (histoire : LORE.md, partie 5).
+ * Les pages du livre (Journal, « Trouvailles ») : une page par trouvaille (histoire : LORE.md, partie 5).
  * Pour ajouter une page, ajouter une ligne ici. Rien d'autre à toucher : le livre la dessine.
  * Les textes sont ceux de l'histoire ; ils peuvent encore changer.
  */

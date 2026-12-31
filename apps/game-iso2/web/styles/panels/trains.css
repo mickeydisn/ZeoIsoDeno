@@ -2,6 +2,8 @@
 [data-dialog=trains] > .win-body > .ui-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
 [data-dialog=trains] > .ui-foot:not(:empty) { display: flex; flex-wrap: wrap; gap: 4px; }
 [data-dialog=trains] .ui-pick { width: 100%; }
+/* a depot on one line: its name takes the room left */
+[data-dialog=trains] [data-part^=depot-] .ui-field { min-width: 0; }
 .tr-chip { flex: none; min-width: calc(18 * var(--u)); padding: 0 5px; background: var(--c); color: var(--deep); text-align: center; }
 /* the row's name and state, one column; the state wraps */
 .tr-info { display: flex; flex-direction: column; min-width: 0; }

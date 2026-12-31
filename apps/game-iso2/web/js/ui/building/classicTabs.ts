@@ -10,10 +10,10 @@ import { tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { speedFold } from "../quarter/explainBlock.ts";
 import { stateLine } from "../quarter/headLine.ts";
 import type { Delayed } from "../parts/delayed.ts";
-import { carriersPart, filtersTab } from "../quarter/filtersTab.ts";
+import { carriersPart } from "../quarter/transportTab.ts";
 import { emptyHome, homeTab } from "../quarter/homeTab.ts";
 import { demolishCard, improveCards, levelNotes } from "./improve.ts";
-import { inventoryTab } from "../quarter/inventoryTab.ts";
+import { reserveTab } from "../quarter/inventoryTab.ts";
 import type { Tab } from "../parts/tabs.ts";
 import type { Win } from "../parts/win.ts";
 import { totemTab } from "./totemTab.ts";
@@ -32,15 +32,11 @@ export function classicTabs(v: Win, wait: Delayed, openTown: () => void = () => 
   const works = !depot && hasWindow(def) || !depot && placesOf(def, p) > 0;
   if (school) {
     out.push({
-      id: "recherche", label: "Recherche", body: () => [researchPanel(s, rules, (build) => {
-        v.on.build(build);
-        v.close();
-      }, act), ...workTab(v, lines)],
+      id: "recherche", label: "Recherche", body: () => [researchPanel(s, rules, act), ...workTab(v, lines)],
     });
   }
   if (depot) {
-    out.push({ id: "inventaire", label: "Inventaire", body: () => [...lines, ...inventoryTab(v)] });
-    out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v) });
+    out.push({ id: "reserve", label: "Réserve", body: () => [...lines, ...reserveTab(v)] });
     out.push({ id: "transport", label: "Transport", body: () => carriersPart(v) });
   }
   if (works && !school && !def.arm) out.push({ id: "travail", label: "Travail", body: () => workTab(v, [...(def.role === "relay" ? beastRows(s, rules, p, act) : []), ...lines]) });

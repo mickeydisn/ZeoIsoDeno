@@ -219,7 +219,7 @@ Deno.test("Iso game 2: Alt pressed alone goes round the three views of the detai
 
 Deno.test("keys: every action of the settings is done by someone", () => {
   // held, chords, driving, the sky (the page), the windows and the menus have their own readers
-  const elsewhere = ["recolter", "annuler", "refaire", "ciel", "casque", "recherche", "commandes", "carte", "livre", "perf", "civilisation"];
+  const elsewhere = ["recolter", "annuler", "refaire", "ciel", "casque", "recherche", "commandes", "carte", "perf"];
   const missing = ACTIONS.map((a) => a.id).filter((id) => !(id in COMMANDS) && !(id in PLAYER_CODE) && !elsewhere.includes(id));
   assertEquals(missing, []);
   assertEquals(Object.keys(COMMANDS).filter((id) => !ACTIONS.some((a) => a.id === id)), []);

@@ -17,7 +17,7 @@ import { swatch } from "../../../../../../libs/web/gameUi/kit/swatch.ts";
 import { tile } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { StripView } from "../types.ts";
-import { group, handButtons, line, saidBy } from "./pieces.ts";
+import { group, handButtons, line, saidBy, undoRedo } from "./pieces.ts";
 import type { GroundTool } from "@iso-engine/game/work/toolKinds.ts";
 import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 
@@ -37,10 +37,13 @@ export const pathStrip: StripDef = {
       const name = KIND_NAME[id], cost = tileCost(rules.settings.pathKinds[id]);
       return tile({ name, picture: swatch(GROUND[id]), cost: price(rules, cost, { s }), data: { card: id }, on: now === id, title: `${name}, prix d'une case. ${missing(s, rules, cost) || "Un meilleur chemin remplace celui qu'il recouvre"}`, press: () => (shell.pickPath?.(id), again()) });
     });
+    // a tool is one at a time; an option is a switch, "Copier un chemin" among them
+    const ways = shell.ways?.() ?? [], edits = shell.edits?.() ?? [], tools = ["draw", "upgrade", "erase"];
     return [
       group("kinds", "Type de chemin", [line(...kinds)], true),
-      group("draw", "Tracer", [handButtons(shell.ways?.(), again)]),
-      group("edit", "Modifier", [handButtons(shell.edits?.(), again)]),
+      group("tool", "Outil", [handButtons(ways.filter((b) => tools.includes(b.id)), again)]),
+      group("options", "Options", [handButtons([...ways.filter((b) => !tools.includes(b.id)), ...edits.filter((b) => b.id === "copy")], again)]),
+      undoRedo(edits, again),
     ];
   },
 };
@@ -107,7 +110,7 @@ export const groundStrip: StripDef = {
         ...COATS.filter((c) => c.set === set).map((c) => paint(c.id, c.name, swatch(c.color))),
         paint(0, "Gomme", icon("erase")))], true)]),
       brush(v, now, again),
-      group("edit", "Modifier", [handButtons(shell.edits?.(), again)]),
+      undoRedo(shell.edits?.(), again),
     ];
   },
 };

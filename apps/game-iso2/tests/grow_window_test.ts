@@ -11,6 +11,8 @@ import { crewClick, readLimit, tickRecipe } from "../web/js/ui/quarter/growOrder
 import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { kindGains, levelLines, intoLines } from "../../../libs/web/gameUi/build/gains.ts";
 import { bonusLines } from "../web/js/ui/quarter/quarterTab.ts";
+import { folds } from "../web/js/ui/quarter/buildGroups.ts";
+import { familiesSaid } from "../web/js/ui/quarter/quarterModel.ts";
 import { improveCards } from "../web/js/ui/building/improve.ts";
 import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
@@ -393,4 +395,12 @@ Deno.test("a mine quarter has its tab of transport, with the block to build", ()
   tab("transport");
   assert(find((e) => e.textContent.includes("À porter")).length);
   assertEquals(find((e) => e.dataset.kind === "carter3").length, 1);
+});
+
+Deno.test("« Bâtir ici »: four folds at most, the rare reasons together; the limit of families reads well when over", () => {
+  const card = (why: string) => ({ card: {} as HTMLElement, why });
+  const list = ["a", "a", "b", "b", "c", "c", "d", "e"].map(card);
+  assertEquals(folds(list).map((f) => f.label), ["a (2)", "b (2)", "c (2)", "Autres raisons (2)"]);
+  assertEquals(folds(list.slice(0, 7)).map((f) => f.label), ["a (2)", "b (2)", "c (2)", "d (1)"]);
+  assertEquals([familiesSaid(1, 2), familiesSaid(3, 2)], ["1 famille de métiers sur 2", "3 familles de métiers, 2 au plus"]);
 });

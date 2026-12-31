@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The monument of a quarter (blocks with the role "monument"): its picture and stages, what the next one asks, what
- * comes after it, and the one button: order it, pay the stage, or choose the bonus.
+ * The monument of a quarter (blocks with the role "monument"), in the tab "Recherche": its picture and stages, what the
+ * next one asks, what comes after it, and the one button: order it, pay the stage, or choose the bonus. Once finished,
+ * one folded line.
  */
 import { peopleShort, waitingStage } from "@iso-engine/game/sites/building.ts";
 import { openChoices } from "@iso-engine/game/goals/choices.ts";
@@ -17,6 +18,7 @@ import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { bar, button, note, plural, say, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { choiceArt, showChoice } from "../story/choiceArt.ts";
+import { foldBlock } from "./foldBlock.ts";
 import { addUnit } from "./growOrder.ts";
 import type { GrowView } from "./growView.ts";
 import { closedReason } from "./quarterModel.ts";
@@ -43,12 +45,12 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
 
   const hero = say([h("b", {}, def.name), h("small", {}, complete ? "Le monument est fini." : after), bar(complete ? 1 : mon?.progress ?? 0),
     h("small", {}, complete ? `${plural(n, "étape")} sur ${n}` : `Étape ${now + 1} sur ${n}`)], "", { picture: picture(buildPicture(def, s.age)) });
-  const list = stages.map((st, i) => {
+  // the stages on one line: done, the one in hand, those to come
+  const list = h("p", {}, ...stages.flatMap((st, i) => {
     const over = i < done || complete;
-    return say([h("b", { class: over ? "ok" : i === now ? "" : "dim" }, `${over ? "✓ " : ""}${st.name}`),
-      h("small", {}, over ? "Terminée" : st.people ? `Demande ${plural(st.people, "habitant")}` : "À venir")]);
-  });
-  const out: (HTMLElement | null)[] = [hero, h("h3", {}, "Les étapes"), ...list];
+    return [i ? " · " : "", h("span", { class: over ? "ok" : i === now ? "" : "dim" }, `${over ? "✓ " : ""}${st.name}`)];
+  }));
+  const out: (HTMLElement | null)[] = [hero, list];
 
   if (complete) {
     const kept = def.choice?.find((o) => o.id === s.choices?.[def.id]);
@@ -93,4 +95,13 @@ function one(v: GrowView, k: GrowKind, def: BuildDef): HTMLElement {
   return box(...out);
 }
 
-export const monumentTab = (v: GrowView): HTMLElement[] => monumentsHere(v).map(({ k, def }) => one(v, k, def));
+/** The monuments still in hand (or with a bonus to choose), and apart the finished ones, folded. */
+export function monumentBlocks(v: GrowView): { building: HTMLElement[]; done: HTMLElement[] } {
+  const out = { building: [] as HTMLElement[], done: [] as HTMLElement[] }, choices = openChoices(v.s, v.rules);
+  for (const { k, def } of monumentsHere(v)) {
+    const over = v.s.placed.find((q) => q.build === def.id)?.built && !choices.some((c) => c.build === def.id);
+    if (over) out.done.push(...foldBlock(v, "monument", `${def.name} : fini`, [one(v, k, def)]));
+    else out.building.push(one(v, k, def));
+  }
+  return out;
+}

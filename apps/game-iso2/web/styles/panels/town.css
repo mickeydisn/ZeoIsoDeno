@@ -26,3 +26,10 @@
 .choice-card { position: fixed; z-index: 40; left: 50%; top: 50%; translate: -50% -50%; width: min(var(--win-s), 100% - 24px); padding: 10px; text-align: center; pointer-events: auto; }
 .free-panel { position: absolute; z-index: 5; left: var(--m); top: 40%; padding: 6px; max-width: calc(320 * var(--u)); pointer-events: auto; }
 .free-list { max-height: 40vh; margin-top: 4px; }
+
+/* "Résumé": the rank line and what the town asks; "Habitants": one line a post */
+.ui .rank-under { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui .town .ui-fold { min-width: 0; text-align: left; }
+.city-ask { padding: 4px 8px; }
+.town-post { min-height: var(--row); padding: 2px 8px; }
+.town-lacks { align-items: center; }

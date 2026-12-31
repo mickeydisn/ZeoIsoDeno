@@ -1,5 +1,5 @@
 /*
- * The screens around the game (menus.ts): loading, title, story, pause, settings, saves, book, new game, errors.
+ * The screens around the game (menus.ts): loading, title, story, pause, settings, saves, new game, errors.
  * The windows are made of the kit; here only where they stand.
  */
 .menus { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
@@ -28,9 +28,11 @@
 .story > div { max-width: var(--win-l); font-size: calc(20 * var(--u)); }
 .load { width: var(--win-s); max-width: 100%; padding: var(--m); text-align: center; }
 .load .ui-bar { margin: var(--gap) 0; }
-.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(250 * var(--u)), 1fr)); gap: 2px var(--gap); }
-.keys > :is(h3, p) { grid-column: 1 / -1; }
-.keys .warn button { box-shadow: inset 0 0 0 2px var(--warn); }
+.keys { columns: 2 calc(250 * var(--u)); column-gap: var(--gap); }
+.keys > p { column-span: all; }
+.keys > h3 { break-after: avoid; }
+.keys > .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--row); margin-bottom: 1px; padding: 0 8px; background: var(--well); break-inside: avoid; }
+.keys .line.warn button { box-shadow: inset 0 0 0 2px var(--warn); }
 .toast { position: absolute; left: 50%; top: calc(64 * var(--u)); translate: -50%; padding: 6px 12px; }
 .ui.perf { position: fixed; left: var(--m); top: calc(64 * var(--u)); z-index: 9999; max-width: calc(620 * var(--u)); padding: 8px 10px; }
 .perf pre { margin: 0; white-space: pre-wrap; }

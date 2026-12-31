@@ -95,5 +95,6 @@ export function peopleList(page: Page) {
     for (const id of lines.keys()) if (!live.has(id)) lines.delete(id);
   }
 
-  return { root, draw };
+  /** Asked from a need: who lacks something. */
+  return { root, draw, show: (f: PeopleFilter) => void (filter = f) };
 }

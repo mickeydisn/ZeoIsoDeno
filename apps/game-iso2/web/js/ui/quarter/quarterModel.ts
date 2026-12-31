@@ -1,4 +1,4 @@
-/** A quarter in figures and words: its three gauges, its branches, why a block is closed. Pure (`GrowView`). */
+/** A quarter in figures and words: its three measures, its families of trades, why a block is closed. Pure (`GrowView`). */
 import { BONUS_WORDS } from "@iso-engine/game/quarters/texts.ts";
 import { counted } from "../../../../../../libs/engine/game/growing/free.ts";
 import { partReach } from "@iso-engine/game/growing/parts.ts";
@@ -81,6 +81,14 @@ export interface Branches {
   /** A branch may still be taken. */
   free: boolean;
   note: string;
+  /** The limit in words, said on hover. */
+  limit: string;
+}
+
+/** « 1 famille de métiers sur 2 »; past the limit, the limit is said beside. */
+export function familiesSaid(n: number, max: number): string {
+  const said = `${n} famille${n > 1 ? "s" : ""} de métiers`;
+  return n > max ? `${said}, ${max} au plus` : `${said} sur ${max}`;
 }
 
 export function branches(v: GrowView): Branches | null {
@@ -93,11 +101,11 @@ export function branches(v: GrowView): Branches | null {
   const b = q.branches;
   if (!b && !q.trades) return null;
   const note = [
-    b?.max !== undefined ? `${b.taken.length} branche${b.taken.length > 1 ? "s" : ""} sur ${b.max}` : "",
+    b?.max !== undefined ? familiesSaid(b.taken.length, b.max) : "",
     q.trades ? `${q.trades.used} métier${q.trades.used > 1 ? "s" : ""} sur ${q.trades.max}` : "",
     trades.join(", "),
   ].filter(Boolean).join(" · ");
-  return { tags: (b?.taken ?? []).map((id) => names[id] ?? id), free: !!b?.open.length && (b.max === undefined || b.taken.length < b.max), note };
+  return { tags: (b?.taken ?? []).map((id) => names[id] ?? id), free: !!b?.open.length && (b.max === undefined || b.taken.length < b.max), note, limit: b?.max !== undefined ? `${b.max} famille${b.max > 1 ? "s" : ""} de métiers au plus par quartier` : "" };
 }
 
 export interface Zone {
@@ -154,7 +162,7 @@ export function closedReason(v: GrowView, k: GrowKind): Why | null {
       return { text: at.count === 0 ? "Déjà bâti ailleurs" : at.limit === 1 ? "Un seul par quartier" : `${at.limit} au plus par quartier` };
     case "branch": {
       const taken = branchNames(v, b?.taken).join(", ");
-      return { text: b?.max !== undefined && b.taken.length >= b.max ? `Déjà ${b.max} branche${b.max > 1 ? "s" : ""} : ${taken}` : `Ne va pas avec ${taken}` };
+      return { text: b?.max !== undefined && b.taken.length >= b.max ? `Déjà ${b.max} famille${b.max > 1 ? "s" : ""} de métiers : ${taken}` : `Ne va pas avec ${taken}` };
     }
     case "branch_key":
       return { text: `Demande d’abord : ${v.g.kinds.filter((x) => x.opens === "branch").map((x) => x.name).join(" ou ")}` };

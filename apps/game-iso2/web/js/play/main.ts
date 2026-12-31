@@ -31,7 +31,7 @@ import { GameIso } from "./gameIso.ts";
 import { canvasRatio, finerThan, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./speed/fineChoice.ts";
 import { SkyChoice } from "./scene/skyChoice.ts";
-import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./speed/niceEffects.ts";
+import { NiceEffects, SWITCH_KEY } from "./speed/niceEffects.ts";
 import { Curtain } from "./scene/curtain.ts";
 import { LandIso } from "./land/landIso.ts";
 import { PerfMeter } from "./speed/perfMeter.ts";
@@ -118,7 +118,9 @@ async function start(): Promise<void> {
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
-  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...sky.rows(), ...fine.rows()], reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
+  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...sky.rows(), ...fine.rows()], reset: () => effects.reset(), get keys() {
+    return jeu.pageKeys();
+  } });
 
   /** Another land under the game, in the page and in the worker. */
   const show = (next: MapConf, town: CityConf | null): void => {

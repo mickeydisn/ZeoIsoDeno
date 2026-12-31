@@ -1,7 +1,7 @@
 import { linkBlocked } from "../map/linkState.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { mapData } from "../map/mapData.ts";
-import { bookPages } from "../book/bookWindow.ts";
+import { bookPages } from "../book/bookPages.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 
 /** A part and a village of our own: the data of the later ages is written elsewhere. */

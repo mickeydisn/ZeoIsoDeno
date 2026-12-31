@@ -7,6 +7,8 @@ import { partBuild } from "../../../libs/engine/game/work/tableWork.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { hasWindow } from "../../../libs/web/gameUi/windows/machine.ts";
+import { ageProgress } from "../../../libs/web/gameUi/research/ageProgress.ts";
+import { showResearch } from "../../../libs/web/gameUi/research/text.ts";
 import { researchPanel } from "../../../libs/web/gameUi/research/window/researchPanel.ts";
 import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { El, page } from "./stand_in_page.ts";
@@ -26,7 +28,10 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   assert(hasWindow(rules.builds.find((b) => b.id === "school")));
   const draw = () => {
     const root = new El("div");
-    root.append(researchPanel(s, rules, () => {}) as unknown as El);
+    // the tab says the age in one line; its whole state is the window "Ville"
+    const tab = researchPanel(s, rules) as unknown as El;
+    assert(/Âge \d → \d/.test(tab.textContent) && tab.all().some((e) => e.dataset.k === "sv:summary"), tab.textContent);
+    root.append(tab, ageProgress(s, rules, "full", { open: showResearch, build() {} }) as unknown as El);
     return root;
   };
   const button = (e: El) => e.all().find((x) => x.dataset.monument === "totem")!;
@@ -72,5 +77,5 @@ Deno.test("a growing building with a place of study shows the same panel in its 
   d.id = 100;
   d.render(s);
   (dialog.all().find((e) => e.dataset.tab === "recherche") as unknown as { onclick(): void }).onclick();
-  for (const text of ["Choisir une recherche", "À chercher", "Âge 2 → 3", "Grande halle"]) assert(dialog.textContent.includes(text), text);
+  for (const text of ["Choisir une recherche", "À chercher", "Âge 2 → 3"]) assert(dialog.textContent.includes(text), text);
 });

@@ -42,7 +42,7 @@ export function outpostTrain(v: TrainSteps, o: OutpostView): HTMLElement[] {
   return [
     title("Train"),
     step("Gare de l’avant-poste", station !== null),
-    step("Gare d’une réserve", !!from, from ? "" : "Dans l’onglet Trains d’une réserve."),
+    step("Gare d’une réserve", !!from, from ? "" : "Dans l’onglet Transport d’une réserve."),
     step("La ligne", line !== null),
     step("Un train", trains > 0),
     h("div", { class: "ui-row wrap" }, ...next),

@@ -1,4 +1,4 @@
-/** A window of the later systems (map, book, town, launch, travel): each is one module giving a `WindowDef`. Types only. */
+/** A window of the later systems (map, journal, town, launch, travel): each is one module giving a `WindowDef`. Types only. */
 import type { SceneLand } from "../play/world/scene.ts";
 import type { Action, GameState, PathKind, Rules, WorldView } from "@iso-engine/game/types.ts";
 
@@ -19,6 +19,8 @@ export interface WindowHost {
   ghost(build: string, x: number, y: number): void;
   /** Camera on a tile. */
   look(x: number, y: number): void;
+  /** Takes this building in hand, to be laid. */
+  build?(id: string): void;
 }
 
 export interface WindowDef {
