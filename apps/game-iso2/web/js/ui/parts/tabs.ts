@@ -12,6 +12,9 @@ export interface Tab {
   body(): HTMLElement[];
 }
 
+/** Ids of tabs that are gone: who asks for one gets the tab that holds it now. */
+const MOVED: Record<string, string> = { inventaire: "reserve", filtres: "reserve", commerce: "echanges", trains: "transport", monument: "recherche" };
+
 export class Tabs {
   private scroll = new Map<string, number>();
   private shown = "";
@@ -25,17 +28,18 @@ export class Tabs {
   draw(box: HTMLElement, list: Tab[], ui: Ui, redraw: () => void, after: HTMLElement[] = [], around?: () => void): void {
     const was = this.shown;
     if (was) this.scroll.set(was, box.scrollTop);
-    const tab = list.find((t) => t.id === ui.tab) ?? list[0];
+    const tab = list.find((t) => t.id === ui.tab) ?? list.find((t) => t.id === MOVED[ui.tab]) ?? list[0];
     if (!tab) return void box.replaceChildren();
     ui.tab = this.shown = tab.id;
     const same = was === tab.id && box.childNodes.length > 0, keep = same ? anchor(box) : null;
     const focus = globalThis.document?.activeElement as HTMLElement | null | undefined;
     const mark = focus && box.contains(focus) ? markOf(focus) : null;
-    const bar = tabBar(list, tab.id, (id) => {
+    // a single tab needs no bar
+    const bar = list.length < 2 ? [] : [tabBar(list, tab.id, (id) => {
       ui.tab = id;
       redraw();
-    });
-    const next = [bar, h("div", { class: "ui-stack", dataset: { panel: tab.id }, attrs: { role: "tabpanel", "aria-label": tab.label } }, ...tab.body()), ...after];
+    })];
+    const next = [...bar, h("div", { class: "ui-stack", dataset: { panel: tab.id }, attrs: { role: "tabpanel", "aria-label": tab.label } }, ...tab.body()), ...after];
     if (same) morph(box, next);
     else box.replaceChildren(...next);
     around?.();

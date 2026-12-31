@@ -70,17 +70,18 @@ function tabsOf(build: string, work = ""): string[] {
 
 Deno.test("each type of building has its tabs: what it does, how it is set, how to improve it", () => {
   const expected: Record<string, string[]> = {
-    woodpile: ["Inventaire", "Filtres", "Transport", "Bâtir ici"],
-    grow_store2: ["Inventaire", "Filtres", "Transport", "Bâtir ici"],
+    woodpile: ["Réserve", "Transport", "Bâtir ici"],
+    grow_store2: ["Réserve", "Transport", "Bâtir ici"],
     carpenter: ["Travail", "Bâtir ici"],
     gatherer: ["Travail", "Bâtir ici"],
     grow_craft2: ["Ateliers", "Bâtir ici"],
     cabane_a: ["Habitants", "Bâtir ici"],
     grow_timber: ["Habitants", "Bâtir ici"],
-    grow_research2: ["Recherche", "Monument", "Inventaire", "Filtres", "Transport", "Bâtir ici"],
+    grow_research2: ["Recherche", "Réserve", "Transport", "Bâtir ici"],
     pen_goat: ["Travail", "Bêtes", "Bâtir ici"],
     beltarm: ["Réglages", "Bâtir ici"],
-    mur: ["Bâtir ici"],
+    // one tab: no tab bar
+    mur: [],
   };
   for (const [build, names] of Object.entries(expected)) assertEquals(tabsOf(build), names, build);
   assertEquals(tabsOf("grow_craft2", "carpenter"), ["Ateliers", "Bâtir ici"], "craft2");
@@ -205,10 +206,10 @@ Deno.test("the keyboard stays on the place in line once it has changed", () => {
 Deno.test("the tab chosen stays when the game draws again", () => {
   const t = open(placed(5, "woodpile"));
   t.d.open(5);
-  t.tab("filtres");
+  t.tab("transport");
   t.s.time += 5;
   t.draw();
-  assertEquals(t.find((e) => e.attrs["aria-selected"] === "true").map((e) => e.textContent), ["Filtres"]);
+  assertEquals(t.find((e) => e.attrs["aria-selected"] === "true").map((e) => e.textContent), ["Transport"]);
 });
 
 /** A timber house with its pieces, its real choice on the building, and a clock moved by hand. */

@@ -80,10 +80,14 @@ Deno.test("what a train does is said with its places", () => {
 
 const line2 = { ...line, orders: [stop, { station: 2, drop: true, take: "none" as const, until: "done" as const }] };
 
-Deno.test("the depot: the lines, then the trains, idle ones set on their wagons", () => {
+Deno.test("the lines open on their trains; in the depots idle ones set on their wagons", () => {
   const t = windowOf(mono({ lines: [line2], trains: [train({ depot: 9, tiles: [], line: undefined })] }));
-  assertEquals(t.find((e) => !!e.dataset.tab).map((e) => e.textContent), ["Trajets", "Trains", "Dépôts"]);
+  assertEquals(t.find((e) => !!e.dataset.tab).map((e) => e.textContent), ["Trajets", "Dépôts"]);
   assert(t.text().includes("1 train, 1 trajet"), t.text());
+  const running = windowOf(mono({ lines: [line2], trains: [train()] }));
+  assert(!running.find((e) => e.dataset.mono === "train:3").length);
+  running.press("open:4");
+  assert(running.find((e) => e.dataset.mono === "train:3").length);
   t.press("depots");
   t.press("set-wagons:3:3");
   t.press("put:3:4");
@@ -141,7 +145,7 @@ Deno.test("the quarter tab: its stations, and the way to the panel", () => {
   (d as unknown as { state: GameState }).state = t.s;
   d.openTrains = (at) => opened.push(at);
   d.open(5);
-  t.press("trains");
+  t.press("transport");
   assert(!t.text().includes("En route"), t.text());
   t.press("open-trains");
   assertEquals(opened, [{ station: 1 }]);

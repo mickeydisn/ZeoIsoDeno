@@ -57,7 +57,6 @@ export function trainsTab(v: Win, host: TrainsHost): HTMLElement[] {
     ...here.map((st) => stationCard(host, st, platformsOf(m, st.id).length > 1)),
     note("Deux quais : les trains arrivent par une voie et repartent par l'autre. Relie les deux bouts au réseau."),
     buildCard(v, host, kind, here.length),
-    note("Les trajets et les trains se règlent dans le panneau Trains."),
     open,
   ];
 }
