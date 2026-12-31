@@ -1,11 +1,11 @@
 /**
  * The night of pixel art, pure: each colour of the palette at each step of light, from the blue of the night (0) to the
- * heart of a lamp (TOP), taken among the colours of the palette and a few of the night. Read by nightPass.ts.
+ * heart of a lamp (TOP), as it is (not brought back to a palette: no pattern to hide its jumps). Read by nightPass.ts.
  */
-import { LEVELS, PALETTE, paletteTable, toOklab } from "./pixelPalette.ts";
-import { NIGHT_COLOURS } from "./pixelNightColours.ts";
+import { LEVELS, PALETTE, paletteTable } from "./pixelPalette.ts";
 
-export { NIGHT_COLOURS };
+/** A few colours of the night besides the day's: the demonstrator of the dungeon still takes its own from them. */
+export { NIGHT_COLOURS } from "./pixelNightColours.ts";
 
 /** What a full night without a lamp multiplies the colours by, fine pictures and pixel art. */
 export const DARK: readonly [number, number, number] = [.17, .22, .42];
@@ -14,8 +14,8 @@ export const DARK: readonly [number, number, number] = [.17, .22, .42];
 export const KNEE = 0.74, CEIL = 0.8;
 export const bent = (x: number): number => x <= KNEE ? x : KNEE + (CEIL - KNEE) * (x - KNEE) / (x - KNEE + CEIL - KNEE);
 
-/** The step of the most light: there are TOP + 1. */
-export const TOP = 12;
+/** The step of the most light: there are TOP + 1, so close that no ring is seen between them. */
+export const TOP = 128;
 type V3 = [number, number, number];
 /** At full night, what a colour is multiplied by: the blue of the night, then the amber of a lamp; the steps lie between. */
 const MAIN: V3[] = [[...DARK], [.70, .66, .68], [.93, .83, .69], [1.18, 1.06, .80], [1.42, 1.26, .92]];
@@ -30,29 +30,30 @@ export const TONES = {
 export type Tone = keyof typeof TONES;
 /** The steps of a light without its own: from the blue of the night to its colour, brighter and brighter. */
 const under = (c: readonly number[]): V3[] => [0, .25, .5, .75, 1].map((t) => c.map((v, n) => MAIN[0][n] * (1 - t) + (.42 + 1.28 * v) * t) as V3);
-const stepsOf = (main: V3[]): V3[] =>
-  Array.from({ length: TOP + 1 }, (_, i) => {
-    const t = i / TOP * (main.length - 1), k = Math.min(main.length - 2, Math.floor(t));
+const stepsOf = (main: V3[], top = TOP): V3[] =>
+  Array.from({ length: top + 1 }, (_, i) => {
+    const t = i / top * (main.length - 1), k = Math.min(main.length - 2, Math.floor(t));
     return main[k].map((v, n) => v + (main[k + 1][n] - v) * (t - k)) as V3;
   });
 const OWN: Partial<Record<Tone, V3[]>> = { lamp: MAIN, fire: FIRE, cold: COLD };
 
 /** Of a colour in the heart of a coloured light, what is only that light. */
 const TINT = .55;
+/** A light the ground turns to another hue (blue on grass: turquoise): the colour it is shown with, and how much of it is its own. */
+const SHOWN: Partial<Record<Tone, V3>> = { blue: [.28, .42, 1] };
+const OWN_TINT: Partial<Record<Tone, number>> = { blue: .75 };
 /** An open fire and the orange of the homes: embers from the edge to the heart, one every third step, over the ground's own colour. */
 const EMBER = [0x7a3a22, 0xa04420, 0xc85424, 0xf0a830], EMBER_DIM = [.5, .66, .84, 1], EMBER_PART = .68;
 /** The lightness of bare earth: what is paler or darker than it stays so under the embers. */
 const EARTH = 118;
 /** No ember is redder than this: past it, pale straw turned salmon. */
 const EMBER_MOST = 204;
+/** The least green of a lawn at full night. */
+const DARKEST = 0x1f;
 /** The moon on a place no lamp reaches, added in pixel art: under it the dark greens of the lawns fell on one. */
 const MOON: V3 = [5, 11, 15];
 const rgb = (c: number): V3 => [c >> 16, (c >> 8) & 255, c & 255];
 const lum = ([r, g, b]: readonly number[]) => .3 * r + .59 * g + .11 * b;
-
-/** Every colour a night may show, as bytes and in OKLab side by side: a table looks each of its colours up among them. */
-const KNOWN = [...PALETTE, ...NIGHT_COLOURS];
-const LABS = new Float64Array(KNOWN.flatMap((c) => toOklab(...rgb(c))));
 
 /** A colour of the day at this height of the embers (1 to EMBER.length); `dark`: the same without a lamp. */
 function embers(day: V3, dark: V3, at: number, night: number): number[] {
@@ -67,39 +68,34 @@ function embers(day: V3, dark: V3, at: number, night: number): number[] {
   });
 }
 
-/** The colour of the day `c` under this light at step `s`, before it is taken among the colours known. */
-export function nightColour(c: number, tone: Tone, s: number, n: number, step: V3 = stepsOfTone(tone)[s]): V3 {
-  const own = OWN[tone], light = TONES[tone];
+/** The colour of the day `c` under this light at step `s`. */
+export function nightColour(c: number, tone: Tone, s: number, n: number, step?: V3, top = TOP): V3 {
+  step ??= stepsOfTone(tone, top)[s];
+  const own = OWN[tone], light = SHOWN[tone] ?? TONES[tone];
   // a coloured light is seen on the grass too: near it, part of each colour gives way to the light's
   const [r, g, u] = rgb(c), grey = lum([r, g, u]) * 1.35;
-  const part = (own ? 0 : TINT) * n * s / TOP;
-  const of = (v: number, k: number) => Math.min(255, Math.round(v * (1 + (step[k] - 1) * n) * (1 - part) + grey * light[k] * part + MOON[k] * n * (1 - s / TOP)));
+  const part = (own ? 0 : OWN_TINT[tone] ?? TINT) * n * s / top;
+  const of = (v: number, k: number) => Math.min(255, Math.round(v * (1 + (step[k] - 1) * n) * (1 - part) + grey * light[k] * part + MOON[k] * n * (1 - s / top)));
   let o = [of(r, 0), of(g, 1), of(u, 2)], k = 1;
-  if (tone === "fire" && s) o = embers([r, g, u], o as V3, s / TOP * EMBER.length, n);
+  if (tone === "fire" && s) o = embers([r, g, u], o as V3, s / top * EMBER.length, n);
   else {
     const x = Math.max(...o) / Math.max(r, g, u, 1), held = x > KNEE ? bent(x) : x;
     if (s && x) k = 1 + (held / x - 1) * n;
   }
-  return o.map((v) => Math.round(v * k)) as V3;
+  const out = o.map((v) => Math.round(v * k)) as V3;
+  // the darkest lawns are low, never black
+  if (g > r * 1.15 && g > u * 1.5) out[1] = Math.max(out[1], Math.round(DARKEST * n));
+  return out;
 }
-const stepsOfTone = (tone: Tone): V3[] => stepsOf(OWN[tone] ?? under(TONES[tone]));
+const stepsOfTone = (tone: Tone, top = TOP): V3[] => stepsOf(OWN[tone] ?? under(SHOWN[tone] ?? TONES[tone]), top);
 
 /** RGBA bytes, PALETTE.length wide and TOP + 1 high: for each step and colour of the day, the colour shown at this night. */
 export function nightTable(night: number, tone: Tone = "lamp"): Uint8Array<ArrayBuffer> {
   const n = Math.min(1, Math.max(0, night)), wide = PALETTE.length, out = new Uint8Array(wide * (TOP + 1) * 4);
   stepsOfTone(tone).forEach((step, s) =>
     PALETTE.forEach((c, i) => {
-      const [L, a, b] = toOklab(...nightColour(c, tone, s, n, step));
-      let best = 0, most = Infinity;
-      for (let at = 0, k = 0; k < LABS.length; at++, k += 3) {
-        const l = L - LABS[k], light = l * l;
-        if (light >= most) continue;
-        // the hue counts more than the lightness
-        const p = 1.7 * (a - LABS[k + 1]), q = 1.7 * (b - LABS[k + 2]), d = light + p * p + q * q;
-        if (d < most) most = d, best = at;
-      }
-      const shown = KNOWN[best], to = (s * wide + i) * 4;
-      out[to] = shown >> 16, out[to + 1] = (shown >> 8) & 255, out[to + 2] = shown & 255, out[to + 3] = 255;
+      const [r, g, b] = nightColour(c, tone, s, n, step), to = (s * wide + i) * 4;
+      out[to] = r, out[to + 1] = g, out[to + 2] = b, out[to + 3] = 255;
     })
   );
   return out;

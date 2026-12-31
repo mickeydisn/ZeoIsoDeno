@@ -122,7 +122,7 @@ async function nightSet(): Promise<void> {
     for (const tone of Object.keys(MET) as Tone[]) {
       SEEN.forEach((seen, s) => {
         for (const [night, part] of [[1, 1], [.5, .2]]) {
-          const to = hex(nightColour(c, tone, s, night));
+          const to = hex(nightColour(c, tone, s, night, undefined, 12));
           points.set(to, (points.get(to) ?? 0) + times * seen * part * MET[tone]);
         }
       });

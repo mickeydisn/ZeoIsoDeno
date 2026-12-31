@@ -10,9 +10,9 @@ export const WATER = `
     const vec3 MIDDLE = vec3(.247, .576, .776);
     vec3 tint;
     if (pixel > .5) {
-      float d = depth + (bayer(grain) - .5) * .07;
+      float d = depth + (moon > .001 ? 0. : (bayer(grain) - .5) * .07);
       // the night of pixel art comes after: blues that it makes deep, not bright
-      if (bayer(grain) < moon) tint = d < .3 ? MIDDLE : vec3(.2, .502, .706);
+      if (moon > .5) tint = d < .3 ? MIDDLE : vec3(.2, .502, .706);
       else tint = d < .13 ? vec3(.455, .718, .761) : d < .34 ? vec3(.31, .612, .686) : d < .86 ? MIDDLE : vec3(.2, .502, .706);
     } else {
       tint = mix(vec3(.33, .77, .80), MIDDLE, smoothstep(.12, .52, depth));

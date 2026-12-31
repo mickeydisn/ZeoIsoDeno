@@ -1,7 +1,7 @@
 /**
  * The night of pixel art over the scene, in steps of light: each px takes the colour of the day it is, then this colour's
- * one at its step (pixelNight.ts). The light falls off a lamp in a circle lying on the ground, broken in a 4 x 4 pattern
- * tied to the land; what shines by itself is at the top step. By the graphics card, else by the processor.
+ * one at its step (pixelNight.ts). The light falls off a lamp in a circle lying on the ground, in steps too close to be
+ * seen, without any pattern; what shines by itself is at the top step. By the graphics card, else by the processor.
  * On the card the lamps light each px by what it faces, with shadows (lampLight.ts). The processor lights everything as
  * the ground, and all lamps as warm ones.
  */
@@ -31,18 +31,16 @@ const LOW = 4;
 const N = LEVELS;
 /** Steps of the night's table between day (0) and full night. */
 const NIGHTS = 16;
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + .5) / 16 - .5);
 
 const COLOURS = Object.values(TONES);
 const LIGHTS = Object.keys(TONES) as Tone[];
 
 const FRAGMENT = `
 uniform highp sampler2D scene, lamps, mask, days, steps;
-uniform vec2 origin, lead;
+uniform vec2 lead;
 uniform float shines;
 in vec2 uv;
 out vec4 color;
-const float BAYER[16] = float[16](${BAYER.map((v) => v.toFixed(8)).join(", ")});
 const vec3 TONES[${COLOURS.length}] = vec3[${COLOURS.length}](${COLOURS.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join(", ")})`).join(", ")});
 void main() {
   ivec2 p = ivec2(uv * vec2(textureSize(scene, 0)));
@@ -51,7 +49,6 @@ void main() {
   vec3 lit = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).rgb;
   float f = max(lit.r, max(lit.g, lit.b));
   float soft = f * ${LAMP_POWER.toFixed(2)};
-  ivec2 q = (p - ivec2(origin)) & 3;
   // the nearest of the lights known
   vec3 hue = lit / max(f, .01);
   int tone = 0, next = 0;
@@ -62,10 +59,10 @@ void main() {
     else if (d < second) second = d, next = i;
   }
   // two lights melt into one another: more and more of the next one as the hue gets half way
-  if (BAYER[q.x * 4 + q.y] + .5 < .5 * smoothstep(.3, .5, least / max(.001, least + second))) tone = next;
-  int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + BAYER[q.y * 4 + q.x] + .5), 0., ${TOP}.));
+  float other = .5 * smoothstep(.3, .5, least / max(.001, least + second));
+  int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + .5), 0., ${TOP}.));
   if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
-  color = vec4(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, 1.);
+  color = vec4(mix(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, texelFetch(steps, ivec2(day, light + next * ${TOP + 1}), 0).rgb, other), 1.);
 }`;
 
 /** Steps of the night so close that a few pictures late are not seen. */
@@ -207,7 +204,6 @@ export class NightPass {
     const picture = ctx.getImageData(0, 0, w, h), px = new Uint32Array(picture.data.buffer), data = picture.data;
     const { width: lw, height: lh } = this.lamps!.canvas, dark = this.lamps!.getImageData(0, 0, lw, lh).data;
     const lit = light.glows.length ? this.mask!.getImageData(0, 0, w, h).data : null, steps = new Uint32Array(this.steps.buffer);
-    const ox = Math.round(light.ox), oy = Math.round(light.oy);
     // read between the px of the small picture, as the card does
     const between = (at: number, most: number): [number, number, number] => {
       const v = Math.min(most - 1, Math.max(0, (at + .5) / LOW - .5)), i = v | 0;
@@ -220,7 +216,7 @@ export class NightPass {
         const [x0, x1, u] = across[i];
         const top = dark[(y0 * lw + x0) * 4] * (1 - u) + dark[(y0 * lw + x1) * 4] * u, foot = dark[(y1 * lw + x0) * 4] * (1 - u) + dark[(y1 * lw + x1) * 4] * u;
         const f = 1 - (top * (1 - v) + foot * v) / 255, soft = (f * f * (3 - 2 * f)) ** .7 * LAMP_POWER;
-        let step = soft < .004 ? 0 : Math.max(0, Math.min(TOP, Math.round(soft * TOP + BAYER[(((j - oy) & 3) << 2) + ((i - ox) & 3)] * 2.2)));
+        let step = soft < .004 ? 0 : Math.min(TOP, Math.round(soft * TOP));
         if (lit && lit[k * 4 + 3] > 127) step = TOP;
         px[k] = steps[step * PALETTE.length + this.days[paletteIndex(data[k * 4], data[k * 4 + 1], data[k * 4 + 2])]];
       }

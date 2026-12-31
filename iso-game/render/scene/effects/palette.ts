@@ -2,13 +2,12 @@
  * The last pass of a picture: each pixel takes the nearest colour (in OKLab) of one pixel-art palette, computed from the
  * sheets and the ground of the game by iso-game/tools/pixelPalette.ts. The nearest colour of each of 64 x 64 x 64 colours is
  * found once, then read: by the graphics card, else by the processor. No dither: it would flicker when the map moves.
- * At night in pixel art the colours of the night (pixelNight.ts) are kept too: a second table.
+ * At night in pixel art nothing is changed: the night has its own colours (pixelNight.ts), and it is only enlarged.
  */
 import { CUBE_SIDE, cubeAt } from "./cube.ts";
 import { context, Program, texture, type Uniform, upload } from "./glKit.ts";
 import type { Slipped } from "../camera/slip.ts";
 import { LEVELS, PALETTE, paletteIndex, paletteTable } from "@iso-engine/asset/pixelPalette.ts";
-import { NIGHT_COLOURS } from "@iso-engine/asset/pixelNight.ts";
 
 const N = LEVELS;
 
@@ -31,10 +30,13 @@ uniform vec2 corner, span, grow;
 uniform sampler2D body;
 uniform vec4 at;
 uniform vec2 slip;
+uniform float asIs;
 in vec2 uv;
 out vec4 color;
 vec3 art(ivec2 p) {
-  ivec3 c = ivec3(texelFetch(scene, clamp(p, ivec2(0), textureSize(scene, 0) - 1), 0).rgb * ${N - 1}. + .5);
+  vec3 own = texelFetch(scene, clamp(p, ivec2(0), textureSize(scene, 0) - 1), 0).rgb;
+  if (asIs > .5) return own;
+  ivec3 c = ivec3(own * ${N - 1}. + .5);
   return texelFetch(table, ivec2(c.r + (c.b % 8) * ${N}, c.g + (c.b / 8) * ${N}), 0).rgb;
 }
 bool seen(ivec2 p) {
@@ -69,14 +71,10 @@ interface Card {
   scene: WebGLTexture;
   body: WebGLTexture;
   table: WebGLTexture;
-  /** With the colours of the night. */
-  night: WebGLTexture;
 }
 
 export class PalettePass {
   readonly table = paletteTable();
-  /** Made with the day's, while the game loads: at the first evening it stopped the game. */
-  private readonly nightTable = paletteTable([...PALETTE, ...NIGHT_COLOURS]);
   private card: Card | null = null;
 
   constructor() {
@@ -92,11 +90,12 @@ export class PalettePass {
     return this.card ? this.card.canvas.width * this.card.canvas.height * 4 * 2 : 0;
   }
 
-  /** Changes the colours of the whole picture on `ctx`. */
+  /** Changes the colours of the whole picture on `ctx`; not at night. */
   apply(ctx: OffscreenCanvasRenderingContext2D, night = false): void {
     const { width: w, height: h } = ctx.canvas, card = this.card;
-    if (!card || card.gl.isContextLost()) return this.byHand(ctx, w, h, night);
-    this.run(card, card.program, ctx.canvas, w, h, {}, night);
+    if (night) return;
+    if (!card || card.gl.isContextLost()) return this.byHand(ctx, w, h);
+    this.run(card, card.program, ctx.canvas, w, h, {});
     ctx.drawImage(card.canvas, 0, 0);
   }
 
@@ -104,7 +103,7 @@ export class PalettePass {
   enlarge(from: OffscreenCanvasRenderingContext2D, to: OffscreenCanvasRenderingContext2D, corner: [number, number], span: [number, number], night = false, him: Slipped | null = null): void {
     const { width: w, height: h } = to.canvas, card = this.card;
     if (!card || card.gl.isContextLost()) {
-      this.byHand(from, from.canvas.width, from.canvas.height, night);
+      if (!night) this.byHand(from, from.canvas.width, from.canvas.height);
       to.imageSmoothingEnabled = false;
       to.drawImage(from.canvas, corner[0], corner[1], span[0], span[1], 0, 0, w, h);
       return;
@@ -113,13 +112,12 @@ export class PalettePass {
     const times = w / span[0], place = (at: number, by: number, from: number) => Math.round((at + by - from) * times) / times + from - at;
     const slip: [number, number] = him ? [place(him.x, him.dx, corner[0]), place(him.y, him.dy, corner[1])] : [0, 0];
     if (him) upload(card.gl, card.body, him.mask);
-    this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])], at: him ? [him.x, him.y, him.mask.width, him.mask.height] : [0, 0, 0, 0], slip }, night, { body: card.body });
+    this.run(card, card.enlarge, from.canvas, w, h, { corner, span, grow: [Math.max(1, w / span[0]), Math.max(1, h / span[1])], at: him ? [him.x, him.y, him.mask.width, him.mask.height] : [0, 0, 0, 0], slip, asIs: night ? 1 : 0 }, { body: card.body });
     to.drawImage(card.canvas, 0, 0);
   }
 
-  private run(card: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>, night: boolean, more: Record<string, WebGLTexture> = {}): void {
-    const { canvas, gl, scene } = card;
-    const table = night ? card.night : card.table;
+  private run(card: Card, program: Program, from: OffscreenCanvas, w: number, h: number, values: Record<string, Uniform>, more: Record<string, WebGLTexture> = {}): void {
+    const { canvas, gl, scene, table } = card;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     upload(gl, scene, from);
     program.draw(null, { w, h }, { scene, table, ...more }, values);
@@ -133,7 +131,7 @@ export class PalettePass {
     program.check();
     enlarge.check();
     const scene = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
-    return { canvas, gl, program, enlarge, scene, body: texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), table: this.give(gl, this.table), night: this.give(gl, this.nightTable) };
+    return { canvas, gl, program, enlarge, scene, body: texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE), table: this.give(gl, this.table) };
   }
 
   /** A table on the card. */
@@ -144,9 +142,9 @@ export class PalettePass {
     return table;
   }
 
-  private byHand(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number, night: boolean): void {
+  private byHand(ctx: OffscreenCanvasRenderingContext2D, w: number, h: number): void {
     const picture = ctx.getImageData(0, 0, w, h), px = new Uint32Array(picture.data.buffer), data = picture.data;
-    const colours = new Uint32Array((night ? this.nightTable : this.table).buffer);
+    const colours = new Uint32Array(this.table.buffer);
     for (let i = 0; i < px.length; i++) px[i] = colours[paletteIndex(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])];
     ctx.putImageData(picture, 0, 0);
   }

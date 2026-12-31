@@ -86,7 +86,7 @@ export const LIGHT = `
     vec2 low = vec2(0., view.z / size.y);
     float up = (texture(soft, onGrid(uv + low * 14., softGrid)).a + texture(soft, onGrid(uv + low * 30., softGrid)).a + texture(soft, onGrid(uv + low * 48., softGrid)).a) / 3.;
     thick *= mix(1., .1, smoothstep(.15, .95, up) * stand.a);
-    if (pixel > .5) thick = floor(thick * 5. + bayer(grain)) / 5.;
+    if (pixel > .5) thick = floor(thick * 5. + (moon > .001 ? .5 : bayer(grain))) / 5.;
     c = mix(c, (pixel > .5 ? mix(vec3(.93, 1., .86), vec3(.8, .95, 1.), step(.05, g.r)) : mix(sky, vec3(.95, .97, 1.), .62)) * mix(luma(ambient), 1., .12), min(.85, thick * (.8 - pixel * mix(.38, .15, step(.05, g.r)))));
   }
   if (rays > 0.) {
