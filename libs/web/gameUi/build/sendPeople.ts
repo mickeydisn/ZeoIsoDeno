@@ -15,8 +15,7 @@ import { square, squares } from "../kit/goods.ts";
 import { picture } from "../kit/icons.ts";
 import { bar, button, note, say, title } from "../kit/pieces.ts";
 import { buildIconUrl } from "../pictures/buildIcons.ts";
-import { traceControl } from "./tradeText.ts";
-import { canTrace, tradeViews } from "@iso-engine/game/trade/routes.ts";
+import { outpostButton } from "./tradeText.ts";
 
 /** What makes this part drawn again. */
 export const sendPeopleStamp = ({ state, rules }: WindowHost) => [
@@ -24,8 +23,8 @@ export const sendPeopleStamp = ({ state, rules }: WindowHost) => [
   state.city?.fete && Math.floor(state.city.fete),
   state.placed.filter((p) => rules.builds.some((b) => b.id === p.build && b.shop)).map((p) => shopClosed(state, p)),
   destinations(state, rules).map((d) => [d.people, cannotSend(state, rules, d.id)?.code, cannotSend(state, rules, d.id)?.vars?.n, !!groupAt(state, d.at, d.sentAt)]),
-  // the roads to the villages: linked, being laid, or not
-  rules.settings.trade && (rules.neighbours ?? []).map((v) => canTrace(state, rules, v.id)?.code),
+  // the routes to the outposts, open or not
+  rules.settings.trade && Object.keys(state.tradeRoads ?? {}),
 ];
 
 /** Why the button sleeps, in very few words. */
@@ -52,7 +51,7 @@ export function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   ];
 }
 
-/** "Envoyer du monde": the places found, the nearest to their next rank first, then the roads of trade. */
+/** "Envoyer du monde": the places found, the nearest to their next rank first, then their outposts. */
 export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement[] {
   const { state, rules } = host;
   const all = destinations(state, rules);
@@ -88,13 +87,11 @@ export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement
       ],
     });
   });
-  // a road to each village found: the merchants of the trading posts walk it
-  const roads = !trade ? [] : tradeViews(state, rules, null, host.view).flatMap((v) => cannotSend(state, rules, v.village)?.code === "in_fog" ? []
-    : [say(v.name, "", { actions: [traceControl(state, rules, v.village, host.view, (a) => (host.act(a), again()))] })]);
+  const outposts = !trade ? [] : found.flatMap((d) => rules.neighbours?.some((v) => v.id === d.id) ? [say(d.name, "", { actions: [outpostButton(d.id)] })] : []);
   return [
     title("Envoyer du monde", h("b", {}, `${jobless(state).length} sans travail`)),
     note(`${group} partent avec ${group} repas (tu as ${food}).${trade ? " Plus de monde : chaque voyage rapporte plus." : ""}`),
     ...places,
-    ...(roads.length ? [title("Chemins de commerce"), ...roads] : []),
+    ...(outposts.length ? [title("Commerce"), ...outposts] : []),
   ];
 }

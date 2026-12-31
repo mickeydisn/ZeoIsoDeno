@@ -39,7 +39,7 @@ export function stationView(v: Panel, st: MonoStation): Page {
   return {
     body: [
       part("top", apart(row(act("‹ Trajets", "back", () => v.set({ view: "depot", tab: "lines" })), stationPicture(v, st), h("b", {}, st.name)), act("Voir", `see:${st.id}`, () => lookAt(v, st)))),
-      title("En réserve ici"),
+      title(st.village === undefined ? "En réserve ici" : "Sur leur quai"),
       goods.length ? part("goods", squares(goods.map((id) => goodSquare(v, st, id, `held:${id}`)), { across: "line" })) : part("no-goods", note("Rien pour le moment.")),
       title("Prochains trains"), ...next, next.length ? null : part("no-train", note("Aucun train ne s'arrête ici.")),
       title("Trajets qui passent ici"), ...lines.map((l) => lineCard(v, l)), lines.length ? null : part("no-line", note("Aucun trajet.")),

@@ -147,6 +147,7 @@ function screen(s: GameState) {
     trains: { close() {} },
     building: { close() {}, open: (id: number) => opened.push(id) },
     grow: { close() {}, open: (id: number) => grown.push(id) },
+    outpost: { close() {} },
     tabs: { select() {} },
     showStrip() {},
   });

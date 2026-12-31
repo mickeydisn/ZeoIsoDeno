@@ -16,7 +16,7 @@ export function sourceOf(rules: Rules, item: string): string {
   if (recipe && !part) out.push("fabrication à la main");
   const builds = rules.builds.filter((b) => b.extractor?.item === id && !part || b.workshop?.out.some((o) => o.id === item));
   if (builds.length) out.push(builds.map((b) => b.name).join(" ou "));
-  const village = rules.neighbours?.find((n) => n.gives.some((g) => g.id === item));
+  const village = rules.neighbours?.find((n) => n.exchanges.some((x) => x.give.id === item));
   if (village) out.push(`échange avec ${village.name}`);
   return out.join(" ; ") || "récolte dans la nature";
 }

@@ -51,7 +51,9 @@ export class Traders {
       if (!near.some((p) => Math.hypot(p.x - x, p.y - y) < SEEN)) return [];
       const then = next.get(t.id), to = then ? { x: then.x - 0.5, y: then.y - 0.5 } : { x, y }, dx = to.x - x, dy = to.y - y, far = Math.hypot(dx, dy);
       const dir = far > 0.01 ? dirOf(dx, dy) : dirOf(Math.sin(t.turn), Math.cos(t.turn));
-      const good = t.loaded ? rules.neighbours?.find((v) => v.id === t.village)?.gives[0]?.id : undefined;
+      // the merchants of a route are listed in the order of their trips
+      const trip = s.placed.find((p) => p.id === t.post)?.trade?.find((r) => r.village === t.village)?.trips?.filter((q) => s.time < q.back)[Number(t.id.split("-").at(-1))];
+      const good = t.loaded ? trip?.load[0]?.id : undefined;
       const at = good && goodsAt(turnedDir(mapTurn.turn, dir)), up = deck(x, y), upTo = deck(to.x, to.y), lift = up || upTo ? { lift: up } : {};
       return [{
         kind: "sprite", id: t.id, label: castLabel(`man_carrier_${t.village.length % 2 ? "f" : "m"}_${t.loaded ? "carry" : "walk"}`), w: 1, h: 1, x, y, dir,

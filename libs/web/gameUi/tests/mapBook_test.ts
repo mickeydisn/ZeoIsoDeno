@@ -8,7 +8,7 @@ import { game, rules } from "../../../engine/game/tests/helpers.ts";
 const world = () => ({
   ...rules,
   parts: [{ id: "p1", name: "Antenne", age: 1, item: "wood", fixed: "stone", text: "Une antenne.", distance: [1, 2] as [number, number] }],
-  neighbours: [{ id: "v1", name: "Val", age: 9, biome: "x", text: "Des voisins.", wants: [], gives: [], trust: 1, distance: [1, 2] as [number, number] }],
+  neighbours: [{ id: "v1", name: "Val", age: 9, biome: "x", text: "Des voisins.", exchanges: [], road: [], trust: 1, distance: [1, 2] as [number, number] }],
 });
 
 Deno.test("map: the marks of the age reached, framed with the camp", () => {

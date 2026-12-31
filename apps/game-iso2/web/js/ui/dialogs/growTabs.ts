@@ -26,7 +26,7 @@ export interface TabsOf {
   flag: GrowFlag | null;
   wait: Delayed;
   trains(): TrainsHost;
-  /** The panel of one limit of a route of trade. */
+  /** The panel of one number of an exchange. */
   routeLimit(of: Pick<PopTarget, "anchor" | "id" | "item" | "own">): void;
 }
 
@@ -59,7 +59,7 @@ export function growTabs(v: GrowView, o: TabsOf): Tab[] {
     };
     out.push({ id: "inventaire", label: "Inventaire", body: () => [...mine, ...inventoryTab(v)] });
     const post = rules.settings.trade && postAmong(rules, parts);
-    if (post) out.push({ id: TRADE_TAB, label: "Commerce", body: () => tradeTab(v, post, (anchor, item, limit, set) => o.routeLimit({ anchor, id: post.id, item, own: { limit, set, said: "Pour cette route. Au-delà, ça reste au village." } })) });
+    if (post) out.push({ id: TRADE_TAB, label: "Commerce", body: () => tradeTab(v, post, (of) => o.routeLimit({ ...of, id: post.id })) });
     out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v, porters()) });
   } else if (work.length || !home && !teaches) {
     out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(work) : [note("Aucun atelier : ajoutes-en dans l'onglet Amélioration.")])] });

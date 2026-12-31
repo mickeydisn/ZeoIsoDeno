@@ -7,6 +7,7 @@ import { GRADE_NAMES } from "@iso-engine/game/research/skills.ts";
 import { SETTLERS, TOWN_RANKS } from "@iso-engine/game/towns/townLife.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { SoundName } from "../../sound/sound.ts";
+import { SIZES } from "../../build/tradeText.ts";
 import { leftText } from "../../messages/growthText.ts";
 import { momentsOf } from "../../messages/moments.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
@@ -100,6 +101,10 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
     case "roadTraced": {
       const v = rules.neighbours?.find((x) => x.id === e.id);
       return v ? [line(`Chemin tracé vers ${v.name} (${e.tiles} cases).`, "good")] : [];
+    }
+    case "outpostGrew": {
+      const v = rules.neighbours?.find((x) => x.id === e.id);
+      return v ? [line(`${v.name} s'agrandit : ${SIZES[e.size - 1].toLowerCase()}.`, "good")] : [];
     }
     case "tradeBack": {
       const v = rules.neighbours?.find((x) => x.id === e.village), key = `${s.seed}:${e.village}`;

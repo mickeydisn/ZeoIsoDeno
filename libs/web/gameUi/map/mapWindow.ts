@@ -27,14 +27,6 @@ let layer: LayerId = "none";
 let canvas: TurnedMap | null = null;
 let redraw = () => {};
 
-/** The window opens on this mark next (a village whose trading house the player is at). */
-export function pickThing(id: string): void {
-  pick.selected = { id } as Thing;
-  pick.picked = null;
-  layer = "none";
-  redraw();
-}
-
 /** What the colours of the layer on screen mean. */
 const COLOURS: Record<Exclude<LayerId, "none">, [string, string][]> = {
   production: [["var(--ok)", "ça tourne"], ["var(--bad)", "c'est arrêté"]],
@@ -75,7 +67,7 @@ export const mapWindow: WindowDef = {
   visible: ({ state, rules }) => mapOpen(state, rules),
   stamp: ({ state, rules }) => {
     const d = mapData(state, rules);
-    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.values(state.neighbours ?? {}).map((n) => [n.trust, n.nextAt > state.time]), pick.picked, pick.selected?.id, layer, state.placed.length, growStamp(state.placed), shapeVersion, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
+    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.keys(state.tradeRoads ?? {}), pick.picked, pick.selected?.id, layer, state.placed.length, growStamp(state.placed), shapeVersion, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
   },
   body(host, again) {
     redraw = again;

@@ -1,13 +1,12 @@
 /// <reference lib="dom" />
-/** Beside the map "Le pays": the place picked, a new town, trade with the villages, the towns and their links. */
+/** Beside the map "Le pays": the place picked, a new town, the outposts, the towns and their links. */
 import { h } from "../../dom.ts";
 import { townsOpen } from "@iso-engine/game/towns/towns.ts";
-import { count } from "@iso-engine/game/goods/inventory.ts";
-import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
+import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
-import { price, square, squares } from "../kit/goods.ts";
-import { apart, button, fold, note, row, say, title, toggle, well } from "../kit/pieces.ts";
+import { outpostButton } from "../build/tradeText.ts";
+import { apart, button, note, row, say, title, toggle, well } from "../kit/pieces.ts";
 import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { linkBlocked, linkOffer } from "./linkState.ts";
@@ -27,25 +26,16 @@ function select(label: string, mark: string, options: [string, string][]): HTMLS
   return h("select", { class: "ui-field", dataset: { do: mark }, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t))) as HTMLSelectElement;
 }
 
-/** "Autres villages" stays open while the window is drawn again. */
-let moreOpen = false;
 /** The founding form: shown, the land chosen in it, and what the page said against the last place. */
 let founding = false, chosen = "", advice = "";
 
-/** One trade per village: what it wants, what it gives, one button. The ones the bag can pay come first. */
-function villages({ state, rules, act }: WindowHost, pick: Pick): HTMLElement[] {
+/** One line per village, the open routes first; its exchanges are in the window of its outpost. */
+function villages({ state, rules }: WindowHost, pick: Pick): HTMLElement[] {
+  if (!rules.settings.trade) return [];
   const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && (!pick.selected || pick.selected.id === m.id));
-  const def = (id: string) => rules.neighbours!.find((n) => n.id === id)!;
-  const can = (id: string) => def(id).wants.every((w) => count(state.inventory, w.id) >= w.n);
-  return known.sort((a, b) => Number(can(b.id)) - Number(can(a.id))).map((m) => {
-    const d = def(m.id), now = state.neighbours?.[m.id], wait = (now?.nextAt ?? 0) > state.time;
-    return well(
-      h("b", { title: `Confiance ${now?.trust ?? 0}.` }, d.name),
-      row(price(rules, d.wants, { s: state }), h("span", { class: "ui-arrow" }, "→"),
-        squares(d.gives.map((g) => square({ id: g.id, title: `${g.n} ${nameOf(rules, g.id)}`, n: g.n })), { across: "line" }),
-        h("span", { class: "ui-grow" }),
-        button({ text: wait ? "Ils préparent…" : "Échanger", kind: "go", off: wait && "ils préparent", data: { k: `trade:${m.id}`, choose: m.id }, press: () => act({ type: "trade", id: m.id }) })));
-  });
+  const open = (id: string) => !!state.tradeRoads?.[id];
+  return known.sort((a, b) => Number(open(b.id)) - Number(open(a.id))).map((m) =>
+    say(rules.neighbours!.find((n) => n.id === m.id)!.name, open(m.id) ? "Route ouverte" : "Route fermée", { actions: [outpostButton(m.id)] }));
 }
 
 /** Its own button as soon as the research is known; a place clicked on the map opens the form too. */
@@ -140,11 +130,10 @@ function card(host: WindowHost, selected: Thing | null): HTMLElement | null {
 }
 
 export function side(host: WindowHost, again: () => void, pick: Pick): HTMLElement[] {
-  const trades = villages(host, pick), rest = trades.slice(1);
+  const posts = villages(host, pick);
   return [
     card(host, pick.selected),
-    ...(trades[0] ? [title("Échanger"), trades[0]] : []),
-    ...(rest.length ? [fold(moreOpen, "Autres villages", () => ((moreOpen = !moreOpen), again()), h("span", { class: "ui-grow" }, `Autres villages (${rest.length})`)), ...(moreOpen ? rest : [])] : []),
+    ...(posts.length ? [title("Avant-postes"), ...posts] : []),
     ...foundForm(host, again, pick),
     ...towns(host, again),
     apart(h("span", {}, "Mini-carte"), toggle(miniOn(), "Mini-carte", () => (gameStore().setItem(MINI_KEY, miniOn() ? "0" : "1"), again()), { do: "mini" })),

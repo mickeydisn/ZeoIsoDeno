@@ -112,7 +112,27 @@ export function listenMono(game: GameIso, scene: SceneIso, canvas: HTMLElement):
     if (!st) return;
     if (st.kind === "depot") hud.openTrains({ depot: st.id });
     else if (shown) hud.openTrains({ station: id! });
+    else if (st.village !== undefined) hud.openOutpost(st.village);
     else hud.openDepot(st.of);
+  });
+}
+
+/** A click anywhere on an outpost with empty hands, or the key at its door, opens its window. */
+export function listenOutpost(game: GameIso, scene: SceneIso, canvas: HTMLElement): void {
+  let down: { x: number; y: number } | null = null;
+  // the clicks a choice, a flag or a station takes never come here
+  canvas.addEventListener("pointerdown", (e) => down = e.button === 0 && !game.hand.tool ? { x: e.clientX, y: e.clientY } : null);
+  canvas.addEventListener("pointerup", (e) => {
+    const from = down, tile = game.aim.tile;
+    down = null;
+    if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8 || !tile || game.hand.tool || scene.mode !== "player") return;
+    const village = scene.villages.at(tile.x, tile.y);
+    if (village) game.isoHud?.openOutpost(village.id);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat || e.ctrlKey || e.altKey || scene.mode !== "player" || e.target instanceof HTMLInputElement || actionOf(liveKeys(), e) !== "recolter" || game.aim.plant) return;
+    const village = scene.villages.atDoor(scene.player.pos);
+    if (village) game.isoHud?.openOutpost(village.id);
   });
 }
 

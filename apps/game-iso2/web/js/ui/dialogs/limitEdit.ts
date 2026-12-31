@@ -19,7 +19,7 @@ import { readLimit } from "./growOrder.ts";
 export const STEPS = [10, 20, STORE_STACK, 100, 200, 500];
 
 export interface PopTarget {
-  /** The building or part, and the product. */
+  /** The building or part (unused with `own`), and the product. */
   id: number;
   item: string;
   /** The button it opens by, and the tab it stands in: once the button is gone, so is the panel. */
@@ -29,7 +29,7 @@ export interface PopTarget {
   rules: Rules;
   on: HudHandlers;
   redraw(): void;
-  /** A limit that is not the one of a building (a trade route): "Auto" instead of "no limit"; `null` is automatic. */
+  /** A limit that is not the one of a building (an exchange with an outpost): "Auto" instead of "no limit"; `null` is automatic. */
   own?: { limit: number | null; said: string; set(n: number | null): void };
 }
 
@@ -83,7 +83,7 @@ export class LimitPopover {
     const t = this.target;
     if (!t) return;
     t.s = s;
-    if (!t.within.contains(t.anchor) || !s.placed.some((p) => p.id === t.id)) return this.close();
+    if (!t.within.contains(t.anchor) || !t.own && !s.placed.some((p) => p.id === t.id)) return this.close();
     this.fill();
     this.place();
   }

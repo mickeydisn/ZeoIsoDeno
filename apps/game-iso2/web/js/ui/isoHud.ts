@@ -17,6 +17,8 @@ import { TownWindow, type TownTab } from "./town/townWindow.ts";
 import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
+import { OutpostDialog } from "./dialogs/outpostDialog.ts";
+import { villageDoor } from "@iso-engine/game/trade/path.ts";
 import { ChoiceWindow } from "./dialogs/choiceWindow.ts";
 import { MonoWindow, type TrainsAt } from "./trains/trainsWindow.ts";
 import type { GrowBlocks } from "../play/growing/growBlocks.ts";
@@ -69,7 +71,7 @@ export class IsoHud implements HudFace {
   private prompt_ = h("div", { class: "prompt ui-box", hidden: true });
   /** The land under the town: a mine is offered only where it has its deposit. */
   set land(view: WorldView) {
-    this.grow.land = view;
+    this.grow.land = this.outpost.land = view;
   }
   private tabs: Tabs;
   private strip = new Strip(() => this.closeTab());
@@ -85,6 +87,7 @@ export class IsoHud implements HudFace {
   private journal: QuestDialog;
   private grow: GrowDialog;
   private choices: ChoiceWindow;
+  private outpost: OutpostDialog;
   private trains: MonoWindow;
   /** The lines stay drawn on the map with the panel of the trains shut ("Voir les trajets"). */
   private showLines = false;
@@ -115,6 +118,10 @@ export class IsoHud implements HudFace {
     this.trains = new MonoWindow(this.frames, rules, on, () => this.grow.station, (x, y) => this.shell.look?.(x, y));
     this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.grow.openTrains = (at) => this.openTrains(at);
+    this.outpost = new OutpostDialog(this.frames, rules, say, on);
+    this.outpost.station = () => this.grow.station;
+    this.outpost.openTrains = (at) => this.openTrains(at);
+    globalThis.addEventListener("zeoiso-outpost", (e) => this.openOutpost((e as CustomEvent<string>).detail, true));
     globalThis.addEventListener("zeoiso-choice", (e) => this.choices.open((e as CustomEvent<string | undefined>).detail));
     globalThis.addEventListener("zeoiso-monument", (e) => this.openMonument((e as CustomEvent<string>).detail));
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
@@ -330,7 +337,7 @@ export class IsoHud implements HudFace {
   // ---------- dialogs ----------
 
   get panelOpen(): boolean {
-    return this.bag.isOpen || this.building.id !== null || this.grow.id !== null;
+    return this.bag.isOpen || this.building.id !== null || this.grow.id !== null || this.outpost.id !== null;
   }
   togglePanel(): void {
     if (this.bag.isOpen) this.bag.close();
@@ -378,6 +385,13 @@ export class IsoHud implements HudFace {
     this.grow.close();
     this.building.open(id);
   }
+  /** The window of an outpost; `look`: asked from afar, the camera goes there. */
+  openOutpost(id: string, look = false): void {
+    this.frames.close("map");
+    this.outpost.open(id);
+    const at = look && this.state && villageDoor(this.state, this.rules, id, this.outpost.land);
+    if (at) this.shell.look?.(at.x, at.y);
+  }
   /** From the researches: the window of the quarter that holds this monument. */
   openMonument(build: string): void {
     globalThis.dispatchEvent(new Event("zeoiso-research-close"));
@@ -418,6 +432,7 @@ export class IsoHud implements HudFace {
     this.bag.close();
     this.building.close();
     this.grow.close();
+    this.outpost.close();
     this.trains.close();
   }
   /** The bar and the panel of the trains: on the depot, a train, a line or a station. The hand is emptied. */
@@ -520,6 +535,7 @@ export class IsoHud implements HudFace {
     this.bag.render(s);
     this.building.render(s);
     this.grow.render(s);
+    this.outpost.render(s);
     this.trains.render(s);
     this.choices.render(s);
     if (this.slowT < SLOW || !turns.may("hud")) return;

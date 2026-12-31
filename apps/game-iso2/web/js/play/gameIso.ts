@@ -20,7 +20,6 @@ import { isoRules } from "./land/isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
 import { townView, worldShot } from "./launch/townShot.ts";
 import { actionOf, detailMode, keyName, liveKeys } from "../../../../../libs/web/gameUi/games/settings.ts";
-import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/screen/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { buildingAt } from "../../../../../libs/engine/game/growing/parts.ts";
@@ -33,7 +32,7 @@ import { monoMarks } from "./hand/monoMarks.ts";
 import type { ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
 import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./speed/niceEffects.ts";
-import { listenBrush, listenChoice, listenFlag, listenMono, listenStation } from "./hand/gameListeners.ts";
+import { listenBrush, listenChoice, listenFlag, listenMono, listenOutpost, listenStation } from "./hand/gameListeners.ts";
 import { editButtons, handButtons, highRefused, monoButtons, wayButtons } from "./hand/handButtons.ts";
 import type { SceneIso } from "./scene/sceneIso.ts";
 import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
@@ -186,6 +185,7 @@ export class GameIso extends PlayController {
     listenFlag(scene, canvas);
     listenStation(this, scene, canvas);
     listenMono(this, scene, canvas);
+    listenOutpost(this, scene, canvas);
     listenChoice(scene, canvas);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
@@ -201,23 +201,6 @@ export class GameIso extends PlayController {
     // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
     townAdvice.check = (at, kind, s, rules) =>
       kindRefused(scene.gradedLand, at, kind, (p) => openForTown(s, rules, p), (p) => !scene.gradedLand.wetTile(p.x, p.y) && !scene.gradedLand.siteRefused(p, s));
-    // trading with a village: a click on its trading house, or the key when at its door
-    const trade = (id: string) => {
-      pickThing(id);
-      screen.closeWindow();
-      screen.windows.toggle("map");
-    };
-    canvas.addEventListener("pointerup", (e) => {
-      const tile = this.aim.tile;
-      if (e.button !== 0 || this.hand.tool || !tile || scene.mode !== "player") return;
-      const village = scene.villages.sites.find((v) => v.tradeTiles.includes(`${tile.x},${tile.y}`));
-      if (village) trade(village.id);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.repeat || e.ctrlKey || e.altKey || scene.mode !== "player" || e.target instanceof HTMLInputElement || actionOf(liveKeys(), e) !== "recolter" || this.aim.plant) return;
-      const village = scene.villages.atDoor(scene.player.pos);
-      if (village) trade(village.id);
-    });
     // a click on a town, with nothing in hand, opens its window: the map, as in the 3D
     canvas.addEventListener("pointerup", (e) => {
       const tile = this.aim.tile;

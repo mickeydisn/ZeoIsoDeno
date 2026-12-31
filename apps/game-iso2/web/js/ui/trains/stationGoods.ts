@@ -11,17 +11,23 @@ import { icon, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import type { Panel } from "./panel.ts";
 
 export function stationPicture(v: Panel, st: MonoStation | undefined): HTMLElement {
+  if (st?.village !== undefined) return icon("town");
   const q = st && v.s.placed.find((p) => p.id === st.of), def = q && buildOf(v.rules, q.build);
   return def ? picture(buildPicture(def, v.s.age)) : icon(st?.kind === "depot" ? "depot" : "train");
 }
 
 const quarter = (v: Panel, st: MonoStation) => quarterStores({ s: v.s, rules: v.rules } as never, st);
 
+/** What waits on the dock of an outpost. */
+const dock = (v: Panel, village: string) => v.s.neighbours?.[village]?.dock ?? [];
+
 /** How much of `item` the quarter of the station holds now. */
-export const held = (v: Panel, st: MonoStation, item: string): number => quarter(v, st).reduce((n, p) => n + amountOf(p.store, item) + amountOf(p.input, item), 0);
+export const held = (v: Panel, st: MonoStation, item: string): number =>
+  st.village !== undefined ? amountOf(dock(v, st.village), item) : quarter(v, st).reduce((n, p) => n + amountOf(p.store, item) + amountOf(p.input, item), 0);
 
 /** What the quarter of a station holds or makes now. */
 export function goodsAt(v: Panel, st: MonoStation): string[] {
+  if (st.village !== undefined) return dock(v, st.village).filter((x) => x.n > 0).map((x) => x.id);
   const found = new Set<string>();
   for (const p of quarter(v, st)) {
     const def = buildOf(v.rules, p.build);

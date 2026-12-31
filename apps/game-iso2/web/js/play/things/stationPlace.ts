@@ -1,11 +1,12 @@
 /**
  * The monorail station or depot in hand: asked for in a quarter's window or the monorail bar, then the next click on
- * the map builds it. R turns it, gold or red by `stationSpot` or `depotSpot`, the reason said by the pointer; the reach
+ * the map builds it. R turns it, gold or red by `spotFor` or `depotSpot`, the reason said by the pointer; the reach
  * of the quarter is shown, or the way the line leaves a depot.
  */
 import { say } from "../../../../../../libs/engine/game/rules.ts";
 import { type Yard, yardAt, yardSpot } from "../../../../../../libs/engine/game/mono/yard.ts";
-import { depotSpot, monoGround, stationSpot } from "../../../../../../libs/engine/game/mono/look.ts";
+import { depotSpot, monoGround } from "../../../../../../libs/engine/game/mono/look.ts";
+import { spotFor } from "../../../../../../libs/engine/game/mono/outpostSpot.ts";
 import { DECK_LEVELS, stationCells } from "../../../../../../libs/engine/game/mono/net.ts";
 import type { Side, StationKind } from "../../../../../../libs/engine/game/mono/types.ts";
 import type { Action, GameState, Point, Rules, Why, WorldView } from "../../../../../../libs/engine/game/types.ts";
@@ -15,7 +16,7 @@ import { stationGhost, yardGhost } from "../network/mono.ts";
 const REACH = "#ffc94a", WAY = "#ffffff", UP = 60;
 
 export class StationPlace {
-  waiting: { of: number; kind: StationKind; two?: boolean } | null = null;
+  waiting: { of: number; kind: StationKind; two?: boolean; village?: string } | null = null;
   turn: Side = 0;
   /** The tile under the pointer. */
   over: Point | null = null;
@@ -26,10 +27,10 @@ export class StationPlace {
   told: (text: string) => void = () => {};
   private made: { from: unknown[]; things: SceneThing[] } = { from: [], things: [] };
 
-  /** `two`: a station of two platforms, with its crossover and signals. */
-  take(of: number, kind: StationKind, two = false): void {
+  /** `two`: a station of two platforms, with its crossover and signals. `village`: beside its outpost (`of`: 0). */
+  take(of: number, kind: StationKind, two = false, village?: string): void {
     this.taken();
-    this.waiting = { of, kind, two }, this.over = null, this.turn = 0;
+    this.waiting = { of, kind, two, ...(village === undefined ? {} : { village }) }, this.over = null, this.turn = 0;
     this.told(`${two ? "Gare à deux quais" : "Quai simple"} : clique sur le sol. R pour tourner, clic droit ou Échap pour annuler.`);
   }
 
@@ -57,8 +58,8 @@ export class StationPlace {
 
   /** Where it would stand, or why not. */
   private spot(s: GameState, rules: Rules, view: WorldView | undefined, at: Point) {
-    const { of, kind, two } = this.waiting!;
-    return kind === "depot" ? depotSpot(s, rules, view, at.x, at.y, this.turn) : (two ? yardSpot : stationSpot)(s, rules, view, of, at.x, at.y, this.turn);
+    const { of, kind, two, village } = this.waiting!;
+    return kind === "depot" ? depotSpot(s, rules, view, at.x, at.y, this.turn) : (two ? yardSpot : spotFor)(s, rules, view, of, at.x, at.y, this.turn, village);
   }
 
   private why(rules: Rules, spot: object): string {
@@ -71,13 +72,16 @@ export class StationPlace {
     const o = this.origin(at), no = this.why(rules, this.spot(s, rules, view, o));
     if (no) return this.told(no);
     const where = { x: o.x, y: o.y, turn: this.turn };
-    const refused = this.send?.(this.waiting.kind === "depot" ? { type: "mono", op: "depot", ...where } : { type: "mono", op: "station", of: this.waiting.of, ...where, ...(this.waiting.two ? { two: true } : {}) });
+    const refused = this.send?.(this.waiting.kind === "depot" ? { type: "mono", op: "depot", ...where } : { type: "mono", op: "station", of: this.waiting.of, ...where, ...(this.waiting.two ? { two: true } : {}), ...(this.waiting.village === undefined ? {} : { village: this.waiting.village }) });
     if (!refused) this.drop();
   }
 
-  /** The tiles within reach of the quarter `of`. */
-  private reach(s: GameState, of: number, n: number): SceneThing {
-    const own = s.placed.filter((p) => p.id === of || p.part?.of === of).flatMap((p) => p.cells);
+  /** The tiles within reach of the quarter `of`, or of the outpost in hand. */
+  private reach(s: GameState, view: WorldView | undefined, of: number, n: number): SceneThing {
+    const village = this.waiting?.village;
+    const own = village === undefined
+      ? s.placed.filter((p) => p.id === of || p.part?.of === of).flatMap((p) => p.cells)
+      : [...view?.outpostAt?.(village)?.plot ?? []].map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
     const seen = new Set(own.map((c) => `${c.x},${c.y}`)), reach: [number, number][] = [];
     for (const c of own) {
       for (let x = c.x - n; x <= c.x + n; x++) {
@@ -92,7 +96,7 @@ export class StationPlace {
     const from = [this.waiting, this.turn, this.over?.x, this.over?.y, s.placed, s.paths, (s as { mono?: unknown }).mono];
     if (from.every((v, i) => v === this.made.from[i])) return this.made.things;
     const { of, kind, two } = this.waiting;
-    const things: SceneThing[] = kind === "depot" ? [] : [this.reach(s, of, rules.settings.mono!.reach)];
+    const things: SceneThing[] = kind === "depot" ? [] : [this.reach(s, view, of, rules.settings.mono!.reach)];
     if (this.over) {
       const o = this.origin(this.over), spot = this.spot(s, rules, view, o), no = this.why(rules, spot), ground = monoGround(s, view), level = "level" in spot ? spot.level as number : ground(o.x, o.y);
       if (two) things.push(...yardGhost(kind, "halls" in spot ? spot as unknown as Yard : yardAt(kind, o.x, o.y, this.turn, 1, level + DECK_LEVELS), level, !no, { level: ground }, s));
