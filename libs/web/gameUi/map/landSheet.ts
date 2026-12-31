@@ -107,6 +107,16 @@ export class LandSheet {
     const want = this.frame(v, reach + MARGIN), scale = Math.min(MOST / want.side, far ? Math.max(0.25, v.k * v.ratio) : Math.ceil(v.k * v.ratio * 1.2));
     const seen = this.frame(v, reach), out = seen.x < sheet.x || seen.y < sheet.y || seen.x + seen.side > sheet.x + sheet.side || seen.y + seen.side > sheet.y + sheet.side;
     if (scale > sheet.scale * 1.4 || scale < sheet.scale / 2.5) this.stale = true;
+    if (far) {
+      const all = this.bounds;
+      // the rough land first, a part a frame: nothing else is made meanwhile
+      if (this.from.blocks.roughen(all.x0, all.y0, Math.max(all.x1 - all.x0, all.y1 - all.y0))) {
+        this.stale = true;
+        this.ready = null;
+        if (out || this.sheetIn <= 0) this.make(want, scale, s, rules);
+        return;
+      }
+    }
     const near = !!this.ready && Math.hypot(v.x - this.ready.x, v.y - this.ready.y) < 4, next = near ? null : this.missing(v, reach);
     if (!near) this.ready = next ? null : { x: v.x, y: v.y };
     if (next) {
@@ -159,7 +169,7 @@ export class LandSheet {
     g.fillStyle = DARK;
     g.fillRect(0, 0, px, px);
     if (this.far) {
-      const all = this.bounds, rough = blocks.rough(all.x0, all.y0, Math.max(all.x1 - all.x0, all.y1 - all.y0));
+      const all = this.bounds, rough = blocks.rough();
       if (rough) g.drawImage(rough.canvas, (all.x0 - x) * scale, (all.y0 - y) * scale, rough.side * scale, rough.side * scale);
     }
     const size = this.far ? FarBlocks.SIDE : PLATE;

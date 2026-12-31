@@ -4,6 +4,7 @@ import type { Mono, MonoLine, MonoStation, MonoTrain } from "../../../../../../l
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { apart, button, fold, grow, note, plural, row, stack, tabBar, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
+import { twice } from "../parts/twice.ts";
 import { depotFor, type Page, type Panel, stationAt, stopsList } from "./panel.ts";
 import { lineCard } from "./ribbon.ts";
 import { act, dot, isStuck, lineName, lookAt, monoOf, part, rename } from "./shared.ts";
@@ -28,7 +29,8 @@ function idleCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
 function depotLine(v: Panel, m: Mono, d: MonoStation): HTMLElement {
   const parked = m.trains.filter((t) => t.depot === d.id).length;
   return part(`depot-${d.id}`, well(row(icon("depot"), rename(v, "station", d.id, d.name), h("small", {}, parked ? plural(parked, "train") : "vide"),
-    act("Voir", `see:${d.id}`, () => lookAt(v, d)), act("Retirer", `remove-station:${d.id}`, () => void v.send({ op: "removeStation", id: d.id }), parked > 0))));
+    act("Voir", `see:${d.id}`, () => lookAt(v, d)), twice(() => v.set({}), `remove-station:${d.id}`, "Retirer", "Confirmer", () => void v.send({ op: "removeStation", id: d.id }), parked > 0 && "impossible",
+      { mono: `remove-station:${d.id}`, part: `remove-station:${d.id}` }))));
 }
 
 /** A line of the list, and under it its trains with their wagons. */

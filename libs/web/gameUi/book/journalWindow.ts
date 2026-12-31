@@ -9,7 +9,6 @@ import { districtStars } from "@iso-engine/game/goals/book.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { fold, say, tabBar, title } from "../kit/pieces.ts";
-import { tile, tiles } from "../kit/tile.ts";
 import { questsOf } from "../windows/quests.ts";
 import { type BookPage, bookPages } from "./bookPages.ts";
 import { foundNow } from "./livre.ts";
@@ -32,11 +31,11 @@ type Card = BookPage["cards"][number];
 
 const unknown = (hint: string): HTMLElement => h("span", { class: "ui-sq journal-unknown", title: hint }, "?");
 
-/** The known ones as tiles (their story under the mouse), the others as squares. */
+/** The known ones as plain cards with their story, the others as squares. */
 function grid(cards: (Card & { hint?: string })[]): HTMLElement[] {
   const known = cards.filter((c) => c.known), rest = cards.filter((c) => !c.known);
   return [
-    ...(known.length ? [tiles(known.map((c) => tile({ name: c.name, picture: h("span", { class: "book-sign" }, c.sign), title: c.text, shape: "line" })), true)] : []),
+    ...known.map((c) => say(c.name, c.text, { picture: h("span", { class: "book-sign" }, c.sign) })),
     ...(rest.length ? [h("div", { class: "ui-row wrap journal-rest" }, ...rest.map((c) => unknown(c.hint ?? c.text)))] : []),
   ];
 }

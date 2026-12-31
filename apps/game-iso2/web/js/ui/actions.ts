@@ -153,7 +153,9 @@ export abstract class HudActions {
   openOutpost(id: string, look = false): void {
     if (this.state && (this.rules.neighbours?.find((v) => v.id === id)?.age ?? 1) > this.state.age) return;
     this.frames.close("map");
-    this.outpost.open(id);
+    // asked from a window (`look`): it takes the place of the store's, which offers « Retour »
+    if (look) this.frames.swap(["building", "grow"], "outpost", () => (this.building.close(), this.grow.close(), this.outpost.open(id)));
+    else this.outpost.open(id);
     const at = look && this.state && villageDoor(this.state, this.rules, id, this.outpost.land);
     if (at) this.shell.look?.(at.x, at.y);
   }

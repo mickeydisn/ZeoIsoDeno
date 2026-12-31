@@ -15,7 +15,7 @@ import { LIGHTS, lights } from "./mapLight.ts";
 import { type Link, linkLayer, tone } from "./mapLinks.ts";
 import { found, overview } from "./mapOver.ts";
 import { listenPointer } from "./mapPointer.ts";
-import { cards, nodeTile, type TileOn } from "./mapTiles.ts";
+import { cards, nodeArt, nodeTile, type TileOn } from "./mapTiles.ts";
 import { researchAge, statusOf } from "./status.ts";
 import { CARD_GAP, type Cards, treeCards } from "./treeLayout.ts";
 
@@ -60,7 +60,13 @@ export class SavoirMap {
   private hoverWait: ReturnType<typeof setTimeout> | undefined;
   private scale = 1;
   private early = false;
+  /** The tiles made: those of the ages looked at. */
   private nodes = new Map<string, HTMLElement>();
+  private made = new Set<number>();
+  /** The tiles whose picture is still being made. */
+  private bare = new Set<string>();
+  /** The overview is made when it is looked at. */
+  private overDone = false;
   private dots = new Map<string, HTMLElement>();
   private paths: Link[] = [];
   private dragged: () => boolean;
@@ -92,13 +98,18 @@ export class SavoirMap {
     this.scale = s;
   }
 
-  /** Opens on an age, framed the same way every time; `id`: centred on it when it does not all fit. */
-  open(age: number, id: string): void {
+  /** Opens on an age, framed the same way every time; `id`: centred on it when it does not all fit; `same`: nothing changed since it was drawn. */
+  open(age: number, id: string, same = false): void {
     this.selected = id;
     this.mode = "age";
     this.age = age;
     this.viewport.hidden = false;
-    this.draw();
+    if (same && this.laidFor?.rules === this.d.rules()) {
+      clearTimeout(this.hoverWait);
+      this.hover = "";
+      this.light(id);
+      this.over.hidden = true;
+    } else this.draw();
     this.fitAge(age, false);
     if (id) this.reveal(id);
   }
@@ -132,15 +143,57 @@ export class SavoirMap {
     this.hover = "";
     const links = linkLayer(tree);
     this.paths = links.paths;
-    this.nodes = new Map(Object.entries(tree.nodes).map(([id, p]) => [id, nodeTile(s, rules, id, p, this.on)]));
+    this.nodes = new Map();
+    this.made.clear();
+    this.bare.clear();
     this.world.style.width = `${tree.w}px`;
     this.world.style.height = `${tree.h}px`;
     // the empty of a card lets go of the one chosen
-    this.world.replaceChildren(...cards(rules, s, tree, () => !this.dragged() && this.light("")), links.svg, ...this.nodes.values());
-    this.over.replaceChildren(...overview(rules, s, tree, (age) => this.fitAge(age), this.dots));
+    this.world.replaceChildren(...cards(rules, s, tree, () => !this.dragged() && this.light("")), links.svg);
+    this.overDone = false;
+    this.dots.clear();
     this.drawTools();
     this.light(this.selected);
     if (this.seen) this.show(this.view);
+    // a page not laid out yet has no view to go by
+    if (!w) this.fill(tree.bands.map((b) => b.age));
+  }
+
+  /** Makes the tiles of these ages, once. */
+  private fill(ages: number[]): void {
+    const rules = this.d.rules(), s = this.d.state(), tree = this.tree, todo = ages.filter((a) => !this.made.has(a));
+    if (!rules || !s || !tree || !todo.length) return;
+    for (const age of todo) {
+      const band = tree.bands.find((b) => b.age === age)!;
+      this.made.add(age);
+      for (const [id, p] of Object.entries(tree.nodes)) {
+        if (p.y < band.y || p.y >= band.y + band.h) continue;
+        const art = nodeArt(rules, id, p);
+        if (art.coming) this.bare.add(id);
+        this.nodes.set(id, nodeTile(s, rules, id, p, this.on, art.el));
+        this.world.append(this.nodes.get(id)!);
+      }
+    }
+    this.light(this.selected);
+  }
+
+  /** Pictures arrived: only those of the tiles that wait for one are looked at again. */
+  pictures(): void {
+    const rules = this.d.rules(), tree = this.tree;
+    if (!rules || !tree) return;
+    for (const id of this.bare) {
+      const art = nodeArt(rules, id, tree.nodes[id]);
+      if (!art.coming) this.bare.delete(id);
+      this.nodes.get(id)!.firstElementChild!.replaceWith(art.el);
+    }
+  }
+
+  private drawOver(): void {
+    const rules = this.d.rules(), s = this.d.state();
+    if (this.overDone || !rules || !s || !this.tree) return;
+    this.overDone = true;
+    this.over.replaceChildren(...overview(rules, s, this.tree, (age) => this.fitAge(age), this.dots));
+    this.light(this.selected);
   }
 
   private drawTools(): void {
@@ -149,6 +202,7 @@ export class SavoirMap {
     const all = this.mode === "all";
     this.viewport.hidden = all;
     this.over.hidden = !all;
+    if (all) this.drawOver();
     const ages = tree.bands.map(({ age }) => ({ id: String(age), label: age === s.age ? `Âge ${age}` : String(age), title: rules.ages.find((x) => x.id === age)?.name ?? `Âge ${age}` }));
     const [have, total] = found(rules, s, this.age);
     const tool = (name: string, o: Parameters<typeof button>[0]) => button({ ...o, mini: true, data: { map: name } });
@@ -172,6 +226,8 @@ export class SavoirMap {
     this.seen = this.portKey;
     this.world.className = this.worldClass(smooth);
     this.world.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.z})`;
+    const top = -this.view.y / this.view.z, end = top + this.port.h / this.view.z;
+    this.fill(this.tree.bands.filter((b) => b.y < end && b.y + b.h > top).map((b) => b.age));
   }
 
   /** The viewport changed its size: the cards are made again and framed. */

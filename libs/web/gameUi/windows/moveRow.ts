@@ -4,14 +4,15 @@ import { buildOf, nameOf } from "@iso-engine/game/rules/lookup.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { square, squares } from "../kit/goods.ts";
-import { fold, note, title } from "../kit/pieces.ts";
+import { button, fold, note, title } from "../kit/pieces.ts";
 import { destination, FAR, idsOf, receives, siteWants, tooFar, type Tries } from "./moveGoods.ts";
 
-/** The one line of a window whose building is too far; its squares are dimmed by the style sheet. */
-export function farNote(s: GameState, rules: Rules, p: Placed): HTMLElement[] {
+/** The one line of a window whose building is too far; its squares are dimmed by the style sheet. `go`: shows where it stands. */
+export function farNote(s: GameState, rules: Rules, p: Placed, go?: () => void): HTMLElement[] {
   if (!receives(rules, p) || !p.built || !tooFar(s, rules, p.id)) return [];
   const line = note(FAR, "warn");
   line.className += " move-far";
+  if (go) line.append(" ", button({ text: "Voir où c’est", mini: true, data: { go: "far" }, press: go }));
   return [line];
 }
 

@@ -7,7 +7,7 @@ import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl, useBuildModels } from "./buildIcons.ts";
-import { growPicture, kindPicture, kindWalk, labelsPicture } from "./growPictures.ts";
+import { growPicture, kindPicture, kindWalk, labelsPicture, missing } from "./growPictures.ts";
 
 const SHEETS = "/img/asset-opti/voxel-single/";
 const DIRECTIONS = 4;
@@ -53,15 +53,21 @@ function cut(img: HTMLImageElement, row = img.naturalHeight): string | null {
   return out.toDataURL();
 }
 
+/** The sheets on their way. */
+const loading = new Set<string>();
+
 async function load(model: string): Promise<void> {
   found.set(model, null);
+  loading.add(model);
+  const arrived = () => (loading.delete(model), changes++);
   const row = await rowOf(model);
-  if (row === undefined) return;
+  if (row === undefined) return void arrived();
   const img = new Image();
   img.onload = () => {
     found.set(model, cut(img, row || undefined));
-    changes++;
+    arrived();
   };
+  img.onerror = arrived;
   img.src = `${SHEETS}Single_${model}.png`;
 }
 
@@ -71,6 +77,7 @@ function photo(def: BuildDef, age = def.age): string | null {
   if (def.grows) return growPicture(def, () => changes++);
   const model = modelOf(def, 0, age);
   if (model && !found.has(model)) load(model);
+  if (model && loading.has(model)) missing();
   return (model && found.get(model)) || null;
 }
 

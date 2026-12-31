@@ -155,6 +155,18 @@ body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; t
   .hud:has(.strip:not([hidden])) .hud-right, .hud:has(.win) :is(.hud-left, .hud-right) { display: none; }
 }
 
+/* the choice of a village that grew waits until the windows are shut */
+body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
+
+/* a phone (PHONE of shell/place.ts): an open window has the whole screen, nothing else lies over it */
+@media (max-width: 900px), (max-height: 520px) {
+  .hud:has(.win) :is(.hud-left, .hud-right, .tabs), .hud:has(.win):not(:has([data-dialog=trains])) .hud-bottom, body:has(.win) :is(.sky, #game > .minimap) { display: none; }
+  /* what is said goes to the foot, away from the title */
+  .hud:has(.win) .hud-top { top: auto; bottom: var(--m); left: 0; right: 0; transform: none; }
+  .hud:has(.win) .said-now { position: static !important; width: auto !important; max-width: 90vw !important; }
+  .win > .ui-head button { min-width: 32px; min-height: 32px; }
+}
+
 /* what is said over the buildings, Alt (gameUi/play/detailView.ts) */
 .detail { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .detail > * { position: absolute; }

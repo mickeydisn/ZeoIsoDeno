@@ -14,6 +14,7 @@ import { buildUrl, piecePicture, quarterPictures, unlockPicture } from "./pictur
 import { KIND_NAME, statusOf } from "./status.ts";
 import { type Box, type Cards, quarterBuild } from "./treeLayout.ts";
 import { bareButton } from "../kit/pieces.ts";
+import { looking } from "../pictures/growPictures.ts";
 
 /** The name on a tile: without its article. */
 export const shortName = (name: string): string => name.replace(/^(Le |La |Les |Une |Un |L'|L’)/, "").replace(/^./, (c) => c.toUpperCase());
@@ -47,28 +48,41 @@ function tile(id: string, cls: string, label: string, p: Box, on: TileOn, ...ins
 
 const name = (text: string) => h("b", { lang: "fr" }, text);
 
+export interface Art {
+  el: HTMLElement;
+  /** Some of it is still being made. */
+  coming: boolean;
+}
+
+/** The picture of a tile: a quarter shows its first pieces, else its picture. Empty rather than another's while it is made. */
+export function nodeArt(rules: Rules, id: string, p: Box): Art {
+  const piece = pieceOf(rules, id), u = piece ? undefined : unlockOf(rules, id)!, home = u && p.quarter ? quarterBuild(rules, u) : undefined;
+  const many = home ? looking(() => quarterPictures(home)) : undefined;
+  if (many && (many.coming || many.value.length)) return { el: h("span", { class: "group-art" }, ...many.value.map((url) => picture(url))), coming: many.coming };
+  const one = looking(() => piece ? piecePicture(rules, piece) : home ? buildUrl(home) : unlockPicture(rules, u!));
+  return { el: one.coming ? h("i", { class: "ui-pic coming" }) : picture(one.value), coming: one.coming };
+}
+
 /** A piece of a quarter with no research: as its quarter is, known or not; no price. */
-function pieceTile(s: GameState, rules: Rules, piece: Piece, p: Box, on: TileOn): HTMLElement {
+function pieceTile(s: GameState, rules: Rules, piece: Piece, p: Box, on: TileOn, art: HTMLElement): HTMLElement {
   const open = s.unlocks.includes(piece.quarter.id);
   const gives = givesOfKind(rules, piece.kind), brings = kindOfPiece(piece.build, piece.kind);
   const label = `${piece.kind.name}${brings ? ` · ${markName(brings)}` : ""}${gives ? ` · ${givesName(gives)}` : ""} · ${open ? piece.build.name : `s’ouvre avec ${piece.build.name}`}`;
   return tile(piece.id, `st-${open ? "known" : "blocked"}`, label, p, on,
-    picture(piecePicture(rules, piece)), name(piece.kind.name), brings ? sign(brings, true) : null, gives ? givesSign(gives) : null);
+    art, name(piece.kind.name), brings ? sign(brings, true) : null, gives ? givesSign(gives) : null);
 }
 
 /** A research: a tile (picture over name) or, a composed building, one as wide as its panel; its marks in the corners. */
-export function nodeTile(s: GameState, rules: Rules, id: string, p: Box, on: TileOn): HTMLElement {
+export function nodeTile(s: GameState, rules: Rules, id: string, p: Box, on: TileOn, art: HTMLElement): HTMLElement {
   const piece = pieceOf(rules, id);
-  if (piece) return pieceTile(s, rules, piece, p, on);
+  if (piece) return pieceTile(s, rules, piece, p, on, art);
   const u = unlockOf(rules, id)!, st = statusOf(s, rules, u);
   const run = st.kind === "running" ? h("span", { class: "fill" }, h("i", { dataset: { live: "1" }, style: { width: `${Math.round(st.progress * 100)}%` } })) : null;
   const brings = kindOf(rules, u), gives = givesOf(rules, u), group = groupOf(rules, id), home = p.quarter ? quarterBuild(rules, u) : undefined;
   const grown = homeOf(rules, id), made = researchPiece(rules, id)?.kind.name, of = grown?.build ?? (group && group.id !== id ? group.build : undefined);
   const label = `${home ? `${home.name} · ` : ""}${made && made !== shortName(u.name) ? `${made} · Recherche : ` : ""}${u.name}${brings ? ` · ${markName(brings)}` : ""}${gives ? ` · ${givesName(gives)}` : ""}${of ? ` · ${of.name}` : ""} · ${KIND_NAME[st.kind]}`;
-  // a quarter shows what it grows: its first pieces, else its picture
-  const shown = home ? quarterPictures(home) : [];
   return tile(id, `st-${st.kind}${p.quarter ? " quarter" : ""}`, label, p, on,
-    shown.length ? h("span", { class: "group-art" }, ...shown.map((url) => picture(url))) : picture(home ? buildUrl(home) : unlockPicture(rules, u)),
+    art,
     name(home?.name ?? made ?? shortName(u.name)),
     brings ? sign(brings, !!group || !!grown || !!quarterBuild(rules, u)) : null, gives ? givesSign(gives) : null,
     // the colour says the state; only the place in the line needs a number

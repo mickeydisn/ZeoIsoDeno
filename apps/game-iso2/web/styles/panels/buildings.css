@@ -6,7 +6,9 @@
 /* a flag to plant: the window leaves only its line, so the map is in sight */
 .win.is-aiming > .win-body > .ui-tabs, .win.is-aiming > .win-body > .ui-stack > :not(.bw-flag), .win.is-aiming > .ui-foot { display: none; }
 /* on a phone, a piece to choose on the building: the window steps down */
-@media (max-width: 760px) {
+@media (max-width: 900px), (max-height: 520px) {
+  /* the map is read under the window: it leaves the room */
+  .win.is-aiming { height: auto !important; }
   .win.is-picking { translate: 0 45%; }
   .win.is-picking > .win-body { padding-bottom: 45vh; }
 }
@@ -45,6 +47,7 @@
 [data-mfrom] { user-select: none; touch-action: manipulation; }
 body:has(.move-ghost) { user-select: none; }
 .wins:has(.move-far) [data-mfrom] { opacity: .45; }
+.ui .store-filters { min-height: 32px; cursor: pointer; }
 .ui .ui-sq.ui-got { animation: got .7s steps(4); }
 @keyframes got { from { background: var(--ok); box-shadow: inset 0 0 0 3px var(--ok); } }
 .calm .ui .ui-sq.ui-got { animation: none; box-shadow: inset 0 0 0 2px var(--ok); }

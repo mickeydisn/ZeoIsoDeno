@@ -81,7 +81,8 @@ export function reserveTab(v: Win): HTMLElement[] {
     apart(h("span", {}, "Place utilisée"), h("small", { title: lines.join("\n") }, `${held} / ${capacity} pièces`)),
     gauge,
     ...(aged.length > 1 ? [choices(ages, String(ui.age ?? ""), (id) => (ui.age = id ? Number(id) : null, v.redraw()), "age")] : []),
-    title("En réserve", h("span", { class: "ui-row" }, h("small", {}, "Régler les filtres"), toggle(setting, "Régler les filtres", flip, { do: "rules" }))),
+    // a label: the words click the switch too
+    title("En réserve", h("label", { class: "ui-row store-filters" }, h("small", {}, "Régler les filtres"), toggle(setting, "Régler les filtres", flip, { do: "rules" }))),
     note(rule),
     stored,
     ...(lost.length ? [note(`Plus de place pour leur âge ici, à ranger ailleurs : ${lost.map((x) => `${nameOf(rules, x.id)} (${x.n})`).join(", ")}.`, "warn")] : []),

@@ -19,11 +19,11 @@ import { nodeAge } from "../groups.ts";
 import { SavoirMap } from "../map.ts";
 import { found } from "../mapOver.ts";
 import { sidePanel } from "../side.ts";
-import { researchAge } from "../status.ts";
+import { researchAge, statusOf } from "../status.ts";
 import { emit } from "../../events.ts";
 
-/** Ms between two looks at the pictures that arrived. */
-const PICTURES_EVERY = 1000;
+/** Ms between two looks at the pictures that arrived: for the side panel, for the tiles of the tree. */
+const PICTURES_EVERY = 1000, TILES_EVERY = 150;
 
 /** What the window asks of the game. */
 export interface ResearchDeps {
@@ -54,6 +54,9 @@ export class ResearchUi {
   /** A button or a finger is down: nothing is drawn under it. */
   private pressed = false;
   private looked = { at: -Infinity, stamp: 0 };
+  private tiles = { at: -Infinity, stamp: -1 };
+  /** The state of each research when the tree was drawn. */
+  private drawn = "";
 
   constructor(host: HTMLElement, private d: ResearchDeps) {
     this.map = new SavoirMap({ rules: () => d.rules(), state: () => d.state(), pick: (id) => this.pick(id) });
@@ -106,9 +109,11 @@ export class ResearchUi {
     this.sign = "";
     this.draw(rules, s);
     const age = id ? nodeAge(rules, id, researchAge(rules)) ?? s.age : s.age;
+    const drawn = this.stateOf(rules, s), same = this.treeSign !== "" && drawn === this.drawn;
+    this.drawn = drawn;
     this.treeSign = this.treeOf(rules, s);
     // the tree lights only what the player asked for: the one proposed in the panel dims nothing
-    this.map.open(age, id ?? "");
+    this.map.open(age, id ?? "", same);
     this.scroll.scrollTop = 0;
     this.update();
   }
@@ -165,7 +170,7 @@ export class ResearchUi {
     this.d.build(id);
   }
 
-  /** The stamp of the pictures, looked at once a second: at first they come one by one for a while, and each would make the whole tree again. */
+  /** The stamp of the pictures, looked at once a second: each would make the side panel again. */
   private pictures(): number {
     const now = performance.now();
     if (now - this.looked.at >= PICTURES_EVERY) this.looked = { at: now, stamp: picturesStamp() };
@@ -173,7 +178,15 @@ export class ResearchUi {
   }
 
   private treeOf(rules: Rules, s: GameState): string {
-    return JSON.stringify([s.unlocks, s.research?.unlock, s.studies, s.age, rules.unlocks.map((u) => u.id), this.scale, this.pictures()]);
+    return JSON.stringify([s.unlocks, s.research?.unlock, s.studies, s.age, rules.unlocks.map((u) => u.id), this.scale]);
+  }
+
+  /** All that a tile says: opened again with the same, the tree is not made again. */
+  private stateOf(rules: Rules, s: GameState): string {
+    return JSON.stringify([this.treeOf(rules, s), rules.unlocks.map((u) => {
+      const st = statusOf(s, rules, u);
+      return [st.kind, st.kind === "line" ? st.line : 0];
+    })]);
   }
 
   /** Once per frame: the window when what it shows has changed. */
@@ -184,7 +197,13 @@ export class ResearchUi {
     const tree = this.treeOf(rules, s);
     if (tree !== this.treeSign) {
       this.treeSign = tree;
+      this.drawn = this.stateOf(rules, s);
       this.map.draw();
+    }
+    const now = performance.now();
+    if (now - this.tiles.at >= TILES_EVERY && this.tiles.stamp !== picturesStamp()) {
+      this.tiles = { at: now, stamp: picturesStamp() };
+      this.map.pictures();
     }
     if (this.signOf(rules, s) !== this.sign) this.draw(rules, s);
     // what moves all the time: only the width of the bars, nothing is made again
@@ -196,7 +215,7 @@ export class ResearchUi {
 
   /** The texts are looked at once a second of game, and when the research, the bag or the choice changes. */
   private signOf(rules: Rules, s: GameState): string {
-    return JSON.stringify([Math.floor(s.time), s.research?.unlock, s.research?.fed, s.studies, s.unlocks, s.age, s.inventory, s.kept, s.placed.length, this.selected, this.detail, this.treeOf(rules, s)]);
+    return JSON.stringify([Math.floor(s.time), s.research?.unlock, s.research?.fed, s.studies, s.unlocks, s.age, s.inventory, s.kept, s.placed.length, this.selected, this.detail, this.pictures(), this.treeOf(rules, s)]);
   }
 
   private draw(rules: Rules, s: GameState): void {

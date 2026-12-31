@@ -20,6 +20,7 @@ import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { growConfigs } from "../../growConfigs.ts";
+import { PictureQueue } from "./pictureQueue.ts";
 
 type Group = TypeAssetGroupConfig & { anchor?: [number, number] };
 type Image_ = TypeAssetImageConfig & { anchor?: [number, number] };
@@ -228,7 +229,13 @@ export async function layoutPictures(shots: readonly Shot[], size: ShotSize = {}
     return parts;
   });
   await cutParts(lists.flat());
-  return lists.map((parts) => compose(parts, size));
+  const out: (string | null)[] = [];
+  for (const parts of lists) {
+    // each in its own turn: the page draws in between
+    if (out.length) await new Promise((next) => setTimeout(next));
+    out.push(compose(parts, size));
+  }
+  return out;
 }
 
 function compose(parts: (Part & { x: number; y: number; filter: string; tint?: string })[], { scale, square = true }: ShotSize): string | null {
@@ -266,61 +273,40 @@ function compose(parts: (Part & { x: number; y: number; filter: string; tint?: s
   return out.toDataURL();
 }
 
-const draw = async (tiles: LayoutTile[]): Promise<string | null> => (await layoutPictures([{ tiles }]))[0];
+const queue = new PictureQueue((all) => layoutPictures(all.map((tiles) => ({ tiles }))));
 
-let last: Promise<unknown> = Promise.resolve();
-export function growPicture(def: BuildDef, arrived: () => void): string | null {
-  const g = def.grows!;
-  if (!pictures.has(g.config)) {
-    pictures.set(g.config, null);
-    startLayout(def);
-    const made = Promise.all([layouts.get(g.config)!, last.catch(() => {})]).then(([tiles]) => draw(tiles));
-    last = made;
-    made.then((url) => {
-      pictures.set(g.config, url);
-      arrived();
-    }, (e) => console.warn("Building picture not made:", e));
-  }
-  return pictures.get(g.config) ?? null;
+let missed = 0;
+/** What `look` returns, and whether a picture it asked for is still being made. */
+export function looking<T>(look: () => T): { value: T; coming: boolean } {
+  const before = missed, value = look();
+  return { value, coming: missed > before };
 }
+/** A picture asked for is not there yet (told by the other makers of pictures too). */
+export const missing = (): void => void missed++;
 
-/** The kind pictures being made, and whom to tell: the latest who asked. */
-const coming = new Map<string, { told?: () => void }>();
-
-function makeKind(config: string, target: string): void {
-  const key = `${config}:${target}`;
-  if (pictures.has(key)) return;
-  pictures.set(key, null);
-  const made = last.catch(() => {}).then(() => configOf(config)).then((found) => found ? draw(kindLayout(found, target)) : null);
-  const job: { told?: () => void } = {};
-  coming.set(key, job);
-  last = made;
-  made.then((url) => {
-    coming.delete(key);
-    pictures.set(key, url);
-    if (url) job.told?.();
-  }, (e) => console.warn("Piece picture not made:", e));
-}
-
-export function kindPicture(config: string, target: string, arrived: () => void): string | null {
-  const key = `${config}:${target}`;
-  makeKind(config, target);
-  const job = coming.get(key);
-  if (job) job.told = arrived;
-  return pictures.get(key) ?? null;
-}
-
-/** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */
-export function labelsPicture(tiles: readonly { label: string; x: number; y: number; up?: number }[], arrived: () => void): string | null {
-  const key = `labels:${JSON.stringify(tiles)}`;
+/** The picture of this name, or null while it is made; the latest who asked is told. */
+const told = new Map<string, () => void>();
+function pictureOf(key: string, group: string, arrived: () => void, tiles: () => Promise<LayoutTile[]> | LayoutTile[]): string | null {
   if (!pictures.has(key)) {
     pictures.set(key, null);
-    const made = last.catch(() => {}).then(() => draw(tiles.map(({ label, x, y, up = 0 }) => ({ x, y, items: [{ key: label, up, ox: 0, oy: 0 }], solid: null }))));
-    last = made;
-    made.then((url) => {
-      pictures.set(key, url);
-      if (url) arrived();
-    }, (e) => console.warn("Picture not made:", e));
-  }
+    queue.add({ key, group, tiles, done: (url) => (pictures.set(key, url), told.get(key)?.(), told.delete(key)) });
+  } else queue.again(key);
+  if (queue.has(key)) missing(), told.set(key, arrived);
   return pictures.get(key) ?? null;
 }
+
+export function growPicture(def: BuildDef, arrived: () => void): string | null {
+  const { config } = def.grows!;
+  startLayout(def);
+  return pictureOf(config, config, arrived, () => layouts.get(config)!);
+}
+
+export const kindPicture = (config: string, target: string, arrived: () => void): string | null =>
+  pictureOf(`${config}:${target}`, config, arrived, async () => {
+    const found = await configOf(config);
+    return found ? kindLayout(found, target) : [];
+  });
+
+/** The picture of a few things of the world by their labels in the Asset Manager (a way, a bridge, a cart), or null while it is made. */
+export const labelsPicture = (tiles: readonly { label: string; x: number; y: number; up?: number }[], arrived: () => void): string | null =>
+  pictureOf(`labels:${JSON.stringify(tiles)}`, "labels", arrived, () => tiles.map(({ label, x, y, up = 0 }) => ({ x, y, items: [{ key: label, up, ox: 0, oy: 0 }], solid: null })));

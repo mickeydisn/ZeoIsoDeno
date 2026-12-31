@@ -79,6 +79,7 @@ export class Nav {
   shown(window: string, open: boolean): void {
     if (open && window !== "trains") this.host.foldTrains();
     if (window === "research") this.state.research = open;
+    if (window === "research" && open) this.host.frames.close("choice");
     const tab = TAB_DEFS.find((d) => d.window === window);
     if (tab && open) this.only(tab.id);
     this.light();

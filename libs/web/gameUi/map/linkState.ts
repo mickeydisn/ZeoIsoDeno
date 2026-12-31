@@ -18,7 +18,7 @@ export function linkBlocked(s: GameState, rules: Rules, l: Link): string | null 
   if (!to) return null;
   const level = levelOf(rules, to.level), next = levelOf(rules, to.level + 1);
   const wanted = count(next?.wants ?? [], l.item) - count(to.grows, l.item);
-  return wanted <= 0 && count(to.stock, l.item) >= (level?.cap ?? 0) ? `Bloquée : ${to.name} est plein.` : null;
+  return wanted <= 0 && count(to.stock, l.item) >= (level?.cap ?? 0) ? `Bloquée : ${to.name} n’a plus de place.` : null;
 }
 
 /**

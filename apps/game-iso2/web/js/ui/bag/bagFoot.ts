@@ -47,9 +47,11 @@ export function bagFoot(v: Win, o: Foot = {}): HTMLElement[] {
 }
 
 /** Every tab that receives goods says if the player is too far, and ends with its foot. */
-export const withBag = (v: Win, tabs: Tab[]): Tab[] =>
-  tabs.map((t) => {
-    if (t.id === "reserve") return { ...t, body: () => [...farNote(v.s, v.rules, v.p), ...t.body()] };
+export const withBag = (v: Win, tabs: Tab[]): Tab[] => {
+  const far = () => farNote(v.s, v.rules, v.p, () => v.on.goTo(v.p.id));
+  return tabs.map((t) => {
+    if (t.id === "reserve") return { ...t, body: () => [...far(), ...t.body()] };
     if (!RECEIVE.includes(t.id)) return t;
-    return { ...t, body: () => [...farNote(v.s, v.rules, v.p), ...t.body(), ...bagFoot(v)] };
+    return { ...t, body: () => [...far(), ...t.body(), ...bagFoot(v)] };
   });
+};

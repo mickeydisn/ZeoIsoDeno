@@ -7,6 +7,8 @@ import { landBlock } from "./land.ts";
 const WOODS = 0.86;
 /** Px of a side of the rough picture of all the land, about. */
 const ROUGH = 320;
+/** Px of a side of what is made of it at a time: a frame has room for one. */
+const PART = 64;
 
 /** The square of `size` px from the tile (x, y), in the colours of this map. */
 const block = (x: number, y: number, size: number, step = 1) =>
@@ -30,15 +32,28 @@ export class FarBlocks {
     return !!made;
   }
 
-  private whole: { key: string; canvas: HTMLCanvasElement; side: number } | null = null;
+  private whole: { key: string; canvas: HTMLCanvasElement; side: number; step: number; done: number } | null = null;
 
-  /** A rough picture of a whole square, made at once: it stands where the blocks have not come yet. */
-  rough(x: number, y: number, side: number): { canvas: HTMLCanvasElement; side: number } | null {
+  /** A rough picture of a whole square: it stands where the blocks have not come yet. */
+  rough(): { canvas: HTMLCanvasElement; side: number } | null {
+    return this.whole;
+  }
+
+  /** Makes one more part of the rough picture of this square, a row after the other; false: all is there, or there is no map. */
+  roughen(x: number, y: number, side: number): boolean {
     const key = `${x},${y},${side}`;
     if (this.whole?.key !== key) {
-      const step = Math.max(1, Math.ceil(side / ROUGH)), size = Math.ceil(side / step), canvas = block(x, y, size, step);
-      this.whole = canvas ? { key, canvas, side: size * step } : null;
+      const step = Math.max(1, Math.ceil(side / ROUGH)), size = Math.ceil(side / step), canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      this.whole = { key, canvas, side: size * step, step, done: 0 };
     }
-    return this.whole;
+    const { canvas, step } = this.whole!, n = Math.ceil(canvas.width / PART), at = this.whole!.done;
+    if (at >= n * n) return false;
+    const px = at % n * PART, py = Math.floor(at / n) * PART;
+    // a px more, drawn over by the next part: the light of a tile comes from the one under it
+    const part = block(x + px * step, y + py * step, PART + 1, step);
+    this.whole!.done = part ? at + 1 : n * n;
+    if (part) canvas.getContext("2d")!.drawImage(part, px, py);
+    return !!part;
   }
 }

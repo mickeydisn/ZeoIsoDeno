@@ -139,9 +139,9 @@ function setAll(t: ReturnType<typeof open>, id: number) {
   const seen: unknown[] = [];
   for (const [now, next] of [["comme", 2], ["avant", 0], ["après", 1]] as const) {
     assertEquals(c.priority().length, 1);
-    assert(c.priority()[0].attrs["aria-label"].startsWith(`Priorité : ${now === "comme" ? "normale" : now}`), c.priority()[0].attrs["aria-label"]);
+    assert(c.priority()[0].attrs["aria-label"].startsWith(`Priorité : ${{ comme: "Comme les autres", avant: "Avant", après: "Après" }[now]}`), c.priority()[0].attrs["aria-label"]);
     const at = (next + 2) % 3;
-    assert([["▼", "=", "▲"][at], `Priorité : ${["après", "normale", "avant"][at]}`].includes(c.priority()[0].textContent), c.priority()[0].textContent);
+    assert([["▼", "=", "▲"][at], `Priorité : ${["Après", "Comme les autres", "Avant"][at]}`].includes(c.priority()[0].textContent), c.priority()[0].textContent);
     t.press((e) => e.dataset.focus === "priority");
     seen.push(...t.sent);
     assertEquals(t.sent, [{ id, set: { priority: next } }]);

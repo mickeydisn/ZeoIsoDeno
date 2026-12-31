@@ -10,6 +10,7 @@ import { button, choices, note, title } from "../../../../../../libs/web/gameUi/
 import { clip, pasteSet } from "../../../../../../libs/web/gameUi/build/copyConf.ts";
 import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import { amount, tens } from "../parts/stepper.ts";
+import { twice } from "../parts/twice.ts";
 import type { BuildConf, BuildConfSet, Placed } from "@iso-engine/game/types.ts";
 import type { Win } from "../parts/win.ts";
 
@@ -20,22 +21,6 @@ export function noStack(v: Win, item: string): string {
   if (stacksUsed(p) >= stacksTotal(def, p)) return "Toutes les piles sont données : retires-en une.";
   const over = overAge(rules, p, { ...stacks, [item]: (stacks[item] ?? 0) + 1 });
   return over ? `Les ${over.total} piles de l'âge ${age} sont données : retires-en une.` : "";
-}
-
-/** A second click is waited for on this button. */
-let armed = "";
-
-/** A button that asks twice; `said`: what the second one says. */
-function twice(v: Win, key: string, text: string, said: string, run: () => void, off: string | false = false): HTMLButtonElement {
-  return button({
-    text: armed === key ? said : text, mini: true, kind: armed === key ? "no" : undefined, off, data: { share: key.split(":")[0] },
-    press: () => {
-      const sure = armed === key;
-      armed = sure ? "" : key;
-      if (sure) run();
-      v.redraw();
-    },
-  });
 }
 
 const configure = (v: Win, set: BuildConfSet, id = v.p.id) => v.on.act({ type: "configure", id, set });
@@ -117,8 +102,8 @@ export function storeShare(v: Win): HTMLElement {
       press: () => (configure(v, fitted(v, p, clip.conf!)), v.redraw()),
     }),
     others.length
-      ? twice(v, `all:${p.id}`, `Pour toutes les réserves du même genre (${others.length})`, `Confirmer : ${others.length} autre${others.length > 1 ? "s" : ""}`,
-        () => others.forEach((q) => configure(v, fitted(v, q, p.conf ?? {}), q.id)))
+      ? twice(v.redraw, `all:${p.id}`, `Pour toutes les réserves du même genre (${others.length})`, `Confirmer : ${others.length} autre${others.length > 1 ? "s" : ""}`,
+        () => others.forEach((q) => configure(v, fitted(v, q, p.conf ?? {}), q.id)), false, { share: "all" })
       : null);
 }
 
@@ -158,7 +143,7 @@ export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElem
     ...more,
     h("div", { class: "ui-row wrap" },
       button({ text: "Remettre comme avant", mini: true, off: !back && "rien de réglé", data: { share: "reset" }, press: reset }),
-      twice(v, `clear:${p.id}`, "Effacer les règles", "Confirmer : tout reprendre", () => configure(v, { stacks: null, refuse: null, keep: null }), !stacks && !p.conf?.refuse && !p.conf?.keep && "aucune règle")));
+      twice(v.redraw, `clear:${p.id}`, "Effacer les règles", "Confirmer : tout reprendre", () => configure(v, { stacks: null, refuse: null, keep: null }), !stacks && !p.conf?.refuse && !p.conf?.keep && "aucune règle", { share: "clear" })));
 }
 
 /** The goods known so far (made, carried, stored or already chosen) that this storage could hold. */

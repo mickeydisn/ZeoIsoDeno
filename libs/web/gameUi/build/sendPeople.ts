@@ -100,11 +100,11 @@ export function sendPeopleTo(host: SendHost, id: string, again: () => void): HTM
   const village = rules.neighbours?.find((v) => v.id === d.id), rank = villageRank(d.people);
   // with trade, what comes back is in the exchanges above
   const gifts = village && !rules.settings.trade ? villageGoods(village, Math.max(1, rank)).map((g) => square({ id: g.id, n: g.n, title: `${g.n} ${nameOf(rules, g.id)}` })) : [];
-  const status = groupAt(state, d.at, d.sentAt) ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
+  const status = groupAt(state, d.at, d.sentAt) ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : `${group} partent avec ${group} repas (tu en as ${meals(host)}).`;
   const box = well(
     row(h("b", {}, `${d.people}/${step(d)} habitants`), bar(d.people / step(d), d.name), ...sendActions(host, d, again)),
     gifts.length ? squares(gifts, { across: "line" }) : null,
-    h("small", { class: "dim" }, status || `${group} partent avec ${group} repas (tu en as ${meals(host)}).`));
+    status ? h("small", { class: "dim" }, status) : null);
   box.dataset.part = `send-${d.id}`;
   return [title("Envoyer du monde", h("small", {}, `${jobless(state).length} sans travail`)), box];
 }

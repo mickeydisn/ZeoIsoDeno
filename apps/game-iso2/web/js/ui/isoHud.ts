@@ -43,6 +43,7 @@ import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import { monoStrip } from "./strips/monoStrip.ts";
 import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
 import { Frames } from "./shell/frames.ts";
+import { PHONE } from "./shell/place.ts";
 import type { PerfSample } from "../play/speed/perfSpikes.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
 import { emit, listen } from "../../../../../libs/web/gameUi/events.ts";
@@ -54,6 +55,8 @@ const SLOW = 0.25;
 const CHEER_MS = 2500;
 /** Px between the bars and the windows. */
 const GAP = 12;
+/** Px round a window on a phone: its edge and its shadow stay on the screen. */
+const EDGE = 4;
 /** From this width of the page, the windows keep clear of the left column. */
 const WIDE = 1280;
 
@@ -147,8 +150,13 @@ export class IsoHud extends HudActions implements HudFace {
   /** The windows of the page, and the town's. */
   windowDefs(defs: WindowDef[]): WindowDef[] { return [...defs, this.town.def]; }
 
-  /** The room of the windows: under the tabs, at the left of the day, over the bar when it is open. */
-  private room(): { x: number; y: number; w: number; h: number; clear?: number } {
+  /** The room of the windows: under the tabs, at the left of the day, over the bar when it is open. A phone: the whole screen. */
+  private room(): { x: number; y: number; w: number; h: number; clear?: number; phone?: boolean } {
+    if (globalThis.matchMedia?.(PHONE).matches) {
+      // the trains are picked on their bar: it stays under their panel
+      const end = this.frames.has("trains") ? this.bottom.getBoundingClientRect().top - GAP : innerHeight - EDGE;
+      return { x: EDGE, y: EDGE, w: innerWidth - 2 * EDGE, h: Math.round(end) - EDGE, phone: true };
+    }
     const right = this.right.getBoundingClientRect(), x = Math.round(this.left.getBoundingClientRect().left), y = Math.round(this.tabs.root.getBoundingClientRect().bottom) + GAP;
     const edge = right.width && right.left > innerWidth / 2 ? right.left - GAP : innerWidth - x, low = this.nav.state.bar ? this.bottom.getBoundingClientRect().top - GAP : innerHeight - GAP;
     // on a wide screen a new window leaves the left column (objective, alerts) in sight

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The bonus of a finished monument, two tiles side by side. It opens by itself once, never stops the game, may be shut:
- * an alert leads back to it until the choice is made. A click keeps a bonus a little later, so it can be taken back.
+ * The bonus of a finished monument, two tiles side by side. It never opens by itself: its line in "À faire" leads to it
+ * until the choice is made. Another window opened shuts it (shell/frames.ts). A click keeps a bonus a little later, so it can be taken back.
  */
 import { openChoices } from "@iso-engine/game/goals/choices.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
@@ -16,8 +16,7 @@ const ID = "choice";
 
 export class ChoiceWindow {
   private state: GameState | null = null;
-  /** The monuments already offered, and the one shown with what is picked. */
-  private seen = new Set<string>();
+  /** The monument shown, and what is picked. */
   private build = "";
   private picked = "";
   private key = "";
@@ -29,7 +28,6 @@ export class ChoiceWindow {
     const s = this.state, list = s ? openChoices(s, this.rules) : [];
     const one = list.find((c) => c.build === build) ?? list[0];
     if (!one) return;
-    this.seen.add(one.build);
     this.build = one.build;
     this.cancel();
     this.frames.open(ID, { title: "Bonus", icon: "quest", size: "s", onClose: () => this.order.cancel() }).say(one.name);
@@ -38,9 +36,7 @@ export class ChoiceWindow {
 
   render(s: GameState): void {
     this.state = s;
-    if (this.frames.get(ID)) return this.draw();
-    const fresh = openChoices(s, this.rules).find((c) => !this.seen.has(c.build));
-    if (fresh) this.open(fresh.build);
+    if (this.frames.get(ID)) this.draw();
   }
 
   private cancel(): void {

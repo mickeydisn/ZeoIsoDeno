@@ -54,6 +54,8 @@ export class Frames {
   }
 
   open(id: string, options: FrameOptions): Frame {
+    // the bonus window leaves for any other: its line stays in "À faire"
+    if (id !== "choice") this.close("choice");
     const there = this.get(id);
     if (there) return this.front(there), there;
     const frame = new Frame(id, options, () => this.close(id)), area = this.area(), whole = options.size === "whole";

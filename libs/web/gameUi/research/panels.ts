@@ -23,8 +23,15 @@ export const PANEL_NAME: Record<PanelId, string> = {
 /** The panels in the order they are read (and stand on a phone, in one column). */
 export const PANELS: readonly PanelId[] = COLUMNS.flat();
 
+const meals = new WeakMap<Rules, Set<string>>();
 /** What is eaten: by the citizens, or by the animals of a pen. */
 function eaten(rules: Rules): Set<string> {
+  let out = meals.get(rules);
+  if (!out) meals.set(rules, out = eatenOf(rules));
+  return out;
+}
+
+function eatenOf(rules: Rules): Set<string> {
   const out = new Set<string>(rules.settings.foods ?? []);
   for (const u of rules.unlocks) if (u.effects.fed) out.add(u.effects.fed.item);
   for (const b of rules.builds) if (b.herd) for (const i of b.workshop?.in ?? []) out.add(i.id);
@@ -37,8 +44,16 @@ function feeds(rules: Rules, item: string): boolean {
   return food.has(item) || rules.builds.some((b) => b.workshop?.in.some((i) => i.id === item) && b.workshop.out.some((o) => food.has(o.id)));
 }
 
+const placed = new WeakMap<Rules, Map<BuildDef, PanelId | undefined>>();
 /** The panel of one building; undefined for a kind of building these rules do not know yet. */
 export function panelOfBuild(rules: Rules, b: BuildDef): PanelId | undefined {
+  let known = placed.get(rules);
+  if (!known) placed.set(rules, known = new Map());
+  if (!known.has(b)) known.set(b, findPanel(rules, b));
+  return known.get(b);
+}
+
+function findPanel(rules: Rules, b: BuildDef): PanelId | undefined {
   if (b.ageUp || b.role === "totem" || b.role === "launchpad") return "town";
   if (b.houses || b.role === "home" || b.role === "house" || b.role === "fire") return "home";
   if (b.archive || b.school || b.role === "school") return "school";

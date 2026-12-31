@@ -33,6 +33,15 @@ function countLine(v: GrowView): HTMLElement {
   return h("small", {}, `${n} / ${max} bâtiments`);
 }
 
+/** Why a full quarter offers no more trades, and what to do; null while it has room. */
+function fullLine(v: GrowView): HTMLElement | null {
+  const places = v.room.quarter!.places, all = v.room.total >= v.room.max;
+  if (!all && places.used < places.max) return null;
+  const court = !all && v.g.kinds.some((k) => k.role === "court" && k.places && v.room.kinds.some((x) => x.id === k.id && x.can));
+  const next = court ? "ajoute une cour" : v.p.built && v.room.max < v.g.max ? "améliore-le" : "fonde un autre quartier";
+  return note(`Quartier plein : ${next}`, "warn");
+}
+
 /** Which of these ages are shown, and the buttons that choose one (none when all are the same). */
 function byAge(v: GrowView, list: number[]): { shown: (age: number) => boolean; bar: HTMLElement[] } {
   const ages = [...new Set(list)].sort((a, b) => a - b), { ui } = v;
@@ -150,7 +159,7 @@ export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delaye
   return [
     h("div", { class: "ui-row apart wrap" }, pick, countLine(v)),
     ...(quarter ? [measures(v)] : []),
-    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : quarter ? quarterBuild(v) : build(v)),
+    ...(ui.mode === "level" ? level() : ui.mode === "down" ? down(v, choice, wait) : quarter ? [fullLine(v), ...quarterBuild(v)].filter((e) => e !== null) : build(v)),
     ...quarterFold(v, flag),
   ];
 }

@@ -9,7 +9,9 @@ export interface Box {
 
 /** Under this width or height, a window takes all the room between the bars. */
 export const SMALL = { w: 640, h: 360 };
-export const isSmall = (area: Box): boolean => area.w < SMALL.w || area.h < SMALL.h;
+/** A phone, as the sheets define it (theme.css): one window at a time, on the whole screen. */
+export const PHONE = "(max-width: 900px), (max-height: 520px)";
+export const isSmall = (area: Box & { phone?: boolean }): boolean => !!area.phone || area.w < SMALL.w || area.h < SMALL.h;
 
 export const GAP = 10;
 /** A window over another one leaves its head in sight. */

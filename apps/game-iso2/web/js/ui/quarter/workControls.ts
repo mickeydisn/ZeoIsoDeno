@@ -50,13 +50,14 @@ export function runSwitch(q: Placed, name: string): HTMLElement {
   return toggle(!off, said, () => {}, { set: off ? "off:0" : "off:1", focus: "run" });
 }
 
-const PRIORITY = ["après les autres", "comme les autres", "avant les autres"], WORD = ["après", "normale", "avant"], MARK = ["▼", "=", "▲"];
+/** The three places in line, said the same way everywhere, and their signs. */
+export const PRIORITY_WORDS = ["Après", "Comme les autres", "Avant"], PRIORITY_MARKS = ["▼", "=", "▲"];
 
 /** Its place in line: a click goes to the next of the three. Only where people work. `room`: said in words. */
 export function priorityButton(v: Win, q: Placed, room = false): HTMLElement | null {
   if (!placesOf(v.rules.builds.find((b) => b.id === q.build)!, q)) return null;
-  const first = priorityOf(q), said = `Priorité : ${WORD[first]} (passe ${PRIORITY[first]}). Toucher pour changer`;
-  return button({ text: room ? `Priorité : ${WORD[first]}` : MARK[first], mini: true, title: said, attrs: { "aria-label": said }, data: { set: `priority:${(first + 1) % 3}`, focus: "priority" } });
+  const first = priorityOf(q), said = `Priorité : ${PRIORITY_WORDS[first]}. Toucher pour changer`;
+  return button({ text: room ? `Priorité : ${PRIORITY_WORDS[first]}` : PRIORITY_MARKS[first], mini: true, title: said, attrs: { "aria-label": said }, data: { set: `priority:${(first + 1) % 3}`, focus: "priority" } });
 }
 
 /** The recipes as small squares, a click makes it or not; null when there is no choice. */

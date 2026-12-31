@@ -44,7 +44,7 @@ export function homeTab(v: Win): HTMLElement[] {
       asked ? h("small", { class: "bad", attrs: { role: "alert" } }, LAST) : null,
     ], "", {
       data: { dweller: kind },
-      actions: [button({ text: "−", mini: true, on: asked, title: said, attrs: { "aria-label": said }, data: { away: kind }, off: !here.some((z) => !z.robot) && "personne à faire partir", press: sure(kind, 1, () => v.on.act({ type: "sendAway", id: p.id, kind, n: 1 })) })],
+      actions: [button({ text: "Faire partir", mini: true, on: asked, title: said, attrs: { "aria-label": said }, data: { away: kind }, off: !here.some((z) => !z.robot) && "personne à faire partir", press: sure(kind, 1, () => v.on.act({ type: "sendAway", id: p.id, kind, n: 1 })) })],
     });
   });
   const more = view.living - view.open;

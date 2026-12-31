@@ -62,12 +62,19 @@ function window_(s: GameState) {
   return { ui, win, built, sent };
 }
 
+/** The tiles of an age are made when it is looked at: goes through them all, back to the first shown. */
+function seeAll(ui: ResearchUi): void {
+  const { age } = ui.map;
+  for (const a of [...rules.ages.map((x) => x.id), age]) ui.map.fitAge(a, false);
+}
+
 Deno.test("the window: the whole tree with its groups, the state of the age, the panel of one research always open", () => {
   const s = game();
   s.age = 2;
   const { ui, win, built } = window_(s);
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   ui.open();
+  seeAll(ui);
   const nodes = win.all().filter((e) => e.className.split(" ").includes("nd"));
   // every research once; a piece that needs none is told by the panel of its group
   assertEquals(nodes.map((e) => e.dataset.id).sort(), [...rules.unlocks, ...quarterPieces(rules)].map((u) => u.id).sort());
@@ -105,6 +112,7 @@ Deno.test("a piece with no research: green with its quarter, its panel tells pri
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   const piece = quarterPieces(rules).find((p) => p.kind.gives?.work)!;
   ui.open();
+  seeAll(ui);
   const tile = () => win.all().find((e) => e.dataset.id === piece.id)!;
   assert(tile().className.includes("st-blocked"));
   click(tile());
@@ -114,6 +122,7 @@ Deno.test("a piece with no research: green with its quarter, its panel tells pri
   assertEquals([ui.chosen, sent], [piece.quarter.id, []]);
   s.unlocks.push(piece.quarter.id);
   ui.map.draw();
+  seeAll(ui);
   assert(tile().className.includes("st-known"));
 });
 
@@ -123,6 +132,7 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   const { ui, win } = window_(s);
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   ui.open("greniers");
+  seeAll(ui);
   const tiles = () => win.all().filter((e) => e.className.split(" ").includes("nd"));
   const has = (cls: string) => tiles().filter((e) => e.className.split(" ").includes(cls)).map((e) => e.dataset.id);
   const group = researchGroups(rules).find((g) => g.id === "greniers")!;

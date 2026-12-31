@@ -2197,7 +2197,7 @@
     "few_plants": "Pas assez de plantes à fibres autour : {n} sur {need}.",
     "already_built": "C'est déjà bâti.",
     "path_nothing": "Rien à changer sur ces cases.",
-    "depot_full": "{build} est plein.",
+    "depot_full": "{build} : plus de place.",
     "depot_empty": "Il n'y a plus de {item} ici.",
     "no_depot": "Approche-toi d'une réserve déjà bâtie.",
     "researching": "Une recherche est déjà en cours : {name}.",

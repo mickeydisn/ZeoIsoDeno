@@ -14,6 +14,7 @@ import { choices, facts, note, title } from "../../../../../../libs/web/gameUi/k
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { closedWhy, type GrowView } from "./growView.ts";
 import type { Win } from "../parts/win.ts";
+import { PRIORITY_MARKS, PRIORITY_WORDS } from "./workControls.ts";
 
 /** The pieces of this quarter that bring a transporter. */
 const carterKinds = (v: GrowView): GrowKind[] => v.g.kinds.filter((k) => !!v.rules.builds.find((b) => b.id === k.gives?.work?.build)?.carry);
@@ -70,7 +71,7 @@ const set = (name: string, list: [id: string, label: string][], now: string): HT
 
 /** "Passe avant les autres ?", for a storage or a workshop. */
 export const rankChoice = (first: number): HTMLElement[] =>
-  set("Passe avant les autres ?", ["Après", "Comme les autres", "Avant"].map((label, n) => [`priority:${n}`, label]), `priority:${first}`);
+  set("Passe avant les autres ?", PRIORITY_WORDS.map((label, n) => [`priority:${n}`, `${PRIORITY_MARKS[n]} ${label}`]), `priority:${first}`);
 
 /** The tab of transport of a storage: what its carriers do, those who carry (`rows`), and its turn. */
 export function carriersPart(v: Win, rows: HTMLElement[] = []): HTMLElement[] {

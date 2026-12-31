@@ -4,7 +4,7 @@ import { loadMode, nextMode, savedMode } from "@iso-engine/game/goods/shownResou
 import type { Placed, Point } from "@iso-engine/game/types.ts";
 import { hasExtras, padGoods } from "../../build/buildingExtras.ts";
 import { hasWindow } from "../../windows/machine.ts";
-import { fillMoves, setMapUnder } from "../../windows/moveGoods.ts";
+import { destination, fillMoves, setMapUnder } from "../../windows/moveGoods.ts";
 import { gameStore } from "../../games/packedStore.ts";
 import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys } from "../../games/settings.ts";
 import { COMMANDS } from "./commands.ts";
@@ -158,6 +158,19 @@ export class Controls {
     return !!this.play.rules!.builds.find((b) => b.id === p.build)?.grows || hasWindow(this.play.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.play.rules!, p.build) || !!this.play.rules!.builds.find((b) => b.id === p.build)?.townHall;
   }
 
+  /** All these goods of the bag go in a reserve; those it refuses are told once, together. */
+  private putAll(p: Placed, items: string[]): void {
+    const { state } = this.play.session!, rules = this.play.rules!, left: string[] = [];
+    for (const item of items) {
+      const { why } = destination(state, rules, [p.id], item);
+      if (why) left.push(why);
+      else this.play.act({ type: "deposit", id: p.id, item, n: count(this.play.session!.state.inventory, item) });
+    }
+    if (!left.length) return;
+    const one = new Set(left).size === 1 ? left[0].replace(/\.$/, "") : "La réserve ne les prend pas";
+    this.play.screen.hud.message(left.length === 1 ? left[0] : `${left.length} sortes d’objets restent dans ton sac. ${one}.`, "bad");
+  }
+
   /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button (`out`) a reserve is emptied. */
   private swap(p: Placed, out: boolean): void {
     const bag = this.play.session!.state.inventory, def = this.play.rules!.builds.find((b) => b.id === p.build);
@@ -168,6 +181,6 @@ export class Controls {
       for (const item of fillMoves(this.play.session!.state, this.play.rules!, p.id)) this.play.act({ type: "deposit", id: p.id, item, n: has(item) });
     } else if (def?.role === "depot" && out) empty();
     else if (def?.role === "launchpad" && !out) for (const g of padGoods(this.play.session!.state, this.play.rules!, p)) this.play.act({ type: "deposit", id: p.id, item: g.id, n: g.n });
-    else if (def?.role === "depot") for (const id of new Set(bag.slots.map((x) => x.id))) this.play.act({ type: "deposit", id: p.id, item: id, n: has(id) });
+    else if (def?.role === "depot") this.putAll(p, [...new Set(bag.slots.map((x) => x.id))]);
   }
 }
