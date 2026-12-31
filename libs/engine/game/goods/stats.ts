@@ -17,6 +17,12 @@ export function made(c: Ctx, item: string, n: number, from?: number, log = true)
   if (log) st.recent.push({ t: c.s.time, item, n, kind: "in", ...(from !== undefined ? { from } : {}) });
 }
 
+/** Something a village gave: in the totals like what is made, and counted apart. */
+export function traded(c: Ctx, item: string, n: number) {
+  made(c, item, n);
+  c.s.stats.traded = { ...c.s.stats.traded, [item]: (c.s.stats.traded?.[item] ?? 0) + n };
+}
+
 /** A piece picked by a post's worker: in the last minute now, in the totals when it is delivered. */
 export function picked(c: Ctx, item: string, from: number) {
   c.s.stats.recent.push({ t: c.s.time, item, n: 1, kind: "in", from });

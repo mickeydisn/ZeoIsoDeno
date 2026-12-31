@@ -82,7 +82,7 @@ export function upstream(brain: Knowledge): Set<string> {
 export function pace(brain: Knowledge, def: BuildDef, item: string): number {
   const rate = outs(def, item);
   const crew = brain.p.s.placed.reduce((n, q) => n + (q.built && outs(brain.p.def(q.build), item) > 0 && !spent(brain.p, q) ? brain.crew(q) : 0), 0);
-  const seen = crew ? 60 * (brain.daily.note.flow[item] ?? 0) / crew : 0;
+  const seen = crew ? 60 * Math.max(0, (brain.daily.note.flow[item] ?? 0) - (brain.daily.note.bought?.[item] ?? 0)) / crew : 0;
   // what was seen is the truth; the habit serves only for a trade nobody has worked at yet
   return Math.min(rate, Math.max(seen, rate * (seen ? HABITS.know.leastPace : HABITS.know.realPace)));
 }

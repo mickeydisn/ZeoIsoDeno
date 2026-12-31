@@ -165,11 +165,11 @@ export class Posts {
       // a dear way waits while a cheaper one stands and covers what is awaited
       const made = list.flatMap((q) => k.demand.makes(q).filter((m) => !this.dearer(q, m))), food = foods.get(t) ?? 0;
       const sides = list.flatMap((q) => k.demand.left(q).map((item) => ({ item, def: p.def(q.build) })).filter((m) => !this.dearer(q, m))), gives = [...made, ...sides];
-      const first = gives.some((x) => chain.has(x.item)), asked = made.some((x) => k.bill.need.has(x.item));
+      const first = gives.some((x) => chain.has(x.item)), asked = made.some((x) => k.bill.need.has(x.item) || k.trades.takes(x.item) > 0);
       let hands = 0;
       for (const { item, def } of gives) {
         const lack = Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - p.have(item));
-        hands = Math.max(hands, lack / HABITS.demand.minutes / this.yield(def, item) + (food ? eaten * food / meals / this.yield(def, item) : 0));
+        hands = Math.max(hands, (lack / HABITS.demand.minutes + k.trades.takes(item)) / this.yield(def, item) + (food ? eaten * food / meals / this.yield(def, item) : 0));
       }
       // the goals are served in goods too: what nothing waits for takes none of what they lack
       const spare = made.some((x) => !k.full(x.item)) && !made.some((x) => x.def.workshop?.in.some((c) => k.bill.need.has(c.id)));

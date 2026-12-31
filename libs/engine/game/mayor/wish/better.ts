@@ -28,7 +28,7 @@ export const transport: Wisher = function* ({ k: { p, studies } }) {
 export const trains: Wisher = function* ({ k, needs }) {
   for (const { item, short, act } of needs.trains.afar()) yield { topic: "transport", why: `far mine for ${item}`, worth: WORTH.hamlet(short), act: () => act };
   const cut = needs.trains.stranded();
-  for (const act of needs.trains.next()) yield { topic: "transport", why: act.do === "pay" && act.sort === "piece" ? "posts for the train" : "trains", worth: act.do === "pay" && act.line === "shuttle" ? WORTH.shuttle() : (cut || k.memory.line) && act.do === "pay" && act.sort === "street" ? WORTH.hamlet(true) : WORTH.trains(!k.p.s.mono?.trains.length), act: () => act };
+  for (const act of needs.trains.next()) yield { topic: "transport", why: act.do === "pay" && act.sort === "piece" ? "posts for the train" : "trains", worth: act.do === "pay" && (act.sort === "village" || act.line === "shuttle" || act.line === "trade") ? WORTH.shuttle() : (cut || k.memory.line) && act.do === "pay" && act.sort === "street" ? WORTH.hamlet(true) : WORTH.trains(!k.p.s.mono?.trains.length), act: () => act };
 };
 
 /** The blocks of study: "study2" is better than "study1". */

@@ -4,10 +4,14 @@ import type { Hands } from "../../act/hands.ts";
 import { gatesOf, waysTo } from "../gates.ts";
 import { wayTo } from "../../know/plan.ts";
 
-export function circular(p: Hands, cost: Stack[], build: string): boolean {
-  const goods = new Set(p.def(build).workshop?.out.map((c) => c.id));
-  const made = (d: BuildDef, id: string) => d.extractor?.item === id || !!d.workshop?.out.some((c) => c.id === id);
-  const stands = (id: string) => p.s.placed.some((q) => q.build === id || p.parts(q.id).some((x) => x.build === id));
+const stood = (p: Hands) => (id: string): boolean => p.s.placed.some((q) => q.build === id || p.parts(q.id).some((x) => x.build === id));
+
+export const circular = (p: Hands, cost: Stack[], build: string): boolean =>
+  !stood(p)(build) && waitsFor(p, cost, new Set(p.def(build).workshop?.out.map((c) => c.id)));
+
+/** Does what lacks of this price ask, down the chain, for one of these goods? */
+export function waitsFor(p: Hands, cost: Stack[], goods: ReadonlySet<string>): boolean {
+  const stands = stood(p), made = (d: BuildDef, id: string) => d.extractor?.item === id || !!d.workshop?.out.some((c) => c.id === id);
   const needs = (list: Stack[], seen: Set<string>): boolean =>
     list.some((c) => {
       if (p.have(c.id) >= c.n || seen.has(c.id)) return false;
@@ -25,5 +29,5 @@ export function circular(p: Hands, cost: Stack[], build: string): boolean {
         return ways.every(({ w, gates }) => needs([...gates.flatMap((u) => u.cost), ...w.kind.cost, ...d.workshop?.in ?? []], deeper));
       });
     });
-  return !stands(build) && needs(cost, new Set());
+  return needs(cost, new Set());
 }

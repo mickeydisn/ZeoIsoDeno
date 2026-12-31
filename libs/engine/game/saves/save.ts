@@ -387,6 +387,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       produced: record(st.produced, "stats.produced", isNum, () => true),
       consumed: record(st.consumed, "stats.consumed", isNum, () => true),
       crafted: record(st.crafted, "stats.crafted", isNum, () => true),
+      ...(isObject(st.traded) ? { traded: record(st.traded, "stats.traded", isNum, () => true) } : {}),
       recent,
     },
     done: strings(r.done, "done"),

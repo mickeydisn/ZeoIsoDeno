@@ -24,11 +24,12 @@ export class Trains extends Lay {
     if (k.memory.left.length) this.sweep();
     // a line of comfort in hand, which may wait for what the far mine alone can give: the mine comes first
     const cut = this.stranded(), held = k.memory.line;
-    if (cut && held && kindOf(held.name) === "shuttle" && !p.travels) this.undo(new Set(held.before)), k.memory.line = undefined;
-    const lines = p.s.mono?.lines ?? [], own = lines.filter((l) => kindOf(l.name) !== "shuttle").length;
+    if (cut && held && kindOf(held.name) !== "train" && !p.travels) this.undo(new Set(held.before)), k.memory.line = undefined;
+    const lines = p.s.mono?.lines ?? [], own = lines.filter((l) => kindOf(l.name) !== "shuttle" && !l.trade).length;
     // the long line in hand first: half of it serves nothing
     if (k.memory.line) return p.travels ? this.fill() : [...this.lengthen(), ...this.fill()];
-    return [...this.fill(), ...this.eat(), ...(own < HABITS.lever.trainLines ? this.lay(this.ways()) : []), ...(!cut && lines.length - own < HABITS.lever.shuttles ? this.lay(this.shuttles()) : [])];
+    return [...this.fill(), ...this.eat(), ...(own < HABITS.lever.trainLines ? this.lay(this.ways()) : []), ...this.refit(),
+      ...(!cut && lines.length - own < HABITS.lever.shuttles ? [...this.lay([...this.shuttles(), ...this.routes()].sort((a, b) => b.worth - a.worth)), ...this.sizes()] : [])];
   }
 
   /** Is a mine far away still without its train, with a way not yet found shut? */

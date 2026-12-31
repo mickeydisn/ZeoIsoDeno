@@ -18,7 +18,7 @@ function town() {
   const k = {
     p, goals: [], outlook: null, lacking: null, bill: { need: new Map([[output.id, 30]]), monuments: [], recipes: new Map() },
     daily: { note: { turn: 1 }, larder: () => ({ share: 0, stock: 0, mouths: 0 }) },
-    keep: () => 60, full: () => false, reserves: () => [], grown: () => undefined, crew: () => 1,
+    keep: () => 60, full: () => false, reserves: () => [], grown: () => undefined, crew: () => 1, trades: { takes: () => 0 },
   } as unknown as Knowledge;
   Object.assign(k, { demand: new Demand(k) });
   return { posts: new Posts(k), k, stock, input: input.id, worker };

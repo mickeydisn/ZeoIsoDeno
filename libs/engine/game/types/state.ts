@@ -242,6 +242,8 @@ export interface Stats {
   produced: Record<string, number>;
   consumed: Record<string, number>;
   crafted: Record<string, number>;
+  /** Of `produced`, what the villages gave: nobody here made it. */
+  traded?: Record<string, number>;
   recent: LogEntry[];
 }
 

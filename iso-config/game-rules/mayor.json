@@ -367,7 +367,7 @@
         "grow_store2": [310, 15],
         "grow_farm2": [340, 16]
       },
-      "playerChores": { "trade": 30, "gear": 60, "dig": 120 }
+      "playerChores": { "gear": 60, "dig": 120 }
     },
     "mayors": {
       "aide": {
@@ -375,8 +375,8 @@
         "about": "Trace les rues et pose les quartiers, seul ou sur ordre.",
         "hands": "own",
         "wishes": ["orders", "city"],
-        "jobs": ["trade", "gear", "pave"],
-        "duties": ["layout", "trade", "upkeep"]
+        "jobs": ["gear", "pave"],
+        "duties": ["layout", "upkeep"]
       },
       "builder": {
         "name": "Maire complet",

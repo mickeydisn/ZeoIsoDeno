@@ -27,6 +27,8 @@ export interface Works {
   name: string;
   items: string[];
   backs?: string[][];
+  /** The outpost where it ends. */
+  village?: string;
   /** What is to be done, in order, with the price of each; and how much of it is done. */
   ops: MonoOp[];
   prices: Stack[][];

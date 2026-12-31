@@ -108,7 +108,7 @@ export class Arbiter {
         if (!act.order) this.inHand = act.cost;
         const done = yield* act.run();
         if (!act.order) this.inHand = [], this.waits = undefined;
-        this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(done ? {} : { lack: NO_PLACE }) }, list);
+        this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(act.because ? { because: act.because } : {}), ...(done ? {} : { lack: NO_PLACE }) }, list);
         memory.savings.delete(key);
         if (done) {
           k.daily.asides.back(this.named(w));
@@ -116,7 +116,7 @@ export class Arbiter {
           memory.placed(act);
           const wish = weighed(w);
           if (wish) lessons.hope(act.what, wish);
-          p.note?.(`${why}: ${act.what}`);
+          p.note?.(`${why}: ${act.what}${act.because ? ` (${act.because})` : ""}`);
           k.stale();
           if (!orders || ++said >= HABITS.choose.orders) return true;
           purse.owe(act.cost);

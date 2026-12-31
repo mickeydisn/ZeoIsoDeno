@@ -1,7 +1,6 @@
-/** The city kept in order: beds closed while food is short, the villages, the roads bettered, what stands apart joined. */
+/** The city kept in order: beds closed while food is short, the roads bettered, what stands apart joined. */
 import { busiestUpgrade, KEEP, spareOf } from "../../streets/busiest.ts";
 import { roadKinds } from "../../streets/stretch.ts";
-import { tradeMove } from "../../trade/advice.ts";
 import type { Stack } from "../../types.ts";
 import { bedsOf } from "../../research/effects.ts";
 import { joinQuarter } from "./crossing.ts";
@@ -62,15 +61,6 @@ export class Upkeep {
         note.shut[q.id] = beds;
       }
     }
-  }
-
-  /** The villages: a route, a trading post, an exchange, one move at a time (../../trade/advice.ts). */
-  commerce(): void {
-    const { p } = this.b;
-    if (this.b.memory.rests("trade", HABITS.every.trade)) return;
-    this.b.memory.mark("trade");
-    const move = tradeMove(p.s, p.rules, p.world.view);
-    if (move) p.send(move.type === "tradeRoute" || move.type === "setDeal" ? { ...move, mayor: true } : move);
   }
 
   /** One stretch of road bettered at times. What the first wish waits for is left alone, and what the works in hand need. */

@@ -70,6 +70,8 @@ export interface DailyNote {
   yields?: Record<string, number>;
   /** Pieces of each thing the city made in a second. */
   flow: Record<string, number>;
+  /** Of those, what the villages gave. */
+  bought?: Record<string, number>;
   /** Seconds the people of each quarter waited for carriers. */
   held: Record<number, number>;
   /** Seconds the people of each quarter worked at their posts. */

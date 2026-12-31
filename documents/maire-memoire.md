@@ -46,6 +46,7 @@ Verdict : gain, perte, mixte, non prouvé.
 | Essais | ce qui aide sans fabriquer le bien (courant) se juge quartier par quartier (`lever/means.ts`) | tournée 14, vallée 2 : centrale refusée 33 min parce que bâtie ailleurs sans effet | reprise à l'âge 6 : âge 7 à 471 min, arrêtée à 507 avant | gain : tournée 15, 11 parties sur 12 à l’âge 7 |
 | Courant | le maire pose le drapeau du joueur : le poteau pousse vers le laboratoire, ou le laboratoire vers le poteau (`lever/power.ts`) | tournée 15, montagne 3 : poteau du mauvais côté, à 7,5 et 8,9 cases pour une portée de 7 ; six laboratoires fondés pour rien | reprises : âge 7 à 559 min depuis le blocage, à 533 min depuis l'âge 6 | à juger sur 12 nouvelles cartes |
 | Refus | un moyen de déblocage refusé faute de place est réessayé quand le terrain a changé, comme tous les autres refus (`act/scarce.ts`) | il regardait un échec sous un nom que personne n'écrit : il ne réessayait qu'après une recherche ou un agrandissement | mêmes ordres dans les 13 villes figées sur 6 min | à juger sur 12 nouvelles cartes |
+| Échanges | un avant-poste est une source comme une autre, pesée contre la ville (`lever/villages.ts`) ; marchands, limites et trains suivent le plan, un seul écrivain (`act/villages.ts`) ; l'ancien réflexe est retiré | un réflexe ouvrait les routes avec des limites fixes de 15 et 60, sans regarder les buts ni poser de train | pas joué, sur demande : types et tests seulement | à juger sur 12 nouvelles cartes |
 
 ## Essayé et retiré avant ce tableau (29 et 30 décembre 2026)
 

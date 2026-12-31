@@ -69,6 +69,7 @@ export function cloneForTick(s: GameState): GameState {
       produced: { ...s.stats.produced },
       consumed: { ...s.stats.consumed },
       crafted: { ...s.stats.crafted },
+      ...(s.stats.traded ? { traded: { ...s.stats.traded } } : {}),
       recent: [...s.stats.recent],
     },
     done: [...s.done],

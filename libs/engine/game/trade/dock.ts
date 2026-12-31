@@ -4,7 +4,7 @@
  */
 import type { Ctx } from "../ctx.ts";
 import { addTo, amountIn, amountOf, takeFrom } from "../goods/piles.ts";
-import { made, used } from "../goods/stats.ts";
+import { traded, used } from "../goods/stats.ts";
 import type { Stop } from "../mono/cargo.ts";
 import { space } from "../mono/slots.ts";
 import type { MonoOrder, MonoTrain } from "../mono/types.ts";
@@ -29,7 +29,7 @@ function swap(c: Ctx, village: string): void {
     addTo(dock, d.give.id, n * d.give.n);
     patch(c.s, village, { dock });
     used(c, d.want.id, n * d.want.n);
-    made(c, d.give.id, n * d.give.n);
+    traded(c, d.give.id, n * d.give.n);
   }
 }
 

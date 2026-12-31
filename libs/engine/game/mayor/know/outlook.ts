@@ -73,6 +73,8 @@ export interface Choice {
   what: string;
   worth: number;
   done: boolean;
+  /** Why this way and not another, when the act says it. */
+  because?: string;
   /** When nothing was done: what lacked, or "no place". */
   lack?: string;
   /** The wishes that came just behind, with their rank: why this one and not another. */

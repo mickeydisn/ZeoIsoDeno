@@ -22,6 +22,7 @@ import type { Steps } from "./act/steps.ts";
 import { Studies } from "./act/studies.ts";
 import { Unstick } from "./act/unstick.ts";
 import { Upkeep } from "./act/upkeep.ts";
+import { Villages } from "./act/villages.ts";
 import { Arbiter, NO_PLACE } from "./choose/arbiter.ts";
 import { Knowledge, type Mind } from "./know/knowledge.ts";
 import type { Choice, Outlook } from "./know/outlook.ts";
@@ -44,6 +45,7 @@ export class Brain {
   readonly hamlets: Hamlets;
   private crews: Crews;
   private upkeep: Upkeep;
+  private villages: Villages;
   private studies: Studies;
   private unstick: Unstick;
   private founded = false;
@@ -66,6 +68,7 @@ export class Brain {
     this.hamlets = new Hamlets(know);
     this.crews = new Crews(know);
     this.upkeep = new Upkeep(know);
+    this.villages = new Villages(know);
     this.studies = new Studies(know);
     this.only = config?.jobs && new Set(config.jobs);
     this.wishes = config?.wishes && new Set(config.wishes);
@@ -198,7 +201,7 @@ export class Brain {
       yield* upkeep.shells();
       if (yield* upkeep.restart()) return "";
     }
-    if (this.does("trade")) upkeep.commerce();
+    if (this.does("trade")) this.villages.tend();
     const gear = this.does("gear") && carrierWish(p.s, p.rules);
     if (gear) p.send({ type: "equip", id: gear.id });
     if (this.does("pave")) upkeep.pave();

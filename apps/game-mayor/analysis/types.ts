@@ -49,7 +49,7 @@ export interface Observation {
   result: string;
   lack: string;
   wishes: { topic: string; why: string; item?: string; worth: number }[];
-  choices: { at: number; why: string; what: string; worth: number; done: boolean; lack?: string; over?: { why: string; what?: string; rank: number }[] }[];
+  choices: { at: number; why: string; what: string; worth: number; done: boolean; because?: string; lack?: string; over?: { why: string; what?: string; rank: number }[] }[];
   orders: { t: number; text: string }[];
   refusals: { text: string; n: number }[];
   /** The kinds of wishes that took long to think of, in real seconds. */

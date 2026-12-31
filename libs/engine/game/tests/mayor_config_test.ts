@@ -10,6 +10,6 @@ Deno.test("mayor configs: every wish and job has a duty, a match lends the missi
   const list = jobs({ know: { p: {}, memory: {} } } as unknown as Parameters<typeof jobs>[0]);
   assertEquals(list.map((j) => j.name).filter((n) => !["build", "overdue"].includes(n) && !JOB_DUTY[n]), []);
   const aide = forMatch(rules, mayorConfig(rules, "aide"));
-  assertEquals([aide.hands, aide.lent, aide.wishes!.includes("studies"), aide.wishes!.includes("beds")], ["player", ["research", "monument", "posts", "supply"], true, false]);
+  assertEquals([aide.hands, aide.lent, aide.wishes!.includes("studies"), aide.wishes!.includes("beds")], ["player", ["research", "monument", "posts", "supply", "trade"], true, false]);
   assertEquals(configProblems({ builder: { ...mayorConfig(rules, "builder"), wishes: ["dragons"] } }), ['builder.wishes: unknown wish "dragons"']);
 });

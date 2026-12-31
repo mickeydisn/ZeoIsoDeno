@@ -14,6 +14,7 @@ import { makerOf } from "../know/plan.ts";
 import type { Act, Pay } from "../act/option.ts";
 import { outs } from "../../rules/lookup.ts";
 import { type Answer, answers, type Want } from "./lever.ts";
+import { venture } from "./villages.ts";
 import { WAYS } from "./ways.ts";
 
 /** Steps up a chain. */
@@ -58,6 +59,13 @@ export class Means {
   /** What brings more of `item`. `gap`: how many times too slow it is, at least. */
   bring(item: string, gap = 1, seen: string[] = []): Answer {
     if (seen.includes(item) || seen.length > DEEP) return `la chaîne tourne en rond : ${[...seen, item].join(", ")}`;
+    // the outposts are one more way to have it, taken when it is the better one
+    const own = this.town(item, gap, seen), far = venture(this.b, item, own, (act) => this.fresh(item, act));
+    return far === undefined ? own : far && this.kept(item, far);
+  }
+
+  /** The same, by the city alone. */
+  private town(item: string, gap: number, seen: string[]): Answer {
     const { b } = this, { p } = b, why = causeOf(b, item), path = [...seen, item];
     this.causes.set(item, why.cause);
     const makers = makersOf(b, item), def = makers[0] ? p.def((makers.find((q) => q.built) ?? makers[0]).build) : makerOf(p, item)?.def;

@@ -2,24 +2,33 @@
 import { SLOTS } from "../../../mono/types.ts";
 import type { Placed } from "../../../types.ts";
 import type { LineKind } from "../../act/option.ts";
+import type { OutpostStop, Stop } from "../../place/line.ts";
 export { served } from "../../know/chain.ts";
 
 /** The name of the lines between the quarters of the city. */
 export const SHUTTLE = "navette";
+/** The names of the lines to an outpost begin so. */
+export const TRADE = "comptoir ";
 
 /** The kind of a line of the game, which keeps only its name: read here and nowhere else. */
-export const kindOf = (name: string): LineKind | undefined => name.startsWith(SHUTTLE) ? "shuttle" : name.startsWith("train ") ? "train" : undefined;
+export const kindOf = (name: string): LineKind | undefined => name.startsWith(SHUTTLE) ? "shuttle" : name.startsWith(TRADE) ? "trade" : name.startsWith("train ") ? "train" : undefined;
 
 export interface Way {
   kind: LineKind;
   name: string;
   quarters: Placed[];
+  /** The outpost where it ends. */
+  village?: OutpostStop;
   items: string[];
   /** What it takes back at each stop after the first. */
   backs?: string[][];
   /** What it spares: pieces by tiles, or carriers. */
   worth: number;
+  because?: string;
 }
+
+/** All its stops. */
+export const stopsOf = (way: Way): Stop[] => [...way.quarters, ...way.village ? [way.village] : []];
 
 /**
  * What a train of four wagons takes of these goods, by what each weighs: the four heaviest, a wagon each, and the wagons

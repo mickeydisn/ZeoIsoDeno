@@ -22,7 +22,7 @@ function mayorPart(o: Observation | null): string[] {
     for (const l of o.outlook.links.slice(0, 10)) out.push(`| ${l.item} | ${l.need} | ${l.have} | ${min(l.minutes)} | ${l.cause}${l.by ? ` (${l.by})` : ""} |`);
   }
   out.push("", "### Ce qu'il veut (part du temps de la ville)", "", ...o.wishes.slice(0, 15).map((w) => `- ${(w.worth * 100).toFixed(1)} % ${w.why}${w.item ? ` [${w.item}]` : ""}`));
-  out.push("", "### Ses derniers choix", "", ...o.choices.slice(-20).map((c) => `- ${c.done ? "fait" : "PAS FAIT"} : ${c.why} -> ${c.what}${c.lack ? ` (manque : ${c.lack})` : ""}${c.over?.length ? ` ; juste derrière : ${c.over.map((x) => x.why).join(", ")}` : ""}`));
+  out.push("", "### Ses derniers choix", "", ...o.choices.slice(-20).map((c) => `- ${c.done ? "fait" : "PAS FAIT"} : ${c.why} -> ${c.what}${c.because ? ` (${c.because})` : ""}${c.lack ? ` (manque : ${c.lack})` : ""}${c.over?.length ? ` ; juste derrière : ${c.over.map((x) => x.why).join(", ")}` : ""}`));
   out.push("", "### Ordres donnés", "", ...o.orders.slice(-30).map((x) => `- ${x.t} s : ${x.text}`));
   return out;
 }

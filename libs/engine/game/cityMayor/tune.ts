@@ -116,7 +116,7 @@ export const TUNE = {
     grow_farm2: size(),
   },
   /** What he also sees to when alone (chores/): seconds between two looks. */
-  playerChores: { trade: N, gear: N, dig: N },
+  playerChores: { gear: N, dig: N },
 };
 export type Tune = typeof TUNE;
 

@@ -61,6 +61,19 @@ une idée, un moyen, un travail ou un réglage). Ce fichier dit ce qui est en pl
 - **Hameau** (`act/hamlets.ts`) : quand aucun gisement utile n'est à portée des rues, il en fonde un au loin.
 - Ce qui dort dans une réserve que rien ne joint ne compte pas : le maire va le chercher.
 
+## Les postes d'échange
+
+- **Connus dès le départ** (`know/trades.ts`) : place, distance, âge, ce que chacun donne et demande. Rien n'est utilisé avant son âge.
+- **Une source de plus** (`lever/villages.ts`) : quand un bien manque, l'avant-poste est pesé contre la réponse de la ville, en
+  minutes de travail par pièce : trajet, travail dans ce qu'on donne, prix restant partagé entre les pièces voulues, attente.
+  Le moins cher gagne. Étapes : route, taille, comptoir, échange allumé.
+- **Débit et limites** (`act/villages.ts`, seul écrivain) : les marchands suivent ce qui manque, montent tout de suite, baissent
+  au bilan. « Garder au moins » et « recevoir jusqu'à » viennent du chiffre à garder. Ce qui est donné entre au plan des postes.
+- **Train** (`lever/trains/routes.ts`) : quand la route occuperait autant de marchands qu'il faut pour une navette, une ligne va
+  d'une réserve au village ; ses wagons suivent la quantité. Un seul train par ligne : la voie est unique.
+- **Échec** (route coupée, voie introuvable) : réessayé quand le terrain a changé. Un réglage fait à la main n'est jamais touché.
+- Seul le maire complet échange ; l'aide de ville ne le fait plus.
+
 ## Se débloquer seul (`act/unstick.ts`, `act/scarce.ts`)
 
 Rien n'avance depuis 4 minutes : il descend la chaîne jusqu'à la chose rare, puis essaie de la libérer, d'en faire plus,
@@ -71,5 +84,6 @@ d'aller la chercher plus loin, de changer de but. Une marche ratée n'est refait
 
 - Des villes bloquées perdent des habitants : pas encore étudié.
 - Les trains partent peu remplis.
+- Postes d'échange : jamais joués, à confirmer par une tournée.
 - La recherche d'un départ près d'un poteau (`place/land/search.ts`) a pris jusqu'à 38 s sur une ville.
 - « Pas de terrain » est retenu à trois endroits (deux dans `place/quarters/fit.ts`, un dans la mémoire des échecs).

@@ -4,7 +4,8 @@
  * accept there, in this order, they accept for good, and its price is counted from it. A search looks at so much ground
  * at most (`trains.most`), then gives up; and it stops now and then, so that who asks may breathe.
  */
-import { depotSpot, stationKindFor, stationSpot } from "../../mono/look.ts";
+import { depotSpot, stationKindFor } from "../../mono/look.ts";
+import { spotFor } from "../../mono/outpostSpot.ts";
 import { bill } from "../../mono/lay.ts";
 import { DECK_LEVELS, stationCells, xyOf } from "../../mono/net.ts";
 import { type LineMemo, planLand, planLine } from "../../mono/plan.ts";
@@ -25,6 +26,19 @@ const NEAR = 5, FAR = 22;
 const LONG = 300, AHEAD = [14, 9, 6, 4], TURNS = 12;
 /** Tiles looked at between two stops of a search (some 150 ms, one piece of track more at worst). */
 const SLICE = 90_000;
+
+/** The outpost of a village, as a stop of a line. */
+export interface OutpostStop {
+  village: string;
+  at: Point;
+}
+export type Stop = Placed | OutpostStop;
+const villageOf = (q: Stop): string | undefined => "village" in q ? q.village : undefined;
+const ofStop = (q: Stop): number => "village" in q ? 0 : q.id;
+const nameOf = (q: Stop): string => "village" in q ? q.village : `${q.id}`;
+/** The tiles beside which it stops: those of the quarter, or the ground of the outpost. */
+const cellsOf = (s: GameState, view: WorldView | undefined, q: Stop): Point[] =>
+  "village" in q ? [q.at, ...[...view?.outpostAt?.(q.village)?.plot ?? []].map((k) => xyOf(k)).map(([x, y]) => ({ x, y }))] : s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells);
 
 /** What was looked at since the last stop, shared by searches that follow each other. */
 export type Pace = { nodes: number };
@@ -135,10 +149,10 @@ class Trial {
 }
 
 /** The places for a stop of this quarter, the nearest to where the line comes from and goes to first. */
-function spotsOf(t: Trial, q: Placed, ways: Point[]): { x: number; y: number; turn: Side }[] {
-  const own = t.s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells), reach = t.rules.settings.mono!.reach;
+function spotsOf(t: Trial, q: Stop, ways: Point[]): { x: number; y: number; turn: Side }[] {
+  const own = cellsOf(t.s, t.view, q), reach = t.rules.settings.mono!.reach;
   const xs = own.map((c) => c.x), ys = own.map((c) => c.y), out: { x: number; y: number; turn: Side; d: number }[] = [];
-  const kind = stationKindFor(t.rules, q);
+  const kind = "village" in q ? "station" : stationKindFor(t.rules, q);
   if (!kind) return [];
   for (let x = Math.min(...xs) - reach - 1; x <= Math.max(...xs) + reach + 1; x++) {
     for (let y = Math.min(...ys) - reach - 1; y <= Math.max(...ys) + reach + 1; y++) {
@@ -154,7 +168,7 @@ function spotsOf(t: Trial, q: Placed, ways: Point[]): { x: number; y: number; tu
     if (kept.length >= SPOTS) break;
     // not the same place again, one tile aside
     if (kept.some((k) => k.turn % 2 === c.turn % 2 && dist(k, c) < 4)) continue;
-    if ("kind" in stationSpot(t.s, t.rules, t.view, q.id, c.x, c.y, c.turn)) kept.push(c);
+    if ("kind" in spotFor(t.s, t.rules, t.view, ofStop(q), c.x, c.y, c.turn, villageOf(q))) kept.push(c);
   }
   return kept;
 }
@@ -167,7 +181,7 @@ function openEnds(t: Trial, id: number): boolean {
 }
 
 /** `planSteps` in one go. */
-export function planTrain(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[], memo: LineMemo = new Map()): LinePlan | string {
+export function planTrain(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Stop[], memo: LineMemo = new Map()): LinePlan | string {
   const run = planSteps(s, rules, view, quarters, memo);
   let step = run.next();
   while (!step.done) step = run.next();
@@ -175,13 +189,13 @@ export function planTrain(s: GameState, rules: Rules, view: WorldView | undefine
 }
 
 /** A line through these quarters, the depot behind the first; a text: why there is none. `memo`: the pieces already searched. */
-export function* planSteps(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Placed[], memo: LineMemo = new Map(), pace: Pace = { nodes: 0 }): Generator<void, LinePlan | string> {
-  const t = new Trial(s, rules, view, memo, pace), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(s.placed.filter((p) => p.id === q.id || p.part?.of === q.id).flatMap((p) => p.cells)));
+export function* planSteps(s: GameState, rules: Rules, view: WorldView | undefined, quarters: Stop[], memo: LineMemo = new Map(), pace: Pace = { nodes: 0 }): Generator<void, LinePlan | string> {
+  const t = new Trial(s, rules, view, memo, pace), had = new Set(Object.keys(s.mono?.track ?? {})), at = quarters.map((q) => middle(cellsOf(s, view, q)));
   const ids: number[] = [], waysOf = (i: number) => [i ? at[i - 1] : at[1], ...(i + 1 < quarters.length && i ? [at[i + 1]] : [])];
   const gaveUp = () => t.over ? " (gave up)" : "";
   // a quarter with no place for a stop is known before any track is tried
   const full = quarters.find((q, i) => !spotsOf(t, q, waysOf(i)).length);
-  if (full) return `no place for a stop at ${full.id}`;
+  if (full) return `no place for a stop at ${nameOf(full)}`;
   /** The stop number `i`, joined to the one before; then the next ones. */
   const from = function* (i: number): Generator<void, boolean> {
     if (i === quarters.length) return true;
@@ -194,11 +208,11 @@ export function* planSteps(s: GameState, rules: Rules, view: WorldView | undefin
     };
     // a long line fails for what lies between, not for its first tile
     const spots = spotsOf(t, q, waysOf(i)).slice(0, !i && dist(at[0], at[1]) > LONG ? 2 : SPOTS);
-    if (!spots.length) t.why = `no place for a stop at ${q.id}`;
+    if (!spots.length) t.why = `no place for a stop at ${nameOf(q)}`;
     for (const c of spots) {
       if (t.over) break;
       t.mark();
-      if (t.send({ op: "station", of: q.id, x: c.x, y: c.y, turn: c.turn })) {
+      if (t.send({ op: "station", of: ofStop(q), x: c.x, y: c.y, turn: c.turn, village: villageOf(q) })) {
         const id = t.mono.stations.at(-1)!.id;
         if (openEnds(t, id) && (yield* link(id)) && (yield* from(i + 1))) return t.keep(), true;
       }
@@ -236,7 +250,7 @@ export function* planSteps(s: GameState, rules: Rules, view: WorldView | undefin
   const built = t.mono.stations.filter((x) => !s.mono?.stations.some((y) => y.id === x.id));
   const cost = bill([set.ground, fresh.length - high], [set.raised, high], ...built.map((x) => [set[x.kind], 1] as [Stack[], number]));
   const prices = t.ops.map((op): Stack[] => {
-    if (op.op === "station") return set[built.find((x) => x.of === op.of)?.kind ?? "stop"];
+    if (op.op === "station") return set[built.find((x) => x.of === op.of && x.village === op.village)?.kind ?? "stop"];
     if (op.op !== "track") return op.op === "depot" ? set.depot : [];
     const own = op.steps.filter((x) => !paid.has(x.key) && x.tile.station === undefined), up = own.filter((x) => raised(x.key, x.tile)).length;
     for (const x of own) paid.add(x.key);

@@ -12,7 +12,6 @@ import { byNearness, middle, pathsNear } from "../plan/decide.ts";
 import { cityStamp } from "../plan/ground.ts";
 import { stepMayorDig } from "../chores/dig.ts";
 import { stepMayorGear } from "../chores/gear.ts";
-import { stepMayorTrade } from "../chores/trade.ts";
 import { handsOf } from "../orders.ts";
 import { doorOf, hallOf, quartersOf, unitsIn } from "../hall.ts";
 import { TUNE } from "../tune.ts";
@@ -98,7 +97,7 @@ export function stepMayor(c: Ctx, dt: number): void {
   const hall = hallOf(c.s, c.rules);
   // no totem: he stands still until there is one
   if (!hall) return;
-  if (m.mode === "auto") stepMayorTrade(c, dt), stepMayorGear(c, dt), stepMayorDig(c, dt);
+  if (m.mode === "auto") stepMayorGear(c, dt), stepMayorDig(c, dt);
   m.at ??= doorOf(hall);
   m.timer += dt;
   const { job } = m;

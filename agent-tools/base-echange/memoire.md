@@ -71,7 +71,19 @@ undoes. No browser, no long game. One or two named test files, run once. Report 
 - `panneaux.ts` pictures the two windows on a kept game (server of `browser-trials/serveur.ts` first). Its browser may hang on closing once the pictures are made: stop it.
 - "Il grandit, choisis" (Commerce / Métiers) is the older rank of a village, won by trust; the size paid in the window is another thing. Rank and crafts multiply what is received: 6 bread bring 56 stones in an old town, 14 at the start.
 
+## The mayor and the outposts (decisions, 2026-12-31)
+- One brain: `trade/advice.ts` and `cityMayor/chores/trade.ts` are deleted. The town helper ("aide") no longer trades; the full mayor does.
+- Place and distance are read from the map each time, not copied: a second copy could go stale.
+- An exchange is switched on by the lever only, and off at a review only when nothing asks for what it brings. A full or low stock is stopped by the limits of the engine: no open/shut loop.
+- What is given goes into the plan of posts, not into the figure to keep: it would raise that figure and block itself.
+- A price that waits for the very thing the outpost would bring rules it out.
+- `stats.traded` counts apart what villages give: it was counted as made here and made the workshops look faster than they are.
+- One train per line, sized by its wagons (two would meet on the one track). A new length: train given back (full refund), bought again.
+- Read `mayor.json` of the balance work: `playerChores.trade` and the job "trade" of "aide" are gone from the game.
+- For a round to confirm: outposts chosen at the right time, wagons not changing too often, the way to the village found on rough ground, thinking time.
+
 ## Left to do
 - Balance: every number above, and the rank that multiplies; the owner sends figures.
-- A train line to an outpost was checked by the engine tests only, never pictured in the page; the mayor lays none.
+- A train line to an outpost was checked by the engine tests only, never pictured in the page.
+- The mayor and the outposts: no game played with it yet. A round must confirm the points listed below.
 - `deno task test` stops on an old copy in `.claude/worktrees`: add `--ignore=.claude`. 13 older failures on 2026-12-31, none from here.

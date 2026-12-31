@@ -9,7 +9,7 @@ import { buildOf } from "../rules/lookup.ts";
 import { along } from "../roads/trips.ts";
 import { addTo, amountOf, takeFrom } from "../goods/piles.ts";
 import { roomFor } from "../goods/stacks.ts";
-import { made, used } from "../goods/stats.ts";
+import { traded, used } from "../goods/stats.ts";
 import { dealKey, linkedStores, possible, servedByTrain, tripSeconds } from "./deals.ts";
 import { tradeWay } from "./path.ts";
 import type { Trader, TradeRoute } from "./types.ts";
@@ -142,7 +142,7 @@ function comeBack(c: Ctx, p: Placed, r: TradeRoute, stores: Placed[]): void {
         g.n -= n;
       }
     }
-    for (const g of got) made(c, g.id, g.n);
+    for (const g of got) traded(c, g.id, g.n);
     if (got.length) c.events.push({ type: "tradeBack", id: p.id, village: r.village, got });
     t.load = t.load.filter((g) => g.n > 0);
     return t.load.length > 0; // the reserves are full: the rest waits with the merchant

@@ -12,6 +12,7 @@ import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
 import { Demand } from "./demand.ts";
 import { Posts } from "./posts.ts";
+import { Trades } from "./trades.ts";
 import { capOf, keepOf } from "./keep.ts";
 import { Hauls } from "./hauls.ts";
 import { Lessons, type LessonsNote } from "./lessons.ts";
@@ -56,6 +57,8 @@ export class Knowledge extends City {
   readonly daily: Daily;
   readonly demand = new Demand(this);
   readonly posts = new Posts(this);
+  /** What the outposts of the villages can bring. */
+  readonly trades = new Trades(this);
 
   /** What is left to make in this age, its quests, and what the mayor foresees. */
   bill!: Bill;

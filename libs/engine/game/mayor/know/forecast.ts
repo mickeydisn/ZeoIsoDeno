@@ -106,6 +106,9 @@ export function ordered({ p }: Knowledge, def: BuildDef): number {
 /** Why `item` does not come faster. */
 export function causeOf(brain: Knowledge, item: string, makers = makersOf(brain, item)): { cause: Cause; by?: string } {
   const why = seenOf(brain, item, makers), link = brain.outlook?.links.find((l) => l.item === item);
+  // the outposts bring as much as the goals take: nothing more to do for it
+  const brings = link ? brain.trades.flow(item) : 0;
+  if (link && brings > 0 && brings >= link.want) return { cause: "enough" };
   // even at their full pace those who make it are far too few: more carriers would change nothing
   return why.cause === "carriers" && link && link.rate < HABITS.know.outpaced * link.want ? { cause: "places", by: why.by } : why;
 }
@@ -160,7 +163,7 @@ function seenOf(brain: Knowledge, item: string, makers: Placed[]): { cause: Caus
 }
 
 /** How the town makes each thing: its own workshops, or those it can have. */
-function ways({ p }: Knowledge): (item: string) => Source {
+export function sourcesOf({ p }: Knowledge): (item: string) => Source {
   const known = new Map<string, Source>(), faster = postsFactor(p.s, p.rules);
   return (item) => {
     let out = known.get(item);
@@ -221,17 +224,23 @@ export function forecast(brain: Knowledge, goals: ObjectiveDef[]): Outlook {
   const { p, bill } = brain, asked = askedBy(brain, goals), known = new Map<string, Link>();
   const best = Math.max(HABITS.know.ahead, [...bill.minutes.values()].reduce((n, m) => n + m, 0) / Math.max(1, brain.people() * 0.7));
   // what the graph says the town should make and hold, for the goal in hand and all those behind it (ideal.ts)
-  const source = ways(brain), speed = HABITS.know.realPace;
+  const source = sourcesOf(brain), speed = HABITS.know.realPace;
   const plan = sequenceOf([...bill.asks, ...nextAge(brain)], { people: brain.people(), speed, load: carryOf(p.s, p.rules), source, held: (item) => brain.hauls.ready(item), ahead: HABITS.stock.ahead });
   const keep = keeps(brain, new Map([...plan.items].map(([item, x]) => [item, x.keep])), new Map([...plan.items].map(([item, x]) => [item, x.use])));
   const link = (item: string, seen: string[]): Link | null => {
     const need = bill.need.get(item) ?? 0, was = known.get(item);
     if (was || !need || seen.includes(item)) return was ?? null;
     const makers = makersOf(brain, item), stand = makers.filter((q) => q.built), def = stand[0] ? p.def(stand[0].build) : makerOf(p, item)?.def;
-    // by hand: what it is made of counts for itself
-    if (!def) return null;
+    const brings = brain.trades.flow(item);
+    if (!def) {
+      // by hand: what it is made of counts for itself; nobody makes it here, an outpost gives it
+      if (p.recipe(item) || !(brings || brain.trades.offers(item).length)) return null;
+      const out: Link = { item, need, have: brain.hauls.ready(item), stored: p.stored(item), shops: 0, rate: brings, minutes: brings ? Math.min(NEVER, need / brings) : NEVER, want: plan.items.get(item)?.perMin ?? need / best, keep: keep.get(item) ?? brain.keep(item), ...causeOf(brain, item, makers), ...asked.get(item) ?? { goal: "", rank: goals.length } };
+      known.set(item, out);
+      return out;
+    }
     const live = stand.filter((q) => !spent(p, q) && !gone(p, q) && !cut(p, q)), places = live.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-    const why = causeOf(brain, item, makers), rate = ["power", "spent", "cut"].includes(why.cause) ? Math.max(0, brain.gauge.rate(item) ?? 0) : places * pace(brain, def, item);
+    const why = causeOf(brain, item, makers), rate = ["power", "spent", "cut"].includes(why.cause) ? Math.max(brings, brain.gauge.rate(item) ?? 0) : places * pace(brain, def, item) + brings;
     let minutes = rate ? need / rate : HABITS.know.setupMinutes + need / Math.max(0.1, 2 * outs(def, item) * HABITS.know.realPace);
     if (!stand.length) minutes += HABITS.know.studyMinutes * (wayTo(p, def)?.gates.length ?? 0);
     if (!rate && stand.length) minutes = NEVER;

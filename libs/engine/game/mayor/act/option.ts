@@ -8,9 +8,10 @@ import type { Steps } from "./steps.ts";
 /**
  * - `piece`: one more block (`kind`) of the quarter `build`; `level`: its next level; `quarter`: a new one;
  * - `building`: one that stands alone; `hand`: a recipe made by hand (`recipe`); `look`: something to go and touch;
- * - `street`: a path laid or taken away; `clear`: a quarter that goes.
+ * - `street`: a path laid or taken away; `clear`: a quarter that goes;
+ * - `village`: what is paid at an outpost, its route or its next size.
  */
-export type Sort = "piece" | "level" | "quarter" | "building" | "hand" | "look" | "street" | "clear";
+export type Sort = "piece" | "level" | "quarter" | "building" | "hand" | "look" | "street" | "clear" | "village";
 
 /** An act with its price. */
 export interface Pay {
@@ -27,6 +28,8 @@ export interface Pay {
   item?: string;
   /** A line of the monorail: from a mine, or between quarters of the city. */
   line?: LineKind;
+  /** Why this and not another way, in words, for the journal only. */
+  because?: string;
   /** Only said: the carriers bring its price. */
   order?: true;
   /** Paid before what is kept for the goals. */
@@ -35,7 +38,8 @@ export interface Pay {
   run: (flagged?: boolean) => Steps<boolean>;
 }
 
-export type LineKind = "train" | "shuttle";
+/** `trade`: from a reserve to the outpost of a village. */
+export type LineKind = "train" | "shuttle" | "trade";
 
 /** Researches first. */
 export interface Study {
