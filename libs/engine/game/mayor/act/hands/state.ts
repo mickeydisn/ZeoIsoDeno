@@ -10,6 +10,7 @@ import type { Action, BuildDef, Citizen, Job, GameEvent, GameState, Inventory, P
 import { capacityOf } from "../../../sites/levels.ts";
 import { roomFor } from "../../../goods/stacks.ts";
 import { depotRoom } from "../../../goods/piles.ts";
+import type { Reason } from "../../../cityMayor/task.ts";
 import { Land } from "../../place/land.ts";
 import { indexOf } from "../../see/index.ts";
 import type { Steps } from "../steps.ts";
@@ -32,6 +33,9 @@ export abstract class State {
 
   /** What the generator answers to a growing building, when it can be asked at once (the page asks it aside). */
   answer?(def: BuildDef, ask: GrowAsk): GrowAnswer;
+
+  /** Why the hands do what they do now: told with the task, no decision reads it (cityMayor/task.ts). */
+  reason?: Reason;
 
   /** Told what happened on a far trip (the log of the robot). */
   note?(text: string): void;

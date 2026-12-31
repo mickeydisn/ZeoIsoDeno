@@ -46,7 +46,7 @@ export interface SceneMove {
   lift?: number;
 }
 
-/** A lamp that shines one way and goes with its sprite (the front of a train). Seen at night. */
+/** A lamp that goes with its sprite, seen at night: it shines one way (the front of a train) or all round (a lantern). */
 export interface SceneBeam {
   /** The way it shines, radians in the world (0: +x, a quarter turn: +y), and how much that turns during the move. */
   yaw: number;
@@ -56,7 +56,8 @@ export interface SceneBeam {
   up: number;
   /** How far it shines, tiles, and how much wider it gets on each side at each tile. */
   r: number;
-  spread: number;
+  /** Absent: it shines all round (a lantern in hand). */
+  spread?: number;
   color: string;
 }
 

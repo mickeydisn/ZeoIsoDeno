@@ -29,6 +29,8 @@ import { Tips } from "./screen/tips.ts";
 import { worldViewOf } from "./world/worldView.ts";
 
 const FIRE_NEAR = 14;
+/** What the mayor's own hands and bag do: not said to the player. */
+const HIS: ReadonlySet<GameEvent["type"]> = new Set(["refused", "gain", "queued", "crafted", "cancelled", "taken", "deposited"]);
 
 /** What a page gives to play a game. */
 export interface PlayOptions {
@@ -238,7 +240,7 @@ export class PlayController extends PlayLoop implements GameHost {
     this.session?.save();
     const start = startSpot({ ...this.scene.player.pos }, this.view);
     const s = this.session = new GameSession(this.whole ??= structuredClone(this.rules!), id, store, this.view, { start, wreck: true });
-    s.onEvents = (events) => this.events(events);
+    s.onEvents = (events, a) => a.who === "mayor" ? this.events(events.filter((e) => !HIS.has(e.type)), "mayor") : this.events(events);
     if (this.dry) settle(s.state, s.rules, this.dry);
     s.onTrouble = (trouble) => this.screen.trouble(trouble, s);
     this.showPlanet();
@@ -281,13 +283,17 @@ export class PlayController extends PlayLoop implements GameHost {
     return this.session?.dispatch(a) ?? [];
   }
 
-  private events(events: GameEvent[]): void {
+  /** The roads the mayor ordered. */
+  private hisRoads = new Set<number>();
+
+  private events(events: GameEvent[], who?: "mayor"): void {
     const { screen, scene } = this, rules = this.rules;
     if (!this.session || !rules) return;
+    if (who) for (const e of events) if (e.type === "roadOrdered") this.hisRoads.add(e.id);
     const tell = (e: GameEvent) => saidOf(e, this.session!.state, rules).forEach((x) => screen.tell(x));
-    sound.events(events, rules);
+    if (!who) sound.events(events, rules);
     if (events.some((e) => e.type === "launching")) sound.liftoff(scene.draw.launch.countdown, scene.draw.launch.climb);
-    scene.draw.events(events, this.session.state, rules);
+    scene.draw.events(events, this.session.state, rules, who);
     if (events.some((e) => e.type === "travelled")) {
       screen.closeWindow();
       this.showPlanet();
@@ -300,7 +306,7 @@ export class PlayController extends PlayLoop implements GameHost {
     }
     for (const e of events) if (e.type === "outingDone") screen.flyOuting(e.item);
     for (const e of events) {
-      if (e.type === "roadDone" && e.by === "player" && e.refused) screen.hud.message(`Chemin fini, ${e.refused} case(s) laissée(s) : ${e.text}`, "bad");
+      if (e.type === "roadDone" && e.by === "player" && e.refused && !this.hisRoads.has(e.id)) screen.hud.message(`Chemin fini, ${e.refused} case(s) laissée(s) : ${e.text}`, "bad");
     }
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
     if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);

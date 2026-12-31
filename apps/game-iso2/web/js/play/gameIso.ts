@@ -144,16 +144,10 @@ export class GameIso extends PlayController {
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
     scene.speed = () => this.screen.speed;
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
-    // the player's character, lent to the mayor of the town when he is the one who plays
     scene.mayorDrive.host = {
       state: () => this.session?.state ?? null,
       act: (a) => this.session?.dispatch(a) ?? [],
-      body: {
-        at: () => ({ x: scene.player.pos.x - scene.shift, y: scene.player.pos.y - scene.shift }),
-        put: (p) => scene.walk.place(p.x + scene.shift, p.y + scene.shift),
-        lead: (p) => scene.walk.lead(p.x + scene.shift, p.y + scene.shift),
-      },
-      busy: () => scene.walk.steered || this.gather.holding || this.gather.working !== null,
+      deck: ({ x, y }) => scene.deckAt(x, y),
     };
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
     scene.zoneOf = () => {

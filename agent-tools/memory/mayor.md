@@ -5,6 +5,9 @@ How to change it and the round to age 7: [update-mayor](../skills/update-mayor.m
 [town-council](../skills/town-council.md). Rules of the automatic city: `documents/regles-ville-automatique.md`.
 Beside `libs/engine/game/mayor/`, `cityMayor/` holds the player's orders to him and the places he looks for;
 `streets/` draws the streets.
+In a player's game (01/01/2027): off, advice or automatic, in the left column under "À faire" and in the tab "Maire". He is a
+character of his own on the map (gold line, lantern), with his own bag, and one can watch him
+(« Suivre »): every panel fades, only what he is at and « Quitter » stay, zoom works, no other key or click does.
 
 ## What the owner wants of the mayor
 - Every game reaches age 7 without help; no more optimising of time; margin of inhabitants always 10 (12-31).

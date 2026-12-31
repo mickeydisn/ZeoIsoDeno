@@ -1,13 +1,12 @@
-/** What the mayor says of his work, in words, and the marks of it on the map. Pure. */
+/** What the mayor says of his work, in words. Pure. */
 import { growsOf } from "../growing/lookup.ts";
 import { loadHabits } from "../mayor/know/habits.ts";
-import { roadWorkOf } from "../roads/works.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
-import { TUNE } from "./tune.ts";
-import { AIDE, type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";
+import { type TaskWords, taskWords } from "./advice.ts";
+import type { MayorMode, MayorOrder, MayorState, Phase, Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
 const DOES: Partial<Record<Phase, string>> = { go: "Il part travailler", stake: "Il plante les piquets", road: "Il pose le chemin", build: "Il monte le chantier", start: "Les premières maisons arrivent" };
@@ -28,19 +27,24 @@ export interface MayorQuarter {
   more?: number;
 }
 
-export interface MayorView {
+/** What he says now: cheap, asked at each look. */
+export interface MayorSays {
   mode: MayorMode;
-  /** The mayor chosen, "" with none; those one may choose. */
-  config: string;
-  configs: { id: string; name: string; about: string }[];
-  /** `own`: its own character and free works; `player`: the player's. */
-  hands: "own" | "player";
-  /** What he does now, and under it: for which order, where he stops, or what to choose. */
+  /** Who speaks, what he advises or does, and why. */
+  over: string;
   line: string;
   next: string;
-  /** Quarters that stand, and the size he stops at. */
-  city: { n: number; max: number };
+  /** What he advises or is at, whether the player asked him to do it, and the last ones done, the newest first. */
+  task?: TaskWords & { at?: Point };
+  doing: boolean;
+  told: string[];
   orders: { order: MayorOrder; text: string }[];
+}
+
+/** For his tab. */
+export interface MayorView extends MayorSays {
+  /** Quarters that stand. */
+  city: number;
   /** The sorts of quarters: those the player has opened, and those that stand and may grow. */
   quarters: MayorQuarter[];
   /** The last places left aside, and why. */
@@ -65,34 +69,54 @@ function textOf(s: GameState, rules: Rules, o: MayorOrder): string {
   }
 }
 
+/** The same line several times running, once with its number. */
+const counted = (lines: string[]): string[] =>
+  lines.filter((l, i) => l !== lines[i - 1]).map((l) => {
+    const i = lines.indexOf(l), n = lines.slice(i).findIndex((x) => x !== l);
+    return n === 1 || lines.length - i === 1 ? l : `${l} ×${n < 0 ? lines.length - i : n}`;
+  });
+
+export function mayorSays(s: GameState, rules: Rules): MayorSays {
+  const m = s.mayor, mode = m?.mode ?? "off", orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
+  const task = mode !== "off" && m?.task ? { ...taskWords(s, rules, m.task), ...(m.task.at ? { at: m.task.at } : {}) } : undefined, doing = !!m?.doing;
+  const advises = mode === "advice" && task && !doing && !orders.length;
+  return {
+    mode, orders, doing, ...(task ? { task } : {}),
+    over: advises ? "Le maire te conseille" : task || orders.length ? "Le maire s'en occupe" : "Le maire",
+    line: handsOf(m, rules) === "own" ? aideLine(m, rules) : mode !== "off" && !s.atlas && !task ? "Il découvre la carte, une seule fois par partie." : lineOf(mode, orders[0]?.text, task), next: nextOf(mode, orders.length > 0, task),
+    told: counted((m?.told ?? []).map((t) => taskWords(s, rules, t, true).text).reverse()),
+  };
+}
+
 export function mayorView(s: GameState, rules: Rules): MayorView | null {
-  const hands = handsOf(s.mayor, rules), configs = Object.entries(rules.settings.mayors ?? {}).map(([id, d]) => ({ id, name: d.name, about: d.about }));
-  // without a totem only a mayor with the player's character has something to do
+  // without a totem only the mayor of a player's game has something to do
   if (!hallOf(s, rules) && !Object.values(rules.settings.mayors ?? {}).some((d) => d.hands === "player")) return null;
   loadHabits(rules);
-  const m = s.mayor, mode = m?.mode ?? "off", stand = quartersOf(s, rules), job = m?.job;
-  const line = mode === "off" ? m?.taken ? "Tu as repris la main : le maire s'est arrêté." : "Pas de maire : c'est toi qui traces et qui places."
-    : hands === "player" ? mode === "orders" && !m!.orders.length ? "Il attend tes ordres." : "Il joue avec ton personnage. Bouge et il s'arrête."
-    : job && DOES[m!.phase] ? `${DOES[m!.phase]} : ${what(rules, job)}.`
-    : m!.phase === "think" ? "Il regarde où passer."
-    : m!.rest === "size" ? "La ville a atteint sa taille."
-    : m!.rest === "room" ? "Il ne trouve plus de place pour agrandir la ville."
-    : m!.lost ? m!.why ? `Ton dernier ordre ne se fait pas : ${m!.why.replace(/\.$/, "")}.` : "Il n'a pas trouvé de place pour ton dernier ordre."
-    : m!.phase === "home" ? "Il revient au totem."
-    : mode === "orders" ? "Il attend tes ordres." : "Il se met au travail.";
-  const orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
+  const m = s.mayor, stand = quartersOf(s, rules);
   return {
-    mode, hands, configs, config: mode === "off" ? "" : m!.config ?? AIDE, line, next: hands === "player" && mode === "auto" ? "Il bâtit, ravitaille et cherche tout seul." : nextOf(mode, m?.rest, orders[0]?.text), city: { n: stand.length, max: TUNE.playerOrders.city },
-    orders,
-    quarters: sortsOf(s, rules, stand),
+    ...mayorSays(s, rules), city: stand.length, quarters: sortsOf(s, rules, stand),
     refused: (m?.skipped ?? []).slice(-3).map((k) => `${upper(what(rules, k))} : ${k.why}`),
     ...(m?.pull ? { pull: m.pull } : {}),
   };
 }
-function nextOf(mode: MayorMode, rest: string | undefined, order: string | undefined): string {
-  if (mode === "off") return "Choisis un mode pour le mettre au travail.";
-  if (mode === "auto") return rest ? "" : `Il s'arrêtera à ${TUNE.playerOrders.city} quartiers.`;
-  return order ? `Pour : ${order}` : "Choisis un quartier ou une rue.";
+
+function lineOf(mode: MayorMode, order: string | undefined, task: TaskWords | undefined): string {
+  if (mode === "off") return "Pas de maire : c'est toi qui décides.";
+  return order ?? task?.text ?? (mode === "auto" ? "Il regarde ce qu'il faut faire." : "Il cherche un conseil à te donner.");
+}
+function nextOf(mode: MayorMode, order: boolean, task: TaskWords | undefined): string {
+  if (mode === "off") return "Choisis Conseil ou Automatique pour l'appeler.";
+  return order ? "" : task?.why ?? (mode === "auto" ? "Il a son propre sac et ses propres mains." : "Tu joues, il te dit quoi faire ensuite.");
+}
+
+/** The aide of the simulations and of the games of before. */
+function aideLine(m: MayorState | undefined, rules: Rules): string {
+  if (!m || m.mode === "off") return lineOf("off", undefined, undefined);
+  if (m.job && DOES[m.phase]) return `${DOES[m.phase]} : ${what(rules, m.job)}.`;
+  if (m.phase === "think") return "Il regarde où passer.";
+  if (m.rest) return m.rest === "size" ? "La ville a atteint sa taille." : "Il ne trouve plus de place pour agrandir la ville.";
+  if (m.lost) return m.why ? `Ton dernier ordre ne se fait pas : ${m.why.replace(/\.$/, "")}.` : "Il n'a pas trouvé de place pour ton dernier ordre.";
+  return m.phase === "home" ? "Il revient au totem." : m.mode === "orders" ? "Il attend tes ordres." : "Il se met au travail.";
 }
 
 const familyOf = (build: string): QuarterFamily =>
@@ -114,11 +138,3 @@ function smallest(stand: Placed[]): Placed[] {
   return [...by.values()];
 }
 const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
-
-/** The stakes that stand: planted, and not yet reached by the road, nor taken by the quarter. */
-export function stakesOf(s: GameState, job: Job | undefined): Point[] {
-  if (!job) return [];
-  const w = job.road === undefined ? undefined : roadWorkOf(s, job.road), road = job.quarter?.corners.length ?? 0;
-  const share = w ? w.at * 2 / w.tiles.length : job.ordered ? 1 : 0, n = job.stakes.length - road, many = job.roads.length || 1, gone = (Math.max(0, job.ordered - 1) + share) / many;
-  return job.stakes.filter((_, i) => i < job.planted && (i >= n ? job.id === undefined : (i + 0.5) / n > gone));
-}

@@ -7,6 +7,7 @@ import { clockOf } from "./clock.ts";
 import { type Ctx, random } from "../ctx.ts";
 import { centerOf } from "../roads/graph.ts";
 import { headsOf, PAIR } from "../work/herds.ts";
+import { bodies } from "../cityMayor/bodies.ts";
 import { buildOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Rules } from "../types.ts";
 
@@ -19,7 +20,7 @@ const CHANCE = 0.35, WARNING = 2, FENCE = 4, PLAYER = 8;
 export function guarded(s: GameState, rules: Rules, pen: Placed): boolean {
   const mid = centerOf(pen);
   const near = (x: number, y: number, r: number) => Math.hypot(x - mid.x, y - mid.y) <= r;
-  if (s.player && near(s.player.x, s.player.y, PLAYER)) return true;
+  if (bodies(s).some((at) => near(at.x, at.y, PLAYER))) return true;
   return s.placed.some((p) => {
     if (!p.built || p === pen) return false;
     const def = buildOf(rules, p.build), at = centerOf(p);

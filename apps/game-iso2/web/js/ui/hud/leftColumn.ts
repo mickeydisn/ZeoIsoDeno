@@ -1,11 +1,13 @@
 /// <reference lib="dom" />
-/** The left column of the play screen: the performance line, "À faire", the alerts, the visitor's offer, the help. */
+/** The left column of the play screen: the performance line, "À faire", the mayor, the alerts, the visitor's offer, the help. */
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Say } from "../types.ts";
 import { AlertsBlock } from "./alertsBlock.ts";
 import { Folds } from "./block.ts";
+import { MayorBlock } from "./mayorBlock.ts";
+import type { MayorAsks } from "../town/mayorTask.ts";
 import { HelpBlock } from "./helpBlock.ts";
 import { OfferBlock } from "./offerBlock.ts";
 import { PerfBlock } from "./perfBlock.ts";
@@ -21,6 +23,8 @@ export interface ColumnAsks {
   decline(n: number): void;
   /** "Donner" or "Non" to what the town asks. */
   give?(yes: boolean): void;
+  /** The mayor: his orders, the camera, his picture. */
+  mayor: MayorAsks & { portrait(): string | null };
 }
 
 /** The shared views of the page whose content this column draws. */
@@ -32,6 +36,7 @@ export interface ColumnSources {
 export class LeftColumn {
   private folds = new Folds();
   private todo: TodoBlock;
+  private mayor: MayorBlock;
   private offer: OfferBlock;
   private alerts: AlertsBlock;
   private help = new HelpBlock(this.folds);
@@ -39,13 +44,14 @@ export class LeftColumn {
 
   constructor(say: Say, asks: ColumnAsks) {
     this.todo = new TodoBlock(say, this.folds, (yes) => asks.give?.(yes));
+    this.mayor = new MayorBlock(this.folds, asks.mayor, () => asks.mayor.portrait());
     this.offer = new OfferBlock((n) => asks.decline(n));
     this.alerts = new AlertsBlock(say, this.folds, (id) => asks.goTo(id), (ids) => asks.send(ids), () => asks.all());
   }
 
   /** The blocks, from the top: each is a box of its own, that no mark over the map may cover. */
   get blocks(): HTMLElement[] {
-    return [this.perf.root, this.todo.root, this.alerts.root, this.offer.root, this.help.root];
+    return [this.perf.root, this.todo.root, this.mayor.root, this.alerts.root, this.offer.root, this.help.root];
   }
 
   /** Where the outing of the moment stands, in "À faire". */
@@ -67,6 +73,7 @@ export class LeftColumn {
   /** At the pace of the slow panels. */
   update(s: GameState, rules: Rules): void {
     this.todo.update(s, rules);
+    this.mayor.update(s, rules);
     this.offer.update(s, rules);
     this.alerts.update(s, rules);
     this.help.update();

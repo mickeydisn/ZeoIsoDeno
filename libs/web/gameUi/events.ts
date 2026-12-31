@@ -24,6 +24,8 @@ export type UiEvents = {
   "zeoiso-pause": undefined;
   /** Game keys, the key of the help -> menus/shell.ts: open the settings (on "Touches"). */
   "zeoiso-settings": "touches" | undefined;
+  /** The mayor's card and tab, the line shown while he is followed -> play/gameIso.ts: the camera stays on him, or comes back. */
+  "zeoiso-mayor-follow": boolean;
   /** No sender today; play/screen/pageScreen.ts listens: toggle the town window. */
   "zeoiso-town": undefined;
 };

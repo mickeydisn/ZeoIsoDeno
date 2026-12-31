@@ -4,7 +4,7 @@ import type { Citizen, GameState, Stack } from "../types.ts";
 type Put = (item: string, n: number) => void;
 const each = (put: Put, list?: readonly Stack[]) => list?.forEach((x) => put(x.id, x.n));
 
-/** Carried by people, robots, trains, belts, arms, trade trips and docks, and the player's bag. */
+/** Carried by people, robots, trains, belts, arms, trade trips and docks, and the bags of the player and of the mayor. */
 export function eachMoving(s: GameState, put: Put): void {
   const carriers: readonly Citizen[] = s.robots ? [...s.citizens, ...s.robots] : s.citizens;
   for (const z of carriers) if (z.carry) put(z.carry.id, z.carry.n);
@@ -16,6 +16,7 @@ export function eachMoving(s: GameState, put: Put): void {
     for (const r of p.trade ?? []) for (const t of r.trips ?? []) each(put, t.load);
   }
   each(put, s.inventory.slots);
+  each(put, s.mayor?.self?.bag.slots);
 }
 
 /** In the buildings: reserves, inputs, outputs, heaps, and what was brought to sites and orders. */

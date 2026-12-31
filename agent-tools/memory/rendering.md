@@ -26,6 +26,7 @@ How to measure: [measure-speed](../skills/measure-speed.md).
   33 ms every 3 s at dusk).
 - A cache keyed on an object remade each tick never hits: check that caches hit.
 - Lights and shadows are fixed to the world, not the screen, or they shake at each step.
+- A lamp carried by someone is the `beam` of its sprite; without `spread` it shines all round (the mayor's lantern).
 - Light and shadow masks: half size, empty borders cut, identical ones stored once. After redrawing buildings run
   `deno task lights`.
 - A kit whose JSON is rewritten with the same content is not redrawn by the server: POST `/api/config/build`

@@ -11,6 +11,8 @@ One mayor (`libs/engine/game/mayor/`, README there), several configs (`iso-confi
 in the game and in simulations. How it works: `documents/maire-structure.md`. What was tried:
 `documents/maire-memoire.md`. What the owner wants: [mayor](../memory/mayor.md).
 
+In the game he also advises: a new action of his needs its task in `cityMayor/task.ts` and its words (`mayor_do_*`, `mayor_why_*`).
+
 **Goal (owner, 31/12/2026): every game reaches age 7, without help.** Speed is reported, never optimised.
 `demand.spare` (margin of inhabitants) is always 10. No game rule, price or balance changes for the mayor's sake.
 

@@ -42,9 +42,9 @@ Deno.test("a model said to be in no game is named nowhere in the code of the gam
   assertEquals(PLACEABLES.map((p) => p.id).filter((id) => !use.models[id] && all.includes(`"${id}"`)), []);
 });
 
-Deno.test("Iso game 2: every trade, the astronaut and every animal", () => {
+Deno.test("Iso game 2: every trade, the astronaut, the mayor and every animal", () => {
   const ids = use.figures.filter((f) => f.game === "game-iso2").map((f) => f.id.slice(5)).sort();
-  assertEquals(ids, [...BEASTS.map((b) => `beast_${b}`), "vox_astronaut", ...TRADES.map((t) => `vox_${t}`)].sort());
+  assertEquals(ids, [...BEASTS.map((b) => `beast_${b}`), "vox_astronaut", "vox_mayor", ...TRADES.map((t) => `vox_${t}`)].sort());
 });
 
 Deno.test("the first map is the one the page opens", async () => {

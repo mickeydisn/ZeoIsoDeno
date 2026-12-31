@@ -18,8 +18,8 @@ export interface MayorPictures {
   city(s: GameState, rules: Rules): HTMLElement | null;
 }
 
-/** The scholar the scene shows as the mayor (play/people/mayorThings.ts), seen from the front. */
-const portrait = (): string | null => worldPicture([{ label: `${castLabel("man_none_f_stand").replace(/_none_/, "_scholar_")}_SW`, x: 0, y: 0 }]);
+/** The mayor of the scene (play/people/mayorThings.ts), seen from the front. */
+export const portrait = (): string | null => worldPicture([{ label: `${castLabel("man_mayor_m_stand")}_SW`, x: 0, y: 0 }]);
 
 /** Px of the view, and the tiles seen at least above and under the totem. */
 const WIDE = 900, HIGH = 380, NEAR = 24, ROUND = 8;

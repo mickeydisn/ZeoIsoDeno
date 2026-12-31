@@ -1,7 +1,10 @@
 /** The mayor read back from a save: what is not sound is dropped, and he then thinks again. Pure. */
 import { isNum, isObject } from "../../core/json.ts";
 import { PATH_ORDER } from "../roads/roads.ts";
-import type { PathKind, Point } from "../types/shared.ts";
+import type { PathKind, Point, Stack } from "../types/shared.ts";
+import type { Job as Craft } from "../types/state.ts";
+import type { MayorSelf } from "./self.ts";
+import { KINDS, type Task, type TaskKind } from "./task.ts";
 import { type Job, type MayorMode, type MayorOrder, type MayorState, MODES, newMayor, PHASES, type Phase, type Section, type Skipped, type Work } from "./types.ts";
 
 const WORKS: readonly Work[] = ["place", "widen", "spur", "street", "quarter"];
@@ -30,6 +33,24 @@ function savedOrder(v: unknown): MayorOrder[] {
   return v.do === "enlarge" && isNum(v.id) ? [{ do: "enlarge", id: v.id }] : [];
 }
 
+const stacks = (v: unknown): Stack[] => list(v).flatMap((e) => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0 ? [{ id: e.id, n: Math.floor(e.n) }] : []);
+
+/** His body and his bag: what he holds is of the game, it is lost no more than the player's. */
+function savedSelf(v: unknown): { self?: MayorSelf } {
+  if (!isObject(v) || !point(v.at) || !isObject(v.bag)) return {};
+  const queue: Craft[] = list(v.queue).flatMap((e) => isObject(e) && typeof e.recipe === "string" ? [{ recipe: e.recipe, t: isNum(e.t) ? e.t : 0, paid: stacks(e.paid), owed: stacks(e.owed) }] : []);
+  return { self: { at: { x: v.at.x, y: v.at.y }, bag: { size: isNum(v.bag.size) ? v.bag.size : 12, slots: stacks(v.bag.slots) }, queue, gesture: isNum(v.gesture) ? v.gesture : -1e9 } };
+}
+
+function savedTask(v: unknown): Task | undefined {
+  if (!isObject(v) || !KINDS.includes(v.do as TaskKind) || !isNum(v.n) || !isNum(v.was)) return undefined;
+  const text = (k: "what" | "item") => typeof v[k] === "string" ? { [k]: v[k] as string } : {}, r = v.reason;
+  const tiles = list(v.tiles).filter((k): k is string => typeof k === "string");
+  if ((v.do === "street" || v.do === "clearStreet" || v.do === "pave") && !tiles.length && v.tiles) return undefined;
+  const reason = isObject(r) && typeof r.topic === "string" ? { reason: { topic: r.topic, ...(typeof r.quest === "string" ? { quest: r.quest } : {}), ...(typeof r.item === "string" ? { item: r.item } : {}) } } : {};
+  return { do: v.do as TaskKind, n: v.n, was: v.was, ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}), ...(isNum(v.id) ? { id: v.id } : {}), ...text("what"), ...text("item"), ...(tiles.length ? { tiles } : {}), ...reason };
+}
+
 export function savedMayor(v: unknown): { mayor?: MayorState } {
   if (!isObject(v)) return {};
   const job = savedJob(v.job), ahead = list(v.ahead).map(savedSection).filter((e): e is Section => !!e), phase = PHASES.includes(v.phase as Phase) ? v.phase as Phase : "idle";
@@ -40,7 +61,9 @@ export function savedMayor(v: unknown): { mayor?: MayorState } {
       mode: MODES.includes(v.mode as MayorMode) ? v.mode as MayorMode : "off",
       ...(typeof v.config === "string" ? { config: v.config } : {}),
       ...(isObject(v.mind) && isObject(v.mind.daily) ? { mind: v.mind as unknown as MayorState["mind"] } : {}),
-      ...(v.taken === true ? { taken: true } : {}),
+      ...savedSelf(v.self),
+      ...(savedTask(v.task) ? { task: savedTask(v.task) } : {}),
+      ...(list(v.told).some(savedTask) ? { told: list(v.told).flatMap((t) => savedTask(t) ?? []) } : {}),
       ...(point(v.pull) ? { pull: { x: v.pull.x, y: v.pull.y } } : {}),
       ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}),
       // without its section, he thinks again

@@ -15,6 +15,10 @@ One mayor, named configs: `settings.mayors` of `mayor.json` (wishes, jobs, dutie
 `config.ts`; `new Mayor(config, hands)` (`mayor.ts`). Headless runs play them on the terms of a match (`forMatch`: the
 player's hands, the duties a config lacks lent by `builder`): `--mayor=<id>` of `longGame.ts` and `moments.ts`.
 In the game the config runs as written, in a thread: `think.ts`, fed and applied by `iso-game/page/mayorPlans.ts`.
+There he has a body, hands and a bag of his own (`cityMayor/self.ts`: an action with `who: "mayor"`); simulations have none, and play as before.
+When he advises, `think.ts` rehearses until his next task (`cityMayor/task.ts`, words in `cityMayor/advice.ts` and the
+`texts` of `mayor.json`) and nothing is done; a task is done when the state says so, whoever did it.
+On the map: `iso-game/page/mayorWalk.ts` (where he goes), `mayorBody.ts` (his steps).
 A new wish or job also gets its duty in `config.ts`. `orders` and `city` (`wish/city.ts`) are only had when named.
 
 ## Where to add

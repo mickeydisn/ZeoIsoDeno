@@ -1,6 +1,7 @@
 /** The land about a growing building and what the generator is asked: the forbidden tiles, the lane, the ask. */
 
 import { lampFirst, LAMPS_PUT } from "../quarters/lamps.ts";
+import { bodies } from "../cityMayor/bodies.ts";
 import { placedOf } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
 import { builtTiles, pathPoints } from "../sites/built.ts";
@@ -69,7 +70,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
   const built = builtTiles(s.placed), mine = new Set([id, ...s.placed.flatMap((q) => q.part?.of === id ? [q.id] : [])]);
   const taken = { has: (k: string) => !!built.get(k)?.some((o) => !mine.has(o)) };
   const rails = monoTaken(s);
-  const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
+  const village = villageKeep(s, rules), me = new Set(bodies(s).map((at) => tileKey(Math.floor(at.x), Math.floor(at.y))));
   // there is always a way to the door
   const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
   const ground = slope ?? landAsk(land, g, p), climbs = ground && tooSteep(ground, g.reach);
@@ -95,7 +96,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       if (edge && !digs && land?.ore?.(x, y)) why.push("ore");
       if (land?.water(x, y)) why.push("water");
       if (village(x, y) || land?.kept?.(x, y)) why.push("village");
-      if (k === me) why.push("player");
+      if (me.has(k)) why.push("player");
       if (land && !own.has(k) && steep(x, y)) why.push("steep");
       if (why.length) out.set(`${dx},${dy}`, why);
     }

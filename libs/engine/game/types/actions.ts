@@ -102,6 +102,8 @@ export type Action = { who?: "mayor" } & (
 
 export type GameEvent =
   | RoadEvent
+  /** What the mayor advised, or was at, is done (cityMayor/task.ts). */
+  | { type: "mayorTask" }
   | { type: "wolvesNear"; id: number }
   | { type: "wolvesCame"; id: number; lost: boolean }
   | { type: "beastsIn" | "beastBorn"; id: number; heads: number }

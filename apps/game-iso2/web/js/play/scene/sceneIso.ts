@@ -82,9 +82,15 @@ export class SceneIso extends SceneBase implements GameScene {
       view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}) });
       this.edits.changed = { hide: [], show: [], level: [] };
     }
-    view.player = this.mode === "free" ? undefined : "player";
+    if (this.following && !this.mayorSeen) this.follow(false);
+    view.player = this.mode === "free" ? undefined : this.following ? "mayor" : "player";
     view.update(dt, now);
     for (const work of this.works.splice(0)) work();
+  }
+
+  /** How much a bridge raises who is there. */
+  deckAt(x: number, y: number): number {
+    return this.underfoot.deck(x, y);
   }
 
   /** The page moves something itself, step by step: it must step often. */
@@ -100,7 +106,7 @@ export class SceneIso extends SceneBase implements GameScene {
     frame: () => {},
     sync: (s, rules) => this.landSync.sync(s, rules, this.busy),
     update: (dt, s, rules, me) => this.update(dt, s, rules, me),
-    events: (events, s, rules) => this.events(events, s, rules),
+    events: (events, s, rules, who) => this.events(events, s, rules, who),
     clear: () => {
       this.list.clear();
       this.effects.clear();
@@ -177,8 +183,8 @@ export class SceneIso extends SceneBase implements GameScene {
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.underfoot.deck(x, y), (p) => this.growings.walkable(p)));
     this.list.set("traders", this.traders.things(s, rules, now, [me, this.middle], (x, y) => this.underfoot.deck(x, y), this.gradedLand.view));
     this.list.set("tradeways", this.traders.paths(s, rules, this.tradeOf(), this.gradedLand.view));
-    this.list.set("mayor", this.mayor.things(s, rules, now, (x, y) => this.underfoot.deck(x, y)));
-    this.mayorDrive.step(dt, s, rules, this.gradedLand, this.speed());
+    this.mayorDrive.step(s, rules, this.gradedLand, this.speed());
+    this.list.set("mayor", this.mayor.things(s, this.mayorDrive.walk.body, now, (p) => this.underfoot.deck(p.x, p.y)));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
@@ -205,7 +211,7 @@ export class SceneIso extends SceneBase implements GameScene {
     this.list.set("smoke", smokeThings(s, rules));
   }
 
-  private events(events: GameEvent[], s: GameState, rules: Rules): void {
+  private events(events: GameEvent[], s: GameState, rules: Rules, who?: "mayor"): void {
     for (const e of events) {
       if (e.type === "growReady") {
         const game = s.seed, seen = this.choice.reply(e.id, e.ask);
@@ -223,7 +229,7 @@ export class SceneIso extends SceneBase implements GameScene {
       if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
       // the rocket left: the pad is drawn without it at once
       if (e.type === "launched") this.slow = 0;
-      if (e.type === "gesture") this.body.gathers(e, s, rules);
+      if (e.type === "gesture") who ? this.effects.puff("leaves", e.x, e.y) : this.body.gathers(e, s, rules);
     }
   }
 
@@ -256,7 +262,7 @@ export class SceneIso extends SceneBase implements GameScene {
 
   /** The areas known round the player: asked again when one is found or when he goes into another. */
   private explore(key: string, seen: (x: number, y: number) => boolean): void {
-    const { pos } = this.walk, cx = Math.floor(pos.x / AREA) - AREAS, cy = Math.floor(pos.y / AREA) - AREAS;
+    const pos = this.eye, cx = Math.floor(pos.x / AREA) - AREAS, cy = Math.floor(pos.y / AREA) - AREAS;
     if (this.fogKey === (this.fogKey = `${key} ${cx},${cy}`)) return;
     this.shown = { ...this.shown, explored: explored(cx, cy, seen) };
   }

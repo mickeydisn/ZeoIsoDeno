@@ -13,8 +13,8 @@ Le joueur choisit, ville par ville, et peut changer quand il veut.
 | Mode | Qui décide | Ce qui se passe |
 |---|---|---|
 | **Sans maire** | le joueur | Il trace, pose et agrandit tout lui-même. |
-| **Sur ordre** | le joueur donne les ordres, le maire les exécute | Étendre la ville, créer un quartier, orienter la ville. Le maire trouve la place, trace les rues et aplatit le terrain. |
-| **Automatique** | le maire | La ville grandit seule, jusqu'à une certaine taille. Le joueur peut toujours l'orienter. |
+| **Conseil** | le joueur | Le maire dit quoi faire ensuite et pourquoi, va sur place et attend. Le joueur le fait, ou le lui demande (« Fais-le »). Il peut aussi lui demander d'étendre la ville, de créer un quartier ou de l'orienter. |
+| **Automatique** | le maire | La ville grandit seule. Le joueur peut toujours l'orienter. |
 
 Les ordres se débloquent avec les âges et les recherches : on ne peut demander que ce qu'on sait déjà bâtir.
 

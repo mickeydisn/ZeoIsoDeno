@@ -83,7 +83,7 @@ function ordered(k: Knowledge, want: MayorOrder): Act | null {
 }
 
 export function* orders({ k }: Round): Generator<Wish> {
-  const m = k.p.s.mayor, want = m?.mode === "orders" ? m.orders[0] : undefined;
+  const m = k.p.s.mayor, want = m && m.mode !== "auto" ? m.orders[0] : undefined;
   if (want) yield { topic: "city", why: "order", worth: ORDERED, act: () => ordered(k, want) };
 }
 

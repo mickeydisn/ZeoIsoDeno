@@ -1,7 +1,8 @@
 /** The researches: the one that runs, the line of the next ones, the lessons, and what a research gives. */
+import { mayorHolds, takeOne } from "../cityMayor/bodies.ts";
 import { finite, placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { count, remove, resize } from "../goods/inventory.ts";
+import { count, resize } from "../goods/inventory.ts";
 import { buildOf, nameOf, openBuilds, standsAs, unlockOf, lessonColour } from "../rules/lookup.ts";
 import { used } from "../goods/stats.ts";
 import { stagesDone } from "../goals/monuments.ts";
@@ -46,7 +47,7 @@ export function researchStatus(s: GameState, rules: Rules) {
   const next = lessonColour(u, r);
   const need = u.cost.reduce((n, st) => n + st.n, 0);
   const fed = u.cost.reduce((n, st) => n + Math.min(st.n, r.fed[st.id] ?? 0), 0);
-  const waiting = next && count(s.inventory, next.id) < 1 && !teachingSchools(s, rules).some((p) => amountOf(p.input, next.id) >= 1)
+  const waiting = next && count(s.inventory, next.id) + mayorHolds(s, next.id) < 1 && !teachingSchools(s, rules).some((p) => amountOf(p.input, next.id) >= 1)
     ? { code: "research_wait", vars: { item: nameOf(rules, next.id), n: fed, need } }
     : null;
   return { unlock: u.id, fed, need, waiting };
@@ -269,7 +270,7 @@ export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number 
   return u.cost.reduce((sum, c) => {
     const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + paceFactor(s, rules, p) * crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     // nobody holds the colour yet: the player will teach it
-    const bag = !taught || count(s.inventory, c.id) >= 1;
+    const bag = !taught || count(s.inventory, c.id) + mayorHolds(s, c.id) >= 1;
     return sum + c.n / ((bag ? researchFactor(s, rules) / rules.settings.teachSeconds : 0) + taught);
   }, 0);
 }
@@ -303,7 +304,7 @@ export function stepResearch(c: Ctx, dt: number) {
     const col = lessonColour(u, r);
     if (!col) break;
     const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
-    const bag = count(s.inventory, col.id) >= 1;
+    const bag = count(s.inventory, col.id) + mayorHolds(s, col.id) >= 1;
     const rate = (bag ? researchFactor(s, rules) / teach : 0) + schools.reduce((n, p) => n + paceFactor(s, rules, p) * crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     if (rate <= 0) break; // the colour is missing: the lesson stops
     const toNext = (1 - r.acc) / rate;
@@ -316,7 +317,7 @@ export function stepResearch(c: Ctx, dt: number) {
     // the vial comes from a school first (the fullest), else from the bag
     const from = [...schools].sort((a, b) => amountOf(b.input, col.id) - amountOf(a.input, col.id) || a.id - b.id)[0];
     if (from) from.input = from.input.map((x) => x.id === col.id ? { id: x.id, n: x.n - 1 } : x).filter((x) => x.n > 0);
-    else s.inventory = remove(s.inventory, col.id, 1)!;
+    else takeOne(s, col.id);
     used(c, col.id, 1, from?.id);
     r.fed[col.id] = (r.fed[col.id] ?? 0) + 1;
   }

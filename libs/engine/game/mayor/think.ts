@@ -1,12 +1,12 @@
 /**
  * The mayor in a thread of its own: it is given the game, rehearses on it what he does next, and tells the actions with
- * the game seconds they come after. A mayor with his own hands only answers the question of the rules. Pure.
+ * the game seconds they come after, and the tasks they make (../cityMayor/task.ts). When he only advises, he rehearses
+ * with the player's own bag until he comes to a task: nothing of it is done. Pure.
  */
-import { handsOf } from "../cityMayor/hands.ts";
-import { choose } from "../cityMayor/plan/decide.ts";
-import { cityNow } from "../cityMayor/plan/ground.ts";
-import { AIDE } from "../cityMayor/types.ts";
-import type { Action, GameEvent, GameState, Point, Rules } from "../types.ts";
+import { seenBy } from "../cityMayor/self.ts";
+import { sameTask, SMALL, type Task, taskDone, taskOf } from "../cityMayor/task.ts";
+import { reduce } from "../state.ts";
+import type { Action, GameEvent, GameState, Rules } from "../types.ts";
 import { idlePeople } from "./act/idle.ts";
 import { CopyHands } from "./act/port.ts";
 import type { Steps } from "./act/steps.ts";
@@ -15,12 +15,22 @@ import type { Mind } from "./brain.ts";
 import { Mayor, mayorConfig } from "./mayor.ts";
 import type { Sight } from "./see/sight.ts";
 
-/** Game seconds rehearsed for one answer. */
-const AHEAD = 10;
+/** Game seconds rehearsed for one answer; for an advice, those looked ahead at most, and the real time it may take (ms). */
+const AHEAD = 10, FAR = 240, PATIENCE = 8000;
+
+/** What his own hands do: all he does beside the one thing he is asked for. */
+const GESTURES: ReadonlySet<Action["type"]> = new Set(["move", "harvest", "craft", "cancel", "take", "deposit", "siteBring", "riseBring", "work", "equip", "stock"]);
+
+/** A street is laid piece by piece: one task for all that comes within `MORE` seconds. */
+const PIECES: ReadonlySet<Task["do"]> = new Set(["street", "clearStreet", "pave"]), MORE = 3;
+
+type Asked = Omit<Task, "was">;
 
 export interface Timed {
   after: number;
   action: Action;
+  /** The task that begins with this action. */
+  task?: Asked;
 }
 
 export interface Thought {
@@ -30,16 +40,63 @@ export interface Thought {
   mind?: Mind;
   /** What he lacked at his last decision, in words. */
   lack: string;
+  /** What he advises; null: nothing for now. */
+  advice?: Asked | null;
 }
 
 class Rehearsal extends CopyHands {
   override answer!: CopyHands["answer"];
   log: Timed[] = [];
   now = 0;
+  /** The first task he came to; his gestures by hand put together, and the first step not yet told as a task. */
+  first?: Asked;
+  firstBy: Action[] = [];
+  /** Another task came after it. */
+  second = false;
+  small = new Map<string, Asked>();
+  private from = 0;
+
+  begin(): void {
+    this.log = [], this.now = 0, this.from = 0, this.first = undefined, this.firstBy = [], this.second = false;
+    this.small.clear();
+  }
 
   protected override sent(action: Action, events: GameEvent[], before: GameState): void {
     // the time goes by in the page too, which answers its growing buildings itself; a refusal changes nothing
-    if (action.type !== "tick" && action.type !== "grown" && !(this.s === before && events.some((e) => e.type === "refused"))) this.log.push({ after: this.now, action });
+    if (action.type === "tick" || action.type === "grown" || this.s === before && events.some((e) => e.type === "refused")) return;
+    this.log.push({ after: this.now, action });
+    if (action.type === "move" || events.some((e) => e.type === "refused")) return;
+    const found = taskOf(action, events, before, this.rules);
+    if (!found) return;
+    // the game lays the tiles it can, and says nothing of the others
+    const tiles = found.tiles?.filter((k) => k in this.s.paths === (found.do !== "clearStreet"));
+    if (tiles && !tiles.length) return;
+    const task = { ...found, ...(tiles ? { tiles, n: Math.ceil(tiles.length * 0.8) } : {}), ...(this.reason ? { reason: this.reason } : {}) };
+    if (SMALL.has(task.do)) {
+      const key = `${task.do} ${task.what ?? task.item ?? task.id}`, had = this.small.get(key);
+      if (had) had.n += task.do === "help" ? 0 : task.n;
+      else this.small.set(key, task);
+      return;
+    }
+    if (!this.first) this.first = task, this.firstBy = [action];
+    else if (!this.second && PIECES.has(task.do) && task.do === this.first.do && task.item === this.first.item) {
+      const all = [...new Set([...this.first.tiles ?? [], ...task.tiles ?? []])];
+      this.first = { ...this.first, n: Math.ceil(all.length * 0.8), tiles: all }, this.firstBy.push(action);
+    } else this.second = true;
+    this.log[this.from].task = task;
+    this.from = this.log.length;
+  }
+
+  /** What his gestures come to, when no larger task is seen after them: the longest. */
+  get byHand(): Asked | undefined {
+    return [...this.small.values()].sort((a, b) => b.n - a.n)[0];
+  }
+
+  /** The steps, those of the end told as the task they make by hand. */
+  told(): Timed[] {
+    const last = this.log[this.from];
+    if (last && this.byHand) last.task = this.byHand;
+    return this.log;
   }
 }
 
@@ -50,52 +107,100 @@ export class Thinker {
   private left = 0;
   private lack = "";
   private known?: Set<string>;
+  /** What he last advised, and the actions that do it. */
+  private advised?: { task: Asked; actions: Action[] };
 
-  /** `world`: asked once, for a mayor with the player's hands; `look`: the view of the game for a state. */
+  /** `world`: asked for each pair of hands; `look`: the view of the game for a state. */
   constructor(private rules: Rules, private id: string, private world: (s: GameState) => Sight, private look: (s: GameState) => Sight["view"], private grow: CopyHands["answer"]) {}
 
-  /** `pos`: where the player's character stands; `fresh`: what was in mind is dropped, the game is not as it was thought. */
-  think(s: GameState, pos: Point, fresh: boolean): Thought {
+  /** `fresh`: what was in mind is dropped, the game is not as it was thought. */
+  think(s: GameState, fresh: boolean): Thought {
     loadHabits(this.rules);
     // an older save may hold buildings the rules have no more: the mayor does not see them
     this.known ??= new Set(this.rules.builds.map((b) => b.id));
     if (s.placed.some((p) => !this.known!.has(p.build))) s = { ...s, placed: s.placed.filter((p) => this.known!.has(p.build)) };
     const m = s.mayor, view = this.look(s);
-    if (!m || m.mode === "off" || (m.config ?? AIDE) !== this.id) return { steps: [], span: 0, lack: "" };
-    if (handsOf(m, this.rules) === "own") {
-      const ask = m.asked ? cityNow(s, this.rules, view) : null;
-      return { steps: ask ? [{ after: 0, action: { type: "mayorPlan", n: m.asks, sections: choose(ask, m.skipped) } }] : [], span: 0, lack: "" };
+    if (!m || m.mode === "off" || m.config !== this.id) return { steps: [], span: 0, lack: "" };
+    if (m.mode === "advice" && !m.doing && !m.orders.length) return this.advise(s, view);
+    const at = seenBy(s);
+    if (!this.hands) [this.hands, this.mayor] = this.make(at, view, m.mind);
+    const p = this.hands, mayor = this.mayor!, wanted = m.doing ? m.task : undefined, ordered = !m.doing && m.orders.length > 0;
+    p.world.view = view;
+    p.s = at;
+    if (wanted) {
+      const steps = this.atOnce(at, view, wanted);
+      if (steps) return { steps, span: 0, lack: "" };
     }
-    if (!this.hands) {
-      this.hands = new Rehearsal(this.rules, { ...this.world(s), view }, s);
-      this.hands.answer = this.grow;
-      this.mayor = new Mayor(mayorConfig(this.rules, this.id), this.hands);
-      if (m.mind) this.mayor.mind = m.mind;
+    if (fresh || !this.life) this.life = this.living(p, mayor), this.left = 0, p.pos = { ...p.s.player ?? p.pos };
+    p.begin();
+    // (asked for one thing only, he does no more)
+    const over = () => ordered && !p.s.mayor!.orders.length || !!wanted && taskDone(p.s, this.rules, wanted);
+    this.live(p, () => p.now >= AHEAD || over());
+    const steps = p.told();
+    // asked for one thing, he changes nothing else in the town
+    return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack };
+  }
+
+  /** What he advised, by the actions he saw it in: no other when the town takes them as they are. */
+  private atOnce(s: GameState, view: Sight["view"], wanted: Task): Timed[] | null {
+    const { advised } = this, { at } = wanted;
+    this.advised = undefined;
+    if (!advised || !sameTask(wanted, advised.task) || advised.actions.some((a) => GESTURES.has(a.type))) return null;
+    let next = at ? { ...s, player: at } : s;
+    for (const action of advised.actions) {
+      const { state, events } = reduce(next, { ...action, who: "mayor" }, this.rules, view);
+      if (events.some((e) => e.type === "refused")) return null;
+      next = state;
     }
-    const p = this.hands;
-    this.hands.world.view = view;
-    p.s = s;
-    if (fresh || !this.life) this.life = this.living(), this.left = 0, p.pos = { ...pos };
-    p.log = [], p.now = 0;
-    // (a mayor on orders with none waiting does nothing)
-    for (let turns = 0; p.now < AHEAD && turns < 200 && !(p.s.mayor!.mode === "orders" && !p.s.mayor!.orders.length); turns++) {
+    return [...at ? [{ after: 0, action: { type: "move" as const, ...at } }] : [], ...advised.actions.map((action) => ({ after: 0, action }))];
+  }
+
+  /** What he would do next, rehearsed with hands of the moment: neither the town nor what he knows is changed by it. */
+  private advise(s: GameState, view: Sight["view"]): Thought {
+    const { self, ...mayor } = s.mayor!, own = { ...s, mayor }, from = performance.now();
+    const [p, mind] = this.make(own, view, mayor.mind && structuredClone(mayor.mind));
+    p.pos = { ...s.player ?? self?.at ?? p.pos };
+    this.life = this.living(p, mind), this.left = 0;
+    p.begin();
+    // the land is explored first, a piece each second: that is no advice, and is kept
+    this.live(p, () => !!p.s.atlas);
+    const start = p.now;
+    this.live(p, () => !!p.first || p.now - start >= FAR || performance.now() - from > PATIENCE);
+    const steps = p.log.filter((x) => x.action.type === "atlas").slice(0, 1).map((x) => ({ after: 0, action: x.action }));
+    const found = p.now;
+    if (p.first && PIECES.has(p.first.do)) this.live(p, () => p.second || p.now - found >= MORE || performance.now() - from > PATIENCE / 2);
+    this.life = undefined;
+    this.advised = p.first && { task: p.first, actions: p.firstBy };
+    return { steps, span: 0, lack: this.lack, advice: p.first ?? p.byHand ?? null };
+  }
+
+  private make(s: GameState, view: Sight["view"], mind?: Mind): [Rehearsal, Mayor] {
+    const hands = new Rehearsal(this.rules, { ...this.world(s), view }, s);
+    hands.answer = this.grow;
+    const mayor = new Mayor(mayorConfig(this.rules, this.id), hands);
+    if (mind) mayor.mind = mind;
+    return [hands, mayor];
+  }
+
+  /** Lets him live until `over`. */
+  private live(p: Rehearsal, over: () => boolean): void {
+    for (let turns = 0; !over() && turns < 200; turns++) {
       if (this.left <= 1e-9) {
-        const step = this.life.next();
+        const step = this.life!.next();
         this.left = step.done ? 0 : step.value;
       }
-      while (this.left > 1e-9 && p.now < AHEAD) {
+      while (this.left > 1e-9 && !over()) {
         const dt = Math.min(1, this.left);
         const events = p.send({ type: "tick", dt });
         p.seen?.(p.s, events);
         this.left -= dt, p.now += dt, turns = 0;
       }
     }
-    return { steps: p.log, span: p.now, mind: this.mayor!.mind, lack: this.lack };
   }
 
-  private *living(): Steps {
-    const p = this.hands!, mayor = this.mayor!;
+  private *living(p: Rehearsal, mayor: Mayor): Steps {
     for (;;) {
+      p.reason = { topic: "idle" };
       yield* idlePeople(p, !mayor.crowded());
       const before = p.s.time;
       this.lack = yield* mayor.step();

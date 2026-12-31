@@ -53,7 +53,7 @@ function deed(a: Action, before: GameState): [type: string, what: string, n: num
       return [a.type, `${at}>${a.into}`, 1];
     case "mayor": {
       const what = a.order?.do ?? a.mode ?? (a.pull !== undefined ? "pull" : a.drop !== undefined ? "drop" : null);
-      return what === null || a.taken ? null : [a.type, what, 1];
+      return what === null ? null : [a.type, what, 1];
     }
     case "craft":
       return [a.type, a.recipe, a.n ?? 1];

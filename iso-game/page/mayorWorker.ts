@@ -2,20 +2,20 @@
 /** The thread of the mayor: a land of its own, the same as the page's, and the thinker (libs/engine/game/mayor/think.ts). */
 import { Thinker } from "@iso-engine/game/mayor/think.ts";
 import { worldOf } from "@iso-engine/world/mayor/world.ts";
-import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { keptConfigs } from "@iso-engine/generator/building/keptConfigs.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { GameLand, type LandOptions } from "@iso-engine/generator/map/land.ts";
 import type { PlantFiles } from "@iso-engine/generator/map/plants/plants.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
-import { joinPart, type Part } from "./mayorPlans.ts";
+import { joinPart, type Part } from "./mayorParts.ts";
 
 type Message =
   | { type: "init"; config: string; rules: Rules; conf: MapConf; files: PlantFiles; opts: LandOptions }
   | { type: "begin" }
   | { type: "part"; part: Part }
-  | { type: "ask"; n: number; pos: Point; fresh: boolean };
+  | { type: "ask"; n: number; fresh: boolean };
 
 /** `sized`: how the page measures the towns of its land. */
 export function serveMayor(sized: (rules: Rules) => GameLand["townSize"]): void {
@@ -40,7 +40,7 @@ export function serveMayor(sized: (rules: Rules) => GameLand["townSize"]): void 
     if (data.type === "part") return joinPart(state, data.part);
     const start = performance.now();
     try {
-      self.postMessage({ ...thinker!.think(state as unknown as GameState, data.pos, data.fresh), n: data.n, ms: performance.now() - start });
+      self.postMessage({ ...thinker!.think(state as unknown as GameState, data.fresh), n: data.n, ms: performance.now() - start });
     } catch (e) {
       console.warn("Mayor:", e);
       self.postMessage({ n: data.n, ms: performance.now() - start, failed: String((e as Error)?.stack ?? e) });

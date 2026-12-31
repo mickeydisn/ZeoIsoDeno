@@ -150,7 +150,7 @@ export class StageIso implements GameStage {
   private frame = (now: number): void => {
     const dt = Math.min(0.1, (now - this.last) / 1000), from = performance.now();
     this.last = now;
-    const { camera } = this.client, eye = this.mode === "free" ? camera.view : this.scene.walk.pos;
+    const { camera } = this.client, eye = this.mode === "free" ? camera.view : this.scene.eye;
     // one chunk of land a picture: the walk never waits for one
     if (this.land().prepare(eye, REACH)) this.made++;
     else this.made = TOTAL;

@@ -70,6 +70,23 @@ export abstract class SceneBase {
   protected trainLines = new TrainLines();
 
   readonly walk: Walk;
+  /** The camera stays on the mayor, not on the player. */
+  following = false;
+  follow(on: boolean): boolean {
+    this.following = on && this.mayorSeen;
+    this.parts.view.camera.back();
+    return this.following;
+  }
+  protected get mayorSeen(): boolean {
+    const m = this.state()?.mayor;
+    return !!m?.self && m.mode !== "off";
+  }
+  /** Who the camera stays with: the land is made round him. */
+  get eye(): Point {
+    if (!this.following) return this.walk.pos;
+    const { x, y } = this.mayorDrive.walk.body.at(this.now());
+    return { x: x + this.shift, y: y + this.shift };
+  }
   protected list = new DrawList();
   protected effects = new Effects();
   protected totem = new TotemRise(this.effects);

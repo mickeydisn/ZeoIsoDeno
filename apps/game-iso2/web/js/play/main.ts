@@ -30,6 +30,9 @@ import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";
 import { canvasRatio, finerThan, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./speed/fineChoice.ts";
+import { listen } from "../../../../../libs/web/gameUi/events.ts";
+import { listenWheel } from "./hand/zoomInput.ts";
+import { Watch } from "../ui/hud/watch.ts";
 import { SkyChoice } from "./scene/skyChoice.ts";
 import { NiceEffects, SWITCH_KEY } from "./speed/niceEffects.ts";
 import { Curtain } from "./scene/curtain.ts";
@@ -54,13 +57,8 @@ function showError(e: unknown): void {
 
 /** The wheel zooms round the player, or at the mouse once the map was pulled; the middle button pulls the map. */
 function listenView(client: SceneClient): void {
-  const NOTCH = 100, STEP = 1.15;
   let pulled: { x: number; y: number } | null = null;
-  canvas.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    const r = canvas.getBoundingClientRect(), notches = Math.max(-3, Math.min(3, -(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) / NOTCH));
-    client.camera.zoomBy(STEP ** notches, { sx: e.clientX - r.left, sy: e.clientY - r.top });
-  }, { passive: false });
+  listenWheel(canvas, client);
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("pointerdown", (e) => e.button === 1 && (e.preventDefault(), pulled = { x: e.clientX, y: e.clientY }));
   document.addEventListener("pointermove", (e) => {
@@ -117,6 +115,22 @@ async function start(): Promise<void> {
   scene.sky = sky.now;
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();
+  // before the game: its keys come first
+  const watch = new Watch({
+    client,
+    game: () => jeu.session && jeu.rules ? { state: jeu.session.state, rules: jeu.rules } : null,
+    act: (a) => void jeu.act(a),
+    follow: (on) => {
+      if (on && scene.mode === "satellite") stage.sky();
+      if (on) scene.walk.release();
+      const there = scene.follow(on && scene.mode === "player");
+      client.camera.watch(there);
+      return there;
+    },
+    goes: () => scene.mayorDrive.walk.body.goes,
+    // the launch and the title have the camera for themselves
+    followed: () => scene.following && scene.mode === "player" && !jeu.filming,
+  });
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
   const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...sky.rows(), ...fine.rows()], reset: () => effects.reset(), get keys() {
     return jeu.pageKeys();
@@ -180,6 +194,8 @@ async function start(): Promise<void> {
   const fromSky = button({ text: "Vue du ciel", icon: "view", key: keyName("ciel"), wide: true, press: () => (stage.sky(), fromSky.blur()) }), skyBox = h("div", { class: "sky ui", hidden: true }, fromSky);
   host.append(skyBox);
   setInterval(() => (skyBox.hidden = scene.mode === "free"), 250);
+  host.append(watch.root);
+  listen("zeoiso-mayor-follow", (on) => watch.set(on));
   document.addEventListener("keydown", (e) => {
     const back = scene.mode === "satellite" && e.code === FIXED_KEYS.close, sky = actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free";
     if (!back && !sky) return;

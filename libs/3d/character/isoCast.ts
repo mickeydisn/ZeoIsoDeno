@@ -1,7 +1,7 @@
 /**
  * The voxel cast of Iso game 2: the Voxel Rigger's figures and presets, turned
  * into the faces of the life sheets (libs/engine/asset/isoLife): the astronaut is
- * the player, one animal a trade the citizens. Facing +x, feet on the ground,
+ * the player, one animal a trade the citizens, one more the mayor (isoMayor.ts). Facing +x, feet on the ground,
  * a little over P high (scale.ts, castLabels.ts). Headless: no DOM, no camera of its own.
  */
 // @ts-types="npm:@types/three@0.128.0"
@@ -13,6 +13,7 @@ import { box, type Poly, PX_TILE } from "../../engine/asset/isoLife/solid.ts";
 import { CAST_TALLER, PLAYER_EDGE, VILLAGER_RIM } from "../../engine/registry/castLabels.ts";
 import { buildCharacter } from "./buildCharacter.ts";
 import { ROLE_COLORS } from "./constants.ts";
+import { dressMayor, lantern, MAYOR_ANIMAL, MAYOR_COLORS, raiseLantern } from "./isoMayor.ts";
 import { FR, loadRaw, resample } from "./pose.ts";
 import { buildPresets } from "./presets.ts";
 import { createSpecies, SPECIES } from "./species.ts";
@@ -31,6 +32,7 @@ const CAST_COLORS: Record<string, Record<string, string>> = {
   Badger: coat("#2c2c32", "#1e1e22", "#a9adb6", "#3a3a40", { muzzle: "#ffffff", orange: "#44444a", earIn: "#ffffff" }),
   // blue grey, lighter
   Wolf: coat("#9db4d0", "#647c9e", "#dbe6f4", "#7690b2", { orange: "#86a0c2", dark: "#46597a", glove: "#46597a", padD: "#46597a", tail: "#9db4d0", muzzle: "#eef3fa" }),
+  [MAYOR_ANIMAL]: MAYOR_COLORS,
 };
 /** One animal a trade: the trade is read from the animal. */
 export const TRADE_ANIMAL: Record<Trade, string> = {
@@ -51,6 +53,8 @@ export interface Gesture {
   bounce?: boolean;
   /** The preset's keys taken as a loop and sampled this many times (pose.ts). */
   smooth?: number;
+  /** The mayor's lantern held up in the right hand (isoMayor.ts). */
+  lantern?: boolean;
   /** The legs opened this much more: a longer stride. */
   open?: number;
 }
@@ -85,6 +89,14 @@ export const tradeGestures = (trade: Trade): Record<string, Gesture> => ({
   work: WORK[trade],
   sit: { preset: "Sit", frames: 1 },
 });
+/** The mayor's: the lantern in all of them; he carries a roll of plans, and works with a hammer in the other hand. */
+export const MAYOR_GESTURES: Record<string, Gesture> = Object.fromEntries(Object.entries({
+  stand: { preset: "Idle", frames: 1 },
+  walk: { preset: "Walk", frames: 6, smooth: 6, open: 1.2 },
+  carry: { preset: "Walk", frames: 6, smooth: 6, open: 1.2, tool: "scroll" },
+  work: { preset: "Dig", tool: "hammer" },
+  sit: { preset: "Sit", frames: 1 },
+} satisfies Record<string, Gesture>).map(([name, g]) => [name, { ...g, lantern: true }]));
 
 interface Figure {
   joints: Record<string, THREE.Group>;
@@ -113,6 +125,7 @@ function figure(species: string): Figure {
   }
   // the animals' grey pack is a block on their back
   rig.joints.pack.visible = false;
+  if (species === MAYOR_ANIMAL) dressMayor(rig.joints, rig.parts);
   const head = rig.joints.head, hips = rig.joints.hips;
   rig.parts.forEach((m, i) => {
     // a hair bigger each, so that faces in the same plane do not fight
@@ -166,7 +179,7 @@ function faces(world: THREE.Group): Poly[] {
     const size = (m.geometry as THREE.BoxGeometry).parameters;
     const color = (m.material as THREE.MeshLambertMaterial).color.getHex();
     // ears, antlers, tail and tools: not the body's height, nor what it stands on
-    const extra = /^(ear|tail|stick)/.test(m.parent?.name ?? "") || m.userData.role === "bone";
+    const extra = /^(ear|tail|stick)/.test(m.parent?.name ?? "") || m.userData.role === "bone" || !!m.userData.extra;
     for (const q of box([0, 0, 0], [size.width, size.height, size.depth], color)) {
       out.push({ ...q, extra, pts: q.pts.map((p) => v.set(p[0], p[1], p[2]).applyMatrix4(m.matrixWorld).toArray()) } as Poly);
     }
@@ -272,11 +285,15 @@ function props(f: Figure, g: Gesture): Poly[] {
     ];
   }
   if (g.tool === "scroll") {
-    const c = hand(f, "L");
+    // the mayor's right hand has the lantern: his plans are in the left
+    const c = hand(f, g.lantern ? "R" : "L");
     return [...box([c.x + 0.6, c.y + 0.6, c.z + 0.8], [4, 2.8, 0.6], 0xf4ead0), ...box([c.x + 0.6, c.y + 2.2, c.z + 0.8], [4.6, 0.7, 0.9], 0x9a3f2e)];
   }
   return [];
 }
+
+/** All that is in the hands. */
+const carried = (f: Figure, g: Gesture): Poly[] => [...props(f, g), ...(g.lantern ? lantern(hand(f, "L")) : [])];
 
 /** Arms forward, holding. */
 function hold(f: Figure): void {
@@ -298,6 +315,7 @@ function posed(species: string, g: Gesture, k: number, raw = false): Poly[] {
   const head = g.tool ? toolHead(f.stick, g.tool) : [];
   if (g.held) hold(f);
   if (!raw) upright(f);
+  if (g.lantern) raiseLantern(f.joints, g.preset === "Sit");
   f.world.updateMatrixWorld(true);
   if (!raw && !g.held && !g.crate) clearArms(f);
   if (!raw) {
@@ -307,7 +325,7 @@ function posed(species: string, g: Gesture, k: number, raw = false): Poly[] {
     if (tail.length && low(tail) < floor) lift(f, f.joints.tail1, () => on(f, "tail1", "tail2", "tail3"), floor, on(f, "hips", "waist", "chest", "hpL", "hpR"));
   }
   const out = faces(f.world);
-  out.push(...props(f, g));
+  out.push(...carried(f, g));
   for (const m of head) f.stick.remove(m), m.geometry.dispose();
   f.stick.rotation.set(0, 0, 0);
   return out;
@@ -348,7 +366,7 @@ export function castFaces(species: string, g: Gesture, k: number, body = false):
   const frame = posed(species, g, k), all = frame.filter((q) => !body || !extraOf(q));
   // a bouncing gesture is set down once for all its frames
   const floor = g.bounce ? Math.min(...Array.from({ length: g.frames ?? 4 }, (_, i) => lowest(posed(species, g, i)))) : lowest(frame);
-  return all.map((q) => ({ color: q.color, pts: q.pts.map((p): [number, number, number] => [p[2] * K, p[0] * K, (p[1] - floor) * K]) }));
+  return all.map((q) => ({ color: q.color, flat: q.flat, pts: q.pts.map((p): [number, number, number] => [p[2] * K, p[0] * K, (p[1] - floor) * K]) }));
 }
 
 /** Tiles covered in one turn of a gait: twice the widest step between the ankles (the planted foot does not slide). */
@@ -372,9 +390,11 @@ const anims = (who: string, species: string, gestures: Record<string, Gesture>):
     rim: who === "astronaut" ? PLAYER_EDGE : VILLAGER_RIM,
   }));
 
-/** The sheets of the cast: group `life_vox_<who>`. */
-export const CAST = ["astronaut", ...TRADES] as const;
+/** The sheets of the cast: group `life_vox_<who>`. The mayor is no trade: no citizen is one. */
+export const CAST = ["astronaut", ...TRADES, "mayor"] as const;
 
 export function castAnims(who: string): Anim[] {
-  return who === "astronaut" ? anims(who, PLAYER, PLAYER_GESTURES) : anims(who, TRADE_ANIMAL[who as Trade], tradeGestures(who as Trade));
+  if (who === "astronaut") return anims(who, PLAYER, PLAYER_GESTURES);
+  if (who === "mayor") return anims(who, MAYOR_ANIMAL, MAYOR_GESTURES);
+  return anims(who, TRADE_ANIMAL[who as Trade], tradeGestures(who as Trade));
 }

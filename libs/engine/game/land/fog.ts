@@ -3,6 +3,7 @@
  * around the camp, `ages[].reveal`), by the player (radius 1) or by a scout building.
  * A rules file with no `reveal` has no fog at all.
  */
+import { bodies } from "../cityMayor/bodies.ts";
 import { buildOf } from "../rules/lookup.ts";
 import type { GameState, Point, Rules } from "../types.ts";
 
@@ -31,7 +32,7 @@ function apart(a: Point, b: Point, size: number): number {
 
 /** The circles of sight that move or appear with the game (not the one of the age). */
 function watchers(s: GameState, rules: Rules): { at: Point; areas: number }[] {
-  const out = s.player ? [{ at: s.player, areas: 1 }] : [];
+  const out = bodies(s).map((at) => ({ at, areas: 1 }));
   for (const p of s.placed) {
     const scout = p.built ? buildOf(rules, p.build)?.scout : undefined;
     if (scout) out.push({ at: p, areas: scout.areas });

@@ -15,7 +15,7 @@
  "reglages": "Ce que le trieur laisse passer.",
  "betes": "Les bêtes du relais.",
  "apercu": "Le résumé de la ville.",
- "maire": "Le maire automatique et son style.",
+ "maire": "Le maire : sans, conseil ou automatique, sa tâche, ce qu'on lui demande.",
  "production": "Ce qui est produit et consommé par minute.",
  "villes": "Les autres villes.",
  "tools": "Les outils fabriqués.",

@@ -44,8 +44,6 @@ export class Walk {
   /** Quarter turns of the view: the keys follow the screen. */
   turn = 0;
   private keys = new Set<string>();
-  /** Led by somebody else in this frame (the mayor). */
-  private led = false;
   /** What is in the way, read once a frame. */
   private near: Solids = { discs: [], boxes: [] };
 
@@ -59,18 +57,6 @@ export class Walk {
     this.keys.clear();
   }
 
-  /** The player holds a key to walk. */
-  get steered(): boolean {
-    return ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].some((k) => this.keys.has(k));
-  }
-
-  /** One step of a walk that is not the player's: drawn as his. */
-  lead(x: number, y: number): void {
-    if (x !== this.pos.x || y !== this.pos.y) this.dir = dirOf(x - this.pos.x, y - this.pos.y);
-    this.place(x, y);
-    this.led = this.moving = true;
-  }
-
   place(x: number, y: number): void {
     this.pos.x = x;
     this.pos.y = y;
@@ -81,8 +67,7 @@ export class Walk {
     const k = this.keys, up = +(k.has("KeyW") || k.has("ArrowUp")) - +(k.has("KeyS") || k.has("ArrowDown"));
     const side = +(k.has("KeyD") || k.has("ArrowRight")) - +(k.has("KeyA") || k.has("ArrowLeft"));
     if (!this.moving) dt = Math.min(dt, FIRST);
-    this.moving = this.led && !up && !side;
-    this.led = false;
+    this.moving = false;
     if (!up && !side) return;
     this.running = k.has("ShiftLeft") || k.has("ShiftRight");
     // the screen's up is +x and +y together, its right +x and -y

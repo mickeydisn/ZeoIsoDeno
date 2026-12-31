@@ -6,9 +6,11 @@ import { loadHabits } from "../mayor/know/habits.ts";
 import { cancelRoad } from "../roads/works.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { answered } from "./day/act.ts";
-import { hallOf, quarterBuilds } from "./hall.ts";
+import { doorOf, hallOf, quarterBuilds } from "./hall.ts";
 import { TUNE } from "./tune.ts";
 import { handsOf } from "./hands.ts";
+import { newSelf, putAway } from "./self.ts";
+import { giveTask } from "./task.ts";
 import { AIDE, type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
 
 /** What he was doing stops there: what is laid and built stays. */
@@ -52,11 +54,19 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
   if (a.mode !== undefined && a.mode !== m.mode) {
     m.mode = a.mode, m.orders = [];
     leave(c, m);
-    delete m.taken;
+    delete m.doing, delete m.task;
+    if (a.mode === "off") putAway(c, m);
   }
-  if (a.taken) m.taken = true;
+  // in a player's game he has a body of his own: at the totem, or beside the player while there is none
+  if (def?.hands === "player" && m.mode !== "off" && !m.self) {
+    const hall = hallOf(s, c.rules);
+    m.self = newSelf(s, hall ? doorOf(hall) : s.player ? { x: s.player.x + 2, y: s.player.y } : s.home ?? { x: 0, y: 0 });
+  }
+  if (a.task !== undefined) giveTask(c, m, a.task);
+  if (a.doing) m.mode === "advice" && m.task && (m.doing = true);
+  else if (a.doing === false) delete m.doing;
   if (a.order) {
-    if (m.mode !== "orders" || m.orders.length >= TUNE.playerOrders.waiting) throw new Refusal("unknown");
+    if (m.mode !== "orders" && m.mode !== "advice" || m.orders.length >= TUNE.playerOrders.waiting) throw new Refusal("unknown");
     m.orders = [...m.orders, checked(c, a.order)];
     if (m.orders.length === 1) m.skipped = [];
     delete m.lost, delete m.why;

@@ -30,6 +30,8 @@ import { stepCitizens } from "../people/workers.ts";
 import { MAX_STEP } from "../people/walking.ts";
 import { stepWorld } from "../world.ts";
 import { stepMayor } from "../cityMayor/day/act.ts";
+import { stepSelf } from "../cityMayor/self.ts";
+import { stepTask } from "../cityMayor/task.ts";
 import type { Point } from "../types.ts";
 import { stepQueue } from "./craft.ts";
 
@@ -55,6 +57,7 @@ export function tick(c: Ctx, dt: number) {
       }
     }
     stepQueue(c, step);
+    stepSelf(c, step);
     stepCity(c, step); // the rank, the city's lessons and orders
     stepResearch(c, step);
     stepMeal(c);
@@ -79,7 +82,7 @@ export function tick(c: Ctx, dt: number) {
     stepGrow(c, step);
     stepWorld(c, step); // World systems
     if (s.roadWorks) stepRoadWorks(c, step);
-    if (s.mayor) stepMayor(c, step); // after the works: he hears that his road is done
+    if (s.mayor) stepMayor(c, step), stepTask(c); // after the works: he hears that his road is done
     stepHistory(c);
     prune(s, rules);
     pruneFlow(s, rules);

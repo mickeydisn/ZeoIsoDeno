@@ -1,12 +1,13 @@
 /** The voxel cast: every label the game asks has its picture, the figures stand P high on the ground. */
 import { assert, assertEquals } from "@std/assert";
-import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures } from "../../../libs/3d/character/isoCast.ts";
+import { castFaces, castAnims, CAST, CAST_CELL, clashes, type Gesture, PLAYER, PLAYER_GESTURES, strideOf, TRADE_ANIMAL, tradeGestures, MAYOR_GESTURES } from "../../../libs/3d/character/isoCast.ts";
 import { TRADES } from "../../../libs/engine/asset/isoLife/living/people.ts";
 import { P } from "../../../libs/engine/asset/isoLife/scale.ts";
 import { headingOf, renderCell } from "../../../libs/engine/asset/isoLife/sheet.ts";
 import { castLabel, playerRim, VILLAGER_RIM, WALK } from "../web/js/play/people/cast.ts";
 import { resample } from "../../../libs/3d/character/pose.ts";
 import { CAST_TALLER, PLAYER_EDGE } from "../../../libs/engine/registry/castLabels.ts";
+import { MAYOR_ANIMAL } from "../../../libs/3d/character/isoMayor.ts";
 import type { Pose } from "../../../libs/3d/character/types.ts";
 
 const conf = async (group: string): Promise<{ images: { label: string; row: number; frames: number }[] }> =>
@@ -21,14 +22,14 @@ Deno.test("every label the game asks is in a sheet of the voxel cast, 8 rows eac
   }
   const asked = [
     ...["stand", "walk", "gather", "chop", "mine", "build"].map((g) => `man_astronaut_${g}`),
-    ...TRADES.flatMap((t) => ["f", "m"].flatMap((s) => ["stand", "walk", "carry", "work", "sit"].map((g) => `man_${t}_${s}_${g}`))),
+    ...[...TRADES, "mayor"].flatMap((t) => ["f", "m"].flatMap((s) => ["stand", "walk", "carry", "work", "sit"].map((g) => `man_${t}_${s}_${g}`))),
   ];
   for (const label of asked) assert(found.has(castLabel(label)), label);
   for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : /_(walk|carry)$/.test(label) ? 6 : 4, label);
 });
 
 Deno.test("the player and the animals stand a little over P high, feet on the ground", () => {
-  for (const [species, g] of [[PLAYER, PLAYER_GESTURES.stand], ...TRADES.map((t) => [TRADE_ANIMAL[t], tradeGestures(t).stand] as const)] as const) {
+  for (const [species, g] of [[PLAYER, PLAYER_GESTURES.stand], ...TRADES.map((t) => [TRADE_ANIMAL[t], tradeGestures(t).stand] as const), [MAYOR_ANIMAL, MAYOR_GESTURES.stand] as const] as const) {
     const zs = castFaces(species, g, 0, true).flatMap((q) => q.pts.map((p) => p[2]));
     assert(Math.abs(Math.min(...zs)) < 0.01, `${species} floor ${Math.min(...zs)}`);
     assert(Math.abs(Math.max(...zs) / (P + CAST_TALLER) - 1) < 0.1, `${species} ${Math.max(...zs)}`);
@@ -54,6 +55,7 @@ Deno.test("no frame of the cast is cut by its cell, in any direction", () => {
 
 Deno.test("the walk's stride is the one of the figure", () => {
   for (const t of TRADES) assert(Math.abs(strideOf(TRADE_ANIMAL[t], tradeGestures(t).walk) - WALK.stride) < 0.01, t);
+  assert(Math.abs(strideOf(MAYOR_ANIMAL, MAYOR_GESTURES.walk) - WALK.stride) < 0.01, "mayor");
 });
 
 Deno.test("the game's man_ labels name the voxel sheets", () => {
@@ -63,6 +65,7 @@ Deno.test("the game's man_ labels name the voxel sheets", () => {
 const every = (): [string, string, Gesture][] => [
   ...Object.entries(PLAYER_GESTURES).map(([n, g]): [string, string, Gesture] => [n, PLAYER, g]),
   ...TRADES.flatMap((t) => Object.entries(tradeGestures(t)).map(([n, g]): [string, string, Gesture] => [`${t} ${n}`, TRADE_ANIMAL[t], g])),
+  ...Object.entries(MAYOR_GESTURES).map(([n, g]): [string, string, Gesture] => [`mayor ${n}`, MAYOR_ANIMAL, g]),
 ];
 
 Deno.test("nothing goes under the ground, nor much through the body", () => {

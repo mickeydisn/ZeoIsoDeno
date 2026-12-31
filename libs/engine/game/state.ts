@@ -20,6 +20,7 @@ import { growFlag } from "./quarters/ways.ts";
 import { chooseBonus } from "./goals/choices.ts";
 import { planDrop, planSave, planUse } from "./quarters/plans.ts";
 import { orderMayor, planMayor } from "./cityMayor/orders.ts";
+import { withSelf } from "./cityMayor/self.ts";
 import { sendAway } from "./people/homes.ts";
 import { convertGrown } from "./growing/redo.ts";
 import { takeSkill } from "./research/skills.ts";
@@ -146,6 +147,12 @@ export { hitsNeeded } from "./state/common.ts";
  */
 const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes?: Ctx["routes"]; graph?: Ctx["graph"] }>();
 
+/** What the searches of the ways share for this very state, when it is known (graph.ts). */
+export function graphOf(s: GameState): Ctx["graph"] {
+  const known = ROUTE_MEMORY.get(s.paths);
+  return known?.placed === s.placed ? known.graph : undefined;
+}
+
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
   "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst", "chooseBonus", "planSave", "planUse", "planDrop", "mayor", "mayorPlan", "road", "roadCancel", "atlas",
@@ -189,13 +196,16 @@ export function reduce(
     if (!finite(action.x, action.y)) {
       return { state, events: [{ type: "refused", action: "move", reason: "unknown", text: say(rules, "unknown") }] };
     }
-    return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
+    const at = { x: action.x, y: action.y }, me = action.who === "mayor" ? state.mayor?.self : undefined;
+    return { state: me ? { ...state, mayor: { ...state.mayor!, self: { ...me, at } } } : { ...state, player: at }, events: [] };
   }
   const c = ctxFor(state, action, rules, view), memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   if (c.rules.settings.history.step) startHistory(c.s);
   try {
-    handle(c, action);
+    // the hands of the mayor of a game are not the player's
+    if (action.who === "mayor") withSelf(c, () => handle(c, action));
+    else handle(c, action);
   } catch (e) {
     if (!(e instanceof Refusal)) throw e;
     if (e.keep) {

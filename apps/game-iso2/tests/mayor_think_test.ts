@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { joinPart, partsOf } from "../../../iso-game/page/mayorPlans.ts";
+import { joinPart, partsOf } from "../../../iso-game/page/mayorParts.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { generate } from "../../../libs/server/play/generate.ts";
 import { realWorld } from "../../../libs/server/play/world.ts";
@@ -25,7 +25,7 @@ Deno.test("the thread of the mayor: what he rehearses is done in the game with n
     // the history is not sent: he does not read it
     const { history: _, ...read } = structuredClone(s);
     assertEquals(sent, read as unknown as Record<string, unknown>);
-    const { steps, span } = thinker.think(sent as unknown as GameState, s.player ?? pos, round === 0);
+    const { steps, span } = thinker.think(sent as unknown as GameState, round === 0);
     let time = 0;
     const until = (t: number) => {
       for (let dt; (dt = Math.min(1, t - time)) > 1e-9; time += dt) s = run(s, { type: "tick", dt });

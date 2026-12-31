@@ -1,45 +1,61 @@
 /**
- * The mayor as the scene shows him (libs/engine/game/cityMayor/): himself, a scholar with a gold line round him, the
- * stakes of the street he lays and the big pylon that draws the city. Pictures of the game only.
+ * The mayor as the scene shows him: himself, with a gold line round him and a lantern in his hand, and the big pylon that
+ * draws the city. He walks leg by leg (iso-game/page/mayorBody.ts), and the drawing alone plays each leg.
  */
-import type { SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
-import { handsOf } from "../../../../../../libs/engine/game/cityMayor/hands.ts";
-import { doorOf, hallOf } from "../../../../../../libs/engine/game/cityMayor/hall.ts";
-import { stakesOf } from "../../../../../../libs/engine/game/cityMayor/say.ts";
-import type { Citizen, GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { PLAYER_WALK_FPS } from "./cast.ts";
-import { People } from "./people.ts";
+import type { MayorBody } from "../../../../../../iso-game/page/mayorBody.ts";
+import type { SceneBeam, SceneDir, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
+import type { GameState, Point } from "../../../../../../libs/engine/game/types.ts";
+import { castLabel } from "./cast.ts";
+import { walkFps } from "./folk.ts";
+import { dirOf } from "./walk.ts";
 
 const GOLD = "#ffc94a", PULL = "#a45cff";
-/** Not the number of a citizen. */
-const ID = -1;
-const WORKS = new Set(["stake", "road", "build"]);
+/** A small soft light, at the height of his hand. */
+const LANTERN: SceneBeam = { yaw: 0, ahead: 0, up: 1.5, r: 2, color: "#ffb866" };
+const FPS: Record<string, number> = { stand: 2, work: 6 };
+
+const round = (v: number) => Math.round(v * 1000) / 1000;
 
 export class MayorIso {
-  private walker = new People();
+  private dir: SceneDir = "S";
+  /** The leg being walked, as it was told: the drawing counts from when it heard of it. */
+  private told: { leg: unknown; s: SceneSprite } | null = null;
 
   clear(): void {
-    this.walker.clear();
+    this.told = null;
   }
 
-  things(s: GameState, rules: Rules, now: number, deck: (x: number, y: number) => number): SceneThing[] {
+  things(s: GameState, body: MayorBody, now: number, deck: (p: Point) => number): SceneThing[] {
     const m = s.mayor;
     if (!m || m.mode === "off") return [];
-    const out: SceneThing[] = stakesOf(s, m.job).map(({ x, y }) => ({ kind: "sprite", id: `mayor-stake-${x},${y}`, label: "water_post", x, y, w: 1, h: 1, dir: "NE", clear: true, outline: GOLD, outlineWidth: 1 }));
+    const out: SceneThing[] = [];
     if (m.pull) {
       const { x, y } = m.pull;
       out.push({ kind: "sprite", id: "mayor-pull", label: "banner_violet_totem_props", x, y, w: 1, h: 1, dir: "NE", clear: true });
       out.push({ kind: "mark", id: "mayor-pull-flag", shape: "flag", x, y, w: 1, h: 1, up: 0, color: PULL });
     }
-    // the mayor who has the player's character is the player on screen
-    if (handsOf(m, rules) !== "own") return out;
-    const hall = m.at ? undefined : hallOf(s, rules), at = m.at ?? (hall && doorOf(hall));
-    if (!at) return out;
-    const body = { id: ID, name: "", x: at.x, y: at.y, job: null, home: null, carry: null, trip: null } as unknown as Citizen;
-    for (const t of this.walker.things({ ...s, citizens: [body] }, rules, now, () => false, deck)) {
-      const works = WORKS.has(m.phase) && !t.move;
-      out.push({ ...t, id: "mayor", label: t.label.replace(/_none_/, "_scholar_").replace(/_stand$/, works ? "_work" : "_stand"), ...(works ? { fps: PLAYER_WALK_FPS / 2 } : {}), outline: GOLD, outlineWidth: 1, clear: true });
-    }
+    if (m.self) out.push(this.sprite(body, now, deck));
     return out;
+  }
+
+  private sprite(body: MayorBody, now: number, deck: (p: Point) => number): SceneSprite {
+    const { leg } = body, at = body.at(now), base = { kind: "sprite" as const, id: "mayor", w: 1, h: 1, clear: true as const, outline: GOLD, outlineWidth: 1, beam: LANTERN };
+    if (!leg) {
+      this.told = null;
+      const does = body.doing(now) || "stand", lift = deck(at);
+      return { ...base, ...(lift ? { lift } : {}), label: castLabel(`man_mayor_m_${does}`), x: round(at.x), y: round(at.y), dir: this.dir, fps: FPS[does] ?? 2 };
+    }
+    if (this.told?.leg !== leg) {
+      const { from, to } = leg, far = Math.hypot(to.x - from.x, to.y - from.y), start = deck(at), end = deck(to), up = start || end;
+      if (far > 0.05) this.dir = dirOf(to.x - from.x, to.y - from.y);
+      this.told = {
+        leg,
+        s: {
+          ...base, ...(up ? { lift: start } : {}), label: castLabel("man_mayor_m_walk"), x: round(at.x), y: round(at.y), dir: this.dir, fps: walkFps(far / leg.ms * 1000),
+          move: { x: to.x, y: to.y, ms: Math.max(1, Math.round(leg.at + leg.ms - now)), ...(up ? { lift: end } : {}) },
+        },
+      };
+    }
+    return this.told.s;
   }
 }

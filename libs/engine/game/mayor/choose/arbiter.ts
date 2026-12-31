@@ -106,6 +106,7 @@ export class Arbiter {
       }
       if (!no) {
         if (!act.order) this.inHand = act.cost;
+        p.reason = { topic: w.topic, ...(w.topic === "quest" || w.topic === "next" ? { quest: why } : {}), ...(w.item ? { item: w.item } : {}) };
         const done = yield* act.run();
         if (!act.order) this.inHand = [], this.waits = undefined;
         this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(act.because ? { because: act.because } : {}), ...(done ? {} : { lack: NO_PLACE }) }, list);

@@ -20,7 +20,8 @@ export class Mayor extends Brain {
 
   /** On orders, he does what he is asked and nothing else. */
   override *step(): Steps<string> {
-    this.asked(this.p.s.mayor?.mode === "orders");
+    const m = this.p.s.mayor;
+    this.asked(m?.mode === "orders" || m?.mode === "advice" && m.orders.length > 0);
     return yield* super.step();
   }
 }

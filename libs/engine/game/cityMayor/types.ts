@@ -4,12 +4,17 @@
  */
 import type { Mind } from "../mayor/know/knowledge.ts";
 import type { PathKind, Point } from "../types/shared.ts";
+import type { MayorSelf } from "./self.ts";
+import type { Task } from "./task.ts";
 
 /** The mayor of a game that names none. */
 export const AIDE = "aide";
 
-/** off: the player is the mayor; orders: he only does what he is asked; auto: he makes the city grow alone, to `playerOrders.city` quarters. */
-export const MODES = ["off", "orders", "auto"] as const;
+/**
+ * off: the player is the mayor; advice: he says what he would do next, and does it only when asked; auto: he makes the
+ * city grow alone. orders: the aide of the simulations, who only does what he is asked.
+ */
+export const MODES = ["off", "orders", "advice", "auto"] as const;
 export type MayorMode = typeof MODES[number];
 
 export type MayorOrder =
@@ -69,8 +74,12 @@ export interface MayorState {
   config?: string;
   /** What he knows, kept with the game (mayor/know/knowledge.ts). */
   mind?: Mind;
-  /** The player moved or worked himself: the mayor who had his character stopped. */
-  taken?: true;
+  /** His own body and bag, once he was called in a player's game. */
+  self?: MayorSelf;
+  /** What he advises, or what he is at; the last ones done, the newest last; `doing`: the player asked him to do the advised one. */
+  task?: Task;
+  told?: Task[];
+  doing?: true;
   seed: number;
   /** The big pylon: the city goes that way. */
   pull?: Point;
@@ -102,7 +111,10 @@ export interface MayorState {
 export const newMayor = (seed: number): MayorState => ({ mode: "off", seed, phase: "idle", timer: 0, route: [], orders: [], skipped: [], asks: 0 });
 
 export type MayorAction =
-  /** Chooses his mode, sets the big pylon (null: none), gives an order, takes back the order number `drop`. */
-  | { type: "mayor"; config?: string; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number; mind?: Mind; taken?: true }
+  /**
+   * Chooses his mode, sets the big pylon (null: none), gives an order, takes back the order number `drop`; `doing`: does
+   * the advised task himself, or leaves it. `task`, `mind`: what he thought in his thread.
+   */
+  | { type: "mayor"; config?: string; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number; mind?: Mind; doing?: boolean; task?: Omit<Task, "was"> | null }
   /** The answer to question `n` (`asked`): what he may do next, the best first; none: nothing. */
   | { type: "mayorPlan"; n: number; sections: Section[] };

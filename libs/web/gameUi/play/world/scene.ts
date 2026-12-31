@@ -97,7 +97,8 @@ export interface SceneDrawing {
   /** Every frame of a game played: people, belts, trains, boats, towns, weather and lights, all read in the state. `me`: the player's place. */
   update(dt: number, s: GameState, rules: Rules, me: Point): void;
   /** What just happened in the rules, for what the state does not show (the rocket leaves). */
-  events(events: GameEvent[], s: GameState, rules: Rules): void;
+  /** `who`: the mayor did it, not the player. */
+  events(events: GameEvent[], s: GameState, rules: Rules, who?: "mayor"): void;
   clear(): void;
   forgetPlants(): void;
 

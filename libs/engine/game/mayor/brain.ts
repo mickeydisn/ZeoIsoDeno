@@ -177,7 +177,7 @@ export class Brain {
 
   /** Looks at the city from afar and says what is only an order. */
   private afar(): void {
-    const { know, arbiter } = this, { lacking, homeless } = know;
+    const { know, arbiter, p } = this, { lacking, homeless } = know, { reason } = p;
     know.memory.mark("think");
     this.look();
     if (this.does("research")) this.studies.order();
@@ -186,6 +186,7 @@ export class Brain {
     for (const _ of arbiter.round(true));
     arbiter.away = false;
     [know.lacking, know.homeless] = [lacking, homeless];
+    p.reason = reason;
   }
 
   /** The count of what is left, what holds it back, and who works where. */
@@ -197,6 +198,7 @@ export class Brain {
 
   private *decide(): Steps<string> {
     const { p, chores, upkeep, know: { memory } } = this;
+    p.reason = undefined;
     this.found();
     this.look();
     // a monument is done: the first bonus it offers
@@ -221,6 +223,7 @@ export class Brain {
     for (const job of jobs(this)) {
       // (the choice of the wishes is every mayor's)
       if (job.name !== "build" && job.name !== "overdue" && !this.does(job.name)) continue;
+      p.reason = { topic: job.name };
       if (!(yield* job.run())) continue;
       p.note?.(`hands: ${job.name}`);
       return "";
