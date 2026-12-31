@@ -5,7 +5,7 @@
 import { join } from "jsr:@std/path@1";
 import { ROOT } from "./catalog.ts";
 
-const DIR = "agent-tools/maire-equilibre/parties/frozen";
+const DIR = "agent-tools/mayor/games/frozen";
 /** Preferred game of each page; any other of the same age does when it is gone. */
 const WANTED: Record<string, { age: number; names: string[] }> = {
   a5: { age: 5, names: ["g8-montagne", "g4-montagne"] },

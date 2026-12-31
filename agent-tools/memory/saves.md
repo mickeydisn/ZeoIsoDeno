@@ -8,7 +8,7 @@
   public if the repo is). Server: `libs/server/saves/routes.ts` (`/api/saves`), writes in `store.ts` beside it.
 - A save holding a removed building crashes the tick: a known side effect, accepted.
 - The kept reference games and their tests were deleted on request (12-30); new ones will come from
-  `agent-tools/maire-equilibre/age_run.ts`. The older note "partie 3 feeds the tests" is out of date.
+  `agent-tools/mayor/play/ageRun.ts`. The older note "partie 3 feeds the tests" is out of date.
 - A save must not overwrite another without confirmation.
 - Generated data and current state must not share arrays (12-15: edits were invisible to persistence).
 - A server or sync bug once stored empty tiles: verify what is written, not only that it is written.

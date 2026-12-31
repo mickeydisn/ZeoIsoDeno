@@ -1,6 +1,6 @@
 # Le commerce avec les villages voisins : règle commune
 
-> Remplacé le 31/12/2026 par les avant-postes : la route s'ouvre et se paie chez le village. Voir `agent-tools/base-echange/memoire.md`.
+> Remplacé le 31/12/2026 par les avant-postes : la route s'ouvre et se paie chez le village. Voir `agent-tools/mayor/outposts/notes.md`.
 
 Demande du propriétaire (28 décembre 2026). Remplace les cadeaux gratuits des villages (`stepVillages`, settlers.ts).
 Lire aussi `contrat.md`. Âges 2 à 5 seulement ; ne rien toucher des âges 6 et 7.
@@ -36,6 +36,6 @@ canTrace(s, rules, village, view): Why | null
 - Événements : `roadTraced { id, tiles }`, `tradeBack { id, village, got }`.
 
 ## Qui fait quoi (jamais le fichier d'un autre)
-- **Moteur** : `libs/engine/game/**` (sauf `mayor/`, `cityMayor/` avant la 2e étape), `agent-tools/refonte-ages/`, `iso-config/game-rules/` par les outils.
+- **Moteur** : `libs/engine/game/**` (sauf `mayor/`, `cityMayor/` avant la 2e étape), `agent-tools/archive/seven-ages/`, `iso-config/game-rules/` par les outils.
 - **Dessin** : `voxelBuilding/kits/`, `building/grow/families/storeKinds.ts`, `storeGraph.ts` et les fichiers du dessin seulement.
 - **Fenêtre** : `apps/game-iso2/web/**`, `libs/web/gameUi/**`.

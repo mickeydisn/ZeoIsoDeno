@@ -20,6 +20,6 @@
 - A long test can leave processes behind: check before starting the next.
 - Fake-clock and type-only tests say nothing about how it looks in game.
 - Kept-game checkpoints go stale when rules drop items: the failure is the fixture, not the code. Rebuild
-  with `agent-tools/maire-equilibre/age_run.ts` (long). 2026-12-30: 23 of 50 failures were this.
+  with `agent-tools/mayor/play/ageRun.ts` (long). 2026-12-30: 23 of 50 failures were this.
 - Say which failures existed before your change; compare with a baseline.
 - Timing tests (bench) fail on a loaded machine: rerun alone before changing anything.

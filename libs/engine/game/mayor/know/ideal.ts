@@ -2,7 +2,7 @@
  * The ideal count: for a research, a quest, a monument or any list of things, how many pieces of every resource it
  * takes, how many a minute, by how many people, and how many must lie in the reserves so that nobody waits. Pure sums
  * on the graph of the rules: no walk, no map, no carrier. The mayor compares the town with it (forecast.ts), and
- * agent-tools/maire-equilibre/needs.ts prints it for every research.
+ * agent-tools/mayor/rules/needs.ts prints it for every research.
  */
 import { difficultyOf } from "../../day/difficulty.ts";
 import { growCost } from "../../growing/lookup.ts";

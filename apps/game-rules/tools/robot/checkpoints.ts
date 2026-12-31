@@ -1,6 +1,6 @@
 /**
  * The games kept at the start of each age (tests/checkpoints/*.json.gz), made by the robot itself:
- * `deno run -A agent-tools/maire-equilibre/age_run.ts <age> 1500 keep`, one age after the other. A run can start from them, so it does not replay hours.
+ * `deno run -A agent-tools/mayor/play/ageRun.ts <age> 1500 keep`, one age after the other. A run can start from them, so it does not replay hours.
  */
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
@@ -25,6 +25,6 @@ export function recall(rules: Rules, name: string): Checkpoint {
   const kept: Kept = JSON.parse(new TextDecoder().decode(gunzipSync(Deno.readFileSync(new URL(`${name}.json.gz`, FOLDER)))));
   const now = names(rules);
   const gone = (["builds", "unlocks", "items"] as const).flatMap((k) => kept.names[k].filter((id) => !now[k].includes(id)));
-  if (gone.length) throw new Error(`The rules no longer have ${gone.join(", ")}: run the tool again (agent-tools/maire-equilibre/age_run.ts, with 'keep').`);
+  if (gone.length) throw new Error(`The rules no longer have ${gone.join(", ")}: run the tool again (agent-tools/mayor/play/ageRun.ts, with 'keep').`);
   return { save: kept.save, pos: kept.pos };
 }

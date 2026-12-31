@@ -39,7 +39,7 @@ One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written pa
 A new tab of a window: its sentence in `catalog/tabs.json`.
 
 ## Needs
-Chrome or Edge; kept games in `agent-tools/maire-equilibre/parties/frozen/` (ages 5 and 7, read only). Without
+Chrome or Edge; kept games in `agent-tools/mayor/games/frozen/` (ages 5 and 7, read only). Without
 them those pictures are missing and the page says why.
 
 ## Pitfalls

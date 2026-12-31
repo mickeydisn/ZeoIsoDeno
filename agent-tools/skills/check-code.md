@@ -20,7 +20,7 @@ description: Use before you report any code change - types, module imports, test
 | `deno run -A --no-lock --no-check --config deno.json agent-tools/checks/fingerprint.ts --save <file>` (before), `--compare <file>` (after) | refactor changed no drawing, rule or placeable | tried, about 1 min |
 | `deno run --no-lock --allow-read agent-tools/checks/quarters.ts` | quarter graphs that differ (`--write` + `--allow-write=./iso-config` writes) | tried, 0 s |
 | `deno run -A agent-tools/checks/quarterLooks.ts <grow_id>...` | **writes** pictures and kits in `iso-config/` | not tried |
-| `python3 agent-tools/reports/importGraph.py [prefix]`, `duplicates.py` | unused files and exports, cycles, copies | tried, seconds |
+| `python3 agent-tools/checks/importGraph.py [prefix]`, `duplicates.py` | unused files and exports, cycles, copies | tried, seconds |
 | `deno task pages` | every page opens (needs `deno task start`, a browser) | not tried |
 | `deno task test` | full suite | not tried |
 

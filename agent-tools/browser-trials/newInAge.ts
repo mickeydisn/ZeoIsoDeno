@@ -17,7 +17,7 @@ const [port = "8131", shots = ".", ageText = "2", partText = "1/1", onlyText = "
 const age = Number(ageText), [part, parts] = partText.split("/").map(Number), only = onlyText.split(",").filter(Boolean);
 const { rules } = checkRules(JSON.parse(await readGameText()));
 /** Where a building fits, asked of the robot of the rules (its own program). */
-const robot = new Deno.Command("deno", { args: ["run", "-A", "--no-lock", "--no-check", "agent-tools/maire-equilibre/spots.ts"], stdin: "piped", stdout: "piped" }).spawn();
+const robot = new Deno.Command("deno", { args: ["run", "-A", "--no-lock", "--no-check", "agent-tools/mayor/check/spots.ts"], stdin: "piped", stdout: "piped" }).spawn();
 const asks = robot.stdin.getWriter(), answers = robot.stdout.pipeThrough(new TextDecoderStream()).pipeThrough(new TextLineStream()).getReader();
 async function spotOf(state: GameState, build: string): Promise<{ cells: At[]; road: At[]; cost: Stack[] } | null> {
   await asks.write(new TextEncoder().encode(JSON.stringify({ state, build }) + "\n"));

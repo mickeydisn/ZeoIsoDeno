@@ -11,7 +11,7 @@
   balancing at the same time (12-28).
 - If the rules editor or its save check disagrees, fix the editor;
   unknown fields must survive a save (12-30: 58 unknown fields blocked every save).
-- Never rerun `agent-tools/refonte-ages/brancher.ts`: it overwrites later changes. See `../skills/refonte-ages.md`.
+- Never rerun `agent-tools/archive/seven-ages/brancher.ts`: it overwrites later changes. See `../skills/refonte-ages.md`.
 - Change the generators' scripts, never the generated pages of `documents/refonte-ages/`.
 - Put code, bonuses and buildings in place first, tune balance after (12-28). A game of about 5 h is fine if
   ages are balanced between them.

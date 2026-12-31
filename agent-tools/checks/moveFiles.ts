@@ -1,16 +1,21 @@
 /**
  * Moves source files and rewrites every path that names them, and the relative paths of the moved files.
- *   moveFiles.ts [--dry] <map.json>...    map: { "old/path.ts": "new/path.ts" }, from the root of the repo
+ *   moveFiles.ts [--dry] <map.json>...    map: { "old/path.ts": "new/path.ts" }, from the root of the repo;
+ *   "old/folder/": "new/folder/" moves a folder as it is, its files not read (local data)
  * Only the path inside a line changes. Refuses if a source is missing or a target exists.
  */
 const ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname);
-const SKIP = new Set([".git", ".claude", "node_modules", "img", "iso-saves", "asset-composer", "world_data", "__archive__", "_archive"]);
+const SKIP = new Set([".git", ".claude", "node_modules", "img", "iso-saves", "asset-composer", "world_data", "__archive__", "_archive", "parties", "picture-archive", "out"]);
 const ALIASES = [["@iso-game/", "iso-game/"], ["@iso-engine/", "libs/engine/"]];
 
 const dry = Deno.args.includes("--dry");
-const moves = new Map<string, string>();
+const moves = new Map<string, string>(), whole = new Map<string, string>();
 for (const file of Deno.args.filter((a) => a !== "--dry")) {
   for (const [from, to] of Object.entries(JSON.parse(Deno.readTextFileSync(file)) as Record<string, string>)) {
+    if (from.endsWith("/")) {
+      whole.set(from.slice(0, -1), to.slice(0, -1));
+      continue;
+    }
     if (moves.has(from)) throw new Error(`moved twice: ${from}`);
     moves.set(from, to);
   }
@@ -81,9 +86,41 @@ function rewrite(path: string, file: string): string {
   return path;
 }
 
-const PATHS = /(?<![\w@.\/-])(?:\.{1,2}\/|@iso-(?:engine|game)\/|\/)?[\w.-]+(?:\/[\w.-]+)*\.(?:tsx|ts|js|mjs|json|md|html|css)(?![\w-])/g;
-const RELATIVE_DIRS = /(?<=["'`])\.{1,2}\/(?:[\w.-]+\/)*(?=["'`])/g;
-const reads = (p: string) => /\.(ts|tsx|js|mjs|html)$/.test(p) || /(^|\/)(deno|plan)\.json$/.test(p) || (moves.has(p) && p.endsWith(".md"));
+/** Folders whose files all move together: old folder -> new folder. */
+const movedDirs = new Map<string, string>();
+for (const dir of dirs) {
+  const inside = [...files].filter((f) => dir && f.startsWith(dir + "/"));
+  if (!inside.some((f) => moves.has(f))) continue;
+  const news = new Set(inside.map((f) => {
+    const to = moves.get(f) ?? f, tail = f.slice(dir.length);
+    return to.endsWith(tail) ? to.slice(0, -tail.length) : "";
+  }));
+  const [to] = news;
+  if (news.size === 1 && to && to !== dir) movedDirs.set(dir, to);
+}
+function movedDir(path: string): string | undefined {
+  for (const [from, to] of whole) if (path === from || path.startsWith(from + "/")) return to + path.slice(from.length);
+  return movedDirs.get(path);
+}
+
+/** The new writing of one folder found in `file`, or the folder itself. */
+function rewriteDir(path: string, file: string): string {
+  const here = dirOf(file), there = dirOf(moves.get(file) ?? file), slash = path.endsWith("/") ? "/" : "";
+  if (!path.startsWith(".")) {
+    const to = movedDir(norm(path));
+    return to ? to + slash : path;
+  }
+  const target = norm(`${here}/${path}`);
+  const to = movedDir(target) ?? target;
+  if (to === target && !dirs.has(target)) return path;
+  if (to === target && here === there) return path;
+  return relative(there, to) + (to ? slash : "");
+}
+
+const FILE = String.raw`(?:\.{1,2}\/|@iso-(?:engine|game)\/|\/)?[\w.-]+(?:\/[\w.-]+)*\.(?:tsx|ts|js|mjs|json|md|html|css|py|sh|png|webp)(?![\w-]|\.\w)`;
+const DIR = String.raw`(?:\.{1,2}\/)+(?:[\w-][\w.-]*\/)*(?:[\w-]+(?![\w.\/-])|(?![\w.$-]))|(?:\.{1,2}\/)+(?:[\w-][\w.-]*\/)*(?=\$)|agent-tools(?:\/[\w.-]*\w)+\/?`;
+const PATHS = new RegExp(String.raw`(?<![\w@.\/-])(?:(?<file>${FILE})|(?<dir>${DIR}))`, "g");
+const reads = (p: string) => /\.(ts|tsx|js|mjs|html|py|sh|yml)$/.test(p) || /(^|\/)(deno|plan)\.json$/.test(p) || p === ".gitignore" || (p.endsWith(".md") && p !== "CLAUDE.md");
 
 /** `${FOLDER}/x.ts`, FOLDER being a constant of the same file that holds a path from the root. */
 function inConstants(text: string, sub: (path: string) => string): string {
@@ -101,12 +138,14 @@ let edits = 0;
 for (const file of files) {
   if (!reads(file)) continue;
   const text = Deno.readTextFileSync(ROOT + file);
-  const sub = (found: string) => {
-    const out = rewrite(found, file);
+  const sub = (found: string, name?: string, _dir?: string, at = 0) => {
+    // after `${FOLDER}`, only a path from the root is known
+    if (text[at - 1] === "}" && !files.has(found) && !found.startsWith("agent-tools/")) return found;
+    const out = name === undefined ? rewriteDir(found, file) : rewrite(found, file);
     if (out !== found) edits++;
     return out;
   };
-  const next = inConstants(text, sub).replace(PATHS, sub).replace(RELATIVE_DIRS, sub);
+  const next = inConstants(text, (p) => sub(p, p)).replace(PATHS, sub);
   if (next !== text) changed.set(file, next);
 }
 
@@ -120,6 +159,10 @@ for (const [from, to] of moves) {
   Deno.renameSync(ROOT + from, ROOT + to);
 }
 for (const [file, text] of changed) Deno.writeTextFileSync(ROOT + (moves.get(file) ?? file), text);
+for (const [from, to] of whole) {
+  Deno.mkdirSync(ROOT + dirOf(to), { recursive: true });
+  Deno.renameSync(ROOT + from, ROOT + to);
+}
 // folders left empty by the moves
 const emptied = [...new Set([...moves.keys()].map(dirOf))].sort((a, b) => b.length - a.length);
 for (const dir of emptied) if ([...Deno.readDirSync(ROOT + dir)].length === 0) Deno.removeSync(ROOT + dir);

@@ -1,14 +1,13 @@
 /**
  * The tests of the app: a fixed list of commands, one at a time, in a process of their own, with their output kept in
- * agent-tools/maire-equilibre/parties/runs/. Nothing from outside goes into a command but a listed save and a number of a list.
+ * agent-tools/mayor/games/runs/. Nothing from outside goes into a command but a listed save and a number of a list.
  */
 import type { RunInfo } from "../analysis/types.ts";
 import { checkpointFrom, readSaveFile, ROOT } from "./saves.ts";
 
-export const OUT = `${ROOT}agent-tools/maire-equilibre/parties`;
+export const OUT = `${ROOT}agent-tools/mayor/games`;
 const RUNS = `${OUT}/runs`;
 const DENO = ["run", "-A", "--no-lock", "--no-check"];
-const SIM = "agent-tools/maire-equilibre";
 
 export interface Kind {
   title: string;
@@ -47,16 +46,16 @@ export async function commandOf(kind: string, save: string, amount: number, dir:
       const { playRules } = await import("../../../libs/server/play/playRules.ts");
       const to = Math.floor(day / (await playRules()).settings.dayMinutes) + amount;
       await Deno.writeTextFile(`${dir}/from.json`, JSON.stringify(checkpointFrom(read!)));
-      return { args: [...DENO, `${SIM}/council.ts`, `${rel}/conseil`, `--from=${rel}/from.json`, `--to=${to}`, `--land=${read!.land}`, "--last=9", "--real=40"] };
+      return { args: [...DENO, "agent-tools/mayor/play/council.ts", `${rel}/conseil`, `--from=${rel}/from.json`, `--to=${to}`, `--land=${read!.land}`, "--last=9", "--real=40"] };
     }
     case "fresh":
-      return { args: [...DENO, `${SIM}/council.ts`, `${rel}/conseil`, `--to=${amount}`, "--last=9", "--real=40"] };
+      return { args: [...DENO, "agent-tools/mayor/play/council.ts", `${rel}/conseil`, `--to=${amount}`, "--last=9", "--real=40"] };
     case "whole":
-      return { args: [...DENO, `${SIM}/whole_game.ts`, "iso", String(amount)], env: { GAME_FILE: `${dir}/game.json` } };
+      return { args: [...DENO, "agent-tools/mayor/play/wholeGame.ts", "iso", String(amount)], env: { GAME_FILE: `${dir}/game.json` } };
     case "moments":
-      return { args: ["run", "-A", "--no-check", `${SIM}/moments.ts`, "--jobs=3"] };
+      return { args: ["run", "-A", "--no-check", "agent-tools/mayor/check/moments.ts", "--jobs=3"] };
     default:
-      return { args: ["run", "--no-lock", "--allow-read", "agent-tools/maire-equilibre/analyze.ts"] };
+      return { args: ["run", "--no-lock", "--allow-read", "agent-tools/mayor/rules/analyze.ts"] };
   }
 }
 

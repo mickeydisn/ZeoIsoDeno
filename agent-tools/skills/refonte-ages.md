@@ -9,7 +9,7 @@ description: Use for the design of the seven ages - change the draft rules, rema
 - The game rules are already written from it: do **not** rerun `brancher.ts` without the owner's yes, it
   overwrites `iso-config/game-rules/`.
 
-## Commands (`deno run -A --no-check --config deno.json agent-tools/refonte-ages/...`, none tried: they all write)
+## Commands (`deno run -A --no-check --config deno.json agent-tools/archive/seven-ages/...`, none tried: they all write)
 | Script | Reads | Writes |
 |---|---|---|
 | `modifier.ts` | `documents/refonte-ages/avant/` | `regles/` and `regles/changements.json` |

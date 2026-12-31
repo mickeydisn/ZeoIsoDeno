@@ -21,7 +21,7 @@ no saves API: it shows only what its own address holds in the browser.
 Drag, wheel or pinch, + / -, F (fit), arrows, Esc. Hover: name. Click: card. Layers panel: switch off,
 click a type to light it up. Search jumps to a thing.
 
-Mondes de test (left column): the mayor's test rounds (`agent-tools/maire-equilibre/parties/runs/`), read only, by round;
+Mondes de test (left column): the mayor's test rounds (`agent-tools/mayor/games/runs/`), read only, by round;
 each opens on the map and links to its report in `/game-mayor/` (tab Historique).
 
 ## Code
