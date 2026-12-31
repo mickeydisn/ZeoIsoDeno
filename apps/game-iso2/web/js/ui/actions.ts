@@ -102,13 +102,9 @@ export abstract class HudActions {
 
   // ---------- what stands on the map ----------
 
-  /** A building of the map: the town hall, a site, a growing building or one of its parts, any other. */
+  /** A building of the map: a site, a growing building or one of its parts, any other. */
   openDepot(id: number): void {
     const p = this.state?.placed.find((q) => q.id === id), def = p && this.rules.builds.find((b) => b.id === p.build);
-    if (p?.built && def?.townHall) {
-      this.closePanel();
-      return this.openTown("apercu");
-    }
     // a site not built yet, simple or composed, keeps the window of the site
     const site = !!p && !p.built && !p.part && !def?.salvage;
     // the quarter window: a growing building, or a part of one (that part picked)

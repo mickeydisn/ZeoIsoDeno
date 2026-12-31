@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
-/** The window of an outpost: its route to open; once open, its exchanges, its growth and its train. */
+/** The window of an outpost: its route to open; once open, its exchanges, its growth and its train; the people to send there. */
 import { outpostView } from "@iso-engine/game/trade/outposts.ts";
 import type { OutpostView } from "@iso-engine/game/trade/types.ts";
 import type { Action, GameState, Rules, Stack, Why, WorldView } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { duration, SIZES, tradeWhy } from "../../../../../../libs/web/gameUi/build/tradeText.ts";
+import { sendPeopleStamp, sendPeopleTo } from "../../../../../../libs/web/gameUi/build/sendPeople.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { button, note, say, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
@@ -41,6 +42,8 @@ export class OutpostDialog {
   /** The monorail station in hand, and the window "Trains"; set by the screen. */
   station: () => StationPlace | null = () => null;
   openTrains: (at?: TrainsAt) => void = () => {};
+  /** Shows a place of the map; set by the screen. */
+  look: (x: number, y: number) => void = () => {};
 
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
     this.pop = new LimitPopover(frames.root);
@@ -88,7 +91,7 @@ export class OutpostDialog {
     const frame = this.frames.get(ID), id = this.id;
     if (!frame || id === null) return;
     const near = s.player && [Math.floor(s.player.x), Math.floor(s.player.y)];
-    const key = JSON.stringify([Math.floor(s.time), s.inventory, s.unlocks, s.tradeRoads?.[id], s.neighbours?.[id], s.placed.map((p) => p.trade), monoStamp(s), near]);
+    const key = JSON.stringify([Math.floor(s.time), s.inventory, s.unlocks, s.tradeRoads?.[id], s.neighbours?.[id], s.placed.map((p) => p.trade), monoStamp(s), near, sendPeopleStamp({ state: s, rules: this.rules })]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
     const held = busy(frame.root);
     if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
@@ -98,7 +101,8 @@ export class OutpostDialog {
     frame.say(o.open ? `${SIZES[o.size - 1]} · ${BY[o.by]}` : SIZES[o.size - 1]);
     const v = this.host(s), keep = anchor(frame.body);
     const parts = o.open ? [this.road(v, o), title("Échanges"), ...dealCards(v, o), ...this.growth(v, o), ...outpostTrain(v, o)] : this.closed(v, o);
-    morph(frame.body, [h("div", { class: "ui-stack" }, ...parts)]);
+    const send = sendPeopleTo({ state: s, rules: this.rules, act: v.act, look: this.look }, id, () => this.redraw());
+    morph(frame.body, [h("div", { class: "ui-stack" }, ...parts, ...send)]);
     keep();
     this.pop.update(s);
   }

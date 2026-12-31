@@ -1,10 +1,9 @@
 /// <reference lib="dom" />
 /**
- * The tab "Résumé": the town in four figures, the whole list of the troubles ("À régler"), what comes next, the totem,
+ * The tab "Résumé": the town in four figures, the whole list of the troubles ("À régler"), what comes next,
  * the age, the next rank and, folded at the bottom, the bonuses kept.
  */
 import { growthOf } from "@iso-engine/game/people/arrivals.ts";
-import { removalWarning } from "@iso-engine/game/sites/move.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
@@ -14,7 +13,7 @@ import { type Trouble, troublesNow, urgent } from "../../../../../../libs/web/ga
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { repairOf } from "../../../../../../libs/web/gameUi/messages/repair.ts";
 import { type LineAsks, troubleLines } from "../hud/troubleLines.ts";
-import { bar, button, cols, figure, fold, grow as wide, note, row, say, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bar, button, cols, figure, fold, grow as wide, note, say, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../../../../libs/web/gameUi/research/ageProgress.ts";
 import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
@@ -32,18 +31,7 @@ export function summaryTab(town: Town): TownTabDef {
   const keeper = new Keeper(), top = stack(), age = stack(), next = stack(), kept = stack(), root = stack(top, age, next, kept);
   /** The trouble whose buildings are shown, and the folds open. */
   let shown = "", waiting = false, bonuses = false;
-  /** "Supprimer" was clicked once. */
-  let removing = false;
 
-  /** The first click asks, the second takes it down; null: it is kept. */
-  const removeTotem = (id: number | null) => {
-    const sure = removing && id !== null;
-    removing = !removing && id !== null;
-    if (sure) {
-      town.hooks.close();
-      town.hooks.remove(id!);
-    } else town.again();
-  };
   const run = (a: Action) => {
     if ("fix" in a) town.repair(a);
     else if ("look" in a) town.lookAt(a.look);
@@ -67,11 +55,9 @@ export function summaryTab(town: Town): TownTabDef {
     const more = town.has("habitants"), grow = growthOf(s, rules), growth = growthLine(s, rules, grow), homeless = homelessLine(s), mind = townFigures(s);
     // where to go for what stops the newcomers
     const at = grow.blocks.flatMap((b) => "id" in b ? [b.id] : [])[0];
-    const totem = s.placed.find((p) => p.built && rules.builds.find((b) => b.id === p.build)?.movable);
-    const small = totem && totem.cells.length < 25, def = totem && rules.builds.find((b) => b.id === totem.build);
     const asks: LineAsks = { s, rules, say: say_, shown, show: (code) => (shown = code, town.again()), goTo: (id) => town.lookAt(id), send: (ids) => town.hooks.send(ids), again: () => town.again(), more: fixButton };
     const open = troubles.find((t) => t.code === shown);
-    keeper.part(top, [sum, free(s), doing, more, growth, at, homeless, mind, totem?.id, small, waiting, shown, open && alertDetail(s, rules, say_, open), troubles.map((t) => [t.code, t.level, t.text, t.count, t.item, t.aside]), removing && totem && removalWarning(s, rules, totem)], () => [
+    keeper.part(top, [sum, free(s), doing, more, growth, at, homeless, mind, waiting, shown, open && alertDetail(s, rules, say_, open), troubles.map((t) => [t.code, t.level, t.text, t.count, t.item, t.aside])], () => [
       cols(4,
         figure("Habitants", String(sum.total), `${sum.free} sans travail`),
         figure("Lits", String(sum.beds), sum.freeBeds ? `${sum.freeBeds} libres` : "aucun libre", sum.freeBeds ? "" : "gold"),
@@ -90,12 +76,6 @@ export function summaryTab(town: Town): TownTabDef {
         ...(waiting ? troubleLines(calm, asks) : [])] : []),
       ...(aside.length ? [note("Mis de côté"), ...troubleLines(aside, asks)] : []),
       ...(doing.length ? [title("Ensuite"), ...doing.map((d, i) => say(d.text, "", { picture: icon("info"), actions: [d.action ? button({ text: d.action.label, mini: true, data: { k: `do:${i}` }, press: () => run(d.action!) }) : null] }))] : []),
-      totem ? row(
-        button({ text: "Déplacer le totem", data: { k: "move" }, press: () => (town.hooks.close(), town.hooks.move(totem.id)) }),
-        def?.removable ? button({ text: removing ? "Confirmer la suppression" : "Supprimer le totem", kind: "no", data: { k: "remove" }, press: () => removeTotem(totem.id) }) : null,
-        removing ? button({ text: "Garder", data: { k: "keep" }, press: () => removeTotem(null) }) : null,
-        small && !removing ? note("Déplace-le pour avoir la grande place.") : null) : null,
-      totem && removing ? note(removalWarning(s, rules, totem) ?? "", "bad") : null,
     ]);
     const send = town.hooks.act;
     keeper.part(age, ageView(s, rules), () => [ageProgress(s, rules, "full", { open: showResearch, build: (id) => town.build(id), ...(send ? { send } : {}) })]);

@@ -33,8 +33,6 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
     fixer: { build: (id) => calls.push(["build", id]), path: () => {}, set: () => {}, deposit: () => {} },
     pin: (item) => calls.push(["pin", item]),
     open: () => {},
-    move: (id) => calls.push(["move", id]),
-    remove: (id) => calls.push(["remove", id]),
     others: () => [{ id: "travel", label: "Voyage", go: () => calls.push("travel") }],
     send: (ids) => calls.push(["send", ids]),
     close: () => calls.push("close"),
@@ -142,7 +140,7 @@ function screen(s: GameState) {
     rules,
     town: { tab: "apercu", show(tab: string) { this.tab = tab; } },
     windows: { isShown: (id: string) => shown.has(id), toggle: (id: string) => void (shown.delete(id) || shown.add(id)) },
-    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id) },
+    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id), get: () => undefined },
     bag: { close() {} },
     trains: { close() {} },
     building: { close() {}, open: (id: number) => opened.push(id) },
@@ -154,26 +152,20 @@ function screen(s: GameState) {
   return { hud, shown, opened };
 }
 
-Deno.test("the built totem, the tab Ville and the key P open the window of the town", () => {
+Deno.test("the built totem has its own window; the tab Ville and the key P open the window of the town", () => {
   const s = camp();
-  s.placed.push({ ...s.placed[0], id: 200, build: "totem", built: true }, { ...s.placed[0], id: 201, build: "totem", built: false, progress: 0 });
+  s.placed.push({ ...s.placed[0], id: 200, build: "totem", built: true });
   const { hud, shown, opened } = screen(s);
-  hud.openDepot(201); // a site is not the town hall yet
-  assertEquals([shown.has("city"), opened], [false, [201]]);
   hud.openDepot(200);
-  assertEquals([shown.has("city"), hud.town.tab], [true, "apercu"]);
-  hud.openDepot(200); // it stays open
+  assertEquals([shown.has("city"), opened], [false, [200]]);
+  hud.toggleTab("town");
   assert(shown.has("city"));
   hud.toggleTab("town");
   assertEquals(shown.has("city"), false);
-  hud.toggleTab("town");
-  assert(shown.has("city"));
   hud.toggleFlows(); // key P: from "Aperçu" to "Production", then closed
   assertEquals([shown.has("city"), hud.town.tab], [true, "production"]);
   hud.toggleFlows();
   assertEquals(shown.has("city"), false);
-  hud.toggleFlows();
-  assertEquals([shown.has("city"), hud.town.tab], [true, "production"]);
 });
 
 Deno.test("Aperçu: the state of the age, whole; production says what reserves hold", () => {

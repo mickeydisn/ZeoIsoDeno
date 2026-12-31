@@ -25,12 +25,12 @@ function game(open: boolean): GameState {
   return s;
 }
 
-function dialog(s: GameState) {
+function dialog(s: GameState, used = rules) {
   const root = new El("div"), body = new El("div");
   const frame = { root: new El("section"), body, say() {} };
   const frames = { root, get: () => frame, open: () => frame, close: () => false };
   const sent: unknown[] = [];
-  const w = new OutpostDialog(frames as never, rules, (c) => c, { act: (a: unknown) => sent.push(a) } as never);
+  const w = new OutpostDialog(frames as never, used, (c) => c, { act: (a: unknown) => sent.push(a) } as never);
   w.render(s);
   w.open(village.id);
   return { body, sent };
@@ -57,6 +57,18 @@ Deno.test("an open route shows its exchanges and sets them", () => {
   press(body, "deal", ":on");
   const x = village.exchanges[0];
   assertEquals(sent, [{ type: "setDeal", village: village.id, deal: `${x.want.id}>${x.give.id}`, on: true }]);
+});
+
+Deno.test("people are sent from the window of the outpost", () => {
+  const s = game(false);
+  // the village found, and hands with food to leave
+  s.player = { x: 0, y: 0 };
+  s.citizens = Array.from({ length: 12 }, (_, i) => ({ ...s.citizens[0], id: i, job: null, at: undefined, phase: "idle" })) as never;
+  s.placed[0].store.push(...rules.settings.foods!.map((id) => ({ id, n: 20 })));
+  const { body, sent } = dialog(s, { ...rules, settings: { ...rules.settings, fog: undefined } } as typeof rules);
+  const b = body.all().find((e) => e.dataset.k === `send:${village.id}`) as El & { onclick(): void };
+  b.onclick();
+  assertEquals(sent, [{ type: "sendPeople", id: village.id }]);
 });
 
 Deno.test("the tab of the post without a route points to the outpost", () => {

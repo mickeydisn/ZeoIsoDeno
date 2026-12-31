@@ -16,15 +16,17 @@ import { demolishCard, improveCards, levelNotes } from "./improve.ts";
 import { inventoryTab } from "../quarter/inventoryTab.ts";
 import type { Tab } from "../parts/tabs.ts";
 import type { Win } from "../parts/win.ts";
+import { totemTab } from "./totemTab.ts";
 import { workTab } from "../quarter/workTab.ts";
 
-export function classicTabs(v: Win, wait: Delayed): Tab[] {
+export function classicTabs(v: Win, wait: Delayed, openTown: () => void = () => {}): Tab[] {
   const { s, rules, p, def } = v, act = (a: Parameters<Win["on"]["act"]>[0]) => v.on.act(a);
   const beasts = def.role === "relay" ? [] : beastRows(s, rules, p, act);
   // power, what is left to bring, the launch pad, the tool given
   const lines = buildingExtras(s, rules, p, act);
   const out: Tab[] = [];
   const home = !!homeView(s, rules, p);
+  if (def.townHall && p.built) out.push({ id: "totem", label: "Totem", body: () => totemTab(v, openTown).filter((e): e is HTMLElement => !!e) });
   if (home && def.houses) out.push({ id: "habitants", label: "Habitants", body: () => homeTab(v) });
   const depot = def.role === "depot", school = !!def.school, pad = def.role === "launchpad";
   const works = !depot && hasWindow(def) || !depot && placesOf(def, p) > 0;

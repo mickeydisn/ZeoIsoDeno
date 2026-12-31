@@ -6,7 +6,7 @@ export type UiEvents = {
   "zeoiso-research-close": undefined;
   /** Research window -> HUD: it opened (true) or closed (false). */
   "zeoiso-research-shown": boolean;
-  /** "Voir l'avant-poste" button (build/tradeText.ts) -> HUD: open this outpost. */
+  /** A button or a row that leads to an outpost (quarter, map, window "Ville") -> HUD: open this outpost. */
   "zeoiso-outpost": string;
   /** showChoice (story/choiceArt.ts) -> HUD: open the choices (on this building). */
   "zeoiso-choice": string | undefined;
