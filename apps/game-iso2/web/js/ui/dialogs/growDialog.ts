@@ -4,7 +4,7 @@
  * its workshops, its people, its research), how to improve it. In the fixed foot the queue and what is about to be
  * taken down (growFoot.ts).
  */
-import { isWayKind } from "../../../../../../libs/engine/game/growing/free.ts";
+import { isFreeKind } from "../../../../../../libs/engine/game/growing/free.ts";
 import { growRoom } from "@iso-engine/game/growing/room.ts";
 import { roomContext } from "@iso-engine/game/quarters/room.ts";
 import { growFinal } from "@iso-engine/game/growing/limits.ts";
@@ -215,7 +215,7 @@ export class GrowDialog {
     const room = growRoom(g, p.grow.done, units, s.unlocks, sizeOf(def!, p), roomContext(s, this.rules, p, this.land)), final = growFinal(g, p.grow.done, units);
     // what the player could buy is tried on the ground, off the page (again only when something changed)
     // the free ways are never drawn, but tried as the others
-    this.blocks?.look(p, [...room.next, ...room.kinds.filter((k) => k.can && isWayKind(g, k.id)).map((k) => k.id)].filter((k) => !final.has(k)));
+    this.blocks?.look(p, [...room.next, ...room.kinds.filter((k) => k.can && isFreeKind(g, k.id)).map((k) => k.id)].filter((k) => !final.has(k)));
     const v: GrowView = {
       s, land: this.land, rules: this.rules, say: this.say, on: this.on, p, def: def!, g, parts, units, starting, ui,
       room,

@@ -51,6 +51,8 @@ export interface GrowKind extends KindRule {
   group?: number;
   /** A free piece of way: `plaza` or `wide`. Counts in no `max` nor tier; `most` is its only limit. */
   way?: "plaza" | "wide";
+  /** Small things beside the ways (lamps): as `way`, they count in no `max`. */
+  free?: true;
   most?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
   dearer?: number;

@@ -71,6 +71,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         ...(v.perYard !== undefined ? { perYard: Math.floor(r.num(v.perYard, `${kw}.perYard`, 2, 1, 20)) } : {}),
         ...(v.group !== undefined ? { group: Math.floor(r.num(v.group, `${kw}.group`, 1, 1, 12)) } : {}),
         ...(v.way === "plaza" || v.way === "wide" ? { way: v.way } : {}),
+        ...(v.free === true ? { free: true as const } : {}),
         ...(v.most !== undefined ? { most: Math.floor(r.num(v.most, `${kw}.most`, 8, 1, 50)) } : {}),
         ...kindRule(r, v, kw, itemIds),
         ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
@@ -108,7 +109,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
         else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
       }
       const room = Math.min(...given.map((done) => {
-        const open = (working: boolean) => kinds.reduce((sum, q) => sum + (q.way || (q.unlock && !done.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
+        const open = (working: boolean) => kinds.reduce((sum, q) => sum + (q.way || q.free || (q.unlock && !done.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
         return open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
       }));
       if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);

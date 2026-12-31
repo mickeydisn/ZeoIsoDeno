@@ -67,7 +67,7 @@ function models(site: SiteNames, age: number): One[] {
     const older = site.borrow?.[kind] ? null : site.old?.[kind];
     // its layer wears its kit, and its sides say which piece each tile is
     if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
-    const body = site.family.bodies[kind], lent = site.borrow?.[kind];
+    const body = site.family.bodies[kind], own = site.borrow?.[kind], lent = own && { ...own, kit: own.kit.replace("#", String(age)) };
     const drawn = (kind: string, of: number, n: number) => lent?.album ? { kit: `${lent.kit}${SHEETS[Math.floor(n / lent.album)]}`, at: n % lent.album } : lent ? { kit: lent.more && n >= 24 ? lent.more : lent.kit, at: lent.more && n >= 24 ? n - 24 : lent.at?.[n] ?? n, ...(lent.flat ? { flat: true as const } : {}) } : { kit: kitOf(site, of, kind, n), at: n % albumOf(site, of, kind) };
     parts.forEach((part, p) => {
       const slim = kinds[kind]?.how === "slim" ? SLIM_FACES[part].map((s) => `${kinds[kind].roof}_${s}`) as Face : null;

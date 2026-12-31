@@ -73,6 +73,7 @@
     "smelter2": { "kit3d": { "kit": "atelier2_smelter" } },
     "slab1": { "kit3d": { "kit": "age1court_slab" } },
     "hearth1": { "kit3d": { "kit": "age1court_hearth" } },
+    "crystal": { "kit3d": { "kit": "lamp6_crystal" } },
     "plants1": { "kit3d": { "kit": "craft6_plants" } },
     "plants2": { "kit3d": { "kit": "craft6_plants" } },
     "plants3": { "kit3d": { "kit": "craft6_plants" } },
@@ -9895,6 +9896,18 @@
         ]
       },
       "look3d": { "kit": "age1court_hearth", "overrides": { "cell": 3 } }
+    },
+    "CrystalA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp6_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp6_crystal", "overrides": { "cell": 0 } }
+    },
+    "CrystalB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp6_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp6_crystal", "overrides": { "cell": 0 } }
+    },
+    "CrystalC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp6_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp6_crystal", "overrides": { "cell": 0 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft6_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },

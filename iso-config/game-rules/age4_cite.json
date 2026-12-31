@@ -678,7 +678,8 @@
             "role": "court",
             "places": 4,
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_fer" } } }
         ],
         "family": "home",
         "levels": [{ "start": 2 }, { "start": 3 }, { "start": 4 }]
@@ -956,7 +957,8 @@
             "role": "bonus",
             "most": 1,
             "bonus": [{ "on": "capacity", "n": 20, "for": ["materials"] }]
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_fer" } } }
         ],
         "family": "store",
         "levels": [
@@ -1238,7 +1240,8 @@
             "gives": { "work": { "build": "observatory" } },
             "role": "monument",
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 4 }, { "id": "steel", "n": 1 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_fer" } } }
         ],
         "family": "research",
         "levels": [{ "start": 3 }, { "start": 6 }, { "start": 9 }]
@@ -1562,7 +1565,8 @@
             "role": "court",
             "places": 4,
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_fer" } } }
         ],
         "family": "craft",
         "levels": [
@@ -1785,6 +1789,84 @@
       "cost": [{ "id": "wood", "n": 3 }, { "id": "iron_ingot", "n": 2 }],
       "appeal": 1,
       "deco": "thing"
+    },
+    {
+      "id": "deco_lampe_froide_fer",
+      "name": "Lampe de cristal froide en fer",
+      "building": "deco_lampe_froide_fer",
+      "look": "deco_lampe_froide_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#dbe8fa" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_chaude_fer",
+      "name": "Lampe de cristal chaude en fer",
+      "building": "deco_lampe_chaude_fer",
+      "look": "deco_lampe_chaude_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#ffd7a3" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_magenta_fer",
+      "name": "Lampe de cristal magenta en fer",
+      "building": "deco_lampe_magenta_fer",
+      "look": "deco_lampe_magenta_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#f3c0d3" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_verte_fer",
+      "name": "Lampe de cristal verte en fer",
+      "building": "deco_lampe_verte_fer",
+      "look": "deco_lampe_verte_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#d6e6b0" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_bleue_fer",
+      "name": "Lampe de cristal bleue en fer",
+      "building": "deco_lampe_bleue_fer",
+      "look": "deco_lampe_bleue_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#bcc7f2" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_neutre_fer",
+      "name": "Lampe de cristal neutre en fer",
+      "building": "deco_lampe_neutre_fer",
+      "look": "deco_lampe_neutre_fer",
+      "role": "decor",
+      "age": 4,
+      "seconds": 3,
+      "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#fff0dc" },
+      "deco": "light"
     }
   ],
   "objectives": [

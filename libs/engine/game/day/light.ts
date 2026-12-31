@@ -17,8 +17,8 @@ export function isLit(s: GameState, rules: Rules, p: Placed): boolean {
     const light = buildOf(rules, q.build)?.light;
     if (!light) return false;
     const there = centerOf(q);
-    // the lamps a growing building keeps as one part shine each where it stands, one for each unit (a unit may have several tiles)
-    const lamps = q.part ? Array.from({ length: Math.min(q.part.n, q.cells.length) }, (_, i) => q.cells[Math.floor(i * q.cells.length / q.part!.n)]) : [there];
+    // the lamps a growing building keeps as one part shine each where it stands, as they are drawn
+    const lamps = q.part ? q.cells : [there];
     return lamps.some((at) => Math.hypot(here.x - at.x, here.y - at.y) <= light.radius);
   });
 }

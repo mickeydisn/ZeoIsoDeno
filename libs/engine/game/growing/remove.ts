@@ -13,7 +13,7 @@ import { placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
 import { isCourtTarget } from "./types.ts";
 import type { GrowAnswer, GrowAsk, GrowsDef } from "./types.ts";
-import { isWayKind } from "./free.ts";
+import { isFreeKind } from "./free.ts";
 import { clearPlants, fits, takeTiles, tuneParts, where } from "./parts.ts";
 import { lodgedAt } from "../people/homes.ts";
 import { nameOf } from "../rules/lookup.ts";
@@ -42,7 +42,7 @@ export interface CutWhy {
  * size, so one good choice never shuts another). `left`: those that can never come.
  */
 export function growSequence(g: GrowsDef, kinds: readonly string[], quarter?: RoomContext, max = g.max): { order: string[]; left: string[] } {
-  const known = new Set(g.kinds.map((k) => k.id)), order: string[] = [], left = kinds.filter((k) => known.has(k) && !isWayKind(g, k));
+  const known = new Set(g.kinds.map((k) => k.id)), order: string[] = [], left = kinds.filter((k) => known.has(k) && !isFreeKind(g, k));
   const open = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
   while (left.length) {
     const next = growRoom(g, merged(order), [], open, max, quarter).next;
@@ -52,7 +52,7 @@ export function growSequence(g: GrowsDef, kinds: readonly string[], quarter?: Ro
     order.push(...left.splice(at, 1));
   }
   // the widenings of ways fit any building
-  return { order: [...order, ...kinds.filter((k) => isWayKind(g, k))], left };
+  return { order: [...order, ...kinds.filter((k) => isFreeKind(g, k))], left };
 }
 
 const without = (all: readonly string[], kind: string) => all.toSpliced(all.lastIndexOf(kind), 1);

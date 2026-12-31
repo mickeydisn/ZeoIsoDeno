@@ -21,6 +21,7 @@
     "cabin7": { "kit3d": { "kit": "research7_cabin" } },
     "tanks7": { "kit3d": { "kit": "research7_tanks" } },
     "thing7": { "kit3d": { "kit": "research7_thing" } },
+    "crystal": { "kit3d": { "kit": "lamp7_crystal" } },
     "plants1": { "kit3d": { "kit": "research7_plants" } },
     "plants2": { "kit3d": { "kit": "research7_plants" } },
     "plants3": { "kit3d": { "kit": "research7_plants" } },
@@ -4294,6 +4295,18 @@
     "Thing7C": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research7_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "research7_thing", "overrides": { "cell": 2 } }
+    },
+    "CrystalA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp7_crystal_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp7_crystal", "overrides": { "cell": 2 } }
+    },
+    "CrystalB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp7_crystal_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp7_crystal", "overrides": { "cell": 2 } }
+    },
+    "CrystalC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp7_crystal_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp7_crystal", "overrides": { "cell": 2 } }
     },
     "Plants1A": {
       "draw": {

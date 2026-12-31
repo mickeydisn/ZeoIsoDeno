@@ -14,6 +14,7 @@
     "school1": "#b5623c",
     "patio1": "#6fae5a",
     "worker": "#8a6a50",
+    "crystal": "#8a6a50",
     "plants1": "#8fb56a",
     "path": "#c8b48c"
   },
@@ -36,6 +37,7 @@
     "school1_outD": 1,
     "patio1_out": 1,
     "worker_out": 1,
+    "crystal_out": 1,
     "plants1_out": 1,
     "path": 1
   },
@@ -560,6 +562,33 @@
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
     },
     {
+      "name": "CrystalA",
+      "layer": "crystal",
+      "face": ["crystal_out", "crystal_out", "crystal_out", "crystal_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CrystalB",
+      "layer": "crystal",
+      "face": ["crystal_out", "crystal_out", "crystal_out", "crystal_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CrystalC",
+      "layer": "crystal",
+      "face": ["crystal_out", "crystal_out", "crystal_out", "crystal_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
       "name": "Plants1A",
       "layer": "plants1",
       "face": ["plants1_out", "plants1_out", "plants1_out", "plants1_out"],
@@ -767,6 +796,7 @@
     ["X", "school1_outD"],
     ["X", "patio1_out"],
     ["X", "worker_out"],
+    ["X", "crystal_out"],
     ["X", "plants1_out"],
     ["X", "path"],
     ["path", "path"],

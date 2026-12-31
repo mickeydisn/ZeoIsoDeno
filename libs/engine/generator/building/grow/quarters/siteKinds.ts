@@ -122,6 +122,6 @@ export interface SiteNames {
   old?: Readonly<Record<string, readonly { kit: string; piece: string; turn: number }[]>>;
   /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
   over?: Readonly<Record<string, readonly [string, number]>>;
-  /** Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own: */
+  /** Kinds (the ground and the plants too, "sign": the start) drawn with a kit that is not their own; `#` in its name: the age of the quarter. */
   borrow?: Readonly<Record<string, { kit: string; at?: readonly number[]; flat?: true; faces?: readonly Face[]; more?: string; album?: number }>>;
 }

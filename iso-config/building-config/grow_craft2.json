@@ -17,6 +17,7 @@
     "smelter": { "kit3d": { "kit": "atelier2_smelter" } },
     "patio2": { "kit3d": { "kit": "research2_garden" } },
     "worker": { "kit3d": { "kit": "craft2_worker" } },
+    "crystal": { "kit3d": { "kit": "lamp2_crystal" } },
     "plants1": { "kit3d": { "kit": "home2_plants" } },
     "path": { "kit3d": { "kit": "home2_ground" } },
     "plants2": { "kit3d": { "kit": "home2_plants" } },
@@ -1147,6 +1148,18 @@
     "WorkerC": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft2_worker_wall_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "craft2_worker", "overrides": { "cell": 2 } }
+    },
+    "CrystalA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
+    },
+    "CrystalB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
+    },
+    "CrystalC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home2_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },

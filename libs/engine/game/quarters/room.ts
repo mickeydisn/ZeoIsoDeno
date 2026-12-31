@@ -3,7 +3,7 @@
  * (places, branches, trades, `asks`, `most`, what must be near), the price of a monument block, and the deposits or
  * the water such a block works on. Pure.
  */
-import { WAY_MOST } from "../growing/free.ts";
+import { isFree, WAY_MOST } from "../growing/free.ts";
 import { tileKey } from "../roads/graph.ts";
 import type { GrowRoom, GrowWhy } from "../growing/room.ts";
 import type { GrowKind, GrowsDef } from "../growing/types.ts";
@@ -57,7 +57,7 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   const set = at.settings, sized = g.sizes?.findIndex((n) => n >= max) ?? 0, level = g.levels![sized < 0 || sized >= g.levels!.length ? g.levels!.length - 1 : sized];
   const count = new Map<string, number>(), by = new Map(g.kinds.map((k) => [k.id, k]));
   let total = 0, i = 0, refused: GrowRoom["refused"];
-  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += by.get(kind)?.way ? 0 : n);
+  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += isFree(by.get(kind)) ? 0 : n);
   for (const d of done) add(d.kind, d.n);
 
   const tally = () => {
@@ -91,7 +91,7 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   const judge = (k: GrowKind, t: Tally): GrowWhy | undefined => {
     const n = count.get(k.id) ?? 0;
     if (k.unlock && !unlocks.includes(k.unlock)) return "locked";
-    if (k.way) return n >= (k.most ?? WAY_MOST) ? "most" : undefined;
+    if (isFree(k)) return n >= (k.most ?? WAY_MOST) ? "most" : undefined;
     if (total + 1 > max) return "full";
     if (n >= (k.most ?? Infinity) || at.standing?.(k)) return "most";
     if (!k.role && t.used >= t.places) return "places";
@@ -115,13 +115,13 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   const kinds = g.kinds.map((k) => {
     const short = at.short?.(k), why = judge(k, t) ?? (short ? "people" as const : undefined);
     return {
-      id: k.id, count: count.get(k.id) ?? 0, limit: k.most ?? (k.way ? WAY_MOST : g.max), locked: why === "locked", can: !why,
+      id: k.id, count: count.get(k.id) ?? 0, limit: k.most ?? (isFree(k) ? WAY_MOST : g.max), locked: why === "locked", can: !why,
       ...(why ? { why } : {}), ...(why === "asks" ? { asks: asksOf(k) } : {}), ...(why === "people" ? { people: short! } : {}),
     };
   });
   const offered = g.family ? Object.keys(set.branches[g.family] ?? {}) : [];
   return {
-    total, max, kinds, next: kinds.filter((k) => k.can && !by.get(k.id)!.way).map((k) => k.id), ...(refused ? { refused } : {}),
+    total, max, kinds, next: kinds.filter((k) => k.can && !isFree(by.get(k.id))).map((k) => k.id), ...(refused ? { refused } : {}),
     quarter: {
       places: { used: t.used, max: t.places },
       ...(offered.length ? { branches: { taken: [...t.taken], open: offered.filter((b) => !t.taken.has(b) && !shut(b, t)), ...(branches && level.branches !== undefined ? { max: level.branches } : {}), ...(offered.some((b) => shut(b, t) === "branch_key") ? { key: true } : {}) } } : {}),

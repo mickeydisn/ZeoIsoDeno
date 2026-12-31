@@ -613,7 +613,8 @@
             "unlock": "carburant",
             "asks": ["rocket_cabin"],
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_blanche" } } }
         ],
         "family": "research",
         "levels": [{ "start": 4 }]
@@ -809,7 +810,8 @@
             "seconds": 20,
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_blanche" } } }
         ],
         "family": "craft",
         "levels": [{ "start": 5, "branches": 2, "trades": 3 }]
@@ -904,7 +906,8 @@
             "seconds": 20,
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_blanche" } } }
         ],
         "family": "store",
         "levels": [{ "start": 3, "branches": 1, "trades": 3 }]
@@ -1001,7 +1004,8 @@
             "seconds": 20,
             "seats": { "n": 1, "does": ["sit", "rest", "eat"] },
             "role": "decor"
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "n": 2, "id": "steel" }, { "n": 1, "id": "plastic" }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_blanche" } } }
         ],
         "family": "home",
         "levels": [{ "start": 4 }]
@@ -1228,6 +1232,84 @@
       "cost": [{ "id": "plastic", "n": 1 }],
       "appeal": 1,
       "deco": "thing"
+    },
+    {
+      "id": "deco_lampe_froide_blanche",
+      "name": "Lampe de cristal froide blanche",
+      "building": "deco_lampe_froide_blanche",
+      "look": "deco_lampe_froide_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#dbe8fa" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_chaude_blanche",
+      "name": "Lampe de cristal chaude blanche",
+      "building": "deco_lampe_chaude_blanche",
+      "look": "deco_lampe_chaude_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#ffd7a3" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_magenta_blanche",
+      "name": "Lampe de cristal magenta blanche",
+      "building": "deco_lampe_magenta_blanche",
+      "look": "deco_lampe_magenta_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#f3c0d3" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_verte_blanche",
+      "name": "Lampe de cristal verte blanche",
+      "building": "deco_lampe_verte_blanche",
+      "look": "deco_lampe_verte_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#d6e6b0" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_bleue_blanche",
+      "name": "Lampe de cristal bleue blanche",
+      "building": "deco_lampe_bleue_blanche",
+      "look": "deco_lampe_bleue_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#bcc7f2" },
+      "deco": "light"
+    },
+    {
+      "id": "deco_lampe_neutre_blanche",
+      "name": "Lampe de cristal neutre blanche",
+      "building": "deco_lampe_neutre_blanche",
+      "look": "deco_lampe_neutre_blanche",
+      "role": "decor",
+      "age": 7,
+      "seconds": 3,
+      "cost": [{ "id": "steel", "n": 1 }],
+      "appeal": 2,
+      "light": { "radius": 8, "color": "#fff0dc" },
+      "deco": "light"
     }
   ],
   "objectives": [

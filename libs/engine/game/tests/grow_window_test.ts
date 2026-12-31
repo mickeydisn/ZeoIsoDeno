@@ -1,4 +1,5 @@
 /** What the window of a growing building can do: stop a part, set its people, keep it in the save, raise a house, know when nothing more can grow. */
+import { isFree } from "../growing/free.ts";
 import { assert, assertEquals } from "@std/assert";
 import { readOldHousesText } from "./oldHouses.ts";
 import { wantedOf } from "../conf.ts";
@@ -57,10 +58,10 @@ Deno.test("a growing house rises in beds, at a price that follows its size", () 
 Deno.test("what is at its last limit is no longer offered", () => {
   const g = build("grow_craft1").grows!;
   assertEquals(growFinal(g, []).size, 0);
-  // a full building offers no piece any more; the free ways do not count in its size and stay until their own limit
+  // a full building offers no piece any more; the free ways and the lamps do not count in its size and stay until their own limit
   const full = [{ kind: "yard", n: g.max }];
-  assertEquals([...growFinal(g, full)].sort(), g.kinds.filter((k) => !k.way).map((k) => k.id).sort());
-  assertEquals(growFinal(g, [...full, ...g.kinds.filter((k) => k.way).map((k) => ({ kind: k.id, n: k.most! }))]).size, g.kinds.length);
+  assertEquals([...growFinal(g, full)].sort(), g.kinds.filter((k) => !isFree(k)).map((k) => k.id).sort());
+  assertEquals(growFinal(g, [...full, ...g.kinds.filter(isFree).map((k) => ({ kind: k.id, n: k.most! }))]).size, g.kinds.length);
 });
 
 Deno.test("an order paid before a price rose is not asked for more; one not paid yet asks the new price", () => {

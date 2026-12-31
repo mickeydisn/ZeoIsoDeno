@@ -10,6 +10,7 @@
  *   pavedRim  the border of its court is walked: what stands there is within its nine middle tiles
  *   the rest  as `SiteNames` and `Family` say (siteKinds.ts)
  */
+import { LAMP_TINTS, lampKit, tintOf } from "../../../../core/placed/lamps.ts";
 import { cap } from "../research/researchTiles.ts";
 import { type Family, familyWith, type SiteKind, type SiteNames } from "./siteKinds.ts";
 import shared from "./_shared.json" with { type: "json" };
@@ -61,6 +62,10 @@ export interface Quarter {
   own: Kinds;
 }
 
+/** The lamps every quarter has (core/placed/lamps.ts): one drawing, in the tint of its family. */
+const LAMP: SiteKind = { age: 1, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" };
+const lampOf = (id: string): Borrow[string] => { const at = LAMP_TINTS.indexOf(tintOf(id.replace("grow_", ""))); return { kit: lampKit("#"), at: [at, at, at] }; };
+
 const RIM = Array.from({ length: 25 }, (_, i) => i).filter((i) => i % 5 === 0 || i % 5 === 4 || i < 5 || i > 19);
 const HOWS = [undefined, "slim", "hall", "side", "thing", "field"];
 
@@ -84,11 +89,11 @@ for (const [name, file] of Object.entries(FILES)) {
   if (takes && !before) throw new Error(`quarters/${name}.json: takes from "${takes.from}", which is not before it in FILES`);
   const courts = Object.fromEntries(Object.entries(f.ages).map(([age, a]) => [age, a.court]));
   const left = [...takes?.without ?? [], ...Object.values(before?.family.courts ?? {})];
-  const taken = Object.fromEntries(Object.entries(before?.family.kinds ?? {}).filter(([k]) => !left.includes(k)));
-  const kinds: Kinds = takes?.first ? { ...taken, ...f.kinds } : { ...f.kinds, ...taken, ...Object.fromEntries(Object.entries(f.kinds).filter(([k]) => k in taken)) };
+  const taken = Object.fromEntries(Object.entries(before?.family.kinds ?? {}).filter(([k]) => k !== "crystal" && !left.includes(k)));
+  const kinds: Kinds = { ...(takes?.first ? { ...taken, ...f.kinds } : { ...f.kinds, ...taken, ...Object.fromEntries(Object.entries(f.kinds).filter(([k]) => k in taken)) }), crystal: LAMP };
   check(name, f, kinds);
   const family: Family = { ...familyWith(kinds, courts, f.manners), ...(f.alias ? { alias: f.alias } : {}) };
-  const borrow = Object.fromEntries(Object.entries({ ...before?.site.borrow, ...f.borrow }).filter((b): b is [string, Borrow[string]] => b[1] !== null));
+  const borrow = Object.fromEntries(Object.entries({ ...before?.site.borrow, ...f.borrow, crystal: lampOf(f.id) }).filter((b): b is [string, Borrow[string]] => b[1] !== null));
   const { id, kit, ages, album, ground, art, old } = f;
   const site: SiteNames = { family, id, kit, ages, hues: f.hues ?? shared.hues, album, ground, art, old, borrow, over: f.over ?? before?.site.over, ...(f.pavedRim ? { paved: RIM } : {}) };
   FAMILIES[name as QuarterName] = { site, family, own: f.kinds };

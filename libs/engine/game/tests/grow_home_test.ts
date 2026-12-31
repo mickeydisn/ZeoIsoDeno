@@ -40,7 +40,7 @@ Deno.test("the rules name the pieces the generator knows, with their beds and wh
     const d = def(`grow_home${n}`);
     for (const k of d.grows!.kinds) {
       // the great place of the age is one more piece, with no beds
-      if (k.id === FAMILIES.home1.family.courts[n] || k.way) continue; // nor do the free pieces of way
+      if (k.id === FAMILIES.home1.family.courts[n] || k.way || k.free) continue; // nor do the free pieces of way and the lamps
       const own = FAMILIES.home1.own[k.id];
       assert(FAMILIES.home1.own[k.id]?.age <= n, k.id);
       // a court, a rest, a decor or a bonus of a quarter lodges nobody (a porch of old keeps no bed either)

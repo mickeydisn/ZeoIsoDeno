@@ -24,6 +24,7 @@
     "salt": { "kit3d": { "kit": "storehouse4_salt" } },
     "ware": { "kit3d": { "kit": "storehouse4_ware" } },
     "patio4": { "kit3d": { "kit": "store4_yard" } },
+    "crystal": { "kit3d": { "kit": "lamp4_crystal" } },
     "plants1": { "kit3d": { "kit": "home4_plants" } },
     "path": { "kit3d": { "kit": "home4_ground" } },
     "plants2": { "kit3d": { "kit": "home4_plants" } },
@@ -1685,6 +1686,18 @@
     "Patio4Lone8": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store4_yard_corner_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "store4_yard", "overrides": { "cell": 8 } }
+    },
+    "CrystalA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp4_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp4_crystal", "overrides": { "cell": 5 } }
+    },
+    "CrystalB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp4_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp4_crystal", "overrides": { "cell": 5 } }
+    },
+    "CrystalC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp4_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp4_crystal", "overrides": { "cell": 5 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home4_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },

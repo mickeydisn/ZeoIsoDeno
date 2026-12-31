@@ -1,4 +1,5 @@
 /** What a growing building can never take again: for the window, which then stops offering it. Pure. */
+import { isFree } from "./free.ts";
 import { growRoom } from "./room.ts";
 import type { GrowsDef } from "./types.ts";
 
@@ -11,7 +12,7 @@ export function growFinal(g: GrowsDef, done: { kind: string; n: number }[], unit
   const working = g.kinds.reduce((n, k) => n + (k.gives?.work ? room.kinds.find((x) => x.id === k.id)!.count : 0), 0);
   return new Set(g.kinds.filter((k) => {
     const n = room.kinds.find((x) => x.id === k.id)!.count;
-    if (k.way) return n >= room.kinds.find((x) => x.id === k.id)!.limit;
+    if (isFree(k)) return n >= room.kinds.find((x) => x.id === k.id)!.limit;
     return room.total >= g.max || n >= (k.most ?? g.max) || n >= (last?.most[k.id] ?? g.max) || (!!k.gives?.work && working >= (last?.working ?? g.max));
   }).map((k) => k.id));
 }

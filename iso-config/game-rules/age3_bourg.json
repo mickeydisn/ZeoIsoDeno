@@ -646,7 +646,8 @@
             "role": "bonus",
             "most": 1,
             "bonus": [{ "on": "capacity", "n": 20, "for": ["materials"] }]
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_neutre_bois" } } }
         ],
         "family": "store",
         "levels": [
@@ -920,7 +921,8 @@
             "role": "court",
             "places": 4,
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "wood", "n": 2 }, { "id": "plank", "n": 1 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_chaude_bois" } } }
         ],
         "family": "home",
         "levels": [{ "start": 2 }, { "start": 2 }, { "start": 3 }]
@@ -1052,7 +1054,8 @@
             "role": "bonus",
             "most": 1,
             "bonus": [{ "on": "yield", "n": 15, "for": ["main"] }]
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 3 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_froide_bois" } } }
         ],
         "family": "craft",
         "levels": [
@@ -1280,7 +1283,8 @@
             "gives": { "work": { "build": "belfry" } },
             "role": "monument",
             "most": 1
-          }
+          },
+          { "id": "crystal", "name": "Lampes de cristal", "text": "Deux ou trois lampes le long des allées : on travaille la nuit autour. Dès trois places prises, il en faut.", "cost": [{ "id": "cutstone", "n": 3 }, { "id": "plank", "n": 1 }], "seconds": 6, "group": 3, "free": true, "most": 4, "role": "decor", "gives": { "work": { "build": "deco_lampe_magenta_bois" } } }
         ],
         "family": "research",
         "levels": [{ "start": 3 }, { "start": 5 }, { "start": 7 }]

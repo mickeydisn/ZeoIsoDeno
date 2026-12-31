@@ -2,6 +2,7 @@
  * What the plan is made from: the city as it stands and a copy of the land round the totem, taken piece by piece so that
  * the page may spread it over its pictures. It crosses to another thread as it is. Pure.
  */
+import { counted } from "../../growing/free.ts";
 import { stocked } from "../../goods/limits.ts";
 import { sight } from "../../land/fog.ts";
 import { tileKey } from "../../roads/graph.ts";
@@ -130,7 +131,7 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
 
 /** What a quarter that stands still needs to reach its medium size. */
 export function claimFor(s: GameState, rules: Rules, p: Placed): Claim {
-  const g = buildOf(rules, p.build)?.grows, units = p.grow!.done.reduce((n, u) => n + (g?.kinds.find((k) => k.id === u.kind)?.way ? 0 : u.n), 0);
+  const g = buildOf(rules, p.build)?.grows, units = counted(g, p.grow!.done);
   return claimOf(p.build, p, [...p.cells, ...s.placed.flatMap((q) => q.part?.of === p.id ? q.cells : [])], units >= (g?.sizes?.[1] ?? Infinity));
 }
 

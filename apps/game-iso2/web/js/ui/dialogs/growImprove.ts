@@ -69,7 +69,7 @@ function build(v: GrowView): HTMLElement[] {
       const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, checking = can && !no && !!v.fits && !v.fits.has(k.id);
       const why = no ?? (checking && !v.starting ? CHECKING : can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
       const shown = { name: k.name, picture: art(v, k), corner: `Âge ${age(k)}`, gains: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: price(v.rules, k.cost, { s: v.s }) };
-      if (full && !k.way) return tile({ ...shown, why: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
+      if (full && !k.way && !k.free) return tile({ ...shown, why: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
       return tile({
         ...shown, why,
         cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no || checking, data: { do: `add:${k.id}`, kind: k.id },

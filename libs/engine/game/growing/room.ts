@@ -2,7 +2,7 @@
 
 import { quarterRoom, type RoomContext } from "../quarters/room.ts";
 import { isCourtTarget, type GrowKind, type GrowsDef, type GrowTier } from "./types.ts";
-import { WAY_MOST } from "./free.ts";
+import { isFree, WAY_MOST } from "./free.ts";
 import { kindOf } from "./lookup.ts";
 
 /** Why a block may not be added. `ratio`: the tiers; `people`: a monument waits for the town to grow. */
@@ -51,17 +51,17 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   if (g.levels && quarter) return quarterRoom(g, done, units, unlocks, max, quarter);
   const count = new Map<string, number>();
   let total = 0, at = 0, refused: GrowRoom["refused"];
-  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += kindOf(g, kind)?.way ? 0 : n);
+  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += isFree(kindOf(g, kind)) ? 0 : n);
   for (const d of done) add(d.kind, d.n);
   const working = () => g.kinds.reduce((n, k) => n + (k.gives?.work ? count.get(k.id) ?? 0 : 0), 0);
   const locked = (k: GrowKind) => !!k.unlock && !unlocks.includes(k.unlock);
   for (const u of units) {
     for (let i = 0; i < u.n; i++, at++) {
       if (!refused) {
-        const k = kindOf(g, u.kind), limit = k?.way ? k.most ?? WAY_MOST : Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
-        const alone = !k?.way && (count.get(u.kind) ?? 0) + 1 > (k?.most ?? Infinity);
+        const k = kindOf(g, u.kind), limit = k && isFree(k) ? k.most ?? WAY_MOST : Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
+        const alone = !isFree(k) && (count.get(u.kind) ?? 0) + 1 > (k?.most ?? Infinity);
         const crowd = !!k?.gives?.work && working() + 1 > (tierOf(g, total + 1)?.working ?? g.max);
-        const why = !k ? "unknown" : locked(k) ? "locked" : !k.way && total + 1 > max ? "full" : alone ? "most" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
+        const why = !k ? "unknown" : locked(k) ? "locked" : !isFree(k) && total + 1 > max ? "full" : alone ? "most" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
         if (why) refused = { at, kind: u.kind, why };
       }
       add(u.kind, 1);
@@ -69,14 +69,14 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   }
   const tier = total < g.max ? tierOf(g, total + 1) : undefined;
   const kinds = g.kinds.map((k) => {
-    const n = count.get(k.id) ?? 0, limit = k.way ? k.most ?? WAY_MOST : Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count), k.most ?? g.max);
+    const n = count.get(k.id) ?? 0, limit = isFree(k) ? k.most ?? WAY_MOST : Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count), k.most ?? g.max);
     let opens: number | undefined;
     if (limit === 0) {
       const i = g.tiers?.findIndex((t) => (t.most[k.id] ?? g.max) > 0) ?? -1;
       if (i > 0) opens = g.tiers![i - 1].upTo + 1;
     }
     const crowd = !!k.gives?.work && working() >= (tier?.working ?? g.max);
-    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && (!!k.way || total < max) && n < limit && !crowd, ...(opens ? { opens } : {}) };
+    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && (isFree(k) || total < max) && n < limit && !crowd, ...(opens ? { opens } : {}) };
   });
-  return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can && !kindOf(g, k.id)!.way).map((k) => k.id), ...(refused ? { refused } : {}) };
+  return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can && !isFree(kindOf(g, k.id))).map((k) => k.id), ...(refused ? { refused } : {}) };
 }

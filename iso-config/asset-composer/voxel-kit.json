@@ -3326,6 +3326,48 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-lamp1_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp2_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp3_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp4_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp5_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp6_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-lamp7_crystal.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-mine2_belt6.png": {
       "scale": 1,
       "offset_x": 0,
@@ -86761,6 +86803,251 @@
         {
           "file": "3d-hut_tipi.png",
           "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp1_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp1_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp2_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp2_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp3_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp3_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp4_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp4_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp5_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp5_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp6_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp6_crystal.png",
+          "index": 5,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-lamp7_crystal",
+      "rows": [
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-lamp7_crystal.png",
+          "index": 5,
           "cells": []
         }
       ]

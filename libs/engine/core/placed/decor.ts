@@ -3,6 +3,8 @@
  * Nothing is drawn here: a row names the drawing of a kit. `glow`: its roles that shine at night, `shine`: in which
  * colour (absent: that of a warm lamp); the light it throws is in the rules (BuildDef.light). Pure.
  */
+import { LAMP_TINTS, LAMPS } from "./lamps.ts";
+
 /** The settings of a drawing, as a kit reads them. */
 type Params = Record<string, string | number>;
 
@@ -71,6 +73,7 @@ export const DECOR: DecorSpec[] = [
   ...CRYSTALS.map(([id, name, light, dark]) => ({
     ...row(`cristal_${id}`, `Cristal ${id}`, `${name} crystal`, "props", { kind: "crystal" }, { lit: ["crystal", "crystalB"], shine: shineOf(light) }), palette: { crystal: light, crystalB: dark },
   })),
+  ...LAMPS.alone.flatMap((a) => LAMP_TINTS.map((t, cell) => row(`lampe_${t}_${a.id}`, `Lampe de cristal ${LAMPS.tints[t].label} ${a.label}`, `${LAMPS.tints[t].name} ${a.name} crystal lamp`, "lamps", { style: a.age, cell }, { lit: [t, `${t}B`], shine: shineOf(LAMPS.tints[t].light) }))),
   // ---- seats
   row("banc_fleuri", "Banc de rondins fleuri", "Flowered log bench", "homes", { ...tile("thing2", 2), fit: 0.88 }),
   row("banc_pot", "Banc et son pot", "Bench and its pot", "homes", tile("thing3", 1)),

@@ -54,6 +54,7 @@
     "cafe4": { "kit3d": { "kit": "home4_cafe" } },
     "garden4": { "kit3d": { "kit": "home4_garden" } },
     "thing4": { "kit3d": { "kit": "home4_thing" } },
+    "crystal": { "kit3d": { "kit": "lamp5_crystal" } },
     "plants1": { "kit3d": { "kit": "home1_plants" } },
     "plants2": { "kit3d": { "kit": "home2_plants" } },
     "plants3": { "kit3d": { "kit": "home3_plants" } },
@@ -15433,6 +15434,18 @@
     "Thing4C": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home4_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
       "look3d": { "kit": "home4_thing", "overrides": { "cell": 2 } }
+    },
+    "CrystalA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp5_crystal_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp5_crystal", "overrides": { "cell": 1 } }
+    },
+    "CrystalB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp5_crystal_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp5_crystal", "overrides": { "cell": 1 } }
+    },
+    "CrystalC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp5_crystal_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp5_crystal", "overrides": { "cell": 1 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home1_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
