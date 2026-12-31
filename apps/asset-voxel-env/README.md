@@ -11,7 +11,7 @@ The buttons All / Iso game / Iso game 2 / Game 3D filter the list, with counts; 
 games that use it, and the choice is in the address (`?game=game-iso2`). It is worked out from what each game reads
 (`libs/engine/registry/gameUse.ts`, read from disk by `libs/server/asset/gameUse.ts`), never typed by hand.
 
-Iso game 2 also draws trees, rocks, ground, water, canals and relief by code. They are kinds of their own in the menu:
+Iso game 2 also draws trees, rocks, ground, water and relief by code. They are kinds of their own in the menu:
 the real sheet is shown with the file that draws it, nothing is edited here (`web/games.ts`, `web/ui/codeSheet.ts`).
 Bridges, rails and vehicles are in Voxel Building.
 

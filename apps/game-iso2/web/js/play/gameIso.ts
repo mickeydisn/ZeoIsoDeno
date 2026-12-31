@@ -3,7 +3,7 @@
  * The game in the iso page: the play controller shared with the 3D (libs/web/gameUi/play/), with the iso world, the
  * screen of the page under the iso interface (js/ui/), and what this page adds: the buttons of the tool in hand.
  */
-import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/towns/townLaying.ts";
+import { facing, snap } from "../../../../../libs/engine/game/towns/townLaying.ts";
 import { kindRefused } from "../../../../../libs/engine/generator/map/lands/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { WaysTool } from "./hand/waysTool.ts";
@@ -86,7 +86,7 @@ export class GameIso extends PlayController {
       worldId,
       rules: () => readRules().then(isoRules),
       route,
-      laying: { facing, snap, rowPlaces },
+      laying: { facing, snap },
       pathKey: () => hud?.togglePaths(),
       // the sound files are those of the 3D game, asked of the server
       sounds: () => readSounds("/game-iso2", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
@@ -131,7 +131,6 @@ export class GameIso extends PlayController {
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
     this.view.grade = route.earthworks = (kind, tiles, s, o) => scene.gradedLand.view.grade!(kind, tiles, s, o);
-    this.view.canal = (tiles, s, on) => scene.gradedLand.view.canal!(tiles, s, on);
     route.view = this.view;
     route.heights = (s) => this.view.growLand!(s).level;
     route.kept = (s) => this.view.growLand!(s).kept;
@@ -195,7 +194,7 @@ export class GameIso extends PlayController {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || this.hand.tool || scene.mode === "free" || e.target instanceof HTMLInputElement || actionOf(liveKeys(), e) !== "tourner") return;
       scene.turnView(e.shiftKey ? -1 : 1);
     });
-    // the height of the bridges, with a path or a canal in hand
+    // the height of the bridges, with a path in hand
     document.addEventListener("keydown", (e) => {
       if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !route.monoOn && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
     });
@@ -226,7 +225,7 @@ export class GameIso extends PlayController {
         if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0);
       },
       hand: () => handButtons(this.hand),
-      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.canal ? "canal" : this.trail.kindInHand : null,
+      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
       pickGround: (tool) => this.pickGround(tool),
       pickCoat: (coat) => void (this.trail.ground.coat = coat),
@@ -256,7 +255,7 @@ export class GameIso extends PlayController {
   private pickGround(tool: GroundTool): void {
     if (!this.session || !this.rules || !groundItem(this.session.state, this.rules, tool)) return;
     this.trail.cancel();
-    this.trail.canal = this.trail.monoOn = false;
+    this.trail.monoOn = false;
     this.trail.erasing = this.trail.upgrading = false;
     this.trail.ground.tool = this.lastGround = tool;
     // the tool said first: the screen reads which bar the hand belongs to
@@ -267,7 +266,7 @@ export class GameIso extends PlayController {
   private pickMono({ use, level }: { use?: MonoUse; level?: MonoLevel } = {}): void {
     const { trail } = this;
     trail.cancel();
-    trail.canal = trail.erasing = trail.upgrading = false;
+    trail.erasing = trail.upgrading = false;
     trail.ground.tool = null;
     if (use) trail.mono.use = use, trail.mono.erasing = false;
     if (level) trail.mono.level = level;
@@ -297,14 +296,13 @@ export class GameIso extends PlayController {
     return { tool: this.hand.tool?.kind === "path" ? ground.tool : null, coat: ground.coat, size: ground.size(s, rules), max: brushMax(s, rules) };
   }
 
-  private pickPath(kind: PathKind | "canal"): void {
+  private pickPath(kind: PathKind): void {
     this.trail.leaveMono();
     this.trail.ground.tool = null;
     this.trail.erasing = false;
     if (this.hand.tool?.kind !== "path") this.hand.pickPath();
     this.trail.cancel();
-    this.trail.canal = kind === "canal";
-    if (kind !== "canal") this.trail.pickKind(kind);
+    this.trail.pickKind(kind);
   }
 
   /** The bridges to come are high, or low again; says what is missing when they cannot be. */

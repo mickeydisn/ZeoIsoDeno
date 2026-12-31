@@ -16,19 +16,18 @@ import { SIDES, chainLength, readCells, solve, why, roomFor } from "./gradeSolve
 import { setBanks, offLine, noDip, finish } from "./gradeEarth.ts";
 
 /** The land of a game as the grading reads it: the ground of the map, the earth already moved, the buildings and lines. */
-export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"]; mono?: GameState["mono"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
+export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks"> & { bridges?: GameState["bridges"]; mono?: GameState["mono"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
   // read only when asked: who asks the levels needs neither
   let taken: ReturnType<typeof builtTiles> | undefined;
-  const level = (x: number, y: number) => s.canals?.[tileKey(x, y)] ?? s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y));
+  const level = (x: number, y: number) => s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y));
   const isLow = (k: string) => !!s.bridges?.[k] && s.decks?.[k] === undefined;
   const low = (x: number, y: number) => isLow(tileKey(x, y)) ? lowDeck({ paths: s.paths, bridges: s.bridges!, decks: s.decks }, level, x, y) : undefined;
-  const water = (x: number, y: number) => s.canals?.[tileKey(x, y)] !== undefined || ground.water(x, y);
   const banksOf = (line: Point[]) => {
     const own = new Set(line.map((c) => tileKey(c.x, c.y)));
     // a new way on water is a bridge
-    const laid = (k: string, x: number, y: number) => isLow(k) || (own.has(k) && !s.paths[k] && water(x, y));
+    const laid = (k: string, x: number, y: number) => isLow(k) || (own.has(k) && !s.paths[k] && ground.water(x, y));
     const seeds = line.flatMap((c) => [c, ...SIDES.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }))]);
-    return bridgeBanks({ level, water, low: (x, y) => laid(tileKey(x, y), x, y), way: (x, y) => own.has(tileKey(x, y)) || !!s.paths[tileKey(x, y)] }, seeds);
+    return bridgeBanks({ level, water: (x, y) => ground.water(x, y), low: (x, y) => laid(tileKey(x, y), x, y), way: (x, y) => own.has(tileKey(x, y)) || !!s.paths[tileKey(x, y)] }, seeds);
   };
   // while a bridge stands, the land at its ends does not move
   let fixed: Set<string> | undefined;
@@ -39,7 +38,7 @@ export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "r
     banks: banksOf,
     bank: (x, y) => ends().has(tileKey(x, y)),
     level,
-    water,
+    water: (x, y) => ground.water(x, y),
     deck: (x, y) => s.decks?.[tileKey(x, y)] ?? low(x, y)?.level,
     afloat: (x, y) => low(x, y)?.banked === false,
     built: (x, y) => (taken ??= builtTiles(s.placed)).has(tileKey(x, y)),

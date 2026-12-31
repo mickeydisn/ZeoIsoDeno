@@ -47,7 +47,7 @@ export interface ShellHost {
   /** Empties the hand. */
   drop?(): void;
   /** The kind of path in hand, and another one. */
-  pathKind?(): PathKind | "canal" | "ground" | "mono" | null;
+  pathKind?(): PathKind | "ground" | "mono" | null;
   /** The monorail tool: in hand, what it does and at which level; another choice; its drawing buttons. */
   mono?(): { on: boolean; use: MonoUse; level: MonoLevel };
   pickMono?(pick: { use?: MonoUse; level?: MonoLevel }): void;
@@ -60,7 +60,7 @@ export interface ShellHost {
   pickGround?(tool: GroundTool): void;
   pickCoat?(coat: number): void;
   resizeBrush?(step: 1 | -1): void;
-  pickPath?(kind: PathKind | "canal"): void;
+  pickPath?(kind: PathKind): void;
   /** The bridges to come are high (boats pass under), and the other way. */
   highBridge?(): boolean;
   raiseBridges?(on: boolean): void;

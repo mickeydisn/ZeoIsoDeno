@@ -43,7 +43,6 @@ import { bestCrew } from "./people/jobs.ts";
 // machines
 import { levelUp, levelUpAll, reconvert, upgrade } from "./sites/upgrade.ts";
 import { finite, placedOf, Refusal } from "./common.ts";
-import { canal } from "./water/canal.ts";
 import { repave } from "./streets/repave.ts";
 import { paths } from "./roads/paths.ts";
 import { cancelRoad, orderRoad } from "./roads/works.ts";
@@ -304,8 +303,6 @@ function handle(c: Ctx, a: Action) {
       return ground(c, a.tool, a.tiles, a.level, a.coat);
     case "groundBack":
       return groundBack(c, a);
-    case "canal":
-      return canal(c, a.tiles, a.on, a.high);
     case "research":
       return research(c, a.unlock);
     case "study":

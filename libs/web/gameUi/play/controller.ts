@@ -98,7 +98,7 @@ export class PlayController extends PlayLoop implements GameHost {
     this.controls = new Controls(this);
     this.soundScape = new SoundScape(sound, o.scene);
     this.route.onNeedBridge = () => this.session && this.screen.wantBridge(this.session.state.seed);
-    this.route.onLaid = (line) => this.hand.history.record({ kind: line.filled ? "taken" : "made", pieces: [], line });
+    this.route.onLaid = (line) => this.hand.history.record({ kind: "made", pieces: [], line });
     o.scene.watch(() => this.session?.state ?? null);
     o.scene.onFrame = (dt) => this.frame(dt);
     this.ready = this.load();
@@ -302,7 +302,7 @@ export class PlayController extends PlayLoop implements GameHost {
       if (e.type === "roadDone" && e.by === "player" && e.refused) screen.hud.message(`Chemin fini, ${e.refused} case(s) laissée(s) : ${e.text}`, "bad");
     }
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
-    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
+    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
     // in a step of the clock the screen is drawn right after, in the same frame
     if (!this.stepping && events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);
   }

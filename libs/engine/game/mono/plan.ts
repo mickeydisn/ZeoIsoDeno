@@ -51,12 +51,9 @@ function townOf(placed: GameState["placed"]): Set<string> {
   return town;
 }
 
-/** The ground that never moves: under the ways, and beside a road, a bridge end or the water, which stand on it. */
+/** The ground that never moves: under the ways. */
 export function earthHeld(state: GameState): (x: number, y: number) => boolean {
-  return (x, y) => {
-    const k = `${x},${y}`;
-    return !!state.paths[k] || state.canals?.[k] !== undefined || state.banks?.[k] !== undefined;
-  };
+  return (x, y) => !!state.paths[`${x},${y}`];
 }
 
 export function planLand(state: GameState & { mono?: Mono }, rules: Rules, view: WorldView | undefined): PlanLand {
@@ -71,7 +68,7 @@ export function planLand(state: GameState & { mono?: Mono }, rules: Rules, view:
       const why = view?.blocked?.([{ x, y }]) ?? null;
       return why && !HARMLESS.includes(why) ? "blocked" : null;
     },
-    water: (x, y) => state.canals?.[`${x},${y}`] !== undefined || !!view?.water?.([{ x, y }]).length,
+    water: (x, y) => !!view?.water?.([{ x, y }]).length,
     road: (x, y) => !!state.paths[`${x},${y}`] && !isBelt(state.paths[`${x},${y}`]),
     fixed: earthHeld(state),
     track: state.mono?.track ?? {},

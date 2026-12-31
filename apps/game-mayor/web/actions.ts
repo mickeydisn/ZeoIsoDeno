@@ -11,7 +11,7 @@ const KINDS: [string, string, string, string[]][] = [
   ["place", "Posés", "bâtiments", ["place", "upgrade", "reconvert"]],
   ["grow", "Agrandis", "unités et niveaux", ["growOrder", "levelUp"]],
   ["remove", "Retirés", "éléments", ["dismantle", "growRemove", "unpath"]],
-  ["road", "Routes et terrain", "cases ou tracés", ["path", "road", "repave", "openRoute", "tradeRoute", "setDeal", "growOutpost", "tradeLine", "canal", "ground", "mono"]],
+  ["road", "Routes et terrain", "cases ou tracés", ["path", "road", "repave", "openRoute", "tradeRoute", "setDeal", "growOutpost", "tradeLine", "ground", "mono"]],
   ["set", "Réglages", "changements", ["configure", "stock", "equip"]],
   ["research", "Recherches et choix", "recherches", ["research", "unlock", "chooseBonus"]],
   ["order", "Commandes et envois", "pièces ou envois", ["craft", "sendPeople", "order", "mayor"]],
@@ -20,7 +20,7 @@ const KINDS: [string, string, string, string[]][] = [
 const WORDS: Record<string, string> = {
   place: "Posé", upgrade: "Amélioré", reconvert: "Reconverti", growOrder: "Agrandissement commandé", levelUp: "Niveau monté", dismantle: "Démoli",
   growRemove: "Partie retirée", unpath: "Chemin retiré", path: "Chemin tracé", road: "Route tracée", repave: "Chemin repavé", openRoute: "Route vers un voisin",
-  tradeRoute: "Route de commerce", setDeal: "Échange réglé", growOutpost: "Avant-poste agrandi", tradeLine: "Ligne de commerce", canal: "Canal", ground: "Terrain modifié", mono: "Monorail", configure: "Réglage", stock: "Stock réglé", equip: "Équipement",
+  tradeRoute: "Route de commerce", setDeal: "Échange réglé", growOutpost: "Avant-poste agrandi", tradeLine: "Ligne de commerce", ground: "Terrain modifié", mono: "Monorail", configure: "Réglage", stock: "Stock réglé", equip: "Équipement",
   research: "Recherche", unlock: "Recherche", chooseBonus: "Bonus choisi", craft: "Fabrication", sendPeople: "Habitants envoyés", order: "Commande", mayor: "Consigne au maire",
 };
 const PAVING: Record<string, string> = { earth: "terre", planks: "planches", flagstone: "dalles", cobble: "pavés" };

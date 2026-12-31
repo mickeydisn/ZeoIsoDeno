@@ -4,8 +4,8 @@
  *
  *   deno run -A --no-lock agent-tools/maire-equilibre/whole_game.ts [land code] [iso] [last age]
  *
- * `iso` plays with the rules of Iso game 2 (its isoRules.ts, without its quests of the water:
- * they give nothing, and the robot digs no canal), a last age stops there (no replay then).
+ * `iso` plays with the rules of Iso game 2 (its isoRules.ts, without its own quests:
+ * they give nothing), a last age stops there (no replay then).
  *
  * In pieces: with PIECE=900 it stops after 900 s, keeps its actions in GAME_FILE and goes on at the next run
  * (from the save; a replay at each piece took longer than the piece). At the end all the actions of all the

@@ -37,13 +37,13 @@ export function lifted(s: SceneSprite, lift: (x: number, y: number) => number): 
  * The levels to add to whoever stands at (x, y) over the soft ground: the deck of a bridge, or the flat and the
  * ways up of a road. `land`: the map's own levels.
  */
-export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth" | "canals"> & Partial<Pick<GameState, "placed">>, land: Ground, x: number, y: number): number {
+export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth"> & Partial<Pick<GameState, "placed">>, land: Ground, x: number, y: number): number {
   // as the sprites stand: (i, j) is the middle of tile (i, j)
   const i = Math.round(x), j = Math.round(y), u = x - i + 0.5, v = y - j + 0.5;
   const courts = courtsOf(s, land), court = courts.get(key(i, j));
   const soft = () => Object.keys(s.bridges ?? {}).length ? deckLift(s, land, x, y) : 0;
   if ((!road(s.paths, i, j) && court === undefined) || key(i, j) in (s.bridges ?? {})) return soft();
-  const dug: Ground = { level: (a, b) => s.canals?.[key(a, b)] ?? courts.get(key(a, b)) ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = court === undefined ? climbsOf(s.paths, dug, i, j, courts) : [];
+  const dug: Ground = { level: (a, b) => courts.get(key(a, b)) ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = court === undefined ? climbsOf(s.paths, dug, i, j, courts) : [];
   // a court is flat up to the paths that climb to it; elsewhere the ground is soft, as without it
   if (court !== undefined && !SIDES.some((d) => road(s.paths, i + d.dx, j + d.dy) && dug.level(i + d.dx, j + d.dy) === court - 1)) return soft();
   // in a quarter on a slope, the side one stands on tells: toward a court of another level the ground is soft

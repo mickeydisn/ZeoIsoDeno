@@ -16,7 +16,7 @@ State: `state.mono?: Mono` (`types.ts`). Rules: `settings.mono?: MonoSettings`. 
   passes over roads, and a ground line crosses a road at a right angle, both straight and flat: a **level crossing**.
   Laying a road onto a line obeys the same rule. No building or quarter grows on a tile of track or station.
 - **The ground moves** (`earth.ts`): a flat line digs or fills up to `EARTH` = 2 levels to stay straight, a climb only digs;
-  the slopes beside are eased over 3 tiles. Never under a road, a canal or a bridge end. Undo gives the ground back.
+  the slopes beside are eased over 3 tiles. Never under a road or a bridge end. Undo gives the ground back.
 - **Bends**: the planner likes a bend over two tiles or more better than a quarter turn within one tile.
 - **In town** (4-tile squares with a building, and those round them) an "auto" line stays up, over the streets when it can:
   a gallery people walk under. Outside, it runs on the ground.

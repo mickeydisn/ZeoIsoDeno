@@ -5,7 +5,6 @@
 import { CHUNK_SIZE } from "../../core/const.ts";
 import { gradeLandOf, gradeLine } from "../../game/land/grade.ts";
 import { monoTaken } from "../../game/mono/look.ts";
-import { type CanalLand, planCanal, planFill } from "../../game/water/canal.ts";
 import { planGround } from "../../game/land/terraform.ts";
 import { growRange, growStamp } from "../../game/growing/growing.ts";
 import { growAt, growGround, grownLevels, growShape, type GrowShape, shapeChanges, shapePrint } from "../../game/quarters/ground.ts";
@@ -90,8 +89,6 @@ export class GameLand {
   private townKeys = "";
   townSize: SizeOf = () => ({ w: 2, h: 2 });
   private earthworks = false;
-  /** The canals of the state as last applied: their tiles are water. */
-  private dug: Record<string, number> | undefined;
   /** The neighbour villages whose buildings stand (villageSite.ts), and their tiles taken together. */
   readonly villages = new Map<string, VillageSite>();
   private village = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
@@ -124,22 +121,21 @@ export class GameLand {
         const town = this.townTiles(s);
         return gradeLine(kind, tiles, { ...this.gradeLand(s), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || !!s.mono && monoTaken(s).has(key(x, y)) }, o);
       };
-      // a ground tool moves neither a town, a canal bank, nor what the rules keep besides
+      // a ground tool moves neither a town nor what the rules keep besides
       this.view.ground = (tool, tiles, s, level, keep) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
-        return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, range: (x, y) => growRange(s.placed, x, y), kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
+        return planGround(tool, tiles, { ...land, range: (x, y) => growRange(s.placed, x, y), kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || !!keep?.(x, y) }, level);
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), own = grownLevels(s.placed);
         // the slopes drawn about the quarters keep nothing: another one may come on them
-        return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), shown: (x, y) => this.earth[key(x, y)] ?? this.underAt(s, x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
+        return { level: (x, y) => own.get(key(x, y)) ?? this.underAt(s, x, y), under: (x, y) => this.underAt(s, x, y), shown: (x, y) => this.earth[key(x, y)] ?? this.underAt(s, x, y), water: (x, y) => this.wetTile(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)), ore: (x, y) => this.oreAt(x, y) !== undefined };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
         // nothing is built on a village's ground
         return cells.some((c) => this.village.kept.has(key(c.x, c.y))) ? { ...plot, change: [], walls: [], refused: "grade_fixed" } : plot;
       };
-      this.view.canal = (tiles, s, on) => on ? planCanal(tiles, s, this.canalLand(s)) : planFill(tiles, s, (at) => this.canalLand(at));
       this.view.town = (site, s) => [...this.villages.values()].some((v) => Math.hypot(v.at.x - site.x, v.at.y - site.y) < 40) ? "grade_town" : this.siteRefused(site, s);
       this.view.tradeAt = (id) => this.villages.get(id)?.trade ?? null;
       this.view.outpostAt = (id) => this.villages.get(id)?.place ?? null;
@@ -216,20 +212,15 @@ export class GameLand {
   }
 
   /** Applies the state's `earth` and town terraces; returns the tiles that changed. */
-  sync(s: { earth?: Record<string, number>; towns?: Town[]; canals?: Record<string, number>; paths?: GameState["paths"]; placed?: GameState["placed"] }): Point[] {
+  sync(s: { earth?: Record<string, number>; towns?: Town[]; paths?: GameState["paths"]; placed?: GameState["placed"] }): Point[] {
     const towns = this.earthworks ? s.towns ?? [] : [];
     const keys = towns.map(townKey).join(";");
     const grownNow = this.earthworks ? growStamp(s.placed ?? []) : "";
-    if (s.earth === this.moved && keys === this.townKeys && s.canals === this.dug && this.villageRev === this.shownRev && grownNow === this.grownFor) return [];
-    // the towns, the canals or the villages changed: all the tiles again; else only about what did
-    const all = !this.synced || keys !== this.townKeys || s.canals !== this.dug || this.villageRev !== this.shownRev;
+    if (s.earth === this.moved && keys === this.townKeys && this.villageRev === this.shownRev && grownNow === this.grownFor) return [];
+    // the towns or the villages changed: all the tiles again; else only about what did
+    const all = !this.synced || keys !== this.townKeys || this.villageRev !== this.shownRev;
     this.grownFor = grownNow;
     this.shownRev = this.villageRev;
-    const canals = this.dug ?? {}, now = s.canals ?? {};
-    const flooded = s.canals === this.dug ? [] : [...new Set([...Object.keys(canals), ...Object.keys(now)])].filter((k) => (k in canals) !== (k in now));
-    // the plan of a town goes round the water: worked out again, as a game read again would
-    if (flooded.length) this.towns.clear();
-    this.dug = s.canals;
     this.moved = s.earth, this.townKeys = keys;
     this.synced = true;
     const moved = [...this.seenEarth.changes(s.earth), ...this.seenPaths.changes(s.paths)];
@@ -249,7 +240,7 @@ export class GameLand {
     // a tile without the grown buildings: what stands in a village stands flat, whatever was there before it
     const flat = (k: string) => (s.paths?.[k] ? undefined : this.village.flat.get(k)) ?? s.earth?.[k] ?? this.village.earth.get(k) ?? this.terraced[k];
     const under = (x: number, y: number) => flat(key(x, y)) ?? Math.round(this.naturalAt(x, y));
-    const free = (x: number, y: number) => !s.paths?.[key(x, y)] && !this.wetOnMap(x, y) && !this.village.kept.has(key(x, y));
+    const free = (x: number, y: number) => !s.paths?.[key(x, y)] && !this.wetTile(x, y) && !this.village.kept.has(key(x, y));
     const out: Point[] = [];
     const write = (k: string, to: number | undefined) => {
       if (this.earth[k] === to) return;
@@ -267,26 +258,17 @@ export class GameLand {
       for (const [k, v] of this.village.flat) if (!s.paths?.[k]) next[k] = v;
       this.grownGround = growGround(placed, under, free, this.shape);
       for (const [k, v] of this.grownGround) next[k] = v;
-      Object.assign(next, s.canals);
       for (const k of Object.keys(this.earth)) if (next[k] === undefined) write(k, undefined);
       for (const k in next) write(k, next[k]);
-      // a tile already at the level of its water
-      const done = flooded.length ? new Set(out.map((t) => key(t.x, t.y))) : undefined;
-      for (const k of flooded) if (!done!.has(k)) out.push({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) });
     } else {
       for (const k of new Set(moved)) {
         const grown = growAt(this.shape!, k, under, free);
         if (grown === undefined) this.grownGround.delete(k);
         else this.grownGround.set(k, grown);
-        write(k, s.canals?.[k] ?? grown ?? flat(k));
+        write(k, grown ?? flat(k));
       }
     }
     return out;
-  }
-
-  /** The tiles dug into canals: water for every question, on ground that is dry on the map. */
-  canals(): Point[] {
-    return Object.keys(this.dug ?? {}).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }));
   }
 
   /** The level the game gave this tile, or undefined: the map's own. */
@@ -310,9 +292,9 @@ export class GameLand {
   }
 
   /** The level of a tile without the grown buildings: a village's ground, the earth moved, a town's terraces, else the map. */
-  private underAt(s: Pick<GameState, "paths" | "earth" | "canals" | "towns">, x: number, y: number): number {
+  private underAt(s: Pick<GameState, "paths" | "earth" | "towns">, x: number, y: number): number {
     const k = key(x, y);
-    return s.canals?.[k] ?? (s.paths[k] ? undefined : this.village.flat.get(k)) ?? s.earth?.[k] ?? this.village.earth.get(k) ?? Math.round(this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y));
+    return (s.paths[k] ? undefined : this.village.flat.get(k)) ?? s.earth?.[k] ?? this.village.earth.get(k) ?? Math.round(this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y));
   }
 
   /** The terraces of a town as it is now: worked out from its plan and the map alone, so nothing is saved. */
@@ -351,12 +333,11 @@ export class GameLand {
   }
 
   /** The land as the grading reads it, for this state. */
-  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals"> & { bridges?: GameState["bridges"] }): GradeLand {
+  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks"> & { bridges?: GameState["bridges"] }): GradeLand {
     const land = gradeLandOf(s, {
       // under the state's earth: the terrace of a town, else the map
       level: (x, y) => this.grownGround.get(key(x, y)) ?? this.village.earth.get(key(x, y)) ?? (this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y)),
-      // the canals are those of `s`, not of the land shown
-      water: (x, y) => this.wetOnMap(x, y),
+      water: (x, y) => this.wetTile(x, y),
     });
     // no line crosses a village's walls, and no earthwork moves its ground
     const built = land.built;
@@ -364,16 +345,16 @@ export class GameLand {
     // the level the player sees, in the order `sync` lays it: a village's walls, then the grown buildings' ground, over the earth moved
     const level = (x: number, y: number) => {
       const k = key(x, y), over = s.paths[k] ? undefined : this.village.flat.get(k) ?? this.grownGround.get(k);
-      return s.canals?.[k] ?? over ?? land.level(x, y);
+      return over ?? land.level(x, y);
     };
     return { ...land, level, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) || !!land.kept?.(x, y) };
   }
 
 
-  siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "canals" | "tradeRoads">): VillageSite | null {
-    const solid = new Set([...s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))), ...Object.keys(s.canals ?? {}), ...this.townTiles(s)]);
+  siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "tradeRoads">): VillageSite | null {
+    const solid = new Set([...s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))), ...this.townTiles(s)]);
     for (const v of this.villages.values()) if (v.id !== plan.id) for (const k of v.plot) solid.add(k);
-    return villageSite({ ...plan, fixed: s.tradeRoads?.[plan.id]?.at ?? plan.fixed }, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetOnMap(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
+    return villageSite({ ...plan, fixed: s.tradeRoads?.[plan.id]?.at ?? plan.fixed }, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetTile(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
   }
 
   /** Is this tile on a village's ground? */
@@ -416,7 +397,7 @@ export class GameLand {
   /** The tiles of the towns' streets and houses. Kept: the brush of a ground tool asks at every move. */
   private townTiles(s: { towns?: Town[] }): Set<string> {
     if (!s.towns?.length) return new Set();
-    const now = `${s.towns.map(townKey).join(";")} ${JSON.stringify(this.townSize)} ${Object.keys(this.dug ?? {}).length}`;
+    const now = `${s.towns.map(townKey).join(";")} ${JSON.stringify(this.townSize)}`;
     if (now === this.townSet.for) return this.townSet.tiles;
     const tiles = new Set(s.towns.flatMap((t) => {
       const plan = townPlan(t, this.townSize, (x, y) => this.wetTile(x, y));
@@ -424,16 +405,6 @@ export class GameLand {
     }));
     this.townSet = { for: now, tiles };
     return tiles;
-  }
-
-  /** What a canal asks of the land besides (game/water/canal.ts). */
-  private canalLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): CanalLand {
-    const homes = this.townTiles(s);
-    return {
-      ...this.gradeLand(s),
-      town: (x, y) => homes.has(key(x, y)),
-      rock: (x, y) => this.plantAt(x, y)?.sheet === "VoxRock",
-    };
   }
 
   private townLevel(s: { towns?: Town[] }, x: number, y: number): number {
@@ -477,10 +448,6 @@ export class GameLand {
   }
 
   wetTile(x: number, y: number): boolean {
-    return (this.dug !== undefined && key(x, y) in this.dug) || this.wetOnMap(x, y);
-  }
-
-  private wetOnMap(x: number, y: number): boolean {
     const [c, i] = this.at(x, y);
     return isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl);
   }
@@ -561,7 +528,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand" | "map">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand" | "map">> & Pick<WorldView, "grade" | "plot" | "town" | "cold" | "ground" | "tradeAt" | "outpostAt" | "growLand"> = {
     near: (x, y, radius) => this.plantsNear(x, y, radius),
     amount: (x, y) => this.oreAt(x, y),
     blocked: (cells) => this.blocked(cells),

@@ -25,7 +25,7 @@ export class MayorIso {
   things(s: GameState, rules: Rules, now: number, deck: (x: number, y: number) => number): SceneThing[] {
     const m = s.mayor;
     if (!m || m.mode === "off") return [];
-    const out: SceneThing[] = stakesOf(s, m.job).map(({ x, y }) => ({ kind: "sprite", id: `mayor-stake-${x},${y}`, label: "canal_post", x, y, w: 1, h: 1, dir: "NE", clear: true, outline: GOLD, outlineWidth: 1 }));
+    const out: SceneThing[] = stakesOf(s, m.job).map(({ x, y }) => ({ kind: "sprite", id: `mayor-stake-${x},${y}`, label: "water_post", x, y, w: 1, h: 1, dir: "NE", clear: true, outline: GOLD, outlineWidth: 1 }));
     if (m.pull) {
       const { x, y } = m.pull;
       out.push({ kind: "sprite", id: "mayor-pull", label: "banner_violet_totem_props", x, y, w: 1, h: 1, dir: "NE", clear: true });

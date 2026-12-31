@@ -103,15 +103,15 @@ async function rich() {
   return { scene, g };
 }
 
-Deno.test("hand: a drag lays a row, Ctrl+Z takes it back at once, Ctrl+Y lays it again", async () => {
+Deno.test("hand: a drag places one building and empties the hand, Ctrl+Z takes it back, Ctrl+Y places it again", async () => {
   const { g } = await rich();
   g.screen.asks!.hud.build("woodpile");
   g.click(26, 24, { x: 28, y: 24 });
-  assertEquals(g.state.placed.map((p) => p.x), [26, 27, 28]);
+  assertEquals([g.state.placed.map((p) => p.x), g.play.hand.held()], [[26], null]);
   assertEquals(g.press("KeyW", { key: "z", ctrlKey: true }), true);
   assertEquals(g.state.placed.length, 0);
   g.press("KeyY", { key: "y", ctrlKey: true });
-  assertEquals(g.state.placed.length, 3);
+  assertEquals(g.state.placed.length, 1);
 });
 
 Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned the same way", async () => {
@@ -129,20 +129,19 @@ Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned
   assertEquals([g.play.hand.held(), g.play.hand.turn], ["hut", 1]);
 });
 
-Deno.test("hand: En ligne lays any building in a row and stays full, Copier takes the next one clicked", async () => {
+Deno.test("hand: Copier takes the next one clicked", async () => {
   const { g } = await rich(), { hand } = g.play;
   g.screen.asks!.hud.build("woodpile");
-  hand.row = true;
   g.click(26, 24);
-  assertEquals([g.state.placed.length, hand.held(), hand.row], [1, "woodpile", true]);
   g.screen.asks!.hud.build("hut");
   hand.copying = true;
   g.click(28, 27); // nothing there: still waiting for one
   assertEquals([hand.held(), hand.copying, g.state.placed.length], ["hut", true, 1]);
   g.click(26, 24);
   assertEquals([hand.held(), hand.copying, g.state.placed.length], ["woodpile", false, 1]);
+  hand.straight = true;
   hand.set(null);
-  assertEquals(hand.row, false);
+  assertEquals(hand.straight, false);
 });
 
 Deno.test("hand: a refused place shows a red ghost and says why", async () => {

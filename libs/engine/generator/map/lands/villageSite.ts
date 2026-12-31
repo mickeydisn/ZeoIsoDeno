@@ -65,7 +65,7 @@ export interface VillageGround {
 }
 
 export interface VillageTaken {
-  /** Tiles no village may move: buildings, canals, towns, other villages. */
+  /** Tiles no village may move: buildings, towns, other villages. */
   solid: Set<string>;
   /** Paths: none may run through a house; the items of their tiles are left out. */
   paths: Set<string>;

@@ -166,7 +166,7 @@ Deno.test("the path bar opens with its tool and closes with it", () => {
   const g = game();
   g.tab("path");
   assertEquals(g.hand.tool, { kind: "path" });
-  assert(g.cards().includes("earth") && g.cards().includes("canal"));
+  assert(g.cards().includes("earth"));
   assertEquals(g.ops(), ["draw", "upgrade", "erase", "straight", "bend", "high", "undo", "redo", "copy"]);
   g.hud.shell.pickPath!("gravel");
   g.key("sentier");

@@ -13,8 +13,7 @@ export function checkIsoGame(ctx: RulesCtx): void {
   if (raw === undefined) return;
   const where = "settings.isoGame";
   const obj = (v: unknown, w: string): Record<string, unknown> => isObject(v) ? v : (r.bad(w, "expected an object"), {});
-  const whole = (v: unknown, w: string, def: number, min: number, max: number) => Math.floor(r.num(v, w, def, min, max));
-  const s = obj(raw, where), high = obj(s.highBridge, `${where}.highBridge`), canal = obj(s.canal, `${where}.canal`);
+  const s = obj(raw, where), high = obj(s.highBridge, `${where}.highBridge`);
   const price = (v: unknown, w: string) => r.stacks(v, w, itemIds);
   const condCtx = { itemIds, recipeIds, buildIds, unlockIds };
   const ids = new Set<string>();
@@ -38,12 +37,6 @@ export function checkIsoGame(ctx: RulesCtx): void {
   });
   rules.settings.isoGame = {
     highBridge: { ...(high.needs === undefined ? {} : { needs: r.str(high.needs, `${where}.highBridge.needs`) }), cost: price(high.cost, `${where}.highBridge.cost`) },
-    canal: {
-      age: whole(canal.age, `${where}.canal.age`, 1, 1, 99),
-      wideAge: whole(canal.wideAge, `${where}.canal.wideAge`, 1, 1, 99),
-      cost: price(canal.cost, `${where}.canal.cost`),
-      deep: price(canal.deep, `${where}.canal.deep`),
-    },
     quests,
   } satisfies IsoGameSettings;
 }

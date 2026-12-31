@@ -10,27 +10,19 @@ import { AROUND, blockedNow, COURT_HALF, grow, halfOf, idsOf, newField, newGrid,
 import { isBelt } from "./roads.ts";
 import type { Placed, Point } from "../types.ts";
 
-export const CARRY = { check: false, derived: 0, full: 0, kept: 0, dropped: 0, quiet: 0, first: 0, many: 0, room: 0 };
+export const CARRY = { check: false, derived: 0, full: 0, kept: 0, dropped: 0, first: 0, many: 0, room: 0 };
 /** Past this many changed tiles a full build is as quick as the ways of all of them. */
 const MAX_CHANGES = 600;
 
-/** The last index whose grid was made, and the full builds still owed after the canals changed (the water follows them a step late). */
-interface Last {
-  g: GraphIndex;
-  quiet: number;
-}
-/** One for each who asks: the rules and the drawing ask with other kinds and another water, and must not chase each other's grid away. */
-let lasts: Last[] = [];
+/** The last index whose grid was made, one for each who asks: the rules and the drawing ask with other kinds and another water, and must not chase each other's grid away. */
+let lasts: GraphIndex[] = [];
 const LASTS = 3;
 
 /** The grid of `g`: carried from the last index when they agree, else made in full. */
 export function gridFor(g: GraphIndex, built: { has(place: number): boolean }): Grid {
-  const mine = lasts.find((l) => l.g.kinds === g.kinds && l.g.water === g.water), old = mine?.g;
-  let quiet = mine?.quiet ?? 0;
-  if (old && old.canals !== g.canals) quiet = 2;
+  const old = lasts.find((l) => l.kinds === g.kinds && l.water === g.water);
   let derived: Derived | null = null;
-  if (quiet > 0) quiet--, CARRY.quiet++;
-  else if (!old?.grid) CARRY.first++;
+  if (!old?.grid) CARRY.first++;
   else derived = deriveGrid(old.grid, g, built, stoodOf(old, g));
   if (derived) {
     g.grid = derived.grid;
@@ -41,7 +33,7 @@ export function gridFor(g: GraphIndex, built: { has(place: number): boolean }): 
     CARRY.full++;
   }
   // a copy: `g` starts from nothing when it is asked about other paths (refresh)
-  lasts = [{ g: { ...g }, quiet }, ...lasts.filter((l) => l !== mine)].slice(0, LASTS);
+  lasts = [{ ...g }, ...lasts.filter((l) => l !== old)].slice(0, LASTS);
   if (CARRY.check) verify(g, built);
   return g.grid;
 }
@@ -235,7 +227,7 @@ function carry(old: GraphIndex, g: GraphIndex, d: Derived): void {
 /** The proof: a full build of the same inputs gives the same tiles, ways, doors, networks and fields. Throws on a difference. */
 function verify(g: GraphIndex, built: { has(place: number): boolean }): void {
   const fresh = newGraphIndex();
-  Object.assign(fresh, { paths: g.paths, count: g.count, kinds: g.kinds, water: g.water, courts: g.courts, mono: g.mono, walls: g.walls, canals: g.canals });
+  Object.assign(fresh, { paths: g.paths, count: g.count, kinds: g.kinds, water: g.water, courts: g.courts, mono: g.mono, walls: g.walls });
   for (const [id, p] of g.buildings) fresh.buildings.set(id, p);
   fresh.grid = newGrid(g.paths!, built, g.kinds!, g.water, g.courts);
   sameGrid(g.grid!, fresh.grid);

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "group": "life_waterside",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_waterside.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "water_reeds"
+    },
+    {
+      "row": 1,
+      "label": "water_post"
+    },
+    {
+      "row": 2,
+      "label": "water_shade"
+    }
+  ]
+}

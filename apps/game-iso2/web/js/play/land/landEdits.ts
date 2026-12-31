@@ -17,7 +17,7 @@ type Changes = Required<Omit<LandChange, "paint" | "things" | "coat" | "town">>;
 export class LandEdits {
   readonly hidden = new Set<string>();
   /** Changes of the land since the last picture. */
-  changed: Changes = { hide: [], show: [], level: [], wet: [] };
+  changed: Changes = { hide: [], show: [], level: [] };
   /** The tiles whose level the game changed, by who asked (`bld-<id>`, `earth`: the paths and the rails). */
   readonly flats = new Map<string, TileLevel[]>();
   readonly sides = new Banks2D();
@@ -36,7 +36,7 @@ export class LandEdits {
   reset(): void {
     this.hidden.clear();
     this.flats.clear();
-    this.changed = { hide: [], show: [], level: [], wet: [] };
+    this.changed = { hide: [], show: [], level: [] };
   }
 
   hide(x: number, y: number): void {

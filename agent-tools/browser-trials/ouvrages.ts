@@ -1,19 +1,19 @@
 /**
  * Browser trial of the works on the water with the real mouse, one part a run (a browser run lasts 5 minutes at most).
- * SET BY SCRIPT: a kept game of age 8 with a full bag and nothing laid (canalSite.ts says where).
- *   canal: a canal 3 wide across a path, Ctrl Z, Ctrl Y, filled again. rail: a high rail bridge, Ctrl Z, Ctrl Y.
+ * SET BY SCRIPT: a kept game of age 8 with a full bag and nothing laid (riverSite.ts says where).
+ *   rail: a high rail bridge, Ctrl Z, Ctrl Y.
  *   road: a high road bridge and the cart that takes it; low bridges of each kind of way.
  *   deno run -A --no-lock --no-check ouvrages.ts <part> <port> <shots folder>
  */
-import { findSite } from "./canalSite.ts";
+import { findSite } from "./riverSite.ts";
 import { type At, openGame, wait } from "./player.ts";
 import type { GameState } from "../../libs/engine/game/types.ts";
 
-const [part = "canal", port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
+const [part = "rail", port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age7.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
 const site = findSite({} as GameState)!, p = await openGame(port, shots);
-const { rail, path, canal, ports } = site;
+const { rail } = site;
 const state = (what: string) => p.ask(`(() => { const s = __jeu.session.state; return ${what}; })()`);
 
 async function drag(a: At, b: At, button: "left" | "right" = "left", shot = "") {
@@ -36,7 +36,7 @@ const key = async (k: string) => {
   await wait(900);
 };
 /** What the works have written in the state. */
-const works = () => state("({ paths: Object.keys(s.paths).length, canals: Object.keys(s.canals ?? {}).length, banks: Object.keys(s.banks ?? {}).length, bridges: Object.keys(s.bridges).length, decks: Object.keys(s.decks ?? {}).length, earth: Object.keys(s.earth ?? {}).length, ramps: Object.keys(s.ramps ?? {}).length })");
+const works = () => state("({ paths: Object.keys(s.paths).length, bridges: Object.keys(s.bridges).length, decks: Object.keys(s.decks ?? {}).length, earth: Object.keys(s.earth ?? {}).length, ramps: Object.keys(s.ramps ?? {}).length })");
 const zoomOut = async () => {
   await p.page.mouse.move(800, 450);
   for (let i = 0; i < 2; i++) await p.page.mouse.wheel({ deltaY: 120 }), await wait(200);
@@ -54,36 +54,10 @@ try {
       towns: part === "road" ? [town(1, "Ouest", rail[0]), town(2, "Est", rail[1])] : [],
       links: part === "road" ? [{ id: 1, a: 1, b: 2, kind: "cart", item: "wood", acc: 0 }] : [],
       inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "coal", "cutstone", "concrete"].map((id) => ({ id, n: 500 })) },
-      player: { ...(g.player as object), x: path[0].x - 2.5, y: path[0].y + 4.5 }, noFog: true,
+      player: { ...(g.player as object), x: rail[0].x + 0.5, y: rail[0].y + 4.5 }, noFog: true,
     });
   });
   await wait(3500);
-  if (part === "canal") {
-    await stand({ x: path[0].x - 3, y: canal[0].y });
-    await p.click("Chemins");
-    await wait(400);
-    await p.click("Gravier");
-    await drag(path[0], path[1]);
-    const bare = await works();
-    await p.click("Canal");
-    for (let i = 0; i < 2; i++) await wait(200), await p.click('[data-hand="width"]');
-    await drag(canal[0], canal[1], "left", "wide-drawn");
-    const dug = await works();
-    check("a canal 3 wide is dug with the mouse", dug.canals >= 27 && dug.bridges >= 3, { ...dug, said: await said() });
-    await away("wide-dug");
-    await key("z");
-    const undone = await works();
-    check("Ctrl Z fills it back: no water, no bridge, no bank left, the path stays", !undone.canals && !undone.bridges && !undone.banks && undone.paths === bare.paths, { bare, undone, said: await said() });
-    await away("wide-undone");
-    await key("y");
-    const again = await works();
-    check("Ctrl Y digs it again", again.canals === dug.canals && again.bridges === dug.bridges, { again, said: await said() });
-    // the right button fills what is drawn over
-    for (const dy of [0, 1, -1]) await drag({ x: canal[0].x, y: canal[0].y + dy }, { x: canal[1].x, y: canal[1].y + dy }, "right");
-    const filled = await works();
-    check("filled again by hand", !filled.canals && !filled.bridges && !filled.banks && filled.paths === bare.paths, { bare, filled, said: await said() });
-    await away("wide-filled");
-  }
   if (part === "rail") {
     await stand({ x: mid, y: rail[0].y - 3 });
     await zoomOut();

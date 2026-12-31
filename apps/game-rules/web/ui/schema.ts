@@ -196,7 +196,6 @@ export const CONDITIONS: { type: string; label: string; fields: CondField[] }[] 
   { type: "age", label: "Age reached", fields: [{ key: "n", kind: "number" }] },
   { type: "salvaged", label: "Wreck salvaged", fields: [{ key: "build", kind: "build" }] },
   { type: "stage", label: "Monument stages done", fields: [{ key: "build", kind: "build" }, { key: "n", kind: "number" }] },
-  { type: "canal", label: "Canal tiles dug", fields: [{ key: "n", kind: "number" }] },
   { type: "highBridge", label: "High bridge over water (tiles)", fields: [{ key: "n", kind: "number" }] },
   { type: "flags", label: "Beacons on other worlds", fields: [{ key: "n", kind: "number" }] },
   { type: "rate", label: "Production rate", fields: [{ key: "item", kind: "item" }, { key: "perMin", kind: "number" }] },
@@ -268,8 +267,8 @@ const LABELS: Record<string, string> = {
   beds: "Beds", relics: "Relics", parts: "Parts", neighbours: "Neighbours", links: "Links",
   townLevels: "Town levels", levelCosts: "Level costs", difficulties: "Difficulties", skills: "Skills", weather: "Weather",
   biomes: "Biomes", planets: "Planets", orders: "Orders", settings: "Settings", texts: "Texts", type: "Type",
-  isoGame: "ISO game only", highBridge: "High bridge", canal: "Canal", quests: "Water and beacon quests",
-  after: "Comes after objective", transport: "Only with town transport", wideAge: "Wide canals from age", deck: "Deck height (levels)",
+  isoGame: "ISO game only", highBridge: "High bridge", quests: "Beacon quests",
+  after: "Comes after objective", transport: "Only with town transport", deck: "Deck height (levels)",
 };
 
 /** "flightCargo" -> "Flight cargo" when no label is written. */

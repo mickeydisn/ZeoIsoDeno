@@ -117,7 +117,7 @@ export function sowsAt(c: Ctx, cit: Citizen): { post: Placed; pl: PlanterDef } |
 }
 
 /**
- * The nearest free tile of the zone of the nursery `p`: no path, canal or building, not the ground a quarter grows on
+ * The nearest free tile of the zone of the nursery `p`: no path or building, not the ground a quarter grows on
  * or a village keeps, no water or cliff, no live plant and no deposit, and nobody on the way to it. Null: none.
  */
 export function freeTile(c: Ctx, p: Placed): Point | null {
@@ -137,8 +137,8 @@ export function freeTile(c: Ctx, p: Placed): Point | null {
   const cliff = ({ x, y }: Point) => !!level && EWSN.some(([a, b]) => Math.abs(level(x + a, y + b) - level(x, y)) > 1);
   return nearFirst(mid, radius).find((t) => {
     const k = tileKey(t.x, t.y);
-    return !room.has(k) && !no.has(k) && !built.has(k) && !(k in s.paths) && !(s.planted && k in s.planted) && s.canals?.[k] === undefined &&
-      s.banks?.[k] === undefined && !village(t.x, t.y) && !view?.blocked?.([t]) && !cliff(t) && !crossesWater(c, mid, t);
+    return !room.has(k) && !no.has(k) && !built.has(k) && !(k in s.paths) && !(s.planted && k in s.planted) &&
+      !village(t.x, t.y) && !view?.blocked?.([t]) && !cliff(t) && !crossesWater(c, mid, t);
   }) ?? null;
 }
 

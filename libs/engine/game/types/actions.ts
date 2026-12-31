@@ -66,7 +66,6 @@ export type Action = { who?: "mayor" } & (
   | ({ type: "mono" } & MonoOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] }
   | { type: "repave"; tiles: Point[]; kind: PathKind; back?: PathKind[] } // a better kind over roads that stand (streets/repave.ts); back: undo
-  | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges
   | { type: "research"; unlock: string }
   | { type: "study"; unlock: string }
   /** Takes the research at `index` out of the line (nothing is lost: it had used nothing). */
@@ -141,7 +140,6 @@ export type GameEvent =
   | { type: "growCut"; id: number; kinds: string[]; moved: number }
   | { type: "growCutFailed"; id: number; code: string; vars?: Record<string, string | number> }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
-  | { type: "canalChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }
   | { type: "taken"; id: number; item: string; n: number }
   | { type: "citizenArrived"; id: number; x: number; y: number }

@@ -5,20 +5,7 @@
   "settings": {
     "isoGame": {
       "highBridge": { "needs": "pont_pierre", "cost": [{ "id": "stone", "n": 2 }] },
-      "canal": {
-        "age": 3,
-        "wideAge": 5,
-        "cost": [{ "id": "stone", "n": 2 }],
-        "deep": [{ "id": "stone", "n": 1 }]
-      },
       "quests": [
-        {
-          "after": "m_bakery",
-          "id": "m_canal",
-          "line": "minute",
-          "text": "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.",
-          "when": { "type": "canal", "n": 3 }
-        },
         {
           "after": "p_lune",
           "id": "c_lune",

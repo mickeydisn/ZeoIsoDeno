@@ -226,7 +226,7 @@ export class MonoThings {
   /** The owners of the draw list that changed. */
   update(s: MonoState, ground: Ground): Record<string, SceneThing[]> {
     const mono = s.mono, groups: Record<string, SceneThing[]> = {};
-    const from = [mono?.track, mono?.signals, mono?.stations, s.paths, s.earth, s.canals, deckView.turn];
+    const from = [mono?.track, mono?.signals, mono?.stations, s.paths, s.earth, deckView.turn];
     if (!mono && !this.madeFrom[0]) return groups;
     const still = from.every((v, i) => v === this.madeFrom[i]);
     if (!still) {

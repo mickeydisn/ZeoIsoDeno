@@ -35,7 +35,7 @@ const land = new LandIso(new GameLand(landConf(base, code), { models: plants.mod
 land.land.sync(s);
 // deno-lint-ignore no-explicit-any
 const view: any = { ...worldViewOf(land) }, own = land.land.view as any;
-for (const k of ["grade", "plot", "town", "canal", "ground", "growLand", "tradeAt"]) if (own[k]) view[k] = own[k];
+for (const k of ["grade", "plot", "town", "ground", "growLand", "tradeAt"]) if (own[k]) view[k] = own[k];
 
 const ms: number[] = [];
 let events = 0;

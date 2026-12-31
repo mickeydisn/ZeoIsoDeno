@@ -168,7 +168,7 @@ export function seatOf(s: GameState, rules: Rules, view: WorldView | undefined, 
   const land = k?.near === "water" ? view.growLand?.(s) : undefined;
   if (land) {
     const wet: Point[] = [];
-    for (let x = p.x - g.reach; x <= p.x + g.reach; x++) for (let y = p.y - g.reach; y <= p.y + g.reach; y++) if (s.canals?.[tileKey(x, y)] !== undefined || land.water(x, y)) wet.push({ x, y });
+    for (let x = p.x - g.reach; x <= p.x + g.reach; x++) for (let y = p.y - g.reach; y <= p.y + g.reach; y++) if (land.water(x, y)) wet.push({ x, y });
     out.shore = nearest(wet);
   }
   return out;
@@ -221,7 +221,7 @@ export function nearSpots(s: GameState, rules: Rules, view: WorldView, p: Pick<P
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dy = -reach; dy <= reach; dy++) {
         const t = { x: p.x + dx, y: p.y + dy };
-        if ((!found.length || far(t) < far(found[0])) && (s.canals?.[tileKey(t.x, t.y)] !== undefined || land!.water(t.x, t.y))) found = [t];
+        if ((!found.length || far(t) < far(found[0])) && land!.water(t.x, t.y)) found = [t];
       }
     }
   }

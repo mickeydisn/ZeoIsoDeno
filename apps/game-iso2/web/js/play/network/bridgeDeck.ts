@@ -34,8 +34,8 @@ const DECK_TOP = 0.4;
  * deck of a bridge instead of the water or the hollow under it; 0 away from the bridges, rising over
  * the half tile before one. `land`: the map's own levels (same base as `state.earth`, applied here).
  */
-export function deckLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth" | "canals">, land: Ground, x: number, y: number): number {
-  const dug: Ground = { level: (i, j) => s.canals?.[key(i, j)] ?? s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
+export function deckLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth">, land: Ground, x: number, y: number): number {
+  const dug: Ground = { level: (i, j) => s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
   const top: Ground = {
     level: (i, j) => {
       const k = key(i, j), rail = s.paths[k] !== undefined && familyOf(s.paths[k]) === "rail";

@@ -57,7 +57,6 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
       return build ? { type: "stage", build, n: n() } : null;
     }
     case "age":
-    case "canal":
     case "highBridge":
     case "flags":
       return { type: v.type, n: n() };

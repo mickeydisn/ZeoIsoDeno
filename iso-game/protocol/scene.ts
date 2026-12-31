@@ -302,8 +302,6 @@ export interface LandChange {
   /** The ground of a town, over the land but under the player's paint; `color` null: the land again. */
   town?: { x: number; y: number; color: [number, number, number] | null; ground?: "path" | "building" | "garden"; soft?: true }[];
   level?: { x: number; y: number; level: number | null }[];
-  /** Tiles that became water (a canal dug), and those that are the land's own again: [x, y, water]. */
-  wet?: [number, number, boolean][];
   /** Ground painted by the player: [x, y, coat], 0: the ground of the land again (cartoonGround.ts, COAT_KINDS). */
   coat?: [number, number, number][];
   /** By owner, replaces the list before. `full`: a wall, see-through only over the player. `floor`: walked on. */

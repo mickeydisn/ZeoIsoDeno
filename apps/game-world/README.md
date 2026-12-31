@@ -14,7 +14,7 @@ no saves API: it shows only what its own address holds in the browser.
 ## What it shows
 - Iso game 2: the games of this browser and of `iso-saves/`, the autosave slots, or an exported file
   (the "Open a save file" icon keeps it in the browser).
-  Buildings, villages, roads, rails, belts, canals, citizens, penned beasts, trains, places, player, land.
+  Buildings, villages, roads, rails, belts, citizens, penned beasts, trains, places, player, land.
 - Iso game (and the creation world of Iso game 2): the map engine saves changed tiles, not buildings. Built items that
   touch are shown as one structure; frozen tiles without items are roads; text boxes; plants.
 
