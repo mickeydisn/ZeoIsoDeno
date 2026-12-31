@@ -165,6 +165,7 @@ body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
   .hud:has(.win) .hud-top { top: auto; bottom: var(--m); left: 0; right: 0; transform: none; }
   .hud:has(.win) .said-now { position: static !important; width: auto !important; max-width: 90vw !important; }
   .win > .ui-head button { min-width: 32px; min-height: 32px; }
+  .win .ui-seg button { min-width: 32px; }
 }
 
 /* what is said over the buildings, Alt (gameUi/play/detailView.ts) */
