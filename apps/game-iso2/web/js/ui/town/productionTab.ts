@@ -5,7 +5,7 @@ import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIc
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { SEND_LABEL } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
-import { bareButton, button, choices, cols, note, row, say, stack, table, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { bareButton, button, choices, cols, note, row, say, stack, table, selectField, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, Keeper, num, signed, type Town, write } from "./common.ts";
 import { filterGoods, type Good, type GoodFilter, goodsOf, type Place, stoppedRelays } from "./model.ts";
 import type { TownTabDef } from "./tabs.ts";
@@ -27,9 +27,12 @@ export function productionTab(town: Town): TownTabDef {
   const filter: GoodFilter = { family: "all", age: 0, search: "" };
   let selected = "";
   const search = textField({ type: "search", attrs: { placeholder: "Chercher", "aria-label": "Chercher un bien" }, oninput: () => (filter.search = search.value, draw(true)) });
-  const chips = h("div", { class: "ui-row wrap" }), tools = h("div", { class: "ui-row wrap" }, search, chips);
+  const chips = h("div", { class: "ui-row wrap" });
+  const ageChoice = selectField({ attrs: { "aria-label": "Âge des biens" }, dataset: { k: "age" }, onchange: () => pickFilter({ age: Number(ageChoice.value) }) });
+  const tools = h("div", { class: "ui-row wrap" }, search, ageChoice, chips);
+  const rate = (word: string) => h("span", {}, word, h("small", {}, "/min"));
   const relays = stack(), empty = h("p", { class: "dim", hidden: true });
-  const head = table(COLS, ["", "Bien", "Fait", "Pris", "Reste", "Stock", "État"]);
+  const head = table(COLS, ["", "Bien", rate("Fait"), rate("Pris"), rate("Reste"), "Stock", "État"]);
   const list = h("div", { class: "ui-table ui-scroll town-goods", style: { "--cols": COLS } });
   const who = stack(), root = stack(tools, relays, head, list, empty, who);
   const pickFilter = (set: Partial<GoodFilter>) => (Object.assign(filter, set), draw(true));
@@ -52,9 +55,10 @@ export function productionTab(town: Town): TownTabDef {
     dress(r.stock, `end${g.cap && g.held >= g.cap ? " dim" : ""}`);
     r.stock.title = g.cap && g.stock > g.held ? `+${g.stock - g.held} hors réserve` : "";
     const word = g.why || (g.state === "falling" ? "Le stock baisse" : g.state === "ok" ? "Tout va bien" : "Ne bouge pas");
-    write(r.why, word);
+    // one line: the first sentence, the whole of it on hover
+    write(r.why, word.split(". ")[0]);
     r.why.title = word;
-    dress(r.why, `${g.state === "stopped" ? "warn" : g.state === "falling" ? "bad" : "dim"}`);
+    dress(r.why, `ui-cut ${g.state === "stopped" ? "warn" : g.state === "falling" ? "bad" : "dim"}`);
   }
 
   /** Who makes the good picked, who uses it, and what would start it again. */
@@ -64,7 +68,7 @@ export function productionTab(town: Town): TownTabDef {
       const side = (name: string, places: Place[], none: string, key: string) => stack(title(name),
         ...(places.length ? places.map((p) => say(p.ids.length > 1 ? `${p.def.name} ×${p.ids.length}` : p.def.name, p.stopped > 1 ? `${p.stopped} arrêtés. ${p.word}` : p.word, {
           picture: picture(buildIconUrl(p.def)),
-          actions: [button({ text: "Y aller", mini: true, data: { k: `${key}:${p.def.id}` }, press: () => {
+          actions: [button({ text: "Voir", mini: true, data: { k: `${key}:${p.def.id}` }, press: () => {
             const i = cycle.get(`${key}:${p.def.id}`) ?? 0;
             cycle.set(`${key}:${p.def.id}`, i + 1);
             town.lookAt(p.ids[i % p.ids.length]);
@@ -85,10 +89,11 @@ export function productionTab(town: Town): TownTabDef {
     const ages = [...new Set(all.map((g) => g.age))].sort((a, b) => a - b);
     if (filter.age && !ages.includes(filter.age)) filter.age = 0;
     const bad = all.filter((g) => g.state === "stopped" || g.state === "falling").length;
-    keeper.part(chips, [filter.family, filter.age, ages, bad], () => [
+    ageChoice.hidden = ages.length < 2;
+    keeper.part(ageChoice, ages, () => [h("option", { value: "0" }, "Tous les âges"), ...ages.map((a) => h("option", { value: String(a) }, `Âge ${a}`))]);
+    ageChoice.value = String(filter.age);
+    keeper.part(chips, [filter.family, bad], () => [
       choices(FAMILIES.map(([id, label]) => ({ id: `family:${id}`, label: id === "look" && bad ? `${label} ${bad}` : label })), `family:${filter.family}`, (id) => pickFilter({ family: id.slice(7) }), "k"),
-      ...(ages.length > 1 ? [choices(ages.map((a) => ({ id: `age:${a}`, label: `Âge ${a}` })), filter.age ? `age:${filter.age}` : null, (id) => pickFilter({ age: `age:${filter.age}` === id ? 0 : Number(id.slice(4)) }), "k")] : []),
-      note("par minute"),
     ]);
     const stopped = stoppedRelays(s, rules, town.hooks.say);
     keeper.part(relays, stopped, () => stopped.map((r) => say(r.name, r.why, {
@@ -111,5 +116,19 @@ export function productionTab(town: Town): TownTabDef {
     drawWho(all.find((g) => g.item === selected));
   }
 
-  return { id: "production", label: "Production", body: () => (draw(), [root]) };
+  /** A good asked from outside: every filter off, it is opened and brought into sight. */
+  let asked = "";
+  const pick = (item: string) => {
+    Object.assign(filter, { family: "all", age: 0, search: "" });
+    search.value = "";
+    selected = asked = item;
+  };
+  const body = () => {
+    draw();
+    if (asked) rows.get(asked)?.root.scrollIntoView?.({ block: "nearest" });
+    asked = "";
+    return [root];
+  };
+
+  return { id: "production", label: "Production", body, pick, stamp: () => [asked, Math.floor(town.host().state.time), filter, selected] };
 }

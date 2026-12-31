@@ -1,45 +1,75 @@
 /// <reference lib="dom" />
-/** "Travail": every work place, its state and its crew of little people, the places of one building together. */
+/**
+ * "Au travail": the posts by the cause that stops them (messages/troubles.ts), each cause folded but the first; a
+ * line for each post: its name, its crew of little people, "Voir".
+ */
 import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
-import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { SEND_LABEL, troubledIds, troublesNow } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
-import { apart, button, choices, crew, note, row, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { SEND_LABEL, type Trouble, troublesNow } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
+import { apart, button, crew, fold, grow, note, plural, stack } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, fill, write } from "./common.ts";
-import { type WorkGroup, workOf, type Workplace } from "./peopleModel.ts";
+import { workOf, type Workplace } from "./peopleModel.ts";
 import type { Page } from "./peopleTab.ts";
 
-type Filter = "stuck" | "short" | "paused" | "all";
-const COLS = "minmax(0, 1fr) minmax(0, 1.2fr) calc(150 * var(--u))";
-/** The posts by what the troubles of the village say of them (messages/troubles.ts). */
-const filtersOf = ({ bad }: ReturnType<typeof troubledIds>): Record<Filter, (w: Workplace) => boolean> => ({
-  stuck: (w) => bad.has(w.id),
-  short: (w) => !bad.has(w.id) && !w.why && w.now < w.wanted,
-  paused: (w) => !bad.has(w.id) && !!w.why,
-  all: () => true,
-});
-const LABELS: [Filter, string][] = [["stuck", "Postes bloqués"], ["short", "Manque du monde"], ["paused", "En attente"], ["all", "Tous les postes"]];
+interface Cause {
+  key: string;
+  title: string;
+  /** The whole sentence, on hover. */
+  tip: string;
+  tone: "warn" | "bad" | "dim";
+  /** Shown only with "Tous les postes". */
+  calm: boolean;
+  send: boolean;
+  posts: Workplace[];
+}
+
+/** The posts by trouble, the gravest first; then those short of people, waiting, and at work. */
+export function byCause(posts: Workplace[], troubles: Trouble[]): Cause[] {
+  const left = new Map(posts.map((w) => [w.id, w])), out: Cause[] = [];
+  const take = (ids: number[]) => ids.flatMap((id) => {
+    const w = left.get(id);
+    left.delete(id);
+    return w ?? [];
+  });
+  for (const t of troubles) {
+    const some = take(t.posts ?? t.ids);
+    if (some.length) out.push({ key: t.nobody ? "nobody" : t.code, title: t.nobody ? "Personne au travail" : t.short ?? t.text.split(" → ")[0], tip: t.text, tone: t.level === "red" ? "bad" : t.level === "grey" ? "dim" : "warn", calm: t.level === "grey", send: !!t.nobody, posts: some });
+  }
+  const rest = (key: string, title: string, tone: Cause["tone"], calm: boolean, is: (w: Workplace) => boolean) => {
+    const some = take([...left.values()].filter(is).map((w) => w.id));
+    if (some.length) out.push({ key, title, tip: title, tone, calm, send: false, posts: some });
+  };
+  rest("short", "Il manque du monde", "warn", false, (w) => !w.why && w.now < w.wanted);
+  rest("off", "À l'arrêt ou en attente", "dim", true, (w) => !!w.why);
+  rest("work", "Au travail", "dim", true, () => true);
+  return out;
+}
 
 interface Line {
   root: HTMLElement;
-  why: HTMLElement;
+  name: HTMLElement;
   team: HTMLElement;
   best: HTMLElement;
   crew: string;
-  wanted: number;
+}
+
+interface Group {
+  root: HTMLElement;
+  head: HTMLElement;
+  flip: HTMLElement;
+  text: HTMLElement;
+  count: HTMLElement;
+  rows: HTMLElement;
+  send: HTMLButtonElement;
+  posts: number[];
 }
 
 export function peopleWork(page: Page) {
-  let filter: Filter | null = null, order: number[] = [];
-  const groups = new Map<number, { root: HTMLElement; head: HTMLElement; count: HTMLElement; rows: HTMLElement }>(), places = new Map<number, Line>();
-  const filters = choices<Filter>(LABELS.map(([id, label]) => ({ id, label })), null, (id) => (filter = id, page.redraw()), "show");
+  let all = false, order: string[] = [];
+  const open = new Map<string, boolean>(), groups = new Map<string, Group>(), places = new Map<number, Line>();
+  const every = button({ text: "Tous les postes", mini: true, data: { k: "work:all" }, press: () => (all = !all, page.redraw()) });
   const none = note("Aucun poste de travail encore."), list = stack();
-  /** Posts without anybody: the same button as everywhere. */
-  let empty: number[] = [];
-  const send = button({ text: SEND_LABEL, kind: "go", mini: true, data: { k: "work:send" }, press: () => (page.send(empty), page.redraw()) });
-  const root = stack(filters, send, table(COLS, ["Métier", "État", "Équipe"]), none, list);
-  let troubled = troubledIds([]);
+  const root = stack(every, none, list);
 
   const go = (id: number) => {
     const p = page.host().state.placed.find((q) => q.id === id);
@@ -50,37 +80,40 @@ export function peopleWork(page: Page) {
     page.redraw();
   };
 
-  function groupOf(g: WorkGroup) {
-    let r = groups.get(g.id);
-    if (!r) {
-      const count = h("small", {}), rows = h("div", { class: "ui-table", style: { "--cols": COLS } });
-      const head = apart(row(picture(buildIconUrl(g.def)), h("b", {}, g.def.name), count), button({ text: "Y aller", mini: true, data: { k: `go:${g.id}` }, press: () => go(g.id) }));
-      groups.set(g.id, r = { root: h("div", { class: "ui-stack", dataset: { group: String(g.id) } }, head, rows), head, count, rows });
+  function groupOf(c: Cause, shown: boolean): Group {
+    let g = groups.get(c.key);
+    if (!g) {
+      const text = h("b", {}), count = h("small", {}), rows = stack();
+      const flip = fold(shown, c.title, () => (open.set(c.key, rows.hidden === true), page.redraw()), grow(text), count);
+      // posts without anybody: the same button as everywhere
+      const made: Group = { send: button({ text: SEND_LABEL, kind: "go", mini: true, data: { k: "work:send" }, press: () => (page.send(made.posts), page.redraw()) }), posts: [], head: apart(flip), flip, text, count, rows, root: h("div", { class: "ui-stack", dataset: { group: c.key } }) };
+      made.head.append(made.send);
+      made.root.append(made.head, rows);
+      groups.set(c.key, g = made);
     }
-    const one = g.rows.length === 1 && !g.def.grows;
-    r.head.hidden = one;
-    write(r.count, g.short ? `il en manque ${g.short}` : `${g.now} / ${g.places}`);
-    dress(r.count, g.short ? "gold" : "");
-    fill(r.rows, g.rows.map((w) => placeOf(w, one ? g : null)));
-    return r;
+    write(g.text, c.title);
+    write(g.count, plural(c.posts.length, "poste"));
+    dress(g.text, c.tone);
+    g.flip.title = c.tip;
+    g.flip.setAttribute("aria-expanded", String(shown));
+    g.flip.setAttribute("aria-label", `${c.title}, ${plural(c.posts.length, "poste")}`);
+    g.rows.hidden = !shown;
+    g.send.hidden = !c.send;
+    g.posts = c.posts.map((w) => w.id);
+    return g;
   }
 
-  /** `alone`: its building has no other place, the line names it and leads to it. */
-  function placeOf(w: Workplace, alone: WorkGroup | null): HTMLElement {
+  function placeOf(w: Workplace, building: string): HTMLElement {
     let r = places.get(w.id);
     if (!r) {
-      const name = alone ? button({ text: w.name, kind: "link", data: { k: `go:${alone.id}` }, press: () => go(alone.id) }) : h("span", { class: "ui-cut" }, w.name);
-      const why = h("span", {}), team = h("span", {});
-      const best = button({ text: "Mettre les mieux faits", mini: true, title: "Échange des habitants : ceux dont le logement est de l'âge du métier viennent ici, aucune place ne reste vide", data: { k: `best:${w.id}` }, press: () => (page.host().act({ type: "bestCrew", id: w.id }), page.redraw()) });
-      places.set(w.id, r = { root: h("div", { dataset: { place: String(w.id) } }, name, stack(why, best), team), why, team, best, crew: "", wanted: 0 });
+      const name = h("span", { class: "ui-cut ui-grow" }), team = h("span", {});
+      const best = button({ text: "Mieux faits", mini: true, title: "Mettre les mieux faits : échange des habitants, ceux dont le logement est de l'âge du métier viennent ici, aucune place ne reste vide", data: { k: `best:${w.id}` }, press: () => (page.host().act({ type: "bestCrew", id: w.id }), page.redraw()) });
+      const see = button({ text: "Voir", mini: true, data: { k: `go:${w.id}` }, press: () => go(w.id) });
+      places.set(w.id, r = { root: h("div", { class: "ui-row town-post", dataset: { place: String(w.id) } }, name, team, best, see), name, team, best, crew: "" });
     }
-    r.wanted = w.wanted;
-    const why = troubled.nobody.has(w.id) ? "Personne au travail" : w.why;
-    const word = why || (w.away ? `${w.away} en pause` : w.now < w.wanted ? "Il manque du monde" : w.now ? "Au travail" : "Personne demandé");
-    write(r.why, word);
-    dress(r.why, troubled.bad.has(w.id) || w.now < w.wanted && !w.why ? "warn" : "dim");
+    write(r.name, w.name);
     r.best.hidden = !w.better;
-    r.root.title = w.age === null ? "" : `Métier de l'âge ${w.age}${w.now ? ` · logés au même âge : ${w.fit} / ${w.now}` : ""}`;
+    r.root.title = [building === w.name ? "" : building, w.why, w.away ? `${w.away} en pause` : "", w.age === null ? "" : `Métier de l'âge ${w.age}${w.now ? ` · logés au même âge : ${w.fit} / ${w.now}` : ""}`].filter(Boolean).join(" · ");
     const key = `${w.now}:${w.wanted}:${w.places}:${w.off}`;
     if (key !== r.crew) {
       r.crew = key;
@@ -95,29 +128,24 @@ export function peopleWork(page: Page) {
 
   /** The order stays while one looks: what is new comes last, and it is sorted when the tab opens. */
   function draw(sort: boolean): { now: number; places: number } {
-    const { state, rules } = page.host(), w = workOf(state, rules, page.say), ids = w.groups.map((g) => g.id);
-    order = sort || !order.length ? ids : [...order.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.includes(id))];
-    const by = new Map(w.groups.map((g) => [g.id, g])), all = w.groups.flatMap((g) => g.rows);
-    troubled = troubledIds(troublesNow(state, rules, page.say));
-    const IS = filtersOf(troubled);
-    empty = all.filter((p) => troubled.nobody.has(p.id)).map((p) => p.id);
-    send.hidden = !empty.length;
-    const show = filter ?? (all.some(IS.stuck) ? "stuck" : "all");
-    none.hidden = !!ids.length;
-    fill(list, order.map((id) => groupOf(by.get(id)!).root));
-    for (const g of w.groups) {
-      for (const p of g.rows) places.get(p.id)!.root.hidden = !IS[show](p);
-      groups.get(g.id)!.root.hidden = !g.rows.some(IS[show]);
-    }
-    LABELS.forEach(([id, label], i) => {
-      const b = filters.children[i] as HTMLElement;
-      write(b, `${label} ${all.filter(IS[id]).length}`);
-      b.className = id === show ? "on" : "";
-      b.setAttribute("aria-pressed", String(id === show));
-    });
-    for (const id of groups.keys()) if (!by.has(id)) groups.delete(id);
-    const live = new Set(all.map((p) => p.id));
-    for (const id of places.keys()) if (!live.has(id)) places.delete(id);
+    const { state, rules } = page.host(), w = workOf(state, rules, page.say);
+    const building = new Map(w.groups.flatMap((g) => g.rows.map((r) => [r.id, g.def.name] as const)));
+    const causes = byCause(w.groups.flatMap((g) => g.rows), troublesNow(state, rules, page.say));
+    const keys = causes.map((c) => c.key), by = new Map(causes.map((c) => [c.key, c]));
+    order = sort || !order.length ? keys : [...order.filter((k) => by.has(k)), ...keys.filter((k) => !order.includes(k))];
+    const seen = order.map((k) => by.get(k)!).filter((c) => all || !c.calm), first = seen[0]?.key;
+    none.textContent = causes.length ? "Aucun poste bloqué." : "Aucun poste de travail encore.";
+    none.hidden = !!seen.length;
+    every.className = every.className.replace(/ on\b/, "") + (all ? " on" : "");
+    every.setAttribute("aria-pressed", String(all));
+    fill(list, order.map((k) => {
+      const c = by.get(k)!, shown = open.get(k) ?? k === first, g = groupOf(c, shown);
+      g.root.hidden = !seen.includes(c);
+      fill(g.rows, c.posts.map((p) => placeOf(p, building.get(p.id)!)));
+      return g.root;
+    }));
+    for (const k of groups.keys()) if (!by.has(k)) groups.delete(k);
+    for (const id of places.keys()) if (!building.has(id)) places.delete(id);
     return { now: w.now, places: w.places };
   }
 

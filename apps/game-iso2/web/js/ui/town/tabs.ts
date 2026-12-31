@@ -4,6 +4,7 @@
  */
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { mayorTab } from "./mayorTab.ts";
+import type { Say } from "./model.ts";
 import { peopleTab } from "./peopleTab.ts";
 
 export interface TownTabDef {
@@ -19,7 +20,9 @@ export interface TownTabDef {
   stamp?(host: WindowHost): unknown;
   /** False: no tab. */
   visible?(host: WindowHost): boolean;
+  /** Opens on one thing of the tab (a good of "Production"). */
+  pick?(id: string): void;
 }
 
-/** `send`: "Envoyer du monde" to these posts. */
-export const extraTabs = (send: (ids: number[]) => void): TownTabDef[] => [peopleTab(undefined, send), mayorTab()];
+/** `send`: "Envoyer du monde" to these posts; `say`: the words of the game, the same for every panel. */
+export const extraTabs = (send: (ids: number[]) => void, say?: Say): TownTabDef[] => [peopleTab(undefined, send, say), mayorTab()];

@@ -19,6 +19,8 @@ export interface ColumnAsks {
   all(): void;
   /** "Non merci" to the visitor `n`. */
   decline(n: number): void;
+  /** "Donner" or "Non" to what the town asks. */
+  give?(yes: boolean): void;
 }
 
 /** The shared views of the page whose content this column draws. */
@@ -36,7 +38,7 @@ export class LeftColumn {
   readonly perf = new PerfBlock(this.folds);
 
   constructor(say: Say, asks: ColumnAsks) {
-    this.todo = new TodoBlock(say, this.folds);
+    this.todo = new TodoBlock(say, this.folds, (yes) => asks.give?.(yes));
     this.offer = new OfferBlock((n) => asks.decline(n));
     this.alerts = new AlertsBlock(say, this.folds, (id) => asks.goTo(id), (ids) => asks.send(ids), () => asks.all());
   }

@@ -6,12 +6,13 @@ import { wordOf } from "@iso-engine/game/rules/lookup.ts";
 import type { Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { emit } from "../events.ts";
-import { apart, button, fold, grow, note, pickButton, row, say, selectField, stack, textField, title, toggle } from "../kit/pieces.ts";
+import { apart, button, note, row, say, selectField, stack, textField, title, toggle } from "../kit/pieces.ts";
 import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { linkBlocked, linkOffer } from "./linkState.ts";
 import type { Thing } from "./mapThings.ts";
 import { mapData } from "./mapData.ts";
+import { villageLines } from "./placeLines.ts";
 import { MINI_KEY, miniOn } from "./mapWindow.ts";
 import { townAdvice } from "./townAdvice.ts";
 
@@ -32,22 +33,10 @@ let founding = false, chosen = "", advice = "";
 /** The routes not open stay folded. */
 let others = false;
 
-/** One line per village, the open routes first, the others folded; a click opens the window of its outpost. */
-function villages({ state, rules }: WindowHost, again: () => void, pick: Pick): HTMLElement[] {
-  if (!rules.settings.trade) return [];
-  const known = mapData(state, rules).marks.filter((m) => m.kind === "village");
-  const open = (id: string) => !!state.tradeRoads?.[id];
-  const line = (m: (typeof known)[number]) => m.from ? say(m.name, `À partir de l’âge ${m.from}`)
-    : pickButton({ title: "Voir l’avant-poste", dataset: { outpost: m.id, k: `outpost:${m.id}` }, onclick: () => emit("zeoiso-outpost", m.id) },
-      stack(h("b", {}, m.name), h("small", {}, open(m.id) ? "Route ouverte" : "Route fermée")));
-  const first = known.filter((m) => open(m.id)), rest = known.filter((m) => !open(m.id)).sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
-  // the one picked on the map is in sight, folded or not
-  const picked = rest.filter((m) => !others && m.id === pick.selected?.id), label = `Routes fermées (${rest.length})`;
-  return [
-    ...first.map(line), ...picked.map(line),
-    ...(rest.length ? [fold(others, label, () => (others = !others, again()), grow(label))] : []),
-    ...(others ? rest.map(line) : []),
-  ];
+/** One line per village, the same as in "Voisins" of the town window. */
+function villages(host: WindowHost, again: () => void, pick: Pick): HTMLElement[] {
+  if (!host.rules.settings.trade) return [];
+  return villageLines(host, { open: others, flip: () => (others = !others, again()), picked: pick.selected?.id });
 }
 
 /** Its own button as soon as the research is known; a place clicked on the map opens the form too. */

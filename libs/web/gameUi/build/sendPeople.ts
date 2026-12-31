@@ -8,8 +8,8 @@ import { inReserve } from "@iso-engine/game/towns/cityNeeds.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { dealAmounts } from "@iso-engine/game/trade/deals.ts";
 import { groupAt } from "@iso-engine/game/roads/trips.ts";
-import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/towns/settlers.ts";
-import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/towns/townLife.ts";
+import { cannotSend, type Destination, destinations, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/towns/settlers.ts";
+import { SPECIALITY } from "@iso-engine/game/towns/townLife.ts";
 import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/roads/street.ts";
 import { h } from "../../dom.ts";
 import type { Action, Rules } from "@iso-engine/game/types.ts";
@@ -18,7 +18,6 @@ import { square, squares } from "../kit/goods.ts";
 import { picture } from "../kit/icons.ts";
 import { bar, button, note, row, say, title, well } from "../kit/pieces.ts";
 import { buildIconUrl } from "../pictures/buildIcons.ts";
-import { emit } from "../events.ts";
 
 /** What makes this part drawn again. */
 export const sendPeopleStamp = ({ state, rules }: Pick<WindowHost, "state" | "rules">) => [
@@ -80,23 +79,6 @@ export function giftsOf(state: SendHost["state"], rules: Rules, id: string): { i
   if (village && rules.settings.trade) return village.exchanges.filter((x) => (x.size ?? 1) === 1).map((x) => dealAmounts(state, rules, village.id, x).give);
   if (village) return villageGoods(village, Math.max(1, villageRank(state.neighbours?.[id]?.people ?? 0)));
   return spec ? [{ id: spec.item }] : [];
-}
-
-function placeLine({ state, rules }: SendHost, d: Destination, actions: (HTMLElement | null)[]): HTMLElement {
-  const trade = !!rules.settings.trade, away = groupAt(state, d.at, d.sentAt), no = cannotSend(state, rules, d.id);
-  const town = state.towns?.find((t) => `town:${t.id}` === d.id), village = rules.neighbours?.find((v) => v.id === d.id);
-  const rank = town ? townRank(town) : villageRank(d.people);
-  const gift = (id: string, n?: number) => square({ id, title: `${n ?? ""} ${nameOf(rules, id)}`.trim(), n });
-  // what comes back
-  const gifts = giftsOf(state, rules, d.id).map((g) => gift(g.id, g.n));
-  const every = village && !trade ? ` · toutes les ${Math.round(giftSeconds(rules) / 60)} min` : village ? " · par voyage" : "";
-  const status = away ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
-  return say([
-    h("b", {}, `${d.name} : ${rank ? TOWN_RANKS[rank][0] : "petit camp"}`),
-    h("small", {}, `${d.people}/${step(d)} habitants${every}`),
-    bar(d.people / step(d), d.name),
-    gifts.length ? squares(gifts, { across: "line" }) : null,
-  ], status, { actions, data: { part: `send-${d.id}` } });
 }
 
 const meals = ({ state, rules }: Pick<SendHost, "state" | "rules">) => (rules.settings.foods ?? []).reduce((n, id) => n + inReserve(state, rules, id), 0);

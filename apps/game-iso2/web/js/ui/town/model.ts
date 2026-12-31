@@ -65,21 +65,19 @@ export interface Doing {
   action: Action | null;
 }
 
-/** After the troubles: the next step towards the goal, and the gift the city waits for. */
+/** After the troubles: the next step towards the goal. */
 export function nextSteps(s: GameState, rules: Rules, say: Say): Doing[] {
   if (!s.placed.length) return [];
   const out: Doing[] = [], t = todoOf(s, rules, say);
   if (t.place === undefined || !troubledIds(troublesNow(s, rules, say)).bad.has(t.place)) {
     const build = t.marks.map((m) => /^\[data-build=(.+)\]$/.exec(m)?.[1]).find(Boolean);
-    const action: Action = t.place !== undefined ? { label: "Y aller", look: t.place }
+    const action: Action = t.place !== undefined ? { label: "Voir", look: t.place }
       : t.research ? { label: "Chercher", research: t.research }
       : build ? { label: "Poser", build }
       : t.key === "sac" ? { label: "Ouvrir le sac", open: "bag" }
       : { label: "Quêtes", open: "quest" };
     out.push({ text: t.line, action });
   }
-  const o = orderNow(s.city?.order);
-  if (o && count(s.inventory, o.want.id) >= o.want.n) out.push({ text: "La ville attend ton cadeau (onglet Rang).", action: null });
   return out;
 }
 

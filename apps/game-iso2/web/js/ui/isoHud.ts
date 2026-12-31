@@ -82,7 +82,7 @@ export class IsoHud extends HudActions implements HudFace {
   private aim = new AimCard();
   private queue: CraftQueue;
   private column: LeftColumn;
-  private stock = new StockCard();
+  private stock = new StockCard((item) => (this.openTown("production"), this.town.pickGood(item)));
   readonly bag: BagDialog;
   readonly building: BuildingDialog;
   readonly grow: GrowDialog;
@@ -106,7 +106,7 @@ export class IsoHud extends HudActions implements HudFace {
     ({ bag: this.bag, building: this.building, grow: this.grow, choices: this.choices, trains: this.trains, outpost: this.outpost, town: this.town } = makeDialogs(this, this.pinned));
     this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
-    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu") });
+    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu"), give: (give) => void on.act({ type: "city", give }) });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip };
     this.frames.changed = (id, open) => this.nav.shown(id, open);

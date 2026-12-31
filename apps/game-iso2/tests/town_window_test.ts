@@ -70,12 +70,15 @@ Deno.test("the goods: stopped first, then the falling ones; filtered by name and
   assertEquals(filterGoods(goods, { family: "workshop", age: 0, search: "" }).includes(wood), false);
 });
 
-Deno.test("the rank asks its conditions; no town, no tab of towns", () => {
+Deno.test("the rank asks its conditions, on a line of Résumé; no town, no tab of towns", () => {
   const s = camp();
   assert(rankView(s, rules).asks.length > 0);
   assertEquals(townsView(s, rules).towns, []);
-  const { tabs } = setup();
-  assertEquals(tabs().slice(0, 3), ["apercu", "production", "rang"]);
+  const { tabs, town, panel } = setup();
+  assertEquals(tabs().slice(0, 2), ["apercu", "production"]);
+  town.show("rang");
+  assertEquals(town.tab, "apercu");
+  assert(panel("apercu").textContent.includes(rankView(s, rules).next!.name));
 });
 
 Deno.test("a tab of the list takes its place after Aperçu, and the line on the inhabitants leads to it", () => {
@@ -120,7 +123,7 @@ Deno.test("an old save opens every tab", () => {
   const { state, problems } = parse(JSON.stringify(old));
   assert(state, problems.join());
   const { town, panel } = setup([], state);
-  for (const tab of ["apercu", "production", "rang"]) {
+  for (const tab of ["apercu", "production"]) {
     town.show(tab);
     assert(panel(tab).textContent, tab);
   }

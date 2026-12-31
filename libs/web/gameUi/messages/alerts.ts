@@ -96,6 +96,12 @@ function peopleAlerts(s: GameState, rules: Rules): Alert[] {
     const homes = homesNow(s, rules), [first] = growthOf(s, rules, homes).blocks;
     if (first) said(first.code, "orange", "id" in first ? [first.id] : [...homes.free.keys()], `Personne ne vient. ${blockText(s, rules, first)}`);
   }
+  // no free bed: said here, the same in every panel (never a post: `posts` stays empty)
+  const full = homeless || out.some((a) => a.code === "beds_full") ? undefined : growthOf(s, rules).blocks.find((b) => b.code === "beds_full");
+  if (full) {
+    said("beds_full", "orange", homesOf(s.citizens), blockText(s, rules, full), s.citizens.length, "habitant");
+    out.at(-1)!.posts = [];
+  }
   return out;
 }
 
@@ -166,4 +172,4 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
 }
 
 /** The causes whose line already counts. */
-const ONCE = new Set(["homeless", "hungry", "cold", "no_fire", "fire_building"]);
+const ONCE = new Set(["homeless", "hungry", "cold", "no_fire", "fire_building", "beds_full"]);
