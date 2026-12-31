@@ -39,14 +39,16 @@ Rien ne prend des secondes. Les pires gestes étaient ceux qui posent ou retiren
 6. **Niveaux du sol** retrouvés directement, au lieu de relire toute la liste pour chaque case.
 7. **Terrains gardés libres autour des quartiers** : gardés en mémoire quartier par quartier.
 
+8. **Pauses de 100 à 230 ms** dans les 15 premières secondes d'une grande partie : le jeu cherchait d'un coup le terrain des
+   14 villages voisins. Il le cherche maintenant par petits morceaux. Images de plus de 100 ms en 25 s, sur trois essais :
+   2, 5 et 5 avant, 1, 2 et 1 après ; la pire passe de 177-205 ms à 108-137 ms. Le chargement des images n'y était pour rien.
+
+Le canal et la pose de bâtiments en rangée, lents eux aussi, ont été retirés du jeu.
+
 ## Reste à décider
 
-- **Rangée de bâtiments** : encore 17 images en retard sur 37. Chaque bâtiment est une vraie pose (environ 17 ms), dont une
-  bonne part met à jour le terrain. Piste : tout poser au relâchement, comme les chemins. Cela change le geste.
 - **Quartier, clic** (39 ms) : la mise en forme du terrain autour, dans un dossier du générateur que je ne devais pas toucher.
-- **Canal, relâchement** (46 ms) : le terrain et l'eau redessinés d'un coup. Pas traité.
 - **Annuler** : un pas à 57 ms reste possible.
-- **Pauses de 100 à 180 ms** vues quand le joueur vient d'être déplacé d'un coup, avant le geste : cause non cherchée.
 - **Lu dans le code, coût non mesuré** : l'aperçu des rails recopie toute la voie à chaque image ; l'aperçu du sol
   des quartiers et la recherche des cases au bord de l'eau sont refaits très souvent.
 

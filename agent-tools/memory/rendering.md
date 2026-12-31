@@ -63,3 +63,7 @@ All gestures measured, before and after: `documents/audit-lenteurs-interface.md`
 `roads/carry.ts` carries the grid when buildings come or go too, and keeps one grid per asker (path kinds and water): the page asks without rules
 or land, and with one memory for all it chased away the grid of the rules, and the reverse. A bench of the rules alone did not show it: count
 the hits in the page. To know only if an action is refused, use `refusalOf` (state.ts), not `reduce`.
+
+The pauses of 100 to 230 ms in the first 15 s of a big save, and near a new village, were the ground of the 14 neighbour villages looked for on
+the page thread, not the images (they are decoded elsewhere). Now looked for 4 ms a picture (`play/things/villages.ts`, `villageSteps` of land.ts)
+and a new village lays only its own tiles. Left: the first 2 s after entering (land first drawn).

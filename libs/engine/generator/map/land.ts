@@ -22,7 +22,7 @@ import { oreAmountAt } from "./terrain/tiles.ts";
 import { type Corner, groundOfCells, isWetSample, refusal, type Relief, smoothTop, topOf, unitOf } from "./ground.ts";
 import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants/plants.ts";
 import type { MapConf, MapRegion } from "./types.ts";
-import { type VillagePlan, type VillageSite, villageSite } from "./lands/villageSite.ts";
+import { type VillagePlan, type VillageSite, villageSiting } from "./lands/villageSite.ts";
 import type { GradeLand } from "../../game/land/gradeTypes.ts";
 
 /** The 3D game measures the heights of the world over this window before it draws: side in tiles and samples per side. */
@@ -92,7 +92,8 @@ export class GameLand {
   /** The neighbour villages whose buildings stand (villageSite.ts), and their tiles taken together. */
   readonly villages = new Map<string, VillageSite>();
   private village = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
-  private villageRev = 0;
+  /** The tiles the villages changed since the last `sync`. */
+  private villageMoved = new Set<string>();
   /** The flat ground under the grown buildings and round them (game/growing/growing.ts), and their own tiles. */
   private grownGround = new Map<string, number>();
   private grownTiles = new Set<string>();
@@ -104,7 +105,6 @@ export class GameLand {
   private shape?: GrowShape;
   private shapedFor?: number;
   private terraced: Record<string, number> = {};
-  private shownRev = 0;
 
   constructor(readonly conf: MapConf, readonly files: PlantFiles, readonly opts: LandOptions = {}) {
     this.cm = compileMap(conf);
@@ -216,14 +216,14 @@ export class GameLand {
     const towns = this.earthworks ? s.towns ?? [] : [];
     const keys = towns.map(townKey).join(";");
     const grownNow = this.earthworks ? growStamp(s.placed ?? []) : "";
-    if (s.earth === this.moved && keys === this.townKeys && this.villageRev === this.shownRev && grownNow === this.grownFor) return [];
-    // the towns or the villages changed: all the tiles again; else only about what did
-    const all = !this.synced || keys !== this.townKeys || this.villageRev !== this.shownRev;
+    if (s.earth === this.moved && keys === this.townKeys && !this.villageMoved.size && grownNow === this.grownFor) return [];
+    // the towns changed: all the tiles again; else only about what did
+    const all = !this.synced || keys !== this.townKeys;
     this.grownFor = grownNow;
-    this.shownRev = this.villageRev;
     this.moved = s.earth, this.townKeys = keys;
     this.synced = true;
-    const moved = [...this.seenEarth.changes(s.earth), ...this.seenPaths.changes(s.paths)];
+    const moved = [...this.seenEarth.changes(s.earth), ...this.seenPaths.changes(s.paths), ...this.villageMoved];
+    this.villageMoved.clear();
     const placed = grownNow ? s.placed! : [];
     const print = shapePrint(placed);
     if (print !== this.shapedFor) {
@@ -352,9 +352,17 @@ export class GameLand {
 
 
   siteVillage(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "tradeRoads">): VillageSite | null {
+    const steps = this.villageSteps(plan, s);
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    return step.value;
+  }
+
+  /** `siteVillage` in small steps, for a page that draws meanwhile. */
+  villageSteps(plan: VillagePlan, s: Pick<GameState, "paths" | "placed" | "towns" | "tradeRoads">): Generator<void, VillageSite | null> {
     const solid = new Set([...s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))), ...this.townTiles(s)]);
     for (const v of this.villages.values()) if (v.id !== plan.id) for (const k of v.plot) solid.add(k);
-    return villageSite({ ...plan, fixed: s.tradeRoads?.[plan.id]?.at ?? plan.fixed }, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetTile(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
+    return villageSiting({ ...plan, fixed: s.tradeRoads?.[plan.id]?.at ?? plan.fixed }, { level: (x, y) => Math.round(this.naturalAt(x, y)), water: (x, y) => this.wetTile(x, y) }, { solid, paths: new Set(Object.keys(s.paths)) });
   }
 
   /** Is this tile on a village's ground? */
@@ -374,8 +382,10 @@ export class GameLand {
         if (t.solid) now.solid.add(key(t.x, t.y));
       }
     }
+    const was = this.village;
+    for (const tiles of [was.earth, now.earth, was.flat, now.flat]) for (const k of tiles.keys()) if (was.earth.get(k) !== now.earth.get(k) || was.flat.get(k) !== now.flat.get(k)) this.villageMoved.add(k);
+    for (const tiles of [was.kept, now.kept]) for (const k of tiles) if (was.kept.has(k) !== now.kept.has(k)) this.villageMoved.add(k);
     this.village = now;
-    this.villageRev++;
   }
 
   /** The moved tiles by chunk, and by tile in it: what a chunk made again is laid with. */

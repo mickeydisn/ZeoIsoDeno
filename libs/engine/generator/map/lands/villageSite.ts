@@ -135,8 +135,8 @@ function spotAt(plan: VillagePlan, flat: Point[], ground: VillageGround, solid: 
   return { off, level, spread, moved, earth };
 }
 
-/** The best ground near its place for these sizes; no path runs where a house will stand. */
-function search(plan: VillagePlan, sizes: LayoutTile[][][], ground: VillageGround, taken: VillageTaken): Spot | null {
+/** The best ground near its place for these sizes; no path runs where a house will stand. Yields after each spot. */
+function* search(plan: VillagePlan, sizes: LayoutTile[][][], ground: VillageGround, taken: VillageTaken): Generator<void, Spot | null> {
   const shapes = sizes.flatMap((parts) => tilesAt(parts, 0, 0));
   const flat = [...plotOf(shapes).values()], houses = shapes.filter((t) => t.solid === "house");
   let best: Spot | null = null;
@@ -144,12 +144,21 @@ function search(plan: VillagePlan, sizes: LayoutTile[][][], ground: VillageGroun
     if (houses.some((t) => taken.paths.has(key(plan.at.x + off.x + t.x, plan.at.y + off.y + t.y)))) continue;
     best = spotAt(plan, flat, ground, taken.solid, off, best) ?? best;
     if (best && best.spread <= FLAT_ENOUGH) break;
+    yield;
   }
   return best;
 }
 
 /** Null: no ground near its place can take even the small size. */
 export function villageSite(plan: VillagePlan, ground: VillageGround, taken: VillageTaken): VillageSite | null {
+  const steps = villageSiting(plan, ground, taken);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** `villageSite` in small steps, for a page that draws meanwhile. */
+export function* villageSiting(plan: VillagePlan, ground: VillageGround, taken: VillageTaken): Generator<void, VillageSite | null> {
   const sizes = plan.sizes ?? [plan.parts ?? []];
   if (!sizes[0]?.some((p) => p.length)) return null;
   const upTo = (n: number) => sizes.slice(0, n).flatMap((parts) => tilesAt(parts, 0, 0));
@@ -157,10 +166,13 @@ export function villageSite(plan: VillagePlan, ground: VillageGround, taken: Vil
   if (plan.fixed) {
     const off = { x: plan.fixed.x - plan.at.x, y: plan.fixed.y - plan.at.y };
     const flat = (n: number) => [...plotOf(upTo(n)).values()];
-    while (most > 1 && !spotAt(plan, flat(most), ground, taken.solid, off, null)) most--;
+    while (most > 1 && !spotAt(plan, flat(most), ground, taken.solid, off, null)) {
+      most--;
+      yield;
+    }
     best = spotAt(plan, flat(most), ground, null, off, null);
   } else {
-    while (most > 0 && !(best = search(plan, sizes.slice(0, most), ground, taken))) most--;
+    while (most > 0 && !(best = yield* search(plan, sizes.slice(0, most), ground, taken))) most--;
   }
   if (!best) return null;
   const size = Math.min(plan.size ?? 1, most);

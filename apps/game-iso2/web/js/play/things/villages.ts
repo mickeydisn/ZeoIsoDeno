@@ -16,6 +16,8 @@ import { type Solids, tileBoxes } from "../../../../../../libs/engine/game/peopl
 const NEAR = 110;
 /** Tiles from the trading house where the click and the key answer. */
 const DOOR = 3;
+/** Ms of one picture given to looking for a village's ground. */
+const SITE_MS = 4;
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
 /**
@@ -42,12 +44,21 @@ export function growInWorker(): Grow {
   };
 }
 
+/** Does the ground of this village hold a building or a path that `from` had not? */
+function laidOn(site: VillageSite, from: GameState, s: GameState): boolean {
+  if (from.paths !== s.paths && [...site.plot].some((k) => s.paths[k] && !from.paths[k])) return true;
+  const plot = new Set(site.plot), known = new Set(from.placed.map((p) => p.id));
+  return s.placed.some((p) => !known.has(p.id) && p.cells.some((c) => plot.has(tileKey(c.x, c.y))));
+}
+
 export class Villages {
   private grown = new Map<string, Sizes | "asked">();
   /** Sited, or found to have no ground. */
   private done = new Map<string, VillageSite | null>();
   /** What is drawn of each, as last sent. */
   private shown = new Map<string, string>();
+  /** The village whose ground is being looked for, and the game when the search began. */
+  private siting: { id: string; again: boolean; from: GameState; steps: Generator<void, VillageSite | null> } | null = null;
 
   constructor(private land: () => GameLand, private grow: Grow) {}
 
@@ -60,6 +71,7 @@ export class Villages {
     const gone = [...this.shown.keys()].map((owner) => ({ owner, things: [] }));
     this.done.clear();
     this.shown.clear();
+    this.siting = null;
     this.land().setVillages([]);
     return gone;
   }
@@ -70,10 +82,9 @@ export class Villages {
   /** The age this village waits for, or 0: it is open. */
   private waits = (id: string): number => (this.opens.get(id) ?? 1) > this.age ? this.opens.get(id)! : 0;
 
-  /** Sites the villages near `me` whose buildings are grown, asks for the others, and grows those whose size changed. True: one changed. */
+  /** Sites the villages near `me` whose buildings are grown, one at a time over several calls, asks for the others, and grows those whose size changed. True: one changed. */
   update(s: GameState, rules: Rules, me: Point): boolean {
-    let more = false;
-    if (s.planet) return more;
+    if (s.planet) return false;
     this.age = s.age;
     for (const def of rules.neighbours ?? []) {
       this.opens.set(def.id, def.age);
@@ -86,15 +97,29 @@ export class Villages {
       if (!sizes) {
         this.grown.set(def.id, "asked");
         this.grow(def, (made) => this.grown.set(def.id, made));
-      } else if (sizes !== "asked") {
-        const site = this.land().siteVillage({ id: def.id, name: def.name, at, seed: def.outpost.seed, sizes, size, fixed: old?.at }, s);
-        this.done.set(def.id, site);
-        // to be sent again
-        if (old) this.shown.set(def.id, "?");
-        if (site || old) this.land().setVillages(this.sites), more = true;
+      } else if (sizes !== "asked" && !this.siting) {
+        this.siting = { id: def.id, again: !!old, from: s, steps: this.land().villageSteps({ id: def.id, name: def.name, at, seed: def.outpost.seed, sizes, size, fixed: old?.at }, s) };
       }
     }
-    return more;
+    return this.site(s);
+  }
+
+  /** Goes on with the village being sited. True: it now stands, or changed. */
+  private site(s: GameState): boolean {
+    if (!this.siting) return false;
+    const { id, again, from, steps } = this.siting, until = performance.now() + SITE_MS;
+    let step = steps.next();
+    while (!step.done && performance.now() < until) step = steps.next();
+    if (!step.done) return false;
+    this.siting = null;
+    // something was laid there meanwhile: looked for again
+    if (step.value && laidOn(step.value, from, s)) return false;
+    this.done.set(id, step.value);
+    // to be sent again
+    if (again) this.shown.set(id, "?");
+    if (!step.value && !again) return false;
+    this.land().setVillages(this.sites);
+    return true;
   }
 
   /** The pictures that changed since the last call: a tile a path runs on is left bare, but for a fence. */
