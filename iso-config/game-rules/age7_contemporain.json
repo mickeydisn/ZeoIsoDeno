@@ -1400,7 +1400,7 @@
     {
       "id": "m_plastic_res",
       "line": "minute",
-      "text": "L'huile devient matière. Recherche le plastique.",
+      "text": "L'huile devient matière. Recherche la raffinerie, puis le plastique.",
       "when": { "type": "unlocked", "unlock": "plastiques" },
       "next": "m_plastic"
     },
@@ -1484,7 +1484,7 @@
     {
       "id": "m_pad_res",
       "line": "minute",
-      "text": "Tout est presque prêt. Recherche le carburant, puis le pas de tir.",
+      "text": "Tout est presque prêt. Recherche le pas de tir.",
       "when": { "type": "unlocked", "unlock": "pas_de_tir" },
       "next": "m_pad_tower"
     },
@@ -1573,7 +1573,7 @@
     {
       "id": "m_rocket4",
       "line": "minute",
-      "text": "Fais le plein des réservoirs, puis embarque : tu pars, la ville reste.",
+      "text": "Recherche « L’usine de carburant », fais le plein des réservoirs, puis embarque : tu pars, la ville reste.",
       "when": { "type": "grown", "build": "grow_research7", "n": 1, "kind": "rocket_tanks" }
     },
     {
