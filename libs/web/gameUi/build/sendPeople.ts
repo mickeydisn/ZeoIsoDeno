@@ -2,7 +2,7 @@
 /**
  * "Envoyer du monde" (engine: settlers.ts): one line a town or a neighbour village, its rank, its people in a
  * bar, what it sends back in squares. A village with an outpost is sent people from its window; the window "Ville"
- * sends them to the other places.
+ * sends them to the other places (map/placeLines.ts).
  */
 import { inReserve } from "@iso-engine/game/towns/cityNeeds.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
@@ -16,7 +16,7 @@ import type { Action, Rules } from "@iso-engine/game/types.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { square, squares } from "../kit/goods.ts";
 import { picture } from "../kit/icons.ts";
-import { bar, button, note, say, title } from "../kit/pieces.ts";
+import { bar, button, note, row, say, title, well } from "../kit/pieces.ts";
 import { buildIconUrl } from "../pictures/buildIcons.ts";
 import { emit } from "../events.ts";
 
@@ -58,13 +58,13 @@ export function feteRows({ state, rules }: WindowHost): HTMLElement[] {
 export type SendHost = Pick<WindowHost, "state" | "rules" | "look"> & { act: (a: Action) => unknown };
 
 /** A village with an outpost: its own window sends the people. */
-const hasOutpost = (rules: Rules, id: string) => !!rules.settings.trade && !!rules.neighbours?.some((v) => v.id === id);
+export const hasOutpost = (rules: Rules, id: string) => !!rules.settings.trade && !!rules.neighbours?.some((v) => v.id === id);
 /** Only the places already found. */
 const found = ({ state, rules }: SendHost) => state.planet ? [] : destinations(state, rules).filter((d) => cannotSend(state, rules, d.id)?.code !== "in_fog");
-const step = (d: Destination) => d.steps.find((n) => n > d.people) ?? d.steps[d.steps.length - 1];
+export const step = (d: Destination) => d.steps.find((n) => n > d.people) ?? d.steps[d.steps.length - 1];
 
 /** The button that sends a group, and "Voir" the one on the way. */
-function sendActions({ state, rules, act, look }: SendHost, d: Destination, again: () => void): (HTMLElement | null)[] {
+export function sendActions({ state, rules, act, look }: SendHost, d: Destination, again: () => void): (HTMLElement | null)[] {
   const away = groupAt(state, d.at, d.sentAt), no = cannotSend(state, rules, d.id);
   return [
     away ? button({ text: "Les suivre", mini: true, data: { k: `see:${d.id}` }, press: () => look(away.x, away.y) }) : null,
@@ -73,14 +73,22 @@ function sendActions({ state, rules, act, look }: SendHost, d: Destination, agai
   ];
 }
 
+/** What a place sends back, at its rank (at least the first one). */
+export function giftsOf(state: SendHost["state"], rules: Rules, id: string): { id: string; n?: number }[] {
+  const town = state.towns?.find((t) => `town:${t.id}` === id), village = rules.neighbours?.find((v) => v.id === id);
+  const spec = town && SPECIALITY[town.biome];
+  if (village && rules.settings.trade) return village.exchanges.filter((x) => (x.size ?? 1) === 1).map((x) => dealAmounts(state, rules, village.id, x).give);
+  if (village) return villageGoods(village, Math.max(1, villageRank(state.neighbours?.[id]?.people ?? 0)));
+  return spec ? [{ id: spec.item }] : [];
+}
+
 function placeLine({ state, rules }: SendHost, d: Destination, actions: (HTMLElement | null)[]): HTMLElement {
   const trade = !!rules.settings.trade, away = groupAt(state, d.at, d.sentAt), no = cannotSend(state, rules, d.id);
   const town = state.towns?.find((t) => `town:${t.id}` === d.id), village = rules.neighbours?.find((v) => v.id === d.id);
   const rank = town ? townRank(town) : villageRank(d.people);
   const gift = (id: string, n?: number) => square({ id, title: `${n ?? ""} ${nameOf(rules, id)}`.trim(), n });
   // what comes back
-  const spec = town && SPECIALITY[town.biome];
-  const gifts = village && trade ? village.exchanges.filter((x) => (x.size ?? 1) === 1).map((x) => dealAmounts(state, rules, village.id, x).give).map((g) => gift(g.id, g.n)) : village ? villageGoods(village, Math.max(1, rank)).map((g) => gift(g.id, g.n)) : spec ? [gift(spec.item)] : [];
+  const gifts = giftsOf(state, rules, d.id).map((g) => gift(g.id, g.n));
   const every = village && !trade ? ` · toutes les ${Math.round(giftSeconds(rules) / 60)} min` : village ? " · par voyage" : "";
   const status = away ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
   return say([
@@ -91,32 +99,30 @@ function placeLine({ state, rules }: SendHost, d: Destination, actions: (HTMLEle
   ], status, { actions, data: { part: `send-${d.id}` } });
 }
 
+const meals = ({ state, rules }: Pick<SendHost, "state" | "rules">) => (rules.settings.foods ?? []).reduce((n, id) => n + inReserve(state, rules, id), 0);
+
 /** Who leaves and with what. */
-function leaving({ state, rules }: SendHost): HTMLElement[] {
-  const group = groupSize(rules), food = (rules.settings.foods ?? []).reduce((n, id) => n + inReserve(state, rules, id), 0);
+export function leaving({ state, rules }: SendHost): HTMLElement[] {
+  const group = groupSize(rules), food = meals({ state, rules });
   return [
     title("Envoyer du monde", h("b", {}, `${jobless(state).length} sans travail`)),
     note(`${group} partent avec ${group} repas (tu as ${food}).${rules.settings.trade ? " Plus de monde : chaque voyage rapporte plus." : ""}`),
   ];
 }
 
-/** The part of the window of an outpost; nothing while the village is not found. */
+/** The part of the window of an outpost, in few lines; nothing while the village is not found. */
 export function sendPeopleTo(host: SendHost, id: string, again: () => void): HTMLElement[] {
   const d = found(host).find((x) => x.id === id);
-  return d ? [...leaving(host), placeLine(host, d, sendActions(host, d, again))] : [];
-}
-
-/** The window "Ville": the places found, the nearest to their next rank first. */
-export function sendPeopleRows(host: SendHost, again: () => void): HTMLElement[] {
-  const { state, rules } = host;
-  if (state.planet || !destinations(state, rules).length) return [];
-  const all = found(host);
-  if (!all.length) return [note("Trouve un village voisin (carte M).")];
-  const left = (d: Destination) => d.people >= d.steps[d.steps.length - 1] ? 1e9 : step(d) - d.people;
-  all.sort((a, b) => left(a) - left(b));
-  const see = (id: string) => [button({ text: "Voir", mini: true, data: { outpost: id, k: `outpost:${id}` }, press: () => emit("zeoiso-outpost", id) })];
-  return [
-    ...(all.some((d) => !hasOutpost(rules, d.id)) ? leaving(host) : [title("Les villages")]),
-    ...all.map((d) => placeLine(host, d, hasOutpost(rules, d.id) ? see(d.id) : sendActions(host, d, again))),
-  ];
+  if (!d) return [];
+  const { state, rules } = host, group = groupSize(rules), no = cannotSend(state, rules, d.id);
+  const village = rules.neighbours?.find((v) => v.id === d.id), rank = villageRank(d.people);
+  // with trade, what comes back is in the exchanges above
+  const gifts = village && !rules.settings.trade ? villageGoods(village, Math.max(1, rank)).map((g) => square({ id: g.id, n: g.n, title: `${g.n} ${nameOf(rules, g.id)}` })) : [];
+  const status = groupAt(state, d.at, d.sentAt) ? "Ils sont en route." : no?.code === "village_rest" ? `Ils s'installent : encore ${no.vars!.n} s.` : no ? SAID[no.code] ?? "" : "";
+  const box = well(
+    row(h("b", {}, `${d.people}/${step(d)} habitants`), bar(d.people / step(d), d.name), ...sendActions(host, d, again)),
+    gifts.length ? squares(gifts, { across: "line" }) : null,
+    h("small", { class: "dim" }, status || `${group} partent avec ${group} repas (tu en as ${meals(host)}).`));
+  box.dataset.part = `send-${d.id}`;
+  return [title("Envoyer du monde", h("small", {}, `${jobless(state).length} sans travail`)), box];
 }
