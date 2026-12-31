@@ -139,8 +139,9 @@ function setAll(t: ReturnType<typeof open>, id: number) {
   const seen: unknown[] = [];
   for (const [now, next] of [["comme", 2], ["avant", 0], ["après", 1]] as const) {
     assertEquals(c.priority().length, 1);
-    assert(c.priority()[0].attrs["aria-label"].startsWith(`Passe ${now} les autres`), c.priority()[0].attrs["aria-label"]);
-    assertEquals(c.priority()[0].textContent, ["▼", "=", "▲"][(next + 2) % 3]);
+    assert(c.priority()[0].attrs["aria-label"].startsWith(`Priorité : ${now === "comme" ? "normale" : now}`), c.priority()[0].attrs["aria-label"]);
+    const at = (next + 2) % 3;
+    assert([["▼", "=", "▲"][at], `Priorité : ${["après", "normale", "avant"][at]}`].includes(c.priority()[0].textContent), c.priority()[0].textContent);
     t.press((e) => e.dataset.focus === "priority");
     seen.push(...t.sent);
     assertEquals(t.sent, [{ id, set: { priority: next } }]);
@@ -148,16 +149,18 @@ function setAll(t: ReturnType<typeof open>, id: number) {
   }
   assertEquals(seen.length, 3);
   const limit = () => c.limit().textContent.split("/ ")[1];
-  const step = (n: string) => {
+  const step = (way: string) => {
     t.press((e) => e.dataset.do?.startsWith("limit:") === true);
-    t.press((e) => e.dataset.step === n);
-    assertEquals(t.pop(), undefined, "a choice shuts the panel");
+    t.press((e) => e.dataset.limit === way);
+    // the panel stays, a second click on the bar shuts it
+    t.press((e) => e.dataset.do?.startsWith("limit:") === true);
+    assertEquals(t.pop(), undefined);
     c.take();
   };
   assertEquals(limit(), "∞");
-  step("100");
-  assertEquals(limit(), "100");
-  step("");
+  step("more");
+  assertEquals(limit(), "60");
+  step("none");
   assertEquals(limit(), "∞");
   t.press((e) => e.dataset.do?.startsWith("limit:") === true);
   assert(t.pop()!.textContent.includes("copier les réglages"));

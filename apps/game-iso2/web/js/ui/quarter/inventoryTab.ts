@@ -1,18 +1,17 @@
 /// <reference lib="dom" />
 /**
- * The tab "Réserve" of a storage: what it holds in squares, the bag under it; a click moves a stack across. The line of
- * the rules opens the setting mode: a click on a good then picks it, and its rule is set under the squares.
+ * The tab "Réserve" of a storage: what it holds in squares, the bag under it; a click moves a stack across. The switch
+ * « Régler les filtres » turns the squares into a choice: a click picks a good, and its rule is set under them.
  */
-import { count } from "@iso-engine/game/goods/inventory.ts";
 import { capacityOf, itemAge } from "@iso-engine/game/sites/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { ageWhy, chosenItems, misplaced, placesByAge, placesName, roomFor, stacksTotal, stacksUsed, STORE_STACK } from "@iso-engine/game/goods/stacks.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { apart, bar, button, choices, note, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { apart, bar, button, choices, note, plural, title, toggle } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Win } from "../parts/win.ts";
-import { foldBlock } from "./foldBlock.ts";
-import { knownGoods, ruleCard, ruleCount, ruleLook } from "./storeRules.ts";
+import { bagFoot } from "../bag/bagFoot.ts";
+import { knownGoods, ruleCard, ruleCount, ruleLook, storeShare } from "./storeRules.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 
 /** The order the items were first shown in, for each storage: a square keeps its place. */
@@ -37,7 +36,7 @@ const reasonOf = (rules: Win["rules"], id: string, why: string): string => {
 };
 
 export function reserveTab(v: Win): HTMLElement[] {
-  const { s, p, def, rules, ui } = v;
+  const { p, def, rules, ui } = v;
   const held = p.store.reduce((n, x) => n + x.n, 0), capacity = capacityOf(def, p);
   const sorts = placesByAge(rules, p).filter((x) => x.accepts || x.age !== Infinity), aged = sorts.filter((x) => !x.accepts);
   if (ui.age !== null && !aged.some((x) => x.age === ui.age)) ui.age = null;
@@ -48,30 +47,32 @@ export function reserveTab(v: Win): HTMLElement[] {
   const unstocked = known.filter((id) => !stacked.includes(id));
   if (ui.item && !known.includes(ui.item) && !stacked.includes(ui.item)) ui.item = null;
   const pick = (id: string) => () => (ui.item = ui.item === id ? null : id, v.redraw());
-  const good = (id: string, set = setting) => {
+  const good = (id: string) => {
     const n = here.find((x) => x.id === id)?.n, name = nameOf(rules, id), look = ruleLook(v, id), ruled = look.badge ? ` : ${look.said}` : "";
-    return set
+    return setting
       ? square({ id, n, title: `Régler : ${name}${n ? ` (${n})` : ""}, ${look.said}`, badge: look.badge, cls: look.cls, on: ui.item === id, data: { choose: id }, press: pick(id) })
-      : square({ id, n, title: `Prendre : ${name} (${n})${ruled}`, badge: look.badge, data: { take: id } });
+      : square({ id, n, title: `Prendre : ${name} (${n})${ruled}`, badge: look.badge, move: p.id, data: { take: id } });
   };
-  const stored = squares(order.filter((id) => ui.age === null || itemAge(rules, id) === ui.age).map((id) => good(id)), { least: 14 });
-  const rules_ = ruleCount(v), chosen = chosenItems(p) !== null;
-  const rule = rules_ ? `${rules_} règle${rules_ > 1 ? "s" : ""}` : def.archive ? "Prend : ce qui sert à la recherche" : "Prend : tout";
+  const stored = squares((setting ? [...order, ...unstocked] : order).filter((id) => ui.age === null || itemAge(rules, id) === ui.age).map((id) => good(id)), { least: 14 });
+  const rules_ = ruleCount(v), used = stacksUsed(p), total = stacksTotal(def, p), chosen = !!p.conf?.stacks;
+  const rule = rules_ ? `${rules_} règle${rules_ > 1 ? "s" : ""}` : def.archive ? "Prend ce qui sert à la recherche" : "Prend tout";
+  const flip = () => {
+    ui.open = setting ? ui.open.filter((k) => k !== "rules") : [...ui.open, "rules"];
+    v.redraw();
+  };
   const stock = here.find((x) => x.id === ui.item)?.n;
-  const settings = foldBlock(v, "rules", rule, [
+  const settings = !setting ? [] : [
+    storeShare(v),
     note(`Touche un objet pour le régler. ${chosen ? "La réserve ne prend que ce qui a un cadre vert." : ""}`.trim()),
-    ...(unstocked.length ? [squares(unstocked.map((id) => good(id, true)))] : []),
-    note(`${stacksUsed(p)} / ${stacksTotal(def, p)} piles données`),
+    ...(chosen ? [note(used > total ? `${plural(used, "bien")} se partagent ${plural(total, "pile")}` : `${used} / ${plural(total, "pile")} données`)] : []),
     ...(ui.item ? [ruleCard(v, ui.item, ...(stock ? [button({ text: "Prendre dans le sac", kind: "go", data: { take: ui.item } })] : []))] : []),
-  ]);
+  ];
+  if (setting) stored.className += " store-setting";
   const lines = sorts.map((x) => {
     const free = Math.max(0, Math.min(x.places - x.held, capacity - held));
     return `${placesName(rules, p, x)} : ${x.held} / ${x.places} pièces, ${free ? `${free} libre${free > 1 ? "s" : ""}` : "plein"}`;
   });
 
-  const ids = [...new Set(s.inventory.slots.flatMap((x) => x ? [x.id] : []))];
-  const bag = ids.map((id) => ({ id, n: count(s.inventory, id), why: refusal(v, id) }));
-  const refused = bag.filter((x) => x.why), open = bag.filter((x) => !x.why);
   const lost = misplaced(rules, p);
   const ages = [{ id: "", label: "Tout" }, ...aged.map((x) => ({ id: String(x.age), label: `Âge ${x.age}` }))];
   const gauge = bar(capacity ? held / capacity : 0, "Réserve");
@@ -80,11 +81,11 @@ export function reserveTab(v: Win): HTMLElement[] {
     apart(h("span", {}, "Place utilisée"), h("small", { title: lines.join("\n") }, `${held} / ${capacity} pièces`)),
     gauge,
     ...(aged.length > 1 ? [choices(ages, String(ui.age ?? ""), (id) => (ui.age = id ? Number(id) : null, v.redraw()), "age")] : []),
+    title("En réserve", h("span", { class: "ui-row" }, h("small", {}, "Régler les filtres"), toggle(setting, "Régler les filtres", flip, { do: "rules" }))),
+    note(rule),
     stored,
     ...(lost.length ? [note(`Plus de place pour leur âge ici, à ranger ailleurs : ${lost.map((x) => `${nameOf(rules, x.id)} (${x.n})`).join(", ")}.`, "warn")] : []),
     ...settings,
-    title("Ton sac", button({ text: "Tout ranger ici", kind: "go", off: !open.length && "rien à ranger", press: () => open.forEach((x) => v.on.deposit(p.id, x.id, x.n)) })),
-    squares(bag.map(({ id, n, why }) => square({ id, n, title: why ? `${nameOf(rules, id)} (${n}) : ${reasonOf(rules, id, why)}` : `Ranger ici : ${nameOf(rules, id)} (${n})`, disabled: !!why, cls: why ? "off" : "", data: { deposit: id } })), { least: 7 }),
-    ...(refused.length ? [note(refused.length > 1 ? `${refused.length} objets n'entrent pas ici` : "1 objet n'entre pas ici")] : []),
+    ...bagFoot(v, { why: (id) => reasonOf(rules, id, refusal(v, id)), store: true }),
   ];
 }

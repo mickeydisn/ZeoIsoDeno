@@ -11,7 +11,7 @@ export interface Box {
 export const SMALL = { w: 640, h: 360 };
 export const isSmall = (area: Box): boolean => area.w < SMALL.w || area.h < SMALL.h;
 
-const GAP = 10;
+export const GAP = 10;
 /** A window over another one leaves its head in sight. */
 const STEP = 36;
 
@@ -36,4 +36,10 @@ export function placeNew(w: number, h: number, area: Box, open: Box[]): Box {
   if (last.x - GAP - w >= area.x) return inside({ x: last.x - GAP - w, y: last.y, w, h }, area);
   if (last.x + last.w + GAP + w <= area.x + area.w) return inside({ x: last.x + last.w + GAP, y: last.y, w, h }, area);
   return inside({ x: last.x - STEP, y: last.y + STEP, w, h }, area);
+}
+
+/** A second window next to `by`: at its left, else at its right; null: no room there. */
+export function beside(w: number, h: number, by: Box, area: Box): Box | null {
+  const x = by.x - GAP - w >= area.x ? by.x - GAP - w : by.x + by.w + GAP + w <= area.x + area.w ? by.x + by.w + GAP : null;
+  return x === null ? null : inside({ x, y: by.y, w, h }, area);
 }

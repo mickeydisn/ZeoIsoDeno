@@ -104,6 +104,27 @@ export abstract class HudActions {
     this.frames.close("journal");
   }
 
+  // ---------- « Retour » (shell/frames.ts) ----------
+
+  /** How to show again what the window `id` shows now. */
+  reopener(id: string): (() => void) | null {
+    const { building, grow, outpost, windows } = this;
+    if (id === "building" || id === "grow") {
+      const at = id === "grow" ? grow.id : building.id;
+      return at === null ? null : () => this.openDepot(at);
+    }
+    if (id === "outpost") {
+      const at = outpost.id;
+      return at === null ? null : () => this.openOutpost(at);
+    }
+    if (id === "bag") return () => this.bag.open();
+    if (id === "city") {
+      const tab = this.town.tab;
+      return () => this.openTown(tab);
+    }
+    return windows?.isShown(id) ? () => void (windows.isShown(id) || windows.toggle(id)) : null;
+  }
+
   // ---------- what stands on the map ----------
 
   /** A building of the map: a site, a growing building or one of its parts, any other. */
@@ -113,13 +134,17 @@ export abstract class HudActions {
     const site = !!p && !p.built && !p.part && !def?.salvage;
     // the quarter window: a growing building, or a part of one (that part picked)
     const quarter = site ? null : def?.grows ? { id, kind: undefined } : p?.part ? { id: p.part.of, kind: p.part.kind } : null;
-    if (quarter) {
-      this.building.close();
-      this.grow.open(quarter.id, quarter.kind);
-    } else {
-      this.grow.close();
-      this.building.open(id);
-    }
+    // the tab read in the window it takes the place of
+    const tab = this.building.id !== null ? this.building.tab : this.grow.id !== null ? this.grow.tab : "";
+    this.frames.swap(["building", "grow"], quarter ? "grow" : "building", () => {
+      if (quarter) {
+        this.building.close();
+        this.grow.open(quarter.id, quarter.kind, tab);
+      } else {
+        this.grow.close();
+        this.building.open(id, tab);
+      }
+    });
     const win = this.frames.get(quarter ? "grow" : "building");
     if (p && win) this.shell.keepInSight?.(p, win.box);
   }

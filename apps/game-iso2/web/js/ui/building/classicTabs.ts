@@ -14,6 +14,7 @@ import { carriersPart } from "../quarter/transportTab.ts";
 import { emptyHome, homeTab } from "../quarter/homeTab.ts";
 import { demolishCard, improveCards, levelNotes } from "./improve.ts";
 import { reserveTab } from "../quarter/inventoryTab.ts";
+import { withBag } from "../bag/bagFoot.ts";
 import type { Tab } from "../parts/tabs.ts";
 import type { Win } from "../parts/win.ts";
 import { totemTab } from "./totemTab.ts";
@@ -55,5 +56,5 @@ export function classicTabs(v: Win, wait: Delayed, openTown: () => void = () => 
     const first = out[0], body = first.body;
     out[0] = { ...first, body: () => [stateLine(v, [p]), ...body(), ...speedFold(v)] };
   }
-  return out;
+  return withBag(v, out);
 }

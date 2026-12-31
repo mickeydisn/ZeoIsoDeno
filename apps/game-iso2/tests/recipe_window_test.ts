@@ -11,10 +11,13 @@ import { El, page } from "./stand_in_page.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 const def = rules.builds.find((b) => b.id === "carpenter")!, w = def.workshop!, made = w.out[0].id, need = w.in[0];
 
+/** A game of its own each time: the flows of one are kept a moment (messages/flowsNow.ts). */
+let seed = 0;
+
 /** A carpenter alone; `more` changes it, `bag` fills the inventory. */
 function open(more: Partial<Placed> = {}, bag: { id: string; n: number }[] = []) {
   page();
-  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  const s = newGame(rules, { seed: ++seed, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const p: Placed = { id: 5, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more };
   Object.assign(s, { age: 4, placed: [p], citizens: [{ id: 1, name: "Ada", home: 5, job: p.conf?.crew === 0 ? null : 5, x: 0, y: 0, phase: "work" }], inventory: { ...s.inventory, slots: bag }, player: { ...s.player, x: 0, y: 0 } });
   const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
@@ -77,15 +80,13 @@ Deno.test("without a limit the bar is marked, so that it does not look empty", (
   assert(!open({ ...fed, conf: { stopAt: 60 } }).one("bw-line").classList.contains("none"));
 });
 
-Deno.test("the panel of a limit: the steps, no limit, a typed number; one click sets and shuts it", () => {
-  for (const [step, limit] of [["10", 10], ["500", 500], ["", null]] as const) {
+Deno.test("the panel of a limit: − value +, no limit, a typed number; each is sent at once", () => {
+  for (const [way, limit] of [["less", 50], ["more", 70], ["none", null]] as const) {
     const t = open({ conf: { stopAt: 60 } });
     t.gauge();
-    assertEquals(t.all((e) => e.dataset.step !== undefined).map((e) => e.textContent), ["10", "20", "60", "100", "200", "500", "∞"]);
-    assertEquals(t.all((e) => e.attrs["aria-pressed"] === "true" && e.dataset.step !== undefined).map((e) => e.textContent), ["60"]);
-    t.press((e) => e.dataset.step === step);
+    assertEquals(t.field().value, "60");
+    t.press((e) => e.dataset.limit === way);
     assertEquals(t.sent, [{ type: "configure", id: 5, set: { stopAt: limit } }]);
-    assertEquals(t.pop(), undefined);
     const after = reduce(t.state(), t.sent[0] as never, rules).state;
     assertEquals(after.placed[0].conf?.stopAt ?? null, limit);
   }
@@ -101,6 +102,7 @@ Deno.test("the panel stays with what is typed while the game draws again; Escape
   t.gauge();
   const input = t.field();
   input.value = "4";
+  input.fire("input");
   t.draw({ ...t.state(), time: t.state().time + 3 });
   assertEquals(t.field(), input);
   assertEquals([input.value, t.sent], ["4", []]);
@@ -114,15 +116,10 @@ Deno.test("the panel stays with what is typed while the game draws again; Escape
   assertEquals(t.pop(), undefined, "shut with its window");
 });
 
-Deno.test("an ingredient is poured from the bag, the product and its by-product are taken in the panel", () => {
+Deno.test("an ingredient is poured from the bag, the panel of a limit only sets it", () => {
   const t = open({ store: [{ id: made, n: 6 }] }, [{ id: need.id, n: 8 }]);
   t.press((e) => e.dataset.pour === need.id);
   assertEquals(t.sent, [{ deposit: need.id, id: 5, n: 8 }]);
-  t.sent.length = 0;
-  t.press((e) => e.dataset.do === `more:${made}`);
-  assert(t.pop().textContent.includes(`Prendre 6 : ${word(made)}`), t.pop().textContent);
-  t.press((e) => e.dataset.empty === made);
-  assertEquals(t.sent, [{ take: made, id: 5, n: 6 }]);
   // without the material in the bag, its square cannot be pressed
   assert(open().all((e) => e.dataset.pour === need.id)[0].disabled);
 });

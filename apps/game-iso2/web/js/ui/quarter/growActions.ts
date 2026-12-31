@@ -33,6 +33,8 @@ export function growClick({ host, p, on, choice, flag }: GrowClick, b: HTMLEleme
   } else if (what === "minus") choice?.less(arg);
   else if (what === "unpick") choice?.clear();
   else if (what === "undemolish") choice?.clear(), on.act({ type: "growRemove", id: p.id, units: [] });
+  // only these change the order: any other button of the window has its own `press`
+  else if (!["add", "less", "cancel"].includes(what)) return null;
   else {
     const units = p.grow!.order?.units ?? [];
     // a lot: several blocks in one gesture

@@ -6,7 +6,7 @@
 import { chosenItems } from "@iso-engine/game/goods/stacks.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import type { BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
-import { clickAmount } from "../windows/bagLogic.ts";
+import { amountOf, gripOf, held } from "../windows/moveGoods.ts";
 import { nextKeep } from "../windows/machine.ts";
 
 export interface BuildingHandlers {
@@ -19,7 +19,8 @@ export interface BuildingHandlers {
 export function buildingClick(s: GameState, rules: Rules, id: number, d: DOMStringMap, all: boolean, right: boolean, on: BuildingHandlers): boolean {
   const p = s.placed.find((q) => q.id === id);
   if (!p) return false;
-  const stored = (item: string) => p.store.find((x) => x.id === item)?.n ?? 0;
+  const stored = (item: string) => held(s, rules, id, item), grip = gripOf(all, right);
+  const give = (item: string) => on.deposit(id, item, amountOf(rules, item, count(s.inventory, item), grip));
   if (d.crew) on.set(id, { crew: Number(d.crew) });
   else if (d.beds) on.set(id, { beds: Number(d.beds) });
   else if (d.filter !== undefined) on.set(id, { only: d.filter ? [d.filter] : null });
@@ -34,10 +35,9 @@ export function buildingClick(s: GameState, rules: Rules, id: number, d: DOMStri
       const only = chosenItems(p), item = d.accept, next = !only ? [item] : only.includes(item) ? only.filter((x) => x !== item) : [...only, item];
       on.set(id, { only: next.length ? next : null });
     }
-  } else if (d.pour) on.deposit(id, d.pour, count(s.inventory, d.pour));
-  else if (d.empty) on.take(id, d.empty, stored(d.empty));
-  else if (d.take) on.take(id, d.take, clickAmount(rules, d.take, stored(d.take), all));
-  else if (d.deposit) on.deposit(id, d.deposit, clickAmount(rules, d.deposit, count(s.inventory, d.deposit), all));
+  } else if (d.pour) give(d.pour);
+  else if (d.take) on.take(id, d.take, amountOf(rules, d.take, stored(d.take), grip));
+  else if (d.deposit) give(d.deposit);
   else return false;
   return true;
 }

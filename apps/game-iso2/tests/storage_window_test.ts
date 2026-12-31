@@ -5,7 +5,7 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import { itemAge } from "../../../libs/engine/game/sites/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
+import { ageWhy, holdsAge, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/goods/stacks.ts";
 import { reserveTab } from "../web/js/ui/quarter/inventoryTab.ts";
 import { carriersPart } from "../web/js/ui/quarter/transportTab.ts";
 import { newUi, type Win } from "../web/js/ui/parts/win.ts";
@@ -26,7 +26,7 @@ const box = (list: HTMLElement[]): El => {
   return e;
 };
 /** What the gauge says on hover. */
-const hover = (e: El): string => e.all().find((x) => x.attrs.role === "progressbar")!.title;
+const hover = (e: El): string => (e.all().find((x) => x.attrs.role === "progressbar") as unknown as { title: string }).title;
 const all = (e: El, test: (e: El) => boolean) => e.all().filter(test);
 
 Deno.test("filters: squares keep their place; the one picked gets quantities that set the right conf", () => {
@@ -48,14 +48,21 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   (square("stone") as Pressed).onclick();
   assertEquals(v.ui.item, "stone");
   const press = (way: string, n = 0) => all(draw(), (e) => e.dataset.change === way)[n] as Pressed;
-  press("more").onclick();
+  // refused: no number yet, one click takes it
+  assertEquals(all(draw(), (e) => e.dataset.change === "more"), []);
+  const rule = (id: string) => all(draw(), (e) => e.dataset.rule === id)[0] as Pressed;
+  rule("take").onclick();
   assertEquals(sent, [{ type: "configure", id: 7, set: { stacks: { wood: 1, stone: 1 } } }]);
   p.conf = { stacks: { stone: 1, wood: 99 } };
   assertEquals(ids(), order);
   assert(press("more").disabled);
+  // one stack is the least: to stop taking it is « Refuser »
+  assert(press("less").disabled);
+  p.conf = { stacks: { stone: 2, wood: 99 } };
   press("less").onclick();
-  assertEquals((sent[1] as { set: unknown }).set, { stacks: { wood: 99 } });
+  assertEquals((sent[1] as { set: unknown }).set, { stacks: { stone: 1, wood: 99 } });
   // what is always left: the next step up
+  p.conf = { stacks: { stone: 1, wood: 1 } };
   press("more", 1).onclick();
   assertEquals((sent[2] as { set: unknown }).set, { keep: { stone: 10 } });
   // the carriers and the place in line are in the tab of transport, read by the window as anywhere
@@ -65,7 +72,26 @@ Deno.test("filters: squares keep their place; the one picked gets quantities tha
   const text = draw().textContent;
   assert(!text.includes("Servi") && !text.includes("Échanges"), text);
   p.conf = {};
-  assert(draw().textContent.includes("Prend : tout"));
+  assert(draw().textContent.includes("Prend tout"));
+});
+
+Deno.test("one good is refused: out of the choice, else every other is chosen, those of later too", () => {
+  page();
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
+  const def = rules.builds.find((b) => b.role === "depot")!;
+  const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [{ id: "stone", n: 3 }], input: [], worker: null, supply: null };
+  s.placed.push(p);
+  const sent: { set: { only?: string[]; stacks?: Record<string, number> | null } }[] = [], v = view(s, p, def, sent);
+  v.ui.open = ["rules"];
+  v.ui.item = "stone";
+  const refuse = () => (all(box(reserveTab(v)), (e) => e.dataset.rule === "refuse")[0] as Pressed).onclick();
+  refuse();
+  const only = sent[0].set.only!;
+  assert(!only.includes("stone") && only.includes("wood") && only.every((id) => rules.items.some((i) => i.id === id)));
+  assertEquals(only.length, rules.items.filter((i) => i.id !== "stone" && holdsAge(rules, p, i.id)).length);
+  p.conf = { stacks: { wood: 1, stone: 1 } };
+  refuse();
+  assertEquals(sent[1].set, { stacks: { wood: 1 } });
 });
 
 Deno.test("inventory: a square takes, the bag puts in, what is refused is grey with its reason", () => {
@@ -80,7 +106,7 @@ Deno.test("inventory: a square takes, the bag puts in, what is refused is grey w
   assertEquals(all(body, (e) => !!e.dataset.take).map((e) => e.dataset.take), ["stone"]);
   const [wood, stone] = all(body, (e) => !!e.dataset.deposit);
   assert(!wood.disabled && stone.disabled);
-  assert(stone.attrs["aria-label"].endsWith("les filtres la refusent") && body.textContent.includes("1 objet n'entre pas ici"), body.textContent);
+  assert(stone.attrs["aria-label"].endsWith("les filtres la refusent"), body.textContent);
   (all(body, (e) => e.textContent === "Tout ranger ici" && e.tag === "button")[0] as Pressed).onclick();
   assertEquals(sent, [{ deposit: 7, item: "wood", n: 4 }]);
 });

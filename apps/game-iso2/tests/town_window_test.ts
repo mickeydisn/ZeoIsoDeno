@@ -145,7 +145,7 @@ function screen(s: GameState) {
     rules,
     town: { tab: "apercu", show(tab: string) { this.tab = tab; } },
     windows: { isShown: (id: string) => shown.has(id), toggle: (id: string) => void (shown.delete(id) || shown.add(id)) },
-    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id), get: () => undefined },
+    frames: { close: (id: string) => shown.delete(id), has: (id: string) => shown.has(id), get: () => undefined, swap: (_from: string[], _id: string, open: () => void) => open() },
     bag: { close() {} },
     trains: { close() {} },
     building: { close() {}, open: (id: number) => opened.push(id) },

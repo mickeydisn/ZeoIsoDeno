@@ -16,7 +16,7 @@ import { apart, bareButton, button, cols, row, toggle } from "../../../../../../
 export interface DealLimit {
   anchor: HTMLElement;
   item: string;
-  own: { limit: number | null; said: string; set(n: number | null): void };
+  own: { name: string; limit: number | null; value: number; said: string; set(n: number | null): void };
 }
 
 export interface DealHost {
@@ -60,7 +60,7 @@ export function hereButton(v: DealHost, o: OutpostView, d: DealView): HTMLElemen
 }
 
 function bound(v: DealHost, o: OutpostView, d: DealView, which: "keep" | "limit"): HTMLElement {
-  const item = which === "keep" ? d.want.id : d.give.id, name = which === "keep" ? "Garder au moins" : "Recevoir jusqu’à";
+  const item = which === "keep" ? d.want.id : d.give.id, name = which === "keep" ? "En garder" : "Au plus";
   const mark = `${o.id}:${d.key}:${which}`, set = v.s.neighbours?.[o.id]?.deals?.[d.key]?.[which];
   return row(
     square({
@@ -68,7 +68,7 @@ function bound(v: DealHost, o: OutpostView, d: DealView, which: "keep" | "limit"
       press: (e) => v.limit({
         anchor: e.currentTarget as HTMLElement, item,
         own: {
-          limit: set ?? null,
+          name, limit: set ?? null, value: d[which],
           said: which === "keep" ? "Toujours laissé en réserve." : "On n’en reçoit pas au-delà.",
           set: (n) => v.act({ type: "setDeal", village: o.id, deal: d.key, [which]: n }),
         },

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The part of a building's window for the machines: lines of extrasInfo.ts, upgrade and reconversion. */
-import { itemPicture } from "../kit/goods.ts";
+import { square } from "../kit/goods.ts";
 import { button, note, say as line } from "../kit/pieces.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/work/herds.ts";
@@ -31,11 +31,12 @@ function padRows(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void
   return [
     ...launchNeeds(rules).map((c) => {
       const have = Math.min(c.n, p.store.find((x) => x.id === c.id)?.n ?? 0), bag = goods.find((g) => g.id === c.id);
-      return line(`${have >= c.n ? "✔" : "■"} ${wordOf(rules, c.id)} : ${have} / ${c.n}`, "", {
-        picture: itemPicture(c.id), actions: [bag ? small(`Déposer ${bag.n}`, { load: c.id }, () => act({ type: "deposit", id: p.id, item: c.id, n: bag.n })) : null],
+      const word = wordOf(rules, c.id);
+      return line(`${have >= c.n ? "✔" : "■"} ${word} : ${have} / ${c.n}`, "", {
+        picture: square({ id: c.id, title: bag ? `Charger : ${word} (${bag.n} à donner)` : `${word} : rien à donner`, disabled: !bag, move: "bag", holds: p.id, data: { deposit: c.id } }),
       });
     }),
-    ...(goods.length > 1 ? [small("Tout déposer", { load: "all" }, () => goods.forEach((g) => act({ type: "deposit", id: p.id, item: g.id, n: g.n })))] : []),
+    ...(goods.length ? [small("Tout déposer", { load: "all" }, () => goods.forEach((g) => act({ type: "deposit", id: p.id, item: g.id, n: g.n })))] : []),
     button({ text: "Lancer la capsule", kind: "go", data: { launch: "1" }, off: !ready && "la cargaison n'est pas complète", press: () => act({ type: "launch" }) }),
   ];
 }

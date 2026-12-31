@@ -8,8 +8,8 @@ import { tileKey } from "@iso-engine/game/roads/graph.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "@iso-engine/game/quarters/quarters.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { refusalOf } from "@iso-engine/game/state.ts";
-import type { Action, BuildConf, Placed, Point, Rules } from "@iso-engine/game/types.ts";
-import { hasSettings, pasteSet } from "../../build/copyConf.ts";
+import type { Action, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { clip, hasSettings, pasteSet } from "../../build/copyConf.ts";
 import { afterPlace, type Help } from "../../build/extend.ts";
 import type { GameSession } from "../../games/session.ts";
 import { LINED, lineTiles } from "../../paths/trails.ts";
@@ -47,8 +47,6 @@ export class Hand {
   private quarter: QuarterId | null = null;
   /** The monument clicked once to be taken down. */
   private armed: { id: number; at: number } | null = null;
-  /** The settings copied from a building, to be pasted on others. */
-  private copied: BuildConf | null = null;
 
   constructor(private play: PlayContext, private tips: Tips) {}
 
@@ -123,10 +121,10 @@ export class Hand {
     if (!rules) return;
     if (!p || !def || !hasSettings(def)) return this.hud.message("Vise un bâtiment avec des réglages.", "info");
     if (!paste) {
-      this.copied = structuredClone(p.conf ?? {});
+      clip.conf = structuredClone(p.conf ?? {});
       return this.hud.message(`Réglages copiés : ${def.name}`, "info");
     }
-    const set = this.copied && pasteSet(this.copied, def);
+    const set = clip.conf && pasteSet(clip.conf, def);
     if (!set) return this.hud.message("Rien à coller : copie d'abord.", "info");
     session?.dispatch({ type: "configure", id: p.id, set });
     screen.blink(p.id);

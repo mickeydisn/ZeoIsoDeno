@@ -17,6 +17,7 @@ import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../shell/frames.ts";
+import { comeBack, leave } from "../shell/memory.ts";
 import type { GrowBlocks } from "../../play/growing/growBlocks.ts";
 import type { GrowChoice } from "../../play/growing/growChoice.ts";
 import type { GrowFlag } from "../../../../../../iso-game/page/growFlag.ts";
@@ -131,7 +132,16 @@ export class GrowDialog {
     if (kind && post?.part!.kind === kind) this.ui.tab = TRADE_TAB, this.reveal = false;
   }
 
-  open(id: number, kind: string | null = null): void {
+  /** The tab shown. */
+  get tab(): string {
+    return this.ui.tab;
+  }
+  shutPop(): void {
+    this.pop.close();
+  }
+
+  /** `tab`: the one of the window it takes the place of. */
+  open(id: number, kind: string | null = null, tab = ""): void {
     const p = this.state?.placed.find((q) => q.id === id), def = p && this.rules.builds.find((b) => b.id === p.build);
     if (!def) return;
     // already shown (its building clicked again): the tab and the place read stay
@@ -154,8 +164,11 @@ export class GrowDialog {
     this.ui = newUi();
     this.village = null;
     this.toPost(id, kind);
-    this.tabs.reset();
-    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", onClose: () => this.closed() });
+    this.tabs.reset(comeBack(def.id, id, tab));
+    const frame = this.frames.open(ID, {
+      title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "m", onClose: () => this.closed(),
+      onLeave: () => leave(def.id, id, this.tabs.current, frame.body.scrollTop),
+    });
     this.render(this.state!);
   }
   /** The tab of the monument `build`, in the quarter that has it. False: no such quarter stands. */

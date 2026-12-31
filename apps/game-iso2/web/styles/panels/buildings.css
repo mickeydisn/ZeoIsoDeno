@@ -36,3 +36,27 @@
 .ages > small { align-self: center; margin-right: 2px; }
 /* what is pointed at on the map is not said over a bar or a window */
 :root:has(:is(.strip, .win):hover) .aim { display: none; }
+
+/* moving goods (gameUi/windows/moveGoods.ts) */
+.bag-row { padding-top: 6px; border-top: 2px solid var(--line); }
+/* the bag window shows the bag already: only the buttons stay */
+.wins:has(> [data-dialog=bag]) .bag-row :is(h3, .ui-goods, .ui-fold), .wins:has(> [data-dialog=bag]) .bag-row:not(:has(.ui-btn)) { display: none; }
+.ui-say > .ui-sq { width: var(--sq); }
+[data-mfrom] { user-select: none; touch-action: manipulation; }
+body:has(.move-ghost) { user-select: none; }
+.wins:has(.move-far) [data-mfrom] { opacity: .45; }
+.ui .ui-sq.ui-got { animation: got .7s steps(4); }
+@keyframes got { from { background: var(--ok); box-shadow: inset 0 0 0 3px var(--ok); } }
+.calm .ui .ui-sq.ui-got { animation: none; box-shadow: inset 0 0 0 2px var(--ok); }
+.store-setting { outline: 2px dashed var(--known-hi); outline-offset: 2px; }
+/* while a good is carried: who takes it */
+.wins [data-drop=no] { opacity: .75; }
+.wins [data-drop=no] [data-drop=no] { opacity: 1; }
+.wins [data-drop=yes] { outline: 2px dashed var(--ok); outline-offset: -2px; }
+.wins [data-drop=yes][data-over] { outline-style: solid; }
+.ui.move-ghost { position: fixed; z-index: 30; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.move-ghost i { width: var(--sq); height: var(--sq); background: center / contain no-repeat; image-rendering: pixelated; }
+.move-ghost :is(b, small) { padding: 0 4px; background: var(--well); }
+.move-ghost small:empty { display: none; }
+.move-ghost[data-drop=no] small { color: var(--bad); }
+.ui.move-say { position: fixed; z-index: 30; max-width: calc(240 * var(--u)); padding: 5px 9px; pointer-events: none; }

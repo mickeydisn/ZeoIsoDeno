@@ -14,6 +14,7 @@ import { partRows } from "./growRows.ts";
 import type { GrowView } from "./growView.ts";
 import { homeTab } from "./homeTab.ts";
 import { reserveTab } from "./inventoryTab.ts";
+import { withBag } from "../bag/bagFoot.ts";
 import type { PopTarget } from "../building/limitEdit.ts";
 import { monumentBlocks } from "./monumentTab.ts";
 import type { Tab } from "../parts/tabs.ts";
@@ -91,5 +92,5 @@ export function growTabs(v: GrowView, o: TabsOf): Tab[] {
   // the first tab says first how it goes, and last why the quarter is faster or slower
   const first = out[0], body = first.body;
   out[0] = { ...first, body: () => [stateLine(v, parts), ...body(), ...lone, ...speedFold(v)] };
-  return out;
+  return withBag(v, out);
 }

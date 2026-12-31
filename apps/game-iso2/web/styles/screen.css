@@ -84,6 +84,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .win { position: absolute; display: flex; flex-direction: column; width: var(--win-s); max-width: 100%; }
 .win.m { width: var(--win-m); }
 .win.l { width: var(--win-l); }
+/* beside a building, the bag: its squares alone, what is made behind « Fabriquer » (shell/frames.ts) */
+.win.l.folded { width: var(--win-narrow); }
+.win.folded .bag { grid-template-columns: minmax(0, 1fr); }
+.win.folded .bag > :nth-child(2) { display: none; }
+.win.folded .ui-goods:not(.line) { grid-template-columns: repeat(auto-fill, minmax(var(--sq), 1fr)); }
 .win > .ui-head { cursor: move; touch-action: none; }
 .win.whole > .ui-head { cursor: default; }
 .win-body { flex: 1 1 auto; padding: 10px; }

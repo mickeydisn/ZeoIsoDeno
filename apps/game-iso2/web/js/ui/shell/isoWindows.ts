@@ -9,6 +9,7 @@ import type { WindowsFace } from "../../../../../../libs/web/gameUi/play/screen/
 import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import type { IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy } from "./steady.ts";
+import { markOf } from "../parts/tabs.ts";
 import type { Frames, FrameSize } from "./frames.ts";
 
 const LOOK: Record<string, { icon: IconName; size: FrameSize }> = {
@@ -96,11 +97,14 @@ export class IsoWindows implements WindowsFace {
         w.dirty = true;
         this.draw();
       };
-      const top = body.scrollTop;
+      const top = body.scrollTop, focus = globalThis.document?.activeElement as HTMLElement | null | undefined;
+      const mark = focus && body.contains?.(focus) ? markOf(focus) : null;
       const next = w.def.body(host, again).filter((e): e is HTMLElement => !!e);
       // a body that keeps its elements is left where it is: its focus and its scroll with it
       if (!w.def.live || next.some((e, i) => body.children[i] !== e)) body.replaceChildren(...next);
       body.scrollTop = top;
+      // the button that had the keyboard was made again: it takes it back
+      if (mark && !body.contains(focus!)) [...body.querySelectorAll<HTMLElement>("button")].find((b) => markOf(b) === mark)?.focus();
     }
   }
 }

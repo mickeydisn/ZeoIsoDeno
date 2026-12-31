@@ -27,7 +27,7 @@ const TO_DO: Record<string, string> = {
   trade_no_worker: "Demande des marchands au comptoir.",
   trade_no_deal: "Allume un échange.",
   trade_no_wants: "Remplis la réserve ou baisse « Garder au moins ».",
-  trade_full_limit: "Monte « Recevoir jusqu’à ».",
+  trade_full_limit: "Monte « Au plus ».",
   trade_full_store: "Fais de la place en réserve.",
 };
 
@@ -62,6 +62,9 @@ export class OutpostDialog {
 
   close(): void {
     this.frames.close(ID);
+  }
+  shutPop(): void {
+    this.pop.close();
   }
 
   private redraw(): void {

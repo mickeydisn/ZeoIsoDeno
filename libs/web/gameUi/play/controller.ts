@@ -190,7 +190,8 @@ export class PlayController extends PlayLoop implements GameHost {
       this.controls.armed = null;
       return true;
     }
-    return this.screen.closeWindow() || (!!this.rules && this.screen.hud.closeTop());
+    // the screen closes one thing; `closeWindow` would shut every window of the later systems at once
+    return (!!this.rules && this.screen.hud.closeTop()) || this.screen.closeWindow();
   }
 
   newGame(): void {

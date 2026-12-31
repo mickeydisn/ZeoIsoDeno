@@ -23,17 +23,32 @@ export interface Square {
   disabled?: boolean;
   data?: Record<string, string>;
   press?(e: MouseEvent): void;
+  /** Where its good is moved from by the mouse (windows/moveGoods.ts); its id is the good. */
+  move?: "bag" | number;
+  /** Where it shows the good: it flashes when some arrives there. */
+  holds?: "bag" | number;
+  /** The gestures, said on hover. */
+  hint?: string;
 }
+
+export const HINT = "Clic : une pile · Maj : tout · Clic droit : un";
+
+/** What has just been given to a place, "to|item" and until when. */
+const moved = new Map<string, number>();
+const FLASH_MS = 700;
+export const markMoved = (to: "bag" | number, item: string): void => void moved.set(`${to}|${item}`, Date.now() + FLASH_MS);
 
 /** A button when it does something (`press`, `data`), else a picture. */
 export function square(o: Square): HTMLElement {
   const live = !!(o.press || o.data);
+  const at = o.holds ?? o.move, got = at !== undefined && (moved.get(`${at}|${o.id}`) ?? 0) > Date.now();
+  const hint = o.hint ?? (o.move !== undefined && !o.disabled ? HINT : "");
   return h(live ? "button" : "span", {
     ...(live ? { type: "button", disabled: !!o.disabled } : {}),
-    class: cls("ui-sq", o.cls, o.on && "on"),
-    title: o.title,
+    class: cls("ui-sq", o.cls, o.on && "on", got && "ui-got"),
+    title: hint ? `${o.title}\n${hint}` : o.title,
     attrs: { "aria-label": o.title, ...(live ? {} : { role: "img" }), ...(live && o.on !== undefined ? { "aria-pressed": String(o.on) } : {}) },
-    dataset: { ...o.data },
+    dataset: { ...o.data, ...(o.move === undefined ? {} : { mfrom: String(o.move), mitem: o.id }) },
     ...(o.press ? { onclick: o.press } : {}),
   }, h("i", { style: { "background-image": `url(${iconUrl(o.id)})` } }), o.badge ? h("em", {}, o.badge) : null, o.n === undefined ? null : h("b", {}, String(o.n)));
 }

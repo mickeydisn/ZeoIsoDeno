@@ -3,6 +3,7 @@
  */
 import { stockOf } from "@iso-engine/game/roads/roads.ts";
 import type { PinnedGoal } from "../../../../../libs/web/gameUi/windows/pinned.ts";
+import { installMover } from "../../../../../libs/web/gameUi/windows/moveGoods.ts";
 import { listen } from "../../../../../libs/web/gameUi/events.ts";
 import type { HudActions } from "./actions.ts";
 import { TownWindow } from "./town/townWindow.ts";
@@ -16,7 +17,7 @@ import { MonoWindow } from "./trains/trainsWindow.ts";
 export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
   const { frames, rules, say, on } = s;
   const look = (x: number, y: number) => s.shell.look?.(x, y);
-  const bag = new BagDialog(frames, rules, say, on, () => s.building.id);
+  const bag = new BagDialog(frames, rules, say, on, () => s.building.id ?? s.grow.id);
   const building = new BuildingDialog(frames, rules, say, on);
   building.onBuilt = (id) => s.openDepot(id);
   building.openTown = () => s.openTown("apercu");
@@ -39,6 +40,13 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     send: (ids) => s.sendPeople(ids),
     close: () => void frames.close("city"),
   });
+  // the small panel of a limit leaves before its window
+  frames.escapes.push(() => {
+    if (!frames.root.querySelector(".bw-pop")) return false;
+    for (const dialog of [building, grow, outpost]) dialog.shutPop();
+    return true;
+  });
+  installMover(frames.root, { state: () => s.state, rules, on, escapes: frames.escapes, open: (d) => d === "building" ? building.id : grow.id });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
   listen("zeoiso-choice", (build) => choices.open(build));
   listen("zeoiso-summary", () => s.openTown("apercu"));

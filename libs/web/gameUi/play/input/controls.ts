@@ -1,10 +1,10 @@
 /** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
-import { inCapOf } from "@iso-engine/game/goods/workshopStock.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { loadMode, nextMode, savedMode } from "@iso-engine/game/goods/shownResources.ts";
 import type { Placed, Point } from "@iso-engine/game/types.ts";
 import { hasExtras, padGoods } from "../../build/buildingExtras.ts";
 import { hasWindow } from "../../windows/machine.ts";
+import { fillMoves, setMapUnder } from "../../windows/moveGoods.ts";
 import { gameStore } from "../../games/packedStore.ts";
 import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys } from "../../games/settings.ts";
 import { COMMANDS } from "./commands.ts";
@@ -29,6 +29,16 @@ export class Controls {
   constructor(private play: PlayController) {
     detailMode.mode = detailMode.stays && globalThis.localStorage ? loadMode(gameStore().getItem(DETAILS_KEY)) : "off";
     this.details = detailMode.mode !== "off";
+    setMapUnder((x, y) => this.buildingAt(x, y));
+  }
+
+  /** The building (or part) with a window under a point of the page, where a good is let go. */
+  private buildingAt(x: number, y: number): number | null {
+    if (!this.play.session || globalThis.document?.elementFromPoint(x, y)?.tagName !== "CANVAS" || !this.play.scene.player.top) return null;
+    this.play.mouse = { x, y, inside: true };
+    this.play.aimNow();
+    const p = hovered(this.play);
+    return p && (this.windowOf(p) || !p.built) ? this.partAt(p) : null;
   }
 
   /** Alt served for something else (a click, the page left): it does not turn the view. */
@@ -155,7 +165,7 @@ export class Controls {
     const empty = () => [...p.store].forEach((o) => this.play.act({ type: "take", id: p.id, item: o.id, n: o.n }));
     if (def?.workshop) {
       empty();
-      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < inCapOf(this.play.session!.state, this.play.rules!, p, i.id)) this.play.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
+      for (const item of fillMoves(this.play.session!.state, this.play.rules!, p.id)) this.play.act({ type: "deposit", id: p.id, item, n: has(item) });
     } else if (def?.role === "depot" && out) empty();
     else if (def?.role === "launchpad" && !out) for (const g of padGoods(this.play.session!.state, this.play.rules!, p)) this.play.act({ type: "deposit", id: p.id, item: g.id, n: g.n });
     else if (def?.role === "depot") for (const id of new Set(bag.slots.map((x) => x.id))) this.play.act({ type: "deposit", id: p.id, item: id, n: has(id) });
