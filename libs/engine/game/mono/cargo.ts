@@ -54,7 +54,7 @@ function quarterStop(c: Ctx, t: Waiting, station: MonoStation, order: MonoOrder,
         for (const have of offered(c.rules, p)) {
           if (!takes(order.take, have.id) || t.came?.includes(have.id)) continue;
           // on a trade line: only what the village will take
-          const most = village === undefined ? have.n : Math.min(have.n, trainWants(c, village, have.id));
+          const most = village === undefined ? have.n : Math.min(have.n, trainWants(c, village, have.id, stores));
           const room = Math.min(most, space(t, order, have.id, cap));
           if (room <= 0) continue;
           return {

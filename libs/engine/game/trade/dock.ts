@@ -10,7 +10,8 @@ import { space } from "../mono/slots.ts";
 import type { MonoOrder, MonoTrain } from "../mono/types.ts";
 import { PLACES } from "../mono/types.ts";
 import { coming, held, linkedStores, onDeals, onTheWay } from "./deals.ts";
-import type { GameState, Stack } from "../types.ts";
+import { roomFor } from "../machines/beltEnds.ts";
+import type { GameState, Placed, Stack } from "../types.ts";
 import type { NeighbourState } from "../types/world.ts";
 
 function patch(s: GameState, village: string, set: Partial<NeighbourState>): void {
@@ -81,12 +82,15 @@ export function dockStop(c: Ctx, t: MonoTrain, village: string, order: MonoOrder
   };
 }
 
-/** Pieces of `item` a train of the line may load in town: above what is kept, and no more than the village will take. */
-export function trainWants(c: Ctx, village: string, item: string): number {
+/**
+ * Pieces of `item` a train of the line may load in town: above what is kept, no more than the village will take, and
+ * only for what finds room at its stop (`home`): a train that comes back with anything else could never unload it.
+ */
+export function trainWants(c: Ctx, village: string, item: string, home: readonly Placed[]): number {
   const stores = linkedStores(c, null);
   let most = 0, keep = Infinity;
   for (const d of onDeals(c.s, c.rules, village)) {
-    if (d.want.id !== item) continue;
+    if (d.want.id !== item || !home.some((p) => roomFor(c.s, c.rules, p, d.give.id) > 0)) continue;
     const room = d.limit - amountIn(stores, d.give.id) - coming(c.s, c.rules, d.give.id);
     most += Math.max(0, Math.floor(room / d.give.n)) * d.want.n;
     keep = Math.min(keep, d.keep);

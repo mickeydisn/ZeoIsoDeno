@@ -9,12 +9,14 @@ import type { Mono, Side, StationKind } from "./types.ts";
 type State = GameState & { mono?: Mono };
 type Spot = { kind: StationKind; level: number } | Why;
 
+/** How far from its plot a station may stand, or from its door when the plot is not known yet. */
+export const outpostReach = (rules: Rules, view: WorldView | undefined, village: string): number => rules.settings.mono!.reach + (view?.outpostAt?.(village) ? 0 : 12);
+
 /** Are these cells beside the outpost: within reach of its plot and off it? Its plot not known yet: near its door. */
 export function besideOutpost(state: State, rules: Rules, view: WorldView | undefined, village: string, cells: { x: number; y: number }[]): Why | null {
-  const { reach } = rules.settings.mono!, place = view?.outpostAt?.(village);
+  const { reach } = rules.settings.mono!, most = outpostReach(rules, view, village), place = view?.outpostAt?.(village);
   if (place && cells.some((c) => place.plot.has(`${c.x},${c.y}`))) return { code: "ground_taken" };
   const from = place ? [...place.plot].map((k) => xyOf(k)) : [villageDoor(state, rules, village, view)!].map((p) => [p.x, p.y]);
-  const most = place ? reach : reach + 12;
   return cells.some((c) => from.some(([x, y]) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) <= most)) ? null : { code: "mono_station_far", vars: { n: reach } };
 }
 

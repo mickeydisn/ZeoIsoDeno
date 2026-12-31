@@ -5,7 +5,7 @@
  * at most (`trains.most`), then gives up; and it stops now and then, so that who asks may breathe.
  */
 import { depotSpot, stationKindFor } from "../../mono/look.ts";
-import { spotFor } from "../../mono/outpostSpot.ts";
+import { outpostReach, spotFor } from "../../mono/outpostSpot.ts";
 import { bill } from "../../mono/lay.ts";
 import { DECK_LEVELS, stationCells, xyOf } from "../../mono/net.ts";
 import { type LineMemo, planLand, planLine } from "../../mono/plan.ts";
@@ -150,7 +150,7 @@ class Trial {
 
 /** The places for a stop of this quarter, the nearest to where the line comes from and goes to first. */
 function spotsOf(t: Trial, q: Stop, ways: Point[]): { x: number; y: number; turn: Side }[] {
-  const own = cellsOf(t.s, t.view, q), reach = t.rules.settings.mono!.reach;
+  const own = cellsOf(t.s, t.view, q), reach = "village" in q ? outpostReach(t.rules, t.view, q.village) : t.rules.settings.mono!.reach;
   const xs = own.map((c) => c.x), ys = own.map((c) => c.y), out: { x: number; y: number; turn: Side; d: number }[] = [];
   const kind = "village" in q ? "station" : stationKindFor(t.rules, q);
   if (!kind) return [];

@@ -11,6 +11,8 @@ import { canOpen } from "../../trade/outposts.ts";
 import { tradeWay, villageDoor } from "../../trade/path.ts";
 import type { ExchangeDef, NeighbourDef, OutpostSize } from "../../types/world.ts";
 import type { GameState, Placed, Point } from "../../types.ts";
+import { amountOf } from "../../goods/piles.ts";
+import { takes } from "../../goods/stacks.ts";
 import { dist } from "../../common.ts";
 import { cut, gone, pace, spent } from "./chain.ts";
 import { makersOf, sourcesOf } from "./forecast.ts";
@@ -79,6 +81,21 @@ export class Trades {
   linked = (id: string): boolean => !!tradeWay(this.k.p.s, this.k.p.rules, null, id, this.k.p.world.view);
   rail = (id: string): boolean => servedByTrain(this.k.p.s, this.k.p.rules, id);
 
+  /** The reserves of a quarter, those of its parts with them. */
+  private depots = (q: Placed): Placed[] => this.k.p.parts(q.id).concat(q).filter((x) => x.built && this.k.p.def(x.build).role === "depot");
+  /** Pieces of `item` in this quarter: a train loads nothing from elsewhere. */
+  holds = (q: Placed, item: string): number => this.depots(q).reduce((n, x) => n + amountOf(x.store, item), 0);
+  /** May a train that stops at this quarter do this exchange? A reserve only holds the things of its ages: it must take both. */
+  serves(q: Placed, x: { give: string; want: string }): boolean {
+    const list = this.depots(q), { rules } = this.k.p;
+    return [x.give, x.want].every((id) => list.some((d) => takes(rules, d, id)));
+  }
+  /** The quarter where the line of an outpost stops in town. */
+  private home(id: string): Placed | undefined {
+    const { mono } = this.k.p.s, line = mono?.lines.find((l) => l.trade === id);
+    return line && line.orders.flatMap((o) => mono!.stations.find((x) => x.id === o.station && x.village === undefined) ?? []).map((x) => this.k.p.at(x.of)).find((q) => q) || undefined;
+  }
+
   /** Minutes of one person in one piece the city makes, all it is made of counted; Infinity: it cannot make it. */
   work(item: string, path: string[] = []): number {
     if (this.known.of !== this.k.outlook || !this.known.source) this.known = { of: this.k.outlook, source: sourcesOf(this.k), work: new Map() };
@@ -134,7 +151,9 @@ export class Trades {
       if (!list.length) return [];
       const no = s.tradeRoads?.[def.id] ? null : canOpen(s, rules, def.id, view), now = outpostSize(s, def.id), most = this.most(def.id);
       if (no && no.code !== "not_enough") return [];
-      return list.filter((x) => (x.size ?? 1) <= now || ((x.size ?? 1) <= most && s.age >= set!.growFrom)).map((x) => this.offer(def, x)).filter((o) => o.flow > 0);
+      // (its merchants stay home while a train serves it)
+      const home = this.rail(def.id) ? this.home(def.id) : undefined;
+      return list.filter((x) => (x.size ?? 1) <= now || ((x.size ?? 1) <= most && s.age >= set!.growFrom)).map((x) => this.offer(def, x)).filter((o) => o.flow > 0 && (!home || this.serves(home, o)));
     }).sort((a, b) => a.work - b.work);
   }
 
@@ -170,7 +189,10 @@ export class Trades {
     return this.open().filter((v) => this.linked(v.id) || this.rail(v.id)).reduce((n, v) => {
       const list = this.running(v), mine = list.find((o) => o.give === item);
       if (!mine) return n;
-      if (this.rail(v.id)) return n + this.asked(mine);
+      if (this.rail(v.id)) {
+        const home = this.home(v.id);
+        return home && this.serves(home, mine) && this.holds(home, mine.want) ? n + this.asked(mine) : n;
+      }
       const workers = this.routes(v.id).reduce((a, q) => a + q.trade!.find((r) => r.village === v.id)!.workers, 0);
       return n + Math.min(workers * HABITS.know.awake / mine.minutes / list.length * mine.load, mine.flow);
     }, 0);

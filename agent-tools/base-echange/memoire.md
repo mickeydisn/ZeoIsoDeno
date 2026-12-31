@@ -80,6 +80,8 @@ undoes. No browser, no long game. One or two named test files, run once. Report 
 - `stats.traded` counts apart what villages give: it was counted as made here and made the workshops look faster than they are.
 - One train per line, sized by its wagons (two would meet on the one track). A new length: train given back (full refund), bought again.
 - Read `mayor.json` of the balance work: `playerChores.trade` and the job "trade" of "aide" are gone from the game.
+- A reserve only holds the things of its ages. A line starts from a quarter that takes both sides of all running exchanges and holds some of what is given; with none, merchants stay. The engine loads nothing whose return has no room at the stop in town.
+- Checked by script on 4 saved towns (ages 5 to 7), with the real ground of the outposts: every line laid traded and unloaded at home; the train goes and comes back with the exchange. Some outposts find no way for a track.
 - For a round to confirm: outposts chosen at the right time, wagons not changing too often, the way to the village found on rough ground, thinking time.
 
 ## Left to do

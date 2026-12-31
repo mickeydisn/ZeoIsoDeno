@@ -5,7 +5,9 @@ import { stationKindFor } from "../../../mono/look.ts";
 import { PLACES, type MonoLine } from "../../../mono/types.ts";
 import { outpostSize } from "../../../trade/deals.ts";
 import { villageDoor } from "../../../trade/path.ts";
+import type { Placed } from "../../../types.ts";
 import type { NeighbourDef } from "../../../types/world.ts";
+import type { Offer } from "../../know/trades.ts";
 import type { Pay } from "../../act/option.ts";
 import { done } from "../../act/steps.ts";
 import { HABITS } from "../../know/habits.ts";
@@ -20,21 +22,27 @@ export abstract class Routes extends Shuttles {
     return trades.open().filter((v) => !p.s.mono?.lines.some((l) => l.trade === v.id)).map((v) => ({ v, spares: trades.merchants(v) })).filter((x) => x.spares >= HABITS.lever.shuttleSpares);
   }
 
-  /** A line from a storage quarter to each of them, the nearest quarter first; where no way was found, only once the ground has changed. */
+  /**
+   * A line to each of them from a storage quarter that can do all that is exchanged there and holds some of what is given,
+   * the nearest first: with none, the merchants go on, for a train would send them home. Where no way was found, only
+   * once the ground has changed.
+   */
   protected routes(): Way[] {
-    const { p, memory } = this.k, ground = memory.ground();
+    const { p, memory, trades } = this.k, ground = memory.ground();
     return this.busy().filter(({ v }) => outpostSize(p.s, v.id) > 1).flatMap(({ v, spares }) => {
-      const door = villageDoor(p.s, p.rules, v.id, p.world.view)!;
-      const stores = p.s.placed.filter((q) => stationKindFor(p.rules, q) === "station" && !p.land.isOutpost(q)).sort((a, b) => dist(a, door) - dist(b, door));
+      const door = villageDoor(p.s, p.rules, v.id, p.world.view)!, on = trades.running(v);
+      const stores = p.s.placed.filter((q) => stationKindFor(p.rules, q) === "station" && !p.land.isOutpost(q) && this.fits(q, on)).sort((a, b) => dist(a, door) - dist(b, door));
       return stores.map((q): Way => ({ kind: "trade", name: `${TRADE}${v.id}-${q.id}`, quarters: [q], village: { village: v.id, at: door }, items: [], worth: spares, because: `un train vers ${v.name} épargne ${Math.round(spares)} marchands` }));
     }).filter((w) => !memory.failed.holds(w.name, ground));
   }
+
+  private fits = (q: Placed, on: Offer[]): boolean => on.every((o) => this.k.trades.serves(q, o)) && on.some((o) => this.k.trades.holds(q, o.want));
 
   /** No train stops at an outpost of the first size: made larger, when a train would serve it. */
   protected sizes(): Pay[] {
     const { k } = this, { p, trades } = k, set = p.rules.settings.trade;
     if (!set || p.s.age < set.growFrom) return [];
-    return this.busy().filter(({ v }) => outpostSize(p.s, v.id) < 2 && trades.most(v.id) > 1).map(({ v, spares }) => ({ ...growth(k, v, 1), because: `pour y mener un train, qui épargnerait ${Math.round(spares)} marchands` }));
+    return this.busy().filter(({ v }) => outpostSize(p.s, v.id) < 2 && trades.most(v.id) > 1 && p.s.placed.some((q) => stationKindFor(p.rules, q) === "station" && this.fits(q, trades.running(v)))).map(({ v, spares }) => ({ ...growth(k, v, 1), because: `pour y mener un train, qui épargnerait ${Math.round(spares)} marchands` }));
   }
 
   /** The lines of the mayor to an outpost: those of the player have other names. */

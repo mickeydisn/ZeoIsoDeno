@@ -71,6 +71,7 @@ une idée, un moyen, un travail ou un réglage). Ce fichier dit ce qui est en pl
   au bilan. « Garder au moins » et « recevoir jusqu'à » viennent du chiffre à garder. Ce qui est donné entre au plan des postes.
 - **Train** (`lever/trains/routes.ts`) : quand la route occuperait autant de marchands qu'il faut pour une navette, une ligne va
   d'une réserve au village ; ses wagons suivent la quantité. Un seul train par ligne : la voie est unique.
+  La réserve de départ doit accepter ce qu'on donne et ce qu'on reçoit ; sinon pas de ligne, les marchands continuent.
 - **Échec** (route coupée, voie introuvable) : réessayé quand le terrain a changé. Un réglage fait à la main n'est jamais touché.
 - Seul le maire complet échange ; l'aide de ville ne le fait plus.
 
