@@ -57,7 +57,7 @@ export class SoundScape {
     this.listenIn -= dt;
     if (this.listenIn > 0 || !turns.may("village")) return;
     this.listenIn = LOOK;
-    const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
+    const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level !== "grey").map((a) => a.code);
     if (newCauses(this.heard, stuck).length) this.sound.play("alert");
     this.heard = new Set(stuck);
     const working = flowsNow(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop);

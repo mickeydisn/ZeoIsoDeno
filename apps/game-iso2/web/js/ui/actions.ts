@@ -5,7 +5,6 @@
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { HudHandlers } from "../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { villageDoor } from "@iso-engine/game/trade/path.ts";
-import { offeredPlans, openOrders } from "@iso-engine/game/goals/objectives.ts";
 import { emit } from "../../../../../libs/web/gameUi/events.ts";
 import type { TownTab, TownWindow } from "./town/townWindow.ts";
 import type { BagDialog } from "./bag/bagDialog.ts";
@@ -17,6 +16,7 @@ import type { QuestDialog } from "./story/questDialog.ts";
 import type { Frames } from "./shell/frames.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
 import { Nav } from "./shell/nav.ts";
+import { sendToPosts } from "../../../../../libs/web/gameUi/messages/troubles.ts";
 import { h } from "../../../../../libs/web/dom.ts";
 import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/games/settings.ts";
 import { facts } from "../../../../../libs/web/gameUi/kit/pieces.ts";
@@ -75,13 +75,10 @@ export abstract class HudActions {
     else this.toggleTown(tab);
   }
 
-  /** What else the town opens: trains, travel, launch, and the orders of the capsule. */
+  /** What else the town opens: trains, travel and launch. */
   townOthers(): { id: string; label: string; go(): void }[] {
-    const { state, rules } = this;
-    const windows = (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))
+    return (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))
       .map((d) => ({ id: d.id, label: d.label, go: () => this.windows!.toggle(d.id) }));
-    const orders = state && (state.order || openOrders(state, rules).length || offeredPlans(state, rules).length);
-    return [...windows, ...(orders ? [{ id: "orders", label: "Commandes", go: () => emit("zeoiso-orders") }] : [])];
   }
 
   /** Key P: the town on "Production", or closed. */
@@ -205,18 +202,11 @@ export abstract class HudActions {
 
   // ---------- people ----------
 
-  /** "Envoyer": turns the switched off posts on, as many as there are people free; else shows one. */
+  /** "Envoyer du monde" (messages/troubles.ts). */
   sendPeople(ids: number[]): void {
-    const state = this.state;
-    if (!state) return;
-    let free = state.citizens.filter((z) => z.job === null).length, sent = 0;
-    for (const p of state.placed.filter((q) => ids.includes(q.id) && q.conf?.off)) {
-      if (free-- <= 0) break;
-      this.on.act({ type: "configure", id: p.id, set: { off: false } });
-      sent++;
-    }
-    if (sent) return this.message(`${sent} postes rouverts`, "good");
-    this.message(free > 0 ? "Trace un sentier jusqu'au poste" : "Personne de libre : ajoute une hutte", "bad");
-    if (ids.length) this.on.goTo(ids[0]);
+    if (!this.state) return;
+    const sent = sendToPosts(this.state, ids, (a) => this.on.act(a));
+    this.message(sent.text, sent.tone);
+    if (sent.goTo !== undefined) this.on.goTo(sent.goTo);
   }
 }

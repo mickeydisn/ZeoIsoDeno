@@ -4,13 +4,15 @@ import { h } from "../../dom.ts";
 import { partsAt } from "@iso-engine/game/goals/parts.ts";
 import { townsOpen } from "@iso-engine/game/towns/towns.ts";
 import { growStamp } from "@iso-engine/game/growing/growing.ts";
+import { say as sayOf } from "@iso-engine/game/rules.ts";
+import { countWords, nextPlace, SEND_LABEL, sendToPosts, type Trouble, troublesNow, urgent } from "../messages/troubles.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
-import { button, choices, key, say, title } from "../kit/pieces.ts";
+import { button, choices, key, note, say, title } from "../kit/pieces.ts";
 import { gameStore } from "../games/packedStore.ts";
 import { signPicture } from "./followMarks.ts";
 import { shapeVersion } from "./growShape.ts";
-import { blockages, type LayerId, LAYERS } from "./layers.ts";
+import { type LayerId, LAYERS } from "./layers.ts";
 import { type Thing, thingsOf } from "./mapThings.ts";
 import { mapData } from "./mapData.ts";
 import { side, type Pick } from "./mapSide.ts";
@@ -41,22 +43,34 @@ const signs = (): HTMLElement =>
   h("div", { class: "ui-key" }, ...([["camp", "camp", "#ffffff"], ["part", "pièce", "#ffad94"], ["ruin", "ruine", "#ffad94"], ["cave", "grotte", "#ffad94"], ["village", "village", "#ffad94"], ["town", "ville", "#f1efea"]] as const)
     .map(([kind, word, color]) => h("span", {}, signPicture(kind, color), word)));
 
-/** What is stuck, the same lines as one with their number. */
-function stopped(host: WindowHost): HTMLElement[] {
-  const same = new Map<string, ReturnType<typeof blockages>>();
-  for (const b of blockages(host.state, host.rules)) {
-    const k = `${b.name}|${b.why}`;
-    same.set(k, [...same.get(k) ?? [], b]);
-  }
-  const groups = [...same.values()].sort((a, b) => b.length - a.length);
+/** The words of the rules, one function for each: the troubles are then worked out once. */
+const words = new WeakMap<Rules, (code: string, vars?: Record<string, string | number>) => string>();
+/** What the last "Envoyer du monde" could not do. */
+let refused = "";
+
+/** What is stuck: the troubles of the village, the same as everywhere. */
+function stopped(host: WindowHost, again: () => void): HTMLElement[] {
+  const { state: s, rules } = host;
+  const say_ = words.get(rules) ?? words.set(rules, (code, vars) => sayOf(rules, code, vars)).get(rules)!;
+  const all = troublesNow(s, rules, say_), bad = urgent(all), rest = all.filter((t) => !bad.includes(t));
+  const go = (id: number) => {
+    const p = s.placed.find((q) => q.id === id);
+    if (p) canvas?.focus(p.x, p.y, 8), host.look(p.x, p.y);
+  };
+  const line = (t: Trouble) => say(t.short ?? t.text, countWords(t), {
+    title: t.text,
+    actions: [t.nobody ? button({ text: SEND_LABEL, mini: true, data: { k: "map:send" }, press: () => {
+      const sent = sendToPosts(s, t.ids, (a) => host.act(a));
+      refused = sent.tone === "bad" ? sent.text : "";
+      if (sent.goTo !== undefined) go(sent.goTo);
+      again();
+    } }) : t.ids.length ? button({ text: "Y aller", mini: true, data: { k: `map:go:${t.code}` }, press: () => go(nextPlace(t)) }) : null],
+  });
   return [
-    title(groups.length ? "Ce qui coince" : "Tout tourne."),
-    ...groups.slice(0, 12).map((list, i) => {
-      const [b] = list;
-      return say(`${b.stopped ? "■" : "▲"} ${b.name}${list.length > 1 ? ` ×${list.length}` : ""}`, b.why, {
-        actions: [button({ text: "Y aller", mini: true, data: { k: `map:go:${i}` }, press: () => (canvas?.focus(b.x, b.y, 8), host.look(b.x, b.y)) })],
-      });
-    }),
+    title(bad.length ? `Ce qui coince (${bad.length})` : "Rien ne coince."),
+    ...(refused ? [note(refused, "bad")] : []),
+    ...bad.map(line),
+    ...(rest.length ? [title("En attente"), ...rest.map(line)] : []),
   ];
 }
 
@@ -87,6 +101,6 @@ export const mapWindow: WindowDef = {
       again();
     }, "layer");
     return [h("div", { class: "map-window" }, h("div", { class: "map-land" }, tabs, h("div", { class: "map-view" }, canvas.root), layer === "none" ? signs() : key(COLOURS[layer])),
-      h("div", { class: "ui-stack ui-scroll map-side" }, ...(layer === "none" ? side(host, again, pick) : stopped(host))))];
+      h("div", { class: "ui-stack ui-scroll map-side" }, ...(layer === "none" ? side(host, again, pick) : stopped(host, again))))];
   },
 };

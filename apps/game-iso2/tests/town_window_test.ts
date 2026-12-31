@@ -6,7 +6,7 @@ import { parse, serialize } from "../../../libs/engine/game/saves/save.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { filterGoods, goodsOf, MAX_DOING, doingNow, rankView, townsView, townSummary } from "../web/js/ui/town/model.ts";
+import { filterGoods, goodsOf, nextSteps, rankView, townsView, townSummary } from "../web/js/ui/town/model.ts";
 import { TownWindow } from "../web/js/ui/town/townWindow.ts";
 import type { TownTabDef } from "../web/js/ui/town/tabs.ts";
 import { IsoHud } from "../web/js/ui/isoHud.ts";
@@ -35,7 +35,8 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
     open: () => {},
     move: (id) => calls.push(["move", id]),
     remove: (id) => calls.push(["remove", id]),
-    others: () => [{ id: "orders", label: "Commandes", go: () => calls.push("orders") }],
+    others: () => [{ id: "travel", label: "Voyage", go: () => calls.push("travel") }],
+    send: (ids) => calls.push(["send", ids]),
     close: () => calls.push("close"),
   }, extra);
   const host = { rules, state: s, act: () => "", arm() {}, tool() {}, ghost() {}, look: (x: number) => calls.push(["look", x]) };
@@ -51,13 +52,12 @@ function setup(extra: TownTabDef[] = [], s = camp()) {
   return { s, town, calls, find, click, tabs, panel, draw, host };
 }
 
-Deno.test("the summary counts the inhabitants and the beds; at most three things to do", () => {
+Deno.test("the summary counts the inhabitants and the beds, and says what comes next", () => {
   const s = camp(), sum = townSummary(s, rules);
   assertEquals([sum.total, sum.employed + sum.free], [s.citizens.length, s.citizens.length]);
   assert(sum.freeBeds > 0 && sum.beds >= sum.freeBeds);
-  const doing = doingNow(s, rules, say);
-  assert(doing.length > 0 && doing.length <= MAX_DOING);
-  assertEquals(doingNow(newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), rules, say).length <= MAX_DOING, true);
+  assert(nextSteps(s, rules, say).length > 0);
+  assertEquals(nextSteps(newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), rules, say).length <= 2, true);
 });
 
 Deno.test("the goods: stopped first, then the falling ones; filtered by name and family", () => {

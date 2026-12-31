@@ -47,10 +47,10 @@ import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
 import { Frames } from "./shell/frames.ts";
 import type { PerfSample } from "../play/speed/perfSpikes.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
-import { listen } from "../../../../../libs/web/gameUi/events.ts";
+import { emit, listen } from "../../../../../libs/web/gameUi/events.ts";
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
-const COLUMN: Record<string, "left" | "right" | "top"> = { "outing": "top", "rank-banner": "top", "minimap": "right" };
+const COLUMN: Record<string, "left" | "right" | "top" | "todo"> = { "outing": "todo", "rank-banner": "top", "minimap": "right" };
 /** The alerts and the slow panels are read again this often (seconds). */
 const SLOW = 0.25;
 const CHEER_MS = 2500;
@@ -98,7 +98,9 @@ export class IsoHud extends HudActions implements HudFace {
   private pinned = new PinnedGoal();
   windows: IsoWindows | null = null;
   private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.journal.toggle());
-  private bookButton = this.side("book", "book", "Livre", "livre", () => this.windows?.toggle("book"));
+  private bookButton = this.side("book", "book", "Trouvailles", "livre", () => this.windows?.toggle("book"));
+  /** The book of the civilisation, as the pause menu opens it. */
+  private civButton = button({ text: "Livre", icon: "book", mini: true, data: { lead: "civ" }, press: () => emit("zeoiso-book") });
   state: GameState | null = null;
   private lastT = performance.now();
   private slowT = SLOW;
@@ -110,14 +112,14 @@ export class IsoHud extends HudActions implements HudFace {
     ({ bag: this.bag, building: this.building, journal: this.journal, grow: this.grow, choices: this.choices, trains: this.trains, outpost: this.outpost, town: this.town } = makeDialogs(this, this.pinned));
     this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
-    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }) });
+    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu") });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
     this.frames.changed = (id, open) => this.nav.shown(id, open);
     listen("zeoiso-research-shown", (on) => this.nav.shown("research", !!on));
     this.top.append(this.tabs.root, this.messages.message);
     this.bookButton.hidden = true;
-    this.column.foot.append(this.journalButton, this.bookButton);
+    this.column.foot.append(this.journalButton, this.civButton, this.bookButton);
     this.left.append(...this.column.blocks, this.pinned.root);
     this.right.append(this.day.root, this.stock.root);
     this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, this.strip.root);
@@ -255,7 +257,7 @@ export class IsoHud extends HudActions implements HudFace {
     // the banner of a rank is put on the page by the shared code
     for (const el of [...this.root.children, ...document.querySelectorAll("body > .rank-banner")]) {
       const column = Object.keys(COLUMN).find((c) => el.classList.contains(c));
-      if (column) this[COLUMN[column]].append(el);
+      if (column) (COLUMN[column] === "todo" ? this.column.outing : this[COLUMN[column] as "left" | "right" | "top"]).append(el);
     }
     const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
     this.lastT = now;

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The tab "Villes": the camp and the other towns, and the people sent to them. */
+/** The tab "Voisins": the camp and the other towns, and the people sent to them. */
 import { sendPeopleRows, sendPeopleStamp } from "../../../../../../libs/web/gameUi/build/sendPeople.ts";
 import { button, cols, plural, say, stack, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { Keeper, type Town } from "./common.ts";
@@ -22,5 +22,5 @@ export function townsTab(town: Town): TownTabDef {
     });
   }
 
-  return { id: "villes", label: "Villes", visible: (host) => townsView(host.state, host.rules).shown, body: () => (draw(), [root]) };
+  return { id: "villes", label: "Voisins", visible: (host) => townsView(host.state, host.rules).shown, body: () => (draw(), [root]) };
 }

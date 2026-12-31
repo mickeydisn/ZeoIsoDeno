@@ -36,6 +36,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     pin: (item, name) => pinned.pin(item, name, stockOf(s.state!, rules, item)),
     open: (what) => (what === "bag" ? s.togglePanel() : journal.toggle()),
     others: () => s.townOthers(),
+    send: (ids) => s.sendPeople(ids),
     move: (id) => on.move?.(id),
     remove: (id) => on.remove?.(id),
     close: () => void frames.close("city"),

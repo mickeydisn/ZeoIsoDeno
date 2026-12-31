@@ -4,9 +4,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 #world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 .hud { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; --dock: calc(var(--m) + var(--col-right) + 12px); }
-:is(.hud-left, .hud-right, .hud-bottom) > *, .tabs, .outing, .win { pointer-events: auto; }
+:is(.hud-left, .hud-right, .hud-bottom) > *, .tabs, .win { pointer-events: auto; }
 
-/* ---- the tabs, between the two columns; what is said and the outing under them ---- */
+/* ---- the tabs, between the two columns; what is said under them ---- */
 .hud-top { position: absolute; top: var(--m); left: calc((100% + var(--col-left) - var(--col-right)) / 2); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
 .tabs { display: flex; height: var(--bar); }
 .ui .tab { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
@@ -93,7 +93,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .ui .outing { padding: 3px 12px 3px 8px; }
 .ui .outing:hover { background: var(--up); }
 .waiting { display: none !important; }
-.hud:has(.win) .outing { visibility: hidden; }
+.todo-outing > .outing { width: calc(100% - 18px); margin: 0 9px 8px; text-align: left; }
+.al-count { display: block; }
 .aim { position: fixed; z-index: 40; max-width: 300px; padding: 6px 10px 6px 8px; }
 .aim > div { display: flex; flex-direction: column; }
 .aim-hold { position: fixed; z-index: 40; width: 52px; padding: 2px; background: var(--line); }

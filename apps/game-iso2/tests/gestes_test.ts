@@ -110,7 +110,7 @@ Deno.test("alertes : trois lignes au plus, une par cause, les rouges d'abord", (
   const list = alertsOf(s.state, rules, say);
   assertEquals(list.length, MAX_ALERTS);
   assertEquals(new Set(list.map((a) => a.code)).size, list.length);
-  assert(list.every((a) => a.level === "stuck"));
+  assert(list.every((a) => a.level !== "grey"));
   assertEquals(list[0].code, "plants_gone"); // la cause qui touche deux postes passe devant
   assertEquals(list[0].ids.length, 2);
   // rien d'arrêté : aucune alerte

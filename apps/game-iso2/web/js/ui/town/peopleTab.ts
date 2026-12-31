@@ -27,17 +27,19 @@ export interface Page {
   host(): WindowHost;
   say: Say;
   redraw(): void;
+  /** "Envoyer du monde". */
+  send(ids: number[]): void;
 }
 
-export function peopleTab(clock: () => number = () => performance.now()): TownTabDef {
+export function peopleTab(clock: () => number = () => performance.now(), send: (ids: number[]) => void = () => {}): TownTabDef {
   // its elements are made when it is first shown
   let draw: TownTabDef["body"] | undefined;
-  return { id: "habitants", label: "Habitants", body: (...a) => (draw ??= drawer(clock))(...a) };
+  return { id: "habitants", label: "Habitants", body: (...a) => (draw ??= drawer(clock, send))(...a) };
 }
 
-function drawer(clock: () => number): TownTabDef["body"] {
+function drawer(clock: () => number, send: (ids: number[]) => void): TownTabDef["body"] {
   let host: WindowHost, again: () => void = () => {}, last = -Infinity, view: View = "work", need = "";
-  const page: Page = { host: () => host, say: (code, vars) => sayOf(host.rules, code, vars), redraw: () => (last = -Infinity, again()) };
+  const page: Page = { host: () => host, say: (code, vars) => sayOf(host.rules, code, vars), redraw: () => (last = -Infinity, again()), send };
   const work = peopleWork(page), people = peopleList(page), keeper = new Keeper();
   const needs = stack(), wants = stack();
   const views = choices<View>([{ id: "work", label: "Travail" }, { id: "people", label: "Habitants" }, { id: "wants", label: "Ce qu'ils veulent" }], view, (id) => (view = id, page.redraw()), "view");

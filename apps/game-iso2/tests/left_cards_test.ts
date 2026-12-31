@@ -47,9 +47,9 @@ function column(store: Record<string, string> = {}, tutorial = false) {
   const kept = new Map<string, string>(tutorial ? [] : [["zeoiso-tuto", "1"]]);
   const said: unknown[] = [];
   const view = new TutorialView(rules, say, { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v), removeItem: (k) => void kept.delete(k) }, { go: () => said.push("go"), visit: (n) => said.push({ type: "visit", n }) });
-  const col = new LeftColumn(say, { goTo: (id) => said.push(["goTo", id]), send: (ids) => said.push(["send", ids]), decline: (n) => said.push({ type: "declineVisit", n }) });
+  const col = new LeftColumn(say, { goTo: (id) => said.push(["goTo", id]), send: (ids) => said.push(["send", ids]), all: () => said.push("all"), decline: (n) => said.push({ type: "declineVisit", n }) });
   col.take({ tutorial: view });
-  const [perf, todo, offer, alerts] = col.blocks as unknown as (El & { hidden: boolean })[];
+  const [perf, todo, alerts, offer] = col.blocks as unknown as (El & { hidden: boolean })[];
   const look = (s: GameState) => (view.update(s, null, () => null), col.update(s, rules));
   return { col, view, said, perf, todo, offer, alerts, look };
 }
@@ -82,7 +82,7 @@ Deno.test("alerts: all of them for this screen, three for the others, unchanged"
   assert(all.length >= plain.length && all.every((a) => !!a.short));
 });
 
-Deno.test("alerts: folded to a count, never opening alone; opened, one line each, a tap says the buildings", () => {
+Deno.test("alerts: a count, the three gravest and the way to all of them; a tap says the buildings, the cross puts one aside", () => {
   const c = column();
   const s = visitor();
   c.look(s);
@@ -90,23 +90,28 @@ Deno.test("alerts: folded to a count, never opening alone; opened, one line each
   c.look(troubled(s));
   const head = () => find(c.alerts, "fold");
   assert(!c.alerts.hidden);
-  assertEquals([head().attrs["aria-expanded"], rows(c.alerts).length], ["false", 0]);
+  const all = alertsOf(s, rules, say, { all: true }), counted = () => Number(head().attrs["aria-label"].split(" ")[0]);
+  assertEquals(head().attrs["aria-expanded"], "true");
   assert(/^\d alertes?$/.test(head().attrs["aria-label"]));
-  head().onclick();
-  const n = alertsOf(s, rules, say, { all: true }).length;
-  assertEquals([head().attrs["aria-expanded"], rows(c.alerts).length], ["true", n]);
-  assert(JSON.parse(stored.get(COLUMN_KEY)!).alerts);
+  assertEquals([counted(), rows(c.alerts).length], [all.filter((a) => a.level !== "grey").length, Math.min(3, counted())]);
   const cause = () => find(c.alerts, "detail");
   cause().onclick();
   assertEquals(cause().attrs["aria-expanded"], "true");
   assert(c.alerts.all().some((e) => e.classList.contains("ui-well") && !!e.dataset.kind));
   find(c.alerts, "see")?.onclick();
+  find(c.alerts, "all").onclick();
+  assert(c.said.includes("all"));
+  const before = counted();
+  (find(c.alerts, "aside") as unknown as { onclick(): void }).onclick();
+  assert(before === 1 ? head().attrs["aria-label"] === "Rien d’urgent" : counted() === before - 1);
+  head().onclick();
+  assertEquals(head().attrs["aria-expanded"], "false");
+  assertEquals(JSON.parse(stored.get(COLUMN_KEY)!).alerts, false);
 });
 
 Deno.test("redraws keep what is open and the very buttons under the finger", () => {
   const c = column(), s = troubled(visitor());
   c.look(s);
-  find(c.alerts, "fold").onclick();
   const fold = find(c.alerts, "fold"), cause = find(c.alerts, "detail"), no = find(c.offer, "no");
   c.alerts.scrollTop = 40;
   c.look(s);
@@ -116,9 +121,10 @@ Deno.test("redraws keep what is open and the very buttons under the finger", () 
   assert(find(c.alerts, "fold") === fold && find(c.alerts, "detail") === cause && find(c.offer, "no") === no);
   assertEquals([find(c.alerts, "fold").attrs["aria-expanded"], c.alerts.scrollTop], ["true", 40]);
   // kept from one game shown to the next
+  find(c.alerts, "fold").onclick();
   const later = column(Object.fromEntries(stored));
   later.look(s);
-  assertEquals(find(later.alerts, "fold").attrs["aria-expanded"], "true");
+  assertEquals(find(later.alerts, "fold").attrs["aria-expanded"], "false");
 });
 
 Deno.test("offer: greyed while the goods lack, a square says its name, yes and no", () => {

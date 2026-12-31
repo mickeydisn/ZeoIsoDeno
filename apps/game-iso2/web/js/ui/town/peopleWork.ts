@@ -4,6 +4,7 @@ import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { SEND_LABEL, troubledIds, troublesNow } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
 import { apart, button, choices, crew, note, row, stack, table } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, fill, write } from "./common.ts";
 import { type WorkGroup, workOf, type Workplace } from "./peopleModel.ts";
@@ -11,15 +12,14 @@ import type { Page } from "./peopleTab.ts";
 
 type Filter = "stuck" | "short" | "paused" | "all";
 const COLS = "minmax(0, 1fr) minmax(0, 1.2fr) calc(150 * var(--u))";
-/** Words of a stop the player asked for, or that passes. */
-const CALM = /pause|arrêt|assez|limite|patience|attend|demandé/i;
-const IS: Record<Filter, (w: Workplace) => boolean> = {
-  stuck: (w) => !!w.why && !CALM.test(w.why),
-  short: (w) => !w.why && w.now < w.wanted,
-  paused: (w) => !!w.why && CALM.test(w.why),
+/** The posts by what the troubles of the village say of them (messages/troubles.ts). */
+const filtersOf = ({ bad }: ReturnType<typeof troubledIds>): Record<Filter, (w: Workplace) => boolean> => ({
+  stuck: (w) => bad.has(w.id),
+  short: (w) => !bad.has(w.id) && !w.why && w.now < w.wanted,
+  paused: (w) => !bad.has(w.id) && !!w.why,
   all: () => true,
-};
-const LABELS: [Filter, string][] = [["stuck", "Bloqués"], ["short", "Manque du monde"], ["paused", "En pause"], ["all", "Tous"]];
+});
+const LABELS: [Filter, string][] = [["stuck", "Postes bloqués"], ["short", "Manque du monde"], ["paused", "En attente"], ["all", "Tous les postes"]];
 
 interface Line {
   root: HTMLElement;
@@ -34,7 +34,12 @@ export function peopleWork(page: Page) {
   let filter: Filter | null = null, order: number[] = [];
   const groups = new Map<number, { root: HTMLElement; head: HTMLElement; count: HTMLElement; rows: HTMLElement }>(), places = new Map<number, Line>();
   const filters = choices<Filter>(LABELS.map(([id, label]) => ({ id, label })), null, (id) => (filter = id, page.redraw()), "show");
-  const none = note("Aucun poste de travail encore."), list = stack(), root = stack(filters, table(COLS, ["Métier", "État", "Équipe"]), none, list);
+  const none = note("Aucun poste de travail encore."), list = stack();
+  /** Posts without anybody: the same button as everywhere. */
+  let empty: number[] = [];
+  const send = button({ text: SEND_LABEL, kind: "go", mini: true, data: { k: "work:send" }, press: () => (page.send(empty), page.redraw()) });
+  const root = stack(filters, send, table(COLS, ["Métier", "État", "Équipe"]), none, list);
+  let troubled = troubledIds([]);
 
   const go = (id: number) => {
     const p = page.host().state.placed.find((q) => q.id === id);
@@ -70,9 +75,10 @@ export function peopleWork(page: Page) {
       places.set(w.id, r = { root: h("div", { dataset: { place: String(w.id) } }, name, stack(why, best), team), why, team, best, crew: "", wanted: 0 });
     }
     r.wanted = w.wanted;
-    const word = w.why || (w.away ? `${w.away} en pause` : w.now < w.wanted ? "Il manque du monde" : w.now ? "Au travail" : "Personne demandé");
+    const why = troubled.nobody.has(w.id) ? "Personne au travail" : w.why;
+    const word = why || (w.away ? `${w.away} en pause` : w.now < w.wanted ? "Il manque du monde" : w.now ? "Au travail" : "Personne demandé");
     write(r.why, word);
-    dress(r.why, IS.stuck(w) ? "bad" : w.now < w.wanted && !w.why ? "gold" : "dim");
+    dress(r.why, troubled.bad.has(w.id) ? "bad" : w.now < w.wanted && !w.why ? "gold" : "dim");
     r.best.hidden = !w.better;
     r.root.title = w.age === null ? "" : `Métier de l'âge ${w.age}${w.now ? ` · logés au même âge : ${w.fit} / ${w.now}` : ""}`;
     const key = `${w.now}:${w.wanted}:${w.places}:${w.off}`;
@@ -92,6 +98,10 @@ export function peopleWork(page: Page) {
     const { state, rules } = page.host(), w = workOf(state, rules, page.say), ids = w.groups.map((g) => g.id);
     order = sort || !order.length ? ids : [...order.filter((id) => ids.includes(id)), ...ids.filter((id) => !order.includes(id))];
     const by = new Map(w.groups.map((g) => [g.id, g])), all = w.groups.flatMap((g) => g.rows);
+    troubled = troubledIds(troublesNow(state, rules, page.say));
+    const IS = filtersOf(troubled);
+    empty = all.filter((p) => troubled.nobody.has(p.id)).map((p) => p.id);
+    send.hidden = !empty.length;
     const show = filter ?? (all.some(IS.stuck) ? "stuck" : "all");
     none.hidden = !!ids.length;
     fill(list, order.map((id) => groupOf(by.get(id)!).root));

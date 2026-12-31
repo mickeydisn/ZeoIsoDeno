@@ -14,7 +14,9 @@ export type UiEvents = {
   "zeoiso-monument": string;
   /** openBuilding (messages/repair.ts) -> HUD: the window of this standing building. */
   "zeoiso-building": number;
-  /** HUD "Commandes" -> menus/shell.ts: toggle the orders. */
+  /** HUD "À faire" -> menus/shell.ts: open the book of the civilisation. */
+  "zeoiso-book": undefined;
+  /** HUD "À faire" -> menus/shell.ts: toggle the capsule's demands. */
   "zeoiso-orders": undefined;
   /** Game keys (play/gameIso.ts) -> menus/shell.ts: pause. */
   "zeoiso-pause": undefined;

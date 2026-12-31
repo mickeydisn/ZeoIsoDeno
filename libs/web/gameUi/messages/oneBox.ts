@@ -5,12 +5,11 @@
  */
 
 /** From the most important to the least: what runs out first comes first. */
-export const BOXES = ["rank", "outing", "order"] as const;
+export const BOXES = ["rank", "order"] as const;
 export type Box = typeof BOXES[number];
 
 const SELECTOR: Record<Box, string> = {
   rank: ".rank-banner",
-  outing: ".outing",
   order: ".orders-mini",
 };
 

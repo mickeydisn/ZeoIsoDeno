@@ -4,12 +4,13 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/pictures/buildIcons.ts";
 import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { SEND_LABEL } from "../../../../../../libs/web/gameUi/messages/troubles.ts";
 import { bareButton, button, choices, cols, note, row, say, stack, table, textField, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { dress, Keeper, num, signed, type Town, write } from "./common.ts";
 import { filterGoods, type Good, type GoodFilter, goodsOf, type Place, stoppedRelays } from "./model.ts";
 import type { TownTabDef } from "./tabs.ts";
 
-const FAMILIES: [string, string][] = [["look", "À voir"], ["all", "Tout"], ["post", "Récolté"], ["workshop", "Fabriqué"]];
+const FAMILIES: [string, string][] = [["look", "Biens à voir"], ["all", "Tout"], ["post", "Récolté"], ["workshop", "Fabriqué"]];
 const COLS = "calc(22 * var(--u)) minmax(0, 1.2fr) repeat(3, calc(38 * var(--u))) calc(76 * var(--u)) minmax(0, 1fr)";
 
 interface Line {
@@ -58,7 +59,7 @@ export function productionTab(town: Town): TownTabDef {
 
   /** Who makes the good picked, who uses it, and what would start it again. */
   function drawWho(g: Good | undefined): void {
-    keeper.part(who, g ? [g.item, g.repair?.label, g.makers.map((p) => [p.def.id, p.ids, p.stopped, p.word]), g.users.map((p) => [p.def.id, p.ids, p.stopped, p.word])] : "", () => {
+    keeper.part(who, g ? [g.item, g.repair?.label, g.send, g.makers.map((p) => [p.def.id, p.ids, p.stopped, p.word]), g.users.map((p) => [p.def.id, p.ids, p.stopped, p.word])] : "", () => {
       if (!g) return [note("Choisis un bien pour voir qui le fait et qui le prend.")];
       const side = (name: string, places: Place[], none: string, key: string) => stack(title(name),
         ...(places.length ? places.map((p) => say(p.ids.length > 1 ? `${p.def.name} ×${p.ids.length}` : p.def.name, p.stopped > 1 ? `${p.stopped} arrêtés. ${p.word}` : p.word, {
@@ -71,7 +72,8 @@ export function productionTab(town: Town): TownTabDef {
         })) : [note(none)]));
       return [
         h("div", { class: "town-who" }, row(
-          g.repair ? button({ text: g.repair.label, kind: "go", data: { fix: g.item, k: `fix:${g.item}` }, press: () => town.repair(g.repair!) }) : null,
+          g.send ? button({ text: SEND_LABEL, kind: "go", data: { fix: g.item, k: `fix:${g.item}` }, press: () => town.hooks.send(g.send!) })
+            : g.repair ? button({ text: g.repair.label, kind: "go", data: { fix: g.item, k: `fix:${g.item}` }, press: () => town.repair(g.repair!) }) : null,
           button({ text: "Épingler à l'écran", data: { k: "pin" }, press: () => town.hooks.pin(g.item, g.name) })),
           cols(2, side(`Qui fait : ${g.name}`, g.makers, "Personne ici.", "made"), side("Qui en prend", g.users, "Aucun atelier.", "used"))),
       ];
@@ -90,7 +92,7 @@ export function productionTab(town: Town): TownTabDef {
     ]);
     const stopped = stoppedRelays(s, rules, town.hooks.say);
     keeper.part(relays, stopped, () => stopped.map((r) => say(r.name, r.why, {
-      actions: [button({ text: r.repair?.label ?? "Voir", mini: true, kind: r.repair ? "go" : undefined, data: { k: `relay:${r.id}` }, press: () => r.repair ? town.repair(r.repair) : town.lookAt(r.id) })],
+      actions: [button({ text: r.nobody ? SEND_LABEL : r.repair?.label ?? "Voir", mini: true, kind: r.nobody || r.repair ? "go" : undefined, data: { k: `relay:${r.id}` }, press: () => r.nobody ? town.hooks.send([r.id]) : r.repair ? town.repair(r.repair) : town.lookAt(r.id) })],
     })));
     for (const g of goods) writeRow(g);
     const wanted = goods.map((g) => rows.get(g.item)!.root), there = [...list.children] as HTMLElement[];

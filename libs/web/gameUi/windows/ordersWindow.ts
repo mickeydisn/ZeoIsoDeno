@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The window of the capsule's orders (key O) and the small button that opens it. It lists the orders, shows the pace
+ * The window of the capsule's demands (key O) and the small button that opens it. It lists them, shows the pace
  * of the one taken, then the three plans of a fulfilled one. It only reads the state and asks for actions.
  */
 import { keyName } from "../games/settings.ts";
@@ -31,8 +31,8 @@ export class OrdersUi {
   private shown = "";
 
   constructor(host: HTMLElement, private d: OrdersDeps) {
-    this.win.append(h("section", { class: "orders-box ui-box", attrs: { role: "dialog", "aria-label": "Commandes de la capsule" } },
-      h("header", { class: "ui-head" }, pixelText("Commandes de la capsule"), h("span", { class: "said" }), closeButton(() => this.close())), this.body, this.note));
+    this.win.append(h("section", { class: "orders-box ui-box", attrs: { role: "dialog", "aria-label": "Demandes de la capsule" } },
+      h("header", { class: "ui-head" }, pixelText("Demandes de la capsule"), h("span", { class: "said" }), closeButton(() => this.close())), this.body, this.note));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
     this.mini.addEventListener("click", () => this.open());
     host.append(this.win, this.mini);
@@ -100,7 +100,7 @@ export class OrdersUi {
       say([h("b", {}, text), ...under], "", { picture: itemPicture(id), actions: [action] });
     if (offer.length) {
       this.body.replaceChildren(
-        note("Commande réussie. Choisis un plan à garder.", "gold"),
+        note("Demande réussie. Choisis un plan à garder.", "gold"),
         tiles(offer.map((id) => {
           const u = unlockOf(rules, id)!;
           return tile({ name: u.name, picture: itemPicture(id), note: u.text, shape: "big", data: { plan: id } });
@@ -110,13 +110,15 @@ export class OrdersUi {
       );
       return;
     }
+    // what is won, said before taking
+    const gain = note("Réussis et garde un plan.", "gold");
     if (o) {
-      this.body.replaceChildren(order(o.item, o.text, [h("span", { class: "orders-rate" }), h("span", { class: "orders-bar" }, bar(0, o.text)), h("small", { class: "orders-held" })],
+      this.body.replaceChildren(gain, order(o.item, o.text, [h("span", { class: "orders-rate" }), h("span", { class: "orders-bar" }, bar(0, o.text)), h("small", { class: "orders-held" })],
         button({ text: "Abandonner", kind: "no", data: { drop: "1" } })));
       return this.live(o, rules, rate, held);
     }
     this.body.replaceChildren(...(open.length
-      ? open.map((x) => order(x.item, x.text, [], button({ text: "Prendre", kind: "go", data: { take: x.id } })))
+      ? [gain, ...open.map((x) => order(x.item, x.text, [], button({ text: "Prendre", kind: "go", data: { take: x.id } })))]
       : [note("La capsule ne demande rien pour le moment.")]));
   }
 
