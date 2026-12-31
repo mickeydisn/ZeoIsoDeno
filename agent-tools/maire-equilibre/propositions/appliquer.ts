@@ -56,6 +56,12 @@ function sitesDe(c: Brut, F: Fichiers): Site[] {
       case "etape":
         for (const e of lst("builds")) if (e.stages?.[c.n] && "cost" in e.stages[c.n]) out.push(champ(fichier, e.stages[c.n], "cost"));
         break;
+      case "niveau":
+        for (const e of lst("levelCosts")) if ("cost" in e) out.push(champ(fichier, e, "cost"));
+        break;
+      case "quete":
+        for (const e of lst("objectives")) if (e.when && "n" in e.when) out.push(champ(fichier, e.when, "n"));
+        break;
       case "piece":
         for (const b of (f.builds ?? []).filter((b: Brut) => c.id === "*" || b.id === c.id)) {
           for (const k of b.grows?.kinds ?? []) if (k.id === c.kind && "cost" in k) out.push(champ(fichier, k, "cost"));

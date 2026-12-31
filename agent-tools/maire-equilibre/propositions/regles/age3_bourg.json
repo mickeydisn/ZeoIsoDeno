@@ -387,29 +387,41 @@
       "age": 3,
       "seconds": 240,
       "cost": [
-        { "id": "beam", "n": 60 },
-        { "id": "brick", "n": 150 },
+        { "id": "beam", "n": 100 },
+        { "id": "brick", "n": 180 },
         { "id": "cutstone", "n": 80 },
         { "id": "copper_ingot", "n": 20 },
-        { "id": "scroll", "n": 60 },
-        { "id": "bronze_ingot", "n": 20 }
+        { "id": "scroll", "n": 80 },
+        { "id": "torch", "n": 10 },
+        { "id": "bronze_ingot", "n": 20 },
+        { "id": "hinge", "n": 15 },
+        { "id": "lamp", "n": 10 }
       ],
       "max": 1,
       "ageUp": 4,
       "stages": [
         {
           "name": "Fondations",
-          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 100 }],
+          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 100 }, { "id": "torch", "n": 10 }],
           "families": 9
         },
         {
           "name": "Charpente",
-          "cost": [{ "id": "beam", "n": 60 }, { "id": "brick", "n": 50 }, { "id": "bronze_ingot", "n": 20 }],
+          "cost": [
+            { "id": "beam", "n": 100 },
+            { "id": "brick", "n": 80 },
+            { "id": "bronze_ingot", "n": 20 },
+            { "id": "hinge", "n": 15 }
+          ],
           "families": 9
         },
         {
           "name": "Finitions",
-          "cost": [{ "id": "copper_ingot", "n": 20 }, { "id": "scroll", "n": 60 }],
+          "cost": [
+            { "id": "copper_ingot", "n": 20 },
+            { "id": "scroll", "n": 80 },
+            { "id": "lamp", "n": 10 }
+          ],
           "families": 9
         }
       ],
@@ -858,7 +870,7 @@
             "id": "porch2",
             "name": "Table couverte",
             "text": "Une table sous un toit de paille : on y mange et on y parle à deux.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }, { "id": "thatch", "n": 2 }],
             "seconds": 10,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_porch2",
@@ -1040,7 +1052,7 @@
             "id": "smelter",
             "name": "Fourneau à cuivre",
             "text": "Fond le cuivre. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }, { "id": "torch", "n": 1 }],
             "seconds": 16,
             "unlock": "four_cuivre",
             "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } },
@@ -1114,7 +1126,7 @@
             "id": "alchemist",
             "name": "Atelier d’essai",
             "text": "On y essaie, on y corrige : chaque lot rend plus.",
-            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }, { "id": "pot", "n": 2 }],
             "seconds": 16,
             "role": "bonus",
             "most": 1,
@@ -1303,7 +1315,7 @@
             "id": "herbs",
             "name": "Jardin de simples",
             "text": "Des plantes qui soignent : les habitants arrivent plus tôt.",
-            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }],
+            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }, { "id": "pot", "n": 2 }],
             "seconds": 12,
             "unlock": "piece_herbs",
             "gives": { "work": { "build": "jardin" } },
@@ -1348,12 +1360,15 @@
             "name": "Beffroi",
             "text": "La cloche du bourg, au-dessus du Scriptorium. La sonner ouvre l’âge 4.",
             "cost": [
-              { "id": "beam", "n": 60 },
-              { "id": "brick", "n": 150 },
+              { "id": "beam", "n": 100 },
+              { "id": "brick", "n": 180 },
               { "id": "cutstone", "n": 80 },
               { "id": "copper_ingot", "n": 20 },
-              { "id": "scroll", "n": 60 },
-              { "id": "bronze_ingot", "n": 20 }
+              { "id": "scroll", "n": 80 },
+              { "id": "torch", "n": 10 },
+              { "id": "bronze_ingot", "n": 20 },
+              { "id": "hinge", "n": 15 },
+              { "id": "lamp", "n": 10 }
             ],
             "seconds": 20,
             "unlock": "beffroi",
@@ -1744,7 +1759,7 @@
       "id": "cuivre",
       "name": "Le cuivre",
       "text": "Le métal orange dort au fond de la forêt de pins.",
-      "cost": [{ "id": "bark", "n": 13 }, { "id": "soot", "n": 13 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 8 }, { "id": "soot", "n": 8 }, { "id": "tablet", "n": 3 }],
       "needs": ["halle", "grand_scriptorium"],
       "age": 3,
       "seconds": 3,
@@ -1754,7 +1769,7 @@
       "id": "four_cuivre",
       "name": "Le four à cuivre",
       "text": "Le minerai orange sort du feu en lingots.",
-      "cost": [{ "id": "bark", "n": 13 }, { "id": "soot", "n": 13 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 8 }, { "id": "soot", "n": 8 }, { "id": "tablet", "n": 3 }],
       "needs": ["cuivre"],
       "age": 3,
       "seconds": 3,
@@ -1764,7 +1779,7 @@
       "id": "paysagistes",
       "name": "Les paysagistes",
       "text": "Les outils du terrain travaillent sur 7 cases de large.",
-      "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 3 }],
       "needs": ["jardins", "grand_scriptorium"],
       "age": 3,
       "seconds": 3,
@@ -1774,7 +1789,7 @@
       "id": "ecritoire",
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
-      "cost": [{ "id": "bark", "n": 34 }, { "id": "soot", "n": 34 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 22 }, { "id": "soot", "n": 22 }, { "id": "tablet", "n": 3 }],
       "needs": ["four_cuivre", "tissage"],
       "seconds": 3,
       "effects": { "builds": ["scriptorium"] }
@@ -1827,7 +1842,7 @@
       "id": "cueillette_ble",
       "name": "La cueillette du blé",
       "text": "Le blé sauvage se récolte à la saison.",
-      "cost": [{ "id": "bark", "n": 6 }, { "id": "tablet", "n": 2 }],
+      "cost": [{ "id": "bark", "n": 3 }, { "id": "tablet", "n": 1 }],
       "needs": ["cuivre"],
       "age": 3,
       "seconds": 3,
@@ -1953,7 +1968,7 @@
       "id": "maconnerie",
       "name": "La maçonnerie",
       "text": "Un entrepôt de pierre à agrandir. Les grands magasins s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 26 }, { "id": "soot", "n": 18 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 16 }, { "id": "soot", "n": 11 }, { "id": "tablet", "n": 3 }],
       "needs": ["charpente", "grand_scriptorium"],
       "group": ["entrepot"],
       "age": 3,
@@ -1989,7 +2004,7 @@
       "id": "manufacture",
       "name": "La manufacture",
       "text": "Une manufacture qui grandit : ses ateliers s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 16 }, { "id": "soot", "n": 13 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 8 }, { "id": "tablet", "n": 3 }],
       "group": ["four_cuivre", "forge_clous", "poutres", "moulin_sciure", "pain"],
       "age": 3,
       "seconds": 3,
@@ -2000,7 +2015,7 @@
       "id": "grand_scriptorium",
       "name": "Le scriptorium",
       "text": "Des salles de copistes, une bibliothèque et une tour d’alchimiste autour d’un cloître.",
-      "cost": [{ "id": "bark", "n": 26 }, { "id": "soot", "n": 18 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 16 }, { "id": "soot", "n": 11 }, { "id": "tablet", "n": 3 }],
       "needs": ["maison_savoir"],
       "age": 3,
       "seconds": 3,
@@ -2215,9 +2230,9 @@
       "biome": "mountain",
       "distance": [4, 5],
       "exchanges": [
-        { "want": { "id": "bread", "n": 7 }, "give": { "id": "stone", "n": 10 } },
-        { "want": { "id": "lamp", "n": 1 }, "give": { "id": "coal", "n": 7 } },
-        { "want": { "id": "bucket", "n": 1 }, "give": { "id": "iron_ingot", "n": 4 }, "size": 2 }
+        { "want": { "id": "smoked_meat", "n": 3 }, "give": { "id": "iron_ore", "n": 8 } },
+        { "want": { "id": "lamp", "n": 2 }, "give": { "id": "coal", "n": 15 } },
+        { "want": { "id": "bucket", "n": 3 }, "give": { "id": "iron_ingot", "n": 13 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
       "trust": 3,
@@ -2231,8 +2246,8 @@
       "biome": "meadow",
       "distance": [4, 5],
       "exchanges": [
-        { "want": { "id": "hinge", "n": 2 }, "give": { "id": "nail", "n": 6 } },
-        { "want": { "id": "pot", "n": 2 }, "give": { "id": "cloth", "n": 3 } },
+        { "want": { "id": "torch", "n": 7 }, "give": { "id": "stone", "n": 22 } },
+        { "want": { "id": "hinge", "n": 3 }, "give": { "id": "nail", "n": 9 } },
         { "want": { "id": "wheel", "n": 1 }, "give": { "id": "beam", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
@@ -2243,17 +2258,17 @@
     {
       "id": "ochre_folk",
       "exchanges": [
-        { "want": { "id": "root", "n": 5 }, "give": { "id": "stone", "n": 8 } },
-        { "want": { "id": "hide", "n": 4 }, "give": { "id": "wood", "n": 11 } },
-        { "want": { "id": "torch", "n": 1 }, "give": { "id": "copper_ore", "n": 2 }, "size": 2 }
+        { "want": { "id": "root", "n": 9 }, "give": { "id": "stone", "n": 16 } },
+        { "want": { "id": "hide", "n": 4 }, "give": { "id": "wood", "n": 12 } },
+        { "want": { "id": "torch", "n": 2 }, "give": { "id": "fiber", "n": 6 }, "size": 2 }
       ]
     },
     {
       "id": "forest_folk",
       "exchanges": [
-        { "want": { "id": "smoked_fish", "n": 8 }, "give": { "id": "wood", "n": 10 } },
-        { "want": { "id": "thatch", "n": 6 }, "give": { "id": "plank", "n": 5 } },
-        { "want": { "id": "leather", "n": 1 }, "give": { "id": "beam", "n": 1 }, "size": 2 }
+        { "want": { "id": "hide", "n": 8 }, "give": { "id": "wood", "n": 24 } },
+        { "want": { "id": "thatch", "n": 12 }, "give": { "id": "plank", "n": 12 } },
+        { "want": { "id": "leather", "n": 1 }, "give": { "id": "cutstone", "n": 6 }, "size": 2 }
       ]
     }
   ],

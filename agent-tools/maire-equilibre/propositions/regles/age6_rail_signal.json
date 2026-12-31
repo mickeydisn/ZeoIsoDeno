@@ -398,7 +398,7 @@
       ],
       "places": 2,
       "workshop": {
-        "in": [{ "id": "radio", "n": 1 }, { "id": "tar", "n": 1 }],
+        "in": [{ "id": "radio", "n": 1 }, { "id": "tar", "n": 1 }, { "id": "battery", "n": 1 }],
         "out": [{ "id": "tape", "n": 2 }],
         "seconds": 16,
         "inCap": 12,
@@ -447,37 +447,66 @@
       "cost": [
         { "id": "steel", "n": 80 },
         { "id": "wire", "n": 80 },
-        { "id": "battery", "n": 50 },
-        { "id": "bulb", "n": 60 },
-        { "id": "radio", "n": 50 },
-        { "id": "crystal", "n": 50 },
-        { "id": "iron_ingot", "n": 60 },
-        { "id": "sleeper", "n": 50 },
-        { "id": "brick", "n": 40 }
+        { "id": "battery", "n": 30 },
+        { "id": "bulb", "n": 75 },
+        { "id": "radio", "n": 20 },
+        { "id": "crystal", "n": 40 },
+        { "id": "sleeper", "n": 60 },
+        { "id": "brick", "n": 40 },
+        { "id": "crate", "n": 60 },
+        { "id": "pulley", "n": 45 },
+        { "id": "blueprint", "n": 20 },
+        { "id": "dynamo", "n": 30 },
+        { "id": "piston", "n": 15 },
+        { "id": "dispatch", "n": 50 },
+        { "id": "chart", "n": 45 },
+        { "id": "canned_food", "n": 110 },
+        { "id": "preserves", "n": 100 },
+        { "id": "tape", "n": 10 }
       ],
       "max": 1,
       "stages": [
         {
           "name": "Socle",
-          "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 32 }],
+          "cost": [
+            { "id": "steel", "n": 40 },
+            { "id": "wire", "n": 32 },
+            { "id": "crate", "n": 60 },
+            { "id": "pulley", "n": 45 },
+            { "id": "blueprint", "n": 20 }
+          ],
           "families": 40
         },
         {
           "name": "Mât",
-          "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 48 }, { "id": "battery", "n": 50 }],
+          "cost": [
+            { "id": "steel", "n": 40 },
+            { "id": "wire", "n": 48 },
+            { "id": "battery", "n": 30 },
+            { "id": "dynamo", "n": 30 },
+            { "id": "piston", "n": 15 }
+          ],
           "families": 40
         },
         {
           "name": "Signal",
-          "cost": [{ "id": "bulb", "n": 60 }, { "id": "radio", "n": 50 }, { "id": "crystal", "n": 50 }],
+          "cost": [
+            { "id": "bulb", "n": 75 },
+            { "id": "radio", "n": 20 },
+            { "id": "crystal", "n": 40 },
+            { "id": "dispatch", "n": 50 },
+            { "id": "chart", "n": 45 }
+          ],
           "families": 40
         },
         {
           "name": "Relais",
           "cost": [
-            { "n": 60, "id": "iron_ingot" },
-            { "n": 50, "id": "sleeper" },
-            { "n": 40, "id": "brick" }
+            { "n": 60, "id": "sleeper" },
+            { "n": 40, "id": "brick" },
+            { "id": "canned_food", "n": 110 },
+            { "id": "preserves", "n": 100 },
+            { "id": "tape", "n": 10 }
           ],
           "families": 40
         }
@@ -558,7 +587,9 @@
               { "id": "brick", "n": 16 },
               { "id": "steel", "n": 3 },
               { "id": "glass", "n": 6 },
-              { "id": "machine_part", "n": 1 }
+              { "id": "machine_part", "n": 1 },
+              { "id": "sleeper", "n": 1 },
+              { "id": "crate", "n": 1 }
             ],
             "seconds": 45,
             "role": "court",
@@ -568,7 +599,13 @@
             "id": "gate6",
             "name": "Porche des coques",
             "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
-            "cost": [{ "id": "brick", "n": 14 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 6 }],
+            "cost": [
+              { "id": "brick", "n": 14 },
+              { "id": "steel", "n": 2 },
+              { "id": "glass", "n": 6 },
+              { "id": "pulley", "n": 2 },
+              { "id": "cheese", "n": 2 }
+            ],
             "seconds": 45,
             "role": "key",
             "most": 1,
@@ -578,7 +615,12 @@
             "id": "ink6",
             "name": "Fabrique d’encre",
             "text": "La suie et la résine font de l’encre. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 15 }, { "id": "plank", "n": 10 }, { "id": "pot", "n": 6 }],
+            "cost": [
+              { "id": "brick", "n": 15 },
+              { "id": "plank", "n": 10 },
+              { "id": "pot", "n": 6 },
+              { "id": "chart", "n": 2 }
+            ],
             "seconds": 50,
             "gives": { "work": { "build": "inkmaker" } },
             "branch": "chemistry",
@@ -636,7 +678,8 @@
               { "id": "pipe", "n": 8 },
               { "id": "gear", "n": 4 },
               { "id": "pot", "n": 4 },
-              { "id": "boiler_part", "n": 1 }
+              { "id": "boiler_part", "n": 1 },
+              { "id": "crate", "n": 2 }
             ],
             "seconds": 50,
             "unlock": "conserverie",
@@ -652,7 +695,9 @@
               { "id": "brick", "n": 30 },
               { "id": "steel", "n": 6 },
               { "id": "gear", "n": 6 },
-              { "id": "pulley", "n": 2 }
+              { "id": "pulley", "n": 2 },
+              { "id": "chart", "n": 1 },
+              { "id": "blueprint", "n": 1 }
             ],
             "seconds": 50,
             "unlock": "fil",
@@ -688,7 +733,13 @@
             "id": "crystal6",
             "name": "Serre à cristaux",
             "text": "Du sable et du sel qui poussent en pierres claires. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 20 },
+              { "id": "glass", "n": 10 },
+              { "id": "steel", "n": 4 },
+              { "id": "boiler_part", "n": 1 },
+              { "id": "preserves", "n": 2 }
+            ],
             "seconds": 50,
             "unlock": "cristal",
             "gives": { "work": { "build": "crystalgrower" } },
@@ -699,7 +750,12 @@
             "id": "bulb6",
             "name": "Lamperie",
             "text": "Des ampoules contre la nuit. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 8 }, { "id": "steel", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 20 },
+              { "id": "glass", "n": 8 },
+              { "id": "steel", "n": 4 },
+              { "id": "piston", "n": 1 }
+            ],
             "seconds": 50,
             "unlock": "eclairage",
             "gives": { "work": { "build": "bulbworks" } },
@@ -721,7 +777,12 @@
             "id": "power6",
             "name": "Transformateur",
             "text": "Il porte le courant à 7 cases autour, comme un poteau.",
-            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 3 }, { "id": "wire", "n": 6 }],
+            "cost": [
+              { "id": "brick", "n": 10 },
+              { "id": "steel", "n": 3 },
+              { "id": "wire", "n": 6 },
+              { "id": "battery", "n": 2 }
+            ],
             "seconds": 30,
             "unlock": "poteaux",
             "gives": { "work": { "build": "pole" } },
@@ -766,7 +827,12 @@
             "id": "gate5",
             "name": "Porche des halles",
             "text": "Un passage sous la halle : il ouvre une 2e branche de métiers dans le quartier.",
-            "cost": [{ "id": "brick", "n": 14 }, { "id": "cutstone", "n": 6 }, { "id": "beam", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 14 },
+              { "id": "cutstone", "n": 6 },
+              { "id": "beam", "n": 4 },
+              { "id": "pulley", "n": 1 }
+            ],
             "seconds": 40,
             "role": "key",
             "most": 1,
@@ -845,7 +911,8 @@
               { "id": "steel", "n": 6 },
               { "id": "boiler_part", "n": 2 },
               { "id": "piston", "n": 2 },
-              { "id": "pipe", "n": 6 }
+              { "id": "pipe", "n": 6 },
+              { "id": "blueprint", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "vapeur",
@@ -869,7 +936,8 @@
               { "id": "brick", "n": 20 },
               { "id": "beam", "n": 12 },
               { "id": "pipe", "n": 6 },
-              { "id": "piston", "n": 2 }
+              { "id": "piston", "n": 2 },
+              { "id": "boiler_part", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "scierie_vapeur",
@@ -987,7 +1055,12 @@
             "name": "Lavoir à sable",
             "text": "Le sable lavé dans ses bacs. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "lavoir_sable",
-            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "beam", "n": 6 }, { "id": "bucket", "n": 2 }],
+            "cost": [
+              { "id": "cutstone", "n": 12 },
+              { "id": "beam", "n": 6 },
+              { "id": "bucket", "n": 3 },
+              { "id": "wheel", "n": 1 }
+            ],
             "seconds": 45,
             "gives": { "work": { "build": "sandwasher" } },
             "branch": "earth"
@@ -1007,7 +1080,13 @@
             "name": "Verrerie",
             "text": "Un grand cône de brique où fond le verre. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "verrerie",
-            "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 14 }, { "id": "sand", "n": 8 }],
+            "cost": [
+              { "id": "brick", "n": 22 },
+              { "id": "cutstone", "n": 14 },
+              { "id": "sand", "n": 8 },
+              { "id": "bucket", "n": 2 },
+              { "id": "torch", "n": 2 }
+            ],
             "seconds": 70,
             "gives": { "work": { "build": "glassworks" } },
             "branch": "earth",
@@ -1018,7 +1097,13 @@
             "name": "Aciérie",
             "text": "Le haut fourneau : du fer et du charbon, puis de l’acier. Chaque atelier de plus donne une place de travail de plus.",
             "unlock": "acier",
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }, { "id": "glass", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 30 },
+              { "id": "cutstone", "n": 20 },
+              { "id": "glass", "n": 4 },
+              { "id": "torch", "n": 2 },
+              { "id": "bucket", "n": 2 }
+            ],
             "seconds": 80,
             "gives": { "work": { "build": "steelworks" } },
             "branch": "metal",
@@ -1065,7 +1150,7 @@
             "id": "smelter3",
             "name": "Fourneau à cuivre",
             "text": "Fond le cuivre. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }, { "id": "torch", "n": 1 }],
             "seconds": 16,
             "unlock": "four_cuivre",
             "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } },
@@ -1075,7 +1160,7 @@
             "id": "alchemist3",
             "name": "Atelier d’essai",
             "text": "On y essaie, on y corrige : chaque lot rend plus.",
-            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }, { "id": "pot", "n": 2 }],
             "seconds": 16,
             "role": "bonus",
             "most": 1,
@@ -1242,9 +1327,11 @@
             "cost": [
               { "id": "brick", "n": 50 },
               { "id": "steel", "n": 18 },
-              { "id": "dynamo", "n": 4 },
+              { "id": "dynamo", "n": 6 },
               { "id": "pipe", "n": 12 },
-              { "id": "boiler_part", "n": 2 }
+              { "id": "boiler_part", "n": 3 },
+              { "id": "sleeper", "n": 6 },
+              { "id": "blueprint", "n": 1 }
             ],
             "seconds": 20,
             "unlock": "electricite",
@@ -1260,7 +1347,8 @@
               { "id": "brick", "n": 20 },
               { "id": "glass", "n": 6 },
               { "id": "paper", "n": 8 },
-              { "id": "beam", "n": 8 }
+              { "id": "beam", "n": 8 },
+              { "id": "compass", "n": 1 }
             ],
             "seconds": 45,
             "role": "bonus",
@@ -1275,7 +1363,8 @@
               { "id": "beam", "n": 10 },
               { "id": "brick", "n": 20 },
               { "id": "glass", "n": 6 },
-              { "id": "paper", "n": 6 }
+              { "id": "paper", "n": 6 },
+              { "id": "compass", "n": 1 }
             ],
             "seconds": 45,
             "role": "key",
@@ -1351,7 +1440,10 @@
               { "id": "brick", "n": 40 },
               { "id": "steel", "n": 10 },
               { "id": "glass", "n": 20 },
-              { "id": "pipe", "n": 6 }
+              { "id": "pipe", "n": 6 },
+              { "id": "battery", "n": 2 },
+              { "id": "sleeper", "n": 2 },
+              { "id": "preserves", "n": 3 }
             ],
             "seconds": 150,
             "gives": { "beds": 7, "dweller": "townsman", "dwellerAge": 6 }
@@ -1419,7 +1511,13 @@
             "id": "gate6",
             "name": "Porche-jardin",
             "text": "Un passage planté entre deux tours : 4 lits de citadins, et il ouvre la Tour à la piscine et les Tours jumelles.",
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 2 }, { "id": "glass", "n": 8 }],
+            "cost": [
+              { "id": "brick", "n": 30 },
+              { "id": "steel", "n": 2 },
+              { "id": "glass", "n": 8 },
+              { "id": "pulley", "n": 2 },
+              { "id": "cheese", "n": 2 }
+            ],
             "seconds": 90,
             "unlock": "piece_gate6",
             "gives": { "beds": 4, "dweller": "townsman", "dwellerAge": 6 },
@@ -1577,7 +1675,12 @@
             "id": "gate5",
             "name": "Porte cochère",
             "text": "Un passage sous l’immeuble : 2 lits de citadins, et il ouvre l’Immeuble d’angle.",
-            "cost": [{ "id": "brick", "n": 30 }, { "id": "beam", "n": 6 }, { "id": "glass", "n": 4 }],
+            "cost": [
+              { "id": "brick", "n": 30 },
+              { "id": "beam", "n": 6 },
+              { "id": "glass", "n": 4 },
+              { "id": "pulley", "n": 1 }
+            ],
             "seconds": 70,
             "unlock": "piece_gate5",
             "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 5 },
@@ -1864,7 +1967,7 @@
             "id": "porch2",
             "name": "Table couverte",
             "text": "Une table sous un toit de paille : on y mange et on y parle à deux.",
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }],
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }, { "id": "thatch", "n": 2 }],
             "seconds": 10,
             "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
             "unlock": "piece_porch2",
@@ -2009,7 +2112,12 @@
             "id": "lab6",
             "name": "Laboratoire",
             "text": "Deux places pour chercher, un métier de l’âge 6. Il rejoint les salles voisines.",
-            "cost": [{ "id": "brick", "n": 20 }, { "id": "steel", "n": 5 }, { "id": "glass", "n": 12 }],
+            "cost": [
+              { "id": "brick", "n": 20 },
+              { "id": "steel", "n": 5 },
+              { "id": "glass", "n": 12 },
+              { "id": "battery", "n": 2 }
+            ],
             "seconds": 70,
             "unlock": "piece_lab6",
             "gives": { "work": { "build": "study6" } },
@@ -2037,7 +2145,8 @@
               { "id": "brick", "n": 40 },
               { "id": "steel", "n": 6 },
               { "id": "glass", "n": 8 },
-              { "id": "wire", "n": 10 }
+              { "id": "wire", "n": 10 },
+              { "id": "dispatch", "n": 2 }
             ],
             "seconds": 60,
             "unlock": "radio",
@@ -2051,7 +2160,9 @@
               { "id": "brick", "n": 30 },
               { "id": "steel", "n": 5 },
               { "id": "wire", "n": 6 },
-              { "id": "radio", "n": 1 }
+              { "id": "radio", "n": 1 },
+              { "id": "battery", "n": 2 },
+              { "id": "dispatch", "n": 2 }
             ],
             "seconds": 50,
             "unlock": "studio",
@@ -2117,13 +2228,22 @@
             "cost": [
               { "id": "steel", "n": 80 },
               { "id": "wire", "n": 80 },
-              { "id": "battery", "n": 50 },
-              { "id": "bulb", "n": 60 },
-              { "id": "radio", "n": 50 },
-              { "id": "crystal", "n": 50 },
-              { "id": "iron_ingot", "n": 60 },
-              { "id": "sleeper", "n": 50 },
-              { "id": "brick", "n": 40 }
+              { "id": "battery", "n": 30 },
+              { "id": "bulb", "n": 75 },
+              { "id": "radio", "n": 20 },
+              { "id": "crystal", "n": 40 },
+              { "id": "sleeper", "n": 60 },
+              { "id": "brick", "n": 40 },
+              { "id": "crate", "n": 60 },
+              { "id": "pulley", "n": 45 },
+              { "id": "blueprint", "n": 20 },
+              { "id": "dynamo", "n": 30 },
+              { "id": "piston", "n": 15 },
+              { "id": "dispatch", "n": 50 },
+              { "id": "chart", "n": 45 },
+              { "id": "canned_food", "n": 110 },
+              { "id": "preserves", "n": 100 },
+              { "id": "tape", "n": 10 }
             ],
             "seconds": 20,
             "unlock": "antenne",
@@ -2146,7 +2266,9 @@
               { "id": "brick", "n": 16 },
               { "id": "steel", "n": 7 },
               { "id": "gear", "n": 4 },
-              { "id": "pulley", "n": 2 }
+              { "id": "pulley", "n": 2 },
+              { "id": "crate", "n": 3 },
+              { "id": "preserves", "n": 2 }
             ],
             "seconds": 65,
             "unlock": "piece_rack6",
@@ -2251,7 +2373,12 @@
             "id": "power6",
             "name": "Atelier électrique",
             "text": "Tronçonneuses et débroussailleuses : tout le camp produit plus.",
-            "cost": [{ "n": 10, "id": "brick" }, { "n": 3, "id": "steel" }, { "n": 8, "id": "wire" }],
+            "cost": [
+              { "n": 10, "id": "brick" },
+              { "n": 3, "id": "steel" },
+              { "n": 8, "id": "wire" },
+              { "id": "battery", "n": 2 }
+            ],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -2285,7 +2412,7 @@
             "id": "belt6",
             "name": "Tapis de mine",
             "text": "Le minerai sort seul de la galerie : les mineurs ne s’arrêtent plus.",
-            "cost": [{ "n": 6, "id": "steel" }, { "n": 6, "id": "wire" }],
+            "cost": [{ "n": 6, "id": "steel" }, { "n": 6, "id": "wire" }, { "id": "dynamo", "n": 1 }],
             "seconds": 20,
             "unlock": "outils_electriques",
             "role": "bonus",
@@ -2443,14 +2570,14 @@
       "id": "m_sleeper",
       "line": "minute",
       "text": "Recherche « Les traverses », puis ajoute leur chantier à la cité électrique et taille 20 traverses.",
-      "when": { "type": "produced", "item": "sleeper", "n": 20 },
+      "when": { "type": "produced", "item": "sleeper", "n": 10 },
       "next": "m_can"
     },
     {
       "id": "m_can",
       "line": "minute",
       "text": "Des boîtes qui gardent tout. Recherche la ferblanterie, ajoute-la à la cité avec de la vapeur et sors 15 boîtes de fer.",
-      "when": { "type": "produced", "item": "can", "n": 15 },
+      "when": { "type": "produced", "item": "can", "n": 10 },
       "next": "m_food_res"
     },
     {
@@ -2569,7 +2696,7 @@
       "id": "m_tape",
       "line": "minute",
       "text": "Recherche « Le studio », ajoute-le au quartier des sciences, puis enregistre 10 bandes magnétiques.",
-      "when": { "type": "produced", "item": "tape", "n": 10 },
+      "when": { "type": "produced", "item": "tape", "n": 6 },
       "next": "m_battery"
     },
     {
@@ -2647,7 +2774,7 @@
       "name": "Les traverses",
       "text": "Du bois goudronné sous le fer, et la voie tient.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2664,7 +2791,7 @@
       "name": "La ferblanterie",
       "text": "Des boîtes de fer fin, fermées pour longtemps.",
       "cost": [
-        { "id": "dispatch", "n": 10 },
+        { "id": "dispatch", "n": 8 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2681,7 +2808,7 @@
       "name": "Le moulin à vapeur",
       "text": "La vapeur moud le blé et cuit le pain.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2699,7 +2826,7 @@
       "name": "La conserverie",
       "text": "Le repas dans la boîte, prêt à voyager.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2717,7 +2844,7 @@
       "name": "Le télégraphe",
       "text": "Les nouvelles courent sur un fil : tu marches plus vite.",
       "cost": [
-        { "id": "dispatch", "n": 16 },
+        { "id": "dispatch", "n": 13 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2734,7 +2861,7 @@
       "name": "Le sac de voyage",
       "text": "Une malle solide sur le dos : ton sac s'agrandit.",
       "cost": [
-        { "id": "dispatch", "n": 16 },
+        { "id": "dispatch", "n": 13 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2807,7 +2934,7 @@
       "name": "L'électricité",
       "text": "Une centrale : la force naît ici.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2861,7 +2988,7 @@
       "name": "L'éclairage",
       "text": "Des ampoules pour les lampadaires électriques : la nuit recule.",
       "cost": [
-        { "id": "dispatch", "n": 13 },
+        { "id": "dispatch", "n": 10 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2879,7 +3006,7 @@
       "name": "La radio",
       "text": "Des voix sans fil.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2898,7 +3025,7 @@
       "name": "Le studio",
       "text": "Des bandes qui gardent les voix.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2916,13 +3043,14 @@
       "name": "Les batteries",
       "text": "De la force en boîte.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "tar", "n": 8 }
+        { "id": "tar", "n": 8 },
+        { "id": "dynamo", "n": 3 }
       ],
       "age": 6,
       "seconds": 3,
@@ -2934,7 +3062,7 @@
       "name": "La chambre froide",
       "text": "Une chambre toujours froide pour garder beaucoup.",
       "cost": [
-        { "id": "tape", "n": 6 },
+        { "id": "tape", "n": 3 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -2954,13 +3082,13 @@
       "name": "L'antenne",
       "text": "Un mât si haut qu'il parle aux étoiles.",
       "cost": [
-        { "id": "tape", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "radio", "n": 8 }
+        { "id": "radio", "n": 3 }
       ],
       "age": 6,
       "seconds": 3,
@@ -2993,7 +3121,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "compass", "n": 8 }
       ],
       "needs": ["quartier_sciences"],
       "age": 6,
@@ -3059,12 +3188,13 @@
       "name": "Le porche-jardin",
       "text": "Passer sous les plantes.",
       "cost": [
-        { "id": "dispatch", "n": 3 },
+        { "id": "dispatch", "n": 2 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "pulley", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3081,7 +3211,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "piston", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3093,12 +3224,13 @@
       "name": "Le jardin d’hiver",
       "text": "Du vert même sous la neige.",
       "cost": [
-        { "id": "dispatch", "n": 3 },
+        { "id": "dispatch", "n": 2 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "bucket", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3115,7 +3247,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "cheese", "n": 11 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3132,7 +3265,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "pot", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3149,7 +3283,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "pot", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3166,7 +3301,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "cheese", "n": 11 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3179,12 +3315,13 @@
       "name": "Les silos de la cité",
       "text": "Garder le grain et le charbon dans de grands cylindres.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "boiler_part", "n": 8 }
       ],
       "needs": ["grands_entrepots"],
       "age": 6,
@@ -3215,12 +3352,13 @@
       "name": "La colline de maisons",
       "text": "Empiler les maisons comme des cubes.",
       "cost": [
-        { "id": "dispatch", "n": 3 },
+        { "id": "dispatch", "n": 2 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "preserves", "n": 11 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3233,7 +3371,7 @@
       "name": "Les tours jumelles",
       "text": "Deux tours et une passerelle entre les deux.",
       "cost": [
-        { "id": "dispatch", "n": 11 },
+        { "id": "dispatch", "n": 10 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -3252,12 +3390,13 @@
       "name": "La tour à la piscine",
       "text": "Bâtir encore plus haut.",
       "cost": [
-        { "id": "dispatch", "n": 10 },
+        { "id": "dispatch", "n": 8 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "crate", "n": 11 }
       ],
       "needs": ["jardins_suspendus", "fil"],
       "age": 6,
@@ -3275,7 +3414,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "preserves", "n": 8 }
       ],
       "needs": ["jardins_suspendus"],
       "age": 6,
@@ -3288,12 +3428,13 @@
       "name": "La spirale-lumière",
       "text": "Une maison qui éclaire la nuit.",
       "cost": [
-        { "id": "dispatch", "n": 10 },
+        { "id": "dispatch", "n": 8 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "dynamo", "n": 3 }
       ],
       "needs": ["jardins_suspendus", "eclairage"],
       "age": 6,
@@ -3325,7 +3466,7 @@
       "name": "La tour à haute tension",
       "text": "Étudier la foudre.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -3344,7 +3485,7 @@
       "name": "Le planétarium",
       "text": "Le ciel dans une salle.",
       "cost": [
-        { "id": "dispatch", "n": 10 },
+        { "id": "dispatch", "n": 8 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -3363,7 +3504,7 @@
       "name": "La machine qui pense",
       "text": "Une armoire qui se souvient de tout.",
       "cost": [
-        { "id": "tape", "n": 6 },
+        { "id": "tape", "n": 3 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -3387,7 +3528,8 @@
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
-        { "id": "tablet", "n": 1 }
+        { "id": "tablet", "n": 1 },
+        { "id": "crate", "n": 8 }
       ],
       "needs": ["quartier_sciences"],
       "age": 6,
@@ -3416,7 +3558,7 @@
       "name": "Les silos numérotés",
       "text": "Ranger en hauteur.",
       "cost": [
-        { "id": "dispatch", "n": 6 },
+        { "id": "dispatch", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -3519,9 +3661,9 @@
       "biome": "forest",
       "distance": [5, 7],
       "exchanges": [
-        { "want": { "id": "canned_food", "n": 1 }, "give": { "id": "wire", "n": 4 } },
-        { "want": { "id": "battery", "n": 1 }, "give": { "id": "copper_ingot", "n": 4 } },
-        { "want": { "id": "chart", "n": 1 }, "give": { "id": "gear", "n": 5 }, "size": 2 }
+        { "want": { "id": "smoked_meat", "n": 5 }, "give": { "id": "copper_ore", "n": 13 } },
+        { "want": { "id": "battery", "n": 1 }, "give": { "id": "wire", "n": 10 } },
+        { "want": { "id": "chart", "n": 3 }, "give": { "id": "iron_ingot", "n": 10 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }, { "id": "sleeper", "n": 6 }],
       "trust": 3,
@@ -3535,8 +3677,8 @@
       "biome": "coast",
       "distance": [5, 7],
       "exchanges": [
-        { "want": { "id": "sleeper", "n": 3 }, "give": { "id": "steel", "n": 7 } },
-        { "want": { "id": "tar", "n": 1 }, "give": { "id": "glass", "n": 2 } },
+        { "want": { "id": "sleeper", "n": 4 }, "give": { "id": "coal", "n": 23 } },
+        { "want": { "id": "tar", "n": 2 }, "give": { "id": "glass", "n": 5 } },
         { "want": { "id": "compass", "n": 1 }, "give": { "id": "brick", "n": 10 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 10 }, { "id": "sleeper", "n": 6 }],
@@ -3556,7 +3698,14 @@
   "levelCosts": [
     {
       "id": "6",
-      "cost": [{ "id": "steel", "n": 18 }, { "id": "gear", "n": 4 }, { "id": "pipe", "n": 4 }]
+      "cost": [
+        { "id": "steel", "n": 12 },
+        { "id": "gear", "n": 4 },
+        { "id": "pipe", "n": 4 },
+        { "id": "sleeper", "n": 3 },
+        { "id": "pulley", "n": 1 },
+        { "id": "battery", "n": 1 }
+      ]
     }
   ]
 }

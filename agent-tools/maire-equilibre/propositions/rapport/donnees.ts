@@ -9,7 +9,7 @@ import type { Stack } from "../../../../libs/engine/game/types.ts";
 // deno-lint-ignore no-explicit-any
 const lire = (f: string): any => JSON.parse(Deno.readTextFileSync(f));
 export const base = await reglesDe(ACTUELLES), neuf = await reglesDe(`${ICI}regles/`);
-export const D = { bilan: lire(`${DONNEES}bilan.json`), comparer: lire(`${DONNEES}comparer.json`), controle: lire(`${DONNEES}controle.json`), echanges: lire(`${DONNEES}echanges-apres.json`), rangs: lire(`${DONNEES}rangs.json`), avant: lire(`${DONNEES}temps-avant.json`), apres: lire(`${DONNEES}temps-apres.json`), changements: lire(`${ICI}changements.json`).changements };
+export const D = { bilan: lire(`${DONNEES}bilan.json`), comparer: lire(`${DONNEES}comparer.json`), controle: lire(`${DONNEES}controle.json`), echanges: lire(`${DONNEES}echanges-apres.json`), rangs: lire(`${DONNEES}rangs.json`), premiere: lire(`${DONNEES}premiere.json`), durees: lire(`${DONNEES}durees.json`), gains: lire(`${DONNEES}gains.json`), oeuvres: lire(`${DONNEES}oeuvres.json`), avant: lire(`${DONNEES}temps-avant.json`), apres: lire(`${DONNEES}temps-apres.json`), changements: lire(`${ICI}changements.json`).changements };
 const noms = new Map(base.items.map((i) => [i.id, i.name]));
 export const nom = (id: string): string => noms.get(id) ?? id;
 export const liste = (l: (Stack | string)[] | null): string => l?.length ? l.map((c) => typeof c === "string" ? nom(c).toLowerCase() : `${c.n} ${nom(c.id).toLowerCase()}`).join(", ") : "rien";

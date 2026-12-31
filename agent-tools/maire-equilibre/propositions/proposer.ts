@@ -6,8 +6,8 @@
 import { ACTUELLES, type Brut, fichiersDe, ICI, lire, reglesDe } from "./lib/regles.ts";
 import { avantRecherche } from "./lib/atteindre.ts";
 import { brut, refusees, science } from "./proposer/science.ts";
-import { PRIX, RECETTES, type Voulu } from "./proposer/recettes.ts";
-import { MARCHANDS, SEJOUR, villages } from "./proposer/villages.ts";
+import { MATERIAUX, NIVEAUX, OEUVRES, PRIX, QUETES, RECETTES, type Voulu } from "./proposer/recettes.ts";
+import { GRANDIT, MARCHANDS, SEJOUR, villages } from "./proposer/villages.ts";
 import type { Stack, UnlockDef } from "../../../libs/engine/game/types.ts";
 
 const F = await fichiersDe(ACTUELLES), { rules } = lire(F), out: Brut[] = [];
@@ -16,7 +16,16 @@ const possible = (u: UnlockDef) => kept.get(u.id) ?? (kept.set(u.id, avantRecher
 const pareil = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const tous = (liste: string, id: string) => Object.entries(F).flatMap(([f, j]) => (j[liste] ?? []).filter((e: Brut) => e.id === id).map((e: Brut) => ({ f, e })));
 
-for (const r of refusees(rules, possible)) throw new Error(`cannot be made before the research: ${r}`);
+const refus = refusees(rules, possible);
+if (refus.length) throw new Error(`cannot be made before the research: ${refus.join(", ")}`);
+const met = (cost: Stack[], v: Voulu): Stack[] => {
+  const list = cost.map((c) => ({ ...c, n: v.met![c.id] ?? c.n })).filter((c) => c.n > 0);
+  for (const [id, n] of Object.entries(v.met!)) if (n && !list.some((c) => c.id === id)) list.push({ id, n });
+  return list;
+};
+const stacks = (l: Record<string, number>): Stack[] => Object.entries(l).map(([id, n]) => ({ id, n }));
+const nom = (id: string) => rules.builds.find((b) => b.id === id)?.name ?? id;
+
 for (const { u, avant, apres } of science(rules, possible)) {
   if (pareil(avant, apres)) continue;
   const brutAvant: Stack[] = tous("unlocks", u.id).find((x) => x.e.cost)!.e.cost;
@@ -25,14 +34,35 @@ for (const { u, avant, apres } of science(rules, possible)) {
   out.push({ sorte: "recherche", id: u.id, libelle: u.name, avant: brutAvant, apres: cost, raison: "La science de son âge, celle de chaque âge d'avant, et parfois un objet à étudier." });
 }
 
-const met = (cost: Stack[], v: Voulu): Stack[] => {
-  const list = cost.map((c) => ({ ...c, n: v.met![c.id] ?? c.n })).filter((c) => c.n > 0);
-  for (const [id, n] of Object.entries(v.met!)) if (n && !list.some((c) => c.id === id)) list.push({ id, n });
-  return list;
-};
-const stacks = (l: Record<string, number>): Stack[] => Object.entries(l).map(([id, n]) => ({ id, n }));
-const nom = (id: string) => rules.builds.find((b) => b.id === id)?.name ?? id;
-for (const v of [...RECETTES, ...PRIX]) {
+/** A great work: each stage that changes, then the price of the building and of its piece, which are their sum. */
+const oeuvres = OEUVRES.flatMap(({ id, etapes, raison }): Voulu[] => {
+  const e = tous("builds", id).map((x) => x.e).find((x) => x.stages)!, somme: Record<string, number> = {};
+  for (const l of etapes) for (const [i, n] of Object.entries(l)) somme[i] = (somme[i] ?? 0) + n;
+  const remplace = (cost: Stack[], l: Record<string, number>) => ({ ...Object.fromEntries(cost.map((c) => [c.id, 0])), ...l });
+  const quartier = Object.values(F).flatMap((j) => j.builds ?? []).find((b: Brut) => b.grows?.kinds.some((k: Brut) => k.id === id && k.cost))!;
+  const piece = quartier.grows.kinds.find((k: Brut) => k.id === id).cost;
+  return [...etapes.map((l, n): Voulu => ({ sorte: "etape", id, n, met: remplace(e.stages[n].cost, l), raison })), { sorte: "cout", id, met: remplace(e.cost, somme), raison: "Somme des étapes." }, { sorte: "piece", id: quartier.id, kind: id, met: remplace(piece, somme), raison: "Somme des étapes." }];
+});
+/** The materials of a price, lighter or heavier; what `met` sets is left as it says. */
+const pese = (cost: Stack[], k: number, met: Record<string, number> = {}): Stack[] => cost.map((c) => ({ ...c, n: c.id in met || c.n < 2 ? c.n : Math.max(1, Math.round(c.n * k)) }));
+const utiles = new Set<Voulu>();
+for (const [f, j] of Object.entries(F)) for (const b of (j.builds ?? []).filter((b: Brut) => b.grows && !b.planet)) {
+  const poids = MATERIAUX[b.age ?? 1], k0 = poids?.[0] ?? 1, base = { fichier: f.slice(0, 4) };
+  if (b.cost?.length && k0 !== 1) out.push({ ...base, sorte: "cout", id: b.id, libelle: nom(b.id), avant: b.cost, apres: pese(b.cost, k0), raison: poids![1] });
+  for (const k of b.grows.kinds) {
+    if (!k.cost?.length || k.role === "monument") continue;
+    const vus = PRIX.filter((v) => v.kind === k.id && (v.id === "*" || v.id === b.id)), mets = Object.assign({}, ...vus.map((v) => v.met));
+    vus.forEach((v) => utiles.add(v));
+    if (!vus.length && k0 === 1) continue;
+    out.push({ ...base, sorte: "piece", id: b.id, kind: k.id, libelle: `${k.name} (${nom(b.id)})`, avant: k.cost, apres: met(pese(k.cost, k0, mets), { met: mets } as Voulu), raison: vus.length ? vus.map((v) => v.raison).join(" ") : poids![1] });
+  }
+}
+for (const v of PRIX) if (!utiles.has(v)) throw new Error(`no piece ${v.id}.${v.kind}`);
+for (const [id, n, raison] of QUETES) {
+  const o = tous("objectives", id)[0].e;
+  out.push({ sorte: "quete", id, libelle: `Quête : ${o.text.split(".")[0]}`, avant: o.when.n, apres: n, raison });
+}
+for (const v of [...RECETTES, ...NIVEAUX, ...oeuvres]) {
   const { met: _m, liste, valeur, ...c } = v;
   if (v.sorte === "atelier") {
     const w = tous("builds", v.id).find((x) => x.e.workshop)!.e.workshop;
@@ -47,6 +77,9 @@ for (const v of [...RECETTES, ...PRIX]) {
       out.push({ ...c, id: b.id, fichier: f.slice(0, 4), libelle: `${k.name} (${nom(b.id)})`, avant: k.cost, apres: met(k.cost, v) });
     }
     if (!vus.size) throw new Error(`no piece ${v.id}.${v.kind}`);
+  } else if (v.sorte === "niveau") {
+    const l = tous("levelCosts", v.id)[0].e;
+    out.push({ ...c, libelle: `Agrandir un quartier, âge ${v.id}`, avant: l.cost, apres: met(l.cost, v) });
   } else {
     const e = tous("builds", v.id).map((x) => x.e).find((x) => v.sorte === "etape" ? x.stages : x.cost)!, cost = v.sorte === "etape" ? e.stages[v.n!].cost : e.cost;
     out.push({ ...c, libelle: nom(v.id), avant: cost, apres: met(cost, v) });
@@ -71,7 +104,7 @@ for (const v of villages(neuves)) for (const { f, e } of tous("neighbours", v.id
 }
 // fewer merchants on a route, a longer stay
 const troc = Object.values(F).find((j) => j.settings?.trade)!.settings.trade;
-for (const [cle, apres, libelle] of [["most", MARCHANDS, "Marchands par route"], ["postMost", 2 * MARCHANDS, "Marchands par comptoir"], ["stay", SEJOUR, "Arrêt sur place (secondes)"]] as const) {
+for (const [cle, apres, libelle] of [["most", MARCHANDS, "Marchands par route"], ["postMost", 2 * MARCHANDS, "Marchands par comptoir"], ["stay", SEJOUR, "Arrêt sur place (secondes)"], ["growFrom", GRANDIT, "Âge où un avant-poste peut grandir"]] as const) {
   out.push({ sorte: "reglage", chemin: `settings.trade.${cle}`, libelle, avant: troc[cle], apres, raison: "Un village ne doit pas apporter plus de 30 % de ce que la ville consomme d'un bien." });
 }
 const garde = out.filter((c) => !pareil(c.avant, c.apres));

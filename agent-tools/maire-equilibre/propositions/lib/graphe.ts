@@ -31,6 +31,8 @@ export function prix(rules: Rules, key: string, rang = 0): Stack[] | undefined {
   if (level) return def.levels?.find((l) => l.level === Number(level))?.cost;
   if (!kind) return def.cost;
   const k = def.grows && kindOf(def.grows, kind);
+  // (a monument is paid by its stages, counted apart)
+  if (k?.role === "monument" && k.gives?.work && rules.builds.find((b) => b.id === k.gives!.work!.build)?.stages) return [];
   return k?.cost.map((c) => ({ id: c.id, n: c.n * (1 + (k.dearer ?? 0) * rang) }));
 }
 

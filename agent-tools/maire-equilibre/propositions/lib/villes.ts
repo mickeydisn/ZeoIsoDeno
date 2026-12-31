@@ -13,7 +13,12 @@ export const JOUES = 6;
 export const DONNEES = `${ICI}donnees/`;
 export const moyenne = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
 export const terres = () => [...Deno.readDirSync(TOURNEE)].filter((e) => e.isDirectory).map((e) => e.name).sort();
-export const habitudes = () => JSON.parse(Deno.readTextFileSync(`${RACINE}iso-config/game-rules/mayor.json`));
+/** The habits of the mayor, without the chore of trade: the engine is dropping it (2026-12-31) and no sum here needs it. */
+export function habitudes() {
+  const r = JSON.parse(Deno.readTextFileSync(`${RACINE}iso-config/game-rules/mayor.json`));
+  delete r.settings.mayor.playerChores.trade;
+  return r;
+}
 export function ecrire(nom: string, data: unknown): void {
   Deno.mkdirSync(DONNEES, { recursive: true });
   Deno.writeTextFileSync(`${DONNEES}${nom}`, JSON.stringify(data));

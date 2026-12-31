@@ -56,6 +56,13 @@ export function rejouer(base: Rules, rules: Rules): Rejeu[] {
       m.stages.forEach((s, i) => (s.cost.forEach((c) => plus(finals, c.id, c.n)), base.builds.find((x) => x.id === m.id)!.stages![i].cost.forEach((c) => plus(finals, c.id, -c.n))));
     }
     const liste = (t: Tas): Stack[] => Object.entries(t).filter(([, n]) => n > 1e-6).map(([id, n]) => ({ id, n }));
+    // an age that shortens feeds the town for less time: the work without the meals gives the ratio, the meals follow it
+    const repas = Object.fromEntries(Object.entries(biens).map(([id, x]) => [id, Math.max(0, x.usages.repas ?? 0)]));
+    if (rules !== base) {
+      const avant = rejoues.get(base)?.find((x) => x.age === age)!, sans = (r: Rules, t: Tas) => deplier(r, liste(t), age).work - deplier(r, liste(repas), age).work;
+      const k = sans(rules, finals) / sans(base, avant.finals);
+      for (const [id, n] of Object.entries(repas)) plus(finals, id, n * (k - 1));
+    }
     let d = deplier(rules, liste(finals), age);
     // a good that lay in stock pays part of its new use, before more is made
     if (rules !== base) {

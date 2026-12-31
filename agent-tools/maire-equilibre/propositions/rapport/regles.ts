@@ -29,11 +29,14 @@ ${replie(`Toutes les recherches changées (${par("recherche").length})`, table([
 }
 
 export function changements(): string {
-  const t = (l: X[]) => table(["Quoi", "Avant", "Après", "Pourquoi"], l.map((c) => [c.libelle, c.champ === "aux" ? "pas de sciure" : liste(c.avant), c.champ === "aux" ? "3 sciures remplacent 1 charbon, s'il y en a" : liste(c.apres), c.raison]));
+  const val = (v: X) => typeof v === "number" ? String(v) : liste(v);
+  const t = (l: X[]) => table(["Quoi", "Avant", "Après", "Pourquoi"], l.map((c) => [c.libelle, c.champ === "aux" ? "pas de sciure" : val(c.avant), c.champ === "aux" ? "3 sciures remplacent 1 charbon, s'il y en a" : val(c.apres), c.raison]));
   // the same piece in several quarters is told once
   const vus = new Set<string>(), uniques = (l: X[]) => l.filter((c) => { const k = c.raison + JSON.stringify(c.apres); return !vus.has(k) && vus.add(k); });
   return `<h2 id="recettes">6. Recettes et prix, avant et après</h2>
 <p>Aucun nouveau bâtiment, aucune nouvelle chaîne. Les nombres sont ceux des fichiers de règles ; le jeu les allège ensuite comme aujourd'hui.</p>
-<h3>Ateliers</h3>${t(par("atelier"))}<h3>Bâtiments et pièces de quartier</h3>${t(uniques([...par("piece"), ...par("etape")]))}
+<h3>Ateliers</h3>${t(par("atelier"))}<h3>Agrandir un quartier, et quêtes</h3>${t([...par("niveau"), ...par("quete")])}
+${replie(`Pièces de quartier qui prennent un nouvel objet`, t(uniques(par("piece").filter((c) => c.apres.some((x: Stack) => !c.avant.some((y: Stack) => y.id === x.id))))))}
+${replie(`Prix des quartiers des âges 2 et 4 (moins 30 %, plus 50 %)`, t([...par("cout"), ...par("piece")].filter((c) => /plus (long|court)/.test(c.raison))))}
 ${replie("Archive", t(par("archive")))}`;
 }

@@ -69,11 +69,11 @@
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"],
     "trade": {
       "stacks": 1,
-      "most": 2,
-      "postMost": 4,
+      "most": 1,
+      "postMost": 2,
       "speed": 2,
-      "stay": 20,
-      "growFrom": 3,
+      "stay": 10,
+      "growFrom": 4,
       "railRest": 600
     },
     "workshopStock": { "perWorkshop": 1, "most": 60 },

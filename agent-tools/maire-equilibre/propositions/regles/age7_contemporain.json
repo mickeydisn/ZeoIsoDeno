@@ -1626,7 +1626,7 @@
       "name": "Le plastique",
       "text": "Une matière légère qui prend toutes les formes.",
       "cost": [
-        { "id": "tape", "n": 10 },
+        { "id": "tape", "n": 8 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -1643,7 +1643,7 @@
       "name": "Les circuits",
       "text": "Des chemins minuscules pour des machines qui pensent.",
       "cost": [
-        { "id": "tape", "n": 6 },
+        { "id": "tape", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -1661,7 +1661,7 @@
       "name": "Le centre de calcul",
       "text": "Les circuits deviennent des puces qui calculent.",
       "cost": [
-        { "id": "tape", "n": 6 },
+        { "id": "tape", "n": 3 },
         { "id": "blueprint", "n": 1 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
@@ -1965,9 +1965,9 @@
       "biome": "desert",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "canned_food", "n": 2 }, "give": { "id": "alloy", "n": 3 } },
-        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "circuit", "n": 2 } },
-        { "want": { "id": "radio", "n": 1 }, "give": { "id": "chip", "n": 2 }, "size": 2 }
+        { "want": { "id": "canned_food", "n": 5 }, "give": { "id": "steel", "n": 11 } },
+        { "want": { "id": "bulb", "n": 5 }, "give": { "id": "coal", "n": 20 } },
+        { "want": { "id": "radio", "n": 1 }, "give": { "id": "iron_ore", "n": 21 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],
       "trust": 3,
@@ -1981,8 +1981,8 @@
       "biome": "coast",
       "distance": [6, 7],
       "exchanges": [
-        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "steel", "n": 12 } },
-        { "want": { "id": "machine_part", "n": 1 }, "give": { "id": "plastic", "n": 3 } },
+        { "want": { "id": "dynamo", "n": 1 }, "give": { "id": "stone", "n": 28 } },
+        { "want": { "id": "machine_part", "n": 2 }, "give": { "id": "brick", "n": 14 } },
         { "want": { "id": "piston", "n": 1 }, "give": { "id": "concrete", "n": 2 }, "size": 2 }
       ],
       "road": [{ "id": "brick", "n": 60 }, { "id": "steel", "n": 30 }, { "id": "sleeper", "n": 10 }],

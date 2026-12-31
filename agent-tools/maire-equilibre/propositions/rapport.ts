@@ -5,6 +5,7 @@
 import { barres, C, M, n0, n1, page, paires, replie, S, signe, table, tuiles } from "./rapport/blocs.ts";
 import { AGES, BASES, D, fins, nom, premiers } from "./rapport/donnees.ts";
 import { echanges } from "./rapport/avantpostes.ts";
+import { passe2 } from "./rapport/passe2.ts";
 import { changements, science } from "./rapport/regles.ts";
 import { ICI } from "./lib/regles.ts";
 
@@ -20,12 +21,12 @@ const resume = `<h1>Équilibre des ressources : nouvelles règles proposées</h1
 <p>Analyse des 12 parties de la tournée 15 et du graphe des règles, sans jouer de partie. Rien n'est appliqué au jeu : tout est dans <code>propositions/</code>.</p>
 <p>${M} lu dans les 12 parties · ${C} fait par un script · ${S} choix de ma part, à confirmer en jouant</p>
 ${tuiles([
-  ["Temps des âges 2 à 6, mêmes villes", `${n0(min[0])} → ${n0(min[1])} min`, `${ecart(min[0], min[1])} ; la marge d'erreur est de 7 à 14 %`],
-  ["Tout le parcours, si rien n'est pris en stock", `${n0(T[0].predicted)} → ${n0(T[1].predicted)} min`, `${ecart(T[0].predicted, T[1].predicted)}, âge 7 compris`],
+  ["Âges 2 à 7, plus grand écart à la moyenne", `${D.durees.ecarts[0]} → ${D.durees.ecarts[2]} %`, "sans échange ; l'erreur du calcul est de 7 à 14 %"],
+  ["Âges 2 à 7, sans puis avec échanges", `${n0(D.gains.total.sans)} → ${n0(D.gains.total.avec)} min`, `${n0(D.durees.total[0])} min aujourd'hui, sans échange`],
   [`Usage de ${SUIVIS.length} objets complexes`, `${n0(part(utile[0], faits[0]))} → ${n0(part(utile[1], faits[1]))} %`, "part de ce qui est fabriqué et qui sert, âges 2 à 6"],
   ["Recherches qui demandent la science de tous les âges", `${D.controle.science[0].reduce((n: number, x: L) => n + x.tousLesAges, 0)} → ${D.controle.science[1].reduce((n: number, x: L) => n + x.tousLesAges, 0)}`, `sur ${D.controle.science[1].reduce((n: number, x: L) => n + x.recherches, 0)} recherches des âges 2 à 7`],
 ])}
-<nav><a href="#verif">1. Chiffres vérifiés</a><a href="#ou">2. Où part chaque ressource</a><a href="#reel">3. Idéal et réel</a><a href="#science">4. Science</a><a href="#objets">5. Objets complexes</a><a href="#recettes">6. Recettes et prix</a><a href="#temps">7. Temps</a><a href="#niveaux">8. Niveaux</a><a href="#echange">9. Échanges</a><a href="#suite">10. À attendre, risques</a></nav>`;
+<nav><a href="#passe2">Deuxième passe</a><a href="#verif">1. Chiffres vérifiés</a><a href="#ou">2. Où part chaque ressource</a><a href="#reel">3. Idéal et réel</a><a href="#science">4. Science</a><a href="#objets">5. Objets complexes</a><a href="#recettes">6. Recettes et prix</a><a href="#temps">7. Temps</a><a href="#niveaux">8. Niveaux</a><a href="#echange">9. Échanges</a><a href="#suite">10. À attendre, risques</a></nav>`;
 
 const verif = `<h2 id="verif">1. Les chiffres de la tournée 15, vérifiés</h2>
 <p>J'ai refait les comptes avec un autre script : pour chaque bien, ce qui est fabriqué doit être égal à ce qui est utilisé, bâti, jeté ou en stock. Le test qui compte : ce qui reste après les usages connus doit être égal au prix des quartiers bâtis. ${M}</p>
@@ -55,14 +56,14 @@ const objets = `<h2 id="objets">5. Les objets complexes servent enfin</h2>
 <p>Part de ce qui est fabriqué et qui sert vraiment, âges 2 à 6. Avant ${M}, après ${C} en gardant les mêmes villes et les mêmes réserves.</p>
 ${paires("Part utile de la production", suivis.map((x) => [x.nom, part(x.sertAvant, x.faitAvant), part(x.sertApres, x.faitApres)]), "%")}
 ${replie("Les nombres", table(["Objet", "Niveau", "Fait avant", "Sert avant", "Fait après", "Sert après"], suivis.map((x) => [x.nom, x.niveau, x.faitAvant, x.sertAvant, x.faitApres, x.sertApres])))}
-<p>Caisses, conserves, batteries, dynamos et bandes restent en partie en réserve : leur gros usage est à l'âge 7, que les parties n'ont pas joué, et dans les échanges, qui ne sont pas comptés ici.</p>
+<p>Les échanges ne sont pas comptés ici. Le détail des ressources encore basses est dans la deuxième passe, en haut de la page.</p>
 <h3>Ce qui n'a toujours pas d'usage obligatoire, et pourquoi</h3>
-<ul><li>Œuf et poisson cuit : ce sont des repas au choix. Les imposer obligerait chaque ville à avoir un poulailler ou une rive.</li>
-<li>Laine et chaume : ils servent seulement aux échanges, pour la même raison.</li>
+<ul><li>Œuf, poisson cuit et laine : ils servent aux échanges, au choix. Les imposer obligerait chaque ville à avoir un poulailler, une rive ou une bergerie.</li>
 <li>Outils, graines, râteau et pinceau : ils s'utilisent à la main, pas dans une recette.</li>
 <li>Pierre de lune, corail et les autres biens des planètes : ils viennent après la fusée.</li></ul>`;
 
 const temps = `<h2 id="temps">7. La base de temps, avant et après</h2>
+<p>Cette partie ne compte que le travail, âge par âge. Les durées prévues, avec le monument et ce qui passe d'un âge à l'autre, sont dans la deuxième passe.</p>
 <h3>Les mêmes 12 villes, recomptées avec les nouvelles règles</h3>
 <p>Je garde tout ce que les villes ont vraiment consommé, je change les prix et les recettes, et je recalcule le travail. ${C} à partir du ${M}.</p>
 ${paires("Minutes par âge", lignes.map((l) => [`Âge ${l.age}`, l.minutes, l.minutesApres]), "min")}
@@ -87,12 +88,12 @@ const suite = `<h2 id="suite">10. Ce qui devrait changer en jouant, et les risqu
 <li><strong>Les piquets se font à la table de pierre.</strong> Le travail est faible (moins d'un quart de poste à l'âge 4), mais le maire doit penser à le lancer : sinon les poutres attendent.</li>
 <li><strong>L'âge 7</strong> n'a été joué dans aucune des 12 parties : ses chiffres sont tous calculés.</li>
 <li><strong>Les échanges</strong> n'ont jamais eu lieu dans la tournée 15 : leurs effets sont des plafonds, pas des prévisions.</li>
-<li><strong>Les valeurs des avant-postes vont avec un changement du moteur</strong> (partie 9). Sans lui, un village plein rend jusqu'à 8 fois ce qu'on lui donne.</li></ul>
+<li><strong>Les valeurs des avant-postes vont avec un changement du moteur</strong> (partie 9). Sans lui, un village plein rend bien plus que prévu, voir partie 9.</li></ul>
 <h3>Ce que j'ai supposé ${S}</h3>
 <ul><li>La moitié des réserves dormantes peut payer les nouveaux usages.</li><li>La moitié de la sciure en trop est brûlée à la place du charbon, contre 31 % mesurés avec les seuls fours à briques.</li><li>Une route d'échange est ouverte pendant 60 % de l'âge.</li><li>Un train roule à 5 cases par seconde et s'arrête 20 secondes.</li></ul>
 <h3>Contrôles passés ${C}</h3>
 <ul><li>Contrôle des règles : aucun problème. Analyse des règles : 0 erreur, et les 2 mêmes remarques qu'aujourd'hui.</li><li>Aucune recette ne tourne en rond, et aucun bien n'est demandé avant de pouvoir être fait.</li><li>Chaque recherche peut être payée avant d'être faite.</li></ul>
 <h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>propositions/regles/</code>. Le script <code>appliquer.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges, une fois le bonus des villages corrigé dans le moteur.</p>`;
 
-Deno.writeTextFileSync(`${ICI}rapport.html`, page("Équilibre des ressources", [resume, verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
+Deno.writeTextFileSync(`${ICI}rapport.html`, page("Équilibre des ressources", [resume, passe2(), verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
 console.log(`rapport.html : ${n0(min[0])} -> ${n0(min[1])} min ; graphe ${T[0].predicted} -> ${T[1].predicted} ; objets ${n0(part(utile[0], faits[0]))} -> ${n0(part(utile[1], faits[1]))} %`);

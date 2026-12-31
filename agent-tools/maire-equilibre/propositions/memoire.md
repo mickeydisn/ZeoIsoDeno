@@ -18,13 +18,24 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
    plus un, car ces objets dorment en stock). Exception : ce qui ouvre la science d'un âge ne peut pas encore la demander.
 3. Bois de l'âge 4 : non baissé en soi ; ce sont les poutres (planches, clous) qui sont allégées, et le moulin à sciure prend du bois.
 4. Deux bases de temps : les 12 villes recomptées (`lib/rejeu.ts`, 497 -> 493 min, âges 2 à 6) et le graphe complet (595 -> 622 min).
-5. Échanges : valeur rendue = travail apporté + temps du marchand, plafond 1,4 à tous les âges ; marchands : 30 % au plus de l'usage d'un
-   bien à l'ouverture, 50 % visés pour un village plein ; 2 marchands par route, 4 par comptoir, arrêt de 20 s. La pile de 60 reste le frein.
-   Corrigé le 2026-12-31 : le moteur multiplie ce qui est donné par rang (1 à 4) x 1,5 (Métiers), oublié au premier calcul (`rangs.ts`,
-   `lib/bonus.ts`). Proposé, à faire dans `libs/` par le propriétaire : +10 % par rang, +10 % Métiers, arrondi vers le bas. Au plus 2,1.
-   Un village n'est compté plein (rang 3 et 4) qu'un âge après son ouverture : il faut 8 groupes, à 4 minutes d'écart.
+5. Échanges (deuxième passe) : un voyage rend 1,4 fois le travail apporté, plus le temps du marchand, plafond 1,5 au départ, 2,25 au plus haut ;
+   1 marchand par route, 2 par comptoir, arrêt de 10 s, un avant-poste grandit dès l'âge 4. Un avant-poste n'échange que des biens de son âge
+   ou d'avant (règle du moteur, commit 816d18300). La nourriture dans une partie des échanges seulement, celle qui sert peu ; le reste prend ce qui dort.
+   Bonus à changer dans `libs/` par le propriétaire (`rangs.ts`, `lib/bonus.ts`) : +10 % par rang, +10 % Métiers, arrondi vers le bas.
 6. Suppositions (à confirmer par une tournée) : moitié des réserves dormantes utilisable, moitié de la sciure libre brûlée (31 % mesurés),
    route ouverte 60 % de l'âge, âge 7 au rythme de l'âge 6.
+
+## Deuxième passe : durée des âges, biens délaissés, échanges (2026-12-31)
+- Demande : âges 2 à 7 de durée proche, biens peu utilisés, échanges utiles mais jamais obligatoires ; sans échange, 10 à 20 % de temps en plus.
+- Ce qui fait durer un âge : l'ouverture de la dernière chaîne que son monument demande, bien plus que la quantité (`oeuvres.ts`). Âge 2 :
+  goudron et fer vers 120 min. Changer la quantité de science seule ne change presque rien.
+- Un monument est payé par ses étapes seulement ; le premier graphe comptait aussi le prix du bâtiment (corrigé dans `lib/graphe.ts`).
+- `durees.ts` : moyenne de deux calculs (travail, monument). Sans échange, âges 2 à 7 à 10 % de leur moyenne au plus (35 % aujourd'hui). L'âge 1 reste court.
+- `gains.ts` : une ville garde 2 à 5 routes selon l'âge (supposé), sans train ; sans échange, +10,5 %. L'erreur des calculs est de 7 à 14 %.
+- `controle.ts` refait tous les prix sans aucun avant-poste : tous payables.
+- Une recherche ne peut demander que des biens garantis par ses parents : batterie, conserve et traverse vont dans les pièces, étapes et ateliers.
+- Beaucoup de biens dorment à cause des réserves du maire (60 à 150 pièces de chaque) : aucun prix ne corrige cela. Non touché.
+- `donnees/premiere.json` garde les chiffres de la première proposition, pour comparer.
 
 ## État
 Fini le 2026-12-31. `appliquer.ts --ecrire` n'a jamais été lancé : c'est au propriétaire de décider. Page non regardée dans un navigateur.

@@ -83,7 +83,10 @@ Order: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then
 | `comparer.ts` | the games of the round counted again with the new rules | `propositions/comparer.ts` | works |
 | `echanges.ts` | the most each exchange can bring | `propositions/echanges.ts [--label=avant]` | works |
 | `rangs.ts` | value and share of each exchange at every size, rank and choice of its village | `propositions/rangs.ts` | works |
-| `controle.ts` | goods reachable, used, no loop, researches payable | `propositions/controle.ts` | works |
+| `oeuvres.ts` | when the goods of each great work are ready, today and with the new stages | `propositions/oeuvres.ts` | works |
+| `durees.ts` | length of each age, from `comparer`, `oeuvres` and `temps` | `propositions/durees.ts` | works |
+| `gains.ts` | length of each age with and without trade | `propositions/gains.ts` | works |
+| `controle.ts` | goods reachable, used, no loop, researches payable, every price payable without trade | `propositions/controle.ts` | works |
 | `rapport.ts` | writes `rapport.html` | `propositions/rapport.ts` | works |
 
 ## Notes

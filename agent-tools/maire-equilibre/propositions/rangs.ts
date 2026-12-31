@@ -8,7 +8,7 @@ import { ACTUELLES, ICI, reglesDe } from "./lib/regles.ts";
 import { bilan } from "./lib/rejeu.ts";
 import { valeursDe } from "./lib/valeurs.ts";
 import { ecrire } from "./lib/villes.ts";
-import { MARCHANDS, OUVERT, plein, TRAIN_QUAI, TRAIN_VITESSE, trajet, usage } from "./proposer/villages.ts";
+import { MARCHANDS, OUVERT, plein, SEJOUR, TRAIN_QUAI, TRAIN_VITESSE, trajet, usage } from "./proposer/villages.ts";
 import { STORE_STACK } from "../../../libs/engine/game/goods/stacks.ts";
 
 const actuelles = await reglesDe(ACTUELLES), neuves = await reglesDe(`${ICI}regles/`), b = bilan(), r2 = (n: number) => Math.round(100 * n) / 100;
@@ -20,9 +20,9 @@ const CAS: { cas: string; rules: typeof neuves; regle: Regle; equipe: number }[]
 const sortie = CAS.map(({ cas, rules, regle, equipe }) => {
   const lignes = rules.neighbours!.flatMap((v) => v.exchanges.flatMap((x) => ETATS.filter((e) => e.taille >= (x.size ?? 1)).map((e) => {
     // a village grows from age 3; its goods are weighed at the age it opens, and at every age after for the worst case
-    const debut = e.rang > 2 ? Math.max(v.age, plein(v.age)) : Math.max(v.age, e.taille > 1 ? 3 : 1), age = Math.min(6, Math.max(2, debut)), secondes = b.ages[age].minutes * OUVERT * 60;
+    const debut = e.rang > 2 ? Math.max(v.age, plein(v.age)) : Math.max(v.age, e.taille > 1 ? rules.settings.trade!.growFrom : 1), age = Math.min(6, Math.max(2, debut)), secondes = b.ages[age].minutes * OUVERT * 60;
     const nb = v.exchanges.filter((y) => (y.size ?? 1) <= e.taille).length, d = v.distance as [number, number], val = valeursDe(rules, Math.max(2, debut)), prix = val(x.give.id) / val(x.want.id);
-    const arret = regle === "moteur" && rules === actuelles ? trajet(rules, d) - 20 + rules.settings.trade!.stay : trajet(rules, d);
+    const arret = regle === "moteur" && rules === actuelles ? trajet(rules, d) - SEJOUR + rules.settings.trade!.stay : trajet(rules, d);
     const m = voyage(regle, x, e), t = quai(regle, x, e), tours = equipe * secondes / trajetDe(arret, e) / nb, use = usage(debut, x.give.id);
     const trains = secondes / ((d[0] + d[1]) * 32 / TRAIN_VITESSE + TRAIN_QUAI) / nb;
     const ages = Array.from({ length: 8 - Math.max(2, debut) }, (_, i) => Math.max(2, debut) + i).map((a) => valeursDe(rules, a)).map((w) => w(x.give.id) / w(x.want.id)).filter(Number.isFinite);
