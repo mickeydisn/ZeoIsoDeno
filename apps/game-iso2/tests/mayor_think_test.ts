@@ -1,11 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
-import { joinPart, partsOf } from "../../../../iso-game/page/mayorPlans.ts";
-import { playRules } from "../../../server/play/playRules.ts";
-import { generate } from "../../../server/play/generate.ts";
-import { realWorld } from "../../../server/play/world.ts";
-import { Thinker } from "../mayor/think.ts";
-import { newGame, reduce } from "../state.ts";
-import type { GameState } from "../types.ts";
+import { joinPart, partsOf } from "../../../iso-game/page/mayorPlans.ts";
+import { playRules } from "../../../libs/server/play/playRules.ts";
+import { generate } from "../../../libs/server/play/generate.ts";
+import { realWorld } from "../../../libs/server/play/world.ts";
+import { Thinker } from "../../../libs/engine/game/mayor/think.ts";
+import { newGame, reduce } from "../../../libs/engine/game/state.ts";
+import type { GameState } from "../../../libs/engine/game/types.ts";
 
 Deno.test("the thread of the mayor: what he rehearses is done in the game with no refusal", async () => {
   const rules = await playRules(), world = realWorld(rules), pos = { x: 0, y: 0 };

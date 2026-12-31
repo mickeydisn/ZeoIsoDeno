@@ -5,7 +5,7 @@
  * and throws when they differ (the proof of the test files).
  */
 import { ringPlaces, besidePlaces, cellPlaces } from "../sites/built.ts";
-import { centerOf, doorsAt, netsOf, newGraphIndex, type GraphIndex } from "./graph.ts";
+import { centerOf, doorsAt, netsOf, newGraphIndex, type GraphIndex } from "./network.ts";
 import { AROUND, blockedNow, COURT_HALF, grow, halfOf, idsOf, newField, newGrid, placeOf, placesOf, setWays, tileKey, type Grid, type WayEnv } from "./field.ts";
 import { isBelt } from "./roads.ts";
 import type { Placed, Point } from "../types.ts";

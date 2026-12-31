@@ -61,7 +61,7 @@
           "effort": "S",
           "detail": "Décidé le 23/12 : Onglets en haut, bande d'outils en bas, réglages flottants, dialogues. Le calcul vient de gameUi.",
           "where": [
-            "apps/game-iso2/web/js/menu/_archive/REVIEW-PROPOSAL.md"
+            "apps/game-iso2/web/js/page/menu/_archive/REVIEW-PROPOSAL.md"
           ]
         },
         {
@@ -837,7 +837,6 @@
           "detail": "3 × 3, 5 × 5, gens et trains qui passent à côté. Avec des images de test. Preuve : tests de visée et de bateau sous un pont ; images captures/iso2/render/depth.png.",
           "where": [
             "iso-game/render/spriteQueue.ts",
-            "apps/game-iso2/tests/canal_test.ts",
             "apps/game-iso2/tests/scene_test.ts"
           ]
         },
@@ -981,7 +980,7 @@
       "ideas": [],
       "nextStep": "Ajouter la molette et le glisser, puis pointer la case par calcul direct.",
       "where": [
-        "apps/game-iso2/web/js/main/keyboard.ts",
+        "apps/game-iso2/web/js/page/keyboard.ts",
         "libs/engine/iso/projector.ts"
       ],
       "tasks": [
@@ -1035,7 +1034,7 @@
           "effort": "S",
           "detail": "Reste : aucun zoom à deux doigts ni glissé d'un doigt sur la carte ; seul un pavé de marche existe.",
           "where": [
-            "apps/game-iso2/web/js/hud/touchPad.ts"
+            "apps/game-iso2/web/js/page/hud/touchPad.ts"
           ]
         }
       ]
@@ -1169,8 +1168,7 @@
           "effort": "S",
           "detail": "Preuve : ponts posés, franchis, bateau dessous (reunion16/extra.log).",
           "where": [
-            "apps/game-iso2/web/js/play/network/paths.ts",
-            "agent-tools/browser-trials/canal.ts"
+            "apps/game-iso2/web/js/play/network/paths.ts"
           ]
         },
         {
@@ -1444,9 +1442,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions. Reste : images partielles (refus, village) ; pas de planche pente, falaise, bord de l'eau, village dans les 4 sens.",
-          "where": [
-            "agent-tools/browser-trials/relief.ts"
-          ]
+          "where": []
         }
       ]
     },
@@ -1479,9 +1475,7 @@
           "state": "doing",
           "effort": "M",
           "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert. Reste : le viaduc relié, son train et ses mots sont sur la branche lot-gp-bateaux (6f13681a, cf592f4a), pas encore réunis.",
-          "where": [
-            "libs/engine/generator/voxelBuilding/placeable/iso/viaduct.ts"
-          ]
+          "where": []
         },
         {
           "id": "ponts",
@@ -1557,8 +1551,7 @@
           "effort": "M",
           "detail": "Le joueur choisit pont bas ou pont haut ; le prix et la place se voient avant. Preuve : posé à la souris, prix visible, bateau dessous (reunion16/extra.log).",
           "where": [
-            "libs/engine/game/tests/high_bridge_test.ts",
-            "agent-tools/browser-trials/canal.ts"
+            "libs/engine/game/tests/high_bridge_test.ts"
           ]
         },
         {
@@ -1578,10 +1571,7 @@
           "state": "done",
           "effort": "M",
           "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés. Preuve : à la souris, canal large de 3, Ctrl Z, Ctrl Y et remplir (essai/ouvrages.ts canal) ; le pont fantôme après remplissage est corrigé.",
-          "where": [
-            "libs/engine/game/water/canal.ts",
-            "libs/engine/game/tests/canal_test.ts"
-          ]
+          "where": []
         },
         {
           "id": "viaduc-relie",
@@ -1610,10 +1600,7 @@
           "state": "doing",
           "effort": "M",
           "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Fait : roseaux et écume posés sur les berges naturelles et les canaux (play/banks.ts, banks_test.ts, vus avec essai/banks.ts). Reste : pas d'ombre sous l'arche, pas d'écume au pied des piles.",
-          "where": [
-            "libs/engine/asset/isoLife/ways/canal.ts",
-            "apps/game-iso2/web/js/play/network/canals.ts"
-          ]
+          "where": []
         },
         {
           "id": "quetes-ponts",
@@ -1622,8 +1609,7 @@
           "effort": "M",
           "detail": "Un premier canal, puis un bateau qui passe sous un train. Preuve : quêtes m_canal et m_high_bridge, testées.",
           "where": [
-            "apps/game-iso2/web/js/play/land/isoRules.ts",
-            "apps/game-iso2/tests/water_quests_test.ts"
+            "apps/game-iso2/web/js/play/land/isoRules.ts"
           ]
         },
         {
@@ -1632,9 +1618,7 @@
           "state": "done",
           "effort": "M",
           "detail": "Demande du 24/12 : un vrai train dessus, des bateaux dessous, un gain quand un train passe, un texte clair. Preuve : essai/viaduct.ts, les trois étapes du chantier vues ; le bonus ne change pas les âges 7 et 8 (viaduct_pace_test.ts).",
-          "where": [
-            "libs/engine/generator/voxelBuilding/placeable/iso/viaduct.ts"
-          ]
+          "where": []
         }
       ]
     },
@@ -1698,8 +1682,7 @@
           "effort": "S",
           "detail": "Preuve : bateaux, barques, avion et robots porteurs dessinés (aucun dirigeable dans les règles).",
           "where": [
-            "apps/game-iso2/web/js/play/network/movers.ts",
-            "apps/game-iso2/tests/canal_test.ts"
+            "apps/game-iso2/web/js/play/network/movers.ts"
           ]
         },
         {
@@ -2031,9 +2014,9 @@
       ],
       "nextStep": "Faire l'onglet Bâtir avec ses catégories dans la bande du bas.",
       "where": [
-        "apps/game-iso2/web/js/menu/headMenu.ts",
-        "apps/game-iso2/web/js/menu/head",
-        "apps/game-iso2/web/js/menu/sections"
+        "apps/game-iso2/web/js/page/menu/headMenu.ts",
+        "apps/game-iso2/web/js/page/menu/head",
+        "apps/game-iso2/web/js/page/menu/sections"
       ],
       "tasks": [
         {
@@ -2064,9 +2047,7 @@
           "state": "done",
           "effort": "S",
           "detail": "Preuve : bande des chemins avec prix, longueur au tracé (captures/iso2/ponts/07-bridge.png).",
-          "where": [
-            "apps/game-iso2/web/js/ui/strips/otherStrips.ts"
-          ]
+          "where": []
         },
         {
           "id": "reglages-flottants",
@@ -2116,8 +2097,8 @@
       "ideas": [],
       "nextStep": "Afficher la quête en cours et le jour avec le style des cartes de game-iso.",
       "where": [
-        "apps/game-iso2/web/js/hud",
-        "apps/game-iso2/web/js/menu/infoCard.ts"
+        "apps/game-iso2/web/js/page/hud",
+        "apps/game-iso2/web/js/page/menu/infoCard.ts"
       ],
       "tasks": [
         {
@@ -2177,7 +2158,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "apps/game-iso2/web/js/hud/minimap.ts"
+            "apps/game-iso2/web/js/page/hud/minimap.ts"
           ]
         },
         {
@@ -2221,7 +2202,7 @@
       "ideas": [],
       "nextStep": "Faire le dialogue Sac et fabrication avec la forme du dialogue de game-iso.",
       "where": [
-        "apps/game-iso2/web/js/menu/dialog.ts",
+        "apps/game-iso2/web/js/page/menu/dialog.ts",
         "libs/web/gameUi"
       ],
       "tasks": [
@@ -2232,9 +2213,9 @@
           "effort": "S",
           "detail": "Les écrans de gameUi se glissent dans le dialogue de game-iso. Preuve : dialogues iso et fenêtres gameUi dans la même forme.",
           "where": [
-            "apps/game-iso2/web/js/menu/dialog.ts",
-            "apps/game-iso2/web/js/ui/windows/frames.ts",
-            "apps/game-iso2/web/js/ui/windows/isoWindows.ts"
+            "apps/game-iso2/web/js/page/menu/dialog.ts",
+            "apps/game-iso2/web/js/ui/shell/frames.ts",
+            "apps/game-iso2/web/js/ui/shell/isoWindows.ts"
           ]
         },
         {
@@ -2244,7 +2225,7 @@
           "effort": "S",
           "detail": "Preuve : sac et fabrication.",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/bagDialog.ts",
+            "apps/game-iso2/web/js/ui/bag/bagDialog.ts",
             "apps/game-iso2/tests/ui_rules_test.ts"
           ]
         },
@@ -2255,7 +2236,7 @@
           "effort": "M",
           "detail": "Preuve : ouvriers, recette, réglages, améliorations.",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
+            "apps/game-iso2/web/js/ui/building/buildingDialog.ts",
             "apps/game-iso2/tests/ui_rules_test.ts"
           ]
         },
@@ -2266,7 +2247,7 @@
           "effort": "S",
           "detail": "Preuve : réserve, relais, limites, niveaux.",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
+            "apps/game-iso2/web/js/ui/building/buildingDialog.ts",
             "libs/web/gameUi/windows/machine.ts"
           ]
         },
@@ -2277,7 +2258,7 @@
           "effort": "S",
           "detail": "game-iso n'en ouvre qu'un. Preuve : deux dialogues, déplaçables ; tests de placement.",
           "where": [
-            "apps/game-iso2/web/js/ui/windows/place.ts",
+            "apps/game-iso2/web/js/ui/shell/place.ts",
             "apps/game-iso2/tests/ui_dialogs_test.ts"
           ]
         },
@@ -2313,7 +2294,7 @@
       "nextStep": "Afficher l'écran titre avec Continuer et Nouvelle partie.",
       "where": [
         "libs/web/gameUi/start",
-        "apps/game-iso2/web/js/hud/startPanel.ts"
+        "apps/game-iso2/web/js/page/hud/startPanel.ts"
       ],
       "tasks": [
         {
@@ -2443,9 +2424,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran. Reste : âge 1 joué à la souris (essai age1), mais le tuto entier avec ses flèches n'a pas été suivi du début à la fin ; blocage vu sur « Faire une corde ».",
-          "where": [
-            "agent-tools/browser-trials/age1.ts"
-          ]
+          "where": []
         },
         {
           "id": "preuve",
@@ -2495,9 +2474,7 @@
           "state": "done",
           "effort": "S",
           "detail": "Preuve : quêtes et journal ouverts à la souris (wire/b2-11).",
-          "where": [
-            "apps/game-iso2/web/js/ui/dialogs/questDialog.ts"
-          ]
+          "where": []
         },
         {
           "id": "livre",
@@ -2506,7 +2483,7 @@
           "effort": "S",
           "detail": "Preuve : Livre ouvert (menu/fenetres).",
           "where": [
-            "libs/web/gameUi/book/bookWindow.ts"
+            "libs/web/gameUi/book/bookPages.ts"
           ]
         },
         {
@@ -2560,9 +2537,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Reste : ateliers et réserves joués à la souris (âge 2) ; relais jamais joués.",
-          "where": [
-            "agent-tools/browser-trials/age2.ts"
-          ]
+          "where": []
         },
         {
           "id": "ponts",
@@ -2570,9 +2545,7 @@
           "state": "done",
           "effort": "S",
           "detail": "Preuve : pont posé et traversé à la souris (WIRE) ; essai canal.",
-          "where": [
-            "agent-tools/browser-trials/canal.ts"
-          ]
+          "where": []
         },
         {
           "id": "champs",
@@ -2580,9 +2553,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Reste : champ posé à la souris ; saisons et repas non vérifiés à l'image.",
-          "where": [
-            "agent-tools/browser-trials/age2.ts"
-          ]
+          "where": []
         },
         {
           "id": "animaux",
@@ -2611,9 +2582,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Reste : âge 2 atteint à la souris ; âge 3 pas atteint (wire/b2-11).",
-          "where": [
-            "agent-tools/browser-trials/age2.ts"
-          ]
+          "where": []
         }
       ]
     },
@@ -2794,9 +2763,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Reste : machines et pièces mobiles dessinées (posées par script), pas jouées.",
-          "where": [
-            "agent-tools/browser-trials/batiments.ts"
-          ]
+          "where": []
         },
         {
           "id": "quartiers",
@@ -2804,9 +2771,7 @@
           "state": "doing",
           "effort": "M",
           "detail": "Reste : immeubles et ville dessinés ; quartiers pas joués.",
-          "where": [
-            "agent-tools/browser-trials/city.ts"
-          ]
+          "where": []
         },
         {
           "id": "rues",
@@ -3055,7 +3020,7 @@
           "effort": "M",
           "detail": "Reste : styles pour doigt et pavé de marche ; pas de zoom ni glissé, jamais essayé sur tablette.",
           "where": [
-            "apps/game-iso2/web/js/hud/touchPad.ts"
+            "apps/game-iso2/web/js/page/hud/touchPad.ts"
           ]
         },
         {
@@ -3097,9 +3062,7 @@
       "state": "Au 24/12 : 1 faites, 2 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Donner à la page iso la même prise que la 3D et relancer l'essai des sauvegardes.",
-      "where": [
-        "agent-tools/browser-trials"
-      ],
+      "where": [],
       "tasks": [
         {
           "id": "prise",
@@ -3117,9 +3080,7 @@
           "state": "doing",
           "effort": "M",
           "detail": "Sauvegardes, fenêtres, routes, villages, trains. Reste : essais iso pour sauvegardes, fenêtres, routes, villages, trains ; ce ne sont pas les mêmes scripts que la 3D.",
-          "where": [
-            "agent-tools/browser-trials"
-          ]
+          "where": []
         },
         {
           "id": "cote-a-cote",
@@ -3127,9 +3088,7 @@
           "state": "doing",
           "effort": "S",
           "detail": "Reste : une seule image côte à côte (page/side_by_side.png), pas à chaque âge.",
-          "where": [
-            "agent-tools/browser-trials"
-          ]
+          "where": []
         },
         {
           "id": "meme-partie",
@@ -3191,9 +3150,7 @@
           "state": "doing",
           "effort": "M",
           "detail": "Pour chacun : ce qui marche, ce qui bloque, ce qui ennuie. Reste : seuls les âges 1 et 2 ont été joués à l'écran.",
-          "where": [
-            "agent-tools/browser-trials"
-          ]
+          "where": []
         },
         {
           "id": "liste-complete",
@@ -3211,9 +3168,7 @@
           "state": "todo",
           "effort": "M",
           "detail": "Reste : à faire après les dix âges.",
-          "where": [
-            "agent-tools/browser-trials"
-          ]
+          "where": []
         },
         {
           "id": "joueurs",

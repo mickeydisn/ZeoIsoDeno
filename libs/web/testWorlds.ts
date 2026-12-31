@@ -1,5 +1,5 @@
 /** What the two pages say of a test world (libs/server/play/testWorlds.ts). */
-import type { LandWorlds } from "../server/play/testWorlds.ts";
+import type { LandWorlds } from "../engine/core/testWorlds.ts";
 
 export const roundName = (l: LandWorlds) => `${l.round}${l.commit ? ` (${l.commit})` : ""}`;
 

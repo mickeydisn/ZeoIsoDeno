@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert";
 import { explore, lacking, nearest, patches, savedAtlas, without } from "../mayor/see/atlas.ts";
-import type { LandReader } from "../mayor/see/atlas_read.ts";
+import type { LandReader } from "../mayor/see/land.ts";
 import type { GameState, Rules } from "../types.ts";
 
 const rules = {

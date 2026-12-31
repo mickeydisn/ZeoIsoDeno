@@ -40,10 +40,10 @@ Deno.test("works: every piece of the rules is one of the layout and works as the
   // a block without a role is a trade; a court, a rest or a decor works for nobody
   for (const k of kinds.filter((k) => !k.way && !k.role)) assertEquals(k.gives?.work?.build, FAMILIES.craft4.own[k.target].work, k.id);
   assertEquals([works.age, works.grows!.max, works.grows!.reach, works.grows!.first], [4, 36, 21, "hall4"]);
-  // the trades of the ages before cost and wait as in their own building
+  // the trades of the ages before wait and work as in their own building (the price is the quarter's own)
   for (const k of kinds.filter((k) => !k.role && FAMILIES.craft4.own[k.id]?.age < 4)) {
     const own = def(`grow_craft${FAMILIES.craft4.own[k.id].age}`).grows!.kinds.find((q) => q.id === k.id.slice(0, -1))!;
-    assertEquals([k.cost, k.unlock, k.gives, k.name], [own.cost, own.unlock, own.gives, own.name], k.id);
+    assertEquals([k.unlock, k.gives, k.name], [own.unlock, own.gives, own.name], k.id);
   }
 });
 
@@ -116,5 +116,5 @@ Deno.test("works: the pieces wait for their research only", () => {
   assertEquals(["sand4", "salt4", "cone4", "steel4", "mill4", "hall4", "book4", "canteen4"].map(ask), [...Array(5).fill("grow_locked"), undefined, undefined, "grow_locked"]);
   t.s.unlocks.push("moulin_vent");
   assertEquals([ask("mill4"), ask("steel4")], [undefined, "grow_locked"]);
-  assertEquals(growCost(works.grows!, [{ kind: "mill4", n: 1 }], []), def("windmill").cost);
+  assertEquals(growCost(works.grows!, [{ kind: "mill4", n: 1 }], []), works.grows!.kinds.find((k) => k.id === "mill4")!.cost);
 });

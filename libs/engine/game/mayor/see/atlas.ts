@@ -6,7 +6,7 @@
  */
 import type { GameState, Point, Rules } from "../../types.ts";
 import { STREETS } from "../place/landConfig.ts";
-import type { LandReader } from "./atlas_read.ts";
+import type { LandReader } from "./land.ts";
 
 export interface Atlas {
   /** By thing: x, y, tiles, pieces, for each patch in turn. */

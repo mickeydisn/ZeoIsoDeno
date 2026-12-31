@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The thread of the mayor: a land of its own, the same as the page's, and the thinker (libs/engine/game/mayor/think.ts). */
 import { Thinker } from "@iso-engine/game/mayor/think.ts";
-import { worldOf } from "@iso-engine/game/mayor/see/world.ts";
+import { worldOf } from "@iso-engine/world/mayor/world.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { keptConfigs } from "@iso-engine/generator/building/keptConfigs.ts";

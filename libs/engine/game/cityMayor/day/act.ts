@@ -12,7 +12,7 @@ import { byNearness, middle, pathsNear } from "../plan/decide.ts";
 import { cityStamp } from "../plan/ground.ts";
 import { stepMayorDig } from "../chores/dig.ts";
 import { stepMayorGear } from "../chores/gear.ts";
-import { handsOf } from "../orders.ts";
+import { handsOf } from "../hands.ts";
 import { doorOf, hallOf, quartersOf, unitsIn } from "../hall.ts";
 import { TUNE } from "../tune.ts";
 import type { MayorOrder, MayorState, Section } from "../types.ts";

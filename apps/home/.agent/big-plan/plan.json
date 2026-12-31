@@ -2004,7 +2004,7 @@
       "ideas": [],
       "nextStep": "Rien : la section est finie.",
       "where": [
-        "apps/game-iso2/web/js/ui/dialogs/bagDialog.ts",
+        "apps/game-iso2/web/js/ui/bag/bagDialog.ts",
         "apps/game-iso2/web/js/ui/hud/stockModel.ts"
       ],
       "tasks": [
@@ -2021,7 +2021,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "apps/game-iso2/web/js/menu/dialogs"
+            "apps/game-iso2/web/js/page/menu/dialogs"
           ],
           "detail": "Preuve : une seule fenêtre : potions et objets du sac ; bag_test.ts."
         },
@@ -2136,7 +2136,7 @@
       "ideas": [],
       "nextStep": "Regarder le menu au doigt à l'écran.",
       "where": [
-        "apps/game-iso2/web/js/menu/_archive/REVIEW-PROPOSAL.md"
+        "apps/game-iso2/web/js/page/menu/_archive/REVIEW-PROPOSAL.md"
       ],
       "tasks": [
         {
@@ -2262,7 +2262,7 @@
       "ideas": [],
       "nextStep": "Regarder la page 2D à l'écran.",
       "where": [
-        "apps/game-iso2/web/js/menu/headMenu.ts"
+        "apps/game-iso2/web/js/page/menu/headMenu.ts"
       ],
       "tasks": [
         {
@@ -2271,7 +2271,7 @@
           "state": "done",
           "effort": "M",
           "where": [
-            "apps/game-iso2/web/js/menu/headMenu.ts"
+            "apps/game-iso2/web/js/page/menu/headMenu.ts"
           ],
           "detail": "Preuve : headMenu.ts découpé, menuState_test.ts."
         },
@@ -4171,8 +4171,7 @@
       ],
       "nextStep": "Voir la pêche et le port à l'écran.",
       "where": [
-        "libs/engine/game/water/waterway.ts",
-        "libs/engine/game/water/sailing.ts"
+        "libs/engine/game/water/waterway.ts"
       ],
       "tasks": [
         {

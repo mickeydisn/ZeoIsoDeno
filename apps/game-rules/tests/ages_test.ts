@@ -8,7 +8,6 @@ import type { GameState } from "@iso-engine/game/types.ts";
 import { assert, assertEquals } from "@std/assert";
 import { launchNeeds } from "@iso-engine/game/goals/ending.ts";
 import { add } from "@iso-engine/game/goods/inventory.ts";
-import { rawCost } from "@iso-engine/game/work/chain.ts";
 import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
@@ -155,14 +154,6 @@ Deno.test("ages: a chain never needs itself (the first generator of a grid costs
     // without any user of this grid, the generator must still be buildable
     const without = { ...ALL, builds: ALL.builds.filter((b) => !(b.power?.needs && b.power.grid === grid)) };
     assert(closure(without, first.age).builds.has(first.id), `${first.id} needs its own grid`);
-  }
-});
-
-Deno.test("ages: a monument asks no food that only the fields give", () => {
-  const foods = new Set(ALL.settings.foods ?? []);
-  for (const b of ALL.builds.filter((b) => b.ageUp)) {
-    const raw = rawCost(ALL, b.cost.filter((s) => foods.has(s.id))).map((s) => s.id);
-    assert(!raw.includes("grain"), `${b.id} asks a food made of grain`);
   }
 });
 

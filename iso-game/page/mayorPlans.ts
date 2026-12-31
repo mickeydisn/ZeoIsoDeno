@@ -2,7 +2,7 @@
  * The mayor on the page: the game is copied to his thread piece by piece at each picture, and what he rehearsed there is
  * done in the game at its times (libs/engine/game/mayor/think.ts). Nothing is done while he has nothing to see to.
  */
-import { handsOf } from "@iso-engine/game/cityMayor/orders.ts";
+import { handsOf } from "@iso-engine/game/cityMayor/hands.ts";
 import { AIDE } from "@iso-engine/game/cityMayor/types.ts";
 import type { Thought, Timed } from "@iso-engine/game/mayor/think.ts";
 import type { Action, GameEvent, GameState, Point, Rules } from "@iso-engine/game/types.ts";

@@ -108,9 +108,9 @@ Deno.test("ressources : la liste des objets, bâtiments et recherches neufs", ()
   assertEquals(ids.slice(ids.indexOf("clay"), ids.indexOf("tar") + 1), ["clay", "brick", "cloth", "resin", "tar"]);
   const models = Object.fromEntries(["claypit", "kiln", "flaxpicker", "loom", "resintap", "tarpit"].map((id) => [id, R.builds.find((b) => b.id === id)!.building]));
   assertEquals(models, { claypit: "glaisiere", kiln: "four_briques", flaxpicker: "cueilleur_lin", loom: "metier_tisser", resintap: "resinier", tarpit: "fosse_goudron" });
-  // le bas fourneau veut 10 briques ; la brouette se paie en fioles (20 de sève, 10 de suie), plus en toile
+  // le bas fourneau veut 10 briques ; la brouette se paie en fioles et un panier, plus en toile
   assert(R.builds.find((b) => b.id === "smelter_iron")!.cost.some((c) => c.id === "brick" && c.n === 10));
-  assertEquals(R.unlocks.find((u) => u.id === "brouette")!.cost, [{ id: "bark", n: 20 }, { id: "soot", n: 10 }]);
+  assertEquals(R.unlocks.find((u) => u.id === "brouette")!.cost, [{ id: "bark", n: 10 }, { id: "soot", n: 3 }, { id: "tablet", n: 3 }, { id: "basket", n: 1 }]);
   // les bâtiments neufs sont de l'âge 2 : l'âge 3 n'existe pas
   for (const id of Object.keys(models)) assertEquals(R.builds.find((b) => b.id === id)!.age, id === "flaxpicker" ? 1 : 2);
 });

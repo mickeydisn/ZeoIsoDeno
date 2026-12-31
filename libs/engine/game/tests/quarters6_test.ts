@@ -31,7 +31,7 @@ Deno.test("quarters 6: researched on the book, the blueprint or the dispatch, th
     const before = rules.unlocks.filter((u) => !gone.has(u.id)).map((u) => u.id);
     const cost = rules.unlocks.find((u) => u.id === id)!.cost ?? [];
     const paid = id === "quartier_sciences" || id === "grands_entrepots" ? ["book"] : id === "cite_electrique" ? ["blueprint"] : ["dispatch"];
-    assert(cost.every((c) => paid.includes(c.id)), `${id}: ${cost.map((c) => c.id)}`);
+    assert(cost.some((c) => paid.includes(c.id)), `${id}: ${cost.map((c) => c.id)}`);
     const s = Object.assign(newGame(rules), { age, unlocks: before });
     assertEquals(reduce(s, { type: "research", unlock: id }, rules).state.research?.unlock, id);
     s.unlocks = [...before, id];

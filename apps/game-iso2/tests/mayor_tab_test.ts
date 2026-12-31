@@ -48,7 +48,7 @@ Deno.test("each order waiting has a cross with its name, and it takes back that 
 
 Deno.test("no mayor: the head and the mayors to choose, no order nor pylon; alone: a mark for each quarter of the city", () => {
   const off = setup("off");
-  assertEquals(off.draw().filter((e) => e.tag === "button").map((e) => e.dataset.k), ["mayor:off", "mayor:aide", "mayor:builder"]);
+  assertEquals(off.draw().filter((e) => e.tag === "button").map((e) => e.dataset.k), ["mayor:off", "mayor:aide", "mayor:builder", "mayor:direct"]);
   off.click(off.key("builder")!);
   assertEquals(off.sent, [{ type: "mayor", config: "builder", mode: "orders" }]);
   const auto = setup("auto");

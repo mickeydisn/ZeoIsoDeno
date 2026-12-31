@@ -75,7 +75,7 @@ const spoken = (t: string): boolean => {
 const FRENCH = /\b(le|la|les|un|une|des|du|de|et|ou|à|au|en|pas|ton|ta|tes|est|pour|sur|dans|par)\b/;
 
 /** Where the words for the player are: the shared interface and this app (the engine, the sounds and the ids of the tabs speak to a developer). */
-const SPEAKS = /^(libs\/web\/gameUi\/(?!sound\/)|apps\/game-iso2\/web\/js\/(?!menu\/head\/state\.ts))/;
+const SPEAKS = /^(libs\/web\/gameUi\/(?!sound\/)|apps\/game-iso2\/web\/js\/(?!page\/menu\/head\/state\.ts))/;
 /** Shared windows that keep an emoji for the 3D page: `IsoWindows` takes it off when it shows them. */
 const STRIPPED = new Set<string>();
 

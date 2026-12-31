@@ -8,10 +8,8 @@ import { buildOf } from "../rules/lookup.ts";
 import { answered } from "./day/act.ts";
 import { hallOf, quarterBuilds } from "./hall.ts";
 import { TUNE } from "./tune.ts";
+import { handsOf } from "./hands.ts";
 import { AIDE, type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
-
-/** Who the mayor of this game is: with "own", his own body and free works; with "player", the player's character. */
-export const handsOf = (m: MayorState | undefined, rules: Ctx["rules"]): "own" | "player" => rules.settings.mayors?.[m?.config ?? AIDE]?.hands ?? "own";
 
 /** What he was doing stops there: what is laid and built stays. */
 function leave(c: Ctx, m: MayorState): void {

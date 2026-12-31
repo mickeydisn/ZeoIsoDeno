@@ -4,7 +4,7 @@ import { loadHabits } from "../mayor/know/habits.ts";
 import { roadWorkOf } from "../roads/works.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
 import type { GameState, Placed, Point, Rules } from "../types.ts";
-import { handsOf } from "./orders.ts";
+import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { TUNE } from "./tune.ts";
 import { AIDE, type Job, type MayorMode, type MayorOrder, type Phase, type Section } from "./types.ts";

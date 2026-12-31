@@ -19,7 +19,7 @@ export const STEPS: { mark: string; title: string; text: string }[] = [
   { mark: "studies.research()", title: "Rechercher", text: "Il choisit la recherche en cours et lui porte ses fioles." },
   { mark: "upkeep.connect()", title: "Relier", text: "Ce qui est resté à l'écart reçoit un chemin." },
   { mark: "upkeep.restart()", title: "Reprendre un quartier", text: "Un quartier étouffé est démonté et reposé ailleurs." },
-  { mark: "upkeep.commerce()", title: "Commercer", text: "Il envoie des habitants aux villages et tient les boutiques de la rue." },
+  { mark: "this.villages.tend()", title: "Commercer", text: "Il envoie des habitants aux villages et passe les commandes aux avant-postes." },
   { mark: "carrierWish", title: "Équiper les porteurs", text: "Il achète aux porteurs ce qui les fait aller plus vite." },
   { mark: "upkeep.pave()", title: "Paver", text: "Il améliore les chemins." },
   { mark: "arbiter.round(true)", title: "Choisir et ordonner", text: "Il pèse tous ses souhaits et donne les ordres qui ne demandent pas de marcher (au plus un tour toutes les 20 secondes)." },
@@ -75,6 +75,7 @@ export const LEVERS: Record<string, string> = {
   shortcuts: "Raccourcis entre les quartiers",
   stores: "Réserves et halles",
   trains: "Lignes de train",
+  villages: "Les avant-postes : commercer quand cela coûte moins que de produire en ville",
   ways: "Les moyens pour chaque cause d'un manque",
 };
 

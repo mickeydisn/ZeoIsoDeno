@@ -10,7 +10,7 @@ Deno.test("what the rules can show is looked for in the sheets; without its shee
   const { required } = ruleAssets(reads.rules as never, new Map(Object.entries((await readBuildings()).configs)), (s) => s);
   assert(required.size > 500);
   const before = new Set(missingAssets(required, reads.sheets, sheets).map((m) => m.key));
-  const without = missingAssets(required, reads.sheets.filter((g) => g.group !== "Single_gare"), sheets).filter((m) => !before.has(m.key));
-  assertEquals(without.map((m) => m.key), ["bld_gare"]);
+  const without = missingAssets(required, reads.sheets.filter((g) => g.group !== "Single_antenne"), sheets).filter((m) => !before.has(m.key));
+  assertEquals(without.map((m) => m.key), ["bld_antenne", "stage_antenne_1", "stage_antenne_2", "stage_antenne_3", "stage_antenne_4"]);
   assert(without[0].from[0].startsWith("builds"));
 });

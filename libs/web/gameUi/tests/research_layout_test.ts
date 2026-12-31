@@ -236,7 +236,8 @@ Deno.test("no two tiles of a card mean the same thing", () => {
   for (const u of rules.unlocks) meet(`${card(u.id)}:${u.name.replace(/^(Le |La |Les |L'|L’)/, "").toLowerCase()}`, u.id);
   // two alike in one quarter are two pieces of it, told by their names
   for (const p of pieces.filter((x) => !isYard(x.kind))) {
-    meet(`${card(p.id)}:${p.kind.name.toLowerCase()}`, p.id);
+    // a name shared by two quarters for two buildings (lamps of another colour) is two things
+    meet(`${card(p.id)}:${p.kind.name.toLowerCase()}:${p.kind.gives?.work?.build ?? ""}`, p.id);
     for (const u of rules.unlocks.filter((x) => card(x.id) === card(p.id) && !quarterBuild(rules, x) && !isMonument(rules, x))) {
       const same = rules.builds.find((b) => u.effects.builds?.includes(b.id) && isThing(p.kind, b));
       // a research stands for one piece: another one working the same, of another name, is another thing

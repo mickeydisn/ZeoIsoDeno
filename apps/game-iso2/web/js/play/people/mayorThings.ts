@@ -3,7 +3,7 @@
  * stakes of the street he lays and the big pylon that draws the city. Pictures of the game only.
  */
 import type { SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
-import { handsOf } from "../../../../../../libs/engine/game/cityMayor/orders.ts";
+import { handsOf } from "../../../../../../libs/engine/game/cityMayor/hands.ts";
 import { doorOf, hallOf } from "../../../../../../libs/engine/game/cityMayor/hall.ts";
 import { stakesOf } from "../../../../../../libs/engine/game/cityMayor/say.ts";
 import type { Citizen, GameState, Rules } from "../../../../../../libs/engine/game/types.ts";

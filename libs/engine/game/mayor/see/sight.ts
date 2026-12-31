@@ -1,6 +1,6 @@
 /** What the hands of the mayor see of the map (hands.ts): the ground and the plants round the city, whoever holds the map. */
 import type { Point, WorldView } from "../../types.ts";
-import type { LandReader } from "./atlas_read.ts";
+import type { LandReader } from "./land.ts";
 
 export interface Plant extends Point {
   sheet: string;

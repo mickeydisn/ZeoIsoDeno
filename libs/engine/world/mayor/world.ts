@@ -2,15 +2,16 @@
  * The world of a mayor who has no page: the map of the game (its config, read by the caller) generated again. The square around the start is generated once (about 5 s) and answers the questions of the
  * rules the way the page does (gameView.ts, works.ts): plants, ore amounts, water, ground to build on.
  */
-import { compileMap } from "../../../generator/map/terrain/compile.ts";
-import { generateRegion } from "../../../generator/map/generate.ts";
-import { oreAmountAt } from "../../../generator/map/terrain/tiles.ts";
-import type { MapConf } from "../../../generator/map/types.ts";
-import { tileKey } from "../../roads/field.ts";
-import { growShape, growStamp } from "../../quarters/ground.ts";
-import { EDGE, kindsOf, landReader } from "./atlas_read.ts";
-import type { Plant, Sight } from "./sight.ts";
-import type { GameState, Rules } from "../../types.ts";
+import { compileMap } from "../../generator/map/terrain/compile.ts";
+import { generateRegion } from "../../generator/map/generate.ts";
+import { oreAmountAt } from "../../generator/map/terrain/tiles.ts";
+import type { MapConf } from "../../generator/map/types.ts";
+import { tileKey } from "../../game/roads/field.ts";
+import { growShape, growStamp } from "../../game/quarters/ground.ts";
+import { EDGE } from "../../game/mayor/see/land.ts";
+import { kindsOf, landReader } from "./landReader.ts";
+import type { Plant, Sight } from "../../game/mayor/see/sight.ts";
+import type { GameState, Rules } from "../../game/types.ts";
 
 export interface RobotWorld extends Sight {
   /** How many plants give `item` within `r` tiles (all of them, taken or not). */

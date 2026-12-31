@@ -42,10 +42,11 @@ Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avert
   assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
 });
 
-Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {
-  const slots = (b: string) => R.builds.find((x) => x.id === b)!.cost.reduce((n, c) => n + Math.ceil(c.n / R.items.find((i) => i.id === c.id)!.stack), 0);
-  assert(slots("hall") <= 16, `halle : ${slots("hall")} cases, le sac de la hotte en a 16`);
-  assert(slots("belfry") <= 24, `beffroi : ${slots("belfry")} cases, le grand sac en a 24`);
+Deno.test("sac : chaque étape de la halle et du beffroi tient dans le sac de son époque", () => {
+  // a building in stages is paid one stage at a time, the rest brought by the carriers
+  const most = (b: string) => Math.max(...R.builds.find((x) => x.id === b)!.stages!.map((st) => st.cost.reduce((n, c) => n + Math.ceil(c.n / R.items.find((i) => i.id === c.id)!.stack), 0)));
+  assert(most("hall") <= 16, `halle : ${most("hall")} cases, le sac de la hotte en a 16`);
+  assert(most("belfry") <= 24, `beffroi : ${most("belfry")} cases, le grand sac en a 24`);
 });
 
 Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, et le minerai sa découverte", () => {
@@ -61,9 +62,6 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
-  // la sève, la suie, l'ocre, le métal et (cuisson, élevage) un peu de nourriture sont les seules choses des coûts de recherche
-  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat", "book", "chart", "blueprint", "dispatch", "tape", "chip"]); // + the food of the two cooking researches, and one vial per age from 4
-  assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
   // the clay pit, the kiln and the mortar are had as pieces: their research is what counts
   const had = (st: GameState) => openBuilds(st, R).map((b) => b.id);

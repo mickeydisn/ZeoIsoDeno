@@ -2,7 +2,7 @@
  * The mayor in a thread of its own: it is given the game, rehearses on it what he does next, and tells the actions with
  * the game seconds they come after. A mayor with his own hands only answers the question of the rules. Pure.
  */
-import { handsOf } from "../cityMayor/orders.ts";
+import { handsOf } from "../cityMayor/hands.ts";
 import { choose } from "../cityMayor/plan/decide.ts";
 import { cityNow } from "../cityMayor/plan/ground.ts";
 import { AIDE } from "../cityMayor/types.ts";

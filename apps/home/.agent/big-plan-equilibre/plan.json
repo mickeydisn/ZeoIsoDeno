@@ -303,13 +303,13 @@
       "ideas": [],
       "nextStep": "Une seule maquette pour les trois fenêtres.",
       "where": [
-        "apps/game-iso2/web/js/ui/dialogs/growDialog.ts",
-        "apps/game-iso2/web/js/ui/dialogs/growImprove.ts",
-        "apps/game-iso2/web/js/ui/dialogs/growView.ts",
-        "apps/game-iso2/web/js/ui/dialogs/growRows.ts",
-        "apps/game-iso2/web/js/ui/dialogs/growFoot.ts",
-        "apps/game-iso2/web/js/ui/dialogs/siteView.ts",
-        "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
+        "apps/game-iso2/web/js/ui/quarter/growDialog.ts",
+        "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
+        "apps/game-iso2/web/js/ui/quarter/growView.ts",
+        "apps/game-iso2/web/js/ui/quarter/growRows.ts",
+        "apps/game-iso2/web/js/ui/quarter/growFoot.ts",
+        "apps/game-iso2/web/js/ui/building/siteView.ts",
+        "apps/game-iso2/web/js/ui/building/buildingDialog.ts",
         "libs/web/gameUi/research/ageModel.ts",
         "libs/web/gameUi/research/ageProgress.ts",
         "libs/web/gameUi/windows/choiceCard.ts"
@@ -322,8 +322,8 @@
           "detail": "La fenêtre du quartier, l’onglet Monument et le panneau de choix sur la même page.",
           "effort": "M",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/growImprove.ts",
-            "apps/game-iso2/web/js/ui/dialogs/siteView.ts",
+            "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
+            "apps/game-iso2/web/js/ui/building/siteView.ts",
             "libs/web/gameUi/windows/choiceCard.ts"
           ]
         },
@@ -334,12 +334,12 @@
           "detail": "Trois compteurs : places, bonus, décor. Les branches prises et possibles. Cartes triées par rôle, avec leurs nouveaux gains et ce qu’on perd en démolissant. La raison exacte d’une carte fermée. Commande par lots.",
           "effort": "L",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/growImprove.ts",
+            "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
             "libs/web/gameUi/kit/pieces.ts",
-            "apps/game-iso2/web/js/ui/dialogs/growView.ts",
+            "apps/game-iso2/web/js/ui/quarter/growView.ts",
             "libs/web/gameUi/build/gains.ts",
-            "apps/game-iso2/web/js/ui/dialogs/growOrder.ts",
-            "apps/game-iso2/web/js/ui/dialogs/growFoot.ts"
+            "apps/game-iso2/web/js/ui/quarter/growOrder.ts",
+            "apps/game-iso2/web/js/ui/quarter/growFoot.ts"
           ]
         },
         {
@@ -349,11 +349,10 @@
           "detail": "Ateliers : la vitesse, sa raison, et « Cet atelier ne suit plus » avec un bouton. Habitants : les manques et la perte en %. Filtres et Inventaire : seulement ce que la réserve accepte.",
           "effort": "M",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/growRows.ts",
-            "apps/game-iso2/web/js/ui/dialogs/recipeLine.ts",
-            "apps/game-iso2/web/js/ui/dialogs/homeTab.ts",
-            "apps/game-iso2/web/js/ui/dialogs/filtersTab.ts",
-            "apps/game-iso2/web/js/ui/dialogs/inventoryTab.ts",
+            "apps/game-iso2/web/js/ui/quarter/growRows.ts",
+            "apps/game-iso2/web/js/ui/quarter/recipeLine.ts",
+            "apps/game-iso2/web/js/ui/quarter/homeTab.ts",
+            "apps/game-iso2/web/js/ui/quarter/inventoryTab.ts",
             "libs/web/gameUi/messages/alerts.ts",
             "apps/game-iso2/web/js/ui/hud/alertsBlock.ts"
           ]
@@ -365,8 +364,8 @@
           "detail": "Reprendre l’écran de chantier dans un onglet du quartier du savoir : habitants demandés, familles et recherches données. Le panneau « âge suivant » suit l’étape en cours, « Poser le monument » ouvre le bon quartier, l’arbre dit quelle étape ouvre une recherche, un bandeau annonce chaque étape finie.",
           "effort": "L",
           "where": [
-            "apps/game-iso2/web/js/ui/dialogs/growDialog.ts",
-            "apps/game-iso2/web/js/ui/dialogs/siteView.ts",
+            "apps/game-iso2/web/js/ui/quarter/growDialog.ts",
+            "apps/game-iso2/web/js/ui/building/siteView.ts",
             "libs/web/gameUi/research/ageModel.ts",
             "libs/web/gameUi/research/ageProgress.ts",
             "libs/web/gameUi/research/window/researchWindow.ts",
@@ -393,7 +392,7 @@
           "where": [
             "apps/game-iso2/web/js/ui/strips/buildModel.ts",
             "apps/game-iso2/web/js/ui/strips/buildStrip.ts",
-            "apps/game-iso2/web/js/ui/dialogs/growDialog.ts"
+            "apps/game-iso2/web/js/ui/quarter/growDialog.ts"
           ]
         }
       ]

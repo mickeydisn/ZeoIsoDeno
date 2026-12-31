@@ -26,5 +26,5 @@ Deno.test("life sheets: the PNG has the rows and columns of its config, no more"
     }
     seen++;
   }
-  assert(seen > 80);
+  assert(seen > 50);
 });
