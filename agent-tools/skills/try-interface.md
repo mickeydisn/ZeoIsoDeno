@@ -37,7 +37,9 @@ Reads configs and `img/`. Pictures go to the folder you give (or `SHOTS`, defaul
 - `serveur.ts` reads the repo given as argument, not its own folder.
 - Trials use the real mouse: keep the window size they set. GPU flags follow the system.
 - `menus.ts` has 2 type errors: run with `--no-check`.
-- Stop the server and the browser before you end.
+- Always open the browser with `launchBrowser` (`agent-tools/browser-trials/browser.ts`), also from a scratch script: it closes
+  Chrome by itself when the script ends or is killed. Never start Chrome by hand: 23 forgotten ones once filled the memory.
+- Stop the server before you end.
 
 ## Hand back
 The `ok` / `BAD` lines, one picture path, page errors. Pictures stay outside the repo.
