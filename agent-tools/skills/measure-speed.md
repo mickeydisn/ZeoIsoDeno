@@ -19,7 +19,9 @@ without asking when the task is about speed. Every script uses `launchBrowser` o
 | `python3 agent-tools/display/stutter.py <out> <case>...` | late pictures and jolts of that walk |
 | `shaderText.ts`, `nightTables.ts` | a shader or night refactor changed nothing |
 
-`<save.json>`: a `.json` of `iso-saves/iso2/` (`ls`, take the age asked; read only, do not open it). `<out>`:
+`<save.json>`: a `.json` of `iso-saves/iso2/` (`ls`, take the age asked; read only, do not open it). Empty on
+31/12/2026: take `<round>/<town>/age<n>.json` of `agent-tools/mayor/games/runs/` and give it its land, code in `<round>/cartes.json`:
+`jq --arg w "bois-vallee-<code>" '.save |= ((if type=="string" then fromjson else . end) | .world.id=$w)' age3.json > <scratchpad>/age3.json`. `<out>`:
 always a folder outside the repo.
 
 ## Blocks shifting by 1 px while walking

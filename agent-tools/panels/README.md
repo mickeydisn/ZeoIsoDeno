@@ -17,6 +17,5 @@ How to use it and add a panel: [../skills/check-panels.md](../skills/check-panel
 | Command | Does |
 |---|---|
 | `D agent-tools/panels/trials/start.ts <port> <shots>` | title, walk, gather, path, save, load, night |
-| `D agent-tools/panels/trials/menus.ts desktop\|phone` | the menus of the **creation** mode, server on 8105 (helpers: `pages.ts`) |
 | `D agent-tools/panels/trials/sounds.ts <port> <shots> <save>` | every sound the page asks for |
 | `D agent-tools/panels/trial-page/server.ts [8129]` | the interface alone on a false land, without the game: `main.ts`, `title.ts`, `states.ts`, `fakeLand.ts` |

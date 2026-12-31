@@ -15,7 +15,6 @@ One picture unless more are asked. Exception: tasks about panels ([check-panels]
 |---|---|
 | `D agent-tools/shared/server.ts . [8105]` | server of game and editors; start it first |
 | `D agent-tools/panels/trials/start.ts <port> <shots>` | title, walk, gather, save, load |
-| `D agent-tools/panels/trials/menus.ts desktop` or `phone` | menus of the creation mode (server on 8105) |
 | `D agent-tools/panels/trials/sounds.ts <port> <shots> <save>` | sounds asked by the page |
 | `D agent-tools/display/kept.ts <port> <shots> <save>...` | a save by day, night, near, far, in the rain |
 | `D agent-tools/display/effects.ts <port> <shots> shots\|stress\|same <save>...` | visual effects |

@@ -680,7 +680,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "Scripts run by hand, most written by agents (agent-tools/README.md): nothing in the game or the editors imports them.",
         features: [
           { name: "Shared tools and pictures", what: "The browser, the trial server and the player with the mouse; building looks and sheets; every page opens (deno task pages).", where: ["agent-tools/shared/", "agent-tools/pictures/", "apps/home/essai/pages.ts"] },
-          { name: "Iso game 2 seen in a browser", what: "Every panel pictured and checked (panels), the start of a game, menus and sounds by hand (trials), speed and evenness of the drawing (display).", where: ["agent-tools/panels/", "agent-tools/panels/trials/", "agent-tools/display/"] },
+          { name: "Iso game 2 seen in a browser", what: "Every panel pictured and checked (panels), the start of a game and its sounds with the real mouse (trials), speed and evenness of the drawing (display).", where: ["agent-tools/panels/", "agent-tools/panels/trials/", "agent-tools/display/"] },
           { name: "One age at a time", what: "The robot plays one age from its kept game, in pieces: length, people without work, moments without anything new. `iso`: with the rules of Iso game 2.", where: ["agent-tools/mayor/play/ageRun.ts"] },
           { name: "Game balance", what: "Cost and minutes of each age; a robot that plays the whole game.", where: ["apps/game-rules/tools/balance.ts", "libs/server/play/playthrough.ts", "apps/game-rules/tools/robot/"] },
           { name: "Writers", what: "Icons cut from a sheet, map files and plants by biome, light masks, building recipes.", where: ["agent-tools/checks/", "agent-tools/pictures/", "apps/game-iso2/tools/", "apps/generator-building-graph/tools/"] },

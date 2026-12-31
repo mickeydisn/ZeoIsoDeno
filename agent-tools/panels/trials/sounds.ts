@@ -64,7 +64,7 @@ try {
     const taken = new Set([...Object.keys(s.paths), ...s.placed.flatMap((q) => q.cells.map((t) => t.x + "," + t.y))]);
     for (let r = 1; r < 30; r++) for (let a = 0; a < 40; a++) { const x = Math.floor(me.x + Math.cos(a / 40 * 6.283) * r), y = Math.floor(me.y + Math.sin(a / 40 * 6.283) * r);
       if (taken.has(x + "," + y) || l.wetTile(x, y) || l.plantAt(x, y)) continue;
-      const got = __jeu.act({ type: "path", tiles: [{ x, y }], on: true }).map((e) => e.type); if (got.includes("pathChanged")) return got; } return "none"; })()`));
+      const got = __jeu.act({ type: "path", tiles: [{ x, y }], on: true, kind: "earth" }).map((e) => e.type); if (got.includes("pathChanged")) return got; } return "none"; })()`));
   await wait(1000);
   await said("path laid");
   await reset();
@@ -107,17 +107,17 @@ try {
   console.log("music notes or pieces asked so far", await p.ask("__heard.music"));
   // mute and volumes, by the window of the settings
   console.log("volumes before", JSON.stringify(await p.ask("(__iso.sound.setVolumes && __heard.volumes)")));
-  await p.ask("dispatchEvent(new Event('zeoiso-pause'))");
-  await wait(800);
   await p.click("Paramètres");
   await wait(800);
+  await p.click("Son");
+  await wait(300);
   await p.shot("settings");
   await p.click("[data-set=muted]");
   console.log("muted", JSON.stringify(await p.ask("__heard.volumes")));
   await reset();
   await p.click("[data-set=muted]");
   console.log("unmuted", JSON.stringify(await p.ask("__heard.volumes")));
-  console.log("sliders", JSON.stringify(await p.ask(`(() => [...document.querySelectorAll("input[type=range][id^=zs-]")].filter((i) => /volume/i.test(i.id)).map((i) => { i.value = i.min; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return i.id; }))()`)));
+  console.log("sliders", JSON.stringify(await p.ask(`(() => [...document.querySelectorAll("input[type=range][id^=set-]")].filter((i) => /volume/i.test(i.id)).map((i) => { i.value = i.min; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return i.id; }))()`)));
   console.log("all sliders at their least", JSON.stringify(await p.ask("__heard.volumes")));
   console.log("a click then", await p.ask("__iso.sound.play('click')"));
 } catch (e) {
