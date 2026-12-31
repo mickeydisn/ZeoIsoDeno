@@ -9,7 +9,7 @@ import { goodsOf, isShaped, middleTile } from "./growShape.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { detailMode } from "../games/settings.ts";
 import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
-import { around, fit, fromMap, toMap } from "./followMath.ts";
+import { around, fit, frameOn, fromMap, mainGroup, toMap } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { LandSheet } from "./landSheet.ts";
@@ -18,6 +18,8 @@ import type { MapData } from "./mapData.ts";
 
 /** Px of a tile at the closest, and how far a click still finds a place (px). */
 const CLOSE = 12, REACH = 16;
+/** The closest the buildings are framed: the streets round them stay in sight. */
+const TOWN = 8;
 /** Tiles kept in sight round a place out of the land known. */
 const ROUND = 16;
 const LINK = "#e09a35", CUT = "#ee5a4a";
@@ -70,10 +72,10 @@ export class TurnedMap {
   show(data: MapData, state: GameState, rules: Rules, layer: LayerId, picked: Point | null): void {
     const first = !this.shown;
     this.shown = { data, state, rules, layer, picked };
-    if (first) this.frameLand(), requestAnimationFrame(this.frame);
+    if (first) this.reframe(), requestAnimationFrame(this.frame);
   }
-  /** Back to the discovered land round the camp, at the next drawing. */
-  frameLand(): void {
+  /** At the next drawing, framed again: the discovered land, or the buildings under a layer. */
+  reframe(): void {
     this.view.x = Number.NaN;
   }
   /** Looks at a tile, `k` px for each. */
@@ -155,8 +157,10 @@ export class TurnedMap {
     const { data, state, rules, layer, picked } = this.shown!, { w, h, ratio } = this.size, g = this.root.getContext("2d")!;
     this.sheet.look(dt, this.land!, state, rules);
     if (Number.isNaN(this.view.x)) {
-      const all = fit(around(this.sheet.seen, data.home), w - 8, h - 8);
-      this.view = { ...all, k: Math.min(CLOSE, all.k) };
+      const built = mainGroup(state.placed.flatMap((p) => p.cells));
+      this.view = layer === "none"
+        ? frameOn(around(this.sheet.seen, data.home), w, h, CLOSE)
+        : frameOn(built.length ? built : [{ ...data.home, side: 1 }], w, h, TOWN, 32);
     }
     this.sheet.draw(g, { ...this.view, w, h, ratio }, state, rules);
     for (const spot of layerSpots(layer, state, rules)) this.drawSpot(g, spot);

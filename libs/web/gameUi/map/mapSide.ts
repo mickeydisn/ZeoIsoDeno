@@ -137,7 +137,7 @@ function card(host: WindowHost, selected: Thing | null): HTMLElement | null {
   const far = Math.round(Math.hypot(selected.x - home.x, selected.y - home.y));
   return say(host.land ? selected.name : `${selected.sign} ${selected.name}`, `${selected.what} · ${far} cases`, {
     picture: host.land ? signPicture(selected.kind, selected.color) : null,
-    actions: [button({ text: "Aller voir", mini: true, data: { k: "map:see" }, press: () => host.look(selected.x, selected.y) })],
+    actions: [button({ text: "Voir", mini: true, data: { k: "map:see" }, press: () => host.look(selected.x, selected.y) })],
   });
 }
 

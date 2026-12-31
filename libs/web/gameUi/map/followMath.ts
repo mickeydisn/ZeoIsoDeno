@@ -53,6 +53,12 @@ export function fit(areas: Area[], w: number, h: number): { x: number; y: number
   return { ...fromMap(mx, my, 1), k: Math.min(w / (x1 - x0), h / (y1 - y0)) };
 }
 
+/** The view that frames areas in a window of w x h: centred on their box, a margin round them, never closer than `most` px a tile. */
+export function frameOn(areas: Area[], w: number, h: number, most: number, margin = 16): { x: number; y: number; k: number } {
+  const all = fit(areas, w - 2 * margin, h - 2 * margin);
+  return { ...all, k: Math.min(most, all.k) };
+}
+
 /** The areas that hold together with the one of `at`: what lies apart does not widen the frame. All of the same side. */
 export function around(areas: Area[], at: Point): Area[] {
   const left = new Map(areas.map((a) => [`${a.x},${a.y}`, a]));
@@ -69,6 +75,23 @@ export function around(areas: Area[], at: Point): Area[] {
     }
   }
   return out;
+}
+
+/** The tiles of the largest group of buildings (`side` tiles or less between them): a post far away is left out. */
+export function mainGroup(tiles: Point[], side = 64): Area[] {
+  const bins = new Map<string, Area & { tiles: Area[] }>();
+  for (const { x, y } of tiles) {
+    const bx = Math.floor(x / side) * side, by = Math.floor(y / side) * side, key = `${bx},${by}`;
+    const bin = bins.get(key) ?? bins.set(key, { x: bx, y: by, side, tiles: [] }).get(key)!;
+    bin.tiles.push({ x, y, side: 1 });
+  }
+  let left = [...bins.values()], best: Area[] = [];
+  while (left.length) {
+    const group = new Set(around(left, left[0])), all = [...group].flatMap((a) => (a as typeof left[number]).tiles);
+    if (all.length > best.length) best = all;
+    left = left.filter((a) => !group.has(a));
+  }
+  return best;
 }
 
 /**

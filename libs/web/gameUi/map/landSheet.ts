@@ -158,6 +158,10 @@ export class LandSheet {
     g.imageSmoothingEnabled = !this.far || scale < 1;
     g.fillStyle = DARK;
     g.fillRect(0, 0, px, px);
+    if (this.far) {
+      const all = this.bounds, rough = blocks.rough(all.x0, all.y0, Math.max(all.x1 - all.x0, all.y1 - all.y0));
+      if (rough) g.drawImage(rough.canvas, (all.x0 - x) * scale, (all.y0 - y) * scale, rough.side * scale, rough.side * scale);
+    }
     const size = this.far ? FarBlocks.SIDE : PLATE;
     // whole px: a picture that ends inside a px would leave a line between it and the next one
     const line = (n: number, from: number) => Math.round((n * size - from) * scale);

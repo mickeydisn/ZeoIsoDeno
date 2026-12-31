@@ -64,7 +64,7 @@ function stopped(host: WindowHost, again: () => void): HTMLElement[] {
       refused = sent.tone === "bad" ? sent.text : "";
       if (sent.goTo !== undefined) go(sent.goTo);
       again();
-    } }) : t.ids.length ? button({ text: "Y aller", mini: true, data: { k: `map:go:${t.code}` }, press: () => go(nextPlace(t)) }) : null],
+    } }) : t.ids.length ? button({ text: "Voir", mini: true, data: { k: `map:go:${t.code}` }, press: () => go(nextPlace(t)) }) : null],
   });
   return [
     title(bad.length ? `Ce qui coince (${bad.length})` : "Rien ne coince."),
@@ -97,8 +97,7 @@ export const mapWindow: WindowDef = {
     canvas.root.title = "Clique un lieu. Molette : zoom.";
     const tabs = choices<LayerId>(LAYERS.map(([id, label]) => ({ id, label })), layer, (id) => {
       layer = id;
-      if (id !== "none") canvas?.focus(d.home.x, d.home.y, 6);
-      else canvas?.frameLand();
+      canvas?.reframe();
       again();
     }, "layer");
     return [h("div", { class: "map-window" }, h("div", { class: "map-land" }, tabs, h("div", { class: "map-view" }, canvas.root), layer === "none" ? signs() : key(COLOURS[layer])),
