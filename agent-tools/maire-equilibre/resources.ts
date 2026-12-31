@@ -53,8 +53,8 @@ function gameOf(file: string, built: (item: string) => boolean): Game {
         add(made, item, p.made * part), add(used, item, (built(item) ? gone : p.used) * part);
         add(built(item) ? grown : lost, item, (gone - p.used) * part);
       }
-      // (more came back than was used: a paving taken up)
-      for (const m of [used, grown, lost]) m.set(item, Math.max(0, m.get(item) ?? 0));
+      // (more came back than was used: a paving taken up; `lost` keeps its sign, one age makes up for another)
+      for (const m of [used, grown]) m.set(item, Math.max(0, m.get(item) ?? 0));
     }
     for (const [t, , type, , n] of h.log) if (t >= start && t < end) add(deeds, type, type === "path" || type === "road" ? 1 : n);
     ages.set(i + 1, { used, made, grown, lost, deeds, minutes: (end - start) / 60 });
@@ -124,7 +124,7 @@ trend(`Peu utilisées : moins d'un tiers de la médiane, dans au moins ${pct(AGR
 
 const whole = (g: Good, of: "used" | "made" | "grown" | "lost") => ages.reduce((n, a) => n + (table.get(`${g.level} ${a}`)!.find((r) => r.good === g)?.[of] ?? 0), 0);
 const left = shown.map((g) => ({ g, used: whole(g, "used"), made: whole(g, "made") })).filter((x) => x.made >= 50 && x.used < x.made / 2).sort((a, b) => b.made - b.used - (a.made - a.used));
-out.push(`## Surtout en stock ou jetées : moins de la moitié de ce qui est fait a servi avant l'âge 7\n\n${left.length ? ["| Niveau | Ressource | Fait | Consommé | Jeté |", "|---|---|---|---|---|", ...left.map((x) => `| ${x.g.level} | ${x.g.name} | ${n0(x.made)} | ${n0(x.used)} (${pct(x.used / x.made)}) | ${n0(whole(x.g, "lost"))} |`)].join("\n") : "Aucune."}`);
+out.push(`## Surtout en stock ou jetées : moins de la moitié de ce qui est fait a servi avant l'âge 7\n\n${left.length ? ["| Niveau | Ressource | Fait | Consommé | Jeté |", "|---|---|---|---|---|", ...left.map((x) => `| ${x.g.level} | ${x.g.name} | ${n0(x.made)} | ${n0(x.used)} (${pct(x.used / x.made)}) | ${n0(Math.max(0, whole(x.g, "lost")))} |`)].join("\n") : "Aucune."}`);
 
 const deeds = [...new Set(games.flatMap((g) => [...g.ages.values()].flatMap((p) => [...p.deeds.keys()])))].map((k) => ({ k, by: ages.map((a) => mean(games.flatMap((g) => g.ages.get(a) ?? []).map((p) => p.deeds.get(k) ?? 0))) })).sort((a, b) => b.by.reduce((x, y) => x + y, 0) - a.by.reduce((x, y) => x + y, 0)).slice(0, 14);
 out.push(`## Actions par âge (moyenne d'une partie)\n\n| Action | ${ages.map((a) => `Âge ${a}`).join(" | ")} |\n|---|${ages.map(() => "---|").join("")}\n${[`| (minutes) | ${ages.map((a) => n0(mean(games.flatMap((g) => g.ages.get(a)?.minutes ?? [])))).join(" | ")} |`, ...deeds.map((d) => `| ${d.k} | ${d.by.map(n0).join(" | ")} |`)].join("\n")}`);
@@ -137,7 +137,7 @@ if (file) {
       `| ${g.name} | ${g.age} | ${ages.map((a) => {
         const r = table.get(`${l} ${a}`)!.find((x) => x.good === g);
         return r ? `${n0(r.used)} (${pct(r.share)})` : "";
-      }).join(" | ")} | ${n0(whole(g, "used"))} | ${n0(whole(g, "made"))} | ${pct(whole(g, "used") ? Math.min(1, whole(g, "grown") / whole(g, "used")) : 0)} | ${n0(whole(g, "lost"))} | ${why(g)} |`).join("\n")}`);
+      }).join(" | ")} | ${n0(whole(g, "used"))} | ${n0(whole(g, "made"))} | ${pct(whole(g, "used") ? Math.min(1, whole(g, "grown") / whole(g, "used")) : 0)} | ${n0(Math.max(0, whole(g, "lost")))} | ${why(g)} |`).join("\n")}`);
   }
   Deno.writeTextFileSync(file, out.join("\n\n") + "\n");
 }

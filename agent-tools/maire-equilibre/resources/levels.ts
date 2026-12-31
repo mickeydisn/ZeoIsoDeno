@@ -2,6 +2,7 @@
  * What the rules say of each good. Level 1: gathered, dug or fished; level n: made of goods of level n - 1 at most. With
  * several recipes, that of a workshop counts before one by hand, then the first that can be had, then the simplest. `uses`: what asks for it in the rules.
  */
+import { ageOf } from "../../../libs/engine/game/research/research.ts";
 import type { Rules, Stack } from "../../../libs/engine/game/types.ts";
 
 export interface Good {
@@ -20,11 +21,15 @@ interface Way {
 }
 
 export function goodsOf(rules: Rules): Map<string, Good> {
+  const ageOfNeed = (id?: string) => {
+    const u = rules.unlocks.find((x) => x.id === id);
+    return u ? ageOf(rules, u) : 1;
+  };
   const works = rules.builds.filter((b) => b.workshop), shops = works.filter((b) => !b.id.includes("~"));
   const ways: Way[] = [
     ...shops.map((b) => ({ out: b.workshop!.out.map((o) => o.id), in: b.workshop!.in, age: b.age, hand: false })),
-    // made by hand, or at the slab: as soon as its goods are there
-    ...rules.recipes.map((r) => ({ out: [r.out.id], in: r.in, age: 1, hand: true })),
+    // made by hand, or at the slab: as soon as its goods are there, and the research it waits for
+    ...rules.recipes.map((r) => ({ out: [r.out.id], in: r.in, age: ageOfNeed(r.needs), hand: true })),
   ];
   const dug = new Map<string, number>();
   for (const b of rules.builds) if (b.extractor) dug.set(b.extractor.item, Math.min(b.age, dug.get(b.extractor.item) ?? 99));
