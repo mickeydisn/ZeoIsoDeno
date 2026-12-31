@@ -8,11 +8,11 @@ import { count } from "@iso-engine/game/goods/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { ownedTools } from "@iso-engine/game/land/terraform.ts";
 import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
-import { canMake, clickAmount, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/windows/bagLogic.ts";
+import { canMake, CRAFT_MANY, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/windows/bagLogic.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/play/screen/hudFace.ts";
 import { found } from "../../../../../../libs/web/gameUi/research/mapOver.ts";
 import { toolLadder } from "../../../../../../libs/web/gameUi/pictures/toolLadder.ts";
-import { itemPicture, missing, price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { HINT, itemPicture, missing, price, square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { button, choices, facts, fold, note, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
@@ -76,10 +76,10 @@ export class BagDialog {
     )]);
   }
 
-  private square(s: GameState, id: string, n: number, beside: number | null): HTMLElement {
-    return square({ id, title: nameOf(this.rules, id), n: n > 1 ? n : undefined, on: id === this.picked, data: { item: id }, press: (e) => {
+  private square(_s: GameState, id: string, n: number, beside: number | null): HTMLElement {
+    // the move itself is made for every square of the windows (windows/moveGoods.ts)
+    return square({ id, title: nameOf(this.rules, id), n: n > 1 ? n : undefined, on: id === this.picked, move: "bag", hint: beside === null ? "Glisse-le sur un bâtiment pour l'y mettre" : HINT, data: { item: id }, press: () => {
       this.picked = id;
-      if (beside !== null) this.on.deposit(beside, id, clickAmount(this.rules, id, count(s.inventory, id), e.shiftKey));
       this.again();
     } });
   }
@@ -139,7 +139,11 @@ export class BagDialog {
   private recipe(s: GameState, r: Recipe): HTMLElement {
     const tool = this.rules.items.find((i) => i.id === r.out.id)?.tool, owned = !!tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
     const why = owned ? "" : missing(s, this.rules, r.in);
-    const make = (times: number) => button({ text: times === 1 ? "Faire" : `×${times}`, mini: true, kind: times === 1 && n ? "go" : undefined, title: `Faire ${times}`, off: n < times && (why || `Il en faut pour ${times}`), data: times === 1 ? { craft: r.id } : { craft: r.id, many: "1" }, press: () => this.on.craft(r.id, times) });
+    const make = (times: number) => {
+      // Shift on « Faire »: all the bag pays for; a tool is made once
+      const all = times === 1 && !tool;
+      return button({ text: times === 1 ? "Faire" : `×${times}`, mini: true, kind: times === 1 && n ? "go" : undefined, title: all ? "Faire 1 · Maj : le plus possible" : `Faire ${times}`, off: n < times && (why || `Il en faut pour ${times}`), data: times === 1 ? { craft: r.id } : { craft: r.id, many: "1" }, press: (e) => this.on.craft(r.id, all && e.shiftKey ? n : times) });
+    };
     return h("div", { dataset: { recipe: r.id } },
       itemPicture(r.out.id),
       h("span", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name),

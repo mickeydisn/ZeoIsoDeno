@@ -1,6 +1,6 @@
 /**
  * Les petits calculs de la fenêtre du sac (touche E), sans page : ranger le sac, classer les fabrications
- * en onglets, dire à quoi sert un objet, combien prendre ou déposer en un clic.
+ * en onglets, dire à quoi sert un objet, combien on peut fabriquer.
  */
 import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import type { GameState, Inventory, Recipe, Rules, Stack } from "@iso-engine/game/types.ts";
@@ -32,14 +32,7 @@ export function useCode(rules: Rules, item: string): string {
   return `item_use_${item}` in rules.texts ? `item_use_${item}` : "item_use_default";
 }
 
-/** Combien un clic déplace : une pile, ou, avec Maj, tout ce qu'il y a de ce type. */
-export function clickAmount(rules: Rules, item: string, available: number, shift: boolean): number {
-  if (shift) return available;
-  const pile = rules.items.find((i) => i.id === item)?.stack ?? 1;
-  return Math.min(pile, available);
-}
-
-/** What a shift click makes. */
+/** What the button « ×5 » makes. */
 export const CRAFT_MANY = 5;
 
 /** How many times a recipe can be made with what the bag holds. */

@@ -28,7 +28,7 @@ export function buttonClick(host: ClickHost, p: Placed, b: HTMLElement, e: Mouse
   const id = Number(b.closest<HTMLElement>("[data-part]")?.dataset.part ?? p.id), q = s.placed.find((x) => x.id === id);
   const [what, arg] = b.dataset.do?.split(":") ?? [];
   if (!what) return buildingClick(s, rules, id, b.dataset, e.shiftKey, right, on);
-  if (!["bring", "limit", "more", "crew", "tick"].includes(what)) return false;
+  if (!["bring", "limit", "crew", "tick"].includes(what)) return false;
   if (right || !q) return true;
   if (what === "bring") on.deposit(p.id, arg, count(s.inventory, arg));
   else if (what === "crew") on.set(id, { crew: crewClick(wantedOf(rules.builds.find((x) => x.id === q.build)!, q), Number(arg)) });

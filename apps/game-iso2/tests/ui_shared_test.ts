@@ -17,8 +17,11 @@ function clicked(dataset: DOMStringMap, all = false, right = false, conf = {}): 
 }
 
 Deno.test("the clicks of a building: take, pour, crew, settings", () => {
-  assertEquals(clicked({ empty: "wood" }), [true, [["take", 7, "wood", 5]]]);
-  assertEquals(clicked({ pour: "wood" }), [true, [["deposit", 7, "wood", 30]]]);
+  assertEquals(clicked({ take: "wood" }), [true, [["take", 7, "wood", 5]]]);
+  // one stack, Shift all, the right button one
+  assertEquals(clicked({ pour: "wood" }), [true, [["deposit", 7, "wood", 20]]]);
+  assertEquals(clicked({ pour: "wood" }, true), [true, [["deposit", 7, "wood", 30]]]);
+  assertEquals(clicked({ pour: "wood" }, false, true), [true, [["deposit", 7, "wood", 1]]]);
   assertEquals(clicked({ crew: "2" }), [true, [["set", 7, { crew: 2 }]]]);
   assertEquals(clicked({ set: "off:1" }), [true, [["set", 7, { off: true }]]]);
   assertEquals(clicked({}), [false, []]);

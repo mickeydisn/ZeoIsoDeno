@@ -80,7 +80,8 @@ export function partModel(v: Win, q: Placed): PartModel {
   const blocked = lines.find((l) => l.tone === "miss"), stuck = blocked || !lines.length && why;
   const fix = stuck && f?.why ? repairOf(s, rules, f, q) : null;
   if (blocked) blocked.fix = fix;
-  const shown = new Set(lines.flatMap((l) => [l.out.id, ...l.by.map((o) => o.id)]));
+  // a by-product is taken with the left-overs
+  const shown = new Set(lines.map((l) => l.out.id));
   return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, waits: !nobody && !!why && levelOf(f!.why!.code) === "grey", left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
 }
 
@@ -100,17 +101,18 @@ function line(v: Win, q: Placed, l: Line): HTMLElement {
   const inputs = l.in.map((i) => {
     const n = held(q.input, i.id), bag = count(s.inventory, i.id) > 0;
     const title = `${nameOf(rules, i.id)} : ${i.n} par fournée, ${n} ici${bag ? " : poser du sac" : ""}`;
-    return square({ id: i.id, title, n: i.n, cls: n < i.n ? "short" : "", disabled: !bag, data: { pour: i.id } });
+    return square({ id: i.id, title, n: i.n, cls: n < i.n ? "short" : "", disabled: !bag, move: "bag", holds: q.id, data: { pour: i.id } });
   });
   const name = nameOf(rules, l.item);
   const made = [name, ...l.by.map((o) => `aussi ${nameOf(rules, o.id).toLowerCase()} (tas : ${held(q.by ?? [], o.id)} / ${l.w!.byCap})`),
     ...(l.w ? [`${l.out.n} en ${Math.round(l.w.seconds)} s`] : [])].join(", ");
   const limit = `${name} : ${l.have} en réserve, ${l.limit === null ? "sans limite" : `limite ${l.limit}`}`;
   const part = l.limit === null ? 0 : Math.min(1, l.have / l.limit);
+  const ready = held(q.store, l.item);
   return h("div", { class: `bw-line is-${l.tone}${l.limit === null ? " none" : ""}`, dataset: { item: l.item } },
     h("span", { class: "bw-ins" }, ...inputs),
     h("span", { class: "ui-arrow" }, l.in.length ? "→" : ""),
-    square({ id: l.item, title: made, n: l.out.n > 1 ? l.out.n : undefined, data: { do: `more:${l.item}` } }),
+    square({ id: l.item, title: `${made} : ${ready ? `prendre (${ready})` : "rien à prendre"}`, n: l.out.n > 1 ? l.out.n : undefined, disabled: !ready, move: q.id, data: { take: l.item } }),
     bareButton({ class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
       h("b", { class: l.tone === "full" ? "ui-num dim" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
     said(v, l.words, l.fix));
@@ -123,7 +125,7 @@ export function partBody(v: Win, m: PartModel): HTMLElement[] {
     ...(picker ? [picker] : []),
     ...m.lines.map((l) => line(v, m.q, l)),
     ...(words ? [words] : []),
-    ...(m.left.length ? [squares(m.left.map((x) => square({ id: x.id, n: x.n, title: `Prendre : ${nameOf(v.rules, x.id)} (${x.n})`, data: { empty: x.id } })), { across: "line" })] : []),
+    ...(m.left.length ? [squares(m.left.map((x) => square({ id: x.id, n: x.n, title: `Prendre : ${nameOf(v.rules, x.id)} (${x.n})`, move: m.q.id, data: { take: x.id } })), { across: "line" })] : []),
   ];
 }
 

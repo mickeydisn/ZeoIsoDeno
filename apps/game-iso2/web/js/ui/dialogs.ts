@@ -3,6 +3,7 @@
  */
 import { stockOf } from "@iso-engine/game/roads/roads.ts";
 import type { PinnedGoal } from "../../../../../libs/web/gameUi/windows/pinned.ts";
+import { installMover } from "../../../../../libs/web/gameUi/windows/moveGoods.ts";
 import { listen } from "../../../../../libs/web/gameUi/events.ts";
 import type { HudActions } from "./actions.ts";
 import { TownWindow } from "./town/townWindow.ts";
@@ -45,6 +46,7 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     for (const dialog of [building, grow, outpost]) dialog.shutPop();
     return true;
   });
+  installMover(frames.root, { state: () => s.state, rules, on, escapes: frames.escapes, open: (d) => d === "building" ? building.id : grow.id });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
   listen("zeoiso-choice", (build) => choices.open(build));
   listen("zeoiso-summary", () => s.openTown("apercu"));

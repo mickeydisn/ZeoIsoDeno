@@ -160,8 +160,7 @@ export function ruleCard(v: Win, item: string, ...more: HTMLElement[]): HTMLElem
     ...more,
     h("div", { class: "ui-row wrap" },
       button({ text: "Remettre comme avant", mini: true, off: !back && "rien de réglé", data: { share: "reset" }, press: reset }),
-      twice(v, `clear:${p.id}`, "Tout prendre", "Confirmer : effacer les règles", () => configure(v, { stacks: null, keep: null }), !stacks && !p.conf?.keep && "aucune règle")),
-    storeShare(v));
+      twice(v, `clear:${p.id}`, "Tout prendre", "Confirmer : effacer les règles", () => configure(v, { stacks: null, keep: null }), !stacks && !p.conf?.keep && "aucune règle")));
 }
 
 /** The goods known so far (made, carried, stored or already chosen) that this storage could hold. */

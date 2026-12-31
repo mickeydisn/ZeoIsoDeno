@@ -8,12 +8,13 @@ import { say } from "@iso-engine/game/rules.ts";
 import { dismantleWhy, refundOf } from "@iso-engine/game/sites/takeDown.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { adviceLine, amount, helperDoes, peopleLine } from "../../../../../../libs/web/gameUi/build/siteWords.ts";
-import { itemPicture } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { itemPicture, square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, bar, button, note, pickButton, say as line, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { siteText } from "../../../../../../libs/web/gameUi/play/screen/tips.ts";
 import type { Delayed } from "../parts/delayed.ts";
 import type { Win } from "../parts/win.ts";
 import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { bagFoot } from "../bag/bagFoot.ts";
 
 export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
   const { rules, p, s } = v, n = Math.round(st.progress * 100);
@@ -25,6 +26,7 @@ export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
     ...(st.state === "fete" ? [note(siteText(rules, p, s))] : []),
     ...st.materials.map((m) => material(v, st, m)),
     ...give(v, st),
+    ...bagFoot(v, { give: () => bring(v) }),
     ...people(v, st),
     ...cancel(v, wait),
   ];
@@ -45,7 +47,10 @@ function material(v: Win, st: SiteStatus, m: SiteMaterial): HTMLElement {
   const where = done && !st.staged ? [] : [m.inBag ? `sac ${m.inBag}` : "", m.inReserves ? `${st.staged ? "réserves proches" : "réserves"} ${m.inReserves}` : "", m.onWay ? `en route ${m.onWay}` : ""].filter(Boolean);
   if (!done && !where.length) where.push(st.staged ? "ni dans ton sac ni dans les réserves proches" : "aucune réserve n'en a");
   const tone = done ? "ok" : st.short.some((x) => x.id === m.id) ? "bad" : "";
-  return line(nameOf(v.rules, m.id), where.join(" · "), { data: { item: m.id }, picture: itemPicture(m.id), actions: [h("b", { class: tone }, `${have} / ${m.need}`)] });
+  const name = nameOf(v.rules, m.id);
+  // a stage is paid at once: its squares move nothing one by one
+  const picture = done || st.staged || !m.inBag ? itemPicture(m.id) : square({ id: m.id, title: `Donner ce qu'il manque : ${name}`, hint: "", move: "bag", holds: v.p.id, data: { give: m.id }, press: () => bring(v) });
+  return line(name, where.join(" · "), { data: { item: m.id }, picture, actions: [h("b", { class: tone }, `${have} / ${m.need}`)] });
 }
 
 /** The button of the bag, with what it gives, or why it gives nothing. No button once all is there. */
@@ -56,12 +61,14 @@ function give(v: Win, st: SiteStatus): HTMLElement[] {
     ? can ? "Payée d'un coup : ton sac d'abord, puis les réserves proches." : "Une étape se paie d'un coup : il faut tout, dans ton sac ou les réserves proches."
     : can ? `Tu donnes : ${gift.map((x) => amount(v.rules, x)).join(", ")}` : "Ton sac n'a rien de ce qui manque.";
   return [
-    button({ text: st.staged ? "Payer l'étape" : "Donner du sac", kind: "go", off: !can && said, data: { change: "site-bring" }, press: () => {
-      v.on.act({ type: "siteBring", id: v.p.id });
-      v.redraw();
-    } }),
+    button({ text: st.staged ? "Payer l'étape" : "Donner du sac", kind: "go", off: !can && said, data: { change: "site-bring" }, press: () => bring(v) }),
     note(said),
   ];
+}
+
+function bring(v: Win): void {
+  v.on.act({ type: "siteBring", id: v.p.id });
+  v.redraw();
 }
 
 function people(v: Win, st: SiteStatus): HTMLElement[] {
