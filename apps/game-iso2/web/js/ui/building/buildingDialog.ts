@@ -12,6 +12,7 @@ import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../shell/frames.ts";
+import { comeBack, leave } from "../shell/memory.ts";
 import { classicTabs } from "./classicTabs.ts";
 import { buttonClick } from "../parts/clicks.ts";
 import { Delayed } from "../parts/delayed.ts";
@@ -57,7 +58,16 @@ export class BuildingDialog {
     }
   }
 
-  open(id: number): void {
+  /** The tab shown. */
+  get tab(): string {
+    return this.ui.tab;
+  }
+  shutPop(): void {
+    this.pop.close();
+  }
+
+  /** `tab`: the one of the window it takes the place of. */
+  open(id: number, tab = ""): void {
     const def = this.defOf(id);
     if (!def) return;
     // already shown: the tab and the place read stay
@@ -70,8 +80,11 @@ export class BuildingDialog {
     this.key = "";
     this.site = false;
     this.ui = newUi();
-    this.tabs.reset();
-    this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "s", onClose: () => this.closed() });
+    this.tabs.reset(comeBack(def.id, id, tab));
+    const frame = this.frames.open(ID, {
+      title: def.name, icon: picture(buildPicture(def, this.state?.age)), size: "s", onClose: () => this.closed(),
+      onLeave: () => leave(def.id, id, this.tabs.current, frame.body.scrollTop),
+    });
     this.render(this.state!);
   }
   close(): void {

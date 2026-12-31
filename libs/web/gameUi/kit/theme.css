@@ -56,7 +56,9 @@
 
   /* ---- sizes ---- */
   --btn: calc(24 * var(--u));
-  --btn-mini: calc(20 * var(--u));
+  --btn-mini: calc(22 * var(--u));
+  /* the least that is pressed, in height and in width */
+  --hit: calc(22 * var(--u));
   --row: calc(26 * var(--u));
   --bar: calc(34 * var(--u));
   --ico: calc(20 * var(--u));
@@ -70,6 +72,7 @@
   --win-s: calc(440 * var(--u));
   --win-m: calc(560 * var(--u));
   --win-l: calc(700 * var(--u));
+  --win-narrow: calc(312 * var(--u));
 
   /* ---- edges: a black line of 2 px with cut corners, a light rim on top ---- */
   --edge: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line);

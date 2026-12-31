@@ -39,6 +39,12 @@ export function makeDialogs(s: HudActions, pinned: PinnedGoal) {
     send: (ids) => s.sendPeople(ids),
     close: () => void frames.close("city"),
   });
+  // the small panel of a limit leaves before its window
+  frames.escapes.push(() => {
+    if (!frames.root.querySelector(".bw-pop")) return false;
+    for (const dialog of [building, grow, outpost]) dialog.shutPop();
+    return true;
+  });
   listen("zeoiso-outpost", (id) => s.openOutpost(id, true));
   listen("zeoiso-choice", (build) => choices.open(build));
   listen("zeoiso-summary", () => s.openTown("apercu"));

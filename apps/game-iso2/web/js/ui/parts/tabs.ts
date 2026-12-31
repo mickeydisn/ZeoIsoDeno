@@ -19,18 +19,28 @@ export class Tabs {
   private scroll = new Map<string, number>();
   private shown = "";
 
-  reset(): void {
+  /** What a window just opened comes back to: the first tab of `prefer` it has, scrolled as `restore` says. */
+  private back: { prefer: string[]; restore?: { tab: string; top: number } } = { prefer: [] };
+
+  get current(): string {
+    return this.shown;
+  }
+
+  reset(back: Tabs["back"] = { prefer: [] }): void {
     this.scroll.clear();
     this.shown = "";
+    this.back = back;
   }
 
   /** `after`: under the tab, whatever its name; `around`: what else of the window changes with it. */
   draw(box: HTMLElement, list: Tab[], ui: Ui, redraw: () => void, after: HTMLElement[] = [], around?: () => void): void {
     const was = this.shown;
     if (was) this.scroll.set(was, box.scrollTop);
-    const tab = list.find((t) => t.id === ui.tab) ?? list.find((t) => t.id === MOVED[ui.tab]) ?? list[0];
+    const named = (id: string) => list.find((t) => t.id === id) ?? list.find((t) => t.id === MOVED[id]);
+    const tab = (ui.tab ? [ui.tab] : this.back.prefer).map(named).find((t) => !!t) ?? list[0];
     if (!tab) return void box.replaceChildren();
     ui.tab = this.shown = tab.id;
+    if (!was && this.back.restore?.tab === tab.id) this.scroll.set(tab.id, this.back.restore.top);
     const same = was === tab.id && box.childNodes.length > 0, keep = same ? anchor(box) : null;
     const focus = globalThis.document?.activeElement as HTMLElement | null | undefined;
     const mark = focus && box.contains(focus) ? markOf(focus) : null;
@@ -53,4 +63,4 @@ export class Tabs {
 }
 
 /** What tells a button apart from one drawing to the next. */
-const markOf = (e: HTMLElement): string => `${e.dataset.focus ?? `${JSON.stringify({ ...e.dataset })}|${e.getAttribute("aria-label") ?? e.textContent}`}|${(e.closest("[data-part]") as HTMLElement | null)?.dataset.part ?? ""}`;
+export const markOf = (e: HTMLElement): string => `${e.dataset.focus ?? `${JSON.stringify({ ...e.dataset })}|${e.getAttribute("aria-label") ?? e.textContent}`}|${(e.closest("[data-part]") as HTMLElement | null)?.dataset.part ?? ""}`;

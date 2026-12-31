@@ -1,71 +1,43 @@
 /// <reference lib="dom" />
 /**
- * The windows of the game: a head (picture, title in pixels, what is said, the cross), a body, a foot. Several can be
- * open, each is dragged by its head, the one touched comes in front, and Escape closes the one in front. The widths
- * are in the theme (--win-s, --win-m, --win-l); a window is as high as what it holds, never more than the room left.
+ * The windows of the game (frame.ts). Several can be open, each is dragged by its head (a double click puts it back),
+ * the one touched comes in front, and Escape closes the one in front. A building and the bag stand side by side; two
+ * others that do not both fit leave only the newer one. The widths are in the theme.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { closeButton } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
-import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
-import { besideColumn, type Box, inside, isSmall, placeNew } from "./place.ts";
+import { Frame, type FrameOptions } from "./frame.ts";
+import { loadSpots, saveSpots } from "./kept.ts";
+import { beside, besideColumn, type Box, GAP, inside, isSmall, placeNew } from "./place.ts";
 
-/** Small (one thing), medium, large (a table), whole: all the room between the bars. */
-export type FrameSize = "s" | "m" | "l" | "whole";
+export { Frame, type FrameOptions, type FrameSize } from "./frame.ts";
 
-export interface FrameOptions {
-  title: string;
-  icon: IconName | HTMLElement;
-  size: FrameSize;
-  onClose?: () => void;
-}
-
-export class Frame {
-  /** Between the title and the cross: a count, a word, a switch. */
-  readonly extra = h("div", { class: "said" });
-  readonly note = h("p", { class: "win-note", attrs: { role: "status" } });
-  readonly body = h("div", { class: "win-body ui-scroll" });
-  readonly foot = h("footer", { class: "ui-foot" });
-  readonly root: HTMLElement;
-  box: Box = { x: 0, y: 0, w: 0, h: 0 };
-  /** The player put it there: nothing else moves it. */
-  moved = false;
-
-  constructor(readonly id: string, readonly options: FrameOptions, close: () => void) {
-    const { title, size } = options, picture = typeof options.icon === "string" ? icon(options.icon) : options.icon;
-    this.root = h("section", { class: `win ui-box ${size}`, dataset: { dialog: id }, attrs: { role: "dialog", "aria-label": title } },
-      h("header", { class: "ui-head" }, picture, pixelText(title), this.extra, closeButton(close)), this.note, this.body, this.foot);
-  }
-
-  /** What is said in small beside the title. */
-  say(text: string): void {
-    if (this.extra.textContent !== text) this.extra.replaceChildren(h("small", {}, text));
-  }
-
-  put(at: Box, area: Box): void {
-    this.box = at;
-    const whole = this.options.size === "whole" || isSmall(area);
-    Object.assign(this.root.style, { left: `${at.x}px`, top: `${at.y}px`, maxHeight: `${area.y + area.h - at.y}px`, width: whole ? `${area.w}px` : "", height: whole ? `${area.h}px` : "" });
-  }
-
-  /** Its size as drawn. */
-  measure(): { w: number; h: number } {
-    return { w: this.root.offsetWidth, h: this.root.offsetHeight };
-  }
-}
+const BUILDINGS = ["building", "grow", "outpost"];
+const isBuilding = (id: string): boolean => BUILDINGS.includes(id);
 
 export class Frames {
   readonly root = h("div", { class: "wins" });
   /** From the back to the front. */
   private open_: Frame[] = [];
   /** Where the player left each one. */
-  private left = new Map<string, Box>();
+  private left = loadSpots();
+  /** One window takes the place of another: nothing is arranged in between. */
+  private held = false;
+  /** A click in a window, while it is being handled: where from, how to go back, what it opened. */
+  private link: { from: Frame; back: () => void; opened?: Frame } | null = null;
+  /** What Escape shuts before any window (a small panel, a drag): true when it did. The last added first. */
+  readonly escapes: (() => boolean)[] = [];
   /** Told when a window comes or goes, however it was asked. */
   changed: (id: string, open: boolean) => void = () => {};
+  /** How to show again what a window shows now; set by the screen. */
+  snapshot: (id: string) => (() => void) | null = () => null;
 
   /** `area`: the room between the bars, in the page. */
   constructor(private area: () => Box & { clear?: number }) {
     this.root.addEventListener("pointerdown", (e) => this.press(e));
+    this.root.addEventListener("dblclick", (e) => this.home(e));
+    this.root.addEventListener("click", (e) => this.follow(e), true);
+    // after every listener of the click
+    globalThis.addEventListener("click", () => this.arrived());
     // the world under a window hears nothing
     for (const type of ["pointerdown", "mousedown", "wheel", "contextmenu"]) this.root.addEventListener(type, (e) => e.stopPropagation());
     globalThis.addEventListener("resize", () => this.fit());
@@ -88,28 +60,58 @@ export class Frames {
     // one at a time on a phone: the one behind would only be in the way
     if (isSmall(area) || whole) this.closeAll();
     this.root.append(frame.root);
-    const { w, h: high } = frame.measure(), kept = this.left.get(id);
-    frame.moved = !!kept;
-    frame.put(whole || isSmall(area) ? area : kept ? inside({ ...kept, w, h: high }, area) : placeNew(w, high, besideColumn(area, w), this.open_.map((f) => f.box)), area);
     this.open_.push(frame);
+    this.place(frame);
     this.order();
+    if (this.link) this.link.opened = frame;
     this.changed(id, true);
+    if (!this.held) this.settle(frame);
     return frame;
   }
 
   close(id: string): boolean {
     const frame = this.get(id);
     if (!frame) return false;
+    frame.options.onLeave?.();
     this.open_ = this.open_.filter((f) => f !== frame);
     frame.root.remove();
     this.order();
     frame.options.onClose?.();
     this.changed(id, false);
+    if (!this.held) this.pair();
     return true;
   }
 
-  /** Escape: the one in front. False when none is open. */
+  /** `open` shows the window `id` where the one of `from` was. */
+  swap(from: string[], id: string, open: () => void): void {
+    const old = from.map((i) => this.get(i)).find((f) => !!f);
+    this.held = true;
+    try {
+      open();
+    } finally {
+      this.held = false;
+    }
+    const frame = this.get(id), area = this.area();
+    if (!frame) return this.pair();
+    if (old && old !== frame && frame.options.size !== "whole" && !isSmall(area)) {
+      const { w, h: high } = frame.measure(), edge = area.x + area.w;
+      // one that stood against the right edge stays against it
+      const x = old.box.x + old.box.w >= edge - 2 ? edge - w : old.box.x;
+      frame.moved = old.moved;
+      frame.put(inside({ x, y: old.box.y, w, h: high }, area), area);
+    }
+    this.settle(frame);
+  }
+
+  /** The bag beside a building shows what is made again. */
+  unfold(id: string): void {
+    const frame = this.get(id);
+    if (frame?.folded) this.flip(frame);
+  }
+
+  /** Escape: what lies over the windows, else the one in front. False when there was nothing. */
   closeTop(): boolean {
+    if ([...this.escapes].reverse().some((shut) => shut())) return true;
     const top = this.open_.at(-1);
     return !!top && this.close(top.id);
   }
@@ -125,6 +127,75 @@ export class Frames {
       const alone = !f.moved && this.open_.length === 1;
       f.put(f.options.size === "whole" || isSmall(area) ? area : alone ? placeNew(w, high, besideColumn(area, w), []) : inside({ ...f.box, w, h: high }, area), area);
     }
+    this.pair();
+  }
+
+  private place(frame: Frame): void {
+    const area = this.area(), { w, h: high } = frame.measure(), kept = this.left.get(frame.id);
+    const others = this.open_.filter((f) => f !== frame).map((f) => f.box);
+    frame.moved = !!kept;
+    frame.put(frame.options.size === "whole" || isSmall(area) ? area : kept ? inside({ ...kept, w, h: high }, area) : placeNew(w, high, besideColumn(area, w), others), area);
+  }
+
+  /** A new window: the older ones it cannot stand beside leave (a building is concerned), the bag finds its side. */
+  private settle(frame: Frame): void {
+    this.pair();
+    const area = this.area(), at = this.open_.indexOf(frame);
+    if (frame.id === "choice") return;
+    for (const old of this.open_.slice(0, Math.max(0, at))) {
+      const ids = [frame.id, old.id];
+      if (!ids.some(isBuilding) || ids.includes("bag")) continue;
+      if (old.measure().w + GAP + frame.measure().w > area.w) this.close(old.id);
+    }
+  }
+
+  /** The bag and a building, both whole on the screen, the left column in sight when there is room for it. */
+  private pair(): void {
+    const bag = this.get("bag");
+    if (!bag) return;
+    const area = this.area(), building = this.open_.findLast((f) => isBuilding(f.id)), paired = !!building && !isSmall(area);
+    if (paired !== bag.paired) {
+      bag.paired = paired;
+      bag.fold(paired, () => this.flip(bag));
+      if (!paired) bag.put(inside({ ...bag.box, ...bag.measure() }, area), area);
+    }
+    if (!paired || !bag.folded || bag.moved) return;
+    const a = bag.measure(), b = building!.measure(), room = besideColumn(area, a.w + GAP + b.w);
+    let at = { ...building!.box, ...b };
+    if (!building!.moved) at = inside({ ...at, x: room.x + room.w - b.w }, room);
+    let mine = beside(a.w, a.h, at, room) ?? beside(a.w, a.h, at, area);
+    if (!mine) {
+      at = inside({ ...at, x: area.x + area.w - b.w }, area);
+      mine = beside(a.w, a.h, at, area) ?? inside({ x: area.x, y: at.y, w: a.w, h: a.h }, area);
+    }
+    building!.put(at, area);
+    bag.put(mine, area);
+  }
+
+  /** « Fabriquer » and « Replier ». */
+  private flip(bag: Frame): void {
+    const area = this.area();
+    bag.fold(!bag.folded, () => this.flip(bag));
+    bag.put(inside({ ...bag.box, ...bag.measure() }, area), area);
+    this.front(bag);
+    this.pair();
+  }
+
+  private follow(e: Event): void {
+    const target = e.target as HTMLElement, at = target.closest<HTMLElement>(".win"), from = this.open_.find((f) => f.root === at);
+    const back = from && !target.closest("[data-close], [data-back]") ? this.snapshot(from.id) : null;
+    this.link = back ? { from: from!, back } : null;
+  }
+
+  /** The link closed or replaced its window and opened another: that one offers the way back, one level. */
+  private arrived(): void {
+    const link = this.link;
+    this.link = null;
+    const to = link?.opened;
+    if (!to || this.open_.includes(link.from) || !this.open_.includes(to)) return;
+    to.offerBack(() => {
+      this.swap([to.id], link.from.id, () => (this.close(to.id), link.back()));
+    });
   }
 
   private front(frame: Frame): void {
@@ -136,24 +207,46 @@ export class Frames {
     this.open_.forEach((f, i) => (f.root.style.zIndex = String(i + 1)));
   }
 
+  /** The window whose head is under the event, when it can be moved. */
+  private headOf(e: Event): { frame: Frame; head: HTMLElement } | null {
+    const target = e.target as HTMLElement, frame = this.open_.find((f) => f.root === target.closest<HTMLElement>(".win"));
+    const head = target.closest<HTMLElement>(".ui-head");
+    if (!frame || !head || target.closest("button, input") || frame.options.size === "whole" || isSmall(this.area())) return null;
+    return { frame, head };
+  }
+
+  /** A double click on the head: back to its own place. */
+  private home(e: Event): void {
+    const on = this.headOf(e);
+    if (!on) return;
+    this.left.delete(on.frame.id);
+    saveSpots(this.left);
+    this.place(on.frame);
+    this.pair();
+  }
+
   private press(e: PointerEvent): void {
-    const at = (e.target as HTMLElement).closest<HTMLElement>(".win"), frame = this.open_.find((f) => f.root === at);
-    if (!frame) return;
-    this.front(frame);
-    const head = (e.target as HTMLElement).closest<HTMLElement>(".ui-head");
-    if (!head || (e.target as HTMLElement).closest("button, input") || frame.options.size === "whole" || isSmall(this.area())) return;
+    const at = (e.target as HTMLElement).closest<HTMLElement>(".win"), touched = this.open_.find((f) => f.root === at);
+    if (!touched) return;
+    this.front(touched);
+    const on = this.headOf(e);
+    if (!on) return;
+    const { frame, head } = on;
     e.preventDefault();
     head.setPointerCapture(e.pointerId);
     const from = { x: e.clientX - frame.box.x, y: e.clientY - frame.box.y }, size = frame.measure();
     const move = (m: PointerEvent) => {
-      const area = this.area();
+      const area = this.area(), to = inside({ w: size.w, h: size.h, x: m.clientX - from.x, y: m.clientY - from.y }, area);
+      // a press that does not slide is not a move
+      if (to.x === frame.box.x && to.y === frame.box.y) return;
       frame.moved = true;
-      frame.put(inside({ w: size.w, h: size.h, x: m.clientX - from.x, y: m.clientY - from.y }, area), area);
+      frame.put(to, area);
       this.left.set(frame.id, frame.box);
     };
     const up = () => {
       head.removeEventListener("pointermove", move);
       for (const end of ["pointerup", "pointercancel"]) head.removeEventListener(end, up);
+      saveSpots(this.left);
     };
     head.addEventListener("pointermove", move);
     for (const end of ["pointerup", "pointercancel"]) head.addEventListener(end, up);

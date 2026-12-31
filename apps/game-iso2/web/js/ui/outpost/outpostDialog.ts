@@ -63,6 +63,9 @@ export class OutpostDialog {
   close(): void {
     this.frames.close(ID);
   }
+  shutPop(): void {
+    this.pop.close();
+  }
 
   private redraw(): void {
     this.key = "";

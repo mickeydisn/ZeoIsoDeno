@@ -110,6 +110,7 @@ export class IsoHud extends HudActions implements HudFace {
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip };
     this.frames.changed = (id, open) => this.nav.shown(id, open);
+    this.frames.snapshot = (id) => this.reopener(id);
     listen("zeoiso-research-shown", (on) => this.nav.shown("research", !!on));
     this.top.append(this.tabs.root, this.messages.message);
     this.column.foot.append(this.journalButton, this.civButton);
@@ -170,7 +171,7 @@ export class IsoHud extends HudActions implements HudFace {
       open: this.trains.isOpen,
       openPanel: () => this.openTrains(),
       fold: () => this.trains.close(),
-    }, message: (text) => this.message(text, "bad"), makeTool: () => this.bag.open("tools") };
+    }, message: (text) => this.message(text, "bad"), makeTool: () => (this.bag.open("tools"), this.frames.unfold("bag")) };
   }
 
   /** The bar at the bottom (null: none). */
