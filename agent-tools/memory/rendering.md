@@ -33,6 +33,9 @@ How to measure: [measure-speed](../skills/measure-speed.md).
 
 ## Big towns (age 7, 6600 path tiles; 2026-12-31)
 A gesture over about 30 ms is seen. Figures before and after: `documents/audit-lenteurs-interface.md`.
+- Windows: one question about many things (28 depots, 14 villages, every good of the bag) shares ONE graph, list or copy:
+  `route()` without its last argument builds the whole graph again; `moveWhy` takes `tries`. A pause saves beside the page
+  (`saveSoon`); leaving the game must stay on `save()`.
 - Page: rebuild only the path pieces about what changed (`apps/game-iso2/web/js/play/network/pathCache.ts`).
   Never mark every bridge as changed (with 37 bridges it redid most of the town).
 - Rules: the path grid is updated only about changed tiles and buildings (`libs/engine/game/roads/carry.ts`;

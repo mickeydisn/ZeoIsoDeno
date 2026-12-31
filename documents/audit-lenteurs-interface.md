@@ -69,6 +69,7 @@ Même ville, dans la vraie page. Une seule série de mesures après correction (
 | Menu pause (Échap) | 230 | 10 |
 | Onglet Échanges, première fois | 258 | 173 |
 | Onglet Échanges, ensuite | 80 | 11 |
+| Onglet Ateliers d'un quartier | 55 | 24 |
 
 1. **Commande d'un bloc** : la carte des routes était refaite pour chacune des 28 réserves. Une seule sert maintenant.
 2. **Recherche** : l'arbre entier était redessiné à chaque image reçue, et l'âge de chaque recherche recalculé sans arrêt.
@@ -76,6 +77,7 @@ Même ville, dans la vraie page. Une seule série de mesures après correction (
 3. **Pause et tri du sac** : la partie est préparée à côté de la page, puis écrite un instant plus tard. Quitter la partie ou la
    page l'enregistre toujours tout de suite.
 4. **Échanges** : les réserves liées sont cherchées une fois pour les 14 villages.
+5. **Pied « Ton sac »** : le quartier entier était recopié pour chaque objet du sac. Une copie par bâtiment sert pour tout le dessin.
 
 Rapides, rien à faire : bâtiments simples, menu Construire, survol, récolte, zoom, rotation, marche, trains, ville.
 Restent lents : Ctrl+clic pour tout ranger dans une réserve (90 à 130 ms), première ouverture de la grande carte (une image de 200 ms).
