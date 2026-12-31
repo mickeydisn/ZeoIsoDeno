@@ -38,6 +38,7 @@ import type { SceneIso } from "./scene/sceneIso.ts";
 import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound/sound.ts";
 import { GROUND_TOOLS, type GroundTool } from "../../../../../libs/engine/game/work/toolKinds.ts";
+import { emit } from "../../../../../libs/web/gameUi/events.ts";
 
 /** Tiles from the player where a building that grows is still heard. */
 const HEARD = 40;
@@ -241,10 +242,10 @@ export class GameIso extends PlayController {
       edits: () => editButtons(this.trail, this.hand),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
-      menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
+      menu: () => emit("zeoiso-pause"),
       effects: { on: () => effects.on, toggle: () => effects.toggle() },
       keys: [[`${keyName("tourner")} (mains vides), Maj + ${keyName("tourner")}`, "Tourner la vue d'un quart de tour"], [SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]],
-      options: () => globalThis.dispatchEvent(new Event("zeoiso-settings")),
+      options: () => emit("zeoiso-settings"),
     };
   }
 

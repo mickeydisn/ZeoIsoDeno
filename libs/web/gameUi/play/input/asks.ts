@@ -9,6 +9,7 @@ import { sound } from "../../sound/sound.ts";
 import type { PlayController } from "../controller.ts";
 import type { ScreenAsks, Target } from "../screen/screen.ts";
 import { tilesAround } from "../tools/tiles.ts";
+import { emit } from "../../events.ts";
 
 /** Seconds the camera stays on a place asked from a window ("Y aller"), unless the player walks. */
 const STAY = 600;
@@ -118,7 +119,7 @@ export class Asks {
   /** A click on the "to do" line: the building, or the nearest tree or rock that gives the item. */
   private goToThing(t: Target): void {
     // the researches belong to the menus (menus.ts), which listen for this
-    if (t.research && t.place === undefined && !t.item) return void globalThis.dispatchEvent(new Event("zeoiso-research"));
+    if (t.research && t.place === undefined && !t.item) return emit("zeoiso-research");
     if (t.place !== undefined) return this.goTo(t.place);
     const at = t.item && this.play.session && this.play.rules ? this.play.guide.spotOf(t.item, this.play.session.state, this.play.rules, this.play.view) : null;
     if (at) this.play.scene.camera.lookAt(at);

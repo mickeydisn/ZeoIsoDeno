@@ -47,6 +47,7 @@ import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
 import { Frames } from "./shell/frames.ts";
 import type { PerfSample } from "../play/speed/perfSpikes.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
+import { emit, listen } from "../../../../../libs/web/gameUi/events.ts";
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
 const COLUMN: Record<string, "left" | "right" | "top"> = { "outing": "top", "rank-banner": "top", "minimap": "right" };
@@ -121,9 +122,9 @@ export class IsoHud implements HudFace {
     this.outpost = new OutpostDialog(this.frames, rules, say, on);
     this.outpost.station = () => this.grow.station;
     this.outpost.openTrains = (at) => this.openTrains(at);
-    globalThis.addEventListener("zeoiso-outpost", (e) => this.openOutpost((e as CustomEvent<string>).detail, true));
-    globalThis.addEventListener("zeoiso-choice", (e) => this.choices.open((e as CustomEvent<string | undefined>).detail));
-    globalThis.addEventListener("zeoiso-monument", (e) => this.openMonument((e as CustomEvent<string>).detail));
+    listen("zeoiso-outpost", (id) => this.openOutpost(id, true));
+    listen("zeoiso-choice", (build) => this.choices.open(build));
+    listen("zeoiso-monument", (build) => this.openMonument(build));
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }) });
     this.town = new TownWindow({
@@ -140,8 +141,8 @@ export class IsoHud implements HudFace {
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
     this.frames.changed = (id, open) => this.shown(id, open);
-    globalThis.addEventListener("zeoiso-research-shown", (e) => this.shown("research", !!(e as CustomEvent<boolean>).detail));
-    globalThis.addEventListener("zeoiso-building", (e) => this.openDepot((e as CustomEvent<number>).detail));
+    listen("zeoiso-research-shown", (on) => this.shown("research", !!on));
+    listen("zeoiso-building", (id) => this.openDepot(id));
     this.top.append(this.tabs.root, this.messages.message);
     this.bookButton.hidden = true;
     this.column.foot.append(this.journalButton, this.bookButton);
@@ -194,7 +195,7 @@ export class IsoHud implements HudFace {
     const windows = (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))
       .map((d) => ({ id: d.id, label: d.label, go: () => this.windows!.toggle(d.id) }));
     const orders = s && (s.order || openOrders(s, rules).length || offeredPlans(s, rules).length);
-    return [...windows, ...(orders ? [{ id: "orders", label: "Commandes", go: () => void globalThis.dispatchEvent(new Event("zeoiso-orders")) }] : [])];
+    return [...windows, ...(orders ? [{ id: "orders", label: "Commandes", go: () => emit("zeoiso-orders") }] : [])];
   }
 
   /** The window "Ville" on a tab; without one: opens on "Aperçu", or closes. */
@@ -238,7 +239,7 @@ export class IsoHud implements HudFace {
     if (id === "town") return this.toggleTown();
     if (id === "map") return void this.windows?.toggle("map");
     // the researches belong to the menus (menus.ts), which say when they show
-    if (id === "know") return void globalThis.dispatchEvent(new Event("zeoiso-research"));
+    if (id === "know") return emit("zeoiso-research");
     // the trains: the bar and the panel, no tool in hand until one is taken
     if (id === "mono") return this.openTrains();
     this.only(id);
@@ -248,7 +249,7 @@ export class IsoHud implements HudFace {
 
   private closeTab(): void {
     const open = this.openNow(), window = TAB_DEFS.find((d) => d.id === open)?.window;
-    if (window === "research") return void globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+    if (window === "research") return emit("zeoiso-research-close");
     if (window) return void this.frames.close(window);
     this.showStrip(null);
     if (open && this.held === open) this.shell.drop?.();
@@ -260,7 +261,7 @@ export class IsoHud implements HudFace {
     for (const d of TAB_DEFS) {
       if (!d.window || d.id === id) continue;
       if (d.window !== "research") this.frames.close(d.window);
-      else if (this.research) globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+      else if (this.research) emit("zeoiso-research-close");
     }
     if (this.held && this.held !== id) this.shell.drop?.();
   }
@@ -395,7 +396,7 @@ export class IsoHud implements HudFace {
   }
   /** From the researches: the window of the quarter that holds this monument. */
   openMonument(build: string): void {
-    globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+    emit("zeoiso-research-close");
     this.building.close();
     if (this.grow.openMonument(build)) return;
     const quarter = this.rules.builds.find((b) => b.grows?.kinds.some((k) => k.role === "monument" && k.gives?.work?.build === build));

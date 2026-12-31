@@ -19,6 +19,7 @@ import type { StripDef } from "../shell/strip.ts";
 import type { StripView } from "../types.ts";
 import { group, handButtons, line, saidBy } from "./pieces.ts";
 import type { GroundTool } from "@iso-engine/game/work/toolKinds.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 
 /** The colour of each path: drawn, never a photo. */
 const GROUND: Record<PathKind, string> = {
@@ -88,7 +89,7 @@ export const groundStrip: StripDef = {
       const lack = groundLack(s, rules, tool);
       const press = () => {
         if (!lack) return shell.pickGround?.(tool), again();
-        lack.research ? globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: lack.research })) : v.makeTool?.();
+        lack.research ? emit("zeoiso-research", lack.research) : v.makeTool?.();
       };
       return tile({ name, picture: icon(pic), data: { card: tool }, title: `${name} : ${what}`, on: now.tool === tool, shut: lack?.why, press });
     });

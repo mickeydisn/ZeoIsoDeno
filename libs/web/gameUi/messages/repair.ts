@@ -15,6 +15,7 @@ import { dist } from "@iso-engine/game/common.ts";
 import { homeAway } from "@iso-engine/game/sites/placeAdvice.ts";
 import { bedsOf } from "@iso-engine/game/research/effects.ts";
 import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import { emit } from "../events.ts";
 
 /** What the button does. */
 export type Fix =
@@ -163,7 +164,7 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
 export const bedFree = (s: GameState, rules: Rules): boolean => s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0) > s.citizens.length;
 
 /** The window of a building that stands (the HUD listens). */
-export const openBuilding = (id: number): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-building", { detail: id }));
+export const openBuilding = (id: number): void => emit("zeoiso-building", id);
 
 export function runFix(f: Fix, on: Fixer): void {
   if (f.do === "open") openBuilding(f.id);

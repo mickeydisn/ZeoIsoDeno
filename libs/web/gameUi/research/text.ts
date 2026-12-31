@@ -3,12 +3,13 @@ import type { AgeGoal, NeededItem } from "@iso-engine/game/goals/ageGoal.ts";
 import type { ResearchWait } from "@iso-engine/game/research/researchWait.ts";
 import { inQuarter, quarterSays } from "@iso-engine/game/quarters/open.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { emit } from "../events.ts";
 
 /** The research window, on this research (menus.ts listens). */
-export const showResearch = (id?: string): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: id }));
+export const showResearch = (id?: string): void => emit("zeoiso-research", id);
 
 /** The window of the quarter that holds this monument (the page listens). */
-export const showMonument = (build: string): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-monument", { detail: build }));
+export const showMonument = (build: string): void => emit("zeoiso-monument", build);
 
 const low = (t: string) => t.toLowerCase();
 export const time = (s: number): string => s < 60 ? `${s} s` : `${Math.ceil(s / 60)} min`;

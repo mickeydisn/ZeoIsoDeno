@@ -2,6 +2,7 @@
 /** The words of trade with the outposts, shared by their window, the trading post, the map and the town. */
 import type { Why } from "@iso-engine/game/types.ts";
 import { button } from "../kit/pieces.ts";
+import { emit } from "../events.ts";
 
 /** The sizes of an outpost, from 1. */
 export const SIZES = ["Petit", "Moyen", "Grand"];
@@ -41,4 +42,4 @@ export const duration = (seconds: number): string => {
 
 /** Asks the page for the window of an outpost, the camera on it. */
 export const outpostButton = (id: string): HTMLButtonElement =>
-  button({ text: "Voir l’avant-poste", mini: true, data: { outpost: id, k: `outpost:${id}` }, press: () => globalThis.dispatchEvent(new CustomEvent("zeoiso-outpost", { detail: id })) });
+  button({ text: "Voir l’avant-poste", mini: true, data: { outpost: id, k: `outpost:${id}` }, press: () => emit("zeoiso-outpost", id) });

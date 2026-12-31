@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** One small drawing for each bonus a monument offers, and the way to the window that offers them. */
 import { h } from "../../../../../../libs/web/dom.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 
 const rect = (x: number, y: number, w: number, hh: number, fill: string, r = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${r}" fill="${fill}"/>`;
 const dot = (x: number, y: number, r: number, fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
@@ -31,4 +32,4 @@ export function choiceArt(id: string): HTMLElement {
 }
 
 /** Opens the window of the two bonuses (choiceWindow.ts), of this monument or of the first that waits. */
-export const showChoice = (build?: string): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-choice", { detail: build }));
+export const showChoice = (build?: string): void => emit("zeoiso-choice", build);

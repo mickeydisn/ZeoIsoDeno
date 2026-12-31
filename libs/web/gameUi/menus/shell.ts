@@ -1,6 +1,7 @@
 import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, volumesOf } from "../games/settings.ts";
 import { sound } from "../sound/sound.ts";
 import { type MenuCtx, type View } from "./context.ts";
+import { listen } from "../events.ts";
 
 export function installShell(ctx: MenuCtx): void {
   // ---------- apply and keep ----------
@@ -28,12 +29,12 @@ export function installShell(ctx: MenuCtx): void {
   }
 
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
-  globalThis.addEventListener("zeoiso-research", (e) => ctx.view === "none" && !ctx.modal && ctx.research.open((e as CustomEvent<string | undefined>).detail || undefined));
-  globalThis.addEventListener("zeoiso-research-close", () => ctx.research.isOpen && ctx.research.close());
-  globalThis.addEventListener("zeoiso-orders", () => ctx.view === "none" && !ctx.modal && ctx.orders.toggle());
-  globalThis.addEventListener("zeoiso-pause", () => ctx.view === "none" && !ctx.modal && ctx.stage.mode === "player" && ctx.openPause());
+  listen("zeoiso-research", (id) => ctx.view === "none" && !ctx.modal && ctx.research.open(id || undefined));
+  listen("zeoiso-research-close", () => ctx.research.isOpen && ctx.research.close());
+  listen("zeoiso-orders", () => ctx.view === "none" && !ctx.modal && ctx.orders.toggle());
+  listen("zeoiso-pause", () => ctx.view === "none" && !ctx.modal && ctx.stage.mode === "player" && ctx.openPause());
   /** The settings asked for from the game: paused meanwhile, and back to it when closed. */
-  globalThis.addEventListener("zeoiso-settings", () => {
+  listen("zeoiso-settings", () => {
     if (ctx.view !== "none" || ctx.modal || ctx.stage.mode !== "player") return;
     ctx.openPause();
     ctx.openModal("settings");

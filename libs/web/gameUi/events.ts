@@ -1,0 +1,33 @@
+/** The window events the interface talks through: each name, what it carries, who sends and who listens. */
+export type UiEvents = {
+  /** Research cards, strips, HUD, tasks -> menus/shell.ts: open the research window (on this research). */
+  "zeoiso-research": string | undefined;
+  /** HUD (isoHud.ts) -> menus/shell.ts: close the research window. */
+  "zeoiso-research-close": undefined;
+  /** Research window -> HUD: it opened (true) or closed (false). */
+  "zeoiso-research-shown": boolean;
+  /** "Voir l'avant-poste" button (build/tradeText.ts) -> HUD: open this outpost. */
+  "zeoiso-outpost": string;
+  /** showChoice (story/choiceArt.ts) -> HUD: open the choices (on this building). */
+  "zeoiso-choice": string | undefined;
+  /** showMonument (research/text.ts) -> HUD: the quarter window of this monument. */
+  "zeoiso-monument": string;
+  /** openBuilding (messages/repair.ts) -> HUD: the window of this standing building. */
+  "zeoiso-building": number;
+  /** HUD "Commandes" -> menus/shell.ts: toggle the orders. */
+  "zeoiso-orders": undefined;
+  /** Game keys (play/gameIso.ts) -> menus/shell.ts: pause. */
+  "zeoiso-pause": undefined;
+  /** Game keys (play/gameIso.ts) -> menus/shell.ts: open the settings. */
+  "zeoiso-settings": undefined;
+  /** No sender today; play/screen/pageScreen.ts listens: toggle the town window. */
+  "zeoiso-town": undefined;
+};
+
+type Detail<K extends keyof UiEvents> = undefined extends UiEvents[K] ? [detail?: UiEvents[K]] : [detail: UiEvents[K]];
+
+export const emit = <K extends keyof UiEvents>(name: K, ...[detail]: Detail<K>): void =>
+  void globalThis.dispatchEvent(new CustomEvent(name, { detail }));
+
+export const listen = <K extends keyof UiEvents>(name: K, fn: (detail: UiEvents[K]) => unknown): void =>
+  globalThis.addEventListener(name, (e) => void fn((e as CustomEvent<UiEvents[K]>).detail));

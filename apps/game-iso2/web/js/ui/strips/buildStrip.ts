@@ -16,6 +16,7 @@ import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";
 import { type BuildMenu, buildModel, type Family, type FamilyId, type Group, lightSays, type TabId, TABS } from "./buildModel.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 
 const TAB_ICONS: Record<TabId, IconName> = { main: "town", special: "order", decor: "palette", unit: "tiles" };
 export const BUILD_TABS = TABS.map((t) => ({ ...t, icon: TAB_ICONS[t.id] }));
@@ -124,7 +125,7 @@ export class BuildStrip implements StripDef {
   /** The event opens the researches (menus.ts), which closes this bar; nowhere to go: the reason is said. */
   private ask(v: StripView, c: ClosedBuild): () => void {
     const way = wayTo(v.s, v.rules, c.def);
-    return () => void (way ? globalThis.dispatchEvent(new CustomEvent("zeoiso-research", { detail: way.id })) : v.message?.(`${c.def.name} : ${c.why}`));
+    return () => void (way ? emit("zeoiso-research", way.id) : v.message?.(`${c.def.name} : ${c.why}`));
   }
 
   private shut(v: StripView, c: ClosedBuild, shape: "big" | "line"): HTMLElement {

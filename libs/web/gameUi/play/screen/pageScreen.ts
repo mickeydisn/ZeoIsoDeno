@@ -35,6 +35,7 @@ import type { DayFace, HudFace, MakeLook, WindowsFace } from "./hudFace.ts";
 import type { Pinned } from "../world/scene.ts";
 import type { Said } from "./messages.ts";
 import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
+import { listen } from "../../events.ts";
 
 /** The pictures of what was picked fly at most this often (ms). */
 const FLY_EVERY = 450;
@@ -77,7 +78,7 @@ export class PageScreen implements PlayScreen {
     this.hud.takeCards({ tutorial: this.tutorial, help: this.cards });
     this.hud.root.append(this.trips.root, this.tutorial.arrow, this.windows.root, this.follow.root, this.ending.root);
     this.rules = rules;
-    window.addEventListener("zeoiso-town", () => this.windows.toggle("city"));
+    listen("zeoiso-town", () => this.windows.toggle("city"));
     window.addEventListener("keydown", (e) => {
       if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
       if (this.windows.key(e)) e.preventDefault(), sound.play("menu");

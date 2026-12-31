@@ -19,6 +19,7 @@ import { nodeAge } from "../groups.ts";
 import { SavoirMap } from "../map.ts";
 import { sidePanel } from "../side.ts";
 import { researchAge } from "../status.ts";
+import { emit } from "../../events.ts";
 
 /** What the window asks of the game. */
 export interface ResearchDeps {
@@ -90,7 +91,7 @@ export class ResearchUi {
     if (!rules || !s) return;
     this.win.hidden = false;
     // a page whose tabs show what is open listens
-    globalThis.dispatchEvent(new CustomEvent("zeoiso-research-shown", { detail: true }));
+    emit("zeoiso-research-shown", true);
     this.detail = false;
     this.say("");
     this.selected = id ?? s.research?.unlock ?? ageGoal(s, rules)?.researches.find((r) => r.state === "startable")?.id ??
@@ -109,7 +110,7 @@ export class ResearchUi {
 
   close(): void {
     this.win.hidden = true;
-    globalThis.dispatchEvent(new CustomEvent("zeoiso-research-shown", { detail: false }));
+    emit("zeoiso-research-shown", false);
     (document.activeElement as HTMLElement | null)?.blur();
   }
 
