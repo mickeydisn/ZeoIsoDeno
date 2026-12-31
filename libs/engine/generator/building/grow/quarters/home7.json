@@ -19,5 +19,9 @@
   },
   "album": 6,
   "ground": 7,
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "thing7": true,
+    "lawn7": [6, 8, 16, 18]
+  }
 }

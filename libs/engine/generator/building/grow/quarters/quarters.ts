@@ -8,11 +8,13 @@
  *             left out (`without`); its own of the same name win. A kit borrowed as `null` is borrowed no more
  *   kinds     its own pieces (`SiteKind`)
  *   pavedRim  the border of its court is walked: what stands there is within its nine middle tiles
+ *   pass      what the player walks over (pass.ts), over that of `takes` and of _shared.json
  *   the rest  as `SiteNames` and `Family` say (siteKinds.ts)
  */
 import { LAMP_TINTS, lampKit, tintOf } from "../../../../core/placed/lamps.ts";
 import { cap } from "../research/researchTiles.ts";
 import { type Family, familyWith, type SiteKind, type SiteNames } from "./siteKinds.ts";
+import { checkPass, type Pass } from "./pass.ts";
 import shared from "./_shared.json" with { type: "json" };
 import craft1 from "./craft1.json" with { type: "json" };
 import craft2 from "./craft2.json" with { type: "json" };
@@ -53,6 +55,7 @@ interface QuarterFile extends Pick<SiteNames, "id" | "kit" | "album" | "ground" 
   kinds: Kinds;
   hues?: SiteNames["hues"];
   pavedRim?: true;
+  pass?: Pass;
   borrow?: Readonly<Record<string, Borrow[string] | null>>;
 }
 export interface Quarter {
@@ -95,7 +98,8 @@ for (const [name, file] of Object.entries(FILES)) {
   const taken = Object.fromEntries(Object.entries(before?.family.kinds ?? {}).filter(([k]) => k !== "crystal" && !left.includes(k)));
   const kinds: Kinds = { ...(takes?.first ? { ...taken, ...f.kinds } : { ...f.kinds, ...taken, ...Object.fromEntries(Object.entries(f.kinds).filter(([k]) => k in taken)) }), crystal: LAMP };
   check(name, f, kinds);
-  const family: Family = { ...familyWith(kinds, courts, f.manners), ...(f.alias ? { alias: f.alias } : {}) };
+  const family: Family = { ...familyWith(kinds, courts, f.manners), ...(f.alias ? { alias: f.alias } : {}), pass: { ...(before?.family.pass ?? shared.pass as Pass), ...f.pass } };
+  checkPass(name, family.kinds, f.pass);
   const borrow = Object.fromEntries(Object.entries({ ...before?.site.borrow, ...f.borrow, crystal: lampOf(f.id) }).filter((b): b is [string, Borrow[string]] => b[1] !== null));
   const { id, kit, ages, album, ground, art, old } = f;
   const site: SiteNames = { family, id, kit, ages, hues: f.hues ?? shared.hues, album, ground, art, old, borrow, over: f.over ?? before?.site.over, ...(f.pavedRim ? { paved: RIM } : {}) };

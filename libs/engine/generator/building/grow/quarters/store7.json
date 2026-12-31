@@ -24,5 +24,10 @@
   "pavedRim": true,
   "borrow": {
     "quay7": { "kit": "craft7_loop", "album": 6 }
+  },
+  "pass": {
+    "thing7": [0, 2],
+    "apron7": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13],
+    "quay7": [6, 7, 8, 11, 13, 16, 17, 18]
   }
 }

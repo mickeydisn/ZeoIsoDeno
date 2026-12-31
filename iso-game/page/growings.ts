@@ -26,6 +26,9 @@ const CRYSTAL = /lamp\d_crystal/;
 /** The pictures of the ground of the courts and paths (not the galleries and gates, that stand over who goes through). */
 const FLOOR = /_(yard|ground|path|way)_/;
 
+/** Does this tile stop the player? */
+const stops = (t: LayoutTile): boolean => !t.walk && !t.pass;
+
 interface Shown {
   key: string;
   joint?: ReadonlySet<string>;
@@ -276,7 +279,7 @@ export class Growings {
       const tiles = (shown?.scene ? shown.scene.plan.still : shown?.drawn)?.filter((t) => !light?.has(tileKey(t.x, t.y))), calm = this.calm();
       if (shown) shown.turning = calm ? [] : turningOf(tiles ?? [], id);
       const things = tiles?.flatMap((t) => t.items.filter((i) => (calm || !isSail(i.key)) && !CRYSTAL.test(i.key)).map((i) => {
-        const floor = t.walk && !i.up && FLOOR.test(i.key);
+        const floor = !stops(t) && !i.up && FLOOR.test(i.key);
         return { key: floor && !i.key.includes("#") && shown?.climbs?.has(tileKey(t.x, t.y)) ? i.key + CLIMBS : i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true, ...(floor ? { floor: true } : {}) };
       }));
       if (things) out.push({ owner: `grow-${id}`, things });
@@ -290,17 +293,19 @@ export class Growings {
     return this.shown.has(id);
   }
 
+  /** The tiles that stop the player. */
   blocked(id: number): ReadonlySet<string> | null {
     const tiles = this.shown.get(id)?.tiles;
-    return tiles?.length ? new Set(tiles.filter((t) => !t.walk).map((t) => tileKey(t.x, t.y))) : null;
+    return tiles?.length ? new Set(tiles.filter(stops).map((t) => tileKey(t.x, t.y))) : null;
   }
 
+  /** Where its people walk: not over what only the player does. */
   walkable(p: Placed): ReadonlySet<string> | null {
     // the same set while nothing changes: asked for each person at each step
     const tiles = this.shown.get(p.id)?.tiles, kept = tiles && this.walks.get(tiles);
     if (kept?.cells === p.cells) return kept.walk;
-    const blocked = this.blocked(p.id);
-    if (!tiles || !blocked) return null;
+    if (!tiles?.length) return null;
+    const blocked = new Set(tiles.filter((t) => !t.walk).map((t) => tileKey(t.x, t.y)));
     const walk = new Set(p.cells.map((c) => tileKey(c.x, c.y)).filter((k) => !blocked.has(k)));
     this.walks.set(tiles, { cells: p.cells, walk });
     return walk;
@@ -310,7 +315,7 @@ export class Growings {
     const near: { x: number; y: number }[] = [];
     for (const { tiles } of this.shown.values()) {
       for (const t of tiles) {
-        if (!t.walk && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) near.push(t);
+        if (stops(t) && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) near.push(t);
       }
     }
     return tileBoxes(near, 0.12);

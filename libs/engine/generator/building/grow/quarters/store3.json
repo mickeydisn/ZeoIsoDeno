@@ -40,5 +40,9 @@
   },
   "old": {
     "relay": [{ "kit": "warehouse3_relay", "piece": "corner", "turn": 1 }, { "kit": "warehouse3_relay", "piece": "corner-door", "turn": 2 }, { "kit": "warehouse3_relay", "piece": "corner", "turn": 0 }, { "kit": "warehouse3_relay_sign", "piece": "corner", "turn": 3 }]
+  },
+  "pass": {
+    "patio3": [4],
+    "storeyard3": true
   }
 }

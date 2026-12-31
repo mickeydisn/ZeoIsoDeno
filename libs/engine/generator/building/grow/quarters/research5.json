@@ -31,5 +31,10 @@
     "gadget6": { "age": 5, "opens": 6, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
   },
   "album": { "5": 6, "6": 6, "7": 6 },
-  "pavedRim": true
+  "pavedRim": true,
+  "pass": {
+    "thing5": [1, 2],
+    "gadget6": [0, 2],
+    "orrery": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
 }

@@ -21,6 +21,8 @@ export interface LayoutTile {
   walls?: number;
   /** A person can walk on it (growing buildings: court and paths, grow/layout.ts). */
   walk?: boolean;
+  /** Not `walk`, yet the player walks over it: flowers, posts, benches (grow/quarters/pass.ts). */
+  pass?: boolean;
 }
 
 /** The pictures that stop who walks: houses (house_, house2_mid...), the warehouse of age 3, huts; not their yards or fences. */

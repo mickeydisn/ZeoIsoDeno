@@ -5,6 +5,8 @@ import { tileLayer } from "../config/model.ts";
 import { layerTintOf, rotated, tintedAssets } from "../place.ts";
 import type { BuildingConfig } from "../types.ts";
 import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts";
+import { passes } from "./quarters/pass.ts";
+import { familyOf } from "./quarters/quarters.ts";
 import { NESW } from "../../../core/sides.ts";
 
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
@@ -90,6 +92,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     const from = hash(x, y, 2) < 60 ? TREES : PLANTS;
     return [{ key: rotated({ key: from[hash(x, y, 4) % from.length] }, hash(x, y, 5) % 4).key, up: 0, ox: 0, oy: 0 }];
   };
+  const family = familyOf(cfg)?.family;
   const court0 = new Set(grown.filter((c) => names[c[2]] === COURT).map((c) => `${c[0]},${c[1]}`));
   for (const [x, y, name, turn, variant] of cells.values()) {
     const def = defs.get(names[name]);
@@ -110,7 +113,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
       const walk = OPEN_GROUND.includes(layer) || layer.startsWith("gallery") || (layer === "F" && !solid) || isGardenTile(def.name!);
       // a fence drawn over the court (the front of a start court): the ground stays walked
       if (layer === "F" && court0.has(`${x},${y}`)) out.push({ x, y, items, solid: null, walk: true });
-      else out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });
+      else out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : passes(family, def.name!) ? { pass: true } : {}) });
     }
   }
   return out;

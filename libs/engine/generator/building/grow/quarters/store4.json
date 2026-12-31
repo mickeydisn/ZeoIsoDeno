@@ -40,5 +40,9 @@
     "ware": { "kit": "storehouse4_ware" },
     "relay": { "kit": "store4_relay" },
     "core3": null
+  },
+  "pass": {
+    "relay": [],
+    "storeyard4": true
   }
 }

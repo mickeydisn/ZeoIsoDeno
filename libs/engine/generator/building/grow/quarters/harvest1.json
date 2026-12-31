@@ -59,5 +59,15 @@
     "worker": { "kit": "harvest_worker", "at": [15, 16, 17], "flat": true },
     "sign": { "kit": "harvest_camp", "at": [18], "flat": true },
     "campyard1": { "kit": "home1_hearth", "more": "home1_hearth_b" }
+  },
+  "pass": {
+    "racks": true,
+    "worker": true,
+    "fishing_quay": true,
+    "resintap": [1, 2],
+    "grainpicker": true,
+    "cart4": [0, 1],
+    "school1": [0, 1],
+    "campyard1": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
   }
 }
