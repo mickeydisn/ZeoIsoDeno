@@ -8,10 +8,10 @@ import { ApiError } from "../../../../../../libs/web/saves/client.ts";
 export const NAME_MAX = 80;
 
 export const NO_STORAGE =
-  "Ce navigateur ne permet pas d'enregistrer des parties par leur nom (stockage refusé). «\u00a0Continuer\u00a0», les sauvegardes automatiques et l'export/import restent dans «\u00a0Sauvegardes\u00a0».";
+  "Ce navigateur ne permet pas d'enregistrer des parties par leur nom (stockage refusé). «\u00a0Continuer\u00a0», les sauvegardes automatiques et l'export et l'import marchent toujours.";
 
 export const WHERE = "Les parties nommées sont enregistrées dans ce navigateur.";
-/** Under "Mes parties". */
+/** Under the list of "Parties". */
 export const WHERE_LIST = "Ces parties sont dans ce navigateur ; celles du serveur y sont apportées depuis Game World.";
 /** The app where saves are managed and synchronized (apps/game-world). */
 export const MANAGE = { label: "Les gérer et les synchroniser", href: "/game-world/" };
@@ -50,7 +50,7 @@ const sameLand = (a: Land, b: Land) => a.id === b.id && !!a.free === !!b.free;
  */
 export function keptWords(target: Pick<SaveMeta, "land" | "hash">, held: SaveContent | undefined, saves: SaveMeta[], playing: Land | null, copy: string): string {
   const elsewhere = playing && !sameLand(playing, target.land);
-  const stays = elsewhere ? " Ta partie en cours est sur une autre carte : elle reste dans «\u00a0Mes parties\u00a0»." : "";
+  const stays = elsewhere ? " Ta partie en cours est sur une autre carte : elle reste dans «\u00a0Parties\u00a0»." : "";
   if (!held) return `Ce navigateur n'a pas de partie sur cette carte : rien n'est remplacé.${stays}`;
   const what = elsewhere ? "La partie gardée sur cette carte" : "La partie en cours";
   const hash = contentHash(held);

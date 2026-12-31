@@ -1,7 +1,8 @@
 import { h } from "../../dom.ts";
 import { saveIdKey, saveKey } from "../games/session.ts";
 import { keyName } from "../games/settings.ts";
-import { newGameScreen } from "../start/newGameScreen.ts";
+import { freeStore } from "../games/freePlay.ts";
+import { type NewGameChoice, newGameScreen } from "../start/newGameScreen.ts";
 import { landPicker } from "../start/landPicker.ts";
 import { readLook, writeLook } from "../start/heroLook.ts";
 import { type MenuCtx } from "./context.ts";
@@ -45,6 +46,7 @@ export function installFlow(ctx: MenuCtx): void {
       back: backHome,
       done: (choice) => {
         setup.hidden = true;
+        if (choice.free) return beginFree(choice);
         if (choice.land) ctx.jeu.setFree(false), ctx.jeu.lands!.open(choice.land);
         writeLook(ctx.store, ctx.worldId(), choice.look);
         ctx.jeu.prepare(choice);
@@ -52,6 +54,20 @@ export function installFlow(ctx: MenuCtx): void {
       },
     }));
     setup.querySelector<HTMLElement>("[data-do=go]")?.focus({ preventScroll: true });
+  }
+
+  /** A game with everything unlocked: no story, and only the free save is erased (the free game before it goes). */
+  function beginFree(choice: NewGameChoice): void {
+    const { lands } = ctx.jeu;
+    const old = lands ? ctx.worldId().replace(lands.shown(), lands.freeCurrent()) : ctx.worldId();
+    ctx.jeu.setFree(true);
+    ctx.jeu.forget();
+    freeStore(ctx.store).removeItem(saveKey(old));
+    freeStore(ctx.store).removeItem(saveIdKey(old));
+    if (choice.land) lands!.open(choice.land, true);
+    writeLook(ctx.store, ctx.worldId(), choice.look);
+    ctx.jeu.prepare(choice);
+    play();
   }
 
   /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
@@ -110,7 +126,7 @@ export function installFlow(ctx: MenuCtx): void {
     ctx.pauseMenu.replaceChildren(
       wide("Reprendre", () => resume(), "go"),
       ...ctx.own("pause"),
-      wide("Sauvegardes", () => ctx.openModal("saves")),
+      ...(ctx.page.ownGames ? [] : [wide("Parties", () => ctx.openModal("saves"))]),
       wide("Paramètres", () => ctx.openModal("settings")),
       ...(ctx.jeu.tutorial && !ctx.jeu.tutorial.on ? [wide("Reprendre le tuto", () => {
         ctx.jeu.tutorial?.restart();

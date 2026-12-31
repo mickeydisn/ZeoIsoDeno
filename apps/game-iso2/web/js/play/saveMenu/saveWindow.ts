@@ -12,6 +12,8 @@ export interface SaveGameNow {
   /** Writes the running game in the browser. False: it could not. */
   write(): boolean;
   land(): Land;
+  /** Back to the list of the games. */
+  back(): void;
 }
 
 interface Status {
@@ -72,7 +74,7 @@ export async function saveWindow(win: PageWindow, saves: GameSaves, game: SaveGa
     note.className = "ok";
     field.focus();
   });
-  if (!win.fill(form, note, named.length ? title("Sauvegardes existantes") : null, stack(...named.map(pick)), whereLine())) return;
+  if (!win.fill(form, note, named.length ? title("Sauvegardes existantes") : null, stack(...named.map(pick)), whereLine(), button({ text: "Retour à la liste", data: { do: "back" }, press: () => game.back() }))) return;
   field.focus({ preventScroll: true });
   field.select();
 }

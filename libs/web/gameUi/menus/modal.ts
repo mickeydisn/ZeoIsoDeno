@@ -2,7 +2,6 @@ import { h } from "../../dom.ts";
 import { type PageEntry, type PageWindow } from "./pageEntries.ts";
 import { foundIds } from "../book/livre.ts";
 import { TROUVAILLES } from "../book/livreDonnees.ts";
-import { gamesList } from "../start/gamesList.ts";
 import { autoKey } from "../games/saves.ts";
 import { type MenuCtx, type Modal } from "./context.ts";
 import { body, head } from "./pieces.ts";
@@ -30,7 +29,7 @@ export function installModal(ctx: MenuCtx): void {
         ctx.locked = on;
         close.querySelector<HTMLButtonElement>("[data-close]")!.disabled = on;
       },
-      openSaves: () => (behind(false), openModal("saves")),
+      files: () => ctx.filesRow(() => openPage(entry)),
       playGame: ctx.playGame,
       async erase(running, run) {
         const fromPause = ctx.view === "pause";
@@ -61,7 +60,7 @@ export function installModal(ctx: MenuCtx): void {
   function openModal(m: Exclude<Modal, null>): void {
     ctx.modal = m;
     ctx.listening = null;
-    ctx.modalBox.replaceChildren(...(m === "settings" ? ctx.settingsBody() : m === "saves" ? ctx.savesBody() : m === "games" ? gamesBody() : livreBody()));
+    ctx.modalBox.replaceChildren(...(m === "settings" ? ctx.settingsBody() : m === "saves" ? ctx.savesBody() : livreBody()));
     ctx.modalLayer.hidden = false;
     ctx.modalBox.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   }
@@ -74,21 +73,6 @@ export function installModal(ctx: MenuCtx): void {
     ctx.modalLayer.hidden = true;
     if (ctx.fromGame) return (ctx.fromGame = false), ctx.resume();
     ctx.root.querySelector<HTMLElement>(".layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
-  }
-
-  function gamesBody(): HTMLElement[] {
-    return [ctx.head("Mes parties"), body(gamesList({
-      lands: ctx.jeu.lands!,
-      describe: ctx.describe,
-      play(code) {
-        closeModal();
-        ctx.jeu.setFree(false);
-        ctx.jeu.lands!.open(code);
-        ctx.showTitle();
-        ctx.play();
-      },
-      again: () => openModal("games"),
-    }))];
   }
 
   function livreBody(): HTMLElement[] {

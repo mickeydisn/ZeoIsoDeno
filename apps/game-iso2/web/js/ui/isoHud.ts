@@ -40,7 +40,6 @@ import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
 import { HudActions } from "./actions.ts";
 import { makeDialogs } from "./dialogs.ts";
 import { BuildStrip } from "./strips/buildStrip.ts";
-import { viewStrip } from "./strips/otherStrips.ts";
 import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import { monoStrip } from "./strips/monoStrip.ts";
 import type { Say, ShellHost, StripView, TrainsShown } from "./types.ts";
@@ -114,7 +113,7 @@ export class IsoHud extends HudActions implements HudFace {
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu") });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
-    this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
+    this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip };
     this.frames.changed = (id, open) => this.nav.shown(id, open);
     listen("zeoiso-research-shown", (on) => this.nav.shown("research", !!on));
     this.top.append(this.tabs.root, this.messages.message);

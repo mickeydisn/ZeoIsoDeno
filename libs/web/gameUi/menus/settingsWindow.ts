@@ -95,8 +95,13 @@ export function installSettings(ctx: MenuCtx): void {
         ctx.stage.own?.reset();
         ctx.commit();
         ctx.openModal("settings");
-        ctx.modalBox.querySelector("[role=status]")!.textContent = "Réglages remis par défaut.";
-      } }), status),
+        ctx.modalBox.querySelector("[role=status]")!.textContent = "Paramètres remis par défaut.";
+      } }),
+      // opened from the game: the pause menu is one step away
+      ctx.fromGame ? button({ text: "Menu pause", icon: "pause", data: { do: "pause" }, press: () => {
+        ctx.fromGame = false;
+        ctx.closeModal();
+      } }) : null, status),
     ];
   }
 

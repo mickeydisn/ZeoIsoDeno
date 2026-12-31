@@ -8,6 +8,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { monoClosed } from "@iso-engine/game/mono/look.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 import { bareButton, cls } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 
 export interface TabDef {
@@ -33,7 +34,9 @@ export class Tabs {
     this.root.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
       if (!b) return;
-      pick(b.dataset.tab!);
+      // the settings have no bar: their window of the menus opens at once
+      if (b.dataset.tab === "view") emit("zeoiso-settings");
+      else pick(b.dataset.tab!);
       b.blur();
     });
   }
@@ -77,7 +80,7 @@ export const TAB_DEFS: TabDef[] = [
   { id: "know", label: "Savoir", icon: "know", window: "research", key: "recherche" },
   { id: "town", label: "Ville", icon: "town", window: "city", key: "ville" },
   { id: "map", label: "Carte", icon: "map", window: "map", key: "carte" },
-  { id: "view", label: "Réglages", icon: "gear" },
+  { id: "view", label: "Paramètres", icon: "gear" },
 ];
 
 /** The tabs the player needs now. `map`: the game has opened the map. */

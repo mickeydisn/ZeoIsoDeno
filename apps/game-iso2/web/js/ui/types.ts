@@ -66,16 +66,9 @@ export interface ShellHost {
   raiseBridges?(on: boolean): void;
   /** Camera on a tile. */
   look?(x: number, y: number): void;
-  zoom?(step: 1 | -1): void;
-  /** The game menu: pause, options, saves. */
-  menu?(): void;
   options?(): void;
-  /** The beautiful effects: on now, and the switch. */
-  effects?: { on(): boolean; toggle(): void };
   /** Keys of this page alone, shown with the others: [key, what it does]. */
   keys?: [string, string][];
-  /** Leaves the game for the creative tools. */
-  create?(): void;
 }
 
 /** What a strip is drawn from. */

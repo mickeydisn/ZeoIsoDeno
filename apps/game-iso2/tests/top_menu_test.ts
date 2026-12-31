@@ -77,7 +77,7 @@ function game() {
   const session = { state: s, dispatch: () => [] };
   const hand = new Hand({ scene, route: trail, rules, session, screen: { hud } } as never, {} as never);
   const iso = Object.assign(Object.create(GameIso.prototype), { hand, trail, session, rules, lastGround: null, client: { camera: {} }, screen: { hud } });
-  hud.shell = (iso as unknown as { shell(e: unknown): typeof hud.shell }).shell({ on: false, toggle: none });
+  hud.shell = (iso as unknown as { shell(): typeof hud.shell }).shell();
   hud.show(true);
   windows.update({ rules, state: s } as never);
   hud.render(s);
@@ -103,7 +103,7 @@ addEventListener("zeoiso-research-close", () => dispatchEvent(new CustomEvent("z
 Deno.test("one thing at a time: each tab closes what the others had opened, and closes on a second click", () => {
   const g = game();
   const open = () => [g.bar(), ...g.dialogs()].filter(Boolean);
-  for (const [id, what] of [["build", "build"], ["path", "path"], ["ground", "ground"], ["bag", "bag"], ["town", "city"], ["map", "map"], ["view", "view"]]) {
+  for (const [id, what] of [["build", "build"], ["path", "path"], ["ground", "ground"], ["bag", "bag"], ["town", "city"], ["map", "map"]]) {
     g.tab(id);
     assertEquals(open(), [what], id);
     assertEquals(g.lit(), [id]);
@@ -146,8 +146,11 @@ Deno.test("the tab is lit however its window or bar came and went", () => {
   g.tab("map");
   assert(g.hud.closeTop()); // Escape
   assertEquals(g.lit(), []);
+  // "Paramètres" has no bar: the menus open their window at once
+  let asked = 0;
+  addEventListener("zeoiso-settings", () => asked++);
   g.tab("view");
-  assert(g.hud.closeTop());
+  assertEquals([asked, g.bar(), g.hud.closeTop()], [1, null, false]);
   assertEquals([g.lit(), g.bar()], [[], null]);
   assert(!g.hud.closeTop());
 });

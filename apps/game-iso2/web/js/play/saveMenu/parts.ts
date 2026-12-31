@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** Pieces shared by the save window and "Mes parties". */
+/** Pieces shared by the save window and "Parties". */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/menus/pageEntries.ts";
 import type { SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
@@ -16,8 +16,8 @@ export function saveRow(save: SaveMeta, on: () => void): HTMLButtonElement {
 }
 
 export function noStorage(win: PageWindow): void {
-  const saves = wide("Ouvrir «\u00a0Sauvegardes\u00a0»", () => win.openSaves(), "go");
-  if (win.fill(note(NO_STORAGE, ""), row(saves))) saves.focus({ preventScroll: true });
+  const files = win.files();
+  if (win.fill(note(NO_STORAGE, ""), files)) files.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 }
 
 /** A yes or no; the "no" has the focus. */

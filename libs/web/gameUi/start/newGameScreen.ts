@@ -11,6 +11,8 @@ export interface NewGameChoice {
   skill?: string;
   /** No wolves at night. */
   calm?: boolean;
+  /** "Tout débloqué": the game to try everything, with its own saves. */
+  free?: boolean;
   look: HeroLook;
   /** The code of the land, when it was chosen. */
   land?: string;
@@ -70,8 +72,8 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
   }, "id");
 
   redraw();
-  let land = "", wolves = true;
-  const go = button({ text: "Commencer", kind: "go", data: { do: "go" }, press: () => o.done({ difficulty, skill, calm: !wolves, land: land || undefined, look: { ...look, name: cleanName(nameBox.value) } }) });
+  let land = "", wolves = true, free = false;
+  const go = button({ text: "Commencer", kind: "go", data: { do: "go" }, press: () => o.done({ difficulty, skill, calm: !wolves, free, land: land || undefined, look: { ...look, name: cleanName(nameBox.value) } }) });
   const picker = o.land?.((code) => (land = code, go.disabled = !code));
   return sheet("wide", head("Nouvelle partie"),
     body(
@@ -88,6 +90,7 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
         o.bodies.length > 1 ? row(h("span", {}, "Corps"), bodies.el) : null,
         row(h("span", {}, "Combinaison"), swatches("suit", SUIT_COLORS)),
         row(h("span", {}, "Détails"), swatches("accent", ACCENT_COLORS)))),
+      setting("Tout débloqué", "Pour essayer le jeu : tout est gratuit, sans histoire. Elle a sa propre sauvegarde.", switcher("Tout débloqué", free, (on) => (free = on), { set: "free" })),
     ),
     foot(button({ text: "Retour", data: { do: "back" }, press: () => o.back() }), go));
 }
