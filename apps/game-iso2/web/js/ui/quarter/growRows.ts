@@ -11,6 +11,7 @@ import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { grow, row } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { GrowView } from "./growView.ts";
 import { columns, partBody, type PartModel, partModel } from "./recipeLine.ts";
+import { stoppedWhy } from "./headLine.ts";
 import { canStop, crew, priorityButton, runSwitch } from "./workControls.ts";
 
 function partRow(v: GrowView, m: PartModel): HTMLElement {
@@ -30,9 +31,10 @@ function partRow(v: GrowView, m: PartModel): HTMLElement {
       ...buildingExtras(v.s, v.rules, q, act)));
 }
 
-/** The rows of these parts, in the same columns. */
+/** The rows of these parts, in the same columns, the stopped ones first. */
 export function partRows(v: GrowView, parts: GrowView["parts"]): HTMLElement[] {
   if (!parts.length) return [];
-  const models = parts.map((q) => partModel(v, q));
+  const stopped = (m: PartModel) => Number(!isOff(m.q) && !!stoppedWhy(m));
+  const models = parts.map((q) => partModel(v, q)).toSorted((a, b) => stopped(b) - stopped(a));
   return [columns(models, models.map((m) => partRow(v, m)))];
 }

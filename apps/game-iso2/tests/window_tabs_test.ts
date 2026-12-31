@@ -70,22 +70,22 @@ function tabsOf(build: string, work = ""): string[] {
 
 Deno.test("each type of building has its tabs: what it does, how it is set, how to improve it", () => {
   const expected: Record<string, string[]> = {
-    woodpile: ["Inventaire", "Filtres", "Amélioration"],
-    grow_store2: ["Inventaire", "Filtres", "Amélioration"],
-    carpenter: ["Travail", "Amélioration"],
-    gatherer: ["Travail", "Amélioration"],
-    grow_craft2: ["Ateliers", "Amélioration"],
-    cabane_a: ["Habitants", "Amélioration"],
-    grow_timber: ["Habitants", "Amélioration"],
-    grow_research2: ["Recherche", "Monument", "Inventaire", "Filtres", "Amélioration"],
-    pen_goat: ["Travail", "Bêtes", "Amélioration"],
-    beltarm: ["Réglages", "Amélioration"],
-    mur: ["Amélioration"],
+    woodpile: ["Inventaire", "Filtres", "Transport", "Bâtir ici"],
+    grow_store2: ["Inventaire", "Filtres", "Transport", "Bâtir ici"],
+    carpenter: ["Travail", "Bâtir ici"],
+    gatherer: ["Travail", "Bâtir ici"],
+    grow_craft2: ["Ateliers", "Bâtir ici"],
+    cabane_a: ["Habitants", "Bâtir ici"],
+    grow_timber: ["Habitants", "Bâtir ici"],
+    grow_research2: ["Recherche", "Monument", "Inventaire", "Filtres", "Transport", "Bâtir ici"],
+    pen_goat: ["Travail", "Bêtes", "Bâtir ici"],
+    beltarm: ["Réglages", "Bâtir ici"],
+    mur: ["Bâtir ici"],
   };
   for (const [build, names] of Object.entries(expected)) assertEquals(tabsOf(build), names, build);
-  assertEquals(tabsOf("grow_craft2", "carpenter"), ["Ateliers", "Amélioration"], "craft2");
-  assertEquals(tabsOf("grow_harvest1", "wood"), ["Ateliers", "Transport", "Amélioration"], "harvest");
-  assertEquals(tabsOf("grow_farm2", "kitchen"), ["Ateliers", "Amélioration"], "farm");
+  assertEquals(tabsOf("grow_craft2", "carpenter"), ["Ateliers", "Bâtir ici"], "craft2");
+  assertEquals(tabsOf("grow_harvest1", "wood"), ["Ateliers", "Transport", "Bâtir ici"], "harvest");
+  assertEquals(tabsOf("grow_farm2", "kitchen"), ["Ateliers", "Bâtir ici"], "farm");
   assertEquals(tabsOf("launchpad")[0], "Capsule");
 });
 
@@ -306,7 +306,7 @@ const person = (id: number, home: number): Citizen => ({ id, name: `P${id}`, hom
 Deno.test("inhabited: the card says so; « − » sends one away, the last one of the village asks twice", () => {
   const t = open(placed(5, "cabane_a"), { citizens: [person(1, 5), person(2, 5)] });
   t.d.open(5);
-  assertEquals(t.tabs(), ["Habitants", "Amélioration"]);
+  assertEquals(t.tabs(), ["Habitants", "Bâtir ici"]);
   t.tab("amelioration");
   const card = t.find((e) => e.dataset.down === "1")[0];
   assert(card.disabled && !!card.all().find((e) => e.classList.contains("why"))?.textContent, card.textContent);
@@ -328,12 +328,19 @@ Deno.test("inhabited: the card says so; « − » sends one away, the last one o
 Deno.test("« Vider la maison » closes every bed, then sends everyone away; « + » opens a bed again", () => {
   const t = open(placed(5, "cabane_a"), { citizens: [person(1, 5), person(2, 5), person(3, 99)] });
   t.d.open(5);
-  t.press((e) => e.textContent === "Vider la maison");
+  t.tab("amelioration");
+  const empty = () => t.press((e) => e.dataset.home === "empty");
+  // somebody would leave the village: a second click
+  empty();
+  assertEquals(t.sent, []);
+  assert(t.body.textContent.includes("2 habitants quitteront le village"), t.body.textContent);
+  empty();
   assertEquals(t.sent, [{ id: 5, set: { beds: 0 } }, { type: "sendAway", id: 5, n: 2 }]);
   t.sent.length = 0;
   t.s.placed[0].conf = { beds: 0 };
   t.s.citizens = [person(3, 99)];
   t.s.time += 2, t.draw();
+  t.tab("habitants");
   t.press((e) => e.attrs["aria-label"] === "Ouvrir un lit");
   assertEquals(t.sent, [{ id: 5, set: { beds: 1 } }]);
 });

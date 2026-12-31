@@ -68,8 +68,8 @@ export function partModel(v: Win, q: Placed): PartModel {
     // the batch that runs has taken its materials already
     if (tone === "run" && w && !(now && q.cycle !== undefined)) {
       const lack = missingInput(q, w);
-      if (lack) tone = "miss", words = `Manque : ${nameOf(rules, lack).toLowerCase()}`;
-      else if (!outputRoom(q, w)) tone = "miss", words = "Sortie pleine";
+      if (lack) tone = "miss", words = `Il manque : ${nameOf(rules, lack).toLowerCase()}`;
+      else if (!outputRoom(q, w)) tone = "miss", words = "Plus de place pour ranger";
     }
     return { ...l, out: w?.out[0] ?? { id: item, n: 1 }, in: w?.in ?? [], by: w && w.byCap !== undefined ? w.out.slice(1) : [], w, tone, words, fix: null };
   });
@@ -81,7 +81,7 @@ export function partModel(v: Win, q: Placed): PartModel {
   return { q, def, lines, words: lines.length ? "" : why, fix: lines.length ? null : fix, left: q.store.filter((x) => x.n > 0 && !shown.has(x.id)) };
 }
 
-function fixButton(v: Win, fix: Repair): HTMLElement {
+export function fixButton(v: Win, fix: Repair): HTMLElement {
   return button({ text: fix.label, mini: true, kind: "go", press: () => {
     runFix(fix.fix, v.on);
     // what is now in hand is used on the ground: the window leaves the way

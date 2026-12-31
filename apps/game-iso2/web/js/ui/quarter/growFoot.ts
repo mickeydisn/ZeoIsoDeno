@@ -75,7 +75,7 @@ function nothing(v: GrowView, code: string): string {
 /** The queue; empty: nothing is ordered. */
 export function foot(v: GrowView): HTMLElement[] {
   if (!v.units.length) {
-    if (v.starting) return [note("Les premières pièces se montent…")];
+    if (v.starting) return [note("Les premiers bâtiments se montent…")];
     // what is left waits for researches: they are named
     const full = counted(v.g, v.p.grow!.done) >= v.room.max;
     const shut = v.room.next.length || full ? [] : v.g.kinds.filter((k) => k.unlock && !v.final.has(k.id) && v.room.kinds.find((x) => x.id === k.id)?.locked);
@@ -103,7 +103,7 @@ export function foot(v: GrowView): HTMLElement[] {
   return [
     h("div", { class: "ui-row wrap" }, h("b", {}, name(now.kind)), ...due, held ? null : small("less:0", "×", `Retirer : ${name(now.kind)}`)),
     row(bar(now.seconds ? now.since / now.seconds : 0, "Travaux"), h("small", {}, `${left} s`)),
-    note(held ? "Cette partie se construit, puis la suivante." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? nothing(v, why.code) : "Les porteurs l'apportent."),
+    note(held ? "Ce bâtiment se construit, puis le suivant." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? nothing(v, why.code) : "Les porteurs l'apportent."),
     h("div", { class: "ui-row wrap" }, h("span", {}, "Ensuite"), ...(chips.length ? chips : [h("small", {}, "rien d'autre")]), later.length ? price(v.rules, later, { text: "il manque" }) : null,
       !held || chips.length ? small("cancel", "Tout annuler", "Tout annuler", "no") : null),
   ];

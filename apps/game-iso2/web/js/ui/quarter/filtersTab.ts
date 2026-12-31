@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** What a storage takes: the known items in squares, the quantities of the one picked, what the carriers do. */
+/** What a storage takes: the known items in squares, the quantities of the one picked, what it keeps back. */
 import { keptOf, priorityOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/goods/inventory.ts";
 import { itemAge } from "@iso-engine/game/sites/levels.ts";
@@ -59,7 +59,7 @@ function picked(v: Win, item: string): HTMLElement {
     why ? note(why, "bad") : null);
 }
 
-export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] {
+export function filtersTab(v: Win): HTMLElement[] {
   const { s, rules, p, def, ui } = v, stacks = p.conf?.stacks ?? {}, chosen = Object.keys(stacks).length > 0;
   // the items known so far: made, carried, stored or already chosen
   const known = rules.items.filter((i) => !i.tool && (i.id in stacks || holdsAge(rules, p, i.id) && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || s.placed.some((q) => q.store.some((x) => x.id === i.id)))));
@@ -73,16 +73,22 @@ export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] 
       press: () => (ui.item = ui.item === i.id ? null : i.id, v.redraw()),
     });
   }));
-  const flow = p.conf?.flow ?? "normal";
   return [
     title("Ce que la réserve garde", h("small", {}, `${stacksUsed(p)} / ${stacksTotal(def, p)} piles données`)),
     grid,
     note(chosen ? "Elle ne prend que ce qui a un cadre vert." : def.archive ? "Aucun choix : elle garde ce qui sert à la recherche." : "Aucun choix : elle prend de tout."),
     ui.item ? picked(v, ui.item) : note("Touche un objet pour choisir ses quantités."),
+  ];
+}
+
+/** The tab of transport of a storage: what its carriers do, those who carry (`rows`), and its turn. */
+export function carriersPart(v: Win, rows: HTMLElement[] = []): HTMLElement[] {
+  const { s, rules, p } = v, flow = p.conf?.flow ?? "normal";
+  return [
     ...set("Les porteurs", (["normal", "in", "out"] as const).map((f) => [`flow:${f}`, FLOW[f][0]]), `flow:${flow}`),
     note(FLOW[flow][1]),
     ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "bad")]),
-    ...carriers,
+    ...rows,
     ...rankChoice(priorityOf(p)),
   ];
 }

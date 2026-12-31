@@ -7,10 +7,11 @@ import { hasWindow, sorterBody } from "../../../../../../libs/web/gameUi/windows
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { note } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
-import { explainBlock } from "../quarter/explainBlock.ts";
+import { speedFold } from "../quarter/explainBlock.ts";
+import { stateLine } from "../quarter/headLine.ts";
 import type { Delayed } from "../parts/delayed.ts";
-import { filtersTab } from "../quarter/filtersTab.ts";
-import { homeTab } from "../quarter/homeTab.ts";
+import { carriersPart, filtersTab } from "../quarter/filtersTab.ts";
+import { emptyHome, homeTab } from "../quarter/homeTab.ts";
 import { demolishCard, improveCards, levelNotes } from "./improve.ts";
 import { inventoryTab } from "../quarter/inventoryTab.ts";
 import type { Tab } from "../parts/tabs.ts";
@@ -38,6 +39,7 @@ export function classicTabs(v: Win, wait: Delayed): Tab[] {
   if (depot) {
     out.push({ id: "inventaire", label: "Inventaire", body: () => [...lines, ...inventoryTab(v)] });
     out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v) });
+    out.push({ id: "transport", label: "Transport", body: () => carriersPart(v) });
   }
   if (works && !school && !def.arm) out.push({ id: "travail", label: "Travail", body: () => workTab(v, [...(def.role === "relay" ? beastRows(s, rules, p, act) : []), ...lines]) });
   if (def.arm) out.push({ id: "reglages", label: "Réglages", body: () => sorterBody(s, rules, p) });
@@ -45,12 +47,15 @@ export function classicTabs(v: Win, wait: Delayed): Tab[] {
   if (home && !def.houses) out.push({ id: "habitants", label: "Habitants", body: () => homeTab(v) });
   if (lines.length && !works && !depot && !school) out.push({ id: pad ? "capsule" : "infos", label: pad ? "Capsule" : "Infos", body: () => lines });
   const better = improveCards(v, p), down = demolishCard(v, wait), more = levelNotes(v);
-  if (better.length || down.length || more.length) out.push({ id: "amelioration", label: "Amélioration", body: () => [...(better.length ? [tiles(better)] : []), ...more, ...(down.length ? [tiles(down)] : [])] });
+  const empties = home && !!def.houses;
+  if (better.length || down.length || more.length || empties) {
+    out.push({ id: "amelioration", label: "Bâtir ici", body: () => [...(better.length ? [tiles(better)] : []), ...more, ...(down.length ? [tiles(down)] : []), ...(empties ? emptyHome(v) : [])] });
+  }
   // a hut or a fire with nothing to do nor to change still says how it is
   if (!out.length && !hasExtras(rules, p.build)) out.push({ id: "infos", label: "Infos", body: () => [note(p.built ? "En bon état." : "En chantier.")] });
-  if (home && out.length) {
+  if (out.length) {
     const first = out[0], body = first.body;
-    out[0] = { ...first, body: () => [...explainBlock(s, rules, p.id), ...body()] };
+    out[0] = { ...first, body: () => [stateLine(v, [p]), ...body(), ...speedFold(v)] };
   }
   return out;
 }

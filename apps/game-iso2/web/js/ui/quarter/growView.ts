@@ -65,7 +65,7 @@ export function closedWhy(rules: Rules, g: GrowsDef, room: GrowRoom, id: string)
   const at = room.kinds.find((x) => x.id === id)!, k = g.kinds.find((x) => x.id === id)!;
   if (at.locked) return studyText(rules, k.unlock!);
   if (at.can || room.total >= room.max) return "";
-  if (!at.limit) return at.opens ? `À partir de ${at.opens} parties` : "Plus tard";
+  if (!at.limit) return at.opens ? `À partir de ${at.opens} bâtiments` : "Plus tard";
   // closed by the ratio of the tier: another kind first
-  return room.next.length && room.next.length <= 2 ? `Ajoute d'abord ${room.next.map((n) => g.kinds.find((x) => x.id === n)!.name.toLowerCase()).join(" ou ")}` : "Ajoute d'abord d'autres parties";
+  return room.next.length && room.next.length <= 2 ? `Ajoute d'abord ${room.next.map((n) => g.kinds.find((x) => x.id === n)!.name.toLowerCase()).join(" ou ")}` : "Ajoute d'abord d'autres bâtiments";
 }

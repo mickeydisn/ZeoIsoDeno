@@ -11,17 +11,19 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { growKindPicture } from "../../../../../../libs/web/gameUi/pictures/buildPictures.ts";
 import { gainLines, kindGains, type Line } from "../../../../../../libs/web/gameUi/build/gains.ts";
 import { price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
-import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
-import { apart, bar, button, choices, cols, fold, grow, note, plural, row, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
+import { picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
+import { apart, bar, button, choices, cols, note, plural, row, say } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { tile, tiles } from "../../../../../../libs/web/gameUi/kit/tile.ts";
 import { CHECKING, type GrowView } from "./growView.ts";
+import { buildGroups, waitPicture } from "./buildGroups.ts";
+import { foldBlock } from "./foldBlock.ts";
 import { BONUS_WORDS } from "@iso-engine/game/quarters/texts.ts";
 import { branches, closedReason, FILTERS, filterOf, lotFits, meters, size, type Why, zones } from "./quarterModel.ts";
 
 /** The places of a court and the bonuses of a block: what it brings, or (`gone`) what is lost when it is taken down. */
 export function bonusLines(k: GrowKind, gone = false): Line[] {
   const out: Line[] = [], mark = gone ? { down: true } : {};
-  if (k.role === "court" && k.places) out.push({ text: `${gone ? "−" : "+"} ${k.places} places`, ...mark });
+  if (k.role === "court" && k.places) out.push({ text: `${gone ? "−" : "+"} ${k.places} bâtiments permis`, ...mark });
   for (const b of k.bonus ?? []) {
     const up = (b.on !== "food") !== gone;
     out.push({ text: `${up ? "+" : "−"} ${b.n} % ${BONUS_WORDS[b.on].of}`, ...(gone ? mark : {}) });
@@ -41,7 +43,6 @@ function lines(v: GrowView, k: GrowKind): Line[] {
     // how far it goes always shows: that is what one more is for
     out.push(...gainLines([...all.filter((g) => g.key !== "reach").slice(0, 2), ...all.filter((g) => g.key === "reach")]));
     if (k.near === "ore") out.push({ text: "Sur un gisement" });
-    out.push({ text: "Prend 1 place" });
   }
   else if (k.role === "rest" || k.role === "bonus" || k.way) out.push(...gainLines(kindGains(v, v.def, k, 0)).filter((l) => !l.text.endsWith("Décor")).slice(0, 2));
   return out;
@@ -59,7 +60,7 @@ function card(v: GrowView, k: GrowKind, why: Why | null): HTMLElement {
   const clickable = !!press || !why && !held && !v.starting;
   const data: Record<string, string> = why?.study ? { study: why.study, kind: k.id } : why || held ? { kind: k.id } : { do: `add:${k.id}`, kind: k.id, n: String(n) };
   return tile({
-    name: n > 1 ? `${k.name} × ${n}` : k.name, picture: url ? h("i", { class: "ui-pic", style: { "background-image": `url(${url})` } }) : icon("build"),
+    name: n > 1 ? `${k.name} × ${n}` : k.name, picture: url ? picture(url) : waitPicture(),
     mark: at.count ? String(at.count) : undefined, title: why?.text ?? ground ?? k.text ?? k.name, gains: lines(v, k), shut, why: held,
     cost: why || held ? null : price(v.rules, cost, { s: v.s }), cls: ground ? "blocked" : "", disabled: !clickable, data, press,
   });
@@ -72,14 +73,14 @@ export function quarterTop(v: GrowView): HTMLElement[] {
   const gauges = cols(3, ...meters(v).map(meter));
   gauges.dataset.group = "meters";
   return [
-    note(`Âge ${v.s.age} · ${plural(at.n, "bloc")} sur ${at.max}`),
+    note(`Âge ${v.s.age} · ${plural(at.n, "bâtiment")} sur ${at.max}`),
     gauges,
     ...(b ? [say([h("b", {}, `Métiers du quartier : ${[...b.tags, ...(b.free ? ["Libre"] : [])].join(", ")}`), h("small", {}, b.note)])] : []),
-    ...(lands.length ? [h("h3", {}, "Zones sur la carte"), ...lands.map((z) => {
+    ...(lands.length ? foldBlock(v, "zones", `Zones sur la carte (${lands.length})`, lands.map((z) => {
       const line = row(h("i", { class: "ui-dot", style: { "--c": z.color } }), h("b", {}, z.name), h("small", {}, z.text));
       line.dataset.zone = z.kind;
       return line;
-    })] : []),
+    })) : []),
   ];
 }
 
@@ -88,7 +89,7 @@ function filterBar(v: GrowView): HTMLElement {
   const lots = Array.from({ length: most }, (_, i) => ({ id: String(i + 1), label: String(i + 1) }));
   return h("div", { class: "ui-row apart wrap" },
     choices(FILTERS.map(([id, label]) => ({ id, label })), v.ui.filter, (id) => (v.ui.filter = id, v.redraw()), "kinds"),
-    most > 1 ? row(h("small", {}, "D’un geste"), choices(lots, String(v.ui.lot), (id) => (v.ui.lot = Number(id), v.redraw()), "lot")) : null);
+    most > 1 ? row(h("small", {}, "Combien à la fois"), choices(lots, String(v.ui.lot), (id) => (v.ui.lot = Number(id), v.redraw()), "lot")) : null);
 }
 
 /** Keeping the blocks of a quarter, giving them to another, and what is left to do. */
@@ -97,41 +98,41 @@ function plans(v: GrowView): HTMLElement[] {
   if (!g.family || !plansOpen(s, rules)) return [];
   const mine = (s.plans ?? []).filter((x) => x.family === g.family);
   const name = (kind: string) => g.kinds.find((k) => k.id === kind)?.name ?? kind;
-  const small = (text: string, key: string, press: () => void, off = false) => button({ text, mini: true, data: { plan: key }, off: off && "aucun bloc à garder", press });
-  return [
-    h("h3", {}, "Plans de quartier"),
+  const small = (text: string, key: string, press: () => void, off = false) => button({ text, mini: true, data: { plan: key }, off: off && "aucun bâtiment à garder", press });
+  return foldBlock(v, "plans", mine.length ? `Plans de quartier (${mine.length})` : "Plans de quartier", [
     small("Enregistrer ce quartier comme plan", "save", () => v.on.act({ type: "planSave", id: p.id, name: `${v.def.name} ${mine.length + 1}` }), !p.grow!.done.length && !v.units.length),
     ...mine.map((plan) => {
       const on = p.plan === plan.id, left = on ? planLeft(rules, p, plan) : [];
       const todo = [...new Set(left)].map((k) => `${name(k)}${left.filter((x) => x === k).length > 1 ? ` ×${left.filter((x) => x === k).length}` : ""}`);
-      return say([h("b", { class: on ? "gold" : "" }, plan.name), h("small", {}, on ? todo.length ? `Reste à faire : ${todo.join(", ")}` : "Terminé" : `${plan.blocks.length} blocs`)], "", {
+      return say([h("b", { class: on ? "gold" : "" }, plan.name), h("small", {}, on ? todo.length ? `Reste à faire : ${todo.join(", ")}` : "Terminé" : `${plan.blocks.length} bâtiments`)], "", {
         actions: [
           on ? small("Retirer", `off:${plan.id}`, () => v.on.act({ type: "planUse", id: p.id, plan: null }))
             : small("Donner", `use:${plan.id}`, () => v.on.act({ type: "planUse", id: p.id, plan: plan.id })),
           small("Oublier", `drop:${plan.id}`, () => v.on.act({ type: "planDrop", plan: plan.id })),
         ],
       });
-    })];
+    })]);
+}
+
+/** The most useful first: a court when the quarter runs out of room, then a new trade, more of one, its comfort. */
+function usefulness(v: GrowView, k: GrowKind): number {
+  if (k.way) return 6;
+  const slots = v.room.quarter!.places, stands = v.room.kinds.find((x) => x.id === k.id)!.count > 0;
+  if (k.role === "court") return slots.used >= slots.max - 1 ? 0 : 5;
+  if (!k.role) return stands ? 2 : 1;
+  return k.role === "bonus" || k.role === "key" ? stands ? 4 : 3 : 4;
 }
 
 export function quarterBuild(v: GrowView): HTMLElement[] {
   // a monument has its own tab
   const kinds = v.g.kinds.filter((k) => k.role !== "monument" && !k.free && !v.final.has(k.id) && (!v.ui.filter || filterOf(k) === v.ui.filter))
-    // the pieces of path last: the blocks are what is looked for
-    .toSorted((a, b) => Number(!!a.way) - Number(!!b.way));
-  const why = new Map(kinds.map((k) => [k.id, closedReason(v, k)]));
-  // a full quarter or no place left: the block stays among those to build, greyed
-  const here = (k: GrowKind) => {
-    const code = v.room.kinds.find((x) => x.id === k.id)!.why;
-    return !code || code === "places" || code === "full";
-  };
-  const list = (some: GrowKind[]) => tiles(some.map((k) => card(v, k, why.get(k.id)!)));
-  const open = kinds.filter(here), shut = kinds.filter((k) => !here(k));
-  const closed = list(shut), said = `${shut.length > 1 ? `${shut.length} blocs fermés` : "1 bloc fermé"}, voir pourquoi`;
-  closed.hidden = !v.ui.shut;
+    .toSorted((a, b) => usefulness(v, a) - usefulness(v, b));
   return [
-    filterBar(v), h("h3", {}, "À construire"), open.length ? list(open) : note("Aucun"),
-    ...(shut.length ? [fold(v.ui.shut, said, () => (v.ui.shut = !v.ui.shut, v.redraw()), grow(said)), closed] : []),
+    filterBar(v),
+    ...buildGroups(v, kinds.map((k) => {
+      const why = closedReason(v, k);
+      return { card: card(v, k, why), why: why?.text ?? v.blocked.get(k.id) ?? "" };
+    })),
     ...plans(v),
   ];
 }

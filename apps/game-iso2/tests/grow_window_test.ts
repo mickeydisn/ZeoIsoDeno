@@ -57,7 +57,7 @@ function setup() {
 
 Deno.test("the window has its tabs, one row for each work part, and nothing that unfolds", () => {
   const { find, part, tab } = setup();
-  assertEquals(find((e) => e.attrs.role === "tab").map((e) => e.textContent), ["Ateliers", "Amélioration"]);
+  assertEquals(find((e) => e.attrs.role === "tab").map((e) => e.textContent), ["Ateliers", "Bâtir ici"]);
   assertEquals(find((e) => e.classList.contains("bw-row")).length, 2);
   assert(part(101) && part(102));
   const named = () => {
@@ -166,7 +166,7 @@ Deno.test("a click on a person sets how many work there, up to the places of its
 Deno.test("why a kind is closed is said in words", () => {
   const g = rules.builds.find((b) => b.id === "grow_craft1")!.grows!, id = g.kinds[0].id;
   const room = (at: object) => ({ total: 1, max: 9, next: [], kinds: [{ id, count: 0, limit: 0, locked: false, can: false, ...at }] });
-  assertEquals(closedWhy(rules, g, room({ opens: 9 }), id), "À partir de 9 parties");
+  assertEquals(closedWhy(rules, g, room({ opens: 9 }), id), "À partir de 9 bâtiments");
   assertEquals(closedWhy(rules, g, room({ can: true }), id), "");
 });
 
@@ -183,7 +183,7 @@ Deno.test("the foot: the unit of now with its pieces and seconds, then those to 
   assertEquals(calls, [{ type: "growOrder", id: 100, units: [{ kind: a.id, n: 1 }, { kind: b.id, n: 1 }] }]);
 });
 
-/** The window of the building `build` on « Amélioration », with these units grown: its cards' lines, by what they do. */
+/** The window of the building `build` on « Bâtir ici », with these units grown: its cards' lines, by what they do. */
 function cardsOf(build: string, done: { kind: string; n: number }[], mode: "build" | "down") {
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
@@ -210,7 +210,7 @@ function cardsOf(build: string, done: { kind: string; n: number }[], mode: "buil
 function everyKind(check: (at: string, k: { way?: boolean; role?: string }, won: { why?: string; shown: string[] }, lost: { all: string[] }) => void) {
   for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
     const g = def.grows!, add = cardsOf(def.id, [], "build"), less = cardsOf(def.id, g.kinds.map((k) => ({ kind: k.id, n: 1 })), "down");
-    for (const k of g.kinds.filter((k) => k.role !== "monument")) check(`${def.id} ${k.id}`, k, add.get(k.id)!, less.get(k.id)!);
+    for (const k of g.kinds.filter((k) => k.role !== "monument" && !k.free)) check(`${def.id} ${k.id}`, k, add.get(k.id)!, less.get(k.id)!);
   }
 }
 
@@ -256,10 +256,10 @@ Deno.test("a block of a kind whose bonus is already held says no bonus gain agai
 });
 
 Deno.test("a storage, a home, a craft and a classic building in detail", () => {
-  assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)", "Prend 1 place"]);
+  assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)"]);
   assert(cardsOf("grow_home3", [], "build").get("house3")!.shown.includes("+ 4 lits d'artisans"));
   const carpenter = cardsOf("grow_craft2", [], "build").get("carpenter")!.shown;
-  assertEquals(carpenter, ["+ 1 place de charpentier", "+ 12 planche/min", "Prend 1 place"]);
+  assertEquals(carpenter, ["+ 1 place de charpentier", "+ 12 planche/min"]);
   assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "down").get("carpenter")!.shown.some((l) => l.startsWith("Le métier ferme")));
   // the next one of the same trade counts for 80 %
   assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "build").get("carpenter")!.shown.includes("+ 9,6 planche/min"));
@@ -286,7 +286,7 @@ Deno.test("a full composed building sends to its level, which says the pieces an
     const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
     const p = { id: 1, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(1, 0, 1), done: [] } } as Placed;
     const lines = levelLines({ s, rules }, p, 2).map((l) => l.text);
-    assertEquals(lines[0], `${g.sizes![0]} → ${g.sizes![1]} morceaux à bâtir`, def.id);
+    assertEquals(lines[0], `${g.sizes![0]} → ${g.sizes![1]} bâtiments à bâtir`, def.id);
     assertEquals(lines.some((l) => l.endsWith(" lits")), !!def.houses, def.id);
   }
 });

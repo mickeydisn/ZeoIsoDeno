@@ -1,7 +1,7 @@
 /* buildings: what the kit does not do in the windows of buildings and quarters */
 /* the tabs stay while the window scrolls */
 :is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
-:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-stack > .ui-tiles { --w: calc(112 * var(--u)); }
+:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-stack .ui-tiles { --w: calc(112 * var(--u)); }
 :is([data-dialog=building], [data-dialog=grow]) > .ui-foot > * + * { margin-top: 5px; }
 /* a flag to plant: the window leaves only its line, so the map is in sight */
 .win.is-aiming > .win-body > .ui-tabs, .win.is-aiming > .win-body > .ui-stack > :not(.bw-flag), .win.is-aiming > .ui-foot { display: none; }
@@ -26,3 +26,5 @@
 .bw-steps { display: flex; flex-wrap: wrap; gap: 2px; }
 .bw-steps .ui-field { width: calc(64 * var(--u)); }
 .bw-failed { padding: 6px 9px; background: var(--well); }
+/* a card whose drawing is being prepared */
+.ui-pic.bw-wait { background: var(--deep); }
