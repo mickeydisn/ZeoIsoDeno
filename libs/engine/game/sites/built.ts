@@ -3,7 +3,7 @@
  * each path laid asks for them. The cells of a building and the paths are replaced, never changed in place (clone.ts),
  * so the same objects give the same answer. Pure.
  */
-import { AROUND, tileKey } from "../roads/field.ts";
+import { AROUND, placeOf, tileKey } from "../roads/field.ts";
 import type { GameState, Placed, Point } from "../types.ts";
 
 const KEYS = new WeakMap<Point[], string[]>();
@@ -14,17 +14,33 @@ export function cellKeys(cells: Point[]): readonly string[] {
   return out;
 }
 
-const BESIDE = new WeakMap<Point[], (readonly [string, Point])[]>();
-/** Each cell and each tile beside it that is not of `cells`, as (that tile, the cell), in the order of the cells. */
-export function besideCells(cells: Point[]): readonly (readonly [string, Point])[] {
-  let out = BESIDE.get(cells);
+const PLACES = new WeakMap<Point[], number[]>();
+/** The places of the cells, each once, in their order. */
+export function cellPlaces(cells: Point[]): readonly number[] {
+  let out = PLACES.get(cells);
+  if (!out) PLACES.set(cells, out = [...new Set(cells.map((c) => placeOf(c.x, c.y)))]);
+  return out;
+}
+
+const BESIDE_PLACES = new WeakMap<Point[], (readonly [number, Point])[]>();
+/** Each cell and each tile beside it that is not of `cells`, as (that tile's place, the cell), in the order of the cells. */
+export function besidePlaces(cells: Point[]): readonly (readonly [number, Point])[] {
+  let out = BESIDE_PLACES.get(cells);
   if (!out) {
-    const own = new Set(cellKeys(cells));
-    BESIDE.set(cells, out = cells.flatMap((c) => AROUND.flatMap((d) => {
-      const k = tileKey(c.x + d.x, c.y + d.y);
-      return own.has(k) ? [] : [[k, c] as const];
+    const own = new Set(cellPlaces(cells));
+    BESIDE_PLACES.set(cells, out = cells.flatMap((c) => AROUND.flatMap((d) => {
+      const at = placeOf(c.x + d.x, c.y + d.y);
+      return own.has(at) ? [] : [[at, c] as const];
     })));
   }
+  return out;
+}
+
+const RING_PLACES = new WeakMap<Point[], number[]>();
+/** The places next to `cells`, as `ringKeys` gives them. */
+export function ringPlaces(cells: Point[]): readonly number[] {
+  let out = RING_PLACES.get(cells);
+  if (!out) RING_PLACES.set(cells, out = [...new Set(cells.flatMap((c) => AROUND.map((d) => placeOf(c.x + d.x, c.y + d.y))))]);
   return out;
 }
 
@@ -36,10 +52,12 @@ export function ringKeys(cells: Point[]): readonly string[] {
   return out;
 }
 
-let kept: { cells: Point[][]; ids: number[]; owners: Map<string, number[]> } = { cells: [], ids: [], owners: new Map() };
+/** The last few answers: the callers ask with their own lists, and each keeps its answer while nothing changed. */
+let kept: { cells: Point[][]; ids: number[]; owners: Map<string, number[]> }[] = [];
 /** Each tile built on, with the ids of the buildings on it. Not to be changed. */
 export function builtTiles(placed: readonly Placed[]): ReadonlyMap<string, readonly number[]> {
-  if (kept.cells.length === placed.length && placed.every((p, i) => p.cells === kept.cells[i] && p.id === kept.ids[i])) return kept.owners;
+  const same = kept.find((k) => k.cells.length === placed.length && placed.every((p, i) => p.cells === k.cells[i] && p.id === k.ids[i]));
+  if (same) return same.owners;
   const owners = new Map<string, number[]>();
   for (const p of placed) {
     for (const k of cellKeys(p.cells)) {
@@ -48,7 +66,7 @@ export function builtTiles(placed: readonly Placed[]): ReadonlyMap<string, reado
       else owners.set(k, [p.id]);
     }
   }
-  kept = { cells: placed.map((p) => p.cells), ids: placed.map((p) => p.id), owners };
+  kept = [{ cells: placed.map((p) => p.cells), ids: placed.map((p) => p.id), owners }, ...kept.slice(0, 3)];
   return owners;
 }
 

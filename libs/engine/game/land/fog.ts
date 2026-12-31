@@ -60,8 +60,10 @@ export function stepFog(s: GameState, rules: Rules): void {
   for (const w of watchers(s, rules)) {
     for (let dx = -w.areas; dx <= w.areas; dx++) {
       for (let dy = -w.areas; dy <= w.areas; dy++) {
-        const cx = cell(w.at.x, size) + dx, cy = cell(w.at.y, size) + dy, key = `${cx},${cy}`;
-        if (s.seen_areas?.[key] || apart(home, { x: cx * size, y: cy * size }, size) <= radius) continue;
+        const cx = cell(w.at.x, size) + dx, cy = cell(w.at.y, size) + dy;
+        if (apart(home, { x: cx * size, y: cy * size }, size) <= radius) continue;
+        const key = `${cx},${cy}`;
+        if (s.seen_areas?.[key]) continue;
         (fresh ??= { ...s.seen_areas })[key] = true;
       }
     }

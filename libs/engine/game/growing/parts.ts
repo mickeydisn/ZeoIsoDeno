@@ -73,11 +73,21 @@ function trim(c: Ctx, p: Placed, crew = Infinity): void {
   if (crew > places) dismiss(c, p, places);
 }
 
+/** The distances from `mid` to a list of spots, sorted; kept while the list is kept (nearSpots keeps its lists). */
+const gapsKept = new WeakMap<Point[], { x: number; y: number; gaps: number[] }>();
+function gapsTo(list: Point[], mid: Point): number[] {
+  const kept = gapsKept.get(list);
+  if (kept && kept.x === mid.x && kept.y === mid.y) return kept.gaps;
+  const gaps = list.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y)).sort((a, b) => a - b);
+  gapsKept.set(list, { x: mid.x, y: mid.y, gaps });
+  return gaps;
+}
+
 /** A mine reaches from where it stands to the deposits that made it possible, as many as it needs. */
 function reachDeposits(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
   const k = kindOf(g, p.part!.kind), ex = defOf(c.rules, p.build)?.extractor;
   if (k?.near !== "ore" || !ex || !c.view) return;
-  const mid = centerOf(p), gaps = (nearSpots(c.s, c.rules, c.view, of, g.reach, k) ?? []).map((t) => Math.hypot(t.x - mid.x, t.y - mid.y)).sort((a, b) => a - b);
+  const mid = centerOf(p), gaps = gapsTo(nearSpots(c.s, c.rules, c.view, of, g.reach, k) ?? [], mid);
   const far = Math.ceil((gaps[Math.min(ex.need, gaps.length) - 1] ?? 0) - ex.radius);
   if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
 }

@@ -92,6 +92,16 @@ export function jointsOf(s: Pick<GameState, "paths">, p: Placed, ground: JointGr
   return out;
 }
 
+/** The ways about the quarter that a joint may start from: the tiles beside its sides that hold a road. */
+export function besideRoads(paths: GameState["paths"], p: Placed, ground: JointGround): Point[] {
+  return aboutOf(p, ground).flatMap((t) => t.beside && road(paths[t.k]) ? [{ x: t.x, y: t.y }] : []);
+}
+/** The box of the paths a quarter reads: its tiles and the ring of NEAR tiles about them, as [x0, y0, x1, y1]. */
+export function lookBox(p: Placed): [number, number, number, number] {
+  const xs = p.cells.map((c) => c.x), ys = p.cells.map((c) => c.y);
+  return [Math.min(...xs) - NEAR, Math.min(...ys) - NEAR, Math.max(...xs) + NEAR, Math.max(...ys) + NEAR];
+}
+
 /** The biggest piece of the courts: a joint goes there first, so that one can cross the quarter. */
 function mainCourt(court: ReadonlySet<string>, levels: ReadonlyMap<string, number>): Set<string> {
   let best = new Set<string>();

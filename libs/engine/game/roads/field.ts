@@ -8,9 +8,11 @@
  */
 import { isBelt } from "./roads.ts";
 import { kindOf, type PathKinds } from "./roads.ts";
-import type { GameState, Point, WorldView } from "../types.ts";
+import type { GameState, PathTile, Point, WorldView } from "../types.ts";
 
 export const tileKey = (x: number, y: number) => `${x},${y}`;
+/** Half a straight step on a court: walked as plain earth, so that it never beats a path worth laying. */
+export const COURT_HALF = 50;
 
 export const AROUND: readonly Point[] = [
   { x: 1, y: 0 },
@@ -30,69 +32,165 @@ export interface Courts {
   level?(x: number, y: number): number | undefined;
   opens(path: number, court: number): boolean;
 }
-/** Half a straight step on a court: walked as plain earth, so that it never beats a path worth laying. */
-const COURT_HALF = 50;
 
 /** The walkable tiles (belts are not), with the up to 8 ways out of each one and their cost. */
 export interface Grid {
-  id: Map<string, number>;
+  /** The ids by key ("x,y") of the tiles in use, made when first asked for (the mayor reads them, the routes never do). */
+  readonly id: ReadonlyMap<string, number>;
   x: Int32Array;
   y: Int32Array;
   /** 8 slots per tile, in the order of AROUND; -1: no way there. */
   next: Int32Array;
   cost: Int32Array;
-  /** The dearest single step (the size of the ring of queues). */
+  /** The dearest single step (the size of the ring of queues); it only grows while the grid is carried (carry.ts). */
   max: number;
   /** The dearest cost of one tile of length: a tile settled at cost c is at least c / perLen tiles away. */
   perLen: number;
+  /** The ids by place, of the tiles in use. */
+  place: Map<number, number>;
+  /** The ids in use: 0 to count - 1; the arrays have spare room after them, for the tiles added later. */
+  count: number;
+  /** 1 for a path tile, 0 for a court tile (a court without a path). */
+  path: Uint8Array;
+  /** Half a straight step on a tile: the time it takes, in whole numbers. */
+  half: Int32Array;
+  /** The level of each court tile, by place. */
+  levels: ReadonlyMap<number, number>;
+  /** The level of each path tile beside a court tile, by place; undefined: not known, it joins. */
+  touch: ReadonlyMap<number, number | undefined>;
 }
 
-export function newGrid(paths: GameState["paths"], built: { has(k: string): boolean }, kinds: PathKinds, water: WorldView["water"], courts?: Courts): Grid {
-  const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k])), laid = keys.length;
+const IDS = new WeakMap<object, ReadonlyMap<string, number>>();
+export function idsOf(g: Pick<Grid, "x" | "y" | "place">): ReadonlyMap<string, number> {
+  let out = IDS.get(g);
+  if (!out) IDS.set(g, out = new Map([...g.place.values()].map((i) => [tileKey(g.x[i], g.y[i]), i])));
+  return out;
+}
+
+/** Spare ids after the tiles of a new grid, for the paths laid later (carry.ts). */
+export const SPARE = 512;
+
+/** A tile as one number (the place); a text key for each of the 8 ways out of each tile would be slow. */
+export const placeOf = (x: number, y: number): number => x * 0x100000 + y;
+export function placeOfKey(k: string): number {
+  const at = k.indexOf(",");
+  return placeOf(Number(k.slice(0, at)), Number(k.slice(at + 1)));
+}
+
+const PLACES = new WeakMap<object, ReadonlyMap<number, number>>();
+/** The keys ("x,y") of a map as places, with its values (1 for a set). Kept while the object is: those that change are replaced, never changed. */
+export function placesOf(keys: ReadonlyMap<string, unknown> | ReadonlySet<string>): ReadonlyMap<number, number> {
+  let out = PLACES.get(keys);
+  if (!out) {
+    const map = new Map<number, number>();
+    for (const [k, v] of keys.entries()) map.set(placeOfKey(k), typeof v === "number" ? v : 1);
+    PLACES.set(keys, out = map);
+  }
+  return out;
+}
+
+/** Half a straight step on a path tile of `v`, in whole numbers. */
+export const halfOf = (kinds: PathKinds, v: PathTile): number => Math.round(50 / (kinds[kindOf(v)]?.speed ?? 1));
+
+/** The path tiles beside a court tile, by place, with the level `courts.level` gives them: what joins them. */
+export function touchOf(paths: GameState["paths"], courts?: Courts): Map<number, number | undefined> {
+  const out = new Map<number, number | undefined>();
+  if (!courts) return out;
+  for (const k of courts.tiles.keys()) {
+    if (paths[k]) continue;
+    const at = k.indexOf(","), x = Number(k.slice(0, at)), y = Number(k.slice(at + 1));
+    for (const d of AROUND) {
+      const v = paths[tileKey(x + d.x, y + d.y)];
+      if (v && !isBelt(v)) out.set(placeOf(x + d.x, y + d.y), courts.level?.(x + d.x, y + d.y));
+    }
+  }
+  return out;
+}
+
+/** Do the tiles i and j join, one of them a court at least? Two courts: one level apart at most. */
+export function joinsIn(g: Grid, opens: Courts["opens"], i: number, j: number): boolean {
+  const level = (t: number) => g.levels.get(placeOf(g.x[t], g.y[t]))!;
+  if (!g.path[i] && !g.path[j]) return Math.abs(level(i) - level(j)) <= 1;
+  const [path, court] = g.path[i] ? [i, j] : [j, i];
+  const at = g.touch.get(placeOf(g.x[path], g.y[path]));
+  return at === undefined || opens(at, level(court));
+}
+
+/** What the way rule asks of the tiles: built on, or water where no path is laid (a court tile is never blocked). */
+export interface WayEnv {
+  built: { has(place: number): boolean };
+  water: WorldView["water"];
+  paths: GameState["paths"];
+  levels: ReadonlyMap<number, number>;
+}
+export function blockedNow(env: WayEnv, x: number, y: number): boolean {
+  const p = placeOf(x, y);
+  if (env.levels.has(p)) return false;
+  return env.built.has(p) || (!!env.water && !env.paths[tileKey(x, y)] && !!env.water([{ x, y }]).length);
+}
+
+/** The up to 8 ways out of the tile `i`, with their costs: the one rule of a full grid and of a carried one (carry.ts). */
+export function setWays(g: Grid, i: number, at: (x: number, y: number) => number, blocked: (x: number, y: number) => boolean, opens: Courts["opens"]): void {
+  const x = g.x[i], y = g.y[i];
+  for (let d = 0; d < 8; d++) {
+    const { x: dx, y: dy } = AROUND[d];
+    const j = at(x + dx, y + dy), s = i * 8 + d;
+    const corner = dx !== 0 && dy !== 0;
+    if (j < 0 || (!(g.path[i] && g.path[j]) && !joinsIn(g, opens, i, j)) || (corner && blocked(x + dx, y) && blocked(x, y + dy))) {
+      g.next[s] = -1, g.cost[s] = 0;
+      continue;
+    }
+    const step = g.half[i] + g.half[j];
+    const c = corner ? Math.round(step * Math.SQRT2) : step;
+    g.next[s] = j, g.cost[s] = c;
+    if (c > g.max) g.max = c;
+    g.perLen = Math.max(g.perLen, corner ? c / Math.SQRT2 : c);
+  }
+}
+
+export function newGrid(paths: GameState["paths"], built: { has(place: number): boolean }, kinds: PathKinds, water: WorldView["water"], courts?: Courts): Grid {
+  const keys: string[] = [], vals: PathTile[] = [];
+  for (const k of Object.keys(paths)) {
+    const v = paths[k];
+    if (v && !isBelt(v)) keys.push(k), vals.push(v);
+  }
+  const laid = keys.length;
   // the courts after the paths: with equal costs the paths are found first, as without them
   if (courts) for (const k of courts.tiles.keys()) if (!paths[k]) keys.push(k);
-  const n = keys.length;
-  const g: Grid = { id: new Map(), x: new Int32Array(n), y: new Int32Array(n), next: new Int32Array(n * 8).fill(-1), cost: new Int32Array(n * 8), max: 1, perLen: 1 };
-  // the tiles by their place as one number: a text for each of the 8 ways out of each tile would be slow
-  const places = new Map<number, number>(), place = (x: number, y: number) => x * 0x100000 + y;
-  /** Half a straight step on a tile: the time it takes, in whole numbers. */
-  const half = new Int32Array(n);
+  const n = keys.length, cap = n + SPARE;
+  const g: Grid = {
+    get id() { return idsOf(this); }, x: new Int32Array(cap), y: new Int32Array(cap), next: new Int32Array(cap * 8).fill(-1), cost: new Int32Array(cap * 8),
+    max: 1, perLen: 1, place: new Map(), count: n, path: new Uint8Array(cap), half: new Int32Array(cap),
+    levels: courts ? placesOf(courts.tiles) : new Map(), touch: touchOf(paths, courts),
+  };
+  const places = g.place;
   keys.forEach((k, i) => {
-    g.id.set(k, i);
     const at = k.indexOf(",");
     g.x[i] = Number(k.slice(0, at));
     g.y[i] = Number(k.slice(at + 1));
-    places.set(place(g.x[i], g.y[i]), i);
-    half[i] = i < laid ? Math.round(50 / (kinds[kindOf(paths[k])]?.speed ?? 1)) : COURT_HALF;
+    places.set(placeOf(g.x[i], g.y[i]), i);
+    g.path[i] = i < laid ? 1 : 0;
+    g.half[i] = i < laid ? halfOf(kinds, vals[i]) : COURT_HALF;
   });
-  /** Do the tiles i and j join, one of them a court at least? Two courts: one level apart at most. */
-  const joined = (i: number, j: number) => {
-    const at = (t: number) => courts!.tiles.get(keys[t])!;
-    if (i >= laid && j >= laid) return Math.abs(at(i) - at(j)) <= 1;
-    const [path, court] = i < laid ? [i, j] : [j, i], level = courts!.level?.(g.x[path], g.y[path]);
-    return level === undefined || courts!.opens(level, at(court));
-  };
-  const blocked = (x: number, y: number) => {
-    const k = tileKey(x, y);
-    if (courts?.tiles.has(k)) return false;
-    return built.has(k) || (!paths[k] && !!water?.([{ x, y }]).length);
-  };
+  // the tiles in a box with a margin of one, for the eight ways out of each one: an array, not a map
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (let i = 0; i < n; i++) {
-    const x = g.x[i], y = g.y[i];
-    for (let d = 0; d < 8; d++) {
-      const { x: dx, y: dy } = AROUND[d];
-      const j = places.get(place(x + dx, y + dy));
-      if (j === undefined || ((i >= laid || j >= laid) && !joined(i, j))) continue;
-      const corner = dx !== 0 && dy !== 0;
-      if (corner && blocked(x + dx, y) && blocked(x, y + dy)) continue;
-      const step = half[i] + half[j];
-      const c = corner ? Math.round(step * Math.SQRT2) : step;
-      g.next[i * 8 + d] = j;
-      g.cost[i * 8 + d] = c;
-      if (c > g.max) g.max = c;
-      g.perLen = Math.max(g.perLen, corner ? c / Math.SQRT2 : c);
-    }
+    minX = Math.min(minX, g.x[i]), maxX = Math.max(maxX, g.x[i]);
+    minY = Math.min(minY, g.y[i]), maxY = Math.max(maxY, g.y[i]);
   }
+  const width = n ? maxX - minX + 3 : 0, height = n ? maxY - minY + 3 : 0, ofs = (x: number, y: number) => (y - minY + 1) * width + x - minX + 1;
+  const slot = new Int32Array(width * height).fill(-1);
+  for (let i = 0; i < n; i++) slot[ofs(g.x[i], g.y[i])] = i;
+  const at = (x: number, y: number): number => x < minX - 1 || y < minY - 1 || x > maxX + 1 || y > maxY + 1 ? -1 : slot[ofs(x, y)];
+  // each tile is asked once, the cheap questions first (a built tile, then water where no path is laid)
+  const env: WayEnv = { built, water, paths, levels: g.levels }, asked = new Uint8Array(width * height);
+  const blocked = (x: number, y: number): boolean => {
+    const o = ofs(x, y);
+    if (!asked[o]) asked[o] = blockedNow(env, x, y) ? 2 : 1;
+    return asked[o] === 2;
+  };
+  const opens = courts?.opens ?? (() => false);
+  for (let i = 0; i < n; i++) setWays(g, i, at, blocked, opens);
   return g;
 }
 

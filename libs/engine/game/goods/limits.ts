@@ -41,10 +41,10 @@ export const limitOf = (p: Placed, item: string): number | null => p.conf?.stopA
 type Linked = (a: number, b: number) => boolean;
 
 /** The buildings that make each item and have a reserve (all of them while there is none): counted once a step. */
-const counted = new WeakMap<GameState, { at: string; n: Map<string, number> }>();
+const counted = new WeakMap<GameState, { time: number; len: number; n: Map<string, number> }>();
 function producers(s: GameState, rules: Rules, linked: Linked): Map<string, number> {
-  const at = `${s.time}:${s.placed.length}`, old = counted.get(s);
-  if (old?.at === at) return old.n;
+  const old = counted.get(s);
+  if (old?.time === s.time && old.len === s.placed.length) return old.n;
   const n = new Map<string, number>(), depots = ofKind(s, rules, "depot").filter((d) => d.built);
   for (const p of s.placed) {
     if (!p.built) continue;
@@ -52,7 +52,7 @@ function producers(s: GameState, rules: Rules, linked: Linked): Map<string, numb
     if (!items.size || (depots.length && !depots.some((d) => linked(p.id, d.id)))) continue;
     for (const item of items) n.set(item, (n.get(item) ?? 0) + 1);
   }
-  counted.set(s, { at, n });
+  counted.set(s, { time: s.time, len: s.placed.length, n });
   return n;
 }
 

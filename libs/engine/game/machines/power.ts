@@ -12,121 +12,21 @@
  * change; the sum of gives and needs is cheap and made each time it is asked.
  */
 import { chosen } from "../goals/choices.ts";
-import { isBelt } from "../roads/roads.ts";
 import { clockOf } from "../day/clock.ts";
 import type { Ctx } from "../ctx.ts";
-import { centerOf, tileKey } from "../roads/graph.ts";
+import { type Group, type Member, gridsOf } from "./topology.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { used } from "../goods/stats.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, Why } from "../types.ts";
-import { dist } from "../common.ts";
-
-/** Path steps a steam grid reaches from its generator when the rules give no `radius`. */
-export const STEAM_RADIUS = 12;
-
-type Grid = "steam" | "electric";
-interface Member {
-  /** What the steam reaches it by: itself, or the growing building it is a piece of. */
-  at: Placed;
-  p: Placed;
-  def: BuildDef;
-}
-interface Group {
-  grid: Grid;
-  members: Member[];
-  /** The poles of an electric network: a point and its radius. */
-  poles: { at: Point; radius: number }[];
-}
+import type { GameState, Placed, Point, Rules, Why } from "../types.ts";
 
 const EMPTY: Group[] = [];
 const USES = new WeakMap<Rules, boolean>();
-const TOPOLOGY = new WeakMap<object, { sig: string; groups: Group[] }>();
 
 /** Does this rules file have any power at all? (A game without it pays nothing.) */
 export function hasPower(rules: Rules): boolean {
   let v = USES.get(rules);
   if (v === undefined) USES.set(rules, v = rules.builds.some((b) => b.power || b.pole));
   return v;
-}
-
-/** The tiles next to a building (sides and corners). */
-function around(p: Placed): string[] {
-  const out: string[] = [];
-  for (const c of p.cells) {
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) out.push(tileKey(c.x + dx, c.y + dy));
-  }
-  return out;
-}
-
-function union(parent: number[], a: number, b: number) {
-  parent[find(parent, a)] = find(parent, b);
-}
-function find(parent: number[], a: number): number {
-  while (parent[a] !== a) a = parent[a] = parent[parent[a]];
-  return a;
-}
-
-const walkable = (s: GameState, k: string) => !!s.paths[k] && !isBelt(s.paths[k]);
-
-function buildGroups(s: GameState, members: Member[]): Group[] {
-  const parent = members.map((_, i) => i);
-  // steam: from each generator, along the paths
-  const touching = new Map<string, number[]>();
-  members.forEach((m, i) => {
-    if (m.def.power?.grid !== "steam") return;
-    for (const k of around(m.at)) if (walkable(s, k)) (touching.get(k) ?? touching.set(k, []).get(k)!).push(i);
-  });
-  // the steam goes about inside one growing building
-  const inside = new Map<number, number>();
-  members.forEach((m, i) => {
-    if (m.def.power?.grid !== "steam" || !m.p.part) return;
-    const first = inside.get(m.at.id);
-    if (first === undefined) inside.set(m.at.id, i);
-    else union(parent, i, first);
-  });
-  members.forEach((m, i) => {
-    const pw = m.def.power;
-    if (pw?.grid !== "steam" || !pw.gives) return;
-    let front = around(m.at).filter((k) => walkable(s, k));
-    const seen = new Set(front);
-    for (let step = 1; front.length && step <= (pw.radius ?? STEAM_RADIUS); step++) {
-      const next: string[] = [];
-      for (const k of front) {
-        for (const j of touching.get(k) ?? []) union(parent, i, j);
-        const [x, y] = k.split(",").map(Number);
-        for (let dx = -1; dx <= 1; dx++) {
-          for (let dy = -1; dy <= 1; dy++) {
-            const n = tileKey(x + dx, y + dy);
-            if (!seen.has(n) && walkable(s, n)) {
-              seen.add(n);
-              next.push(n);
-            }
-          }
-        }
-      }
-      front = next;
-    }
-  });
-  // electric: the poles that touch, then the buildings in reach of a pole
-  const poles = members.map((m, i) => ({ i, at: centerOf(m.p), radius: m.def.pole?.radius ?? 0 })).filter((x) => x.radius > 0);
-  poles.forEach((a, n) => {
-    for (const b of poles.slice(n + 1)) if (dist(a.at, b.at) <= a.radius + b.radius) union(parent, a.i, b.i);
-  });
-  members.forEach((m, i) => {
-    if (m.def.power?.grid !== "electric") return;
-    // a piece of a quarter is reached by any of the tiles of its quarter, a building by its centre
-    const spots = m.p.part ? m.at.cells : [centerOf(m.p)];
-    for (const pole of poles) if (spots.some((at) => dist(at, pole.at) <= pole.radius)) union(parent, i, pole.i);
-  });
-  const groups = new Map<number, Group>();
-  members.forEach((m, i) => {
-    const root = find(parent, i);
-    let g = groups.get(root);
-    if (!g) groups.set(root, g = { grid: m.def.power?.grid ?? "electric", members: [], poles: [] });
-    g.members.push(m);
-    if (m.def.pole) g.poles.push({ at: centerOf(m.p), radius: m.def.pole.radius });
-  });
-  return [...groups.values()];
 }
 
 /** What is known of the grids for one moment of one state (asked many times in a step). */
@@ -162,13 +62,11 @@ function groupsOf(s: GameState, rules: Rules): Group[] {
     // a piece of a growing building is reached by all that building touches
     const whole = p.part ? s.placed.find((q) => q.id === p.part!.of) : undefined;
     members.push({ p, def, at: whole ?? p });
-    sig += `${p.id}:${p.build}:${p.x}:${p.y}:${whole?.cells.length ?? p.cells.length};`;
+    sig += `${p.id}:${p.build}:${p.x}:${p.y}:${p.part?.of}:${whole?.cells.length ?? p.cells.length}:${def.power?.grid}:${def.power?.radius}:${!!def.power?.gives}:${def.pole?.radius};`;
   }
-  let cached = TOPOLOGY.get(s.paths);
-  if (!cached || cached.sig !== sig) TOPOLOGY.set(s.paths, cached = { sig, groups: buildGroups(s, members) });
-  // the buildings of this state (the topology may come from an older copy of them)
+  // the buildings of this state (the grids may come from an older copy of them)
   const now = new Map(members.map((m) => [m.p.id, m]));
-  return cached.groups.map((g) => ({ ...g, members: g.members.map((m) => now.get(m.p.id)!) }));
+  return gridsOf(s, members, sig).map((g) => ({ ...g, members: g.members.map((m) => now.get(m.p.id)!) }));
 }
 
 const isDay = (s: GameState, rules: Rules) => {

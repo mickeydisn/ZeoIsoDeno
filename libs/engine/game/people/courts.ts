@@ -9,10 +9,10 @@
  * Pure. courts_test.ts compares the names with the tiles of every building config.
  */
 import { tileKey } from "../roads/field.ts";
-import { about, joinsPaths, jointsIf, jointsOf, openingsFrom, type PathLevel } from "../roads/joints.ts";
+import { about, besideRoads, joinsPaths, jointsIf, jointsOf, lookBox, openingsFrom, type PathLevel } from "../roads/joints.ts";
 import { levelsOf } from "../quarters/ground.ts";
 import type { GrowCell } from "../growing/types.ts";
-import type { GameState, Placed, WorldView } from "../types.ts";
+import type { GameState, PathTile, Placed, Point, WorldView } from "../types.ts";
 
 /** Tiles that are ground laid to be walked on. */
 const WAY = /^(Yard(In|Wall|Corner|CornerInner)|Path(In|\d)|Way\d\w+|Ground\d\w+|Gallery\d\w+|(Gate\d|Court7|Port7|Arch7)Line[345]|(Works|Turntable|Plaza|Loop7?|Lagoon|Orrery|Depot|Lawn7|Quay7|Esplanade7)Lone([0-59]|1[0459]|2[0-4])|Entry|FenceGate)$/;
@@ -99,14 +99,70 @@ export const openOf = (p: Placed, s?: Pick<GameState, "paths">, level?: () => Pa
 /** Its cells that are ways for everybody. */
 export const courtOf = (p: Placed): ReadonlySet<string> => groundOf(p)?.court ?? NONE;
 
+/** What a quarter's joints were worked out from, at the last `courtTiles`: kept while nothing it read has changed. */
+interface Looked {
+  round: number;
+  /** What the quarter is, with the cells it stands on: the same answer for the same quarter. */
+  sig: string;
+  cells: Point[];
+  relief?: number[];
+  box: [number, number, number, number];
+  tiles: ReadonlySet<string>;
+  beside: Point[];
+  levels: (number | undefined)[];
+}
+const LOOKED = new WeakMap<object, Looked>();
+let round = 0;
+/** The path tiles at the last `courtTiles`, to tell what has changed since. */
+let seen: Map<string, PathTile | undefined> | undefined;
+const MOST_CHANGED = 300;
+
+/** The path tiles whose value differs from the last call's, or null: too many, or not known. */
+function changedSince(paths: GameState["paths"]): Map<string, Point> | null {
+  const old = seen, now = new Map<string, PathTile | undefined>(Object.keys(paths).map((k) => [k, paths[k]]));
+  seen = now;
+  if (!old) return null;
+  const out = new Map<string, Point>();
+  const note = (k: string) => {
+    const at = k.indexOf(",");
+    out.set(k, { x: Number(k.slice(0, at)), y: Number(k.slice(at + 1)) });
+  };
+  for (const [k, v] of now) if (old.get(k) !== v) note(k);
+  for (const [k, v] of old) if (v !== undefined && !now.has(k)) note(k);
+  return out.size > MOST_CHANGED ? null : out;
+}
+
+/** The joints of a quarter as the last call found them, if no path tile it read has changed and its levels are the same. */
+function stillJoints(last: Looked, changed: Map<string, Point>, level: PathLevel | undefined): boolean {
+  const [x0, y0, x1, y1] = last.box;
+  for (const [k, at] of changed) if ((at.x >= x0 && at.x <= x1 && at.y >= y0 && at.y <= y1) || last.tiles.has(k)) return false;
+  return !level || last.beside.every((t, i) => level(t.x, t.y) === last.levels[i]);
+}
+
 /** Every court tile of the game, with its level, the joints among them. A path of the player on it keeps the tile. */
 export function courtTiles(s: Pick<GameState, "placed" | "paths">, level?: () => PathLevel | undefined): Map<string, number> {
   const out = new Map<string, number>();
   const add = (p: Placed, k: string) => { if (!s.paths[k]) out.set(k, levelsOf(p).get(k) ?? p.grow!.level); };
+  // the land is read once for all the quarters
+  let read: PathLevel | undefined | null = null;
+  const once = level && (() => (read ??= level()));
+  const now = round++, changed = changedSince(s.paths);
   for (const p of s.placed ?? []) {
     if (!p.grow) continue;
     for (const k of courtOf(p)) add(p, k);
-    for (const k of jointTiles(s, p, level)) add(p, k);
+    const ground = groundOf(p), was = ground && LOOKED.get(ground), sig = `${p.build}|${p.x},${p.y},${p.grow.level},${p.cells.length}`;
+    let tiles: ReadonlySet<string>;
+    if (ground && was && changed && was.round === now - 1 && was.sig === sig && was.cells === p.cells && was.relief === p.grow.relief && stillJoints(was, changed, once?.())) {
+      tiles = was.tiles;
+      was.round = now;
+    } else {
+      tiles = jointTiles(s, p, once);
+      if (ground) {
+        const at = once?.(), beside = besideRoads(s.paths, p, ground);
+        LOOKED.set(ground, { round: now, sig, cells: p.cells, relief: p.grow.relief, box: lookBox(p), tiles, beside, levels: at ? beside.map((t) => at(t.x, t.y)) : [] });
+      }
+    }
+    for (const k of tiles) add(p, k);
   }
   return out;
 }

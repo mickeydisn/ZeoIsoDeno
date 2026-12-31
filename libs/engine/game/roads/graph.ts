@@ -2,12 +2,12 @@
  * Graph of the camp: buildings are linked by one chain of path tiles (sides or corners). No path, no worker,
  * no production.
  */
-import { besideCells, builtTiles, cellKeys, ringKeys } from "../sites/built.ts";
+import { besidePlaces, builtTiles, cellPlaces, ringPlaces } from "../sites/built.ts";
 import { courtTiles, opensOn, pathLevels } from "../people/courts.ts";
 import { wayFrom } from "../people/inside.ts";
 import { levelsOf } from "../quarters/ground.ts";
-import { isBelt } from "./roads.ts";
-import { AROUND, type Courts, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
+import { AROUND, type Courts, type Field, type Grid, grow, newField, placeOf, placesOf, tileKey } from "./field.ts";
+import { gridFor } from "./carry.ts";
 import type { PathKinds } from "./roads.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "../types.ts";
 import { monoGround, monoWalls } from "../mono/look.ts";
@@ -40,23 +40,26 @@ export function reachTo(p: Placed, from: Point): number {
   return Math.min(...at.map((c) => Math.hypot(c.x - from.x, c.y - from.y)));
 }
 
-/** The path tiles that touch a building. */
-function doorsOf(paths: GameState["paths"], p: Placed): string[] {
-  return ringKeys(p.cells).filter((k) => paths[k] && !isBelt(paths[k]));
+/** The path tiles that touch a building, as ids of the grid (the laid ones, belts left out). */
+function doorsOf(grid: Grid, p: Placed): number[] {
+  return ringPlaces(p.cells).flatMap((at) => {
+    const i = grid.place.get(at);
+    return i !== undefined && grid.path[i] ? [i] : [];
+  });
 }
 
-/** The court tiles that touch a building, its own first. */
-function courtDoors(courts: Courts, p: Placed): string[] {
+/** The court tiles that touch a building, its own first, as ids of the grid. */
+function courtDoors(courts: Courts, grid: Grid, p: Placed): number[] {
   if (!courts.tiles.size) return [];
-  const own: string[] = [], out = new Set<string>();
-  for (const k of new Set(cellKeys(p.cells))) if (courts.tiles.has(k)) own.push(k);
-  for (const [k, c] of besideCells(p.cells)) {
-    const at = courts.tiles.get(k);
-    if (at === undefined || out.has(k)) continue;
+  const tiles = placesOf(courts.tiles), own: number[] = [], out = new Set<number>();
+  for (const at of cellPlaces(p.cells)) if (tiles.has(at)) own.push(at);
+  for (const [at, c] of besidePlaces(p.cells)) {
+    const court = tiles.get(at);
+    if (court === undefined || out.has(at)) continue;
     const level = p.grow ? levelsOf(p).get(tileKey(c.x, c.y)) : courts.level?.(c.x, c.y);
-    if (level === undefined || courts.opens(level, at)) out.add(k);
+    if (level === undefined || courts.opens(level, court)) out.add(at);
   }
-  return [...own, ...out];
+  return [...own, ...out].map((at) => grid.place.get(at)!);
 }
 
 /** What the questions share while the paths and the buildings do not change: the grid of the path tiles, the doors and the distance fields already worked out. */
@@ -69,6 +72,7 @@ export interface GraphIndex {
   courts?: Courts;
   /** The monorail the grid was made with: its stations and pylons are not walked through. */
   mono?: object;
+  canals?: object;
   walls?: ReadonlySet<string>;
   grid?: Grid;
   doors: Map<number, number[]>;
@@ -94,17 +98,17 @@ const NO_KINDS = {} as PathKinds;
 function refresh(g: GraphIndex, s: GameState, kinds: PathKinds, view: WorldView | undefined) {
   const water = view?.water;
   if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water && g.mono === s.mono?.track) return;
-  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view), mono: s.mono?.track, walls: s.mono ? monoWalls(s, monoGround(s, view)) : undefined });
+  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, nets: undefined, courts: courtsOf(s, view), mono: s.mono?.track, canals: s.canals, walls: s.mono ? monoWalls(s, monoGround(s, view)) : undefined });
   for (const p of s.placed) g.buildings.set(p.id, p);
 }
 
 function gridOf(g: GraphIndex): Grid {
   if (g.grid) return g.grid;
-  const built = builtTiles([...g.buildings.values()]), walls = g.walls;
-  return g.grid = newGrid(g.paths!, walls ? { has: (k: string) => built.has(k) || walls.has(k) } : built, g.kinds!, g.water, g.courts);
+  const built = placesOf(builtTiles([...g.buildings.values()])), walls = g.walls && placesOf(g.walls);
+  return gridFor(g, walls ? { has: (at: number) => built.has(at) || walls.has(at) } : built);
 }
 
-function doorsAt(g: GraphIndex, p: Placed): number[] {
+export function doorsAt(g: GraphIndex, p: Placed): number[] {
   let d = g.doors.get(p.id);
   if (!d) {
     // a part of a growing building is reached by the doors of the whole: looked for once for all its parts
@@ -114,7 +118,7 @@ function doorsAt(g: GraphIndex, p: Placed): number[] {
       return whole;
     }
     const grid = gridOf(g);
-    g.doors.set(p.id, d = [...doorsOf(g.paths!, host), ...courtDoors(g.courts!, host)].map((k) => grid.id.get(k)!));
+    g.doors.set(p.id, d = [...doorsOf(grid, host), ...courtDoors(g.courts!, grid, host)]);
     if (host !== p && !host.part) g.doors.set(host.id, d);
   }
   return d;
@@ -200,7 +204,7 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
 /** From the tile `from` (or a way beside it) to the last way among the points `to`, then on by the points after it. */
 export function detour(s: GameState, from: Point, to: readonly Point[], rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): Point[] | null {
   refresh(index, s, rules?.settings.pathKinds ?? NO_KINDS, view);
-  const grid = gridOf(index), at = (p: Point) => grid.id.get(tileKey(p.x, p.y)), end = to.findLastIndex((p) => at(p) !== undefined);
+  const grid = gridOf(index), at = (p: Point) => grid.place.get(placeOf(p.x, p.y)), end = to.findLastIndex((p) => at(p) !== undefined);
   const start = [{ x: 0, y: 0 }, ...AROUND].map((d) => at({ x: from.x + d.x, y: from.y + d.y })).find((i) => i !== undefined);
   if (end < 0 || start === undefined) return null;
   const field = newField(grid, from, [start]), goal = at(to[end])!;
@@ -211,7 +215,7 @@ export function detour(s: GameState, from: Point, to: readonly Point[], rules?: 
 }
 
 /** The networks of the camp. A way goes both ways: the tiles of a group all reach each other. */
-function netsOf(g: GraphIndex): NonNullable<GraphIndex["nets"]> {
+export function netsOf(g: GraphIndex): NonNullable<GraphIndex["nets"]> {
   if (g.nets) return g.nets;
   const grid = gridOf(g), of = new Int32Array(grid.x.length).fill(-1), ids: Set<number>[] = [];
   for (let first = 0; first < of.length; first++) {

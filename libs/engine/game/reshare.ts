@@ -14,9 +14,15 @@ function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object" || !a || !b) return Object.is(a, b);
   if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => same(v, b[i]));
-  const ka = Object.keys(a), kb = Object.keys(b);
-  if (Array.isArray(b) || ka.length !== kb.length) return false;
-  return ka.every((k, i) => k === kb[i] && same((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+  if (Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b), ra = a as Record<string, unknown>, rb = b as Record<string, unknown>;
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) {
+    if (ka[i] !== kb[i]) return false;
+    const x = ra[ka[i]], y = rb[kb[i]];
+    if (x !== y && !same(x, y)) return false;
+  }
+  return true;
 }
 
 /**

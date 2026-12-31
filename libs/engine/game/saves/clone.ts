@@ -97,6 +97,15 @@ export function cloneForTick(s: GameState): GameState {
   return out;
 }
 
+/** A deep copy of plain data (a state is saved as JSON: no object is in it twice), the keys in the same order: several times faster than `structuredClone`. */
+export function deepCopy<T>(v: T): T {
+  if (typeof v !== "object" || v === null) return v;
+  if (Array.isArray(v)) return v.map(deepCopy) as T;
+  const out = {} as T;
+  for (const k in v) out[k] = deepCopy(v[k]);
+  return out;
+}
+
 const NONE: never[] = [];
 
 /** The mayor, what he knows shared: it is replaced (cityMayor/orders.ts), never changed by a step, and weighs more than all the rest of him. */
@@ -107,14 +116,19 @@ function mayorCopy(m: NonNullable<GameState["mayor"]>): NonNullable<GameState["m
   return out;
 }
 
+/** Records that no hand action changes in place (every write replaces the record): shared with the state it starts from. */
+const HAND_SHARED = ["earth", "paint", "ramps", "decks", "canals", "banks", "planted", "seen_areas", "film"] as const;
+/** Records that some action changes in place, of plain values or tuples nothing changes in place: one level copied. */
+const HAND_FLAT = ["paths", "bridges", "harvested", "hits", "traffic"] as const;
+
 /**
- * The copy for an action done by hand: the whole state, but for the tiles of the
- * buildings and the routes, two thirds of the time of a full copy in a big city. They are never changed in place by
- * anything (`reshare_test.ts` runs these actions on a frozen state).
+ * The copy for an action done by hand: a deep copy of the state, but for the tiles of the buildings and the routes,
+ * which are shared. The records of HAND_SHARED are shared too (no hand action changes them in place); those of
+ * HAND_FLAT are copied one level deep (some action changes them in place). `reshare_test.ts` runs these actions on a frozen state.
  */
 export function cloneForHand(s: GameState): GameState {
   const bare = (z: Citizen) => z.route ? { ...z, route: NONE } : z;
-  const out = structuredClone({
+  const literal: Record<string, unknown> = {
     ...s,
     placed: s.placed.map((p) => ({ ...p, cells: NONE, ...(p.grow ? { grow: { ...p.grow, grown: NONE, closed: NONE } } : {}) })),
     citizens: s.citizens.map(bare),
@@ -122,7 +136,12 @@ export function cloneForHand(s: GameState): GameState {
     ...(s.mayor ? { mayor: undefined } : {}),
     ...(s.atlas ? { atlas: undefined } : {}),
     ...(s.history ? { history: undefined } : {}),
-  } as GameState);
+  };
+  // the big records are set aside here, so that the copy does not walk them (their key keeps its place)
+  for (const k of [...HAND_SHARED, ...HAND_FLAT]) if (k in s) literal[k] = undefined;
+  const out = deepCopy(literal) as unknown as GameState;
+  for (const k of HAND_SHARED) if (k in s) (out as unknown as Record<string, unknown>)[k] = s[k];
+  for (const k of HAND_FLAT) if (s[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = byKey(s[k] as object);
   if (s.mayor) out.mayor = mayorCopy(s.mayor);
   if (s.atlas) out.atlas = s.atlas;
   if (s.history) out.history = s.history;

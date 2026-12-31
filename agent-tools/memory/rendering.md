@@ -49,4 +49,8 @@ flicker slightly when walking; phone not checked.
 ## Laying a tile in a big town (2026-12-31, age 7, 6600 path tiles)
 The page rebuilds only the path pieces about what changed (`play/network/pathCache.ts`). Never mark every
 bridge or canal as changed: with 37 bridges it redid most of the town (network 51 ms a tile, now 23).
-Left: the rules take 25 to 40 ms for the `path` action and 30 to 55 ms a tick, both on the page thread.
+The rules, same town: the `path` action 19 to 5 ms, the step after it 32 to 22 ms (it finds the routes again). The path grid is updated
+about the changed tiles only (`roads/carry.ts`, `CARRY.check = true` compares each one with a full build); the copy of the
+state shares the records no action changes in place (`saves/clone.ts`). In the page the longest picture of a placing goes from 75 to 57 ms.
+A plain step takes 8 ms, in the page too: 30 to 55 ms was read under Chrome's trace, which inflates it. Time the rules without a trace.
+Check any speed work on the rules by the final state of saved games (`display-speed/ticks.ts` prints its hash) and of a mayor game.

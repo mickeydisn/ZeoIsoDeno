@@ -10,15 +10,15 @@ import { tileKey } from "../roads/graph.ts";
 import { gradeRoad } from "../roads/profile.ts";
 import type { GameState, PathKind, Point } from "../types.ts";
 import { monoTaken } from "../mono/look.ts";
+import { builtTiles } from "../sites/built.ts";
 import { type Way, type Grade, type GradeOptions, type GradeLand, isRail } from "./gradeTypes.ts";
 import { SIDES, chainLength, readCells, solve, why, roomFor } from "./gradeSolve.ts";
 import { setBanks, offLine, noDip, finish } from "./gradeEarth.ts";
 
 /** The land of a game as the grading reads it: the ground of the map, the earth already moved, the buildings and lines. */
 export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"]; mono?: GameState["mono"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
-  // read only when asked: in a big city they are long to make, and who asks the levels needs neither
-  let cells: Set<string> | undefined;
-  const taken = () => cells ??= new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
+  // read only when asked: who asks the levels needs neither
+  let taken: ReturnType<typeof builtTiles> | undefined;
   const level = (x: number, y: number) => s.canals?.[tileKey(x, y)] ?? s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y));
   const isLow = (k: string) => !!s.bridges?.[k] && s.decks?.[k] === undefined;
   const low = (x: number, y: number) => isLow(tileKey(x, y)) ? lowDeck({ paths: s.paths, bridges: s.bridges!, decks: s.decks }, level, x, y) : undefined;
@@ -42,7 +42,7 @@ export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "r
     water,
     deck: (x, y) => s.decks?.[tileKey(x, y)] ?? low(x, y)?.level,
     afloat: (x, y) => low(x, y)?.banked === false,
-    built: (x, y) => taken().has(tileKey(x, y)),
+    built: (x, y) => (taken ??= builtTiles(s.placed)).has(tileKey(x, y)),
     line: (x, y) => {
       const v = s.paths[tileKey(x, y)], r = s.ramps?.[tileKey(x, y)];
       if (!v) return null;
