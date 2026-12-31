@@ -21,6 +21,7 @@ import { toward } from "../../../quarters/pick.ts";
 
 export abstract class Fit {
   protected abstract next(q: Placed, kind: string): Act | null;
+  abstract level(q: Placed): Act | null;
   /** Pieces that found no room: "id kind", and when. */
   readonly failed = new Map<string, number>();
 
@@ -117,9 +118,8 @@ export abstract class Fit {
     if (this.noRoom(q, kind)) return false;
     const line = this.blocks(q, [kind]);
     if ("study" in line) return true;
-    if ("units" in line) return !this.crowds(q, line.units) && this.ground(q, line.units[0]);
-    const size = growSize(this.p.s, this.p.rules, q);
-    return ["full", "places", "trades"].includes(this.why(q, kind)!) && !!size?.next && !size.next.why;
+    if ("units" in line) return !line.units.some((u) => this.noRoom(q, u)) && !this.crowds(q, line.units) && this.ground(q, line.units[0]);
+    return ["full", "places", "trades"].includes(this.why(q, kind)!) && !!this.level(q);
   }
 
   /** A machine that would stand in the dark: no power for it here, and no place left for what makes it. */
@@ -160,7 +160,12 @@ export abstract class Fit {
   /** Units of this kind grown or ordered. */
   count = (q: Placed, kind: string): number => [...q.grow!.done, ...q.grow!.order?.units ?? []].reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
 
-  protected noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind);
+  protected noRoom = (q: Placed, kind: string): boolean => this.p.s.time - (this.failed.get(`${q.id} ${kind}`) ?? -1e9) < HABITS.every.pieceAgain || this.dead(q, kind) || this.packed(q, kind) || this.shut(q, kind);
+
+  /** No ground for it: given back by the game since the quarter last changed, or refused as the memory knows (memory.ts). */
+  private shut = (q: Placed, kind: string): boolean => this.grounds.get(`${q.id} ${kind}`) === `no ${this.shape(q)}` || !!this.missed?.({ what: `${q.build}.${kind}`, at: q.id });
+
+  protected shape = (q: Placed): string => `${this.units(q)} ${q.level ?? 1}`;
 
   /** Started, still empty, and no ground there for a trade the city waits for: it only stands in the way of another. */
   cramped(q: Placed): boolean {
@@ -179,7 +184,7 @@ export abstract class Fit {
 
   /** Would it find its ground there? Asked of the generator before anything is paid; a no counts as a failure seen. */
   protected ground(q: Placed, kind: string): boolean {
-    const { p } = this, { answer } = p, key = `${q.id} ${kind}`, stamp = `${this.units(q)} ${q.level ?? 1}`;
+    const { p } = this, { answer } = p, key = `${q.id} ${kind}`, stamp = this.shape(q);
     // (what is ordered already changes the ground: seen when its turn comes)
     if (!answer || q.grow!.order || this.grounds.get(key) === stamp) return true;
     const alike = { ...q, grow: { ...q.grow!, order: { units: [{ kind, n: 1 }], got: [] } } } as unknown as Placed;
@@ -264,5 +269,5 @@ export abstract class Fit {
   }
 
   /** Was no place found lately for this quarter (memory.ts)? */
-  missed?: (act: { what: string; item?: string }) => boolean;
+  missed?: (act: { what: string; item?: string; at?: number }) => boolean;
 }

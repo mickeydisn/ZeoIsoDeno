@@ -94,7 +94,7 @@ export abstract class Next extends Fit {
     const { p } = this;
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
-      if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || !q.built || q.grow.order || p.land.isOutpost(q) || this.saves(q)) continue;
+      if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || (only === undefined && this.state(q).empty) || !q.built || q.grow.order || p.land.isOutpost(q) || this.saves(q)) continue;
       const g = p.def(q.build).grows!, room = this.room(q), unit = comfortUnit(p.s, p.rules, q, g, room);
       // the bonuses are chosen for what the quarter does (bonuses.ts)
       const id = unit && kindOf(g, unit)?.role === "bonus" ? null : unit;
@@ -172,6 +172,7 @@ export abstract class Next extends Fit {
   level(q: Placed): Act | null {
     const { p } = this, size = growSize(p.s, p.rules, q);
     if (!size?.next || size.next.why || q.rise) return null;
-    return { do: "pay", sort: "level", at: q.id, build: q.build, order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
+    const act: Act = { do: "pay", sort: "level", at: q.id, build: q.build, order: true, what: `${q.build} level ${size.next.level}`, cost: size.next.cost, run: () => done(p.send({ type: "levelUp", id: q.id }).every((e) => e.type !== "refused")) };
+    return this.missed?.(act) ? null : act;
   }
 }

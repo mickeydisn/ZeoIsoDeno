@@ -67,7 +67,8 @@ export function current(p: Hands, build: string): Act | null {
       if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
     }
     const full = near(q).filter((x) => p.quarters.count(x, way.kind.id)).length >= (hosted(q) ? HABITS.lever.plants : 1);
-    return full || !ground(q) ? null : p.quarters.place(way.grow, undefined, q, { poles: q.cells, radius, kinds: [pole.id, way.kind.id] });
+    const found = full || !ground(q) ? null : p.quarters.place(way.grow, undefined, q, { poles: q.cells, radius, kinds: [pole.id, way.kind.id] });
+    return found?.do === "pay" && p.quarters.missed?.(found) ? null : found;
   };
   const cures = new Map<Placed, Act | null>();
   const cure = (q: Placed) => (cures.has(q) ? cures : cures.set(q, tend(q))).get(q)!;

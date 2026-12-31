@@ -37,6 +37,9 @@ Verdict : gain, perte, mixte, non prouvé.
 | Loin | ce qui dort dans une réserve que ni rue ni train ne joint ne compte pas comme assez, le maire l'apporte ; pas de tas près d'un arrêt de train | montagne : 309 charbons au loin, ville à 0, pas d'acier en 130 min | reprise au blocage : acier fait, observatoire bâti | à juger sur 24 parties |
 | Courant | un quartier qu'on ne peut plus éclairer ne compte plus comme à éclairer ; tous les autres sont essayés, puis un quartier de plus (`lever/power.ts`) | 24 parties : 3 des 17 premières finies bloquées sur la radio, toutes avec une marge de 8 | deux villes reprises au blocage : radio faite, âge 7 à 641 et 695 min | à juger sur 24 parties |
 | Marge | marge d'habitants (`demand.spare`) de 3 à 10, décidée par l'utilisateur, plus comparée | 162 parties courtes : 8 gagne 30 min jusqu'à l'âge 6 | lampes automatiques au 3e bloc, hors du maire | à juger sur 12 cartes différentes |
+| Refus | un bloc refusé faute de sol, ou un quartier plein, n'est plus candidat, un seul test pour tous (`place/quarters/fit.ts`) ; puis le suivant, puis un quartier de plus | 12 cartes : 8 à l'âge 7 ; 3 villes redemandaient sans fin le même acte refusé | reprises au blocage : vallée 2 à 606 min, île 3 à 776 min | à juger sur 12 nouvelles cartes |
+| Terrain | sans place à la taille moyenne, le quartier est fondé plus petit (`place/land/search.ts`, `trial.ts`) | île 1 : scriptorium refusé 48 fois, 995 places bonnes pourtant | reprise à l'âge 3 : âge 7 à 531 min | à juger sur 12 nouvelles cartes |
+| Cercle | une chose mise de côté faute d'un bien redevient possible dès que son propre prix est en stock (`know/memory.ts`) | montagne 2 : ateliers mis de côté « faute de radio », la radio venait d'eux | reprise au blocage : âge 7 à 665 min | à juger sur 12 nouvelles cartes |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

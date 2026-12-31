@@ -36,3 +36,24 @@ Deno.test("mayor: the glass the steel waits for is not refused for the sake of t
 Deno.test("mayor: an engine is not refused because its slots are kept for those that need it", () => {
   assert(order("grow_craft5", 1, [], ["engine5", "arm5", "foundry5", "saw5"], "engine5").includes("engine5"));
 });
+
+Deno.test("mayor: a quarter known to have no ground is passed over, then one more is founded", () => {
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), grow = rules.builds.find((b) => b.id === "grow_craft4")!;
+  s.age = grow.age;
+  s.unlocks = rules.unlocks.map((u) => u.id);
+  for (const id of [1, 2]) s.placed.push({ id, build: grow.id, level: 4, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: true, input: [], store: [], grow: { done: [], grown: [{}] } } as never);
+  const p = {
+    s, rules, world: { view: {} }, have: () => 999, lacks: () => null, parts: () => [], cost: () => [], def: (id: string) => rules.builds.find((b) => b.id === id)!,
+    at: (id: number) => s.placed.find((q) => q.id === id), all: (id: string) => s.placed.filter((x) => x.build === id), land: { isOutpost: () => false, beyond: () => false, hidden: () => null },
+  };
+  const quarters = new Quarters(p as never), kind = grow.grows!.kinds.find((k) => k.id === "cone4")!, out = new Set<number>();
+  Object.assign(p, { quarters });
+  quarters.wanted = new Set([kind.gives!.work!.build]);
+  quarters.missed = (act) => out.has(act.at!);
+  const next = () => quarters.more([{ grow, kind }]) as { sort: string; at?: number };
+  const first = next().at!;
+  out.add(first);
+  assert(next().sort === "piece" && next().at !== first);
+  out.add(1).add(2);
+  assert(next().sort === "quarter", JSON.stringify(next()));
+});

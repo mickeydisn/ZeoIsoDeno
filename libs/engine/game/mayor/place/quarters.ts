@@ -102,7 +102,9 @@ export class Quarters extends Next {
       const closed = most > 0 && mine.every((q) => q.grow!.grown.length && (!q.rise || camps) && (this.dark(q, w.kind) || this.units(q) > 0 || this.noRoom(q, w.kind.id) || this.why(q, w.kind.id) === "near" || (w.kind.near === "ore" && !this.fed(q, w.kind))));
       // the camps that stand only wait for a level nobody can pay: one more, once the last has grown a little
       const spread = camps && !!later && w.grow.grows!.family === "harvest" && mine.length < 2 * HABITS.lever.quarterSorts && mine.every((q) => this.units(q) >= 4);
-      if (!spread && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? HABITS.lever.mineQuarters : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * HABITS.lever.quarterSorts : HABITS.lever.quarterSorts) : most)) continue;
+      // the cap never closes the last way to an awaited trade
+      const last = closed && this.wanted.has(w.kind.gives?.work?.build ?? "") && !mine.some((q) => this.accepts(q, w.kind.id));
+      if (!spread && !last && mine.length >= (closed ? Math.max(most, w.kind.near === "ore" ? HABITS.lever.mineQuarters : this.wanted.has(w.kind.gives?.work?.build ?? "") ? 2 * HABITS.lever.quarterSorts : HABITS.lever.quarterSorts) : most)) continue;
       // no place for one a moment ago: what those that stand can do, a level that waits for its price, is worth more
       if (later && this.missed?.({ what: w.grow.id, item: this.takes(w.kind)?.item })) continue;
       // homes in a young city: beside those who walk the most
@@ -268,6 +270,8 @@ export class Quarters extends Next {
   fail(id: number, units: { kind: string }[]) {
     for (const u of units) {
       this.failed.set(`${id} ${u.kind}`, this.p.s.time);
+      const q = this.p.at(id);
+      if (q?.grow) this.grounds.set(`${id} ${u.kind}`, `no ${this.shape(q)}`);
       this.lost.push({ at: this.p.s.time, what: `${this.p.at(id)?.build}.${u.kind}` });
     }
     this.lost.splice(0, this.lost.length - LOST);

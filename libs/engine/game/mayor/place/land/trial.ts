@@ -13,11 +13,13 @@ import { growRoom } from "../../../growing/room.ts";
 import { askOf, firstAsk, startAsk } from "../../../growing/land.ts";
 
 export class Trial extends Far {
-  protected search: { failed: number; answers: number; best?: Point } = { failed: 0, answers: 0 };
+  /** `most`: the refused place where the quarter grew the largest, in units. */
+  protected search: { failed: number; answers: number; best?: Point; most?: Point & { units: number } } = { failed: 0, answers: 0 };
 
   protected limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
 
-  protected tried = { stamp: "", of: new Map<string, boolean>() };
+  /** By place: true, or the units the quarter stopped at. */
+  protected tried = { stamp: "", of: new Map<string, true | number>() };
 
   /** Changes when a street or a building does. */
   protected ground = (): string => `${Object.keys(this.p.s.paths).length} ${this.stamp()}`;
@@ -28,14 +30,20 @@ export class Trial extends Far {
   protected reachesMedium(def: BuildDef, t: Point): boolean {
     const stamp = this.ground(), k = `${def.id} ${t.x},${t.y}${this.lit ? " lit" : ""}`;
     if (this.tried.stamp !== stamp) this.tried = { stamp, of: new Map() };
-    let yes = this.tried.of.get(k);
-    if (yes === undefined) {
-      if (!this.spent()) this.tried.of.set(k, yes = this.grownThere(def, t));
-      if (!yes) this.search.failed++;
+    let got = this.tried.of.get(k);
+    if (got === undefined) {
+      this.grew = 0;
+      if (!this.spent()) this.tried.of.set(k, got = this.grownThere(def, t) || this.grew);
+      if (got !== true) this.search.failed++;
     }
-    if (!yes) this.search.best ??= { x: t.x, y: t.y };
-    return !!yes;
+    if (got === true) return true;
+    this.search.best ??= { x: t.x, y: t.y };
+    if ((got ?? 0) > (this.search.most?.units ?? 0)) this.search.most = { x: t.x, y: t.y, units: got! };
+    return false;
   }
+
+  /** The units of the last trial. */
+  private grew = 0;
 
   protected grownThere(def: BuildDef, t: Point): boolean {
     const { p } = this, { s, rules, world: { view } } = p, target = def.grows!.sizes?.[1];
@@ -75,6 +83,7 @@ export class Trial extends Far {
         delete q.grow!.order;
         if ((!a.ok || !a.steps.length) && first(kind)) return false;
         if (!a.ok || !a.steps.length) continue;
+        this.grew = units() + 1;
         Object.assign(q.grow!, { names: a.names, grown: a.grown, closed: a.closed, ...(a.relief ? { relief: a.relief } : {}) });
         q.grow!.done = merged([...unitsOf(q.grow!.done), kind.id]);
         setCells(q);

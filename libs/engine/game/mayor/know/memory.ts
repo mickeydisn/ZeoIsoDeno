@@ -69,8 +69,8 @@ export class Memory {
   tries: Record<string, Try[]> = {};
   readonly failed = new Failures();
 
-  /** `ground`: what a refused place depends on; `stock`: what a wish left for its price depends on. */
-  constructor(private now: () => number, private ground: () => string = () => "", private stock: (item: string) => string = () => "") {}
+  /** `ground`: what a refused place depends on; `stock`: what a wish left for its price depends on; `held`: is that price all in the city? */
+  constructor(private now: () => number, private ground: () => string = () => "", private stock: (item: string) => string = () => "", private held: (cost: Stack[]) => boolean = () => false) {}
 
   // ---------- when ----------
 
@@ -96,7 +96,9 @@ export class Memory {
   };
 
   /** Is it left aside for now: no place on this ground, or saved for in vain? `firm`: it is the quest in hand or a home, that nothing can replace: only the ground may refuse it. */
-  barred(act: Named & { recipe?: string }, firm = false): boolean {
+  barred(act: Named & { recipe?: string; cost?: Stack[] }, firm = false): boolean {
+    // nothing of its price lacks: what was left for a good is taken up again
+    if (!firm && act.cost && this.held(act.cost)) for (const name of [id(act), act.what]) this.failed.drop(`left ${name}`);
     // (left by its quarter here, or by its name alone when the mayor changes his goal: act/unstick.ts)
     for (const name of firm ? [] : [id(act), act.what]) {
       const was = this.failed.list[`left ${name}`];

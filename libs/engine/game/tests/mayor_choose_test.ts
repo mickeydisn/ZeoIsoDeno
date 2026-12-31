@@ -85,3 +85,13 @@ Deno.test("mayor: a failed step is retried only if what it depends on changed", 
   failed.drop("fetch plank");
   assert(!failed.holds("fetch plank", "12"));
 });
+
+Deno.test("what was left for a good is taken up again once its whole price is in the city", () => {
+  let paid = false;
+  const memory = new Memory(() => 0, () => "", () => "0", () => paid), act = { what: "quarter", cost: [{ id: "brick", n: 4 }] };
+  memory.leave("quarter", "radio");
+  assert(memory.barred(act));
+  paid = true;
+  assert(!memory.barred(act));
+  assert(!memory.barred({ what: "quarter" }));
+});

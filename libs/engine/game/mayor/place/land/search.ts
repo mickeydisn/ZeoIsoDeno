@@ -42,8 +42,14 @@ export abstract class Search extends Mines {
     }
     // no place surely holds its medium size: the best one all the same for what cannot wait
     if (VITAL.includes(familyOf(def.id))) return { x: best.x, y: best.y, cells: [best], road: [] };
+    // nowhere at its medium size, even farther out: rather small than not at all, where it grows the most
+    const most = this.search.most;
+    if (most && !this.lit && !digsOre(def) && most.units >= def.grows!.sizes![0]) {
+      this.stuck.delete(def.id);
+      return { x: most.x, y: most.y, cells: [{ x: most.x, y: most.y }], road: [] };
+    }
     this.waits.set(def.id, stamp);
-    this.stuck.set(def.id, `je ne sais pas quoi faire : aucune place où ${def.id} atteint sa taille moyenne (${failed} essayées)`);
+    this.stuck.set(def.id, `je ne sais pas quoi faire : aucune place où ${def.id} atteint sa taille moyenne (${failed} essayées, ${most?.units ?? 0} unités au mieux)`);
     return null;
   }
 

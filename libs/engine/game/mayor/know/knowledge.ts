@@ -45,7 +45,7 @@ export interface Mind {
 }
 
 export class Knowledge extends City {
-  readonly memory: Memory = new Memory(() => this.p.s.time, () => this.ground(), (item) => this.stock(item));
+  readonly memory: Memory = new Memory(() => this.p.s.time, () => this.ground(), (item) => this.stock(item), (cost) => cost.every((c) => this.p.have(c.id) >= c.n));
   private grounded = { at: -1, is: "" };
   /** The researches that open an ore which will lack (act/unstick.ts). */
   prepared: UnlockDef[] = [];
