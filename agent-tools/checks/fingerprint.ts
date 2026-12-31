@@ -1,8 +1,8 @@
 /**
  * One hash per item and a total, to prove that a refactor changed no drawing, rule or placeable building.
- *   fingerprint.ts                   prints the hashes
- *   fingerprint.ts --save <file>     also writes them
- *   fingerprint.ts --compare <file>  lists what differs, exit 1 if anything does
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/checks/fingerprint.ts   prints the hashes
+ *   ... fingerprint.ts --save <file>     also writes them
+ *   ... fingerprint.ts --compare <file>  lists what differs, exit 1 if anything does
  * Items are keyed by what they draw, never by source file, so code may move.
  */
 import { createHash } from "node:crypto";

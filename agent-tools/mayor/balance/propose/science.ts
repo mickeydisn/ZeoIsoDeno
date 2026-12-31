@@ -1,7 +1,7 @@
 /**
  * The proposed price of each research: the science of its age, that of every age before, and for some a thing it studies.
  * Works in pieces as played (day/pace.ts lightens a price of 4 or more), then writes the price of the rule file.
- *   import { science } from "./proposer/science.ts"
+ * Imported by propose.ts, pass3.ts, control.ts and report/rules.ts; prints nothing.
  */
 import { ageOf } from "../../../../libs/engine/game/research/research.ts";
 import { PACE } from "../../../../libs/engine/game/day/pace.ts";

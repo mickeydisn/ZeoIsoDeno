@@ -1,6 +1,6 @@
 /**
  * The parts of the report that show the rules: science of each age, recipes and prices before / after.
- *   import { changements, science } from "./rapport/regles.ts"
+ * Imported by report.ts; returns HTML.
  */
 import { ageOf } from "../../../../libs/engine/game/research/research.ts";
 import type { Stack } from "../../../../libs/engine/game/types.ts";

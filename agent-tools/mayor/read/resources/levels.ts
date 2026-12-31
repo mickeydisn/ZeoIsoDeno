@@ -1,6 +1,7 @@
 /**
  * What the rules say of each good. Level 1: gathered, dug or fished; level n: made of goods of level n - 1 at most. With
  * several recipes, that of a workshop counts before one by hand, then the first that can be had, then the simplest. `uses`: what asks for it in the rules.
+ * Imported by read/resources.ts and balance/ (compare, control, uses); prints nothing.
  */
 import { ageOf } from "../../../../libs/engine/game/research/research.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";

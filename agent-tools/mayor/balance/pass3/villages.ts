@@ -1,7 +1,7 @@
 /**
  * Third pass, the outposts. Round 16: a merchant walks 4 minutes, which costs more than the ore, wood or stone he brings, so
  * no village of the ages 4 to 7 was ever opened. They now take what sleeps (many pieces a trip) and give worked goods that lack.
- * Village: its exchanges (`want`, pieces, `give`, pieces, size), the price of its route, the reason. Read by passe3.ts.
+ * Village: its exchanges (`want`, pieces, `give`, pieces, size), the price of its route, the reason. Read by pass3.ts.
  */
 type Troc = [string, number, string, number, number?];
 export interface Avant { trocs?: Troc[]; route: Record<string, number>; raison: string }

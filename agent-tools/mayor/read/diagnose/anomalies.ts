@@ -1,7 +1,11 @@
-/** Things that should never be, looked for in the journals and saves of one game. */
+/**
+ * Things that should never be, looked for in the journals and saves of one game.
+ * Imported by read/diagnose.ts, which prints them.
+ */
 import { rules } from "../waits.ts";
 import { homesNow } from "../../../../libs/engine/game/people/homes.ts";
 import { undone } from "../../../../libs/engine/game/history/read.ts";
+import { buildName } from "../../journals.ts";
 import { name, save, savesOf, tradeName, type Town } from "./blocks.ts";
 import { codeOf, saidWords } from "./words.ts";
 
@@ -96,7 +100,7 @@ const refused: Check = ({ game }) => {
 
 const redone: Check = ({ game }) => {
   const h = save(game.folder, "fin.json")?.history;
-  return worst((h ? undone(h) : []).filter((u) => u.removed >= 3).map((u) => ({ weight: u.removed, text: `${rules.builds.find((b) => b.id === u.build)?.name ?? u.build} retiré ${u.removed} fois sur ${u.placed} poses` })));
+  return worst((h ? undone(h) : []).filter((u) => u.removed >= 3).map((u) => ({ weight: u.removed, text: `${buildName(rules, u.build)} retiré ${u.removed} fois sur ${u.placed} poses` })));
 };
 
 const porters: Check = ({ game }) => {

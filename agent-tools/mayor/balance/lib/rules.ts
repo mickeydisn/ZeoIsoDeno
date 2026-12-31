@@ -1,13 +1,13 @@
 /**
  * Reads a set of rules as the game plays it (shorter costs and workshops: day/pace.ts), from a folder or from the commit
  * round 15 was played with. The villages of that commit are left out: their format has changed since. Nothing is written.
- *   import { reglesDe, reglesTournee } from "./lib/regles.ts"
+ * Imported by nearly every script of balance/; prints nothing.
  */
 import { readPhaseFiles } from "../../../../libs/server/rules/analysisFiles.ts";
 import { gameText } from "../../../../libs/server/rules/gameRules.ts";
 import { played } from "../../../../libs/server/play/playRules.ts";
 import { checkRules } from "../../../../libs/engine/game/rules.ts";
-import type { Rules } from "../../../../libs/engine/game/types.ts";
+import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 
 export const RACINE = new URL("../../../../", import.meta.url).pathname;
 export const ICI = `${RACINE}agent-tools/mayor/balance/`;
@@ -39,6 +39,11 @@ export async function fichiersTournee(): Promise<Fichiers> {
   }
   return out;
 }
+
+/** Every entry `id` of the list `liste` of the rule files, with the file it is in. */
+export const tous = (F: Fichiers, liste: string, id: string) => Object.entries(F).flatMap(([f, j]) => (j[liste] ?? []).filter((e: Brut) => e.id === id).map((e: Brut) => ({ f, e })));
+/** `{ wood: 2 }` as the rules write a price. */
+export const stacks = (l: Record<string, number>): Stack[] => Object.entries(l).map(([id, n]) => ({ id, n }));
 
 /** The rules as played, and what the checker says of them. */
 export function lire(fichiers: Fichiers): { rules: Rules; problems: string[] } {

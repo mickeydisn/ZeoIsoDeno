@@ -139,6 +139,8 @@ for (const file of files) {
   if (!reads(file)) continue;
   const text = Deno.readTextFileSync(ROOT + file);
   const sub = (found: string, name?: string, _dir?: string, at = 0) => {
+    // "./" alone is a folder only in new URL(): elsewhere it is a piece of text
+    if (/^[./]+$/.test(found) && !/new URL\(["'`]$/.test(text.slice(0, at))) return found;
     // after `${FOLDER}`, only a path from the root is known
     if (text[at - 1] === "}" && !files.has(found) && !found.startsWith("agent-tools/")) return found;
     const out = name === undefined ? rewriteDir(found, file) : rewrite(found, file);

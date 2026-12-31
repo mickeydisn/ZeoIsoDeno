@@ -1,18 +1,18 @@
 /**
  * The length of the ages set right on round 16: measured, then what the third pass takes away. A research that waits for a good
  * stops all the others, so its wait goes away with the good (ages 3 and 5); at age 6 it is the chain radio, battery, antenna that
- * is moved. Rounds 15 and 16 read, no game played. Writes agent-tools/mayor/balance/donnees/recalage.json, read by rapport/passe3.ts.
+ * is moved. Rounds 15 and 16 read, no game played. Writes agent-tools/mayor/balance/donnees/recalage.json, read by report3.ts.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/recalibrate.ts
  */
 import { ICI, RACINE } from "./lib/rules.ts";
-import { ecrire, moyenne } from "./lib/towns.ts";
+import { ecrire, lignes, moyenne } from "./lib/towns.ts";
+import { townFolders } from "../common.ts";
 
 const RUNS = `${RACINE}agent-tools/mayor/games/runs/`, FAUSSEES = ["vallee1", "mer1", "montagne1", "montagne3", "iles2"];
 type Etape = { sort: string; id: string; age: number; t: number };
 interface Ville { nom: string; debut: Record<number, number>; duree: Record<number, number>; etapes: Etape[]; attente: Record<number, Record<string, number>> }
-const lignes = (f: string) => Deno.readTextFileSync(f).trim().split("\n").map((l) => JSON.parse(l));
 function villes(tour: string): Ville[] {
-  return [...Deno.readDirSync(RUNS + tour)].filter((e) => e.isDirectory).map(({ name }) => {
+  return townFolders(RUNS + tour).map((name) => {
     const etapes: Etape[] = lignes(`${RUNS}${tour}/${name}/etapes.jsonl`).filter((x) => x.sort), v: Ville = { nom: name, debut: { 1: 0 }, duree: {}, etapes, attente: {} };
     // (a town taken up again has no step for the change of age: the last step of an age ends it)
     for (let a = 1; a <= 6; a++) {

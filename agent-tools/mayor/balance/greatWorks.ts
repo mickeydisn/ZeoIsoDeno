@@ -6,14 +6,13 @@
 import { flag } from "../common.ts";
 import { ACTUELLES, ICI, reglesDe, TOURNEE } from "./lib/rules.ts";
 import { bilan } from "./lib/replay.ts";
-import { ecrire, moyenne, terres } from "./lib/towns.ts";
+import { ecrire, lignes, moyenne, terres } from "./lib/towns.ts";
 import type { Rules } from "../../../libs/engine/game/types.ts";
 
 const OEUVRES: [number, string, string][] = [[2, "hall", "halle"], [3, "belfry", "beffroi"], [4, "observatory", "observatoire"], [5, "lighthouse", "phare"], [6, "antenna", "antenne"]];
 interface Etape { sort: string; id: string; t: number }
 interface Releve { t: number; matieres: Record<string, [number, number]> }
-const lire = <T>(f: string): T[] => Deno.readTextFileSync(f).trim().split("\n").map((l) => JSON.parse(l));
-const jeux = terres().map((t) => ({ etapes: lire<Etape>(`${TOURNEE}${t}/etapes.jsonl`), releves: lire<Releve>(`${TOURNEE}${t}/matieres.jsonl`) }));
+const jeux = terres().map((t) => ({ etapes: lignes<Etape>(`${TOURNEE}${t}/etapes.jsonl`), releves: lignes<Releve>(`${TOURNEE}${t}/matieres.jsonl`) }));
 type Jeu = typeof jeux[number];
 
 const age = (j: Jeu, a: number) => a < 2 ? 0 : j.etapes.find((e) => e.sort === "age" && Number(e.id) === a)?.t;

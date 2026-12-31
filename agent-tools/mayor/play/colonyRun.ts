@@ -1,9 +1,9 @@
 /**
  * The colonies after a game that was launched, by the robot: the hold filled at home, the flight, the goals there; then
- * home again and the next planet. The rules of Iso game 2 without its quests (whole_game.ts); its goals after a beacon
+ * home again and the next planet. The rules of Iso game 2 without its quests (wholeGame.ts); its goals after a beacon
  * are played by the mouse trial. Keeps the game as it stands before each flight and at the end of each colony.
  *
- *   deno run -A --no-lock agent-tools/mayor/play/colonyRun.ts <file of whole_game.ts> [planet...]
+ *   deno run -A --no-lock agent-tools/mayor/play/colonyRun.ts <file of wholeGame.ts> [planet...]
  */
 import { withHandHelp } from "../../../libs/engine/game/work/handHelp.ts";
 import { withLandings } from "../../../libs/engine/game/water/landings.ts";

@@ -1,18 +1,18 @@
 /**
  * The 12 games counted again with other rules: a sum, not a game. What the towns really used up in each age (bilan.json) is
  * kept; the prices of the researches they made and of the pieces they built are changed; all of it is unrolled with the new recipes.
- *   import { rejouer } from "./lib/rejeu.ts"
+ * Imported by compare.ts and the sums that read donnees/bilan.json; prints nothing.
  */
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import { sources } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import { deplier, prix } from "./graph.ts";
 import { TOURNEE } from "./rules.ts";
-import { DONNEES, terres, villes } from "./towns.ts";
+import { DONNEES, lire, terres, villes } from "./towns.ts";
 
 type Tas = Record<string, number>;
 interface Bien { fait: number; consomme: number; bati: number; perdu: number; stockFin: number; usages: Tas }
 export interface Bilan { ages: Record<string, { minutes: number; habitants: number; biens: Record<string, Bien> }> }
-export const bilan = (): Bilan => JSON.parse(Deno.readTextFileSync(`${DONNEES}bilan.json`));
+export const bilan = (): Bilan => lire(`${DONNEES}bilan.json`);
 
 /** Which share of the free sawdust the workshops burn: 31 % at age 4 with the brick kilns alone (measured); half of it with the smelters and the glassworks too (assumed). */
 const BRULE = [0.31, 0.5];

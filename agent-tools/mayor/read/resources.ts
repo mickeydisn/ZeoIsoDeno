@@ -9,7 +9,7 @@
 import { eventsOf, itemsOf, seriesOf } from "../../../libs/engine/game/history/read.ts";
 import type { History } from "../../../libs/engine/game/history/types.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
-import { flag, positional, readState } from "../common.ts";
+import { exists, flag, mean, median, positional, readState, townFolders } from "../common.ts";
 import { type Good, goodsOf } from "./resources/levels.ts";
 
 /** Times the median of its level: above or below, the good stands out; the share of the games that must agree. */
@@ -21,17 +21,10 @@ interface Game {
   ages: Map<number, { used: Map<string, number>; made: Map<string, number>; grown: Map<string, number>; lost: Map<string, number>; deeds: Map<string, number>; minutes: number }>;
 }
 
-const exists = (path: string) => {
-  try {
-    return !!Deno.statSync(path);
-  } catch {
-    return false;
-  }
-};
 function savesOf(path: string): string[] {
   if (path.endsWith(".json")) return [path];
   if (exists(`${path}/fin.json`)) return [`${path}/fin.json`];
-  return [...Deno.readDirSync(path)].filter((e) => e.isDirectory && exists(`${path}/${e.name}/fin.json`)).map((e) => `${path}/${e.name}/fin.json`).sort();
+  return townFolders(path).map((n) => `${path}/${n}/fin.json`).filter(exists);
 }
 const add = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
 
@@ -62,11 +55,6 @@ function gameOf(file: string, built: (item: string) => boolean): Game {
   return { name, ages };
 }
 
-const median = (x: number[]) => {
-  const s = [...x].sort((a, b) => a - b), m = s.length >> 1;
-  return !s.length ? 0 : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
-const mean = (x: number[]) => x.length ? x.reduce((a, b) => a + b, 0) / x.length : 0;
 /** How many goods used alike would weigh as much as these: 1 when one takes all, their number when all are equal. */
 const alike = (x: number[]) => {
   const sum = x.reduce((a, b) => a + b, 0);

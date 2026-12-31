@@ -1,13 +1,13 @@
 /**
  * The time a town wins by trading, age by age: the work of what the villages give, less the work of what they take and the time
- * of the merchants. Without any trade the ages last what durees.ts says. A sum, no game played. Writes agent-tools/mayor/balance/donnees/gains.json.
+ * of the merchants. Without any trade the ages last what ageLengths.ts says. A sum, no game played. Writes agent-tools/mayor/balance/donnees/gains.json.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/tradeGains.ts
  */
 import { type Etat, trajetDe, voyage } from "./lib/bonus.ts";
 import { ICI, reglesDe } from "./lib/rules.ts";
 import { bilan } from "./lib/replay.ts";
 import { valeursDe } from "./lib/values.ts";
-import { DONNEES, ecrire } from "./lib/towns.ts";
+import { DONNEES, ecrire, lire } from "./lib/towns.ts";
 import { MARCHANDS, OUVERT, TRAVAIL, trajet, usage } from "./propose/villages.ts";
 import { STORE_STACK } from "../../../libs/engine/game/goods/stacks.ts";
 import { sources } from "../../../libs/engine/game/mayor/know/ideal.ts";
@@ -20,8 +20,8 @@ export const VILLE: Record<number, { routes: number; etat: Etat }> = {
 };
 /** The part of the idle stock that may be given away, and the most a town takes of a good, as a share of its use. */
 const PUISE = 0.5, BESOIN = 0.5;
-const rules = await reglesDe(`${ICI}regles/`), B = bilan(), lire = (f: string) => JSON.parse(Deno.readTextFileSync(DONNEES + f)), r1 = (n: number) => Math.round(10 * n) / 10;
-const durees: { age: number; prevu: number }[] = lire("durees.json").ages, travaux: { age: number; travailApres: number }[] = lire("comparer.json").lignes;
+const rules = await reglesDe(`${ICI}regles/`), B = bilan(), r1 = (n: number) => Math.round(10 * n) / 10;
+const durees: { age: number; prevu: number }[] = lire(`${DONNEES}durees.json`).ages, travaux: { age: number; travailApres: number }[] = lire(`${DONNEES}comparer.json`).lignes;
 const NOURRITURE = new Set(["egg", "grain", ...rules.settings.foods ?? []]);
 
 const ouvertes = new Set<string>();

@@ -3,6 +3,7 @@
  * then with a train; bounded by what the town has too much of to pay with. A sum on the games of the round, no game played.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/trades.ts [--regles=<folder>] [--label=apres]
  */
+import { flag } from "../common.ts";
 import { STORE_STACK } from "../../../libs/engine/game/goods/stacks.ts";
 import { LIMITE, MARCHANDS, OUVERT, TRAIN_QUAI, TRAIN_VITESSE, trajet, usage } from "./propose/villages.ts";
 import { ACTUELLES, ICI, reglesDe } from "./lib/rules.ts";
@@ -11,8 +12,7 @@ import { deplier } from "./lib/graph.ts";
 import { valeursDe } from "./lib/values.ts";
 import { ecrire } from "./lib/towns.ts";
 
-const drapeau = (nom: string, sinon: string) => Deno.args.find((a) => a.startsWith(`--${nom}=`))?.split("=")[1] ?? sinon;
-const label = drapeau("label", "apres"), rules = await reglesDe(drapeau("regles", label === "apres" ? `${ICI}regles/` : ACTUELLES)), base = await reglesDe(ACTUELLES);
+const label = flag("label") ?? "apres", rules = await reglesDe(flag("regles") ?? (label === "apres" ? `${ICI}regles/` : ACTUELLES)), base = await reglesDe(ACTUELLES);
 const b = bilan(), T = rules.settings.trade!, equipe = label === "apres" ? MARCHANDS : T.most, pct = (n: number) => Math.round(100 * n), jeux = (rejeu(base, base), rejeu(base, rules));
 
 const lignes = rules.neighbours!.filter((v) => v.exchanges.length).flatMap((v) => {

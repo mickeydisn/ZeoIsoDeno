@@ -1,6 +1,7 @@
 /**
  * The graph of a `Rules` object: the final uses of each age, and what they take down to the gathered goods, with where each
- * basic good goes. No file is read and no game played: `import { butsDe, deplier, prix } from "./lib/graphe.ts"`
+ * basic good goes. No file is read and no game played.
+ * Imported by the sums of balance/ (times.ts, uses.ts, trades.ts, lib/...); prints nothing.
  */
 import { idealOf, sources, wantsOfMonument, wantsOfQuest, wantsOfStudy } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import { studyAge } from "../../../../libs/engine/game/mayor/place/gates.ts";

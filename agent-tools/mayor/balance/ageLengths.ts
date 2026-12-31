@@ -1,19 +1,18 @@
 /**
- * How long each age should last with the proposed rules, from two sums on the 12 games: the work to do (comparer.ts), and when
- * the goods of its great work are there (oeuvres.ts). What an age leaves undone goes to the next one. No game played.
+ * How long each age should last with the proposed rules, from two sums on the 12 games: the work to do (compare.ts), and when
+ * the goods of its great work are there (greatWorks.ts). What an age leaves undone goes to the next one. No game played.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/ageLengths.ts
  */
 import { TOURNEE } from "./lib/rules.ts";
 import { bilan } from "./lib/replay.ts";
-import { DONNEES, ecrire, moyenne, terres } from "./lib/towns.ts";
+import { DONNEES, ecrire, lignes, lire, moyenne, terres } from "./lib/towns.ts";
 
-const lire = (f: string) => JSON.parse(Deno.readTextFileSync(DONNEES + f));
-const lignes: { age: number; travailAvant: number; travailApres: number }[] = lire("comparer.json").lignes;
-const oeuvres: { age: number; reel: number; prevu: number }[] = lire("oeuvres.json"), graphe = [lire("temps-avant.json"), lire("temps-apres.json")], premiere = lire("premiere.json");
+const travaux: { age: number; travailAvant: number; travailApres: number }[] = lire(`${DONNEES}comparer.json`).lignes;
+const oeuvres: { age: number; reel: number; prevu: number }[] = lire(`${DONNEES}oeuvres.json`), graphe = [lire(`${DONNEES}temps-avant.json`), lire(`${DONNEES}temps-apres.json`)], premiere = lire(`${DONNEES}premiere.json`);
 const B = bilan(), r1 = (n: number) => Math.round(10 * n) / 10;
 
 /** People at a minute of the game, on average over the towns (the last sample goes on). */
-const suivis = terres().map((t) => Deno.readTextFileSync(`${TOURNEE}${t}/suivi.jsonl`).trim().split("\n").map((l) => JSON.parse(l)).filter((x) => typeof x.hab === "number"));
+const suivis = terres().map((t) => lignes(`${TOURNEE}${t}/suivi.jsonl`).filter((x) => typeof x.hab === "number"));
 const cache = new Map<number, number>();
 function gens(t: number): number {
   const m = Math.round(t);
@@ -25,12 +24,12 @@ const habitants = (de: number, minutes: number) => { let n = 0; for (let m = 0; 
 // the work one person does in a minute of each age, measured
 let t = B.ages[1].minutes;
 const allure: Record<number, number> = {};
-for (const l of lignes) allure[l.age] = l.travailAvant / habitants(t, B.ages[l.age].minutes), t += B.ages[l.age].minutes;
+for (const l of travaux) allure[l.age] = l.travailAvant / habitants(t, B.ages[l.age].minutes), t += B.ages[l.age].minutes;
 
 t = B.ages[1].minutes;
 let reste = 0;
 const out: { age: number; reel: number | null; premiere: number; travail: number; oeuvre: number | null; prevu: number; bas: number; haut: number; reporte: number }[] = [];
-for (const l of lignes) {
+for (const l of travaux) {
   const faire = l.travailApres + reste, o = oeuvres.find((x) => x.age === l.age)!;
   let parTravail = 0;
   for (let fait = 0; fait < faire; parTravail += 0.25) fait += gens(t + parTravail) * allure[l.age] * 0.25;

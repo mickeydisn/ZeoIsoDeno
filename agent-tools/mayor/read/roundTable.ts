@@ -6,6 +6,7 @@
  */
 import { basename, resolve } from "jsr:@std/path";
 import { playRules } from "../../../libs/server/play/playRules.ts";
+import { townFolders } from "../common.ts";
 import { endName, itemName, read, type Step, stepName } from "../journals.ts";
 
 interface Line {
@@ -62,7 +63,7 @@ const total = (list: Line[], key: "reel" | "pense") => {
 
 /** The folders of the cities of a round: the three known first, then any other. */
 function cities(folder: string): { key: string; name: string; dir: string }[] {
-  const dirs = [...Deno.readDirSync(folder)].filter((e) => e.isDirectory).map((e) => e.name).sort();
+  const dirs = townFolders(folder);
   const known = CITIES.flatMap(([key, name, as]) => as.filter((d) => dirs.includes(d)).slice(0, 1).map((d) => ({ key, name, dir: d })));
   return [...known, ...dirs.filter((d) => !CITIES.some((c) => c[2].includes(d))).map((d) => ({ key: d, name: d, dir: d }))];
 }

@@ -1,6 +1,7 @@
 /**
  * The goal round: one full game of the mayor on each land, how many reach age 7 (`--read`: table of a played folder, no game).
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> <folder> [at once, 12] [--minutes=1000] | --read <folder>
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> <folder> [at once] [--minutes=1000] | --read <folder>
+ * At once: games played together, by default the cores less 4 (at least 1) and no more than the lands.
  * Writes cartes.json, commit.txt, resultats.jsonl and one folder per land; prints a line per game, then "ÂGE 7 : n / 12".
  */
 import { flag, positional, readState } from "../common.ts";
@@ -74,7 +75,7 @@ async function game(folder: string, [name, code]: [string, string]): Promise<Res
   return r;
 }
 
-async function play(file: string, out: string, atOnce: number) {
+async function play(file: string, out: string, asked?: number) {
   const lands: Record<string, string> = JSON.parse(Deno.readTextFileSync(file));
   Deno.mkdirSync(out, { recursive: true });
   const folder = Deno.realPathSync(out);
@@ -82,6 +83,7 @@ async function play(file: string, out: string, atOnce: number) {
   const commit = new Deno.Command("git", { args: ["log", "-1", "--format=%h"], cwd: REPO }).outputSync();
   Deno.writeTextFileSync(`${folder}/commit.txt`, new TextDecoder().decode(commit.stdout));
   const todo = Object.entries(lands), done: Result[] = [];
+  const atOnce = asked ?? Math.min(Math.max(1, navigator.hardwareConcurrency - 4), todo.length);
   const worker = async () => {
     for (let next = todo.shift(); next; next = todo.shift()) done.push(await game(folder, next));
   };
@@ -91,5 +93,5 @@ async function play(file: string, out: string, atOnce: number) {
 
 const [first, second, third] = positional();
 if (Deno.args.includes("--read") && first) table(first);
-else if (first && second) await play(first, second, Number(third ?? 12));
+else if (first && second) await play(first, second, third ? Number(third) : undefined);
 else throw new Error("goalRound.ts <lands.json> <folder> [at once] [--minutes=] | --read <folder>");

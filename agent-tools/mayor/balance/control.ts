@@ -1,7 +1,8 @@
 /**
  * Checks of the proposed rules, on the graph alone: every good can be made at its age and is used, no loop, every research can
  * be paid before it is done and asks for the science of every age; share of each good's making that serves. No game played.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/control.ts
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/control.ts [--write]
+ * Prints the result; `--write` also writes it in donnees/controle.json (tracked, read by report.ts).
  */
 import { ageOf } from "../../../libs/engine/game/research/research.ts";
 import { goodsOf } from "../read/resources/levels.ts";
@@ -78,7 +79,7 @@ const sert = [...g.values()].filter((x) => x.level > 1).map((x) => {
   return { id: x.id, nom: x.name, niveau: x.level, age: x.age, faitAvant: Math.round(faitAvant), sertAvant: Math.round(faitAvant - reste), faitApres: Math.round(faitApres), graphe: Math.round(graphe), sertApres: Math.round(Math.max(0, faitApres - Math.max(0, reste - pris))) };
 });
 const r = { boucles: [boucles(base), boucles(neuf)], sansUsage: [sansUsage(base), sansUsage(neuf)], impossibles: [impossibles(base), impossibles(neuf)], refus: [refus(base), refus(neuf)], science: [science(base), science(neuf)], sansEchange: sansEchange(neuf), sert };
-ecrire("controle.json", r);
+if (Deno.args.includes("--write")) ecrire("controle.json", r);
 for (const k of ["boucles", "sansUsage", "impossibles", "refus"] as const) console.log(`${k} : avant ${r[k][0].length} ${r[k][0].slice(0, 12).join(", ")} | après ${r[k][1].length} ${r[k][1].slice(0, 12).join(", ")}`);
 console.log(`sans aucun échange : ${r.sansEchange.vus} prix vérifiés, ${r.sansEchange.impayables.length} impayables ${r.sansEchange.impayables.slice(0, 15).join(", ")}`);
 console.table(r.science[1].map((x, i) => ({ âge: x.age, recherches: x.recherches, "tous âges avant": r.science[0][i].tousLesAges, "après": x.tousLesAges, "objet avant": r.science[0][i].avecObjet, "objet après": x.avecObjet, sauf: x.sauf.slice(0, 4).join(" ") })));

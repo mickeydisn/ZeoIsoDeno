@@ -1,4 +1,8 @@
-/** What must hold in a town that was once blocked. Each invariant asks the mayor's own functions; none copies his rules. */
+/**
+ * What must hold in a town that was once blocked. Each invariant asks the mayor's own functions; none copies his rules.
+ * Imported by check/frozen.ts, which prints what each town breaks.
+ */
+import { itemName } from "../../journals.ts";
 import { placesOf, wantedOf } from "../../../../libs/engine/game/conf.ts";
 import type { Brain } from "../../../../libs/engine/game/mayor/brain.ts";
 import { beastless, spent } from "../../../../libs/engine/game/mayor/know/chain.ts";
@@ -31,7 +35,7 @@ const MOVING = new Set(["site", "enough", "input", "hands", "seats", "carriers",
 
 // (the mayor's own parts that are not told outside)
 const inside = (b: Brain) => b as unknown as { needs: { means: Parameters<typeof quest>[2] & { act(item: string): unknown } } };
-const name = (b: Brain, item: string) => b.know.p.rules.items.find((x) => x.id === item)?.name ?? item;
+const name = (b: Brain, item: string) => itemName(b.know.p.rules, item);
 
 /** The goods the goal in hand waits for, down the chain, as the mayor counts them. */
 function waited(b: Brain): string[] {

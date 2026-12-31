@@ -1,13 +1,11 @@
 /**
  * What the report reads: the figures written by the other scripts, the names, and the sums they need. Nothing is typed by hand.
- *   import { D, nom, liste } from "./rapport/donnees.ts"
+ * Imported by report.ts and the other parts of report/; prints nothing.
  */
 import { ACTUELLES, ICI, reglesDe } from "../lib/rules.ts";
-import { DONNEES } from "../lib/towns.ts";
+import { DONNEES, lire } from "../lib/towns.ts";
 import type { Stack } from "../../../../libs/engine/game/types.ts";
 
-// deno-lint-ignore no-explicit-any
-const lire = (f: string): any => JSON.parse(Deno.readTextFileSync(f));
 export const base = await reglesDe(ACTUELLES), neuf = await reglesDe(`${ICI}regles/`);
 export const D = { bilan: lire(`${DONNEES}bilan.json`), comparer: lire(`${DONNEES}comparer.json`), controle: lire(`${DONNEES}controle.json`), echanges: lire(`${DONNEES}echanges-apres.json`), rangs: lire(`${DONNEES}rangs.json`), premiere: lire(`${DONNEES}premiere.json`), durees: lire(`${DONNEES}durees.json`), gains: lire(`${DONNEES}gains.json`), oeuvres: lire(`${DONNEES}oeuvres.json`), avant: lire(`${DONNEES}temps-avant.json`), apres: lire(`${DONNEES}temps-apres.json`), changements: lire(`${ICI}changements.json`).changements };
 const noms = new Map(base.items.map((i) => [i.id, i.name]));

@@ -3,6 +3,7 @@
  * game (longGame.ts): what each trip and each train brought since the last line (`venu`: village, exchange, trips, pieces paid
  * and brought), the state of each outpost whose route is open, the lines that found no way (`sansVoie`), and the
  * seconds a research stood still (`attente`: "research thing reason", researchWait.ts). Reads the game, decides nothing.
+ * Imported by play/longGame.ts.
  */
 import { TRADE } from "../../../../libs/engine/game/mayor/lever/trains/common.ts";
 import { researchWait } from "../../../../libs/engine/game/research/researchWait.ts";

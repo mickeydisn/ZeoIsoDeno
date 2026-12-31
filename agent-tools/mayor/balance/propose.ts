@@ -1,20 +1,26 @@
 /**
- * Writes the list of the proposed changes (changements.json) from the tables of proposer/: science, recipes, prices, villages.
- * The present values are read in the rule files of today, so that appliquer.ts can tell what has moved since. No game.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/propose.ts
+ * Writes the list of the proposed changes (changements.json) from the tables of propose/: science, recipes, prices, villages.
+ * The present values are read in the rule files of today, so that apply.ts can tell what has moved since. No game.
+ * Refuses without `--again`: these changes are already in the game and would be counted twice.
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/propose.ts --again
  */
-import { ACTUELLES, type Brut, fichiersDe, ICI, lire, reglesDe } from "./lib/rules.ts";
+import { ACTUELLES, type Brut, fichiersDe, ICI, lire, reglesDe, stacks, tous } from "./lib/rules.ts";
 import { avantRecherche } from "./lib/reach.ts";
 import { brut, refusees, science } from "./propose/science.ts";
 import { MATERIAUX, NIVEAUX, OEUVRES, PRIX, QUETES, RECETTES, type Voulu } from "./propose/recipes.ts";
 import { GRANDIT, MARCHANDS, SEJOUR, villages } from "./propose/villages.ts";
+import { buildName } from "../journals.ts";
 import type { Stack, UnlockDef } from "../../../libs/engine/game/types.ts";
+
+if (!Deno.args.includes("--again")) {
+  console.error("propose.ts : ces changements sont déjà dans le jeu, ils compteraient deux fois. --again pour réécrire changements.json.");
+  Deno.exit(1);
+}
 
 const F = await fichiersDe(ACTUELLES), { rules } = lire(F), out: Brut[] = [];
 const kept = new Map<string, Set<string>>();
 const possible = (u: UnlockDef) => kept.get(u.id) ?? (kept.set(u.id, avantRecherche(rules, u)), kept.get(u.id)!);
 const pareil = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const tous = (liste: string, id: string) => Object.entries(F).flatMap(([f, j]) => (j[liste] ?? []).filter((e: Brut) => e.id === id).map((e: Brut) => ({ f, e })));
 
 const refus = refusees(rules, possible);
 if (refus.length) throw new Error(`cannot be made before the research: ${refus.join(", ")}`);
@@ -23,12 +29,11 @@ const met = (cost: Stack[], v: Voulu): Stack[] => {
   for (const [id, n] of Object.entries(v.met!)) if (n && !list.some((c) => c.id === id)) list.push({ id, n });
   return list;
 };
-const stacks = (l: Record<string, number>): Stack[] => Object.entries(l).map(([id, n]) => ({ id, n }));
-const nom = (id: string) => rules.builds.find((b) => b.id === id)?.name ?? id;
+const nom = (id: string) => buildName(rules, id);
 
 for (const { u, avant, apres } of science(rules, possible)) {
   if (pareil(avant, apres)) continue;
-  const brutAvant: Stack[] = tous("unlocks", u.id).find((x) => x.e.cost)!.e.cost;
+  const brutAvant: Stack[] = tous(F, "unlocks", u.id).find((x) => x.e.cost)!.e.cost;
   // a number that does not move in the game keeps its price
   const cost = apres.map((c) => ({ id: c.id, n: avant.find((a) => a.id === c.id && a.n === c.n) ? brutAvant.find((a) => a.id === c.id)!.n : brut(c.n, u) }));
   out.push({ sorte: "recherche", id: u.id, libelle: u.name, avant: brutAvant, apres: cost, raison: "La science de son âge, celle de chaque âge d'avant, et parfois un objet à étudier." });
@@ -36,7 +41,7 @@ for (const { u, avant, apres } of science(rules, possible)) {
 
 /** A great work: each stage that changes, then the price of the building and of its piece, which are their sum. */
 const oeuvres = OEUVRES.flatMap(({ id, etapes, raison }): Voulu[] => {
-  const e = tous("builds", id).map((x) => x.e).find((x) => x.stages)!, somme: Record<string, number> = {};
+  const e = tous(F, "builds", id).map((x) => x.e).find((x) => x.stages)!, somme: Record<string, number> = {};
   for (const l of etapes) for (const [i, n] of Object.entries(l)) somme[i] = (somme[i] ?? 0) + n;
   const remplace = (cost: Stack[], l: Record<string, number>) => ({ ...Object.fromEntries(cost.map((c) => [c.id, 0])), ...l });
   const quartier = Object.values(F).flatMap((j) => j.builds ?? []).find((b: Brut) => b.grows?.kinds.some((k: Brut) => k.id === id && k.cost))!;
@@ -59,13 +64,13 @@ for (const [f, j] of Object.entries(F)) for (const b of (j.builds ?? []).filter(
 }
 for (const v of PRIX) if (!utiles.has(v)) throw new Error(`no piece ${v.id}.${v.kind}`);
 for (const [id, n, raison] of QUETES) {
-  const o = tous("objectives", id)[0].e;
+  const o = tous(F, "objectives", id)[0].e;
   out.push({ sorte: "quete", id, libelle: `Quête : ${o.text.split(".")[0]}`, avant: o.when.n, apres: n, raison });
 }
 for (const v of [...RECETTES, ...NIVEAUX, ...oeuvres]) {
   const { met: _m, liste, valeur, ...c } = v;
   if (v.sorte === "atelier") {
-    const w = tous("builds", v.id).find((x) => x.e.workshop)!.e.workshop;
+    const w = tous(F, "builds", v.id).find((x) => x.e.workshop)!.e.workshop;
     out.push({ ...c, libelle: nom(v.id), avant: w[v.champ!] ?? null, apres: liste ? stacks(liste) : valeur });
   } else if (v.sorte === "piece") {
     // the same piece may have another price in another quarter: one change for each price
@@ -78,10 +83,10 @@ for (const v of [...RECETTES, ...NIVEAUX, ...oeuvres]) {
     }
     if (!vus.size) throw new Error(`no piece ${v.id}.${v.kind}`);
   } else if (v.sorte === "niveau") {
-    const l = tous("levelCosts", v.id)[0].e;
+    const l = tous(F, "levelCosts", v.id)[0].e;
     out.push({ ...c, libelle: `Agrandir un quartier, âge ${v.id}`, avant: l.cost, apres: met(l.cost, v) });
   } else {
-    const e = tous("builds", v.id).map((x) => x.e).find((x) => v.sorte === "etape" ? x.stages : x.cost)!, cost = v.sorte === "etape" ? e.stages[v.n!].cost : e.cost;
+    const e = tous(F, "builds", v.id).map((x) => x.e).find((x) => v.sorte === "etape" ? x.stages : x.cost)!, cost = v.sorte === "etape" ? e.stages[v.n!].cost : e.cost;
     out.push({ ...c, libelle: nom(v.id), avant: cost, apres: met(cost, v) });
   }
 }
@@ -89,15 +94,15 @@ for (const v of [...RECETTES, ...NIVEAUX, ...oeuvres]) {
 // the archives keep every science, or the vials of the old ages would have no place there
 const FIOLES = ["tablet", "bark", "soot", "scroll", "book", "paper", "chart", "blueprint", "dispatch", "tape", "chip"], age: Record<string, number> = { grow_research5: 7, grow_research7: 7 };
 for (const id of Object.keys(age)) {
-  const x = tous("builds", id).find((y) => y.e.archive)!, sues = new Set(Object.entries(F).filter(([f]) => f <= x.f).flatMap(([, j]) => (j.items ?? []).map((i: Brut) => i.id)));
+  const x = tous(F, "builds", id).find((y) => y.e.archive)!, sues = new Set(Object.entries(F).filter(([f]) => f <= x.f).flatMap(([, j]) => (j.items ?? []).map((i: Brut) => i.id)));
   out.push({ sorte: "archive", id, fichier: x.f.slice(0, 4), libelle: nom(id), avant: x.e.archive, apres: FIOLES.filter((i) => sues.has(i)), raison: "L'archive du quartier garde toutes les fioles que les recherches demandent." });
 }
 
 // (the values of the villages are provisional: ours take their place whatever they have become)
-// their worth is counted with the proposed recipes: run this and appliquer.ts twice after a change of recipe
+// their worth is counted with the proposed recipes: run this and apply.ts twice after a change of recipe
 const neuves = await reglesDe(`${ICI}regles/`).catch(() => rules);
-for (const v of villages(neuves)) for (const { f, e } of tous("neighbours", v.id)) {
-  const base = { sorte: "echange", id: v.id, fichier: f.slice(0, 4), libelle: tous("neighbours", v.id)[0].e.name, remplace: true, raison: v.raison };
+for (const v of villages(neuves)) for (const { f, e } of tous(F, "neighbours", v.id)) {
+  const base = { sorte: "echange", id: v.id, fichier: f.slice(0, 4), libelle: tous(F, "neighbours", v.id)[0].e.name, remplace: true, raison: v.raison };
   const connus = new Set(Object.entries(F).filter(([g]) => g <= f).flatMap(([, j]) => (j.items ?? []).map((i: Brut) => i.id)));
   if (e.exchanges) out.push({ ...base, champ: "exchanges", avant: e.exchanges, apres: v.echanges.filter((x) => connus.has(x.want.id) && connus.has(x.give.id)) });
   if (e.road) out.push({ ...base, champ: "road", avant: e.road, apres: v.route });

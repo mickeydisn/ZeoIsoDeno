@@ -9,6 +9,7 @@ import { readState } from "../common.ts";
 import { ajoute, type Etat, etatDe, plus, routes, type Tas } from "./lib/spending.ts";
 import { lots, recettesDe } from "./lib/recipes.ts";
 import { ICI, reglesTournee, TOURNEE } from "./lib/rules.ts";
+import { lignes, terres } from "./lib/towns.ts";
 
 const rules = await reglesTournee(), recettes = recettesDe(rules);
 const builds = new Map(rules.builds.map((b) => [b.id, b]));
@@ -98,11 +99,11 @@ function unAge(s: GameState, avant: GameState | undefined, e: Etat, e0: Etat, tr
   return { minutes: (s.time - t0) / 60, habitants: s.citizens.length, biens };
 }
 
-const parties = [...Deno.readDirSync(TOURNEE)].filter((d) => d.isDirectory).map((d) => d.name).sort();
+const parties = terres();
 const parAge = new Map<number, Age[]>();
 let echanges = 0;
 for (const nom of parties) {
-  const lignes = Deno.readTextFileSync(`${TOURNEE}${nom}/ateliers.jsonl`).trim().split("\n").map((l) => JSON.parse(l));
+  const releves = lignes(`${TOURNEE}${nom}/ateliers.jsonl`);
   let avant: GameState | undefined, e0 = vide();
   for (let age = 1; age <= 7; age++) {
     let s: GameState;
@@ -113,7 +114,7 @@ for (const nom of parties) {
       throw e;
     }
     const e = etatDe(s, rules);
-    (parAge.get(age) ?? parAge.set(age, []).get(age)!).push(unAge(s, avant, e, e0, travailDe(lignes, (avant?.time ?? 0) / 60, s.time / 60)));
+    (parAge.get(age) ?? parAge.set(age, []).get(age)!).push(unAge(s, avant, e, e0, travailDe(releves, (avant?.time ?? 0) / 60, s.time / 60)));
     avant = s, e0 = e;
   }
   echanges += Object.values(avant?.neighbours ?? {}).reduce((n, v) => n + (v.trades ?? 0), 0);

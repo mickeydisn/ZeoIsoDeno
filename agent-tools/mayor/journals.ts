@@ -1,4 +1,7 @@
-/** The journals of a long game (longGame.ts) read back, for waits.ts and roundTable.ts. */
+/**
+ * The journals of a long game (longGame.ts) read back: their lines, and the names of goods, builds and steps.
+ * Imported by the scripts of read/, goalRound.ts and a few of balance/; prints nothing.
+ */
 import type { Rules } from "../../libs/engine/game/types.ts";
 
 export interface Step {

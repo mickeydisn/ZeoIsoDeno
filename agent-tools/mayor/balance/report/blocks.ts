@@ -1,6 +1,6 @@
 /**
  * The pieces of the report: page, tables, bar lists and before/after bars, in plain HTML with no library.
- *   import { barres, page, paires, table } from "./rapport/blocs.ts"
+ * Imported by report.ts, report3.ts and the other parts of report/; prints nothing.
  */
 export const ech = (s: unknown): string => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 export const n0 = (n: number): string => Math.round(n).toLocaleString("fr-FR");

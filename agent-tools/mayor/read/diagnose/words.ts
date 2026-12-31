@@ -1,4 +1,7 @@
-/** The codes of the game and of the mayor in plain French, and where to look for each kind of cause. */
+/**
+ * The codes of the game and of the mayor in plain French, and where to look for each kind of cause.
+ * Imported by read/diagnose.ts and its parts; prints nothing.
+ */
 const WHY: Record<string, string> = {
   enough_stock: "stock jugé suffisant",
   few_game: "trop peu de gibier",

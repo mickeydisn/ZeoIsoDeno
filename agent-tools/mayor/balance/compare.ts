@@ -3,6 +3,7 @@
  * each good in its level. Writes agent-tools/mayor/balance/donnees/comparer.json, read by the report. A sum on existing games: none is played.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/compare.ts [--regles=<folder>]
  */
+import { flag } from "../common.ts";
 import { goodsOf } from "../read/resources/levels.ts";
 import { ACTUELLES, ICI, reglesDe } from "./lib/rules.ts";
 import { bilan, rejeu, REJOUES } from "./lib/replay.ts";
@@ -10,7 +11,7 @@ import { ecrire, habitudes } from "./lib/towns.ts";
 import { loadHabits } from "../../../libs/engine/game/mayor/know/habits.ts";
 
 loadHabits(habitudes());
-const ou = Deno.args.find((a) => a.startsWith("--regles="))?.slice(9) ?? `${ICI}regles/`;
+const ou = flag("regles") ?? `${ICI}regles/`;
 const base = await reglesDe(ACTUELLES), neuf = await reglesDe(ou), avant = rejeu(base, base), apres = rejeu(base, neuf), b = bilan();
 const biens = { avant: goodsOf(base), apres: goodsOf(neuf) }, r1 = (n: number) => Math.round(10 * n) / 10;
 /** With 200 people at work on it, at the pace the towns really had. */

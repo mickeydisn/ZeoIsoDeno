@@ -21,7 +21,7 @@ ALIAS={'@iso-engine/':'libs/engine/','@iso-game/':'iso-game/'}
 for p in html+[t for t in text if t.endswith('deno.json') or t.endswith('importmap.json')]:
     s=open(os.path.join(ROOT,p),errors='ignore').read()
     for k,v in re.findall(r'"(@[\w-]+/)"\s*:\s*"([^"]+)"',s):
-        ALIAS.setdefault(k,v.lstrip('../reports/'))
+        ALIAS.setdefault(k,v.lstrip('./'))
 def read(p): return open(os.path.join(ROOT,p),errors='ignore').read()
 def strip(s):
     # remove comments, keep strings
@@ -84,7 +84,7 @@ for p in files:
     for m in STR.finditer(s):   # entry points, workers, new URL(), bundle lists
         sp=m.group(1)
         if sp in seen: continue
-        t=resolve(p,sp) or resolve(p,'../reports/'+sp) if not sp.startswith(('libs/','apps/','iso-game/')) else (sp if sp in fs_ else None)
+        t=resolve(p,sp) or resolve(p,'./'+sp) if not sp.startswith(('libs/','apps/','iso-game/')) else (sp if sp in fs_ else None)
         if t and t!=p and not p.startswith(('apps/home/','documents/')) and not istest(p): edges[p].append((t,[],'string'))
     ex={}
     for m in re.finditer(r'^\s*export\s+(?:declare\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(const|let|var|function\*?|class|interface|type|enum)\s+([\w$]+)',s,re.M):
@@ -99,14 +99,14 @@ for p in html:
     s=read(p)
     for m in re.finditer(r'(?:src|href)\s*=\s*["\']([^"\']+\.(?:ts|js|mjs))|from\s+["\']([^"\']+)["\']|import\(\s*["\']([^"\']+)["\']|import\s+["\']([^"\']+)["\']',s):
         sp=next(g for g in m.groups() if g)
-        t=resolve(p,sp) or resolve(p,'../reports/'+sp)
+        t=resolve(p,sp) or resolve(p,'./'+sp)
         if t: edges[p].append((t,'*','html'))
 extern=set()  # referenced from json/sh/md
 for p in text:
     s=read(p)
     for m in re.finditer(r'[\w./-]+\.(?:ts|js|mjs)\b',s):
         sp=m.group(0)
-        t=sp if sp in fs_ else (resolve(p,'../reports/'+sp) if p.endswith(('.json','.sh')) else None)
+        t=sp if sp in fs_ else (resolve(p,'./'+sp) if p.endswith(('.json','.sh')) else None)
         if t and not p.endswith('.md'): edges[p].append((t,'*','config'))
 def istest(p): return bool(re.search(r'(^|/)tests?/|_test\.(ts|js)$|\.test\.ts$',p))
 # export usage, following re-exports

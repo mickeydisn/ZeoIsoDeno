@@ -1,7 +1,7 @@
 /**
  * What a town can make with a given set of researches: every good is reached from the ground up, its workshop, the piece of
  * quarter that holds it and their prices included. `acquis`: the researches nobody can have skipped before an age.
- *   import { faisables, acquis, avantRecherche } from "./lib/atteindre.ts"
+ * Imported by propose.ts and control.ts; prints nothing.
  */
 import { waysTo } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import { ancestorsOf, ageOf } from "../../../../libs/engine/game/research/research.ts";

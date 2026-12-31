@@ -1,8 +1,9 @@
 /**
  * What the 12 games of round 15 did, age by age: pieces built (cached in agent-tools/mayor/balance/donnees/villes.json), people, minutes, goods made.
- * The meals are added to the goals here. `import { butsComplets, parties } from "./lib/villes.ts"`
+ * The meals are added to the goals here.
+ * Imported by the sums of balance/; prints nothing.
  */
-import { readState } from "../../common.ts";
+import { mean, readState, townFolders } from "../../common.ts";
 import { sources } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
 import { AGES, But, butsDe, Pieces } from "./graph.ts";
@@ -11,8 +12,13 @@ import { ICI, RACINE, TOURNEE } from "./rules.ts";
 /** Ages the games went through; age 7 borrows from age 6. */
 export const JOUES = 6;
 export const DONNEES = `${ICI}donnees/`;
-export const moyenne = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
-export const terres = () => [...Deno.readDirSync(TOURNEE)].filter((e) => e.isDirectory).map((e) => e.name).sort();
+export const moyenne = mean;
+export const terres = () => townFolders(TOURNEE);
+// deno-lint-ignore no-explicit-any
+export const lire = (file: string): any => JSON.parse(Deno.readTextFileSync(file));
+/** The lines of a journal that must be whole (journals.ts `read` forgives a missing file or a cut line). */
+// deno-lint-ignore no-explicit-any
+export const lignes = <T = any>(file: string): T[] => Deno.readTextFileSync(file).trim().split("\n").map((l) => JSON.parse(l));
 /** The habits of the mayor, without the chore of trade: the engine is dropping it (2026-12-31) and no sum here needs it. */
 export function habitudes() {
   const r = JSON.parse(Deno.readTextFileSync(`${RACINE}iso-config/game-rules/mayor.json`));
@@ -71,9 +77,6 @@ export function villes(): Pieces {
   ecrire("villes.json", data);
   return data;
 }
-
-// deno-lint-ignore no-explicit-any
-const lignes = (file: string): any[] => Deno.readTextFileSync(file).trim().split("\n").map((l) => JSON.parse(l));
 
 export interface Partie {
   terre: string;

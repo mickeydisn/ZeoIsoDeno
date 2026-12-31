@@ -1,4 +1,7 @@
-/** What a state shows was paid for, reason by reason (running totals: an age is the difference of two states). */
+/**
+ * What a state shows was paid for, reason by reason (running totals: an age is the difference of two states).
+ * Imported by goodsUsed.ts and lib/recipes.ts; prints nothing.
+ */
 import { lessGift } from "../../../../libs/engine/game/growing/gift.ts";
 import { growCost, merged } from "../../../../libs/engine/game/growing/lookup.ts";
 import { eachMoving, eachStored } from "../../../../libs/engine/game/goods/holdings.ts";

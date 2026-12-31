@@ -4,12 +4,12 @@
  */
 import { C, M, n0, n1, page, replie, S, table, tuiles } from "./report/blocks.ts";
 import { ICI, reglesDe } from "./lib/rules.ts";
-import { DONNEES, moyenne } from "./lib/towns.ts";
+import { DONNEES, lire, moyenne } from "./lib/towns.ts";
 import type { Stack } from "../../../libs/engine/game/types.ts";
 
 // deno-lint-ignore no-explicit-any
 type X = any;
-const lire = (f: string): X => JSON.parse(Deno.readTextFileSync(f)), D = lire(`${DONNEES}recalage.json`), changes: X[] = lire(`${ICI}changements3.json`).changements;
+const D: X = lire(`${DONNEES}recalage.json`), changes: X[] = lire(`${ICI}changements3.json`).changements;
 const rules = await reglesDe(`${ICI}regles/`), noms = new Map(rules.items.map((i) => [i.id, i.name])), nom = (id: string) => (noms.get(id) ?? id).toLowerCase();
 const PREVU: Record<number, number> = { 2: 106, 3: 91, 4: 86, 5: 84, 6: 93 };
 const avant: X[] = lire(`${DONNEES}pesee.json`), apres: X[] = lire(`${DONNEES}pesee-apres.json`), ages: X[] = D.ages, som = (k: string) => ages.reduce((n, a) => n + a[k], 0);

@@ -1,6 +1,7 @@
 /**
  * The proposed recipes, prices of pieces and stages, each with its reason (French: it goes in the report). The present value
- * is read from the rule files when the list is made (proposer.ts); only what changes is written here, as [good, pieces].
+ * is read from the rule files when the list is made (propose.ts); only what changes is written here, as [good, pieces].
+ * Imported by propose.ts; prints nothing.
  */
 type L = Record<string, number>;
 export interface Voulu { sorte: "atelier" | "main" | "cout" | "etape" | "piece" | "niveau" | "quete"; id: string; champ?: string; kind?: string; n?: number; /** The whole new list. */ liste?: L; /** Goods set to this number, 0 takes them out. */ met?: L; valeur?: unknown; raison: string }
@@ -101,7 +102,7 @@ export const NIVEAUX: Voulu[] = [
   niveau(6, { steel: 12, sleeper: 3, pulley: 1 }, "Des traverses et une poulie au lieu d'une partie de l'acier."),
 ];
 
-/** The great works, stage by stage: the price of the building and of its piece is their sum (written by proposer.ts). */
+/** The great works, stage by stage: the price of the building and of its piece is their sum (written by propose.ts). */
 export const OEUVRES: { id: string; etapes: L[]; raison: string }[] = [
   { id: "hall", raison: "Le premier goudron et le premier fer arrivent à la toute fin de l'âge 2, et la halle les attendait : elle prend de la pierre taillée, du chaume, de la corde et du tissu, et moins de briques. Le fer et le goudron servent dès l'âge 3.",
     etapes: [{ cutstone: 60, plank: 30 }, { plank: 60, rope: 20, thatch: 15 }, { plank: 20, bark: 40, cloth: 20, brick: 10 }] },

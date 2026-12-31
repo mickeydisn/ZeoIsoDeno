@@ -1,7 +1,7 @@
 /**
  * What a good is worth: minutes of one person for one piece, all it is made of counted, at an age. A by-product is worth
- * what it costs to pick up. Used by the exchanges (echanges.ts) and the comparisons before / after.
- *   import { valeursDe } from "./lib/valeurs.ts"
+ * what it costs to pick up. Used by the exchanges (trades.ts) and the comparisons before / after.
+ * Imported by ranks.ts, trades.ts, tradeGains.ts and propose/villages.ts; prints nothing.
  */
 import { idealOf, sources } from "../../../../libs/engine/game/mayor/know/ideal.ts";
 import { loadHabits } from "../../../../libs/engine/game/mayor/know/habits.ts";

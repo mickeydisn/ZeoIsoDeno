@@ -18,7 +18,7 @@ const suivis = SUIVIS.map((id) => sert.find((x) => x.id === id)!), part = (a: nu
 const utile = (["sertAvant", "sertApres"] as const).map((k) => suivis.reduce((n, x) => n + x[k], 0)), faits = (["faitAvant", "faitApres"] as const).map((k) => suivis.reduce((n, x) => n + x[k], 0));
 
 const resume = `<h1>Équilibre des ressources : nouvelles règles proposées</h1>
-<p>Analyse des 12 parties de la tournée 15 et du graphe des règles, sans jouer de partie. Rien n'est appliqué au jeu : tout est dans <code>propositions/</code>.</p>
+<p>Analyse des 12 parties de la tournée 15 et du graphe des règles, sans jouer de partie. Rien n'est appliqué au jeu : tout est dans <code>agent-tools/mayor/balance/</code>.</p>
 <p>${M} lu dans les 12 parties · ${C} fait par un script · ${S} choix de ma part, à confirmer en jouant</p>
 ${tuiles([
   ["Âges 2 à 7, plus grand écart à la moyenne", `${D.durees.ecarts[0]} → ${D.durees.ecarts[2]} %`, "sans échange ; l'erreur du calcul est de 7 à 14 %"],
@@ -93,7 +93,7 @@ const suite = `<h2 id="suite">10. Ce qui devrait changer en jouant, et les risqu
 <ul><li>La moitié des réserves dormantes peut payer les nouveaux usages.</li><li>La moitié de la sciure en trop est brûlée à la place du charbon, contre 31 % mesurés avec les seuls fours à briques.</li><li>Une route d'échange est ouverte pendant 60 % de l'âge.</li><li>Un train roule à 5 cases par seconde et s'arrête 20 secondes.</li></ul>
 <h3>Contrôles passés ${C}</h3>
 <ul><li>Contrôle des règles : aucun problème. Analyse des règles : 0 erreur, et les 2 mêmes remarques qu'aujourd'hui.</li><li>Aucune recette ne tourne en rond, et aucun bien n'est demandé avant de pouvoir être fait.</li><li>Chaque recherche peut être payée avant d'être faite.</li></ul>
-<h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>propositions/regles/</code>. Le script <code>appliquer.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges, une fois le bonus des villages corrigé dans le moteur.</p>`;
+<h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>agent-tools/mayor/balance/regles/</code>. Le script <code>apply.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges, une fois le bonus des villages corrigé dans le moteur.</p>`;
 
 Deno.writeTextFileSync(`${ICI}rapport-passe2.html`, page("Équilibre des ressources", [resume, passe2(), verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
 console.log(`rapport-passe2.html : ${n0(min[0])} -> ${n0(min[1])} min ; graphe ${T[0].predicted} -> ${T[1].predicted} ; objets ${n0(part(utile[0], faits[0]))} -> ${n0(part(utile[1], faits[1]))} %`);

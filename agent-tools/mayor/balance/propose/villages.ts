@@ -1,7 +1,7 @@
 /**
  * The proposed values of the trading outposts. A trip gives back the work that was brought plus the
  * time of the merchant, counted at the real pace of the towns; so trade pays a little and never beats the workshops.
- *   import { villages } from "./proposer/villages.ts"
+ * Imported by propose.ts, ranks.ts, trades.ts and tradeGains.ts; prints nothing.
  */
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import { VOLUME } from "../lib/bonus.ts";
@@ -27,7 +27,7 @@ export const trajet = (rules: Rules, [a, b]: [number, number]): number => 2 * (a
 /** Trips of one exchange in an age, the merchants shared between `deals`. */
 export const tours = (rules: Rules, age: number, loin: [number, number], deals: number): number =>
   MARCHANDS * bilan().ages[Math.min(6, Math.max(2, age))].minutes * OUVERT * 60 / trajet(rules, loin) / deals;
-/** Age 7 was not played: what the graph asks for in it (usages.ts). */
+/** Age 7 was not played: what the graph asks for in it (uses.ts). */
 const sept: Record<string, number> = Object.fromEntries(Object.entries(JSON.parse(Deno.readTextFileSync(`${DONNEES}usages-avant.json`)).ages[7].biens as Record<string, { total: number }>).map(([id, x]) => [id, x.total]));
 /** What the towns make of a good in the age, or in the first age that really makes it. */
 export function usage(age: number, id: string): number {

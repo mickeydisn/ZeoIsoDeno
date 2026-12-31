@@ -12,6 +12,7 @@
 import { tradeOf } from "../../../libs/engine/game/mayor/place/gates.ts";
 import { outs } from "../../../libs/engine/game/rules/lookup.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
+import { flag, positional } from "../common.ts";
 import { buildName as buildOfName, endName, itemName as itemOfName, read, type Step, stepName } from "../journals.ts";
 
 export interface Line {
@@ -211,7 +212,7 @@ for (const age of new Set([...halves.values()].map((h) => h.age))) {
 }
 
 if (import.meta.main) {
-  const folder = Deno.args.find((a) => !a.startsWith("--"));
+  const [folder] = positional();
   if (!folder) throw new Error("waits.ts <folder> [--least=8]");
-  print(folder, Number(Deno.args.find((a) => a.startsWith("--least="))?.slice(8) ?? 8));
+  print(folder, Number(flag("least") ?? 8));
 }

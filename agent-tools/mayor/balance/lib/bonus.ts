@@ -1,6 +1,6 @@
 /**
  * What the people sent to a village add to its exchanges: as the engine does today (trade/deals.ts, `amounts`), and as proposed.
- *   import { ETATS, trajetDe, troque } from "./lib/bonus.ts"
+ * Imported by ranks.ts, tradeGains.ts and propose/villages.ts; prints nothing.
  */
 import { CRAFT_MORE, TRADE_SOONER, VILLAGE_STEPS } from "../../../../libs/engine/game/towns/settlers.ts";
 import { STORE_STACK } from "../../../../libs/engine/game/goods/stacks.ts";

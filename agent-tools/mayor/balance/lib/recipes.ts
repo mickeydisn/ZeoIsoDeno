@@ -1,6 +1,7 @@
 /**
  * The batches the workshops made of each recipe, from the pieces made. A good with several recipes is shared by the work
  * seen in `ateliers.jsonl` (share of time × people, a batch a `seconds`): its `faits` are by good, not by workshop.
+ * Imported by goodsUsed.ts; prints nothing.
  */
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";

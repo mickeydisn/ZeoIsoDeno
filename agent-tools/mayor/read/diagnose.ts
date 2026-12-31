@@ -5,11 +5,12 @@
  *
  * The blocks are the waits of waits.ts. Sections 3 and 4 are about the first folder given; `--block=<n>` details one.
  */
+import { flag, positional } from "../common.ts";
 import { answers, type Block, blocksOf, inputsOf, lies, linesIn, name, shopsOf, townsOf } from "./diagnose/blocks.ts";
 import { CHECKS } from "./diagnose/anomalies.ts";
 import { FILES, KINDS, whyWords } from "./diagnose/words.ts";
 
-const folders = Deno.args.filter((a) => !a.startsWith("--"));
+const folders = positional();
 if (!folders.length) throw new Error("diagnose.ts <round folder> [older round folders...] [--block=<n>]");
 const rounds = folders.map(townsOf), towns = rounds.flat(), blocks = blocksOf(towns);
 const names = rounds.map((r) => r[0]?.round ?? "?"), tag = (r: string) => `T${r.match(/\d+$/)?.[0] ?? r}`;
@@ -84,5 +85,5 @@ function report(): string[] {
   return out;
 }
 
-const one = Deno.args.find((a) => a.startsWith("--block="))?.slice(8);
+const one = flag("block");
 console.log((one ? detail(Number(one)) : report()).join("\n"));

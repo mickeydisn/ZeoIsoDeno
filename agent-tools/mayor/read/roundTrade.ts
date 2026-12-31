@@ -4,7 +4,7 @@
  *   deno run -A --no-check agent-tools/mayor/read/roundTrade.ts <round> [<older round>] [--json=<file>]
  */
 import { playRules } from "../../../libs/server/play/playRules.ts";
-import { flag, positional, readState } from "../common.ts";
+import { exists, flag, mdTable, mean, positional, readState, townFolders as towns } from "../common.ts";
 import { itemName, read } from "../journals.ts";
 
 interface Look {
@@ -18,9 +18,8 @@ interface Look {
 }
 const [round, older] = positional(), rules = await playRules(), AGES = [1, 2, 3, 4, 5, 6];
 if (!round) throw new Error("roundTrade.ts <round> [<older round>]");
-const mean = (x: number[]) => x.length ? x.reduce((a, b) => a + b, 0) / x.length : 0, r0 = (n: number) => String(Math.round(n)), pct = (n: number) => `${Math.round(100 * n)} %`;
-const table = (head: string[], rows: (string | number)[][]) => `| ${head.join(" | ")} |\n|${head.map(() => "---|").join("")}\n${rows.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n`;
-const towns = (dir: string) => [...Deno.readDirSync(dir)].filter((e) => e.isDirectory).map((e) => e.name).sort();
+const r0 = (n: number) => String(Math.round(n)), pct = (n: number) => `${Math.round(100 * n)} %`;
+const table = (head: string[], rows: (string | number)[][]) => `${mdTable(head, rows)}\n`;
 /** Minutes each age lasted, the ages passed only. */
 function lengths(dir: string): Record<string, number[]> {
   return Object.fromEntries(towns(dir).map((n) => {
@@ -40,6 +39,10 @@ interface Village { villes: Set<string>; ouvert: number[]; voyages: number; trai
 const vill = new Map<string, Village>(), deals = new Map<string, { villes: Set<string>; voyages: number; paye: number; recu: number; on: number }>(), stop = new Map<string, { s: number; towns: Set<string> }>(), way = new Map<string, Set<string>>();
 const rows: (string | number)[][] = [], per: Record<string, unknown> = {};
 for (const n of towns(round)) {
+  if (!exists(`${round}/${n}/fin.json`)) {
+    console.log(`${n} : pas finie, laissée de côté\n`);
+    continue;
+  }
   const looks = read<Look>(`${round}/${n}/echanges.jsonl`), seen = new Map<string, number>(), on = new Map<string, boolean>();
   let got = 0, trips = 0, byTrain = 0, flips = 0, wait = 0, merchants = 0;
   for (const l of looks) {

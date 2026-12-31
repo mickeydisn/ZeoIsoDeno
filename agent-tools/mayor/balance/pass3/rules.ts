@@ -1,6 +1,6 @@
 /**
  * Third pass, researches, pieces, stages and recipes: what round 16 showed to hold the ages back. Pieces as played for the
- * researches (day/pace.ts), as written in the files for the rest; 0 takes a good out. Read by passe3.ts.
+ * researches (day/pace.ts), as written in the files for the rest; 0 takes a good out. Read by pass3.ts.
  */
 type L = Record<string, number>;
 export interface Etude { id: string; met: L; raison: string }

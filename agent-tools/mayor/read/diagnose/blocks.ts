@@ -1,7 +1,10 @@
-/** The waits of waits.ts over several rounds, each with its kind of cause and what is around it. */
+/**
+ * The waits of waits.ts over several rounds, each with its kind of cause and what is around it.
+ * Imported by read/diagnose.ts and anomalies.ts; prints nothing.
+ */
 import { type Game, load, nearest, rules, type Wait, waitsOf } from "../waits.ts";
+import { exists, readState, townFolders } from "../../common.ts";
 import { itemName } from "../../journals.ts";
-import { parse } from "../../../../libs/engine/game/saves/save.ts";
 import { tradeOf } from "../../../../libs/engine/game/mayor/place/gates.ts";
 import { stacksTotal } from "../../../../libs/engine/game/goods/stacks.ts";
 import { outs } from "../../../../libs/engine/game/rules/lookup.ts";
@@ -22,19 +25,12 @@ export interface Block extends Wait {
   root: string;
 }
 
-const exists = (f: string) => {
-  try {
-    return !!Deno.statSync(f);
-  } catch {
-    return false;
-  }
-};
 /** The games of a round folder (one, or one by land). */
 export function townsOf(folder: string): Town[] {
   const clean = folder.replace(/\/+$/, ""), round = clean.split("/").at(-1)!;
   if (exists(`${clean}/suivi.jsonl`)) return [{ round, town: round, game: load(clean) }];
-  const lands = [...Deno.readDirSync(clean)].filter((e) => e.isDirectory && exists(`${clean}/${e.name}/suivi.jsonl`)).map((e) => e.name);
-  return lands.sort().map((town) => ({ round, town, game: load(`${clean}/${town}`) }));
+  const lands = townFolders(clean).filter((n) => exists(`${clean}/${n}/suivi.jsonl`));
+  return lands.map((town) => ({ round, town, game: load(`${clean}/${town}`) }));
 }
 
 export const linesIn = (b: Block) => b.at.game.suivi.filter((l) => l.t > b.from && l.t <= b.to);
@@ -98,12 +94,7 @@ const saves = new Map<string, GameState | undefined>();
 export function save(folder: string, file: string): GameState | undefined {
   const path = `${folder}/${file}`;
   if (!saves.has(path)) {
-    let state: GameState | undefined;
-    if (exists(path)) {
-      const raw = JSON.parse(Deno.readTextFileSync(path));
-      state = parse(typeof raw.save === "string" ? raw.save : JSON.stringify(raw)).state ?? undefined;
-    }
-    saves.set(path, state);
+    saves.set(path, exists(path) ? readState(path) ?? undefined : undefined);
   }
   return saves.get(path);
 }
