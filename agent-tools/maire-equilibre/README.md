@@ -68,6 +68,23 @@ A blocked or stopped town goes on from its save (`--minutes` and `--stuck` count
 | `frozen.ts` | invariants asked on towns once blocked (`parties/frozen/`, `frozen/invariants.ts`) | `frozen.ts [--only=<town>]` | works (1 town) |
 | `spots.ts` | where the robot would build, one JSON line in, one out (used by `browser-trials/newInAge.ts`) | `spots.ts` | works |
 
+## Proposed balance (`propositions/`)
+
+Rules proposed from round 15; nothing there touches the game unless `appliquer.ts --ecrire`. No game is played, seconds each.
+Order: `proposer.ts`, `appliquer.ts` (both twice after a change of recipe), then the others, `rapport.ts` last.
+
+| Path | Purpose | Command | State |
+|---|---|---|---|
+| `bilan.ts` | who took each good in the games of the round | `propositions/bilan.ts` | works |
+| `usages.ts` | what each age takes on the graph, down to the basic goods | `propositions/usages.ts [--regles=<folder>]` | works |
+| `temps.ts` | time of each age, set on the real minutes | `propositions/temps.ts [--regles=<folder>] [--label=] [--ecarts]` | works |
+| `proposer.ts` | writes `changements.json` from `proposer/` | `propositions/proposer.ts` | works |
+| `appliquer.ts` | puts the changes on the rules of today, into `regles/` | `propositions/appliquer.ts` | works |
+| `comparer.ts` | the games of the round counted again with the new rules | `propositions/comparer.ts` | works |
+| `echanges.ts` | the most each exchange can bring | `propositions/echanges.ts [--label=avant]` | works |
+| `controle.ts` | goods reachable, used, no loop, researches payable | `propositions/controle.ts` | works |
+| `rapport.ts` | writes `rapport.html` | `propositions/rapport.ts` | works |
+
 ## Notes
 
 - Skills: `../skills/update-mayor.md`, `../skills/check-balance.md`, `../skills/read-game-report.md`, `../skills/simulate-game.md`.
