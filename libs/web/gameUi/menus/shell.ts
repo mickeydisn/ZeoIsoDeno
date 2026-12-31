@@ -1,4 +1,4 @@
-import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, shown, volumesOf } from "../games/settings.ts";
+import { FIXED_KEYS, actionOf, capture, useKeys, saveSettings, shown, volumesOf, ROOM, scaleOf } from "../games/settings.ts";
 import { sound } from "../sound/sound.ts";
 import { type MenuCtx, type View } from "./context.ts";
 import { listen } from "../events.ts";
@@ -14,8 +14,16 @@ export function installShell(ctx: MenuCtx): void {
     shown.perf = ctx.settings.perf;
     document.documentElement.classList.toggle("calm", ctx.settings.calm);
     document.documentElement.classList.toggle("shapes", ctx.settings.shapes);
-    ctx.research.setScale(ctx.settings.textScale);
+    applyScale();
   }
+  /** The size of the texts, again when the window changes. `narrow`: too few scaled pixels for the names of the tabs. */
+  function applyScale(): void {
+    const z = scaleOf(ctx.settings), root = document.documentElement;
+    root.style.setProperty("--zt", String(z));
+    root.classList.toggle("narrow", innerWidth / z < ROOM.w);
+    ctx.research.setScale(z);
+  }
+  window.addEventListener("resize", applyScale);
   function setView(v: View): void {
     ctx.view = v;
     ctx.loading.hidden = v !== "loading";

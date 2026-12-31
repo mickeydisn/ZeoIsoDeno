@@ -94,7 +94,6 @@ export class StageIso implements GameStage {
     this.client.camera.zoomTo(px / TILE_PX);
   }
   apply(s: Settings): void {
-    document.documentElement.style.setProperty("--zt", String(s.textScale));
     this.limit = s.fps;
     this.pace();
   }

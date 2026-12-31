@@ -56,7 +56,7 @@ export function tile(o: TileOptions): HTMLButtonElement {
     h("b", {}, o.name),
     o.shut ? h("small", { class: "why" }, o.shut) : o.note ? h("small", {}, o.note) : null,
     !o.shut && gains.length ? h("span", { class: "gains" }, ...gains.slice(0, GAINS).map(gain)) : null,
-    o.why ? h("small", { class: "why bad" }, o.why) : null,
+    o.why ? h("small", { class: "why" }, o.why) : null,
     o.shut ? null : o.cost);
 }
 

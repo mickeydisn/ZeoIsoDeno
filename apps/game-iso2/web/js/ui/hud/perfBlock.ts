@@ -10,7 +10,7 @@ import { fold, grow } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { shown } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import { act, Block, type Folds, inside } from "./block.ts";
 
-const TONE: Record<string, string> = { ok: "ok", warn: "gold", bad: "bad" };
+const TONE: Record<string, string> = { ok: "ok", warn: "warn", bad: "bad" };
 
 export class PerfBlock extends Block {
   private spikes: Spike[] = [];

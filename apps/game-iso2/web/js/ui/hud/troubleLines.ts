@@ -13,7 +13,7 @@ import { bareButton, button, cap, cls, note } from "../../../../../../libs/web/g
 import type { Say } from "../types.ts";
 import { act } from "./block.ts";
 
-const TONE = { red: "bad", orange: "gold", grey: "dim" } as const;
+const TONE = { red: "bad", orange: "warn", grey: "dim" } as const;
 
 export interface LineAsks {
   s: GameState;
@@ -47,6 +47,6 @@ export function troubleLines(list: Trouble[], on: LineAsks): HTMLElement[] {
     // how to repair; else the whole sentence, when the line says only its start
     const advice = repair ? cap(repair) : t.nobody || cause.replace(/\.$/, "") === t.short || detail.some((d) => d.why) ? "" : cause;
     return [line, h("div", { class: "ui-well", dataset: { kind: t.code } },
-      ...detail.map((d) => h("p", {}, `${d.name}${d.n > 1 ? ` ×${d.n}` : ""}${d.why ? ` : ${d.why}` : ""}`)), advice ? note(advice, "gold") : null)];
+      ...detail.map((d) => h("p", {}, `${d.name}${d.n > 1 ? ` ×${d.n}` : ""}${d.why ? ` : ${d.why}` : ""}`)), advice ? note(advice, "") : null)];
   });
 }

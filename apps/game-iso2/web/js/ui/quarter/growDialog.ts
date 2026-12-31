@@ -241,7 +241,7 @@ export class GrowDialog {
     frame.root.classList.toggle("is-aiming", this.flag?.waiting === p.id);
     const stuck = this.blocks?.start;
     const said = [this.failed, stuck ? `Pas encore de place pour sa cour (7 × 7 cases environ, au même niveau). ${BLOCKED_TEXT[stuck]}.` : ""];
-    const failed = said.filter(Boolean).map((text) => h("p", { class: "bw-failed bad", attrs: { role: "alert" } }, text));
+    const failed = said.filter(Boolean).map((text) => h("p", { class: "bw-failed warn", attrs: { role: "alert" } }, text));
     this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
     this.pop.update(s);
     if (this.reveal) {

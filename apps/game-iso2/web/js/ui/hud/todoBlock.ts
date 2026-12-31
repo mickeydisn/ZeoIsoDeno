@@ -33,10 +33,10 @@ function capsule(s: GameState, rules: Rules): { said: unknown; line(): HTMLEleme
   const see = () => act("capsule", "Voir", () => emit("zeoiso-orders"));
   if (plans || !o) {
     const text = plans ? "La capsule : choisis ton plan" : "Demandes de la capsule";
-    return { said: text, line: () => part("capsule", apart(h("span", { class: "gold" }, text), see())) };
+    return { said: text, line: () => part("capsule", apart(h("span", {}, text), see())) };
   }
   const held = Math.floor(s.order!.held), rate = Math.round(perMinute(s, rules, o.item, "in", "building") * 10) / 10;
-  return { said: [o.id, held, rate], line: () => part("capsule", apart(h("span", {}, o.text), see()), bar(held / o.seconds, o.text), h("small", { class: rate < o.perMin ? "bad" : "" }, `${rate} / ${o.perMin} par minute`)) };
+  return { said: [o.id, held, rate], line: () => part("capsule", apart(h("span", {}, o.text), see()), bar(held / o.seconds, o.text), h("small", { class: rate < o.perMin ? "warn" : "" }, `${rate} / ${o.perMin} par minute`)) };
 }
 
 const part = (name: string, ...list: Node[]): HTMLElement => h("div", { class: "ui-stack", dataset: { part: name } }, ...list);
@@ -80,7 +80,7 @@ export class TodoBlock extends Block {
     this.foot.hidden = !open;
     this.draw(said, () => {
       const head = foldLine(open, `À faire : ${line}${count ? `, ${count}` : ""}`, () => (this.folds.flip(fold, !!g), this.again()),
-        t?.icon ? itemPicture(t.icon) : icon("quest"), grow(line), h("b", { class: "gold" }, count));
+        t?.icon ? itemPicture(t.icon) : icon("quest"), grow(line), h("b", {}, count));
       // a gift is no trouble: it stands at the top
       const top = choices.map((c) => button({ text: `${c.name} : choisir ton bonus`, kind: "go", wide: true, data: { do: "choose" }, press: () => showChoice(c.build) }));
       const around = [...top, head, ...(asked ? [asked.line()] : [])];

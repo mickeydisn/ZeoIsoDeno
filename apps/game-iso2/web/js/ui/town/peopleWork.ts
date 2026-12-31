@@ -78,7 +78,7 @@ export function peopleWork(page: Page) {
     const why = troubled.nobody.has(w.id) ? "Personne au travail" : w.why;
     const word = why || (w.away ? `${w.away} en pause` : w.now < w.wanted ? "Il manque du monde" : w.now ? "Au travail" : "Personne demandé");
     write(r.why, word);
-    dress(r.why, troubled.bad.has(w.id) ? "bad" : w.now < w.wanted && !w.why ? "gold" : "dim");
+    dress(r.why, troubled.bad.has(w.id) || w.now < w.wanted && !w.why ? "warn" : "dim");
     r.best.hidden = !w.better;
     r.root.title = w.age === null ? "" : `Métier de l'âge ${w.age}${w.now ? ` · logés au même âge : ${w.fit} / ${w.now}` : ""}`;
     const key = `${w.now}:${w.wanted}:${w.places}:${w.off}`;

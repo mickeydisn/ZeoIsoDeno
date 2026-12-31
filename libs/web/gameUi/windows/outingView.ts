@@ -49,7 +49,7 @@ export class OutingView {
     if (text + o.reward.id !== this.key) {
       this.key = text + o.reward.id;
       this.root.title = `Clique pour voir. Tu gagnes : ${o.reward.n} ${reward}`;
-      this.root.replaceChildren(itemPicture(o.reward.id), h("span", {}, text), h("b", { class: "gold" }, `+${o.reward.n}`));
+      this.root.replaceChildren(itemPicture(o.reward.id), h("span", {}, text), h("b", { class: "ok" }, `+${o.reward.n}`));
     }
     const box = this.root.getBoundingClientRect();
     this.from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

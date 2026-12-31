@@ -84,7 +84,7 @@ export function installModal(ctx: MenuCtx): void {
         cols(3, ...TROUVAILLES.map((t, i) => {
           const on = found.has(t.id);
           return h("article", { class: on ? "ui-well" : "ui-well dim", dataset: { id: t.id } },
-            h("b", { class: on ? "gold" : "" }, `${i + 1}. ${on ? t.nom : "???"}`),
+            h("b", {}, `${i + 1}. ${on ? t.nom : "???"}`),
             // an unfound card says only "À trouver."
             on ? h("p", {}, h("small", {}, t.lieu)) : null,
             h("p", {}, on ? t.phrase : "À trouver."));

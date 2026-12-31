@@ -19,9 +19,9 @@ import { bar, bareButton, button, say } from "../../../../../../libs/web/gameUi/
 import type { Win } from "../parts/win.ts";
 import { recipePicker } from "./workControls.ts";
 
-const COLOR: Record<Tone, string> = { run: "ok", full: "gold", miss: "bad", off: "off" };
+const COLOR: Record<Tone, string> = { run: "ok", full: "dim", miss: "warn", off: "off" };
 
-/** Green: it works. Gold: enough in the reserves. Red: the player has to act. Grey: switched off. */
+/** Green: it works. Grey: enough in the reserves, or switched off. Amber: the player has to act. */
 export type Tone = "run" | "full" | "miss" | "off";
 
 export interface Line extends ProductLimit {
@@ -109,7 +109,7 @@ function line(v: Win, q: Placed, l: Line): HTMLElement {
     h("span", { class: "ui-arrow" }, l.in.length ? "→" : ""),
     square({ id: l.item, title: made, n: l.out.n > 1 ? l.out.n : undefined, data: { do: `more:${l.item}` } }),
     bareButton({ class: "bw-lim", title: limit, attrs: { "aria-label": `${limit} : changer la limite` }, dataset: { do: `limit:${l.item}` } },
-      h("b", { class: l.tone === "full" ? "ui-num gold" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
+      h("b", { class: l.tone === "full" ? "ui-num dim" : "ui-num" }, limitText(l.have, l.limit)), bar(part, "", COLOR[l.tone])),
     said(v, l.words, l.fix));
 }
 

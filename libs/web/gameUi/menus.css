@@ -18,8 +18,8 @@
 .sheet .ui-say > .text { min-width: 45%; }
 .sheet .ui-say.off { opacity: .55; }
 .sheet input[type=range] { width: calc(180 * var(--u)); }
-.sheet output { min-width: calc(80 * var(--u)); color: var(--gold); text-align: right; }
-.sheet a { color: var(--gold); }
+.sheet output { min-width: calc(80 * var(--u)); color: var(--ink); text-align: right; }
+.sheet a { color: var(--ink); }
 .ui .list .ui-btn { flex: none; width: 100%; min-height: var(--row); }
 .brand { text-align: center; }
 .brand p { color: var(--dim); }
@@ -30,7 +30,7 @@
 .load .ui-bar { margin: var(--gap) 0; }
 .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(250 * var(--u)), 1fr)); gap: 2px var(--gap); }
 .keys > :is(h3, p) { grid-column: 1 / -1; }
-.keys .warn button { box-shadow: inset 0 0 0 2px var(--bad); }
+.keys .warn button { box-shadow: inset 0 0 0 2px var(--warn); }
 .toast { position: absolute; left: 50%; top: calc(64 * var(--u)); translate: -50%; padding: 6px 12px; }
 .ui.perf { position: fixed; left: var(--m); top: calc(64 * var(--u)); z-index: 9999; max-width: calc(620 * var(--u)); padding: 8px 10px; }
 .perf pre { margin: 0; white-space: pre-wrap; }

@@ -55,7 +55,7 @@ export function cutLines(v: GrowView, choice: GrowChoice | null): HTMLElement[] 
     const no = state === "refused" ? say(v.rules, loss.why!.code, loss.why!.vars) : state === "no_shape" ? say(v.rules, "grow_cut_shape", {}) : "";
     return [
       status(h("b", {}, no ? `Démolir ${what} : impossible` : left ? `Démolition de ${what} dans ${left} s` : `Démolition de ${what}…`), small("unpick", "Annuler", "Annuler", "go")),
-      ...(no ? [note(no, "bad")] : [...(lost.length ? [note(`Perdu : ${lost.join(", ")}`)] : []), ...stacks("Rendu :", loss.back), ...stacks("À ranger ailleurs :", loss.goods)]),
+      ...(no ? [note(no)] : [...(lost.length ? [note(`Perdu : ${lost.join(", ")}`)] : []), ...stacks("Rendu :", loss.back), ...stacks("À ranger ailleurs :", loss.goods)]),
     ];
   }
   if (!pending) return [];
@@ -88,7 +88,7 @@ export function foot(v: GrowView): HTMLElement[] {
   // the unit of now: what it has of its price, then its seconds
   const due = now.cost.map((c) => {
     const here = count(v.s.inventory, c.id), still = c.n - c.has;
-    return row(itemPicture(c.id), bar(c.has / c.n, nameOf(v.rules, c.id)), h("small", { class: still ? "bad" : "ok" }, `${c.has} / ${c.n}`),
+    return row(itemPicture(c.id), bar(c.has / c.n, nameOf(v.rules, c.id)), h("small", { class: still ? "dim" : "ok" }, `${c.has} / ${c.n}`),
       still && here ? small(`bring:${c.id}`, "donner", `Donner ${nameOf(v.rules, c.id)} du sac`, "go") : null);
   });
   // those to come, as ordered; the one that grows is not taken out

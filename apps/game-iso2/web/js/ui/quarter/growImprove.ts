@@ -145,7 +145,7 @@ function flagLine(v: GrowView, flag: GrowFlag | null): HTMLElement[] {
   if (!flag || v.starting || !followsGround(v.g.config) || counted(v.g, v.p.grow!.done) >= v.g.max) return [];
   const small = (what: string, text: string, title: string) => button({ text, mini: true, title, data: { do: `flag:${what}` } });
   if (flag.waiting === v.p.id) {
-    const line = apart(h("b", { class: "gold" }, "Touche la carte : le quartier grandira plutôt de ce côté."), small("keep", "Annuler", "Ne rien changer"));
+    const line = apart(h("b", {}, "Touche la carte : le quartier grandira plutôt de ce côté."), small("keep", "Annuler", "Ne rien changer"));
     line.setAttribute("role", "status");
     line.classList.add("bw-flag");
     return [line];

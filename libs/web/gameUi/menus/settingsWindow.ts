@@ -1,6 +1,6 @@
 import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../../dom.ts";
-import { detailMode, ACTIONS, defaultSettings, describeQuality, actionKey, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
+import { detailMode, ACTIONS, AUTO_SCALE, autoScale, defaultSettings, describeQuality, actionKey, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, foot, segment, setting, switcher } from "./pieces.ts";
 import { bareInput, button, cap, note, plural, tabBar, table, title } from "../kit/pieces.ts";
@@ -22,7 +22,7 @@ export function installSettings(ctx: MenuCtx): void {
     }, { set: key }));
   }
 
-  function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | VolumeKey, say: (v: number) => string): HTMLElement {
+  function slider(label: string, key: "brightness" | "cameraSpeed" | "startZoom" | VolumeKey, say: (v: number) => string): HTMLElement {
     const lim = key in LIMITS ? LIMITS[key as keyof typeof LIMITS] : LIMITS.volume;
     const out = h("output", {}, say(ctx.settings[key]));
     const input = bareInput({ type: "range", min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(ctx.settings[key]), id: `set-${key}` });
@@ -35,7 +35,7 @@ export function installSettings(ctx: MenuCtx): void {
   }
 
   /** A setting with a few values, kept at once. */
-  function pick<K extends "quality" | "fps" | "wood">(key: K, label: string, values: readonly Settings[K][], name: (v: Settings[K]) => string, then = () => {}): HTMLElement {
+  function pick<K extends "quality" | "fps" | "wood" | "textScale">(key: K, label: string, values: readonly Settings[K][], name: (v: Settings[K]) => string, then = () => {}): HTMLElement {
     return segment(label, () => values.map((v) => ({ id: String(v), label: name(v) })), () => String(ctx.settings[key]), (id) => {
       ctx.settings = { ...ctx.settings, [key]: values.find((v) => String(v) === id)! };
       ctx.commit();
@@ -67,7 +67,8 @@ export function installSettings(ctx: MenuCtx): void {
         onOff("muted", "Couper le son"),
       ],
       confort: () => [
-        slider("Taille des textes et des boutons", "textScale", percent),
+        setting("Taille des textes et des boutons", `Automatique : ${percent(autoScale(innerWidth, innerHeight))} sur cet écran.`,
+          pick("textScale", "Taille des textes et des boutons", [AUTO_SCALE, 1, 1.1, 1.25, 1.4, 1.5], (z) => z === AUTO_SCALE ? "Automatique" : percent(z))),
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
         slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
         onOff("calm", "Moins d'animations"),
@@ -90,7 +91,7 @@ export function installSettings(ctx: MenuCtx): void {
       ctx.head("Paramètres"),
       tabs,
       pane,
-      foot(button({ text: "Remettre par défaut", kind: "no", data: { do: "reset" }, press: () => {
+      foot(button({ text: "Remettre par défaut", data: { do: "reset" }, press: () => {
         ctx.settings = defaultSettings();
         ctx.stage.own?.reset();
         ctx.commit();
@@ -111,7 +112,7 @@ export function installSettings(ctx: MenuCtx): void {
     const warn = keyWarnings(ctx.settings.keys, listed);
     const line = (a: (typeof ACTIONS)[number]) =>
       h("div", { class: warn[a.id] ? "warn" : "" },
-        h("span", {}, a.label, warn[a.id] ? h("small", { class: "bad" }, ` ${warn[a.id]}`) : null),
+        h("span", {}, a.label, warn[a.id] ? h("small", { class: "warn" }, ` ${warn[a.id]}`) : null),
         button({ text: ctx.listening === a.id ? "Appuie sur une touche…" : actionKey(a.id, ctx.settings.keys[a.id], ctx.layout), mini: true, on: ctx.listening === a.id, data: { action: a.id }, press: () => {
           ctx.listening = ctx.listening === a.id ? null : a.id;
           ctx.refused = "";
@@ -120,8 +121,8 @@ export function installSettings(ctx: MenuCtx): void {
     const list = (rows: HTMLElement[]) => table("minmax(0, 1fr) auto", null, ...rows);
     const clashes = Object.keys(warn).length, extra = ctx.stage.own?.keys ?? [];
     keysBox.replaceChildren(
-      ...(ctx.refused ? [note(ctx.refused, "bad")] : []),
-      ...(clashes ? [note(`${plural(clashes, "touche")} en conflit, marquées en dessous.`, "bad")] : []),
+      ...(ctx.refused ? [note(ctx.refused, "warn")] : []),
+      ...(clashes ? [note(`${plural(clashes, "touche")} en conflit, marquées en dessous.`, "warn")] : []),
       ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [h("div", {}, title(g), list(listed.filter((a) => a.group === g).map(line)))]),
       ...(extra.length ? [list(extra.map(([key, what]) => h("div", {}, h("span", {}, what), h("kbd", {}, key))))] : []),
       note(`Fixes : ${detailMode.stays ? "Alt (contenu des réserves, puis ouvriers, lits, porteurs et améliorations possibles, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),

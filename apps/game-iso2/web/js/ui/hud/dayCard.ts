@@ -58,12 +58,12 @@ export class DayCard implements DayFace {
       const date = d.hour.split(" · ")[1] ?? d.season;
       this.main.title = `${now.says}. ${kind === "clear" ? "" : `${d.weather!.name}. `}Clique pour comprendre la journée.`;
       this.main.replaceChildren(
-        row(icon(SKY[kind] ?? (dark ? "moon" : "sun")), pixelText(hourShort(hour), 2), h("span", { class: "said" }, h("b", { class: "gold" }, PART_NAME[now.id]), h("small", {}, date))),
+        row(icon(SKY[kind] ?? (dark ? "moon" : "sun")), pixelText(hourShort(hour), 2), h("span", { class: "said" }, h("b", {}, PART_NAME[now.id]), h("small", {}, date))),
         dial({ ...d.clock, hour }), h("small", {}, nextPart(parts, hour, !d.clock.rhythm)));
     }
     if (said === this.said) return;
     this.said = said;
     this.needs.replaceChildren(...low.map((n) =>
-      bareButton({ class: `day-line ${n.level === "bad" ? "bad" : "gold"}`, dataset: { need: n.id }, title: `${n.name} : ${n.why}`, onclick: () => this.asks?.need(n.id) }, icon(n.id), grow(n.name), h("b", {}, `${Math.round(n.value * 100)} %`))));
+      bareButton({ class: `day-line ${n.level === "bad" ? "bad" : "warn"}`, dataset: { need: n.id }, title: `${n.name} : ${n.why}`, onclick: () => this.asks?.need(n.id) }, icon(n.id), grow(n.name), h("b", {}, `${Math.round(n.value * 100)} %`))));
   }
 }

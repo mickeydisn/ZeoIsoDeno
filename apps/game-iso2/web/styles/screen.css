@@ -9,10 +9,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 /* ---- the tabs, between the two columns; what is said under them ---- */
 .hud-top { position: absolute; top: var(--m); left: calc((100% + var(--col-left) - var(--col-right)) / 2); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--gap); }
 .tabs { display: flex; height: var(--bar); }
-.ui .tab { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+.ui .tab { white-space: nowrap; position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
 .ui .tab:hover { background: var(--up); }
 .ui .tab.on { background: var(--well); color: var(--gold); box-shadow: inset 0 -3px var(--gold); }
-.tab.fresh::after { content: ""; position: absolute; top: 6px; left: 24px; width: 6px; height: 6px; background: var(--bad); box-shadow: 0 0 0 2px var(--panel); }
+.tab.fresh::after { content: ""; position: absolute; top: 6px; left: 24px; width: 6px; height: 6px; background: var(--warn); box-shadow: 0 0 0 2px var(--panel); }
 
 /* ---- the columns: they end over the bar, and scroll ---- */
 .hud-left, .hud-right { position: absolute; top: var(--m); display: flex; flex-direction: column; gap: var(--gap); }
@@ -127,7 +127,9 @@ body.liftoff .hud > * { visibility: hidden; }
 body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; transition: none; }
 
 /* ---- smaller screens ---- */
-@media (max-width: 1330px) { .tab > span:not(.ui-ico, .ui-pic) { display: none; } .tab.fresh::after { left: auto; right: 4px; } }
+/* `narrow` (gameUi/menus/shell.ts): under 1280 scaled pixels the names of the tabs do not fit; the hover says them */
+.narrow .tab > span:not(.ui-ico, .ui-pic) { display: none; }
+.narrow .tab.fresh::after { left: auto; right: 4px; }
 @media (max-height: 620px) { .ui.hud .stock { display: none; } }
 @media (max-width: 760px) {
   .hud-top { left: 0; right: 0; transform: none; top: 0; }

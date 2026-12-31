@@ -65,7 +65,7 @@ export function installTitle(ctx: MenuCtx): void {
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
     const where = s && ctx.jeu.rules ? whereIWas(s, ctx.jeu.rules, readLook(ctx.store, ctx.worldId()).name) : [];
     const short = s ? `${minutes} min de jeu, âge ${s.age}, ${plural(s.citizens.length, "habitant")}.` : "";
-    const name = h("p", { class: "gold" });
+    const name = h("p");
     ctx.titleMeta.replaceChildren(...(s
       ? [title("Partie en cours"), name, ...(where.length ? where : [short]).map((text) => note(text))]
       : [note("Aucune partie en cours.")]));

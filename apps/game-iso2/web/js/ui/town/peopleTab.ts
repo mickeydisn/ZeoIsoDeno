@@ -49,7 +49,7 @@ function drawer(clock: () => number, send: (ids: number[]) => void): TownTabDef[
     const shown = t.gauges.find((g) => g.id === need) ?? [...t.gauges].sort((a, b) => (a.share ?? 1) - (b.share ?? 1))[0];
     keeper.part(needs, [t.gauges, shown?.id], () => !shown ? [] : [
       cols(t.gauges.length, ...t.gauges.map((g) => {
-        const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "gold";
+        const part = g.share ?? 1, tone = part >= 0.995 ? "ok" : part < 0.5 ? "bad" : "warn";
         return pickButton({ class: g.id === shown.id ? "on" : "", dataset: { k: `need:${g.id}`, need: g.id }, onclick: () => (need = g.id, page.redraw()) },
           h("div", { class: "ui-row" }, icon(PICTURE[g.id as keyof typeof PICTURE] ?? "info"), h("span", { class: "ui-grow" }, g.label), h("b", { class: tone }, `${Math.round(part * 100)} %`)),
           bar(part, g.label, tone));
@@ -58,7 +58,7 @@ function drawer(clock: () => number, send: (ids: number[]) => void): TownTabDef[
     ]);
     keeper.part(wants, t.kinds, () => [
       table(WANTS, ["Qui", "Il leur manque", "Contents, ils donnent"], ...t.kinds.map((k) => h("div", { dataset: { kind: k.id } },
-        h("b", {}, k.text), h("span", { class: k.lacks.length ? "gold" : "dim" }, k.lacks.join(", ") || "rien"), h("span", { class: "dim" }, `${k.bonus}.`)))),
+        h("b", {}, k.text), h("span", { class: k.lacks.length ? "warn" : "dim" }, k.lacks.join(", ") || "rien"), h("span", { class: "dim" }, `${k.bonus}.`)))),
     ]);
   }
 

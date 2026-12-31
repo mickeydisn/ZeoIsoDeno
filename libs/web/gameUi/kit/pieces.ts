@@ -34,8 +34,8 @@ export const selectField = (props: Props, ...options: HTMLOptionElement[]): HTML
 export interface ButtonOptions {
   text?: string;
   icon?: IconName;
-  /** Green: the thing to do; red: what takes away; link: only words. */
-  kind?: "go" | "no" | "link";
+  /** Green: the thing to do; red: what takes away; close: the cross, grey until pointed; link: only words. */
+  kind?: "go" | "no" | "close" | "link";
   mini?: boolean;
   wide?: boolean;
   on?: boolean;
@@ -62,7 +62,7 @@ export function button(o: ButtonOptions): HTMLButtonElement {
   }, o.icon ? icon(o.icon) : null, o.text ?? null);
 }
 
-export const closeButton = (press: () => void): HTMLButtonElement => button({ icon: "close", kind: "no", title: "Fermer", key: "Échap", attrs: { "data-close": "" }, press });
+export const closeButton = (press: () => void): HTMLButtonElement => button({ icon: "close", kind: "close", title: "Fermer", key: "Échap", attrs: { "data-close": "" }, press });
 
 export interface Choice<T extends string = string> {
   id: T;
@@ -137,7 +137,7 @@ const MOST_PEOPLE = 12;
 export function crew(o: { now: number; want: number; max: number; ask(n: number): void; data?: (n: number) => Data }): HTMLElement {
   const said = `${o.now} au travail, ${o.want} demandés, ${o.max} places`, data = o.data ?? (() => ({}));
   if (o.max > MOST_PEOPLE) {
-    return h("span", { class: "ui-row", title: said }, h("b", { class: o.now < o.want ? "gold" : "" }, `${o.now} / ${o.want}`),
+    return h("span", { class: "ui-row", title: said }, h("b", { class: o.now < o.want ? "warn" : "" }, `${o.now} / ${o.want}`),
       button({ text: "−", mini: true, title: "Un de moins", off: o.want <= 0 && "personne n'est demandé", data: data(o.want - 1), press: () => o.ask(o.want - 1) }),
       button({ text: "+", mini: true, title: "Un de plus", off: o.want >= o.max && "toutes les places sont prises", data: data(o.want + 1), press: () => o.ask(o.want + 1) }));
   }

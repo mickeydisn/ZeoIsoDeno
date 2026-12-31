@@ -48,13 +48,13 @@ export function productionTab(town: Town): TownTabDef {
     write(r.balance, g.made || g.used ? signed(g.balance) : "–");
     dress(r.balance, `end ${g.balance > 0 ? "ok" : g.balance < 0 ? "bad" : "dim"}`);
     write(r.stock, g.cap ? `${g.held} / ${g.cap}` : String(g.stock));
-    // full is a stop, not a success: another colour
-    dress(r.stock, `end${g.cap && g.held >= g.cap ? " gold" : ""}`);
+    // full is the limit the player asked for: grey
+    dress(r.stock, `end${g.cap && g.held >= g.cap ? " dim" : ""}`);
     r.stock.title = g.cap && g.stock > g.held ? `+${g.stock - g.held} hors réserve` : "";
     const word = g.why || (g.state === "falling" ? "Le stock baisse" : g.state === "ok" ? "Tout va bien" : "Ne bouge pas");
     write(r.why, word);
     r.why.title = word;
-    dress(r.why, `${g.state === "stopped" ? "bad" : g.state === "falling" ? "gold" : "dim"}`);
+    dress(r.why, `${g.state === "stopped" ? "warn" : g.state === "falling" ? "bad" : "dim"}`);
   }
 
   /** Who makes the good picked, who uses it, and what would start it again. */

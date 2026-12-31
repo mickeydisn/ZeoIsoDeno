@@ -33,10 +33,10 @@ export const travelWindow: WindowDef = {
       title("Partir vers..."),
       cols(2, ...cards.map((c) =>
         pickButton({ class: c.id === chosen ? "on" : "", disabled: c.here, dataset: { choose: c.id }, onclick: () => (chosen = c.id, again()) },
-          h("b", {}, c.name), h("small", {}, c.text), ...c.notes.map((n) => h("small", { class: "gold" }, n)), c.here ? h("small", { class: "ok" }, "Tu es ici") : null))),
+          h("b", {}, c.name), h("small", {}, c.text), ...c.notes.map((n) => h("small", { class: "warn" }, n)), c.here ? h("small", { class: "ok" }, "Tu es ici") : null))),
       title(`La soute (${cargoSize(cargo)} / ${t.cargo} pièces)`),
       first && to ? button({ text: "Charger un premier camp", data: { k: "travel:kit" }, press: () => (load.clear(), firstCargo(state, rules, to.id).forEach((x) => load.set(x.id, x.n)), again()) }) : null,
-      lacks.length ? note(`Pour un premier camp, il manque : ${lacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ")}.`, "bad") : null,
+      lacks.length ? note(`Pour un premier camp, il manque : ${lacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ")}.`, "warn") : null,
       note("Prises dans tes réserves et le pas de tir."),
       table("calc(22 * var(--u)) minmax(0, 1fr) auto calc(70 * var(--u))", ["", "Bien", "En réserve", "Emporter"], ...reserves(state, rules).map((st) => {
         const box = textField({ type: "number", value: String(load.get(st.id) ?? 0), attrs: { min: "0", max: String(st.n), "aria-label": nameOf(rules, st.id) }, dataset: { item: st.id } });

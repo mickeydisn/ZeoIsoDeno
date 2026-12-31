@@ -56,7 +56,7 @@ function picked(v: Win, item: string): HTMLElement {
     title(nameOf(rules, item), h("small", {}, n ? `jusqu'à ${n * STORE_STACK} pièces` : Object.keys(stacks).length ? "refusé" : "pris, sans maximum")),
     stepper({ name: "Quantité maximum", value: n ? String(n * STORE_STACK) : Object.keys(stacks).length ? "0" : "∞", less: n ? () => give(-1) : null, more: why ? null : () => give(1), why, data }),
     stepper({ name: "Toujours en laisser", value: String(keep), less: below === undefined ? null : () => keeping(below), more: nextKeep(keep) > keep ? () => keeping(nextKeep(keep)) : null, data }),
-    why ? note(why, "bad") : null);
+    why ? note(why, "warn") : null);
 }
 
 export function filtersTab(v: Win): HTMLElement[] {
@@ -87,7 +87,7 @@ export function carriersPart(v: Win, rows: HTMLElement[] = []): HTMLElement[] {
   return [
     ...set("Les porteurs", (["normal", "in", "out"] as const).map((f) => [`flow:${f}`, FLOW[f][0]]), `flow:${flow}`),
     note(FLOW[flow][1]),
-    ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "bad")]),
+    ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "warn")]),
     ...rows,
     ...rankChoice(priorityOf(p)),
   ];

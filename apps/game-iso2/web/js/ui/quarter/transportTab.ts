@@ -33,7 +33,7 @@ export function transportTab(v: GrowView): HTMLElement[] {
   const ordered = v.units.some((u) => kinds.some((k) => k.id === u.kind));
   const boxes = seats.map((c) => {
     return h("div", { class: "ui-stack", dataset: { carter: String(c.part.id) } },
-      title("Transporteur", h("span", { class: c.who ? "gold" : "dim", title: c.who?.name ?? "Place libre" }, icon("person"))),
+      title("Transporteur", h("span", { class: c.who ? "ok" : "dim", title: c.who?.name ?? "Place libre" }, icon("person"))),
       facts([
         ["Qui", c.who ? c.who.name : "Place libre : il faut un habitant sans travail"],
         ["Réserve", c.depot ? `${v.rules.builds.find((b) => b.id === c.depot!.build)!.name}, ${c.tiles} cases` : "Aucune : trace un chemin"],

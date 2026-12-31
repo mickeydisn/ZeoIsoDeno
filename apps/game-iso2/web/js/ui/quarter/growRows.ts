@@ -22,7 +22,7 @@ function partRow(v: GrowView, m: PartModel): HTMLElement {
     h("div", { class: `bw-row ui-well ui-stack${v.picked === id ? " on" : ""}`, dataset: { kind: id } },
       row(
         picture(buildPicture(def, v.s.age)),
-        grow(h("b", { title: kind?.text ?? name }, name, q.part!.n > 1 ? h("em", { class: "gold" }, ` ×${q.part!.n}`) : null)),
+        grow(h("b", { title: kind?.text ?? name }, name, q.part!.n > 1 ? h("em", { class: "dim" }, ` ×${q.part!.n}`) : null)),
         crew(v, q, (k) => ({ do: `crew:${k}` }), off),
         priorityButton(v, q),
         canStop(v, q) ? runSwitch(q, name) : null),

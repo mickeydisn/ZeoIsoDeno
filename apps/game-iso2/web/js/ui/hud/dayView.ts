@@ -39,7 +39,7 @@ export class DayWindow {
     const parts = dayParts(clock), now = partNow(parts, clock.hour), low = d.needs.filter((n) => n.level !== "ok");
     frame.say(`Jour ${clock.day + 1}`);
     frame.body.replaceChildren(h("div", { class: "ui-stack" },
-      row(pixelText(hourShort(clock.hour), 2), grow(h("b", { class: "gold" }, PART_NAME[now.id]), h("br"), now.says)),
+      row(pixelText(hourShort(clock.hour), 2), grow(h("b", {}, PART_NAME[now.id]), h("br"), now.says)),
       dial(clock, true),
       apart(...[0, 6, 12, 18, 24].map((x) => h("small", {}, `${x}h`))),
       h("div", { class: "dial-key" }, ...parts.flatMap((p) => [h("i", { class: "ui-dot", style: { "--c": `var(--${p.id})` } }), h("span", {}, p.says), h("b", {}, `${hourShort(p.from)} à ${hourShort(p.to)}`)])),

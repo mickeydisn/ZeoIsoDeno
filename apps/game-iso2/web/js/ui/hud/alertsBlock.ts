@@ -41,7 +41,7 @@ export class AlertsBlock extends Block {
     if (!list.length) return this.draw(null, () => []);
     const open = this.folds.isOpen("alerts", true), pulse = now < this.until, worst = bad.slice(0, SHOWN);
     const label = n ? plural(n, "alerte") : "Rien d’urgent";
-    const tone = bad.some((t) => t.level === "red") ? "bad" : n ? "gold" : "dim";
+    const tone = bad.some((t) => t.level === "red") ? "bad" : n ? "warn" : "dim";
     const said = [label, tone, pulse, open && [this.shown, worst.map((t) => [t.code, t.level, t.text, t.count, t.item])]];
     this.draw(said, () => {
       const head = fold(open, label, () => (this.folds.flip("alerts", true), this.again()), icon("warn"), grow(h("b", { class: cls(tone, pulse && "pulse") }, label)));

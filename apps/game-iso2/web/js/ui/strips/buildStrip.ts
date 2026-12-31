@@ -154,7 +154,7 @@ export class BuildStrip implements StripDef {
     };
     const held = v.tool === big?.id ? groupPieces(big!, v.s.unlocks) : null;
     return h("section", { class: "fam", dataset: { family: f.id, holds: all.map((x) => x.b.id).join(" ") } },
-      row(h("b", { class: "gold" }, f.label), h("small", { class: "ui-cut", title: f.purpose }, f.purpose)),
+      row(h("b", {}, f.label), h("small", { class: "ui-cut", title: f.purpose }, f.purpose)),
       big ? this.open(v, big, "big", monumentNote(big)) : this.shut(v, next, "big"),
       all.length < 2 ? note(`Âge ${all[0].b.age}`) : h("div", { class: "ages" }, ...all.map(age)),
       held?.shut.length ? piecesList(v.rules, held) : null);

@@ -61,7 +61,7 @@ export function inventoryTab(v: Win): HTMLElement[] {
     }),
     ...(aged.length > 1 ? [choices(ages, String(ui.age ?? ""), (id) => (ui.age = id ? Number(id) : null, v.redraw()), "age")] : []),
     stored,
-    ...(lost.length ? [note(`Plus de place pour leur âge ici, à ranger ailleurs : ${lost.map((x) => `${nameOf(rules, x.id)} (${x.n})`).join(", ")}.`, "bad")] : []),
+    ...(lost.length ? [note(`Plus de place pour leur âge ici, à ranger ailleurs : ${lost.map((x) => `${nameOf(rules, x.id)} (${x.n})`).join(", ")}.`, "warn")] : []),
     title("Ton sac", button({ text: "Tout ranger ici", kind: "go", off: !open.length && "rien à ranger", press: () => open.forEach((x) => v.on.deposit(p.id, x.id, x.n)) })),
     squares(bag.map(({ id, n, why }) => square({ id, n, title: why ? `${nameOf(rules, id)} (${n}) : ${reasonOf(rules, id, why)}` : `Ranger ici : ${nameOf(rules, id)} (${n})`, disabled: !!why, cls: why ? "off" : "", data: { deposit: id } })), { least: 7 }),
     ...[...byWhy].map(([why, names]) => note(`${names.join(", ")} : ${why}`)),

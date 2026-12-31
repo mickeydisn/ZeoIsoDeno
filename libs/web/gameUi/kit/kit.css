@@ -13,7 +13,7 @@
 .ui li { list-style: none; }
 .ui small { font-size: var(--small); font-weight: 500; color: var(--dim); }
 .ui em { font-style: normal; }
-.ui h3 { margin: 12px 0 5px; font: inherit; font-weight: 700; color: var(--gold); }
+.ui h3 { margin: 12px 0 5px; font: inherit; font-weight: 700; color: var(--ink); }
 .ui h3:first-child { margin-top: 0; }
 .ui kbd { padding: 0 5px; background: var(--deep); color: var(--dim); font: inherit; font-size: var(--small); }
 
@@ -21,6 +21,7 @@
 .ui .gold { color: var(--gold); }
 .ui .ok { color: var(--ok); }
 .ui .bad { color: var(--bad); }
+.ui .warn { color: var(--warn); }
 .ui .dim { color: var(--dim); }
 .ui-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-num { font-variant-numeric: tabular-nums; }
@@ -53,6 +54,8 @@
 .ui .ui-btn.no { background: var(--no); box-shadow: inset 0 2px var(--no-hi), inset 0 -2px var(--no-lo); }
 .ui .ui-btn:is(.go, .no):hover { filter: brightness(1.12); }
 .ui .ui-btn:is(:disabled, [aria-disabled=true]) { opacity: .4; filter: none; }
+.ui .ui-btn.close { color: var(--dim); }
+.ui .ui-btn.close:hover { background: var(--no); color: var(--ink); }
 .ui .ui-btn.mini { min-height: var(--btn-mini); padding: 0 6px; }
 .ui .ui-btn.wide { flex: 1; width: 100%; }
 .ui .ui-btn.square { width: var(--btn); padding: 0; }
@@ -91,18 +94,22 @@
 .ui-well .ui-sq, .ui-tile .ui-sq { background: var(--deep); }
 .ui-goods.line > .ui-sq, .ui-row > .ui-sq { width: var(--sq); }
 .ui-sq i { position: absolute; inset: 3px 6px 9px; background: center / contain no-repeat; image-rendering: pixelated; }
-.ui-sq b, .ui-sq em { position: absolute; font-size: calc(10 * var(--u)); font-weight: 700; line-height: 1.1; text-shadow: 1px 0 var(--line), -1px 0 var(--line), 0 1px var(--line), 0 -1px var(--line); font-variant-numeric: tabular-nums; }
+.ui-sq b, .ui-sq em { position: absolute; font-size: calc(11 * var(--u)); font-weight: 700; line-height: 1.1; text-shadow: 1px 0 var(--line), -1px 0 var(--line), 0 1px var(--line), 0 -1px var(--line); font-variant-numeric: tabular-nums; }
 .ui-sq b { right: 2px; bottom: 1px; }
-.ui-sq em { left: 2px; top: 1px; color: var(--gold); }
+.ui-sq em { left: 2px; top: 1px; color: var(--ink); }
 .ui button.ui-sq:hover:not(:disabled), .ui .ui-sq.on { box-shadow: var(--picked); }
 .ui-sq.off i { filter: grayscale(1); opacity: .4; }
 .ui .ui-sq.yes { box-shadow: inset 0 0 0 2px var(--known-hi); }
-.ui-sq.short b { color: var(--bad); }
+.ui-sq.short i { filter: grayscale(1); opacity: .5; }
+.ui-sq.short b { color: var(--dim); }
 /* the stock goes down */
 .ui-sq.down::after { content: ""; position: absolute; left: 2px; top: 2px; border: 3px solid transparent; border-top: 5px solid var(--bad); border-bottom: 0; }
 .ui-price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; font-size: var(--small); }
 .ui-price > span { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
 .ui-price .ui-pic { --s: calc(16 * var(--u)); }
+/* not enough of it: dimmed, what is held and what is asked stay readable */
+.ui-price > .short { color: var(--dim); }
+.ui-price > .short .ui-pic { filter: grayscale(1); opacity: .5; }
 .ui-arrow { color: var(--dim); }
 
 /* ---- the tile: a picture, a name, what it does, its price. To build, improve, draw, paint, choose ---- */
@@ -113,7 +120,7 @@
 .ui-tile small { max-width: 100%; line-height: 1.2; }
 .ui-tile > .ui-pic, .ui-tile > .ui-ico { --s: calc(40 * var(--u)); }
 .ui-tile > .ui-price { justify-content: center; margin-top: auto; padding-top: 2px; }
-.ui-tile .mark { position: absolute; left: 4px; top: 3px; color: var(--gold); }
+.ui-tile .mark { position: absolute; left: 4px; top: 3px; color: var(--ink); }
 .ui-tile .corner { position: absolute; right: 4px; top: 3px; color: var(--dim); font-size: var(--small); }
 .ui-tile .corner .ui-ico { --s: calc(14 * var(--u)); }
 .ui-tile.shut { color: var(--dim); }
@@ -156,7 +163,7 @@
 /* ---- a crew: small people, one for each place ---- */
 .ui-crew { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; }
 .ui .ui-crew button { display: grid; place-items: center; width: 9px; height: 15px; color: var(--ok); }
-.ui .ui-crew .wait { color: var(--gold); }
+.ui .ui-crew .wait { color: var(--warn); }
 .ui .ui-crew .none { color: var(--off); }
 .ui .ui-crew button:hover { color: var(--ink); }
 

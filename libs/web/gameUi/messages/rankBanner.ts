@@ -7,7 +7,7 @@ const SECONDS = 9;
 
 export function rankBanner(name: string, gain: string): void {
   document.querySelector(".rank-banner")?.remove();
-  const banner = h("div", { class: "rank-banner ui ui-box" }, h("small", {}, "Bravo !"), h("span", { class: "gold" }, pixelText(`${name} !`, 3)), h("span", {}, `${gain}.`));
+  const banner = h("div", { class: "rank-banner ui ui-box" }, h("small", {}, "Bravo !"), h("span", {}, pixelText(`${name} !`, 3)), h("span", {}, `${gain}.`));
   document.body.append(banner);
   setTimeout(() => banner.remove(), SECONDS * 1000);
 }

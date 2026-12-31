@@ -10,7 +10,7 @@ export const WOOD_STYLES = ["paves", "refendus", "planches"] as const;
 export type WoodStyle = typeof WOOD_STYLES[number];
 
 export const SETTINGS_KEY = "zeoiso-reglages";
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 import type { DetailMode } from "@iso-engine/game/goods/shownResources.ts";
 import { FPS_LIMITS, type FpsLimit } from "@iso-engine/core/pace.ts";
@@ -232,6 +232,19 @@ export const LIMITS = {
   volume: { min: 0, max: 1, step: 0.05 },
 } as const;
 
+/** `textScale` while the player has not chosen a size: the screen says it. */
+export const AUTO_SCALE = 0;
+/** Screen pixels the interface keeps at least once scaled: an automatic size never takes more. */
+export const ROOM = { w: 1280, h: 720 } as const;
+
+/** The automatic size for a window: bigger on a high screen, only while ROOM stays. */
+export function autoScale(w: number, h: number): number {
+  const wanted = h >= 1260 ? 1.5 : h > 900 ? 1.25 : 1;
+  return [wanted, 1.25].find((z) => z <= wanted && w / z >= ROOM.w && h / z >= ROOM.h) ?? 1;
+}
+/** The size in use: the player's, else the screen's. */
+export const scaleOf = (s: Settings, w = globalThis.innerWidth ?? 0, h = globalThis.innerHeight ?? 0): number => s.textScale || autoScale(w, h);
+
 export const VOLUME_KEYS = ["musicVolume", "ambienceVolume", "effectsVolume", "uiVolume"] as const;
 export type VolumeKey = typeof VOLUME_KEYS[number];
 
@@ -242,7 +255,7 @@ let firstFps: FpsLimit = 60;
 export const useFirstFps = (fps: FpsLimit): void => void (firstFps = fps);
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, perf: false, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: AUTO_SCALE, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, perf: false, wood: "planches", keys: defaultKeys() };
 }
 
 function number(v: unknown, lim: { min: number; max: number; step: number }, fallback: number): number {
@@ -268,7 +281,8 @@ export function normalizeSettings(raw: unknown): Settings {
     quality: QUALITIES.includes(r.quality as Quality) ? (r.quality as Quality) : d.quality,
     fps: FPS_LIMITS.includes(r.fps as FpsLimit) ? (r.fps as FpsLimit) : d.fps,
     brightness: round(number(r.brightness, LIMITS.brightness, d.brightness)),
-    textScale: round(number(r.textScale, LIMITS.textScale, d.textScale)),
+    // version 1 kept 100 % for who had never chosen
+    textScale: r.textScale === AUTO_SCALE || r.textScale === 1 && r.version !== SETTINGS_VERSION ? AUTO_SCALE : round(number(r.textScale, LIMITS.textScale, d.textScale)),
     cameraSpeed: round(number(r.cameraSpeed, LIMITS.cameraSpeed, d.cameraSpeed)),
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
     // an old save had one `volume`: it becomes the start of the four
