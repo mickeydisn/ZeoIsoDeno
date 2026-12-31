@@ -4,8 +4,7 @@ description: Use when given a game report of the app "Parties et maire" (Markdow
 ---
 # Read a game report
 
-## When to use / not
-- Use: the owner hands a report, or asks why a saved game or the mayor misbehaves.
+- Use when the owner hands a report, or asks why a saved game or the mayor misbehaves.
 - Do not change rules, balance or code unless asked: the answer is causes and proposals. Never write in `iso-saves/`
   and never read a save in full (`jq`).
 
@@ -29,7 +28,7 @@ and `act/`; ground in `place/`. Read `documents/maire-structure.md` first (how i
 |---|---|
 | `deno run -A --no-lock --no-check apps/game-mayor/tools/report.ts <save file> --observe` | the same report again |
 | `deno run -A --no-lock --no-check apps/game-mayor/tools/observe.ts <save file> --minutes=20 --out=<scratch>/o.json` | the mayor plays on a copy |
-| `deno run -A --no-check agent-tools/mayor/check/moments.ts` | 13 frozen cities: same play as before? (about 1 min) |
+| `deno run -A --no-check agent-tools/mayor/check/moments.ts` | frozen cities: same play as before? (about 1 min) |
 | `deno run -A --no-check agent-tools/mayor/read/history.ts <save file>` | what was made, used, stored, ordered and built over time (saves made since the history exists) |
 | `deno task rules:analyze` | broken chains in the rules |
 

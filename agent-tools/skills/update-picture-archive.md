@@ -4,7 +4,7 @@ description: Use to bring the local picture archive (agent-tools/picture-archive
 ---
 # Update the picture archive
 
-## When to use / not
+Use when:
 - The owner asks to update, sort or complete the archive ("remonte les images", "mets à jour l'archive").
 - The archive is for game screenshots, version comparisons and trial boards, not for generated images (assets in `img/`).
 - Not to draw a picture: [make-pictures](make-pictures.md).
@@ -22,7 +22,7 @@ It only adds: pictures already there are recognised by their pixels, so it can b
 - Pictures of `documents/` and `agent-tools/` are listed in the page, not copied. Stops at 2 GB.
 - Temporary folders get cleared: run it before a restart if recent pictures matter.
 
-## Never
+## Traps
 - Never read `manifest.json` or `index.html` in full (hundreds of KB), never open the pictures one by one.
   Use a short script that prints counts, names and captions.
 

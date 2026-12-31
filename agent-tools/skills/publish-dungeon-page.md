@@ -7,8 +7,8 @@ description: Use only when the user asks to put the dungeon games (demo-dungeon,
 https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/ is the branch `gh-pages`: plain files written by `apps/demo-dungeon/pages.ts`.
 
 ## When to use / not
-- **Only when the user says so, each time.** A commit or a push of the code does not publish: nothing does it by itself
-  since 30/12/2026 (too many pushes, the actions waited for hours).
+- **Only when the user says so, each time.** A commit or a push of the code publishes nothing (no automatic action
+  since 30/12/2026).
 - It publishes what is committed (`HEAD`), not the files being changed. Commit first, if the user agrees.
 
 ## Commands (bash, from the root, all in one go)
@@ -39,4 +39,5 @@ To try without publishing: leave out the `git push` line.
 - `queued` for more than a few minutes: GitHub gives no machine; the code is not the cause. `gh` is not signed in here: the
   user cancels the old runs on https://github.com/mickeydisn/ZeoIsoDeno/actions, and looks at Settings → Billing.
 - `Module not found` at step 2: the game imports a new folder; add it to `git archive`.
-- `.github/workflows/pages.yml` does the same by hand, but GitHub only shows its button once the file is on `main`.
+- `.github/workflows/pages.yml` does the same from GitHub (Actions → pages → Run workflow), but the button only shows
+  once that file is on `main`, and an agent cannot press it.

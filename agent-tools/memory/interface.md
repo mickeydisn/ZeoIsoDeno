@@ -13,7 +13,7 @@
 - Keep the `data-*` marks and aria labels that tests and `shell/steady.ts` use; no jump or lost focus on
   redraw (`morph`, `anchor`).
 - Approved mockup: `agent-tools/archive/interface/`. Trial page without the engine:
-  `../skills/try-interface.md`.
+  [try-interface](../skills/try-interface.md).
 
 ## Building windows (12-26)
 - Same tabs everywhere: function, settings, then "Amélioration" (improve / build / demolish).
@@ -29,7 +29,7 @@
 - Refused: swimlanes with long lines everywhere, square boxes with sub-menus.
 
 ## Other windows and pages
-- Quarter inventory ("the game age by age"): look of the refonte study, everything read from the live
+- Quarter inventory ("the game age by age", `apps/quarter-inventory`): look of the refonte study, everything read from the live
   configs, nothing typed by hand; one row per block, small pictures, detail on click. Outposts and dungeons
   use the same tables: fixed blocks are "Bloc isolé"; only the cut ruins take quarter words. Extend this
   app, not the study page.
@@ -37,5 +37,4 @@
   left, details right; collapsible sections; explicit Save, never silent writes.
 - Phones: bigger, spaced buttons (action buttons about 98 px), icons over text.
 - A shared CSS class name between a menu button and an in-game element once broke a menu.
-- "The game age by age" is `apps/quarter-inventory`. Most pixel panels were checked on the trial page only,
-  not by the owner in play (2026-12-30, unsure).
+- Most pixel panels were checked on the trial page only, not by the owner in play (2026-12-30, unsure).

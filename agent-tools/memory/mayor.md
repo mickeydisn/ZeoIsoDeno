@@ -1,10 +1,10 @@
 # Mayor and town council
 
-How to change it: `../skills/update-mayor.md`. How it works: `documents/maire-structure.md`. What was tried:
-`documents/maire-memoire.md`. The look of the towns judged by a council: `../skills/town-council.md`.
-Rules of the automatic city: `documents/regles-ville-automatique.md`.
-One mayor: `libs/engine/game/mayor/`, in the game and in simulations. `cityMayor/` holds the orders the player gives him
-and the places he looks for; `streets/` draws the streets.
+How to change it and the round to age 7: [update-mayor](../skills/update-mayor.md). How it works:
+`documents/maire-structure.md`. What was tried: `documents/maire-memoire.md`. The look of the towns:
+[town-council](../skills/town-council.md). Rules of the automatic city: `documents/regles-ville-automatique.md`.
+Beside `libs/engine/game/mayor/`, `cityMayor/` holds the player's orders to him and the places he looks for;
+`streets/` draws the streets.
 
 ## What the owner wants of the mayor
 - Every game reaches age 7 without help; no more optimising of time; margin of inhabitants always 10 (12-31).
@@ -26,12 +26,9 @@ and the places he looks for; `streets/` draws the streets.
 - Try a quarter in the middle of a square of main paths, 3 paths joined to its first shape.
 
 ## Lessons
-- Compute the cause on the save before coding; one general rule; proof on the stopped town; then 12 new lands.
 - The mayor must measure as the game does: a pole's reach taken from another point left laboratories dark for an hour.
-- The time of one same setting varies by up to 90 minutes: one game per land proves nothing about speed.
 - Changing the order of actions alone is not enough (quests first lost researches; reverted).
 
 ## State (2026-12-31)
-- Round 14: 10 games out of 12 at age 7. Round 15: 11 out of 12, at 473 to 561 minutes, on new lands. The last one was
-  blocked on the current of the radio laboratory; the flag solved it from its block.
+- Round 15: 11 games out of 12 at age 7; the last one solved from its block. Later rounds: see the memory above.
 - Open: people leave blocked towns (not studied); trains leave almost empty.

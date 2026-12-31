@@ -29,67 +29,49 @@ Types (the contract, already written): `libs/engine/game/trade/types.ts`, `libs/
 10. `apps/demo-dungeon` keeps its eight peoples (`OutpostPeople`, `OUTPOSTS`): the new ones are in the wider
     `VillagePeople`, `VILLAGE_OUTPOSTS`.
 
-## Villages (provisional numbers, all in `iso-config/game-rules/age*.json`)
-`[2]`: asks for size 2. Biome, distance in areas of 32 tiles, price of the road.
-| Age | id, name | biome, distance | exchanges | road |
-|---|---|---|---|---|
-| 1 | ochre_folk, Les Gens de l'Ocre | hills [3,4] | root 8→stone 10; hide 4→tablet 2; [2] torch 4→copper_ore 10 | wood 20, stone 10 |
-| 1 | river_camp, Le Camp de la Rivière | meadow [3,4] | meat 8→wood 10; peg 4→fiber 10; [2] basket 3→cutstone 6 | wood 20, stone 10 |
-| 2 | reed_fishers | as now | grain 6→clay 8; rope 4→wood 10; [2] pot 4→iron_ore 10 | wood 40, stone 20, rope 6 |
-| 2 | forest_folk | as now | smoked_fish 6→wood 16; thatch 6→plank 5; [2] lamp 3→beam 2 | wood 40, stone 20, rope 6 |
-| 3 | high_miners | as now | bread 6→stone 14; torch 4→copper_ore 8; [2] bucket 3→iron_ingot 6 | plank 20, cutstone 20 |
-| 3 | ridge_shepherds, Les Bergers des Crêtes | meadow [4,5] | hinge 3→nail 8; pot 4→cloth 4; [2] wheel 2→beam 3 | plank 20, cutstone 20 |
-| 4 | coast_salters | as now | smoked_fish 6→salt 10; cloth 3→wood 14; [2] lamp 3→glass 4 | plank 40, cutstone 40, nail 20 |
-| 4 | dune_nomads | as now | bread 8→sand 14; pot 4→stone 14; [2] wool 6→paper 5 | plank 40, cutstone 40, nail 20 |
-| 5 | foundry_hills, Les Fondeurs des Collines | mountain [5,6] | preserves 4→steel 6; tar 4→brick 10; [2] crate 2→gear 2 | cutstone 60, brick 40 |
-| 5 | orchard_vale, Les Vergers du Val | meadow [5,6] | bucket 4→fruit 12; cheese 4→plank 12; [2] pulley 1→beam 4 | cutstone 60, brick 40 |
-| 6 | relay_station, La Station du Relais | forest [5,7] | canned_food 4→wire 10; battery 2→crystal 4; [2] chart 1→gear 4 | brick 80, steel 10 |
-| 6 | harbour_canners, Les Conserveurs du Port | coast [5,7] | sleeper 2→steel 6; tar 5→can 8; [2] compass 2→glass 10 | brick 80, steel 10 |
-| 7 | hidden_lab, Le Laboratoire Caché | desert [6,7] | ration 6→alloy 6; tape 2→chip 2; [2] radio 2→circuit 4 | brick 100, steel 30 |
-| 7 | wind_cape, Les Éoliennes du Cap | coast [6,7] | dynamo 1→plastic 8; machine_part 1→steel 10; [2] piston 2→concrete 10 | brick 100, steel 30 |
-
-`settings.trade`: `stacks` 1, `most` 4, `postMost` 6, `speed` 2, `stay` 10, `growFrom` 3,
-`grow` [[plank 30, cutstone 20], [brick 40, beam 10]], `railRest` 600.
+## Villages
+Numbers are provisional and live in `neighbours` and `settings.trade` of `iso-config/game-rules/age*.json`: read
+them there (`jq .neighbours`). 14 villages, two for each age; an exchange that asks for size 2 needs a grown outpost.
+Villages of age 1 are written in `age2_hameau.json` (each age file is checked alone), with `age: 1`; their size 2
+exchanges with later goods are in `age3_bourg.json`.
 
 ## Rules for the helpers
 French game texts live in the config or the interface; code and comments in English, few comments, files under 280 lines. No old
 save is converted. Never touch `iso-saves/`, `.claude/`, `apps/demo-dungeon`, the creation mode. No git command that
 undoes. No browser, no long game. One or two named test files, run once. Report in 10 lines, no code.
 
-## State
-- [x] Engine: routes, exchanges, growth, rules, saves, mayor
-- [x] Ground: largest size, `outpostAt`, growth on the map, placement script
-- [x] Drawings: 6 new peoples
-- [x] Trains (engine)
-- [x] Panels: `outpostDialog.ts` (village), `tradeTab.ts` (trading post), same cards in `dealCards.ts`
-- [x] Report `rapport.html`, pictures in `images/`, full suite, commits
+## State (2026-12-31)
+Engine, ground, drawings of the 6 new peoples, trains and panels are done. Panels: `outpostDialog.ts` (village),
+`tradeTab.ts` (trading post), same cards in `dealCards.ts`. Report with pictures: `rapport.html`, `images/`.
 
 ## Notes
-- Villages of age 1 are written in `age2_hameau.json` (each age file is checked alone), with `age: 1`; exchanges of size 2 with later goods in `age3_bourg.json`.
 - A trip with little room under the limit pays in proportion.
-- `agent-tools/archive/seven-ages/modifier.ts` still writes the old `trade.keep` (never rerun, see rules-and-balance.md).
-- `panneaux.ts` pictures the two windows on a kept game (server of `browser-trials/serveur.ts` first). Its browser may hang on closing once the pictures are made: stop it.
-- "Il grandit, choisis" (Commerce / Métiers) is the older rank of a village, won by trust; the size paid in the window is another thing. Rank and crafts multiply what is received: 6 bread bring 56 stones in an old town, 14 at the start.
+- `settings.trade` has no `keep` any more: the minimum to keep is set per exchange (1 stack by default).
+- `agent-tools/mayor/outposts/windows.ts <port> <out folder> [village] [kept game]` pictures the two windows
+  (start `agent-tools/browser-trials/serveur.ts` first). Its browser may hang on closing once the pictures are
+  made: stop it.
+- "Il grandit, choisis" (Commerce / Métiers) is the older rank of a village, won by trust; the size paid in the
+  window is another thing. Rank and crafts multiply what is received: 6 bread bring 56 stones in an old town, 14
+  at the start.
 
 ## The mayor and the outposts (decisions, 2026-12-31)
-- One brain: `trade/advice.ts` and `cityMayor/chores/trade.ts` are deleted. The town helper ("aide") no longer trades; the full mayor does.
+- One brain: only the full mayor trades, not the town helper ("aide").
 - Place and distance are read from the map each time, not copied: a second copy could go stale.
 - An exchange is switched on by the lever only, and off at a review only when nothing asks for what it brings. A full or low stock is stopped by the limits of the engine: no open/shut loop.
 - What is given goes into the plan of posts, not into the figure to keep: it would raise that figure and block itself.
 - A price that waits for the very thing the outpost would bring rules it out.
 - `stats.traded` counts apart what villages give: it was counted as made here and made the workshops look faster than they are.
 - One train per line, sized by its wagons (two would meet on the one track). A new length: train given back (full refund), bought again.
-- Read `mayor.json` of the balance work: `playerChores.trade` and the job "trade" of "aide" are gone from the game.
+- The balance work must not bring back `playerChores.trade` or the job "trade" of "aide" in its `mayor.json`.
 - A reserve only holds the things of its ages. A line starts from a quarter that takes both sides of all running exchanges and holds some of what is given; with none, merchants stay. The engine loads nothing whose return has no room at the stop in town.
 - Checked by script on 4 saved towns (ages 5 to 7), with the real ground of the outposts: every line laid traded and unloaded at home; the train goes and comes back with the exchange. Some outposts find no way for a track.
 - For a round to confirm: outposts chosen at the right time, wagons not changing too often, the way to the village found on rough ground, thinking time.
 
 ## Rules of the user, 2026-12-31
 - Every outpost is on the map and stands on the land from the start, its age written after its name; a click or the key does nothing before that age.
-- An exchange never asks or gives a good of a later age than the village (`checkVillageAges`, rules/checks.ts). Three were replaced at about the same value: torch→wood, basket→stone, lamp→rope. The table above is the older one for these three.
+- An exchange never asks or gives a good of a later age than the village (`checkVillageAges`, rules/checks.ts).
 
 ## Left to do
-- Balance: every number above, and the rank that multiplies; the owner sends figures.
-- A train line to an outpost was checked by the engine tests only, never pictured in the page.
-- The mayor and the outposts: no game played with it yet. A round must confirm the points listed below.
-- `deno task test` stops on an old copy in `.claude/worktrees`: add `--ignore=.claude`. 13 older failures on 2026-12-31, none from here.
+- Balance: every number of the villages and of `settings.trade`, and the rank that multiplies; the owner sends figures.
+- A train line to an outpost was checked by the engine tests and scripts only, never pictured in the page.
+- A round of games must confirm the mayor points above.

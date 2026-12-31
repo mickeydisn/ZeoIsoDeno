@@ -1,6 +1,6 @@
 # Refonte ages
 
-Design tools of the seven-age rework; pages and data stay in `documents/refonte-ages/`. Some write `iso-config/game-rules/`: read [../../skills/refonte-ages.md](../../skills/refonte-ages.md) first.
+Design tools of the seven-age rework; pages and data stay in `documents/refonte-ages/`. Finished: the result is in `iso-config/game-rules/`. Do not run them again, they would overwrite newer work.
 
 | Path | Purpose | Command | State |
 |---|---|---|---|

@@ -42,8 +42,7 @@ Age 7 knowledge place, annexes, bonuses, harvest, mine and farm blocks; the rais
 - Growth: `libs/engine/generator/building/grow/` (`quarters/`); drawings: `libs/engine/generator/voxelBuilding/kits/`.
   `apps/building-config` shows quarters, outposts, dungeons; for `grow_*` quarters the graph settings only
   change the drawing (growth is in the research code).
-- Families of ages 1 to 6 drawn, age 7 wired; monuments of ages 1 to 6 drawn stage by stage (age 7 pad stages
-  exist in `research7Apart.ts`, not wired). Kit pages: `documents/refonte-ages/kits-age5.html` to `7`.
+- All ages are drawn and wired, except the age 7 monument pad stages (`research7Apart.ts`). Kit pages: `documents/refonte-ages/kits-age5.html` to `7`.
 - Wished, check before starting: quarters on uneven ground (whole levels; a 2-wide path keeps its halves level,
   may differ by 1 elsewhere; one level inside a building; total climb about 6; no stairs; parts may be done);
   player paths reaching into quarters; store groups per port, garden walking.
