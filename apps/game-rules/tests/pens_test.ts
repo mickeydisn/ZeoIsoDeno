@@ -22,10 +22,11 @@ Deno.test("pens: empty does nothing, four beasts give the normal pace, an old pe
 
 Deno.test("pens: a pair is bought, then paid for; a full pen takes no more", () => {
   const c = camp([at(1, "pen_goat", 0, 0)]);
+  const herd = def("pen_goat").herd!, total = (l: any[]) => l.reduce((n: number, x: any) => n + (x?.n ?? 0), 0);
   stockPen(c, 1, "buy");
   assertEquals(c.s.placed[0].heads, 2);
-  assert(c.s.inventory.slots.reduce((n: number, x: any) => n + (x?.n ?? 0), 0) === 20);
-  c.s.placed[0].heads = 6;
+  assertEquals(total(c.s.inventory.slots), 30 - total(herd.buy));
+  c.s.placed[0].heads = herd.max;
   let code = "";
   try { stockPen(c, 1, "buy"); } catch (e) { code = (e as Refusal).code; }
   assertEquals(code, "pen_full");
@@ -61,7 +62,7 @@ Deno.test("wolves: never early, a warning, then one beast unless the pen is guar
 Deno.test("pens: the player's action goes through the reducer", () => {
   const s = newGame(rules, { seed: 7, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   s.placed.push(at(90, "pen_goat", 1, 0) as any);
-  s.inventory.slots[0] = { id: "fiber", n: 20 };
+  def("pen_goat").herd!.buy.forEach((x, i) => s.inventory.slots[i] = { ...x });
   const { state, events } = reduce(s, { type: "stock", id: 90, how: "buy" }, rules);
   assert(events.some((e) => e.type === "beastsIn"));
   assertEquals(state.placed.at(-1)!.heads, 2);

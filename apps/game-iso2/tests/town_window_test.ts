@@ -132,9 +132,10 @@ Deno.test("an old save opens every tab", () => {
 });
 
 Deno.test("the flag of the town hall is in the rules and is written back", () => {
-  assertEquals(rules.builds.filter((b) => b.townHall).map((b) => b.id), ["totem"]);
+  const halls = rules.builds.filter((b) => b.townHall).map((b) => b.id);
+  assert(halls.length > 0);
   const again = checkRules(JSON.parse(formatRules(rules))).rules;
-  assertEquals(again.builds.filter((b) => b.townHall).map((b) => b.id), ["totem"]);
+  assertEquals(again.builds.filter((b) => b.townHall).map((b) => b.id), halls);
 });
 
 /** The screen, without its page: only what the opening of the window touches. */

@@ -91,10 +91,11 @@ Deno.test("a placed monument: what is paid counts, then the bag and the stocks n
   put(s, 3, depot, 100, { store: [{ id: "wood", n: 50 }] });
   bag(s, { wood: 1 });
   const g = ageGoal(s, rules)!;
-  assertEquals(g.monument.stage, { n: 2, of: 3, progress: 0.4, waiting: false });
-  // stages 1 and 2 are paid (8 and 12), then 1 in the bag and 5 near
-  assertEquals([item(s, "wood").have, item(s, "wood").far], [26, 50]);
-  assertEquals(item(s, "stone").have, 10);
+  const totem = rules.builds.find((b) => b.id === "totem")!, paid = (id: string) => totem.stages!.slice(0, 2).reduce((n, st) => n + (st.cost.find((c) => c.id === id)?.n ?? 0), 0);
+  assertEquals(g.monument.stage, { n: 2, of: totem.stages!.length, progress: 0.4, waiting: false });
+  // stages 1 and 2 are paid, then 1 in the bag and 5 near
+  assertEquals([item(s, "wood").have, item(s, "wood").far], [paid("wood") + 6, 50]);
+  assertEquals(item(s, "stone").have, paid("stone"));
 });
 
 Deno.test("nothing after the end", () => {

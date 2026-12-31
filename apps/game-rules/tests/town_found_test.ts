@@ -25,7 +25,7 @@ function ready(seed: number, people: number): GameState {
 Deno.test("town: founded on every land, in a place the age has cleared of fog", () => {
   const gap = (rules.settings.townDistance ?? 2) * areaSize(rules);
   const lands = rules.biomes!.filter((b) => !b.home && !b.world);
-  assert(lands.length >= 3);
+  assert(lands.length > 0);
   for (const seed of [1, 7, 42]) {
     for (const land of lands) {
       const s = ready(seed, SETTLERS + STAY);

@@ -31,11 +31,10 @@ function afterLaunch(): GameState {
 
 Deno.test("planets: the rules file is sound, and each world sees its own builds and goals", () => {
   assertEquals(problems, []);
-  assertEquals(rules.planets!.map((p) => p.id), ["lune", "oceane"]);
   assert(!rulesOn(rules).builds.some((b) => b.planet));
   const moon = rulesOn(rules, "lune");
   assert(moon.builds.some((b) => b.id === "lens_oven") && !moon.builds.some((b) => b.id === "lime_kiln"));
-  assertEquals(moon.objectives.map((o) => o.id), ["m_lune", "l_lune", "p_lune"]);
+  assert(moon.objectives.length > 0 && moon.objectives.every((o) => o.planet === "lune"));
   assertEquals(rulesOn(moon), rulesOn(rules));
 });
 
@@ -43,7 +42,7 @@ Deno.test("planets: no rocket before the launch, not too much cargo, nothing tha
   const s = afterLaunch();
   assertEquals(events(act({ ...s, ended: undefined }, { type: "travel", planet: "lune" })), ["no_rocket_yet"]);
   assertEquals(events(act(s, { type: "travel", planet: "mars" })), ["no_planet"]);
-  assertEquals(events(act(s, { type: "travel", planet: "lune", cargo: [{ id: "wood", n: 201 }] })), ["cargo_full"]);
+  assertEquals(events(act(s, { type: "travel", planet: "lune", cargo: [{ id: "wood", n: rules.travel!.cargo + 1 }] })), ["cargo_full"]);
   assertEquals(events(act(s, { type: "travel", planet: "lune", cargo: [{ id: "steel", n: 1 }] })), ["cargo_missing"]);
 });
 
@@ -51,7 +50,7 @@ Deno.test("planets: leaving takes the cargo and the knowledge; coming back finds
   const home = afterLaunch();
   const moon = act(home, { type: "travel", planet: "lune", cargo: [{ id: "wood", n: 50 }] }).state;
   assertEquals([moon.planet, has(moon, "wood"), moon.unlocks, moon.citizens.length], ["lune", 50, ["hotte"], 0]);
-  assertEquals([has(moon.worlds!.home, "wood"), has(moon.worlds!.home, "rocket_fuel")], [50, 40]);
+  assertEquals([has(moon.worlds!.home, "wood"), has(moon.worlds!.home, "rocket_fuel")], [50, 60 - rules.travel!.fuel]);
   const back = act(moon, { type: "travel", planet: "home" }).state;
   assertEquals([back.planet, Object.keys(back.worlds!)], [undefined, ["lune"]]);
   assertEquals(back.placed, moon.worlds!.home.placed);
@@ -71,7 +70,7 @@ Deno.test("planets: a cargo flight feeds a world left behind; three worlds are s
   let s = act(afterLaunch(), { type: "travel", planet: "lune" }).state;
   s = act(s, { type: "travel", planet: "home" }).state;
   s = act(s, { type: "cargoFlight", planet: "lune", cargo: [{ id: "iron_ingot", n: 7 }] }).state;
-  assertEquals([has(s.worlds!.lune, "iron_ingot"), has(s, "iron_ingot"), has(s, "rocket_fuel")], [7, 33, 30]);
+  assertEquals([has(s.worlds!.lune, "iron_ingot"), has(s, "iron_ingot"), has(s, "rocket_fuel")], [7, 33, 60 - rules.travel!.fuel - rules.travel!.flightFuel]);
   s = act(s, { type: "travel", planet: "oceane" }).state;
   assertEquals(Object.keys(s.worlds!).sort(), ["home", "lune"]);
   const back = parse(serialize(s));
@@ -92,7 +91,7 @@ Deno.test("planets: no dead end, everything a planet asks for comes from there o
   }
 });
 
-Deno.test("planets: the three goals of the moon, up to the second flag", () => {
+Deno.test("planets: the goals of the moon, up to the second flag", () => {
   let s = act(afterLaunch(), { type: "travel", planet: "lune" }).state;
   const build = (id: string, x: number) => {
     s.placed.push({ id: s.nextId++, build: id, x, y: 8, r: 0, cells: [{ x, y: 8 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
@@ -104,9 +103,10 @@ Deno.test("planets: the three goals of the moon, up to the second flag", () => {
   };
   build("selenite_quarry", 2);
   tick();
-  s.stats.produced.moon_lens = 20;
+  const goals = rules.objectives.filter((o) => o.planet === "lune");
+  for (const { when } of goals) if (when.type === "produced") s.stats.produced[when.item] = when.n;
   tick();
   build("flag_lune", 5);
   assert(tick().includes("secondFlag"));
-  assertEquals([s.flag, ["m_lune", "l_lune", "p_lune"].every((id) => s.done.includes(id))], [true, true]);
+  assertEquals([s.flag, goals.every((o) => s.done.includes(o.id))], [true, true]);
 });

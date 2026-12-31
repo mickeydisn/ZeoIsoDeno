@@ -187,7 +187,7 @@ Deno.test("sac : Ranger réunit les piles, les fabrications ont leur onglet, un 
   // les outils, les matières, le savoir
   const tab = (id: string) => tabOf(rules.recipes.find((r) => r.id === id)!, rules);
   assertEquals([tab("axe"), tab("rope"), tab("tablet")], ["tools", "matter", "know"]);
-  assertEquals(amountOf(rules, "wood", 35, "stack"), 20); // une pile
+  assertEquals(amountOf(rules, "wood", 35, "stack"), rules.items.find((i) => i.id === "wood")!.stack); // une pile
   assertEquals(amountOf(rules, "wood", 35, "all"), 35); // Maj : tout
   assertEquals(amountOf(rules, "wood", 6, "stack"), 6);
   // chaque objet a son texte « à quoi ça sert », les inconnus ont le texte commun

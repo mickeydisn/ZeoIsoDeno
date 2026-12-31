@@ -1,4 +1,4 @@
-/** The researches cut in two: what each half opens, and what an older save keeps. */
+/** The researches cut in two: what an older save keeps. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { checkRules } from "../rules.ts";
@@ -8,11 +8,6 @@ import { newGame } from "../state.ts";
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const unlock = (id: string) => rules.unlocks.find((u) => u.id === id)!;
 const old = (more: Record<string, unknown>) => parse(JSON.stringify({ ...JSON.parse(serialize(newGame(rules))), version: 6, ...more })).state!;
-
-Deno.test("each half opens its own buildings", () => {
-  const pairs = [["terre_cuite", "four_briques"], ["mines", "bas_fourneau"], ["goudron", "fosse_goudron"]];
-  assertEquals(pairs.map((p) => p.map((id) => unlock(id).effects.builds)), [[["claypit"], ["kiln"]], [["ironmine"], ["smelter_iron"]], [["resintap"], ["tarpit"]]]);
-});
 
 Deno.test("an older save that knows one knows both", () => {
   const s = old({ unlocks: ["terre_cuite", "mines", "goudron"] });

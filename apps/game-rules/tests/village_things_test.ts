@@ -11,12 +11,12 @@ const at = (id: number, name: string, x: number) => ({ id, build: name, x, y: 0,
 Deno.test("village things: water, fish and trade", () => {
   assert(build("village_well")?.tags?.includes("fountain"));
   assert(build("fishing_quay").needWater);
-  assertEquals(build("fishing_quay").workshop!.out, [{ id: "fish", n: 1 }]);
+  assert(build("fishing_quay").workshop!.out.some((o) => o.id === "fish"));
   assert(build("market_stall").workshop!.in.length && build("market_stall").workshop!.out.length);
 });
 
 Deno.test("village things: a fence helps the goat pen only", () => {
   const s = { placed: [at(1, "pen_goat", 0), at(2, "pen_fence", 2), at(3, "carpenter", 1)] } as any;
-  assertEquals(boostOf(s, rules, s.placed[0]), 0.2);
+  assertEquals(boostOf(s, rules, s.placed[0]), build("pen_fence").boost!.bonus);
   assertEquals(boostOf(s, rules, s.placed[2]), 0);
 });

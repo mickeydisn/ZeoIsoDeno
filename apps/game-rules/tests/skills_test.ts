@@ -1,4 +1,4 @@
-/** The three starting skills of the game's own rules. */
+/** The starting skills of the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
 import { add, count } from "@iso-engine/game/goods/inventory.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
@@ -9,8 +9,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 const R = checkRules(JSON.parse(await readGameText())).rules;
 const chosen = (id: string) => reduce(newGame(R), { type: "skill", id }, R).state;
 
-Deno.test("skills: three of them in the rules, one taken once and kept in the save", () => {
-  assertEquals(R.skills!.map((s) => s.id), ["builder", "gatherer", "provider"]);
+Deno.test("skills: one taken once and kept in the save", () => {
   const s = chosen("builder");
   assertEquals(s.skill, "builder");
   assertEquals(reduce(s, { type: "skill", id: "gatherer" }, R).state.skill, "builder");

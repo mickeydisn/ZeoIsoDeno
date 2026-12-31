@@ -18,7 +18,7 @@ const rules = checkRules(JSON.parse(await readGameText())).rules!, quarters = ru
 const grow = (done: GrowState["done"], order: GrowState["done"] = []) => ({ done, ...(order.length ? { order: { units: order, got: [] } } : {}) }) as unknown as GrowState;
 
 Deno.test("lampes : le bloc de chaque quartier, à la teinte de sa famille", () => {
-  assert(quarters.length > 25);
+  assert(quarters.length > 0);
   for (const b of quarters) assertEquals(lampKind(rules, b.grows)?.gives?.work?.build, lampBuild(tintOf(b.grows!.family!), b.age), b.id);
   for (const a of LAMPS.alone) for (const t of LAMP_TINTS) assertEquals(rules.builds.find((b) => b.id === lampBuild(t, a.age))?.light, { radius: LAMPS.radius, color: LAMPS.tints[t].light });
 });

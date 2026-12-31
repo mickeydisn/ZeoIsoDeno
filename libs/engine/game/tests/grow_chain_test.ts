@@ -171,9 +171,10 @@ Deno.test("grow_craft1: a table part takes its ticked recipes in turn", () => {
 Deno.test("grow_craft2: a level opens a bigger size; an older save counts as the level its size needs", () => {
   const v = village("grow_craft2", [{ kind: "worker", n: 1 }]);
   const yard = () => v.placed(v.yard);
-  assertEquals([growSize(v.s(), rules, yard())!.max, growSize(v.s(), rules, yard())!.next!.max], [16, 24]);
-  yard().grow!.done = [{ kind: "yard", n: 20 }];
-  assertEquals([growSize(v.s(), rules, yard())!.level, growSize(v.s(), rules, yard())!.max], [2, 24]);
+  const small = growSize(v.s(), rules, yard())!.max, larger = growSize(v.s(), rules, yard())!.next!.max;
+  assert(larger > small);
+  yard().grow!.done = [{ kind: "yard", n: small + 1 }];
+  assertEquals([growSize(v.s(), rules, yard())!.level, growSize(v.s(), rules, yard())!.max], [2, larger]);
 });
 
 Deno.test("grow_craft1: each product of a table part has its limit; the one at it is skipped", () => {

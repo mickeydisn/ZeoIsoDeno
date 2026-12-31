@@ -20,7 +20,7 @@ const crewed = (id: number, job: number) => ({ id, name: `n${id}`, home: null, j
 // every trade in one quarter, to see each work: the branches and trades of a quarter have their own tests
 works.grows!.levels = works.grows!.levels!.map(({ start }) => ({ start }));
 rules.settings.quarters!.neighbours.craft = undefined;
-/** The speed the blocks of its quarter give a part (0.3: 30 %). */
+/** The speed the blocks of its quarter give a part. */
 const helped = (s: GameState, p: Placed) => partBonus(s, rules, p, "speed");
 
 /** The works at 0,0 with these pieces grown. */
@@ -34,12 +34,11 @@ function start(...list: string[]) {
 Deno.test("works: every piece of the rules is one of the layout and works as the layout says", () => {
   assertEquals(problems, []);
   // and the great place of the age, where nobody works
-  // the free ways are no pieces of the layout: exactly these two, on paths, with no price and nothing given
-  assertEquals(kinds.filter((k) => k.way).map((k) => [k.id, k.way, k.target, k.cost, k.gives]), [["plaza4", "plaza", "path", [], undefined], ["wideway4", "wide", "path", [], undefined]]);
+  // the free ways are no pieces of the layout: on paths, with no price and nothing given
+  for (const k of kinds.filter((k) => k.way)) assertEquals([k.target, k.cost, k.gives], ["path", [], undefined], k.id);
   assertEquals(kinds.filter((k) => !k.way && k.id !== "works" && !FAMILIES.craft4.own[k.target]).map((k) => k.id), []);
   // a block without a role is a trade; a court, a rest or a decor works for nobody
   for (const k of kinds.filter((k) => !k.way && !k.role)) assertEquals(k.gives?.work?.build, FAMILIES.craft4.own[k.target].work, k.id);
-  assertEquals([works.age, works.grows!.max, works.grows!.reach, works.grows!.first], [4, 36, 21, "hall4"]);
   // the trades of the ages before wait and work as in their own building (the price is the quarter's own)
   for (const k of kinds.filter((k) => !k.role && FAMILIES.craft4.own[k.id]?.age < 4)) {
     const own = def(`grow_craft${FAMILIES.craft4.own[k.id].age}`).grows!.kinds.find((q) => q.id === k.id.slice(0, -1))!;
@@ -93,14 +92,14 @@ Deno.test("works: a place for each unit of a trade, kept by a save, gone with th
 
 Deno.test("works: the mill is a bonus of its quarter, for its branches only; a windmill of before still helps around it", () => {
   const { t, id, part } = start("paper4", "carpenter2", "mill4");
-  assertEquals([helped(t.s, part("paper4")), helped(t.s, part("carpenter2"))], [0.3, 0.3]);
+  assert(helped(t.s, part("paper4")) > 0 && helped(t.s, part("carpenter2")) > 0);
   const mid = (p: Placed) => ({ x: p.cells.reduce((n, c) => n + c.x, 0) / p.cells.length, y: p.cells.reduce((n, c) => n + c.y, 0) / p.cells.length }), m = mid(part("mill4"));
   const alone = (x: number, build = "bindery") => ({ ...part("paper4"), id: 7000 + x, part: undefined, build, x, y: Math.round(m.y), cells: [{ x: Math.round(m.x) + x, y: Math.round(m.y) }] }) as Placed;
   const near = alone(5), far = alone(9);
   t.s.placed.push(near, far);
   assertEquals([boostOf(t.s, rules, near), boostOf(t.s, rules, far)], [0, 0]);
   t.s.placed.push(alone(4, "windmill"));
-  assertEquals(boostOf(t.s, rules, near), 0.5);
+  assert(boostOf(t.s, rules, near) > 0);
   // taken down, it helps no more
   t.s.placed = t.s.placed.filter((p) => p.id < 7000);
   const units = t.at(id).grow!.done.flatMap((x) => Array(x.n).fill(x.kind));

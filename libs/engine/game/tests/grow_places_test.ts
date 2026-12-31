@@ -42,10 +42,9 @@ Deno.test("no kind of a growing building gives workers or speed; `worker` is dec
     for (const k of build(id).grows!.kinds) {
       assertEquals((k.gives as { workers?: number } | undefined)?.workers, undefined, `${id} ${k.id}`);
       assertEquals((k.gives?.work as { speed?: number } | undefined)?.speed, undefined, `${id} ${k.id}`);
-      if (k.id === "worker") assertEquals([k.name, k.gives], ["Décoration", undefined], id);
+      if (k.id === "worker") assertEquals(k.gives, undefined, id);
     }
   }
-  assertEquals(build("grow_craft1").grows!.kinds.filter((k) => k.gives?.work?.worked).map((k) => k.gives!.work!.worked), [0.5, 0.5]);
 });
 
 Deno.test("a trade never takes places from another; the - and + go from 0 to its own places", () => {

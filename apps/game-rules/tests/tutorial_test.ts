@@ -53,7 +53,7 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
         const source = rules!.harvest.find((h) => h.gives?.id === item)!;
         tree++;
         act({ type: "move", x: tree, y: 3 });
-        act({ type: "harvest", x: tree, y: 3, sheet: source.sheet ?? "", label: source.label ?? String(source.match ?? "") });
+        act({ type: "harvest", x: tree, y: 3, sheet: source.sheet ?? "", label: source.label ?? "" });
         wait(2);
       } else if (g.marks.some((m) => m.startsWith("[data-craft="))) {
         act({ type: "craft", recipe: g.marks.find((m) => m.startsWith("[data-craft="))!.slice(12, -1) });
@@ -126,7 +126,7 @@ Deno.test("tutorial: walk, then wood, one step at a time", () => {
 Deno.test("tutorial: a building goes from gathering to the menu, the place, the site", () => {
   const s = fresh({ done: until("slab") });
   assertEquals([guide(s, rules!, 9, null)!.text, guide(s, rules!, 9, null)!.item], ["tuto_gather", "stone"]);
-  const rich = { ...s, inventory: bag({ stone: 9 }) };
+  const rich = { ...s, inventory: bag(Object.fromEntries(rules!.builds.find((b) => b.id === "slab")!.cost.map((c) => [c.id, c.n]))) };
   assertEquals(guide(rich, rules!, 9, null)!.marks, ["[data-build=slab]"]);
   assertEquals(guide(rich, rules!, 9, "slab")!.text, "tuto_slab_where");
   const placed = [{ id: 7, build: "slab", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 0, built: false, store: [], input: [], worker: null, supply: null }];
@@ -136,7 +136,8 @@ Deno.test("tutorial: a building goes from gathering to the menu, the place, the 
 Deno.test("tutorial: the ropes of the harvest camp are asked by their fibres, then made", () => {
   const s = fresh({ done: until("harvest"), inventory: bag({ wood: 20 }) });
   assertEquals(guide(s, rules!, 9, null)!.item, "fiber");
-  assertEquals(guide({ ...s, inventory: bag({ wood: 20, fiber: 3 }) }, rules!, 9, null)!.text, "tuto_make");
+  const enough = Object.fromEntries(rules!.recipes.find((r) => r.out.id === "rope")!.in.map((x) => [x.id, x.n]));
+  assertEquals(guide({ ...s, inventory: bag({ wood: 20, ...enough }) }, rules!, 9, null)!.text, "tuto_make");
 });
 
 Deno.test("tutorial: a building that stands is not asked again while its quest waits", () => {

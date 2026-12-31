@@ -7,10 +7,11 @@ import type { Placed } from "../../../libs/engine/game/types.ts";
 import { amountOf, FAR, gripOf, isDrag, move, SLOP } from "../../../libs/web/gameUi/windows/moveGoods.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
+const stack = rules.items.find((i) => i.id === "wood")!.stack;
 
 Deno.test("a stack, all with Shift, one with the right button; under six pixels a press stays a click", () => {
   assertEquals([gripOf(false, false), gripOf(true, false), gripOf(true, true)], ["stack", "all", "one"]);
-  assertEquals((["stack", "all", "one"] as const).map((g) => amountOf(rules, "wood", 35, g)), [20, 35, 1]);
+  assertEquals((["stack", "all", "one"] as const).map((g) => amountOf(rules, "wood", 35, g)), [Math.min(stack, 35), 35, 1]);
   assertEquals(amountOf(rules, "wood", 0, "one"), 0);
   assert(!isDrag({ x: 0, y: 0 }, { x: SLOP, y: 0 }) && isDrag({ x: 0, y: 0 }, { x: SLOP, y: 1 }));
 });
@@ -24,7 +25,7 @@ Deno.test("a release moves what is held to a building that takes it, else says w
   const on = { take: (...a: unknown[]) => sent.push(["take", ...a]), deposit: (...a: unknown[]) => sent.push(["deposit", ...a]) };
   assertEquals(move(s, rules, on, "bag", [7], "wood", "stack"), "");
   assertEquals(move(s, rules, on, 7, "bag", "wood", "all"), "");
-  assertEquals(sent, [["deposit", 7, "wood", 20], ["take", 7, "wood", 5]]);
+  assertEquals(sent, [["deposit", 7, "wood", Math.min(stack, 30)], ["take", 7, "wood", 5]]);
   assert(move(s, rules, on, 7, [7], "wood", "one"), "from a building to a building");
   s.player = { ...s.player!, x: 500 };
   assertEquals(move(s, rules, on, "bag", [7], "wood", "stack"), FAR);

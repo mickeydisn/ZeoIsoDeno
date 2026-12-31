@@ -127,7 +127,7 @@ Deno.test("a depot of age 1 offers items of age 1 only and has no line of carrie
   assert(offered.length > 0);
   assert(offered.every((id) => itemAge(rules, id) === 1));
   const body = box(reserveTab(view(s, p, def)));
-  assert(hover(body).includes("Âge 1 : 0 / 180 pièces, 180 libres"), hover(body));
+  assert(/Âge 1 : 0 \/ (\d+) pièces, \1 libres/.test(hover(body)), hover(body));
   assert(!body.textContent.includes("Porteurs :"));
 });
 
@@ -135,28 +135,33 @@ Deno.test("places of age N hold things of age N only; what is misplaced stays, a
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   const g = rules.builds.find((b) => b.id === "grow_store2")!;
-  // the base places of age 2 (300) and one unit of age 1 (120)
+  // the base places of age 2 and one unit of age 1
   const p: Placed = { id: 7, build: g.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { done: [{ kind: "stock", n: 1 }] } as Placed["grow"] };
   s.placed.push(p);
-  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "steel")], [120, 300, 0]);
-  p.store = [{ id: "wood", n: 110 }, { id: "plank", n: 290 }];
+  const [unit, base] = [roomFor(rules, p, "wood"), roomFor(rules, p, "plank")];
+  assert(unit > 10 && base > 10);
+  assertEquals(roomFor(rules, p, "steel"), 0);
+  p.store = [{ id: "wood", n: unit - 10 }, { id: "plank", n: base - 10 }];
   assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "stone"), roomFor(rules, p, "cutstone")], [10, 10, 10]);
-  assertEquals(overAge(rules, p, { plank: 6 }), { age: 2, total: 5 });
-  assertEquals(overAge(rules, p, { plank: 5, wood: 2 }), null);
-  assertEquals(overAge(rules, p, { plank: 5, wood: 3 }), { age: 1, total: 2 });
   // the unit's places are for its list, whatever the age; the base ones for their age
-  assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }).map((x) => [!!x.accepts, x.age, x.used, x.total]), [[true, Infinity, 2, 2], [false, 2, 1, 5]]);
+  const sorts = stackSorts(rules, { ...p, conf: { stacks: { wood: 1, plank: 1 } } });
+  assertEquals(sorts.map((x) => [!!x.accepts, x.age, x.used]), [[true, Infinity, 1], [false, 2, 1]]);
+  const [own, plain] = sorts.map((x) => x.total);
+  assertEquals(overAge(rules, p, { plank: plain + 1 }), { age: 2, total: plain });
+  assertEquals(overAge(rules, p, { plank: plain, wood: own }), null);
+  assertEquals(overAge(rules, p, { plank: plain, wood: own + 1 }), { age: 1, total: own });
   const draw = () => {
     const e = box(reserveTab(view(s, p, g)));
     return `${hover(e)} ${e.textContent}`;
   };
-  assert(draw().includes("Tas couverts : 110 / 120 pièces, 10 libres") && draw().includes("290 / 300 pièces, 10 libres"), draw());
+  assert(draw().includes(`Tas couverts : ${unit - 10} / ${unit} pièces, 10 libres`) && draw().includes(`${base - 10} / ${base} pièces, 10 libres`), draw());
   // a save of before: wood in a storage with no place of age 1
   p.grow!.done = [{ kind: "granary", n: 1 }];
-  assertEquals(misplaced(rules, p), [{ id: "wood", n: 110 }]);
-  // 300 places for bread, but the misplaced wood lies on them: 600 places in all, 400 taken
-  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "bread")], [0, 10, 200]);
-  assert(draw().includes("à ranger ailleurs : Bois (110)"), draw());
+  assertEquals(misplaced(rules, p), [{ id: "wood", n: unit - 10 }]);
+  // the misplaced wood lies on places that bread could use
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank")], [0, 10]);
+  assert(roomFor(rules, p, "bread") > 0);
+  assert(draw().includes(`à ranger ailleurs : Bois (${unit - 10})`), draw());
 });
 
 Deno.test("a refusal says why: no place of that age and what to build, or the places of that age are full", () => {
@@ -166,7 +171,7 @@ Deno.test("a refusal says why: no place of that age and what to build, or the pl
   // a town with the first depot only: the storage whose list has the item is said
   assertEquals(said([store("grow_store1", [])], "plank"), ["store_no_kind", "Réserve (Les greniers)"]);
   assertEquals(said([store("grow_store2", [])], "wood"), ["store_no_kind", "Tas couverts (Les greniers)"]);
-  assertEquals(said([store("grow_store2", [{ id: "wood", n: 120 }], [{ kind: "stock", n: 1 }])], "wood"), ["store_kind_full", "Tas couverts (Les greniers)"]);
+  assertEquals(said([store("grow_store2", [{ id: "wood", n: roomFor(rules, store("grow_store2", [], [{ kind: "stock", n: 1 }]), "wood") }], [{ kind: "stock", n: 1 }])], "wood"), ["store_kind_full", "Tas couverts (Les greniers)"]);
   assertEquals(said([store("grow_store2", [])], "plank"), null);
   // an item on no list: the places are told by its age
   assertEquals(said([store("grow_store2", [])], "torch")?.[0], "store_no_age");

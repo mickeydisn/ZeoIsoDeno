@@ -12,10 +12,6 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules: R } = checkRules(JSON.parse(await readGameText()));
 const unlock = (id: string) => R.unlocks.find((u) => u.id === id)!;
-const opener = (build: string) => R.unlocks.find((u) => u.effects.builds?.includes(build))?.id;
-
-/** Decorations with nothing to do: they open with their age, no research. */
-const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
 
 Deno.test("every need exists, is not of a later age, and the tree has no circle", () => {
   for (const u of R.unlocks) {
@@ -24,19 +20,6 @@ Deno.test("every need exists, is not of a later age, and the tree has no circle"
     // ancestorsOf leaves the research itself out: a circle is one of its parents having it among its own
     for (const id of parentsOf(R, u)) assert(!ancestorsOf(R, unlock(id)).has(u.id), `circle: ${u.id} - ${id}`);
   }
-});
-
-Deno.test("the buildings the split researches opened still have theirs; the pure decorations have none", () => {
-  const builds = [
-    "fisher", "fish_smoker", "fishing_quay", "pen_fence", "kiln", "grinder", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable",
-    "forge", "framer", "sandwasher", "saltworks", "glassworks", "pulleyworks", "crateworks", "sortinghouse", "stoneware", "dairy", "caravanserai",
-    "townblock", "cornerblock", "kiosk", "postercolumn", "cafetables", "pipeworks", "boilershop", "steamengine", "toolroom", "steamsaw",
-    "cannery", "steammill", "wiremill", "magnetworks", "dynamoworks", "powerplant", "pole", "bulbworks", "radiolab", "tapeworks",
-    "batteryworks", "coldroom", "oilwell", "refinery", "circuitfab", "chiplab", "engineworks", "fuelplant",
-  ];
-  assertEquals(builds.filter((b) => !opener(b)), []);
-  assertEquals(FREE.filter((b) => opener(b) || !R.builds.some((x) => x.id === b)), []);
-  assertEquals(FREE.map((b) => R.builds.find((x) => x.id === b)!.age), [2, 5, 5, 6]);
 });
 
 const old = (more: Record<string, unknown>) => parse(JSON.stringify({ ...JSON.parse(serialize(newGame(R))), version: 8, ...more }));

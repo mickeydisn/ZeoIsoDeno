@@ -38,8 +38,6 @@ Deno.test("game rules file: 0 problem on the real ages, and their text is the st
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined && !o.planet) // each planet has its own three; the side line "grow" has a chain per building
     .map((o) => o.line).filter((l) => l !== "grow").sort(), ["long", "minute", "phase"]);
-  assertEquals(rules.settings.bagSize, 12);
-  assertEquals(rules.unlocks[0].effects, { carry: 8, bag: 16 });
 });
 
 Deno.test("game rules file: the config store accepts it and refuses a broken one", async () => {

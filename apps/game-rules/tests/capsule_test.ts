@@ -31,7 +31,7 @@ Deno.test("capsule : la fouiller donne les pièces et la fait disparaître ; on 
   assertEquals(s.placed.length, 1);
   s = reduce(s, { type: "work", id, dt: 5 }, R).state;
   assertEquals(s.placed.length, 0);
-  assertEquals([count(s.inventory, "nail"), count(s.inventory, "rope"), count(s.inventory, "torch"), count(s.inventory, "bread")], [4, 2, 2, 3]);
+  for (const g of R.builds.find((b) => b.id === "capsule")!.salvage!) assertEquals(count(s.inventory, g.id), g.n, g.id);
   assert(holds({ type: "salvaged", build: "capsule" }, s, R));
 });
 
