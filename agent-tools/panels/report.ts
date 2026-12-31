@@ -6,7 +6,6 @@ import { HERE, type Panel } from "./catalog.ts";
 import { APART, type Code, KIT, type PanelCode } from "./code.ts";
 import { type Alert, KINDS } from "./alerts.ts";
 import type { Result, Survey } from "./shoot.ts";
-import { readReview, uxNote, uxSection } from "./uxReview.ts";
 
 export interface Audit {
   panels: Panel[];
@@ -25,7 +24,7 @@ const link = (f: string) => `<a href="../../../${esc(f)}">${esc(short(f))}</a>`;
 const slug = (s: string) => s.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase();
 const n = (x: number) => x.toLocaleString("fr-FR");
 
-function card(a: Audit, p: Panel, note: string): string {
+function card(a: Audit, p: Panel): string {
   const c = a.per.get(p.id)!, r = a.results[p.id], mine = a.alerts.filter((x) => x.panel === p.id);
   const why = p.why ?? (r?.failed ? `Ne s'ouvre pas : ${r.failed}` : !r ? "Pas encore photographié." : "");
   const shots = (r?.pictures ?? []).map((s) =>
@@ -36,7 +35,6 @@ function card(a: Audit, p: Panel, note: string): string {
 <h3>${esc(p.name)} ${kinds.length ? `<span class="badge">${mine.length}</span>` : ""}</h3>
 <p>${esc(p.use)}</p><p class="how"><b>Ouvrir :</b> ${esc(p.how)} <span class="age">dès l'âge ${esc(p.age)}</span></p>
 ${why ? `<p class="none">Pas de capture. ${esc(why)}</p>` : pics}
-${note}
 <details><summary>Code : ${c.files.length} fichiers, ${n(c.lines)} lignes</summary>
 <ul>${c.files.map((f) => `<li>${link(f)} <small>${a.code.ui.get(f)!.lines}</small></li>`).join("")}</ul>
 <p><b>Pièces du kit :</b> ${c.kit.map(esc).join(", ") || "aucune"}</p>
@@ -79,14 +77,12 @@ export async function page(a: Audit): Promise<string> {
     const rows = list.map((x) => `<li>${x.panel ? `<a href="#p-${x.panel}">${esc(a.panels.find((p) => p.id === x.panel)!.name)}</a> : ` : ""}${esc(x.text)}</li>`);
     return `<details id="a-${k}"><summary>${esc(KINDS[k])} <span class="badge">${list.length}</span></summary><ul>${rows.join("")}</ul></details>`;
   });
-  const review = await readReview();
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audit des panneaux du jeu</title><style>${await Deno.readTextFile(`${HERE}page.css`)}</style></head><body>
 <header><h1>Les panneaux du jeu</h1><p>Audit automatique${a.date ? `, captures du ${esc(a.date)}` : ""}. Refaire : <code>deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts</code></p></header>
-<nav>${review ? `<a href="#ux">Avis UI/UX</a>` : ""}<a href="#chiffres">Chiffres</a><a href="#code">Code</a><a href="#alertes">Alertes</a>${families.map((f) => `<a href="#f-${slug(f)}">${esc(f)}</a>`).join("")}</nav>
+<nav><a href="#chiffres">Chiffres</a><a href="#code">Code</a><a href="#alertes">Alertes</a>${families.map((f) => `<a href="#f-${slug(f)}">${esc(f)}</a>`).join("")}</nav>
 <main>
-${await uxSection(review, a.panels)}
 <section id="chiffres"><h2>En chiffres</h2><div class="figures">${figures.map(([v, t]) => `<div><b>${n(v as number)}</b>${esc(t)}</div>`).join("")}</div></section>
 <section id="code"><h2>Structure du code</h2>${codeMap(a)}</section>
 <section id="alertes"><h2>Alertes</h2>${general.join("") || "<p>Aucune.</p>"}</section>
@@ -94,6 +90,6 @@ ${await uxSection(review, a.panels)}
 <select id="fam"><option value="">Toutes les familles</option>${families.map((f) => `<option value="${slug(f)}">${esc(f)}</option>`).join("")}</select>
 <select id="kind"><option value="">Avec ou sans alerte</option><option value="*">Avec une alerte</option>${kinds.filter(({ list }) => list.some((x) => x.panel)).map(({ k }) => `<option value="${k}">${esc(KINDS[k])}</option>`).join("")}</select>
 <span id="count"></span></div>
-${families.map((f) => `<section class="family" id="f-${slug(f)}"><h2>${esc(f)}</h2><div class="cards">${a.panels.filter((p) => p.family === f).map((p) => card(a, p, uxNote(review, p.id))).join("")}</div></section>`).join("")}
+${families.map((f) => `<section class="family" id="f-${slug(f)}"><h2>${esc(f)}</h2><div class="cards">${a.panels.filter((p) => p.family === f).map((p) => card(a, p)).join("")}</div></section>`).join("")}
 </main><script>${await Deno.readTextFile(`${HERE}page.js`)}</script></body></html>`;
 }

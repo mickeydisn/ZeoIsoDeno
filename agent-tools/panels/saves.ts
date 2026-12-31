@@ -6,6 +6,14 @@ import { join } from "jsr:@std/path@1";
 import { ROOT } from "./catalog.ts";
 
 const DIR = "agent-tools/mayor/games/frozen";
+
+/** The folder of the kept games: here, else in the main checkout when this one is a worktree (they are not in Git). */
+async function folder(): Promise<string> {
+  const here = join(ROOT, DIR);
+  if (await Deno.stat(here).then(() => true, () => false)) return here;
+  const git = await new Deno.Command("git", { args: ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd: ROOT }).output();
+  return join(new TextDecoder().decode(git.stdout).trim(), "..", DIR);
+}
 /** Preferred game of each page; any other of the same age does when it is gone. */
 const WANTED: Record<string, { age: number; names: string[] }> = {
   a5: { age: 5, names: ["g8-montagne", "g4-montagne"] },
@@ -15,7 +23,7 @@ const WANTED: Record<string, { age: number; names: string[] }> = {
 const unzip = async (path: string) => new Response((await Deno.open(path)).readable.pipeThrough(new DecompressionStream("gzip"))).json();
 
 export async function keptGame(page: string): Promise<string> {
-  const { age, names } = WANTED[page], dir = join(ROOT, DIR);
+  const { age, names } = WANTED[page], dir = await folder();
   for (const n of names) {
     const path = `${dir}/${n}.json.gz`;
     if (await Deno.stat(path).then(() => true, () => false)) return path;
