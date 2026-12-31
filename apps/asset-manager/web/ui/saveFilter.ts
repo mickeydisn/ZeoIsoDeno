@@ -128,7 +128,7 @@ export class SaveFilterView {
         game = await rulesOfGame();
         const read = iso2AssetCounts((content as Iso2Content).save, game.rules);
         used = matchAssets(read.counts, groups, read.optional, read.kinds);
-        note = "Counted: buildings and sites, ways as on flat ground, belts and canals (every piece of their kind), people and pen animals. Not counted: the map's nature and towns, goods, vehicles, bridges.";
+        note = "Counted: buildings and sites, ways as on flat ground, belts (every piece of their kind), people and pen animals. Not counted: the map's nature and towns, goods, vehicles, bridges.";
       }
       for (const [label, n] of used.missing) ask(label, `placed on the map ×${n}`);
       // the map's biomes and the rules are read in any case: what they name and no sheet draws is told

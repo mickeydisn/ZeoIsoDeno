@@ -18,11 +18,6 @@
   "images": [
     {
       "row": 0,
-      "label": "water_flow",
-      "frames": 4
-    },
-    {
-      "row": 8,
       "label": "water_foam",
       "frames": 4
     }

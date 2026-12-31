@@ -52,9 +52,8 @@ Deno.test("on a real map no rock forbids a tile, and each cause is told apart", 
   for (let x = -60; x < 60; x++) for (let y = -60; y < 60; y++) if (land.plantAt(x, y)?.sheet === "VoxRock") rocks++, assertEquals(ground.kept!(x, y), false);
   assertEquals(rocks > 0, true);
   s.paths["-2,2"] = "earth" as never;
-  s.canals = { "-3,3": 0 };
   s.player = { ...s.player!, x: -3.5, y: -3.5 };
   s.placed.push({ ...s.placed[0], id: 9, build: "depot", grow: undefined, cells: [{ x: -4, y: 4 }] });
   const why = growCauses(s, rules, { water: (x, y) => x === -5 && y === 0, level: (x, y) => x === -6 && y === 0 ? 9 : 0, kept: (x, y) => x === -7 && y === 0 }, 1);
-  assertEquals(["-2,2", "-3,3", "-4,-4", "-4,4", "-5,0", "-6,0", "-7,0", "-1,0"].map((k) => why.get(k)), [["path"], ["canal"], ["player"], ["building"], ["water"], ["steep"], ["village"], undefined]);
+  assertEquals(["-2,2", "-4,-4", "-4,4", "-5,0", "-6,0", "-7,0", "-1,0"].map((k) => why.get(k)), [["path"], ["player"], ["building"], ["water"], ["steep"], ["village"], undefined]);
 });

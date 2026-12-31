@@ -13,7 +13,7 @@ function insert(objectives: ObjectiveDef[], { after, ...quest }: IsoQuest): Obje
 const land = (rules: Rules): Rules => {
   const transport = rules.settings.townTransport === true;
   const base = shorterGame(withHandHelp(livelyRules(rules)));
-  // high bridges, canals and the water quests: iso-config/game-rules, `settings.isoGame`
+  // high bridges and the quests of this game: iso-config/game-rules, `settings.isoGame`
   const { isoGame, ...settings } = withHandHelp(livelyRules(rules)).settings;
   const { quests = [], ...works } = isoGame ?? {};
   return { ...base, objectives: quests.reduce(insert, rules.objectives), unlocks: transport ? base.unlocks : base.unlocks.filter((u) => !u.effects.towns), planets: withLandings(rules).planets, settings: { ...settings, ...works } };

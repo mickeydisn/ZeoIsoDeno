@@ -76,7 +76,7 @@ function consumers(rules: Rules): Set<string> {
   (rules.townLevels ?? []).forEach((l) => use(l.wants));
   (rules.links ?? []).forEach((l) => use(l.cost));
   (rules.levelCosts ?? []).forEach((l) => Object.values(l).forEach((v) => Array.isArray(v) && use(v as Stack[])));
-  use(rules.launch?.needs, rules.settings.highBridge?.cost, rules.settings.canal?.cost, rules.settings.canal?.deep);
+  use(rules.launch?.needs, rules.settings.highBridge?.cost);
   (rules.parts ?? []).forEach((p) => (one(p.fixed), one(p.item)));
   one(rules.travel?.item);
   (rules.settings.foods ?? []).forEach(one);

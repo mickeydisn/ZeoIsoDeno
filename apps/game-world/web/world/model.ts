@@ -52,7 +52,7 @@ export interface Entity {
   links: Link[];
 }
 
-/** One tile of road, belt, rail, canal or bridge. */
+/** One tile of road, belt, rail or bridge. */
 export interface Way {
   type: string;
   color: string;

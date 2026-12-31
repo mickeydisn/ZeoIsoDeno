@@ -52,7 +52,7 @@ function between(a: Point, b: Point): Point[] {
 }
 
 export class GroundHand {
-  /** The tool in hand; null: the hand lays paths or canals. */
+  /** The tool in hand; null: the hand lays paths. */
   tool: GroundTool | null = null;
   coat = 3;
   /** The size asked for: the brush takes the widest one known up to it. */

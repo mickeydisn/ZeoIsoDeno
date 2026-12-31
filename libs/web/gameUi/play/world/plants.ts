@@ -59,8 +59,8 @@ export class PlantKeeper {
 
   /** The plants under the buildings and the paths are hidden, and come back when these go. A long look goes on in the next frames (`go`). */
   syncCovered(s: GameState): void {
-    // nothing built, dug nor paved since the last look (these lists are replaced, never changed in place)
-    const now = [s.paths, s.canals, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells])], at = performance.now();
+    // nothing built nor paved since the last look (these lists are replaced, never changed in place)
+    const now = [s.paths, s.towns?.length, ...s.placed.flatMap((p) => [p.id, p.cells])], at = performance.now();
     if (at - this.lookedAt < LOOK_AGAIN && now.length === this.seen.length && now.every((v, i) => v === this.seen[i])) return;
     this.seen = now, this.lookedAt = at;
     this.looking = this.look(s);
@@ -75,7 +75,7 @@ export class PlantKeeper {
 
   /** Stops now and then. What it hides and shows is done at its end, all at once. */
   private *look(s: GameState): Generator<void> {
-    const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
+    const { land, draw } = this.scene, want = new Set(Object.keys(s.paths));
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
     yield;
     // asked with the hidden ones: one hidden here must be found again, or it comes and goes at every look

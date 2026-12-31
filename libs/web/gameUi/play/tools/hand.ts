@@ -12,10 +12,9 @@ import type { Action, BuildConf, Placed, Point, Rules } from "@iso-engine/game/t
 import { hasSettings, pasteSet } from "../../build/copyConf.ts";
 import { afterPlace, type Help } from "../../build/extend.ts";
 import type { GameSession } from "../../games/session.ts";
-import { lineTiles } from "../../paths/trails.ts";
 import { earthBack, History, type LaidLine, type Piece } from "../../paths/undo.ts";
 import { hovered, type HudView, type PlayContext } from "../context.ts";
-import { tilesAround, tilesOf } from "./tiles.ts";
+import { tilesAround } from "./tiles.ts";
 import type { Tips } from "../screen/tips.ts";
 
 const GOLD = 0xffd36b;
@@ -24,33 +23,25 @@ const CONFIRM_MS = 8000;
 /** What the mouse does, when it does not harvest: place a building, or draw paths. */
 export type Tool = { kind: "build"; id: string; model: string; move?: number } | { kind: "path" };
 
-/** A held click that places several buildings: they count as one gesture to undo. */
-interface Series {
-  pieces: Piece[];
-  last: Point;
-  one: boolean;
-  keep: boolean;
-  moved: boolean;
-}
-
 export class Hand {
   tool: Tool | null = null;
   turn = 0;
   why = "";
   /** The quick bar of the world being played. */
-  /** "En ligne" pressed: the hand stays full, and a drag lays any building side by side, a path straight. */
-  row = false;
+  /** "Tout droit" pressed: a path or a rail is drawn straight. */
+  straight = false;
   /** "Copier" pressed: the next building or path clicked goes in the hand. */
   copying = false;
   readonly history = new History((a) => this.play.session?.dispatch(a) ?? []);
   /** "The same one next to it" (extend.ts). */
   readonly extending: Help = { from: null };
-  /** The paths that joined the pieces of the gesture to the village, undone after it (extend.ts). */
+  /** The path that joined the piece placed to the village, undone after it (extend.ts). */
   private joined: LaidLine[] = [];
   /** The free place shown when the one under the mouse is taken. */
   private beside: PlaceAction | null = null;
   private note = "";
-  private series: Series | null = null;
+  /** The building placed by the button still held down; `keep`: the hand stays full. */
+  private placed: { piece: Piece; keep: boolean } | null = null;
   private ghostKey = "";
   private quarter: QuarterId | null = null;
   /** The monument clicked once to be taken down. */
@@ -69,7 +60,7 @@ export class Hand {
     const { scene, route, rules } = this.play;
     this.tool = t;
     this.copying = false;
-    if (!t) this.row = false;
+    if (!t) this.straight = false;
     this.extending.from = null;
     route.cancel();
     this.ghostKey = "";
@@ -174,10 +165,8 @@ export class Hand {
     if (button === 2) return this.set(null);
     if (this.tool.kind === "build" && this.tool.move !== undefined) return this.move(this.tool.move);
     const beside = this.beside, a = beside ?? this.placing(), piece = a?.type === "place" ? this.place(a) : null;
-    // set beside the mouse: no row starts from there
-    if (!a || !piece || beside || this.tool?.kind !== "build") return;
-    const { w, h } = scene.models.size(this.tool.model);
-    this.series = { pieces: [piece], last: a.cells![0], one: w === 1 && h === 1, keep: keep || this.row, moved: false };
+    // one set beside the mouse, on the free place shown, leaves the hand full
+    if (piece && !beside && this.tool?.kind === "build") this.placed = { piece, keep };
   }
 
   private move(id: number): void {
@@ -191,14 +180,14 @@ export class Hand {
     this.set(null);
   }
 
-  /** The button is let go: all that was placed is one gesture to undo; the hand empties unless Shift was held or a row was drawn. */
+  /** The button is let go: the building and the path that joins it are undone together; the hand empties unless Shift was held. */
   release(): void {
-    const s = this.series;
-    if (!s) return;
-    this.series = null;
-    this.history.record({ kind: "made", pieces: s.pieces });
+    const placed = this.placed;
+    if (!placed) return;
+    this.placed = null;
+    this.history.record({ kind: "made", pieces: [placed.piece] });
     for (const line of this.joined.splice(0)) this.history.record({ kind: "made", pieces: [], line });
-    if (!s.keep && !s.moved) this.set(null);
+    if (!placed.keep) this.set(null);
   }
 
   takeBack(p: Placed): void {
@@ -252,48 +241,18 @@ export class Hand {
     return this.play.laying.facing(cells, (x, y) => !!paths[tileKey(x, y)], model === "immeuble_coin") ?? this.turn;
   }
 
-  /** Homes and street things: a held click dragged along sets them side by side. */
-  private layRow(rules: Rules, sr: Series, t: { id: string; model: string }): void {
-    const role = rules.builds.find((b) => b.id === t.id)?.role, here = this.placing();
-    if (here?.type !== "place" || (role !== "house" && role !== "decor" && !this.row)) return;
-    const { models } = this.play.scene, { w, h } = models.size(t.model), from = sr.pieces[sr.pieces.length - 1];
-    for (const c of this.play.laying.rowPlaces(from, here, w, h)) {
-      const cells = tilesOf(models, t.model, c);
-      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turnFor(t.model, cells, this.livedIn(rules, t)), cells });
-      if (!piece) return; // taken, or nothing left to pay with: the refusal says which
-      sr.pieces.push(piece);
-      sr.moved = true;
-    }
-  }
-
-  /** Small things of one tile: each tile between the last one and the mouse gets one. */
-  private layLine(sr: Series, t: { id: string }, tile: Point): void {
-    if (tile.x === sr.last.x && tile.y === sr.last.y) return;
-    for (const c of lineTiles(sr.last, tile).slice(1)) {
-      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turn, cells: [c] });
-      if (piece) sr.pieces.push(piece);
-    }
-    sr.last = tile;
-    sr.moved = true;
-  }
-
   // ---------- each frame ----------
 
   update(rules: Rules, s: GameSession): void {
     const t = this.tool!, { aim, route, scene } = this.play, { x: mx, y: my } = this.play.pointer, hud = this.hud;
     if (t.kind === "path") return route.update(rules, s, hud, aim.tile, mx, my);
-    const sr = this.series;
-    if (sr && aim.tile) {
-      if (sr.one) this.layLine(sr, t, aim.tile);
-      else this.layRow(rules, sr, t);
-    }
     const a = this.placing();
     if (!a) {
       scene.draw.ghost(null);
       return hud.tip(null);
     }
     // the rules are asked again when the ghost moves, or the bag or the player's place changes
-    const key = JSON.stringify([a, !!sr, s.state.inventory, s.state.placed.length, Math.round((s.state.player?.x ?? 0) * 2), Math.round((s.state.player?.y ?? 0) * 2)]);
+    const key = JSON.stringify([a, !!this.placed, s.state.inventory, s.state.placed.length, Math.round((s.state.player?.x ?? 0) * 2), Math.round((s.state.player?.y ?? 0) * 2)]);
     if (key !== this.ghostKey) {
       this.ghostKey = key;
       this.ask(rules, s, a, t);
@@ -305,8 +264,8 @@ export class Hand {
   private ask(rules: Rules, s: GameSession, a: PlaceAction | Extract<Action, { type: "moveMonument" }>, t: { id: string; model: string }): void {
     const { view, scene } = this.play;
     const no = refusalOf(s.state, a, rules, view);
-    // the ground says no: the ghost goes to the nearest free place, and a click builds there (not while a row is dragged)
-    this.beside = a.type === "place" && !this.series && no && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, view) : null;
+    // the ground says no: the ghost goes to the nearest free place, and a click builds there (not while the button is held)
+    this.beside = a.type === "place" && !this.placed && no && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, view) : null;
     // the relief said no and there is a good place beside: say why, and how far it is
     const far = this.beside && no && no.reason.startsWith("grade_") ? Math.max(Math.abs(this.beside.x - a.x), Math.abs(this.beside.y - a.y)) : 0;
     this.why = no && !this.beside ? no.text : "";

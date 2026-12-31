@@ -8,7 +8,6 @@ import "../../../apps/game-iso2/web/js/play/saveMenu/saves.ts";
 import { checkRules, say as sayRule } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 import { pathBill } from "@iso-engine/game/roads/roads.ts";
-import { rowPlaces } from "@iso-engine/game/towns/townLaying.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { sortBag } from "../../../libs/web/gameUi/windows/bagLogic.ts";
 import { journalWindow } from "../../../libs/web/gameUi/book/journalWindow.ts";
@@ -56,10 +55,9 @@ class TrialGame {
   private hand: string | null = null;
   private kind: PathKind = "earth";
   private turned = 0;
-  private row = false;
   /** "Copier": the next building clicked goes in the hand. */
   private copying = false;
-  /** Where the drag began: a path or a row goes from there to the pointer. */
+  /** Where the drag began: a path goes from there to the pointer. */
   private from: Point | null = null;
   private mouse: Point = { x: innerWidth / 2, y: innerHeight / 2 };
   private gone: number[] = [];
@@ -98,7 +96,7 @@ class TrialGame {
       drop: () => this.take(null),
       pathKind: () => (this.hand === "path" ? this.kind : null),
       pickPath: (kind) => {
-        if (kind !== "canal") this.kind = kind; // the trial digs none
+        this.kind = kind;
         this.take("path", true);
       },
       look: (x, y) => (this.land.eye = { x, y }),
@@ -134,7 +132,6 @@ class TrialGame {
     const path = this.hand === "path", undo = this.gone.length;
     return [
       ...(path ? [] : [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => void (this.turned = (this.turned + 1) % 4) }]),
-      { id: "row", icon: "line", label: "En ligne", on: this.row, press: () => void (this.row = !this.row) },
       { id: "copy", icon: "copy", label: "Copier", on: this.copying, ...(path ? { off: "un chemin se trace" } : {}), press: () => void (this.copying = !this.copying) },
       { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(undo ? {} : { off: "rien à annuler" }), press: () => this.act({ type: "dismantle", id: this.gone.pop()! }) },
       { id: "drop", icon: "close", label: "Ranger", press: () => this.take(null) },
@@ -147,14 +144,6 @@ class TrialGame {
     for (let x = a.x; x !== to.x; x += Math.sign(to.x - a.x)) out.push({ x, y: a.y });
     for (let y = a.y; y !== to.y; y += Math.sign(to.y - a.y)) out.push({ x: to.x, y });
     return [...out, to];
-  }
-
-  /** The places of a row, side by side along the drag; one place without "En ligne". */
-  private rowed(): Point[][] {
-    const cells = this.ghostCells(), to = this.land.tileAt(this.mouse.x, this.mouse.y), a = this.from;
-    if (!this.row || !a || !cells.length) return [cells];
-    const w = Math.max(...cells.map((c) => c.x)) - Math.min(...cells.map((c) => c.x)) + 1, d = Math.max(...cells.map((c) => c.y)) - Math.min(...cells.map((c) => c.y)) + 1;
-    return [a, ...rowPlaces(a, to, w, d)].map((p) => cells.map((c) => ({ x: c.x - to.x + p.x, y: c.y - to.y + p.y })));
   }
 
   private ghostCells(): Point[] {
@@ -179,10 +168,10 @@ class TrialGame {
         this.copying = false;
         return this.take(there.build, true);
       }
-      const tiles = this.hand === "path" ? this.drawn() : [], places = this.hand && !tiles.length ? this.rowed() : [];
+      const tiles = this.hand === "path" ? this.drawn() : [], cells = this.hand && !tiles.length ? this.ghostCells() : [];
       this.from = null;
       if (tiles.length) return void this.act({ type: "path", on: true, kind: this.kind, tiles });
-      for (const cells of places) {
+      if (cells.length) {
         const before = this.session.state.placed.length;
         this.act({ type: "place", build: this.hand!, x: cells[0].x, y: cells[0].y, r: this.turned as 0, cells });
         if (this.session.state.placed.length > before) this.gone.push(this.session.state.placed.at(-1)!.id);
@@ -236,7 +225,7 @@ class TrialGame {
     hud.day.render(dayInfo(s, rules));
     this.aimed();
     hud.render(s);
-    this.land.draw(s, rules, this.hand ? { cells: this.rowed().flat() } : null);
+    this.land.draw(s, rules, this.hand ? { cells: this.ghostCells() } : null);
   }
 }
 

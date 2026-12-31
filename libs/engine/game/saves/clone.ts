@@ -52,7 +52,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "mono", "mayor", "atlas", "history", "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)
+  "mono", "mayor", "atlas", "history", "paint", "earth", "ramps", "decks", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -117,7 +117,7 @@ function mayorCopy(m: NonNullable<GameState["mayor"]>): NonNullable<GameState["m
 }
 
 /** Records that no hand action changes in place (every write replaces the record): shared with the state it starts from. */
-const HAND_SHARED = ["earth", "paint", "ramps", "decks", "canals", "banks", "planted", "seen_areas", "film"] as const;
+const HAND_SHARED = ["earth", "paint", "ramps", "decks", "planted", "seen_areas", "film"] as const;
 /** Records that some action changes in place, of plain values or tuples nothing changes in place: one level copied. */
 const HAND_FLAT = ["paths", "bridges", "harvested", "hits", "traffic"] as const;
 

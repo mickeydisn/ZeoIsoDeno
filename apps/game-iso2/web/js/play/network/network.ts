@@ -62,20 +62,18 @@ export class NetworkScene {
     return this.state ? footLift(this.state, this.natural, x, y) : 0;
   }
 
-  private madeFor: unknown[] = [];
+  private madeFor?: GameState["earth"];
   private madeWorks: Earthworks = new Map();
 
   /** The levels moved, for the sides drawn here (none when the page draws them); `land` and `line` follow. */
   private graded(s: GameState): Earthworks {
     this.state = s;
-    if (s.earth === this.madeFor[0] && s.canals === this.madeFor[1]) {
-      return this.madeWorks;
-    }
-    this.madeFor = [s.earth, s.canals];
-    const { earth, canals } = s, natural = this.natural;
-    this.land = { ...natural, level: (x, y) => canals?.[key(x, y)] ?? earth?.[key(x, y)] ?? natural.level(x, y) };
+    if (s.earth === this.madeFor) return this.madeWorks;
+    this.madeFor = s.earth;
+    const { earth } = s, natural = this.natural;
+    this.land = { ...natural, level: (x, y) => earth?.[key(x, y)] ?? natural.level(x, y) };
     if (!this.sides) return this.madeWorks;
-    return this.madeWorks = new Map(Object.entries({ ...earth, ...canals }).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
+    return this.madeWorks = new Map(Object.entries(earth ?? {}).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
   }
 
   private paths = new PathCache();
@@ -85,7 +83,7 @@ export class NetworkScene {
   private belted = "";
   /** A number that changes when what is laid does. Its lists are replaced and not changed (clone.ts). */
   private laidOf(s: GameState): number {
-    const from = [s.paths, s.age, s.bridges, s.placed.length, s.belts, s.earth, s.decks, s.canals, courtsOf(s, this.land)];
+    const from = [s.paths, s.age, s.bridges, s.placed.length, s.belts, s.earth, s.decks, courtsOf(s, this.land)];
     if (from.every((v, i) => v === this.laidFrom[i])) return this.laidNow;
     this.laidFrom = from;
     this.ramps = rampsOf(s.paths, this.land, s.ramps);

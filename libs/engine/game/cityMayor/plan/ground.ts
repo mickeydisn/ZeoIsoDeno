@@ -74,7 +74,7 @@ export function* readCity(s: GameState, rules: Rules, view: WorldView | undefine
   const x0 = hall[0].x - REACH, y0 = hall[0].y - REACH, levels = new Int16Array(SIDE * SIDE), kinds = new Uint8Array(SIDE * SIDE);
   const known = sight(s, rules), ground = view?.growLand?.(s), ways = Object.entries(s.paths);
   yield;
-  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...ways.filter(([, v]) => ridden(v)).map(([k]) => k), ...Object.keys(s.canals ?? {}), ...monoTaken(s)]);
+  const taken = new Set([...s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))), ...ways.filter(([, v]) => ridden(v)).map(([k]) => k), ...monoTaken(s)]);
   // a street goes over the water once the bridges are known
   const crosses = bridgeCost(s, rules) !== undefined;
   yield;

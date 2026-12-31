@@ -118,7 +118,7 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   // the deck meets banks that stand above the water or the hollow
   const up = Math.min(DECK_MOST, Math.max(0, deckLevel(s, land, x, y) - land.level(x, y)));
   const rail = familyOf(tile) === "rail", long = !beside.length && (span(s.bridges, x, y, ax, ay) >= LONG || (rail && up >= HIGH));
-  const look = bridgeLook({ kind: kindOf(tile), rail, age: s.age, hollow: s.canals?.[key(x, y)] === undefined && !(land.water?.(x, y) ?? true), wide: beside.length > 0, long });
+  const look = bridgeLook({ kind: kindOf(tile), rail, age: s.age, hollow: !(land.water?.(x, y) ?? true), wide: beside.length > 0, long });
   part = bridgePart(look, rail, part);
   const of = (id: string, what: string) => piece(id, x, y, rail ? "rail" : "road", bridgeLabel(look, what, up), dir);
   return [...(pillarsApart(look, up) ? [of(`net:${x},${y}:foot`, "foot")] : []), of(`net:${x},${y}`, part)];

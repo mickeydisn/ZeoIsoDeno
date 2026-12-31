@@ -12,7 +12,7 @@ The browser is an installed Chrome or Edge (`EDGE_PATH` wins). `<port>`: a `serv
 | `outils.ts` | pages, checks, errors (desktop and phone) | imported | works |
 | `player.ts` | a player with the real mouse and keys | imported | not tried |
 | `chores.ts` | gather, craft, build (used by several trials) | imported | not tried |
-| `canalSite.ts` | river where the water trials play | imported | not tried |
+| `riverSite.ts` | river where the water trials play | imported | not tried |
 | `menuServer.ts` | server of the interface trial page `ui-trial/` | `menuServer.ts [8129]` | not tried |
 | `pageSteps.ts` | any page: named scripts, pictures, errors, overflows | `pageSteps.ts <url> <shots> name=js...` | not tried |
 | `dungeonWifi.sh` | the dungeon games on the Wi-Fi, port 8098 ([skill](../skills/demo-dungeon.md)) | `bash agent-tools/browser-trials/dungeonWifi.sh` | works |
@@ -44,8 +44,6 @@ The browser is an installed Chrome or Edge (`EDGE_PATH` wins). `<port>`: a `serv
 | `councilViews.ts` | pictures of a robot town for the council | `councilViews.ts <port> <game.json> <land> <shots>` | not tried |
 | `towns.ts` | towns on relief and on the shore | `towns.ts <port> <shots>` | not tried |
 | `chemins.ts` | paths drawn with the mouse | `chemins.ts <port> <shots>` | not tried |
-| `canal.ts` | canals and high bridges | `canal.ts <port> <shots> <kept age7>` | needs reference games |
-| `canalUndo.ts` | undo and redo of canals | `canalUndo.ts <port> <shots> <kept age7>` | needs reference games |
 | `ouvrages.ts` | works on the water | `ouvrages.ts <part> <port> <shots>` | needs reference games |
 | `city.ts` | a city grown on 3 maps (own server) | `city.ts [port] [shots]` | not tried |
 | `relief.ts` | buildings and paths on relief | `relief.ts <port> <shots>` | not tried |

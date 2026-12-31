@@ -18,7 +18,7 @@ import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/land/roc
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/ways/works.ts";
 import { FAR_HEADS, overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/ways/waysUp.ts";
 import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/ways/bridges.ts";
-import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/ways/canal.ts";
+import { shade, WATERSIDE, waterAnims } from "@iso-engine/asset/isoLife/ways/waterside.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/ways/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SHAPES_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/land/trees.ts";
@@ -57,9 +57,9 @@ const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).
 const WAY_CELL: Cell = { w: 192, h: 256, cy: 80 };
 /** NE and NW are the far sides of a tile. */
 const wayRows = (): Row[] => Object.entries(WAYS_UP).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(h < 180 ? FAR_HEADS[label]?.() ?? overEdge(draw()) : draw(), h, WAY_CELL)) }));
-/** The canals: their frames are built turned (canal.ts), and the shade of a deck is see-through. */
-const canalRows = (): Row[] => [
-  ...Object.entries(CANAL).map(([label, frames]) => ({ label, cells: frames.map((draw) => renderCell(draw(), 0, STILL)) })),
+/** Their frames are built turned (waterside.ts), and the shade of a deck is see-through. */
+const watersideRows = (): Row[] => [
+  ...Object.entries(WATERSIDE).map(([label, frames]) => ({ label, cells: frames.map((draw) => renderCell(draw(), 0, STILL)) })),
   { label: "water_shade", cells: [0, 90, 180, 270].map((h) => fade(renderCell(shade(), h, STILL, true), 0.4)) },
 ];
 function fade(cell: Raster, k: number): Raster {
@@ -126,7 +126,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   belts: rows("life_belts", GROUND_CELL, beltImages),
   // hung below their tile: the cell has its room under the centre
   ways: rows("life_ways", WAY_CELL, () => wayRows(), [WAY_CELL.w / 2, WAY_CELL.cy! + 32]),
-  canal: rows("life_canal", STILL, () => canalRows()),
+  waterside: rows("life_waterside", STILL, watersideRows),
   water: jobs(() => [{ group: "life_water", cell: STILL, anims: waterAnims }]),
   works: rows("life_works", WORK_CELL, () => stills(WORKS, WORK_CELL)),
   // the high bridges apart, a sheet a material, so that none is taller than a browser draws

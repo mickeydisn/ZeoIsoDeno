@@ -147,7 +147,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Colour suffix", what: "Parse / format / apply the colour modifier of an asset key (wallBlock_NE#H4_S20…).", where: ["libs/engine/asset/sufix.ts"] },
           { name: "Placement", what: "Where the game draws an asset cell over its tile (offsets, steps).", where: ["libs/engine/iso/placement.ts"] },
           { name: "_fixed sheets and anim folders", what: "Naming rules between the Sheet Editor, the Row Composer and the anim exports.", where: ["libs/engine/asset/fixedSheet.ts", "libs/engine/asset/animFolder.ts"] },
-          { name: "Iso game 2 pictures drawn by code", what: "Ground, plants, people, beasts, vehicles, tracks, bridges, canals, slopes, viaduct and their scale beside a person.", where: ["libs/engine/asset/isoLife/"] },
+          { name: "Iso game 2 pictures drawn by code", what: "Ground, plants, people, beasts, vehicles, tracks, bridges, reeds and foam, slopes, viaduct and their scale beside a person.", where: ["libs/engine/asset/isoLife/"] },
         ],
       },
       {
@@ -288,7 +288,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Life systems: rules and save", what: "Types, checks and save fields of the life systems.", where: ["libs/engine/game/types/life.ts", "libs/engine/game/rules/life.ts", "libs/engine/game/saves/life.ts"] },
           { name: "Reducer internals", what: "The private copy of the state a step works on, shared checks, citizens read back from a save.", where: ["libs/engine/game/ctx.ts", "libs/engine/game/saves/clone.ts", "libs/engine/game/common.ts", "libs/engine/game/saves/citizens.ts"] },
           { name: "Graded land", what: "Game version 2: paths on whole steps, rails on one ramp, flat plots under buildings and towns, with the reasons of a refusal.", where: ["libs/engine/game/land/grade.ts", "libs/engine/game/land/plot.ts"] },
-          { name: "Canals, high bridges and boat ways", what: "A canal dug from water; the way of a boat, stopped by a low bridge and passing under a high one.", where: ["libs/engine/game/water/canal.ts", "libs/engine/game/water/waterway.ts"] },
+          { name: "High bridges and boat ways", what: "The way of a boat, stopped by a low bridge and passing under a high one.", where: ["libs/engine/game/water/deck.ts", "libs/engine/game/water/waterway.ts"] },
           { name: "Trains", what: "Lines, stations, depots, trains and their wagons, signals, what each place carries.", where: ["libs/engine/game/mono/"] },
         ],
       },

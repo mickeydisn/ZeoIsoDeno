@@ -7,7 +7,7 @@
 import type { Citizen, GameState, Placed } from "./types.ts";
 
 /** Records read and replaced as a whole. */
-const RECORDS = ["paths", "bridges", "earth", "paint", "ramps", "decks", "canals", "banks", "harvested", "hits", "planted"] as const;
+const RECORDS = ["paths", "bridges", "earth", "paint", "ramps", "decks", "harvested", "hits", "planted"] as const;
 
 /** The same content, in the same order (the order of the path tiles counts). */
 function same(a: unknown, b: unknown): boolean {

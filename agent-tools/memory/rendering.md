@@ -48,7 +48,7 @@ flicker slightly when walking; phone not checked.
 
 ## Laying a tile in a big town (2026-12-31, age 7, 6600 path tiles)
 The page rebuilds only the path pieces about what changed (`play/network/pathCache.ts`). Never mark every
-bridge or canal as changed: with 37 bridges it redid most of the town (network 51 ms a tile, now 23).
+bridge as changed: with 37 bridges it redid most of the town (network 51 ms a tile, now 23).
 The rules, same town: the `path` action 19 to 5 ms, the step after it 32 to 22 ms (it finds the routes again). The path grid is updated
 about the changed tiles only (`roads/carry.ts`, `CARRY.check = true` compares each one with a full build); the copy of the
 state shares the records no action changes in place (`saves/clone.ts`). In the page the longest picture of a placing goes from 75 to 57 ms.

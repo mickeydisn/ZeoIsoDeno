@@ -1,13 +1,10 @@
 /**
- * The hand that draws the ways of the iso page: the paths and rails of the shared tool, and the canals (left button: dig,
- * right button: fill). What the rules would answer is asked of them before anything is laid, so the hand never promises more.
+ * The hand that draws the ways of the iso page: the paths and rails of the shared tool, « Améliorer », the ground tools
+ * and the monorail.
  */
-import { canalPrice, type CanalPlan } from "../../../../../../libs/engine/game/water/canal.ts";
 import { tileKey } from "../../../../../../libs/engine/game/roads/graph.ts";
-import { kindOf, stockOf } from "../../../../../../libs/engine/game/roads/roads.ts";
+import { kindOf } from "../../../../../../libs/engine/game/roads/roads.ts";
 import { say } from "../../../../../../libs/engine/game/rules.ts";
-import { refusalOf } from "../../../../../../libs/engine/game/state.ts";
-import { widen } from "../../../../../../libs/engine/game/roads/streetWidth.ts";
 import { bestKind, stretchAt, stretchBill } from "../../../../../../libs/engine/game/streets/stretch.ts";
 import { KIND_NAME } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import type { GameState, Point, Rules, WorldView } from "../../../../../../libs/engine/game/types.ts";
@@ -15,27 +12,16 @@ import type { StreetWidths } from "../../../../../../libs/web/gameUi/play/tools/
 import { RouteTool } from "../../../../../../libs/web/gameUi/play/tools/routeTool.ts";
 import type { GameScene } from "../../../../../../libs/web/gameUi/play/world/scene.ts";
 import type { HudView } from "../../../../../../libs/web/gameUi/play/screen/screen.ts";
-import { follow, straightLine } from "../../../../../../libs/web/gameUi/paths/routing.ts";
 import type { GameSession } from "../../../../../../libs/web/gameUi/games/session.ts";
 import type { PathKind, PathTile } from "../../../../../../libs/engine/game/types.ts";
 import { GroundHand } from "./groundHand.ts";
 import { type MonoShown, MonoTool } from "../../../../../../libs/web/gameUi/play/tools/monoTool.ts";
-import { nameOf, wordOf } from "../../../../../../libs/engine/game/rules/lookup.ts";
+import { nameOf } from "../../../../../../libs/engine/game/rules/lookup.ts";
 
 const BLUE = 0x4aa8d8;
 const GOLD = 0xffd36b;
-export const CANAL_WIDTHS = [1, 2, 3];
-
-/** What a canal along `tiles` would do now, the words of its refusal, and its price. */
-export function tryCanal(s: GameSession["state"], rules: Rules, view: WorldView, tiles: Point[], on: boolean, high: boolean) {
-  const plan = view.canal!(tiles, s, on), no = refusalOf(s, { type: "canal", tiles, on, high }, rules, view);
-  return { plan, refused: no?.text ?? "", price: on && !plan.refused ? canalPrice(s, rules, plan, high) : [] };
-}
 
 export class WaysTool extends RouteTool {
-  /** The canal is in hand, not a path. */
-  canal = false;
-  canalWidth = 1;
   /** « Améliorer »: a click betters the whole stretch under the mouse, with the kind in hand. */
   upgrading = false;
   /** The stretch under the mouse, what a click would do, and the drawing of it (made again only when it changes). */
@@ -51,8 +37,6 @@ export class WaysTool extends RouteTool {
   monoShow: (shown: MonoShown | null) => void = () => {};
   monoPoint: () => Point | null = () => null;
   readonly mono = new MonoTool((shown) => this.monoShow(shown), () => this.monoPoint());
-  private dug: { on: boolean; start: Point; trail: Point[] } | null = null;
-  private tried: { key: string; tiles: Point[]; plan: CanalPlan; refused: string; price: { id: string; n: number }[] } | null = null;
 
   constructor(private shown: GameScene, streets: StreetWidths) {
     super(shown, streets);
@@ -122,21 +106,18 @@ export class WaysTool extends RouteTool {
   override get drawing(): boolean {
     if (this.monoOn) return this.mono.drawing;
     if (this.ground.tool) return this.ground.drawing;
-    if (this.upgrading && !this.canal) return this.clicked;
-    return this.canal ? !!this.dug : super.drawing;
+    return this.upgrading ? this.clicked : super.drawing;
   }
 
   override start(button: number, tile: Point | null): void {
     if (this.monoOn) return this.mono.start(button, tile);
     if (this.ground.tool) return this.ground.start(button, tile);
-    if (this.upgrading && !this.canal) return void (this.clicked = button === 0 && !!this.aimed);
-    if (!this.canal) return super.start(button, tile);
-    if (this.dug && (this.dug.on || this.erasing) && button === 2) return this.cancel();
-    if (tile) this.dug = { on: button === 0 && !this.erasing, start: tile, trail: [tile] };
+    if (this.upgrading) return void (this.clicked = button === 0 && !!this.aimed);
+    super.start(button, tile);
   }
 
   override cancel(): void {
-    this.dug = this.tried = this.aimed = null;
+    this.aimed = null;
     this.clicked = false;
     this.ground.cancel();
     this.mono.cancel();
@@ -155,44 +136,14 @@ export class WaysTool extends RouteTool {
       this.shown.draw.squares([], BLUE);
       return this.ground.update(rules, s, hud, tile, mx, my);
     }
-    if (this.upgrading && !this.canal) return this.aim(rules, s, hud, tile, mx, my);
-    if (!this.canal) return super.update(rules, s, hud, tile, mx, my);
-    const { draw } = this.shown, st = s.state;
-    if (this.dug && !tile) return;
-    if (!this.dug || !tile) {
-      draw.route(null);
-      draw.squares(tile ? widen([tile], this.canalWidth) : [], BLUE);
-      const def = rules.settings.canal, each = (def?.cost ?? []).map((c) => say(rules, "ui_path_each", { n: c.n, item: nameOf(rules, c.id) })).join(" · ");
-      return hud.tip(tile ? { name: this.erasing ? "Reboucher" : "Canal", gives: this.erasing ? "" : each, more: ["Pars de l'eau et tire jusqu'où tu veux. Clic droit : reboucher."], hint: "", far: false, item: null } : null, mx, my);
-    }
-    this.dug.trail = this.straight ? straightLine(this.dug.start, tile) : follow(this.dug.trail, tile);
-    const { on, trail } = this.dug, key = JSON.stringify([on, trail, this.canalWidth, this.high, st.placed.length, Object.keys(st.paths).length, Object.keys(st.canals ?? {}).length, (rules.settings.canal?.cost ?? []).map((c) => stockOf(st, rules, c.id))]);
-    if (key !== this.tried?.key) {
-      const tiles = widen(trail, this.canalWidth), { plan, refused, price } = tryCanal(st, rules, this.view, tiles, on, this.high);
-      this.tried = { key, tiles, plan, refused, price };
-      const at = (l: Point[]) => l.map(({ x, y }) => ({ x, y }));
-      draw.squares([], BLUE);
-      draw.route({
-        good: at(plan.dug),
-        wet: on ? at(plan.dug) : [],
-        // refused for something else than the ground (the price, the age): the whole line says so
-        bad: plan.refused ? plan.bad : refused ? at(plan.dug) : [],
-        erase: !on,
-        links: [],
-        on: (x, y) => st.canals?.[tileKey(x, y)] !== undefined,
-        ...(refused ? {} : { earth: { dig: [], fill: at(plan.banks), bridges: at(plan.crossed) } }),
-      });
-    }
-    const { plan, refused, price } = this.tried!, n = plan.dug.length || this.tried!.tiles.length;
-    const bridges = on && plan.crossed.length ? [`${plan.crossed.length > 1 ? `${plan.crossed.length} ponts se font tout seuls` : "Un pont se fait tout seul"}${this.high || plan.crossed.every((t) => t.high) ? ", assez haut au-dessus de l'eau" : ""}`] : [];
-    const cost = price.length ? `Coût : ${price.map((l) => `${l.n} ${wordOf(rules, l.id)} (tu en as ${stockOf(st, rules, l.id)})`).join(" · ")}` : "";
-    hud.tip({ name: `${on ? "Canal" : "Reboucher"} · ${say(rules, "ui_route_cells", { n })}`, gives: cost, more: bridges, hint: refused, far: !!refused, item: null }, mx, my);
+    if (this.upgrading) return this.aim(rules, s, hud, tile, mx, my);
+    super.update(rules, s, hud, tile, mx, my);
   }
 
   override end(rules: Rules, s: GameSession, hud: HudView): void {
     if (this.monoOn) return this.mono.end(rules, s, hud);
     if (this.ground.tool) return this.ground.end();
-    if (this.upgrading && !this.canal) {
+    if (this.upgrading) {
       const aimed = this.clicked ? this.aimed : null;
       this.clicked = false;
       if (!aimed) return;
@@ -203,15 +154,6 @@ export class WaysTool extends RouteTool {
       if (events.some((e) => e.type === "pathChanged")) this.onLaid({ tiles: aimed.tiles, kind, was: aimed.was, earth: [] });
       return;
     }
-    if (!this.canal) return super.end(rules, s, hud);
-    const { dug, tried } = this;
-    this.dug = this.tried = null;
-    this.shown.draw.route(null);
-    if (!dug || !tried) return;
-    // filling passes over what is no canal; nothing said for a simple click on the land
-    if (!dug.on && tried.plan.refused) return;
-    const made = tried.plan.dug.map(({ x, y }) => ({ x, y })), high = this.high ? { high: true } : {};
-    const events = s.dispatch({ type: "canal", tiles: tried.tiles, on: dug.on, ...high }); // a refusal is said by the page
-    if (events.some((e) => e.type === "canalChanged")) this.onLaid({ tiles: made, kind: "earth", earth: [], canal: true, ...(dug.on ? high : { filled: true }) });
+    super.end(rules, s, hud);
   }
 }

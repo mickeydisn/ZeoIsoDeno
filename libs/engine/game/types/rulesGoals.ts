@@ -29,8 +29,7 @@ export type Condition =
   | { type: "salvaged"; build: string }
   /** `n` stages of a monument in stages are finished (all of them once it is built): a goal on the way to a great work. */
   | { type: "stage"; build: string; n: number }
-  /** `n` tiles of canal are dug; a high bridge stands, with this many tiles over the water (canal.ts, grade.ts). */
-  | { type: "canal"; n: number }
+  /** A high bridge stands, with this many tiles over the water (grade.ts). */
   | { type: "highBridge"; n: number }
   /** A beacon stands on `n` other worlds (planets.ts). */
   | { type: "flags"; n: number }
@@ -131,7 +130,6 @@ export interface IsoQuest extends Omit<ObjectiveDef, "next"> {
 /** What the ISO game adds to the rules (rules/isoGame.ts); the other games never read it. */
 export interface IsoGameSettings {
   highBridge: NonNullable<Settings["highBridge"]>;
-  canal: NonNullable<Settings["canal"]>;
   quests: IsoQuest[];
 }
 
@@ -181,16 +179,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   windowSeconds: number;
   history: HistorySettings;
   bridgeMax: number;
-  /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
+  /** High bridges, in a game that has them (off when absent): the research asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
-  canal?: {
-    age: number;
-    /** From this age a canal may be 2 or 3 tiles wide. */
-    wideAge: number;
-    cost: Stack[];
-    /** Asked besides for each level dug below the first. */
-    deep: Stack[];
-  };
   /** What the ISO game alone puts in play (isoRules.ts). Absent: nothing. */
   isoGame?: IsoGameSettings;
   /** Ama takes one vial from the bag every this many seconds, even with no school. */

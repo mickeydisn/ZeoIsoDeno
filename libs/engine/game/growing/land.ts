@@ -48,7 +48,7 @@ export interface GrowGround {
 }
 
 /** What forbids a tile to a building. `lane`: the way to its door, `player`: they stand there. */
-export type GrowCause = "building" | "path" | "canal" | "water" | "village" | "ore" | "steep" | "lane" | "player";
+export type GrowCause = "building" | "path" | "water" | "village" | "ore" | "steep" | "lane" | "player";
 
 /** The land about a quarter that follows it (`GrowAsk.land`); undefined: it stands on one level, or there is no land to ask. */
 function landAsk(land: GrowGround | undefined, g: GrowsDef, p: Placed): number[] | undefined {
@@ -93,8 +93,7 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       if (lane.has(`${dx},${dy}`)) why.push("lane");
       if (s.paths[k] || beside((n) => !!s.paths[n]) || rails.has(k)) why.push("path");
       if (edge && !digs && land?.ore?.(x, y)) why.push("ore");
-      if (s.canals?.[k] !== undefined || s.banks?.[k] !== undefined) why.push("canal");
-      else if (land?.water(x, y)) why.push("water");
+      if (land?.water(x, y)) why.push("water");
       if (village(x, y) || land?.kept?.(x, y)) why.push("village");
       if (k === me) why.push("player");
       if (land && !own.has(k) && steep(x, y)) why.push("steep");

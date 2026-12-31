@@ -134,7 +134,6 @@ export function iso2AssetCounts(save: Record<string, unknown>, rules: Rules): Is
     if (p.built && def.role === "fire") countAsset(out.counts, "fx_fire");
   }
   ways(s, out);
-  for (const key of Object.keys(s.canals ?? {})) if (key) out.kinds.set("canal_stone_", (out.kinds.get("canal_stone_") ?? 0) + 1);
   // one gesture names the sheet of a person or of an animal: matchAssets takes the others with it
   for (const z of s.citizens) countAsset(out.counts, voxLabel(`man_${citizenTrade(s, rules, z)}_${z.id % 2 ? "f" : "m"}_stand`));
   for (const p of s.placed) {

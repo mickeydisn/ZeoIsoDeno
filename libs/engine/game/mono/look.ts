@@ -28,7 +28,7 @@ export function stationKindFor(rules: Rules, placed: Placed): StationKind | null
 /** The level of the ground as the monorail reads it. */
 export function monoGround(state: GameState, view?: WorldView): (x: number, y: number) => number {
   const land = view?.growLand?.(state);
-  return (x, y) => state.canals?.[`${x},${y}`] ?? land?.level(x, y) ?? state.earth?.[`${x},${y}`] ?? 0;
+  return (x, y) => land?.level(x, y) ?? state.earth?.[`${x},${y}`] ?? 0;
 }
 
 interface Taken {
@@ -93,9 +93,9 @@ export function groundOk(state: State, rules: Rules, view: WorldView | undefined
   if (!cells.every((c) => revealed(state, rules, c.x, c.y))) return { code: "in_fog" };
   const ground = monoGround(state, view), held = earthHeld(state), levels = cells.map((c) => ground(c.x, c.y)).sort((a, b) => a - b), level = levels[levels.length >> 1];
   const moves = (c: { x: number; y: number }) => ground(c.x, c.y) !== level;
-  if (cells.some((c) => Math.abs(ground(c.x, c.y) - level) > EARTH || (moves(c) && held(c.x, c.y)) || state.canals?.[`${c.x},${c.y}`] !== undefined) || view?.water?.(cells).length) return { code: "mono_station_ground" };
+  if (cells.some((c) => Math.abs(ground(c.x, c.y) - level) > EARTH || (moves(c) && held(c.x, c.y))) || view?.water?.(cells).length) return { code: "mono_station_ground" };
   const built = builtTiles(state.placed), taken = monoTaken(state);
-  if (cells.some((c) => [`${c.x},${c.y}`].some((k) => built.has(k) || taken.has(k) || !!state.paths[k] || state.banks?.[k] !== undefined))) return { code: "ground_taken" };
+  if (cells.some((c) => [`${c.x},${c.y}`].some((k) => built.has(k) || taken.has(k) || !!state.paths[k]))) return { code: "ground_taken" };
   const why = siteRefused(view, cells);
   return why ? { code: why } : level;
 }

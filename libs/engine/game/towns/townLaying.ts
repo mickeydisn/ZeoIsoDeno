@@ -1,6 +1,5 @@
 /**
- * Laying a town by hand: the front of an apartment block turns to the paved path beside it, and a held click
- * dragged along the street sets the next building against the last one. Pure.
+ * Laying a town by hand: a building slides against the paved path beside it, and its front turns to it. Pure.
  */
 import type { Point } from "../types.ts";
 
@@ -35,14 +34,4 @@ export function snap(cells: Point[], isPath: (x: number, y: number) => boolean):
   if (fits(0, 0)) return [0, 0];
   for (const d of [1, 2]) for (const [x, y] of SIDES) if (fits(x * d, y * d)) return [x * d, y * d];
   return [0, 0];
-}
-
-/**
- * The places (north-west corners) of the buildings of size w x h that a drag from the last one at `last` to
- * the one under the mouse at `at` adds, side by side along the longer way.
- */
-export function rowPlaces(last: Point, at: Point, w: number, h: number): Point[] {
-  const dx = at.x - last.x, dy = at.y - last.y, alongX = Math.abs(dx) / w >= Math.abs(dy) / h;
-  const n = Math.floor(Math.abs(alongX ? dx / w : dy / h));
-  return Array.from({ length: n }, (_, i) => alongX ? { x: last.x + Math.sign(dx) * w * (i + 1), y: last.y } : { x: last.x, y: last.y + Math.sign(dy) * h * (i + 1) });
 }

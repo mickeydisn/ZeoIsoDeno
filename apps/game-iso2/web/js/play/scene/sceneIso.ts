@@ -77,10 +77,10 @@ export class SceneIso extends SceneBase implements GameScene {
       view.changeLand({ coat: this.landSync.coatChanges });
       this.landSync.coatChanges = [];
     }
-    const { hide, show, level, wet } = this.edits.changed;
-    if (hide.length || show.length || level.length || wet.length) {
-      view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}), ...(wet.length ? { wet } : {}) });
-      this.edits.changed = { hide: [], show: [], level: [], wet: [] };
+    const { hide, show, level } = this.edits.changed;
+    if (hide.length || show.length || level.length) {
+      view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}) });
+      this.edits.changed = { hide: [], show: [], level: [] };
     }
     view.player = this.mode === "free" ? undefined : "player";
     view.update(dt, now);

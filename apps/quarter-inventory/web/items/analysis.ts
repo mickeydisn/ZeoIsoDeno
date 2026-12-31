@@ -80,7 +80,6 @@ export function itemsOf(rules: Rules, ages: ReadonlyMap<string, number>): ItemEn
   for (const p of Object.values(roads.pathKinds ?? {}) as { item?: string }[]) add("used", p.item, { kind: "other", label: "Poser des chemins" });
   for (const s of roads.carriers?.flatMap((c) => c.cost) ?? []) add("used", s.id, { kind: "other", label: "Équiper les porteurs" });
   for (const s of roads.highBridge?.cost ?? []) add("used", s.id, { kind: "other", label: "Construire un viaduc" });
-  for (const s of [...roads.canal?.cost ?? [], ...roads.canal?.deep ?? []]) add("used", s.id, { kind: "other", label: "Creuser un canal" });
   for (const list of Object.values(roads.mono ?? {})) if (Array.isArray(list)) for (const s of list as Stack[]) add("used", s.id, { kind: "other", label: "Construire le monorail" });
   if (rules.travel) add("used", rules.travel.item, { kind: "other", label: "Voyager entre les mondes" });
   for (const o of rules.orders ?? []) add("asked", o.item, { kind: "order", label: `Commande de la capsule (âge ${o.age})`, ref: o.id });

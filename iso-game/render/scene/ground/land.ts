@@ -1,7 +1,7 @@
 /** The land the scene draws, per square of LAND_SIDE tiles, made off the drawing (runtime/landRole.ts). */
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import { COAT_KINDS } from "./cartoonGround.ts";
-import { plantLabel, WATER } from "@iso-engine/asset/isoLife/land/landKinds.ts";
+import { plantLabel } from "@iso-engine/asset/isoLife/land/landKinds.ts";
 import { softLevel, terrace } from "@iso-engine/iso/view.ts";
 import { turnedName, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
@@ -69,7 +69,6 @@ export class SceneLand {
   private hidden = new Set<number>();
   private paint = new Map<number, number>();
   private raised = new Map<number, number>();
-  private flooded = new Set<number>();
   private coats = new Map<number, number>();
   private towns = new Map<number, TownPaint>();
   private owned = new Map<string, Omit<LandThing, "z">[]>();
@@ -114,7 +113,7 @@ export class SceneLand {
   }
 
   reset(): void {
-    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.owned, this.added, this.coats, this.towns]) kept.clear();
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.owned, this.added, this.coats, this.towns]) kept.clear();
     this.last = null;
   }
 
@@ -176,7 +175,6 @@ export class SceneLand {
     if (change.things) this.stand(change.things);
     if (change.coat) this.recoat(change.coat);
     if (change.town) this.pave(change.town);
-    if (change.wet) this.flood(change.wet);
   }
 
   private repaint(changes: NonNullable<LandChange["paint"]>): void {
@@ -212,15 +210,6 @@ export class SceneLand {
       else this.towns.delete(tileKey(x, y));
       // the edge of a tile depends on those beside it
       this.forgetAll(x, y, BESIDE);
-    }
-  }
-
-  private flood(changes: NonNullable<LandChange["wet"]>): void {
-    for (const [x, y, wet] of changes) {
-      if (wet) this.flooded.add(tileKey(x, y));
-      else this.flooded.delete(tileKey(x, y));
-      // the shores of the tiles around are drawn on them
-      this.forgetAll(x, y, AROUND);
     }
   }
 
@@ -269,8 +258,8 @@ export class SceneLand {
 
   private withChanges(made: LandSquare): LandSquare {
     const { cx, cy } = made, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
-    const levels = made.levels.slice(), colors = made.colors.slice(), kinds = this.flooded.size || this.coats.size ? made.kinds.slice() : made.kinds;
-    if (this.raised.size || this.paint.size || this.flooded.size || this.coats.size) {
+    const levels = made.levels.slice(), colors = made.colors.slice(), kinds = this.coats.size ? made.kinds.slice() : made.kinds;
+    if (this.raised.size || this.paint.size || this.coats.size) {
       for (let i = 0, k = 0; i < LAND_SIDE; i++) {
         for (let j = 0; j < LAND_SIDE; j++, k++) {
           const key = tileKey(x0 + i, y0 + j);
@@ -278,7 +267,6 @@ export class SceneLand {
           colors[k] = this.paint.get(key) ?? colors[k];
           const coat = this.coats.get(key);
           if (coat) kinds[k] = COAT_KINDS[coat] ?? kinds[k];
-          if (this.flooded.has(key)) kinds[k] = WATER;
         }
       }
     }

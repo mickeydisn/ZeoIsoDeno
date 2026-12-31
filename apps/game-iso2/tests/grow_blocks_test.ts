@@ -65,7 +65,6 @@ Deno.test("each thing in the way turns the piece red with its reason, and it is 
   const causes: [keyof typeof BLOCKED_TEXT, (t: Set_) => () => void][] = [
     ["building", (t) => (t.s.placed.push(other(t.around())), () => void t.s.placed.pop())],
     ["path", (t) => (t.s.paths = Object.fromEntries(t.around().map((k) => [k, "earth" as never])), () => void (t.s.paths = {}))],
-    ["canal", (t) => (t.s.canals = Object.fromEntries(t.around().map((k) => [k, 0])), () => void (t.s.canals = {}))],
     ["water", (t) => (t.land.water = () => true, () => void (t.land.water = () => false))],
     ["village", (t) => (t.land.kept = () => true, () => void (t.land.kept = () => false))],
     ["steep", (t) => (t.land.level = () => 9, () => void (t.land.level = () => 0))],

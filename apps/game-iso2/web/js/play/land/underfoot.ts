@@ -55,7 +55,7 @@ export class Underfoot {
     boxes.push(...this.from.villages.solids(x, y, s?.paths ?? {}));
     boxes.push(...this.from.growings.solids(x, y));
     if (s) {
-      const rail = monoSolids(s, { level: (i, j) => s.canals?.[tileKey(i, j)] ?? s.earth?.[tileKey(i, j)] ?? land.naturalAt(i, j) }, x, y);
+      const rail = monoSolids(s, { level: (i, j) => s.earth?.[tileKey(i, j)] ?? land.naturalAt(i, j) }, x, y);
       discs.push(...rail.discs), boxes.push(...rail.boxes);
     }
     for (const p of this.from.people.places(this.from.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });

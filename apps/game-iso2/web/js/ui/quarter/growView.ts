@@ -49,7 +49,6 @@ export function kindAge(rules: Rules, def: BuildDef, k: GrowKind): number {
 export const BLOCKED_TEXT: Record<BlockedBy, string> = {
   building: "Un autre bâtiment gêne",
   path: "Un sentier gêne",
-  canal: "Un canal gêne",
   water: "L'eau gêne",
   village: "Un village est trop près",
   ore: "Un gisement gêne",

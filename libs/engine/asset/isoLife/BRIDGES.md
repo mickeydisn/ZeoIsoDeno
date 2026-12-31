@@ -1,4 +1,4 @@
-# Labels of the bridges, the ways up and the canals
+# Labels of the bridges, the ways up and the waterside
 
 The contract between the page (it asks for these labels, `apps/game-iso2/web/js/play/network/paths.ts`) and the pictures
 (`works.ts`, `viaduct.ts`, `lines.ts`). Frames NE NW SW SE, like every piece of `WORKS`. A label that has no picture yet falls
@@ -42,17 +42,7 @@ ends of the tile along the deck. The deck and its pillars come as two pictures w
 | `abutment_wood_up<n>`, `abutment_stone_up<n>` | where the bank meets the deck, n = 1 to 5 | to the water | `ground_fill` |
 | `ladder_up3` | a ladder from the water to the deck | the open side | nothing |
 
-## The canals
+## On the water
 
-The water is that of the land (`landKind(biome, wet)`). The banks are pieces laid on the WATER tile, so every join (straight,
-bend, T, cross, end, meeting a river, 1 to 3 wide) is made of the same three:
-
-| label | what | DIR |
-|---|---|---|
-| `canal_<bank>_edge` | the bank of one side, over the water by 0 to 1 level | the side of the land |
-| `canal_<bank>_out` | the post where two edges of the tile meet | N W S E, as `path_pavement` |
-| `canal_<bank>_in` | the corner of land between two open sides | N W S E, as `path_pavement` |
-
-`<bank>`: `earth`, `wood`, `stone`. Fallback of all: `ground_cut_dirt` for an edge, nothing for a corner.
-Loose pieces, all optional: `canal_reeds`, `canal_post`, `canal_quay` (DIR to the land), `canal_lock` (DIR along the water),
-`water_shade` (the shade of a deck, DIR along the deck), `water_foam` (round a pillar), `water_flow` (4 frames, DIR of the flow).
+`water_reeds` (DIR to the land), `water_post`, `water_shade` (the shade of a deck, DIR along the deck), `water_foam` (round a
+pillar and along the banks): `waterside.ts`.

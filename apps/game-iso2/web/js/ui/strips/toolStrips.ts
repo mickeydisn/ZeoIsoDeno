@@ -8,7 +8,7 @@ import { COATS, groundItem } from "@iso-engine/game/land/terraform.ts";
 import { GROUND_SETS } from "@iso-engine/game/land/groundSets.ts";
 import { tileCost } from "@iso-engine/game/roads/roads.ts";
 import { brushResearch, toolResearch } from "@iso-engine/game/rules/lookup.ts";
-import type { GameState, PathKind, Rules, Stack } from "@iso-engine/game/types.ts";
+import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { missing, price } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon, type IconName } from "../../../../../../libs/web/gameUi/kit/icons.ts";
@@ -32,14 +32,11 @@ export const pathStrip: StripDef = {
   stamp: ({ s, shell }) => [s.age, s.unlocks.length, s.inventory.slots, shell.pathKind?.(), saidBy(shell.ways?.()), saidBy(shell.edits?.())],
   says: () => "Tiens le clic et glisse. Un meilleur chemin remplace celui qu'il recouvre.",
   body: ({ s, rules, shell, tool }, again) => {
-    const now = tool === "path" ? shell.pathKind?.() : null, { canal } = rules.settings;
-    const kind = (id: PathKind | "canal", name: string, picture: HTMLElement, cost: Stack[], about: string) =>
-      tile({ name, picture, cost: price(rules, cost, { s }), data: { card: id }, on: now === id, title: `${name}, prix d'une case. ${missing(s, rules, cost) || about}`, press: () => (shell.pickPath?.(id), again()) });
+    const now = tool === "path" ? shell.pathKind?.() : null;
     const kinds = openKinds(rules, s.age, s.unlocks).map((id) => {
-      const cost = tileCost(rules.settings.pathKinds[id]);
-      return kind(id, KIND_NAME[id], swatch(GROUND[id]), cost, "Un meilleur chemin remplace celui qu'il recouvre");
+      const name = KIND_NAME[id], cost = tileCost(rules.settings.pathKinds[id]);
+      return tile({ name, picture: swatch(GROUND[id]), cost: price(rules, cost, { s }), data: { card: id }, on: now === id, title: `${name}, prix d'une case. ${missing(s, rules, cost) || "Un meilleur chemin remplace celui qu'il recouvre"}`, press: () => (shell.pickPath?.(id), again()) });
     });
-    if (canal && s.age >= canal.age) kinds.push(kind("canal", "Canal", icon("canal"), canal.cost, "Pars de l'eau et tire. Les chemins croisés passent sur un pont"));
     // a tool is one at a time; an option is a switch, "Copier un chemin" among them
     const ways = shell.ways?.() ?? [], edits = shell.edits?.() ?? [], tools = ["draw", "upgrade", "erase"];
     return [

@@ -48,6 +48,4 @@ export interface TownLaying {
   facing(cells: Point[], isPath: (x: number, y: number) => boolean, corner?: boolean): number | null;
   /** How far to slide these tiles to stand against a path. */
   snap(cells: Point[], isPath: (x: number, y: number) => boolean): [number, number];
-  /** The places a drag adds from the last building to the one under the mouse, side by side. */
-  rowPlaces(last: Point, at: Point, w: number, h: number): Point[];
 }

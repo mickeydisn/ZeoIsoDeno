@@ -104,7 +104,7 @@ export function layTrack(c: Ctx, mono: Mono, steps: MonoStep[]): Why | null {
     if (!tile) return BAD;
     if (!old) {
       const [x, y] = xyOf(step.key);
-      if (taken.has(step.key) || built.has(step.key) || !revealed(s, rules, x, y) || s.banks?.[step.key] !== undefined) return BAD;
+      if (taken.has(step.key) || built.has(step.key) || !revealed(s, rules, x, y)) return BAD;
       const to = groundFor(tile, before(x, y));
       if (to !== null) {
         if (held(x, y) || view?.water?.([{ x, y }]).length) return BAD;
@@ -125,7 +125,7 @@ export function layTrack(c: Ctx, mono: Mono, steps: MonoStep[]): Why | null {
       // the far end of a depot stays shut
       if (st.kind === "depot" && key === `${st.x},${st.y}` && tile.links !== 1 << st.turn) return BAD;
     }
-    if (tile.h - g < 1 && (s.canals?.[key] !== undefined || view?.water?.([{ x, y }]).length)) return BAD;
+    if (tile.h - g < 1 && view?.water?.([{ x, y }]).length) return BAD;
     const road = s.paths[key];
     if (road && (isBelt(road) ? tile.h - g < DECK_LEVELS : !roadMayPass(next, x, y, g))) return BAD;
     if (isNew) onGround(tile, g) ? low++ : high++;

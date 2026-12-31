@@ -136,7 +136,7 @@ function free(s: GameState, p: Placed, cells: Point[]): boolean {
   const taken = new Set(s.placed.filter((q) => q !== p).flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y))));
   return cells.every((c) => {
     const k = tileKey(c.x, c.y);
-    return !taken.has(k) && !monoTaken(s).has(k) && !s.paths[k] && !s.bridges[k] && s.canals?.[k] === undefined && !s.paint?.[k] && !s.planted?.[k] && !s.ramps?.[k] && s.banks?.[k] === undefined;
+    return !taken.has(k) && !monoTaken(s).has(k) && !s.paths[k] && !s.bridges[k] && !s.paint?.[k] && !s.planted?.[k] && !s.ramps?.[k];
   });
 }
 

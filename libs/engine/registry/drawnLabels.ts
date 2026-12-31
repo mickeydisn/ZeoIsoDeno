@@ -1,5 +1,5 @@
 /**
- * The labels Iso game 2 chooses in its code (ways, bridges, canals, carts, boats, effects, outings): the
+ * The labels Iso game 2 chooses in its code (ways, bridges, reeds, carts, boats, effects, outings): the
  * names the page builds them with, and every one it can ask for with these rules. The page draws with these same
  * functions, so what the Asset Manager looks for cannot drift from what is drawn. Pure.
  */
@@ -33,7 +33,7 @@ export const armLabel = (power: boolean): string => power ? "arm_power" : "arm_h
 export const GROUND_FILL = "ground_fill";
 export const groundCut = (cover: "stone" | "dirt" | "sand" | "grass" | "snow"): string => `ground_cut_${cover}`;
 
-// ---------- bridges and canals ----------
+// ---------- bridges and water banks ----------
 
 export const bridgeLabel = (look: string, part: string, up: number): string => `bridge_${look}_${part}${up ? `_up${up}` : ""}`;
 /** Levels a bridge deck can be drawn above the ground under it. */
@@ -42,8 +42,7 @@ export const DECK_MOST = 5;
 export const LONG = 4, HIGH = 2;
 /** The newer families keep their pillars apart, so that a boat goes between them and the deck. */
 export const pillarsApart = (look: string, up: number): boolean => up > 0 && !["wood", "stone", "viaduct", "rope"].includes(look);
-export const canalLabel = (bank: string, part: "edge" | "in" | "out"): string => `canal_${bank}_${part}`;
-export const CANAL_REEDS = "canal_reeds", WATER_FOAM = "water_foam";
+export const WATER_REEDS = "water_reeds", WATER_FOAM = "water_foam";
 
 export const vehicleLabel = (id: string): string => `veh_${id}`;
 
@@ -122,8 +121,7 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   for (const power of [false, true]) add(armLabel(power), `arm, ${power ? "powered" : "by hand"}`);
   add(GROUND_FILL, "graded land, bank");
   for (const cover of ["stone", "dirt", "sand", "grass", "snow"] as const) add(groundCut(cover), `graded land, cut in ${cover}`);
-  for (const part of ["edge", "in", "out"] as const) add(canalLabel("stone", part), `canal bank, ${part}`);
-  add(CANAL_REEDS, "water banks, reeds");
+  add(WATER_REEDS, "water banks, reeds");
   add(WATER_FOAM, "water banks, foam");
 
   for (const item of rules.items) {

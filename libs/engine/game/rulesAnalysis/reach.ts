@@ -251,10 +251,6 @@ export function conditionNeeds(rules: Rules, c: Condition, ask: Ask): string[] {
       return [`auto:${c.item}`];
     case "automated":
       return c.items.map((i) => `auto:${i}`);
-    case "canal": {
-      const x = rules.settings.canal;
-      return x ? [...ids(x.cost), key("age", x.age)] : never("canals are not in the settings");
-    }
     case "highBridge": {
       const x = rules.settings.highBridge;
       return x ? [...ids(x.cost), ...(x.needs && rules.unlocks.some((u) => u.id === x.needs) ? [key("unlock", x.needs)] : [])] : never("high bridges are not in the settings");

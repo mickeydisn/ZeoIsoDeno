@@ -151,7 +151,7 @@ export function fakePlay(rules: Rules, scene: ReturnType<typeof fakeScene>, stor
     worldId: () => "essai",
     rules: () => Promise.resolve(structuredClone(rules)),
     route: new RouteTool(scene, { unlock: "", widen: (line) => line, picker: { width: 1, grow: { on: true, set() {} }, show() {} } }),
-    laying: { facing: () => null, snap: () => [0, 0], rowPlaces: () => [] },
+    laying: { facing: () => null, snap: () => [0, 0] },
   });
   /** Time goes by, frame after frame. */
   const wait = (seconds: number, until: () => boolean = () => false) => {

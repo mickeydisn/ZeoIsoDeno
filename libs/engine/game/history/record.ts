@@ -37,8 +37,6 @@ function deed(a: Action, before: GameState): [type: string, what: string, n: num
     case "road":
     case "repave":
       return [a.type, a.kind ?? "earth", tiles];
-    case "canal":
-      return [a.type, a.on ? "dig" : "fill", tiles];
     case "ground":
       return [a.type, a.tool, tiles];
     case "growOrder":

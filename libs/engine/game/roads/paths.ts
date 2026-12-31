@@ -30,7 +30,7 @@ export function bridgeCost(s: GameState, rules: Rules): number | undefined {
 }
 
 /** Pays from the bag then the reserves: everything is checked before anything is taken. */
-export function payAll(c: Ctx, bill: Stack[]): void {
+function payAll(c: Ctx, bill: Stack[]): void {
   for (const st of bill) {
     const have = stockOf(c.s, c.rules, st.id);
     if (have < st.n) throw new Refusal("not_enough", { item: nameOf(c.rules, st.id), need: st.n, have });

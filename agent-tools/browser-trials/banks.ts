@@ -1,6 +1,5 @@
 /**
- * Browser trial of the reeds and the foam: a kept game, the eye on the natural water nearest to the player (two zooms),
- * then on a canal that the script writes into the state on dry ground beside it. Prints what was laid and the frame
+ * Browser trial of the reeds and the foam: a kept game, the eye on the water nearest to the player (two zooms). Prints what was laid and the frame
  * figures of the drawing worker with and without the pieces.
  *   deno run -A --no-lock --no-check banks.ts <port> <shots folder> <kept game .json.gz>
  */
@@ -34,22 +33,12 @@ try {
   await look(shore);
   await wait(3000);
   await p.shot("shore");
-  console.log("laid", JSON.stringify(await p.ask(`(() => { const n = {}; for (const g of __iso.scene.banks.things(__iso.scene.middle, {}, () => false)) n[g.label] = (n[g.label] ?? 0) + 1; return n; })()`)));
+  console.log("laid", JSON.stringify(await p.ask(`(() => { const n = {}; for (const g of __iso.scene.banks.things(__iso.scene.middle, () => false)) n[g.label] = (n[g.label] ?? 0) + 1; return n; })()`)));
   await p.page.mouse.move(800, 450);
   for (let i = 0; i < 4; i++) await p.page.mouse.wheel({ deltaY: -100 }), await wait(150);
   await wait(2500);
   await p.shot("shore-close");
   await fps("with reeds");
-  // a canal dug from the shore into the land
-  console.log("canal", await p.ask(`(() => { const s = __jeu.session.state, l = __iso.land().land, c = { ...(s.canals ?? {}) }; let n = 0;
-    const taken = new Set([...Object.keys(s.paths), ...s.placed.flatMap((q) => q.cells.map((t) => t.x + "," + t.y))]);
-    for (let r = 2; r < 40 && n < 40; r++) for (let j = 0; j < 40 && !n; j++) { const x = ${shore.x} + r, y = ${shore.y} - 20 + j; let ok = true;
-      for (let i = -1; i < 17; i++) for (let k = -1; k < 3; k++) if (l.wetTile(x + i, y + k) || taken.has((x + i) + "," + (y + k))) ok = false;
-      if (ok) for (let i = 0; i < 16; i++) for (let k = 0; k < 2; k++) c[(x + i) + "," + (y + k)] = 1, n++, globalThis.__at = { x: x + 8, y: y + 1 }; }
-    s.canals = c; __jeu.syncBuilt?.(0, true); return n; })()`));
-  await look(await p.ask("__at"));
-  await wait(3500);
-  await p.shot("canal");
   await p.ask("__iso.scene.list.set('waterside', []), __iso.scene.banksFor = 'off', __iso.scene.waterside = () => {}");
   await wait(1500);
   await fps("without reeds");

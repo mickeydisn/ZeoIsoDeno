@@ -23,7 +23,6 @@ export class PathCache {
   private paths = new Seen<GameState["paths"][string]>();
   private bridges = new Seen<boolean>();
   private earth = new Seen<number>();
-  private canals = new Seen<unknown>();
   private decks = new Seen<number>();
   private maps: ReadonlyMap<string, unknown>[] = [];
   private age?: number;
@@ -44,7 +43,7 @@ export class PathCache {
       // with no rail so far, only what changed may bring one
       this.rails = (this.rails ? this.paths.keys : paths).some((k) => k in s.paths && familyOf(s.paths[k]) === "rail");
     }
-    const changed = [paths, this.bridges.changes(s.bridges), this.earth.changes(s.earth), this.canals.changes(s.canals), this.decks.changes(s.decks)];
+    const changed = [paths, this.bridges.changes(s.bridges), this.earth.changes(s.earth), this.decks.changes(s.decks)];
     // what is read from the buildings and the paths together
     const maps: ReadonlyMap<string, unknown>[] = [
       builtTiles(s.placed),

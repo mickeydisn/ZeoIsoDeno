@@ -16,9 +16,9 @@ Deno.test("the game has rows of the app; a row switched off is in none", () => {
   assertEquals(gamesOf(use, { label: "vox_nobody" }), []);
 });
 
-Deno.test("the nature of Iso game 2 is listed: trees, rocks, ground, water, canal, relief, with their sheet and their code", async () => {
+Deno.test("the nature of Iso game 2 is listed: trees, rocks, ground, water, waterside, relief, with their sheet and their code", async () => {
   const sheets = codeKinds(use).flatMap((k) => k.sheets), names = sheets.map((s) => s.group);
-  for (const wanted of ["life_rocks", "life_nature", "life_ground", "life_water", "life_canal", "life_sides"]) assert(names.includes(wanted), wanted);
+  for (const wanted of ["life_rocks", "life_nature", "life_ground", "life_water", "life_waterside", "life_sides"]) assert(names.includes(wanted), wanted);
   assert(names.some((n) => n.startsWith("life_tree_")));
   assertEquals(new Set(names).size, names.length);
   for (const s of sheets) {

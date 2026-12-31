@@ -7,7 +7,6 @@ import type { Past } from "../people/memory.ts";
 import type { GroundPlan } from "../land/terraform.ts";
 import type { GrowPart, GrowState } from "../growing/types.ts";
 import type { GrowGround } from "../growing/land.ts";
-import type { CanalPlan } from "../water/canal.ts";
 import type { Grade, GradeOptions } from "../land/gradeTypes.ts";
 import type { Plot } from "../land/plot.ts";
 import type { MayorState } from "../cityMayor/types.ts";
@@ -361,10 +360,6 @@ export interface GameState extends WorldState, LifeState {
   ramps?: Record<string, string>;
   /** The bridge tiles that stand high (boats pass under): "x,y" -> level of the deck. A bridge without it is low. */
   decks?: Record<string, number>;
-  /** The tiles dug into a canal (canal.ts): "x,y" -> level of the water. They are water for every rule. */
-  canals?: Record<string, number>;
-  /** The ground eased along the canals: "x,y" -> its level in `earth` before, or null: the map's. */
-  banks?: Record<string, number | null>;
   /** Times each tile without a path was walked (with `settings.trailSteps`). */
   wear?: Record<string, number>;
   robots?: Citizen[];
@@ -405,6 +400,4 @@ export interface WorldView {
   tradeAt?(id: string): Point | null;
   /** The outpost of a village once it stands (generator/map/lands/villageSite.ts): null before. */
   outpostAt?(id: string): OutpostPlace | null;
-  /** The canal dug (`on`) or filled along `tiles` (canal.ts). Only a page that grades its land gives it. */
-  canal?(tiles: Point[], s: GameState, on: boolean): CanalPlan;
 }

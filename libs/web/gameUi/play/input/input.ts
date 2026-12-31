@@ -8,7 +8,7 @@ export function listenPlay(canvas: HTMLElement, play: PlayController): void {
   const at = (e: PointerEvent) => play.mouse = { x: e.clientX, y: e.clientY, inside: true };
   canvas.addEventListener("pointermove", (e) => {
     at(e);
-    play.route.straight = e.shiftKey || play.hand.row;
+    play.route.straight = e.shiftKey || play.hand.straight;
   });
   canvas.addEventListener("pointerleave", () => (play.mouse.inside = false));
   canvas.addEventListener("pointerdown", (e) => {
@@ -23,11 +23,11 @@ export function listenPlay(canvas: HTMLElement, play: PlayController): void {
   window.addEventListener("pagehide", () => play.session?.save());
   window.addEventListener("visibilitychange", () => document.hidden && play.session?.save());
   window.addEventListener("keydown", (e) => {
-    play.route.straight = e.shiftKey || play.hand.row;
+    play.route.straight = e.shiftKey || play.hand.straight;
     if (play.scene.mode === "player" && !typing(e) && play.controls.keyDown(e)) e.preventDefault();
   });
   window.addEventListener("keyup", (e) => {
-    play.route.straight = e.shiftKey || play.hand.row;
+    play.route.straight = e.shiftKey || play.hand.straight;
     if (play.controls.keyUp(e)) e.preventDefault();
   });
 }
