@@ -19,6 +19,8 @@ export interface WindowHost {
   ghost(build: string, x: number, y: number): void;
   /** Camera on a tile. */
   look(x: number, y: number): void;
+  /** Takes this building in hand, to be laid. */
+  build?(id: string): void;
 }
 
 export interface WindowDef {

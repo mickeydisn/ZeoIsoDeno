@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The trains: the table of them all, the card of one on its line, the view of one. */
+/** The trains: the rows under a line of the list, the card of one on its line, the view of one. */
 import type { Mono, MonoTrain } from "../../../../../../libs/engine/game/mono/types.ts";
 import { apart, bareButton, choices, grow, note, plural, row, stack, table, title, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
@@ -18,7 +18,7 @@ const orders = (v: Panel, t: MonoTrain): HTMLElement[] => [
 ];
 
 export const sell = (v: Panel, t: MonoTrain): HTMLElement => act("Vendre", `sell:${t.id}`, () => {
-  if (v.send({ op: "removeTrain", id: t.id }) && v.ui.view === "train") v.set({ view: "depot", tab: "trains" });
+  if (v.send({ op: "removeTrain", id: t.id }) && v.ui.view === "train") v.set({ view: "depot", tab: "lines" });
 });
 
 /** In a depot its wagons are changed; on the way they are only seen. */
@@ -34,15 +34,13 @@ export function trainCard(v: Panel, m: Mono, t: MonoTrain): HTMLElement {
     isStuck(t) ? note(HINT, "bad") : null)));
 }
 
-/** Every train, those that need the player first. */
-export function trainList(v: Panel): HTMLElement {
-  const m = monoOf(v.s), list = [...m.trains].sort((a, b) => Number(isStuck(b)) - Number(isStuck(a)) || a.id - b.id);
-  if (!list.length) return part("no-train", note("Aucun train. Construis-en un à un dépôt."));
-  return part("trains", table("auto minmax(0, 1fr) auto", null, ...list.map((t) => {
+/** Trains as rows, those that need the player first: number, state, wagons. A click opens one. */
+export function trainRows(v: Panel, m: Mono, trains: MonoTrain[], name: string): HTMLElement {
+  const list = [...trains].sort((a, b) => Number(isStuck(b)) - Number(isStuck(a)) || a.id - b.id);
+  return part(name, table("auto minmax(0, 1fr) auto", null, ...list.map((t) => {
     const l = m.lines.find((x) => x.id === t.line);
-    // line name above its state, both readable in one column
     return bareButton({ title: t.name, dataset: { mono: `train:${t.id}`, part: `train-${t.id}` }, style: { "--c": colourOf(l) }, onclick: () => v.set({ view: "train", train: t.id }) },
-      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", {}, l ? lineName(v.rules, m, l) : "Sans trajet"), trainState(m, t)), drawnTrain(v, t, true));
+      h("b", { class: "tr-chip" }, trainLabel(t)), h("span", { class: "tr-info" }, h("span", {}, t.name), trainState(m, t)), drawnTrain(v, t, true));
   })));
 }
 
@@ -51,7 +49,7 @@ export function trainView(v: Panel, t: MonoTrain): Page {
   const assign = (id: string) => void v.send({ op: "assign", id: t.id, line: id === "assign:none" ? null : Number(id.split(":")[1]) });
   return {
     body: [
-      part("top", row(act("‹ Trains", "back", () => v.set({ view: "depot", tab: "trains" })), rename(v, "train", t.id, t.name), act("Voir", `see-train:${t.id}`, () => lookTrain(v, m, t)))),
+      part("top", row(act("‹ Trajets", "back", () => v.set({ view: "depot", tab: "lines" })), rename(v, "train", t.id, t.name), act("Voir", `see-train:${t.id}`, () => lookTrain(v, m, t)))),
       part("now", well(stack(
         apart(trainState(m, t), h("small", {}, plural(t.wagons, "wagon") + (t.wagons ? `, ${t.wagons * v.rules.settings.mono!.wagonCap} pièces` : ""))),
         wagonsOf(v, t)))),

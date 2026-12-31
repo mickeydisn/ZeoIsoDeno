@@ -1,6 +1,6 @@
 import { filmOf } from "../launch/endScreen.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { duration, launchLines, sourceOf } from "../launch/launchData.ts";
+import { duration, launchLines, placeFor, sourceOf } from "../launch/launchData.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 import { parse, serialize } from "@iso-engine/game/saves/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -34,4 +34,15 @@ Deno.test("launch: the last picture of the timelapse is the town of today", () =
   const s = game();
   s.placed.push({ id: 1, build: "x", x: 2, y: 3, r: 0, cells: [{ x: 2, y: 3 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
   assertEquals(filmOf(s).at(-1)!.builds, [["x", 2, 3]]);
+});
+
+Deno.test("launch: the way to a maker is to see the one that stands, else to build one", () => {
+  const def = { ...rules.builds[0], id: "maker", age: 1, tableOf: undefined, workshop: { in: [], out: [{ id: "engine", n: 1 }] } };
+  const r = { ...rules, unlocks: [], builds: [def as unknown as (typeof rules.builds)[number]] }, item = "engine";
+  const s = game();
+  const none = placeFor(s, r, item);
+  assert(none && "build" in none);
+  s.placed = [{ id: 1, build: def.id, x: 2, y: 3, r: 0, cells: [{ x: 2, y: 3 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null }];
+  const seen = placeFor(s, r, item);
+  assert(seen && "see" in seen);
 });

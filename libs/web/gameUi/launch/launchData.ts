@@ -1,7 +1,8 @@
 /** The launch pad as the screen tells it: what is missing and where it comes from, and the end figures. Pure. */
 import { launchMissing, launchNeeds } from "@iso-engine/game/goals/ending.ts";
-import { nameOf } from "@iso-engine/game/rules/lookup.ts";
-import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { nameOf, openBuilds, standsAs } from "@iso-engine/game/rules/lookup.ts";
+import { centerOf } from "@iso-engine/game/roads/graph.ts";
+import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { Figures } from "@iso-engine/game/types/world.ts";
 
 export const padBuilt = (s: GameState, rules: Rules): boolean => s.placed.some((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "launchpad");
@@ -21,7 +22,21 @@ export function sourceOf(rules: Rules, item: string): string {
   return out.join(" ; ") || "récolte dans la nature";
 }
 
+/** The buildings that give `item`. */
+const makersOf = (rules: Rules, item: string): string[] =>
+  rules.builds.filter((b) => b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)).map((b) => b.id);
+
+/** Where to go for it: one that stands (the camera goes there), else one that can be built; neither: null. */
+export function placeFor(s: GameState, rules: Rules, item: string): { see: Point } | { build: string } | null {
+  const ids = makersOf(rules, item);
+  const at = s.placed.find((p) => p.built && ids.some((id) => standsAs(rules, p.build, id)));
+  if (at) return { see: centerOf(at) };
+  const open = openBuilds(s, rules).find((b) => ids.includes(b.id));
+  return open ? { build: open.id } : null;
+}
+
 export interface LaunchLine {
+  id: string;
   name: string;
   have: number;
   need: number;
@@ -30,7 +45,7 @@ export interface LaunchLine {
 
 export function launchLines(s: GameState, rules: Rules): LaunchLine[] {
   const missing = new Map(launchMissing(s, rules).map((m) => [m.id, m.n]));
-  return launchNeeds(rules).map((n) => ({ name: nameOf(rules, n.id), need: n.n, have: n.n - (missing.get(n.id) ?? 0), source: sourceOf(rules, n.id) }));
+  return launchNeeds(rules).map((n) => ({ id: n.id, name: nameOf(rules, n.id), need: n.n, have: n.n - (missing.get(n.id) ?? 0), source: sourceOf(rules, n.id) }));
 }
 
 export function duration(seconds: number): string {

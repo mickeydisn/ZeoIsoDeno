@@ -84,9 +84,6 @@ export interface StripView {
     openPanel(): void;
     /** A tool of the bar is taken: the panel folds away. */
     fold(): void;
-    /** The lines stay drawn on the map with the panel shut. */
-    show: boolean;
-    toggleShow(): void;
   };
   /** Says something on the screen. */
   message?(text: string): void;

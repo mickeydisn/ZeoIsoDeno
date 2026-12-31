@@ -89,8 +89,6 @@ export class IsoHud extends HudActions implements HudFace {
   private choices: ChoiceWindow;
   readonly outpost: OutpostDialog;
   readonly trains: MonoWindow;
-  /** The lines stay drawn on the map with the panel of the trains shut ("Voir les trajets"). */
-  private showLines = false;
   readonly town: TownWindow;
   private pinned = new PinnedGoal();
   windows: IsoWindows | null = null;
@@ -172,8 +170,6 @@ export class IsoHud extends HudActions implements HudFace {
       open: this.trains.isOpen,
       openPanel: () => this.openTrains(),
       fold: () => this.trains.close(),
-      show: this.showLines,
-      toggleShow: () => void (this.showLines = !this.showLines),
     }, message: (text) => this.message(text, "bad"), makeTool: () => this.bag.open("tools") };
   }
 
@@ -206,7 +202,7 @@ export class IsoHud extends HudActions implements HudFace {
   /** What the map draws of the trains; null: nothing. */
   trainsShown(): TrainsShown | null {
     if (this.root.hidden) return null;
-    return this.trains.shown() ?? (this.showLines ? { line: null, train: null, from: null, to: null, picking: false } : null);
+    return this.trains.shown();
   }
   /** A click on a station of the map. True: a line being made took it. */
   pickStation(id: number): boolean { return this.trains.pickStation(id); }

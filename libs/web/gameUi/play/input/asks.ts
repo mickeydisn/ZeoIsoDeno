@@ -79,6 +79,10 @@ export class Asks {
         if (text) screen.hud.message(text, "bad");
         return text;
       },
+      build: (id) => {
+        screen.closeWindow();
+        this.play.hand.pickBuild(id);
+      },
       arm: (label, place) => {
         screen.closeWindow();
         this.play.controls.arm(label, place);

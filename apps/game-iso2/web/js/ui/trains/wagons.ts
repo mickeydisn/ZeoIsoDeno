@@ -1,12 +1,13 @@
 /// <reference lib="dom" />
 /** The wagons of a train: what their places carry, how many there are, building one. */
 import { bill } from "../../../../../../libs/engine/game/mono/lay.ts";
+import { count } from "../../../../../../libs/engine/game/goods/inventory.ts";
 import { placeCap, seats } from "../../../../../../libs/engine/game/mono/slots.ts";
 import { type MonoTrain, PLACES } from "../../../../../../libs/engine/game/mono/types.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
-import { nameOf } from "@iso-engine/game/rules/lookup.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rules/lookup.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { missing, price, square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
+import { price, square } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { apart, button, note, row, stack, well } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Panel } from "./panel.ts";
 import { monoOf, part } from "./shared.ts";
@@ -37,7 +38,14 @@ export function wagonPicker(v: Panel, now: number, what: string, pick: (n: numbe
 }
 
 export const trainPrice = (v: Panel, wagons: number): Stack[] => bill([v.rules.settings.mono!.train, 1], [v.rules.settings.mono!.wagon, wagons]);
-export const lacks = (v: Panel, wagons: number): string => missing(v.s, v.rules, trainPrice(v, wagons));
+/** "lingot de fer", ten of them: "lingots de fer". */
+const some = (word: string, n: number): string => n < 2 ? word : word.replace(/^\S+/, (w) => /[sxz]$/.test(w) ? w : /(au|eu)$/.test(w) ? `${w}x` : `${w}s`);
+
+/** "Il manque 10 lingots de fer", or "". */
+export function lacks(v: Panel, wagons: number): string {
+  const list = trainPrice(v, wagons).map((c) => ({ id: c.id, n: c.n - count(v.s.inventory, c.id) })).filter((c) => c.n > 0);
+  return list.length ? `Il manque ${list.map((c) => `${c.n} ${some(wordOf(v.rules, c.id), c.n)}`).join(", ")}` : "";
+}
 
 /** Picks the wagons, says the price, builds. `off`: why it cannot be. */
 export function builder(v: Panel, label: string, what: string, off: string, build: (wagons: number) => void): HTMLElement {
@@ -45,5 +53,5 @@ export function builder(v: Panel, label: string, what: string, off: string, buil
   return part(what, well(stack(
     wagonPicker(v, wagons, "wagons", (n) => v.set({ wagons: n })),
     apart(price(v.rules, trainPrice(v, wagons), { s: v.s }), row(button({ text: label, kind: "go", off: why, data: { mono: what }, press: () => build(wagons) }))),
-    why ? note(why, "bad") : null)));
+    why ? note(why) : null)));
 }
