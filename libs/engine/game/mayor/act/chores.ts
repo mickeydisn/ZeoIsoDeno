@@ -1,5 +1,4 @@
 /** What the mayor does with its own hands: the fields sown, the materials of the monuments, the pieces brought to the quarters, the workshops fed and helped, the parts of the capsule and the launch. */
-import { peopleShort } from "../../sites/building.ts";
 import { launchMissing } from "../../goals/ending.ts";
 import { growMissing } from "../../growing/pay.ts";
 import { powerFactor } from "../../machines/power.ts";
@@ -10,6 +9,7 @@ import { missingInput } from "../../work/workshops.ts";
 import { inCapOf } from "../../goods/workshopStock.ts";
 import { HABITS } from "../know/habits.ts";
 import { gone } from "../know/chain.ts";
+import { stageCost } from "../know/stage.ts";
 import { extractorOf } from "../../sites/levels.ts";
 import { outs } from "../../rules/lookup.ts";
 import { Hands } from "./hands.ts";
@@ -113,11 +113,8 @@ export class Chores {
 
   /** The materials of the next stage of a monument, in the bag and the reserves beside it. */
   *monument(site: Placed): Steps {
-    const { p } = this.b, def = p.def(site.build), stage = def.stages?.[site.stage ?? 99];
-    if (!stage || site.due || peopleShort(p.s, def, site)) return;
-    const f = site.costFactor ?? 1;
-    const cost = stage.cost.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * f)) }));
-    if (site.progress < (site.stage! / def.stages!.length) - 1e-6 || p.lacks(cost)) return;
+    const { p } = this.b, def = p.def(site.build), cost = stageCost(p, site);
+    if (!cost || site.progress < (site.stage! / def.stages!.length) - 1e-6 || p.lacks(cost)) return;
     yield* p.empty(cost);
     // the outputs of the workshops do not count for the monument: they go to the bag
     for (const c of cost) if (p.held(c.id) + p.stored(c.id, p.depots(site, 29)) < c.n) yield* p.fetch(c.id, c.n);

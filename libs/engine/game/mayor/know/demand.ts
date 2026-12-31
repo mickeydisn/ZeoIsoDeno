@@ -31,10 +31,15 @@ export class Demand {
     return list.length > 0 && list.every((x) => this.k.full(x.item)) && !this.leaves(q);
   }
 
-  /** Does it leave a by-product the age still asks for and no heap holds? Then it goes on, whatever its main piece. */
-  leaves(q: Placed): boolean {
+  /** The by-products it leaves that the age still asks for and the city holds less of than it keeps. */
+  left(q: Placed): string[] {
     const { p, bill } = this.k;
-    return !!p.def(q.build).workshop?.out.slice(1).some((o) => (bill.need.get(o.id) ?? 0) > 0 && p.have(o.id) + p.heaped(o.id) < o.n);
+    return (p.def(q.build).workshop?.out.slice(1) ?? []).flatMap(({ id }) => (bill.need.get(id) ?? 0) > 0 && p.have(id) + p.heaped(id) < this.k.keep(id) ? [id] : []);
+  }
+
+  /** Then it goes on, whatever its main piece. */
+  leaves(q: Placed): boolean {
+    return this.left(q).length > 0;
   }
 
   /** Can it work now? */

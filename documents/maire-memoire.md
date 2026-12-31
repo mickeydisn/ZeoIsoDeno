@@ -40,6 +40,8 @@ Verdict : gain, perte, mixte, non prouvé.
 | Refus | un bloc refusé faute de sol, ou un quartier plein, n'est plus candidat, un seul test pour tous (`place/quarters/fit.ts`) ; puis le suivant, puis un quartier de plus | 12 cartes : 8 à l'âge 7 ; 3 villes redemandaient sans fin le même acte refusé | reprises au blocage : vallée 2 à 606 min, île 3 à 776 min | à juger sur 12 nouvelles cartes |
 | Terrain | sans place à la taille moyenne, le quartier est fondé plus petit (`place/land/search.ts`, `trial.ts`) | île 1 : scriptorium refusé 48 fois, 995 places bonnes pourtant | reprise à l'âge 3 : âge 7 à 531 min | à juger sur 12 nouvelles cartes |
 | Cercle | une chose mise de côté faute d'un bien redevient possible dès que son propre prix est en stock (`know/memory.ts`) | montagne 2 : ateliers mis de côté « faute de radio », la radio venait d'eux | reprise au blocage : âge 7 à 665 min | à juger sur 12 nouvelles cartes |
+| Étape | ce que la prochaine étape du monument ou un chantier attend n'est plus pris par les ateliers qui font autre chose (`know/stage.ts`), sauf la faim | montagne 3 : 11-61 fils en stock pendant 50 min, 350 fabriqués, la radio prenait tout | reprise au blocage : mât non payé à 632 → payé à 613 | à juger sur 12 nouvelles cartes |
+| Sous-produit | un sous-produit manque dès qu'il est sous ce que la ville garde, son atelier reste ouvert même si son produit principal suffit (`know/demand.ts` `left`) ; une voie n'est fermée que si les autres couvrent le manque | montagne 3 : 6 menuisiers fermés 2 h, 3 sciures pour 47 voulues, plus de papier | reprise à 480 : dépêches 0 → 66 | à juger sur 12 nouvelles cartes, avec le moulin à sciure |
 
 ## Thèmes qui tournent en rond (30 décembre 2026)
 

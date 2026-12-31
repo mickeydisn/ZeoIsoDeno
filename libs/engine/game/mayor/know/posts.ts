@@ -18,6 +18,7 @@ import { feeds, stretches, supplied } from "./daily.ts";
 import { makersOf } from "./forecast.ts";
 import { HABITS } from "./habits.ts";
 import { capOf } from "./keep.ts";
+import { stageHold, type Hold } from "./stage.ts";
 import { dear } from "./ways.ts";
 import type { Knowledge } from "./knowledge.ts";
 
@@ -34,7 +35,7 @@ export interface Post {
 
 /** The ranks, served in this order while people are left. */
 const HUNGRY = 0, AWAITED = 1, FOOD = 2, BILL = 3, KEPT = 4;
-const WHY = ["faim", "attendu", "repas", "buts", "réserve"], SEED = "graine";
+const WHY = ["faim", "attendu", "repas", "buts", "réserve"], SEED = "graine", STAGE = "étape";
 
 interface Trade {
   city: Placed[];
@@ -92,7 +93,7 @@ export class Posts {
       stages += q.stage ?? 0;
       if (q.built && (def.workshop || def.extractor || def.planter || def.role === "relay") && !(def.extractor && (spent(p, q) || gone(p, q)))) posts++, places += placesOf(def, q);
     }
-    const on = [p.s.age, p.s.unlocks.length, p.s.done.length, k.goals[0]?.id, stages, posts, places, [...this.awaited.keys()], [...this.unsown]].join();
+    const on = [p.s.age, p.s.unlocks.length, p.s.done.length, k.goals[0]?.id, stages, posts, places, [...this.awaited.keys()], [...this.unsown], stageHold(k).on].join();
     if (!review && on === this.made.on && !(hungry && !this.made.hungry) && !this.shut()) return;
     this.made = { turn, on, hungry: hungry || (!review && this.made.hungry) };
     this.plan(review);
@@ -108,7 +109,7 @@ export class Posts {
   private shut(): boolean {
     return [...this.wanted(), ...this.goalItems()].some((item) => {
       const list = makersOf(this.k, item).flatMap((q) => this.table.get(q.id) ?? []);
-      return list.length > 0 && list.every((x) => x.crew === 0);
+      return list.length > 0 && list.every((x) => x.crew === 0 && x.why !== STAGE);
     });
   }
 
@@ -130,9 +131,9 @@ export class Posts {
     return out;
   }
 
-  /** Do cheaper posts give what is awaited of it (ways.ts)? */
+  /** Do cheaper posts give what lacks of it (ways.ts)? */
   private dearer(q: Placed, { item, def }: { item: string; def: BuildDef }): boolean {
-    const { k } = this, lack = this.wanted().includes(item) ? Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - k.p.have(item)) / HABITS.demand.minutes : 0;
+    const { k } = this, lack = Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - k.p.have(item)) / HABITS.demand.minutes;
     return dear(k, q, def, item, makersOf(k, item), lack, (d) => this.yield(d, item));
   }
 
@@ -163,15 +164,16 @@ export class Posts {
     for (const [t, list] of [...byTrade].sort(([a], [b]) => a.localeCompare(b))) {
       // a dear way waits while a cheaper one stands and covers what is awaited
       const made = list.flatMap((q) => k.demand.makes(q).filter((m) => !this.dearer(q, m))), food = foods.get(t) ?? 0;
-      const sides = list.some((q) => k.demand.leaves(q)), first = made.some((x) => chain.has(x.item)), asked = made.some((x) => k.bill.need.has(x.item));
+      const sides = list.flatMap((q) => k.demand.left(q).map((item) => ({ item, def: p.def(q.build) })).filter((m) => !this.dearer(q, m))), gives = [...made, ...sides];
+      const first = gives.some((x) => chain.has(x.item)), asked = made.some((x) => k.bill.need.has(x.item));
       let hands = 0;
-      for (const { item, def } of made) {
+      for (const { item, def } of gives) {
         const lack = Math.max(0, k.bill.need.get(item) ?? 0, k.keep(item) - p.have(item));
         hands = Math.max(hands, lack / HABITS.demand.minutes / this.yield(def, item) + (food ? eaten * food / meals / this.yield(def, item) : 0));
       }
       // the goals are served in goods too: what nothing waits for takes none of what they lack
       const spare = made.some((x) => !k.full(x.item)) && !made.some((x) => x.def.workshop?.in.some((c) => k.bill.need.has(c.id)));
-      const useful = first || asked || sides || food > 0 || spare;
+      const useful = first || asked || sides.length > 0 || food > 0 || spare;
       const far: Placed[] = [], city: Placed[] = [];
       for (const q of list) {
         const rides = !!q.part && !!p.def(q.build).extractor && !!trains.get(q.part.of)?.has(p.def(q.build).extractor!.item);
@@ -181,13 +183,13 @@ export class Posts {
       const hungry = food > 0 && larder.share > 0;
       const want = !useful ? 0 : hungry ? places : Math.min(places, Math.max(1, Math.ceil(hands - away - 0.15)));
       const rank = hungry ? HUNGRY : first ? AWAITED : food ? FOOD : asked ? BILL : KEPT;
-      const most = made.some((x) => this.wanted().includes(x.item) && !k.full(x.item)) ? places : want;
+      const most = gives.some((x) => this.wanted().includes(x.item) && !k.full(x.item)) ? places : want;
       trades.push({ city, far, want, most, useful, rank, given: 0 });
       this.trades.set(t, useful ? most + away : 0);
       people += useful ? most + away : 0;
     }
     trades.sort((a, b) => a.rank - b.rank);
-    const relays = k.demand.relays(), carried = this.haul([...was], relays);
+    const hold = stageHold(k), relays = k.demand.relays(), carried = this.haul([...was], relays);
     this.carriers = carried;
     let others = 0, fixed = 0;
     for (const q of p.s.placed) {
@@ -220,8 +222,8 @@ export class Posts {
         if (crews[i] < roomOf(p, x.city[i])) crews[i]++, n--, full = 0;
         else full++;
       }
-      x.city.forEach((q, i) => table.set(q.id, this.post(q, crews[i], x, was.get(q.id), review)));
-      for (const q of x.far) table.set(q.id, this.post(q, x.useful ? roomOf(p, q) : 0, x, was.get(q.id), review));
+      x.city.forEach((q, i) => table.set(q.id, this.post(q, crews[i], x, was.get(q.id), review, hold)));
+      for (const q of x.far) table.set(q.id, this.post(q, x.useful ? roomOf(p, q) : 0, x, was.get(q.id), review, hold));
     }
 
     const places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
@@ -237,14 +239,16 @@ export class Posts {
   }
 
   /** The line of one post. Between two reviews what is open stays open, and no figure goes down. */
-  private post(q: Placed, crew: number, x: Trade, was: Post | undefined, review: boolean): Post {
+  private post(q: Placed, crew: number, x: Trade, was: Post | undefined, review: boolean, hold: Hold): Post {
     const { k } = this, { p } = k, def = p.def(q.build), made = k.demand.makes(q);
     // for a by-product that lacks, the engine must not stop it at what it keeps of the main piece
     const limits = made.map((m) => k.demand.leaves(q) ? Math.max(capOf(k, m.item), p.have(m.item) + STORE_STACK) : capOf(k, m.item)).map((n, i) => ((far) => n + (far.length && k.low(made[i].item) ? p.stored(made[i].item, far) : 0))(stranded(p, made[i].item)));
     if (!review && was?.crew) crew = Math.max(crew, 1);
     // a field waits for its seed: what eats the last of it stops, or nothing would grow again
     const seedless = !!def.workshop?.in.some((c) => (this.unsown.has(c.id) || was?.why === SEED) && p.stored(c.id) < HABITS.act.seedsKept);
-    if (seedless) crew = 0;
+    // what the great work or a site lacks goes to it first: only the hungry take it too
+    const held = x.rank !== HUNGRY && hold.holds(q);
+    if (seedless || held) crew = 0;
     let priority: 1 | 2 = x.rank <= AWAITED || (!!q.part && !p.land.isOutpost(q) && x.far.includes(q)) ? 2 : 1;
     if (!review && was?.priority === 2) priority = 2;
     const stopAt = limits.length ? Math.max(...limits, review ? 0 : was?.stopAt ?? 0) : undefined;
@@ -253,7 +257,7 @@ export class Posts {
       const trade = tradeOf(def), open = tableBuilds(p.rules, q).map((b) => b.id.slice(trade.length + 1));
       recipes = [...k.bill.recipes.get(trade) ?? []].sort((a, b) => b[1] - a[1]).map(([id]) => id).filter((id) => open.includes(id)).slice(0, 3);
     }
-    return { crew, shuts: true, stopAt, priority, recipes, why: seedless ? SEED : WHY[x.rank] };
+    return { crew, shuts: true, stopAt, priority, recipes, why: seedless ? SEED : held ? STAGE : WHY[x.rank] };
   }
 
   /** Carriers for what the planned people of the workshops make and take, by the way to the nearest reserve. */
