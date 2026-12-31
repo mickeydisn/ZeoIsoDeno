@@ -10,6 +10,7 @@ import { bridgeCost } from "../../roads/paths.ts";
 import { isBelt } from "../../roads/roads.ts";
 import { buildOf, givesItem, harvestRuleFor } from "../../rules/lookup.ts";
 import { type Need, needsOf, patchView } from "../../streets/patches.ts";
+import { placeOf } from "../../streets/network.ts";
 import type { Placed, BuildDef, GameState, PathTile, Point, Rules, WorldView } from "../../types.ts";
 import { hallOf, quarterBuilds } from "../hall.ts";
 import { type Claim, claimOf } from "./room.ts";
@@ -174,6 +175,9 @@ export function offSeams(ask: PlanAsk): PlanAsk {
     if (kinds[i] !== ORE) continue;
     for (let v = Math.max(0, b - mines); v <= Math.min(SIDE - 1, b + mines); v++) for (let u = Math.max(0, a - mines); u <= Math.min(SIDE - 1, a + mines); u++) if (free[v * SIDE + u] === FREE) free[v * SIDE + u] = 0;
   }
+  // the streets start round the hall: when the seams leave none of it to them, it is given back
+  const { x0, y0 } = ask.land, start = placeOf(ask.hall).map((t) => (t.y - y0) * SIDE + t.x - x0);
+  if (!start.some((i) => free[i] === FREE)) for (const i of start) free[i] = kinds[i];
   return { ...ask, land: { ...ask.land, kinds: free } };
 }
 
