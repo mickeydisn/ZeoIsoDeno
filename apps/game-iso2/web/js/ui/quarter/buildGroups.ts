@@ -18,16 +18,20 @@ export function groupLabel(why: string, n: number): string {
   return `${said} (${n})${todo.length ? ` : ${todo.join(" : ")}` : ""}`;
 }
 
+/** Reasons that differ only by a name share one fold: each card says its own. */
+const FAMILIES: [RegExp, string][] = [[/^Demande d.abord/, "Demande d'abord un autre bâtiment"], [/^S.ouvre avec la recherche/, "S'ouvre avec une recherche"]];
+const family = (why: string): string => FAMILIES.find(([like]) => like.test(why))?.[1] ?? why;
+
 /** The drawing of a card while it is being prepared: an empty square. */
 export const waitPicture = (): HTMLElement => h("i", { class: "ui-pic bw-wait" });
 
 export function buildGroups(v: Win, list: BuildCard[]): HTMLElement[] {
-  const open = list.filter((c) => !c.why), reasons = [...new Set(list.map((c) => c.why).filter(Boolean))];
+  const open = list.filter((c) => !c.why), reasons = [...new Set(list.filter((c) => c.why).map((c) => family(c.why)))];
   return [
     h("h3", {}, "À construire"),
     open.length ? tiles(open.map((c) => c.card)) : note("Rien à bâtir pour l'instant."),
     ...reasons.flatMap((why) => {
-      const cards = list.filter((c) => c.why === why).map((c) => c.card);
+      const cards = list.filter((c) => c.why && family(c.why) === why).map((c) => c.card);
       return foldBlock(v, `why:${why}`, groupLabel(why, cards.length), [tiles(cards)]);
     }),
   ];
