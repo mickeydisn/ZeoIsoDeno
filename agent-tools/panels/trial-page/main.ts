@@ -100,7 +100,6 @@ class TrialGame {
         this.take("path", true);
       },
       look: (x, y) => (this.land.eye = { x, y }),
-      create: () => this.hud.message("L’éditeur s’ouvre dans la vraie page"),
     };
     this.hud.show(true);
     this.listen();
