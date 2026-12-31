@@ -17,6 +17,9 @@ import { bar, button, cols, figure, fold, grow as wide, note, say, stack, title 
 import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../../../../libs/web/gameUi/research/ageProgress.ts";
 import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
+import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
+import { capsuleAsks } from "../../../../../../libs/web/gameUi/windows/ordersWindow.ts";
 import { choiceArt } from "../story/choiceArt.ts";
 import { free, Keeper, num, type Town } from "./common.ts";
 import { type Action, nextSteps, rankView, townSummary } from "./model.ts";
@@ -57,7 +60,7 @@ export function summaryTab(town: Town): TownTabDef {
     const at = grow.blocks.flatMap((b) => "id" in b ? [b.id] : [])[0];
     const asks: LineAsks = { s, rules, say: say_, shown, show: (code) => (shown = code, town.again()), goTo: (id) => town.lookAt(id), send: (ids) => town.hooks.send(ids), again: () => town.again(), more: fixButton };
     const open = troubles.find((t) => t.code === shown);
-    keeper.part(top, [sum, free(s), doing, more, growth, at, homeless, mind, waiting, shown, open && alertDetail(s, rules, say_, open), troubles.map((t) => [t.code, t.level, t.text, t.count, t.item, t.aside])], () => [
+    keeper.part(top, [capsuleAsks(s, rules).length, s.order?.id, sum, free(s), doing, more, growth, at, homeless, mind, waiting, shown, open && alertDetail(s, rules, say_, open), troubles.map((t) => [t.code, t.level, t.text, t.count, t.item, t.aside])], () => [
       cols(4,
         figure("Habitants", String(sum.total), `${sum.free} sans travail`),
         figure("Lits", String(sum.beds), sum.freeBeds ? `${sum.freeBeds} libres` : "aucun libre", sum.freeBeds ? "" : "gold"),
@@ -70,6 +73,8 @@ export function summaryTab(town: Town): TownTabDef {
         ],
       }),
       sum.know ? note(`Savoir : ${num(sum.know)} leçon par minute.`) : null,
+      // while nothing is asked "À faire" says nothing of the capsule: its window is reached from here
+      s.order || capsuleAsks(s, rules).length ? null : button({ text: `Demandes de la capsule (${keyName("commandes")})`, kind: "link", data: { k: "capsule" }, press: () => emit("zeoiso-orders") }),
       title(bad.length ? `À régler (${bad.length})` : "À régler"),
       ...(bad.length ? troubleLines(bad, asks) : [note("Rien ne presse.")]),
       ...(calm.length ? [fold(waiting, `En attente (${calm.length})`, () => (waiting = !waiting, town.again()), wide(`En attente (${calm.length})`)),

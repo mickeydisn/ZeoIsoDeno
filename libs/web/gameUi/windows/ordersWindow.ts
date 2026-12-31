@@ -1,9 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The window of the capsule's demands (key O) and the small button that opens it. It lists them, shows the pace
+ * The window of the capsule's demands (key O). It lists them, shows the pace
  * of the one taken, then the three plans of a fulfilled one. It only reads the state and asks for actions.
  */
-import { keyName } from "../games/settings.ts";
 import { h } from "../../dom.ts";
 import { offeredPlans, openOrders } from "@iso-engine/game/goals/objectives.ts";
 import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rules/lookup.ts";
@@ -11,8 +10,12 @@ import { perMinute } from "@iso-engine/game/goods/stats.ts";
 import type { Action, GameState, OrderDef, Rules } from "@iso-engine/game/types.ts";
 import { itemPicture } from "../kit/goods.ts";
 import { pixelText } from "../kit/pixelText.ts";
-import { bar, bareButton, button, closeButton, note, say } from "../kit/pieces.ts";
+import { bar, button, closeButton, note, say } from "../kit/pieces.ts";
 import { tile, tiles } from "../kit/tile.ts";
+
+/** The demands the capsule makes now: none before its wreck is searched. */
+export const capsuleAsks = (s: GameState, rules: Rules): OrderDef[] =>
+  s.placed.some((p) => !p.built && p.build === rules.start?.wreck?.build) ? [] : openOrders(s, rules);
 
 export interface OrdersDeps {
   rules(): Rules | null;
@@ -23,7 +26,6 @@ export interface OrdersDeps {
 
 export class OrdersUi {
   readonly win = h("div", { class: "orders ui", hidden: true });
-  readonly mini = bareButton({ class: "orders-mini ui ui-box", hidden: true });
   private body = h("div", { class: "win-body ui-scroll ui-stack" });
   private note = h("p", { class: "bad", attrs: { role: "status" } });
   private sign = "";
@@ -34,8 +36,7 @@ export class OrdersUi {
     this.win.append(h("section", { class: "orders-box ui-box", attrs: { role: "dialog", "aria-label": "Demandes de la capsule" } },
       h("header", { class: "ui-head" }, pixelText("Demandes de la capsule"), h("span", { class: "said" }), closeButton(() => this.close())), this.body, this.note));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
-    this.mini.addEventListener("click", () => this.open());
-    host.append(this.win, this.mini);
+    host.append(this.win);
   }
 
   get isOpen(): boolean {
@@ -84,12 +85,6 @@ export class OrdersUi {
     if (free && key && key !== this.shown) {
       this.shown = key;
       this.open();
-    }
-    const mini = key ? "Choisis un plan" : o ? `${rate} / ${o.perMin} · ${held} s` : open.length ? "La capsule demande" : "";
-    if (this.mini.dataset.text !== mini) {
-      this.mini.dataset.text = mini;
-      this.mini.hidden = !mini;
-      this.mini.textContent = `${mini} (${keyName("commandes")})`;
     }
     if (!this.isOpen || !rules || !s) return;
     const sign = JSON.stringify([key, o?.id, open.map((x) => x.id)]);

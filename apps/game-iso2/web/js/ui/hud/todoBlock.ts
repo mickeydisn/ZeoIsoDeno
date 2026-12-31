@@ -8,7 +8,8 @@ import { ACTIONS, keyName } from "../../../../../../libs/web/gameUi/games/settin
 import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/windows/quests.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
 import { openChoices } from "@iso-engine/game/goals/choices.ts";
-import { offeredPlans, openOrders } from "@iso-engine/game/goals/objectives.ts";
+import { offeredPlans } from "@iso-engine/game/goals/objectives.ts";
+import { capsuleAsks } from "../../../../../../libs/web/gameUi/windows/ordersWindow.ts";
 import { perMinute } from "@iso-engine/game/goods/stats.ts";
 import { emit } from "../../../../../../libs/web/gameUi/events.ts";
 import { nameOf, orderOf } from "@iso-engine/game/rules/lookup.ts";
@@ -29,14 +30,16 @@ export const mainQuest = (s: GameState, rules: Rules): Quest | undefined => {
 /** What the capsule asks: what to redraw on, and its line; null: nothing. */
 function capsule(s: GameState, rules: Rules): { said: unknown; line(): HTMLElement } | null {
   const o = s.order ? orderOf(rules, s.order.id) : undefined, plans = offeredPlans(s, rules).length > 0;
-  if (!plans && !o && !openOrders(s, rules).length) return null;
-  const see = () => act("capsule", "Voir", () => emit("zeoiso-orders"));
+  const first = o ?? capsuleAsks(s, rules)[0];
+  if (!plans && !first) return null;
+  // one line made as the one of the next step: its picture, its words, its button
+  const head = (text: string) => row(first ? itemPicture(first.item) : icon("quest"), grow(text), act("capsule", "Voir", () => emit("zeoiso-orders")));
   if (plans || !o) {
     const text = plans ? "La capsule : choisis ton plan" : "Demandes de la capsule";
-    return { said: text, line: () => part("capsule", apart(h("span", {}, text), see())) };
+    return { said: [text, first?.item], line: () => part("capsule", head(text)) };
   }
   const held = Math.floor(s.order!.held), rate = Math.round(perMinute(s, rules, o.item, "in", "building") * 10) / 10;
-  return { said: [o.id, held, rate], line: () => part("capsule", apart(h("span", {}, o.text), see()), bar(held / o.seconds, o.text), h("small", { class: rate < o.perMin ? "warn" : "" }, `${rate} / ${o.perMin} par minute`)) };
+  return { said: [o.id, held, rate], line: () => part("capsule", head(o.text), bar(held / o.seconds, o.text), h("small", { class: rate < o.perMin ? "warn" : "" }, `${rate} / ${o.perMin} par minute`)) };
 }
 
 const part = (name: string, ...list: Node[]): HTMLElement => h("div", { class: "ui-stack", dataset: { part: name } }, ...list);
