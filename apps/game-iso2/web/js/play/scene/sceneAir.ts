@@ -8,6 +8,9 @@ import { boxOf } from "../hand/marks.ts";
 
 /** The lit pool of a lamp, part of the reach of its light in the rules. */
 const POOL = 0.3, CRYSTAL_POOL = 0.38;
+/** Past this pool a stronger light hardly reaches further: a campfire lit half the village. */
+const WIDE = 3, MORE = 0.15;
+const pool = (r: number): number => Math.min(r, WIDE + Math.max(0, r - WIDE) * MORE);
 /** Tiles of a side of the areas asked to the fog, and how many on each side of the player's own. */
 export const AREA = 16, AREAS = 14;
 
@@ -17,7 +20,7 @@ export function lampLights(s: GameState, rules: Rules): SceneLight[] {
     if (!light) return [];
     // a crystal of a quarter or alone: the pool is larger and of a richer colour than the light of the rules
     const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1], color = tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color;
-    const lit = { r: light.radius * (tint ? CRYSTAL_POOL : POOL), ...(color ? { color } : {}) };
+    const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...(color ? { color } : {}) };
     return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
   });
 }

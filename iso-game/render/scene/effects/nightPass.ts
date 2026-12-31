@@ -33,6 +33,8 @@ const N = LEVELS;
 const NIGHTS = 16;
 
 const COLOURS = Object.values(TONES);
+/** How far a hue takes from the lights next to its own (squares of distances, 0..1 each). */
+const MELT = "0.03";
 const LIGHTS = Object.keys(TONES) as Tone[];
 
 const FRAGMENT = `
@@ -49,20 +51,24 @@ void main() {
   vec3 lit = 1. - texelFetch(lamps, (p + ivec2(lead)) / ${FACE_PX}, 0).rgb;
   float f = max(lit.r, max(lit.g, lit.b));
   float soft = f * ${LAMP_POWER.toFixed(2)};
-  // the nearest of the lights known
   vec3 hue = lit / max(f, .01);
-  int tone = 0, next = 0;
-  float least = 9., second = 9.;
-  for (int i = 0; i < ${COLOURS.length}; i++) {
-    float d = distance(hue, TONES[i]);
-    if (d < least) second = least, next = tone, least = d, tone = i;
-    else if (d < second) second = d, next = i;
-  }
-  // two lights melt into one another: more and more of the next one as the hue gets half way
-  float other = .5 * smoothstep(.1, .5, least / max(.001, least + second));
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + .5), 0., ${TOP}.));
   if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
-  color = vec4(mix(texelFetch(steps, ivec2(day, light + tone * ${TOP + 1}), 0).rgb, texelFetch(steps, ivec2(day, light + next * ${TOP + 1}), 0).rgb, other), 1.);
+  // all the lights known, the nearest hues by far the most: where two lights meet no line is seen
+  float away[${COLOURS.length}], least = 99., total = 0.;
+  for (int i = 0; i < ${COLOURS.length}; i++) {
+    vec3 d = hue - TONES[i];
+    away[i] = dot(d, d);
+    least = min(least, away[i]);
+  }
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < ${COLOURS.length}; i++) {
+    float part = exp((least - away[i]) / ${MELT});
+    if (part < .02) continue;
+    sum += part * texelFetch(steps, ivec2(day, light + i * ${TOP + 1}), 0).rgb;
+    total += part;
+  }
+  color = vec4(sum / total, 1.);
 }`;
 
 /** Steps of the night so close that a few pictures late are not seen. */
