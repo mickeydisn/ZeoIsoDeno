@@ -1,5 +1,6 @@
 import { h } from "../../dom.ts";
 import { saveIdKey, saveKey } from "../games/session.ts";
+import { keyName } from "../games/settings.ts";
 import { newGameScreen } from "../start/newGameScreen.ts";
 import { landPicker } from "../start/landPicker.ts";
 import { readLook, writeLook } from "../start/heroLook.ts";
@@ -115,7 +116,7 @@ export function installFlow(ctx: MenuCtx): void {
         ctx.jeu.tutorial?.restart();
         resume();
       })] : []),
-      wide("Livre de la civilisation", () => ctx.openModal("livre")),
+      button({ text: "Livre de la civilisation", wide: true, key: keyName("civilisation"), press: () => ctx.openModal("livre") }),
       wide("Sauver et revenir au titre", () => backToTitle()),
       ...ctx.own("pause", true),
     );

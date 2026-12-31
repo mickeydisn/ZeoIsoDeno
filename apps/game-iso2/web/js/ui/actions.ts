@@ -16,10 +16,9 @@ import type { QuestDialog } from "./story/questDialog.ts";
 import type { Frames } from "./shell/frames.ts";
 import type { IsoWindows } from "./shell/isoWindows.ts";
 import { Nav } from "./shell/nav.ts";
+import type { Tabs } from "./shell/tabs.ts";
+import { keysHelp } from "../../../../../libs/web/gameUi/help/keysHelp.ts";
 import { sendToPosts } from "../../../../../libs/web/gameUi/messages/troubles.ts";
-import { h } from "../../../../../libs/web/dom.ts";
-import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/games/settings.ts";
-import { facts } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { Say, ShellHost } from "./types.ts";
 
 export abstract class HudActions {
@@ -29,6 +28,7 @@ export abstract class HudActions {
   abstract readonly say: Say;
   abstract readonly on: HudHandlers;
   abstract readonly shell: ShellHost;
+  abstract readonly tabs: Tabs;
   abstract readonly frames: Frames;
   abstract readonly windows: IsoWindows | null;
   abstract readonly town: TownWindow;
@@ -192,12 +192,11 @@ export abstract class HudActions {
 
   toggleHelp(): void {
     if (this.frames.close("help")) return;
-    const keys: [string, string][] = [
-      ["Récolter, bâtir, poser", "Clic tenu"], ["Retirer", "Clic droit"], ["Zoom", "Molette"], ["Fermer, pause", "Échap"],
-      ...ACTIONS.map((a): [string, string] => [a.label, keyName(a.id)]),
-      ...(this.shell.keys ?? []).map(([key, what]): [string, string] => [what, key]),
-    ];
-    this.frames.open("help", { title: "Touches", icon: "help", size: "s" }).body.append(facts(keys.map(([what, key]) => [what, h("kbd", {}, key)])));
+    this.frames.open("help", { title: "Touches", icon: "help", size: "s" }).body.append(keysHelp(this.shell.keys));
+  }
+  /** The key of a head tab: as a click on it, once the game has that tab. */
+  keyTab(id: string): void {
+    if (this.tabs.has(id)) this.toggleTab(id);
   }
 
   // ---------- people ----------

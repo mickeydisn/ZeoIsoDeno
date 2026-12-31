@@ -67,6 +67,7 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Se déplacer", "casque", "KeyK", "Casque : mettre, ôter"),
   act("Construire", "construire", "KeyB", "Liste des bâtiments"),
   act("Construire", "sentier", "KeyC", "Tracer un sentier"),
+  act("Construire", "terrain", "Digit1", "Terrain"),
   act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
   act("Construire", "pipette", "KeyQ", "Pipette"),
   act("Construire", "copier", "KeyX", "Copier les réglages"),
@@ -77,11 +78,14 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Construire", "refaire", "Ctrl+y", "Refaire"),
   act("Fenêtres", "ciel", "KeyG", "Vue du ciel"),
   act("Fenêtres", "sac", "KeyE", "Sac"),
+  act("Fenêtres", "ville", "KeyV", "Ville"),
+  act("Fenêtres", "trains", "KeyY", "Trains"),
   act("Fenêtres", "recherche", "KeyT", "Recherche"),
   act("Fenêtres", "commandes", "KeyO", "Demandes de la capsule"),
   act("Fenêtres", "production", "KeyP", "Production"),
   act("Fenêtres", "carte", "KeyM", "Carte"),
   act("Fenêtres", "livre", "KeyL", "Trouvailles"),
+  act("Fenêtres", "civilisation", "Digit2", "Livre de la civilisation"),
   act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
   act("Fenêtres", "perf", "Backquote", "Afficher les performances"),
@@ -167,7 +171,9 @@ export const shown = { perf: false };
 export const liveKeys = (): Keys => live;
 export const useKeys = (keys: Keys): void => void (live = keys);
 export const useLayout = (layout: Layout): void => void (liveLayout = layout);
-export const keyName = (id: string): string => keyLabel(live[id], liveLayout);
+/** The name of the key of an action. The map also answers the letter M (a French M is not KeyM): that one is shown. */
+export const actionKey = (id: string, code: string, layout: Layout): string => id === "carte" && code === "KeyM" ? "M" : keyLabel(code, layout);
+export const keyName = (id: string): string => actionKey(id, live[id], liveLayout);
 
 export function duplicates(keys: Keys, actions: readonly ActionDef[] = ACTIONS): Record<string, string[]> {
   const by: Record<string, string[]> = {};

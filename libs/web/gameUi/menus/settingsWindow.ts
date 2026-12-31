@@ -1,6 +1,6 @@
 import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../../dom.ts";
-import { detailMode, ACTIONS, defaultSettings, describeQuality, keyLabel, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
+import { detailMode, ACTIONS, defaultSettings, describeQuality, actionKey, KEY_GROUPS, keyWarnings, LIMITS, QUALITIES, type Settings, WOOD_STYLES, type VolumeKey } from "../games/settings.ts";
 import { type MenuCtx } from "./context.ts";
 import { body, foot, segment, setting, switcher } from "./pieces.ts";
 import { bareInput, button, cap, note, plural, tabBar, table, title } from "../kit/pieces.ts";
@@ -107,7 +107,7 @@ export function installSettings(ctx: MenuCtx): void {
     const line = (a: (typeof ACTIONS)[number]) =>
       h("div", { class: warn[a.id] ? "warn" : "" },
         h("span", {}, a.label, warn[a.id] ? h("small", { class: "bad" }, ` ${warn[a.id]}`) : null),
-        button({ text: ctx.listening === a.id ? "Appuie sur une touche…" : keyLabel(ctx.settings.keys[a.id], ctx.layout), mini: true, on: ctx.listening === a.id, data: { action: a.id }, press: () => {
+        button({ text: ctx.listening === a.id ? "Appuie sur une touche…" : actionKey(a.id, ctx.settings.keys[a.id], ctx.layout), mini: true, on: ctx.listening === a.id, data: { action: a.id }, press: () => {
           ctx.listening = ctx.listening === a.id ? null : a.id;
           ctx.refused = "";
           drawKeys();

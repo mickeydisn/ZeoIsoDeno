@@ -17,7 +17,7 @@ import type { GameScene, Pinned } from "../world/scene.ts";
 export type HudView = Pick<
   HudFace,
   | "closePanel" | "closeTop" | "holding" | "message" | "openDepot" | "prompt" | "render"
-  | "setTool" | "tip" | "toggleBuilds" | "toggleFlows" | "toggleHelp" | "toggleJournal" | "togglePanel"
+  | "keyTab" | "setTool" | "tip" | "toggleBuilds" | "toggleFlows" | "toggleHelp" | "toggleJournal" | "togglePanel"
 >;
 
 /** A thing the tutorial, an alert or an outing sends the player to. */

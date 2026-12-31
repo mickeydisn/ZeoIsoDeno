@@ -34,13 +34,15 @@ export function installShell(ctx: MenuCtx): void {
   listen("zeoiso-research-close", () => ctx.research.isOpen && ctx.research.close());
   listen("zeoiso-orders", () => ctx.view === "none" && !ctx.modal && ctx.orders.toggle());
   listen("zeoiso-pause", () => ctx.view === "none" && !ctx.modal && ctx.stage.mode === "player" && ctx.openPause());
-  /** The settings asked for from the game: paused meanwhile, and back to it when closed. */
-  listen("zeoiso-settings", () => {
+  /** A window of the menus asked for from the game: paused meanwhile, and back to it when closed. */
+  const overGame = (m: "settings" | "livre") => {
     if (ctx.view !== "none" || ctx.modal || ctx.stage.mode !== "player") return;
     ctx.openPause();
-    ctx.openModal("settings");
     ctx.fromGame = true;
-  });
+    ctx.openModal(m);
+  };
+  listen("zeoiso-settings", () => overGame("settings"));
+  listen("zeoiso-book", () => overGame("livre"));
   const blocking = () => ctx.leaving || ctx.view !== "none" || ctx.modal !== null || ctx.research.isOpen || ctx.orders.isOpen;
 
 
@@ -99,6 +101,12 @@ export function installShell(ctx: MenuCtx): void {
     }
     const inside = ctx.root.contains(e.target as Node);
     const action = actionOf(ctx.settings.keys, e);
+    if (down && action === "civilisation" && ctx.modal === "livre" && !e.repeat) {
+      ctx.closeModal(); // its key shuts it too
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (down && blocking()) {
       const open = action === "recherche" && ctx.research.isOpen ? ctx.research : action === "commandes" && ctx.orders.isOpen ? ctx.orders : null;
       if (open && !ctx.modal && ctx.view === "none" && !ctx.leaving) {
@@ -119,6 +127,12 @@ export function installShell(ctx: MenuCtx): void {
     if (down && action === "perf" && !e.repeat && !e.ctrlKey) {
       ctx.settings = { ...ctx.settings, perf: !ctx.settings.perf };
       commit();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (down && action === "civilisation" && !e.repeat && !e.ctrlKey) {
+      overGame("livre");
       e.preventDefault();
       e.stopImmediatePropagation();
       return;

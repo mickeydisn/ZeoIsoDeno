@@ -76,7 +76,7 @@ export class IsoHud extends HudActions implements HudFace {
   set land(view: WorldView) {
     this.grow.land = this.outpost.land = view;
   }
-  private tabs: Tabs;
+  readonly tabs: Tabs;
   private strip = new Strip(() => this.nav.closeTab());
   private strips: Record<string, StripDef>;
   private params = new HandParams(() => this.shell);
@@ -100,7 +100,7 @@ export class IsoHud extends HudActions implements HudFace {
   private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.journal.toggle());
   private bookButton = this.side("book", "book", "Trouvailles", "livre", () => this.windows?.toggle("book"));
   /** The book of the civilisation, as the pause menu opens it. */
-  private civButton = button({ text: "Livre", icon: "book", mini: true, data: { lead: "civ" }, press: () => emit("zeoiso-book") });
+  private civButton = button({ text: "Livre", icon: "book", mini: true, data: { lead: "civ" }, key: keyName("civilisation"), press: () => emit("zeoiso-book") });
   state: GameState | null = null;
   private lastT = performance.now();
   private slowT = SLOW;
