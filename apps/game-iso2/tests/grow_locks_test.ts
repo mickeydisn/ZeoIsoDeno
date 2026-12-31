@@ -5,7 +5,7 @@ import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { groupPieces, piecesLine, studyText } from "../../../libs/web/gameUi/build/groupPieces.ts";
+import { bringsLine, groupPieces, studyText } from "../../../libs/web/gameUi/build/groupPieces.ts";
 import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { BuildStrip } from "../web/js/ui/strips/buildStrip.ts";
 import { El, page } from "./stand_in_page.ts";
@@ -89,7 +89,7 @@ Deno.test("a closed piece already standing is the padlock among what can be buil
   assertEquals([card().dataset.do, card().dataset.study], ["add:field", undefined]);
 });
 
-Deno.test("the build menu tells how many pieces are open, and names them beside the card in hand, the closed ones greyed", () => {
+Deno.test("the build menu says what a building brings, and names its parts beside the card in hand, the closed ones greyed", () => {
   page();
   // no page here to draw the pictures: that is told, and is not what is tested
   const told = [console.warn, console.error];
@@ -104,16 +104,15 @@ Deno.test("the build menu tells how many pieces are open, and names them beside 
       out.push(...(strip.body(v) as unknown as El[]).flatMap((e) => e.all()));
       return out;
     };
-    const pieces = groupPieces(def, s.unlocks), line = piecesLine(pieces);
-    assertEquals(line, `${pieces.open.length} morceau${pieces.open.length > 1 ? "x" : ""} sur ${def.grows!.kinds.length} ouvert${pieces.open.length > 1 ? "s" : ""}`, family);
+    const pieces = groupPieces(def, s.unlocks), line = bringsLine(pieces);
     assert(draw(null).some((e) => e.textContent.includes(def.name) && e.textContent.includes(line)), family);
     assert(!draw(null).some((e) => e.classList.contains("pieces")));
     const panel = draw(build).find((e) => e.classList.contains("pieces"))!;
     assertEquals(panel.all().filter((e) => e.classList.contains("unsearched")).map((e) => e.textContent), pieces.shut.map((k) => k.name), family);
     assert(panel.textContent.includes(pieces.open[0].name));
-    // all known: nothing more is said
+    // all known: no list any more
     s.unlocks.push(...pieces.shut.map((k) => k.unlock!));
-    assert(!draw(build).some((e) => e.classList.contains("pieces") || e.textContent.includes(line)), family);
+    assert(!draw(build).some((e) => e.classList.contains("pieces")), family);
   }
   [console.warn, console.error] = told;
 });

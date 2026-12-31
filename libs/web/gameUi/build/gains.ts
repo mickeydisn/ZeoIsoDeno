@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** What is won and what is lost, in short lines, for the cards of « Amélioration ». The numbers come from the rules. */
+/** What is won and what is lost, in short lines, for the cards of « Bâtir ici ». The numbers come from the rules. */
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { dwellerOf } from "@iso-engine/game/people/dwellers.ts";
 import { capacityOf, extractorOf, levelSpeed, sizeOf } from "@iso-engine/game/sites/levels.ts";
@@ -53,7 +53,7 @@ export function kindGains(v: Ctx, def: BuildDef, k: GrowKind, has: number): Gain
   const g = k.gives ?? {}, w = g.work, work = v.rules.builds.find((b) => b.id === w?.build), out: Gain[] = [];
   if (isCourtTarget(k.target)) {
     const more = Math.max(0, ...def.grows!.kinds.map((x) => x.perYard ?? 0));
-    if (more) out.push({ key: "yard", n: more, text: `${more} morceaux de rangement permis` });
+    if (more) out.push({ key: "yard", n: more, text: `${more} bâtiments de rangement permis` });
   }
   if (g.beds) out.push({ key: "beds", n: g.beds, text: bedsText(dwellerOf(def, k.id)?.kind ?? g.dweller, g.beds) });
   if (g.capacity) out.push({ key: "capacity", n: g.capacity, text: `${fmt(piles(g.capacity))} pile${s_(piles(g.capacity))}${def.archive ? " de savoir" : ""}${g.storeAge ? `, âge ${g.storeAge}` : ""} (${g.capacity} pièces)` });
@@ -106,7 +106,7 @@ function buildingGains(v: Ctx, def: BuildDef, p: Placed): Gain[] {
   }
   const reach = extractorOf(def, q)?.radius;
   if (reach) out.push({ key: "reach", n: reach, text: `portée de ${reach} cases` });
-  if (def.grows) out.push({ key: "size", n: sizeOf(def, q), text: `jusqu’à ${sizeOf(def, q)} morceaux à bâtir` });
+  if (def.grows) out.push({ key: "size", n: sizeOf(def, q), text: `jusqu’à ${sizeOf(def, q)} bâtiments à bâtir` });
   return [...out, ...presence(v, def)];
 }
 
@@ -158,7 +158,7 @@ export const levelLines = (v: Ctx, p: Placed, level: number): Line[] => {
   const def = v.rules.builds.find((b) => b.id === p.build)!, rise = def.levels![level - 2];
   const after = { ...p, level: level as Placed["level"] };
   if (rise.gain === "size") {
-    const size = { text: `${sizeOf(def, p)} → ${def.grows!.sizes![level - 1]} morceaux à bâtir` };
+    const size = { text: `${sizeOf(def, p)} → ${def.grows!.sizes![level - 1]} bâtiments à bâtir` };
     if (!def.houses) return [size];
     const now = bedsOf(v.s, v.rules, p, true), then = bedsOf(v.s, v.rules, after, true);
     return then > now ? [size, { text: `${now} → ${then} lits` }] : [size];
