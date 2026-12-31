@@ -1,5 +1,7 @@
 # Le commerce avec les villages voisins : règle commune
 
+> Remplacé le 31/12/2026 par les avant-postes : la route s'ouvre et se paie chez le village. Voir `agent-tools/base-echange/memoire.md`.
+
 Demande du propriétaire (28 décembre 2026). Remplace les cadeaux gratuits des villages (`stepVillages`, settlers.ts).
 Lire aussi `contrat.md`. Âges 2 à 5 seulement ; ne rien toucher des âges 6 et 7.
 
