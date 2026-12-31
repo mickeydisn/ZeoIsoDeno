@@ -138,9 +138,20 @@ export interface PathScope {
 
 export const pathThings = (s: GameState, land: Land, ramps = rampsOf(s.paths, land)): SceneGround[] => [...pathParts(s, land, ramps).values()].flat();
 
+/** `read` worked out once a tile: the pieces about a tile ask the same of it over and over. */
+function once<T>(read: (x: number, y: number) => T): (x: number, y: number) => T {
+  const seen = new Map<string, T>();
+  return (x, y) => {
+    const k = key(x, y);
+    let v = seen.get(k);
+    if (v === undefined && !seen.has(k)) seen.set(k, v = read(x, y));
+    return v as T;
+  };
+}
+
 export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, scope?: PathScope): Map<string, SceneGround[]> {
   const built = builtTiles(s.placed);
-  const courts = courtsOf(s, land), open = openGround(s), ground = deckGround(s, land);
+  const courts = courtsOf(s, land), open = openGround(s), deck = deckGround(s, land), ground = { level: once((x, y) => deck.level(x, y)) };
   const around: BorderLand = {
     ground,
     road: (x, y) => family(s.paths, x, y) === "road",
@@ -148,16 +159,17 @@ export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, sc
     taken: (x, y) => s.paths[key(x, y)] !== undefined || built.has(key(x, y)) || courts.has(key(x, y)) || !!land.water?.(x, y),
   };
   const kindAt = (x: number, y: number) => family(s.paths, x, y) === "road" ? kindOf(s.paths[key(x, y)]) : undefined;
-  const meets = (k: string) => k in s.bridges ? undefined : meeting(around, kindAt, ...xy(k));
+  const wide = once((x, y) => inWide(around, x, y)), met1 = once((x, y) => key(x, y) in s.bridges ? undefined : meeting(around, kindAt, x, y));
+  const meets = (k: string) => met1(...xy(k));
   // the wide roads that lie flat: they get their border, and the notches beside them are filled
   const flats = new Map<string, string>(), tiles = scope?.tiles ?? Object.keys(s.paths);
   for (const k of tiles) {
     const tile = s.paths[k];
     if (familyOf(tile) !== "road" || k in s.bridges) continue;
     const [x, y] = xy(k), met = meets(k);
-    if (met !== "narrow" && inWide(around, x, y) && !climbsOf(s.paths, ground, x, y, courts).length) flats.set(k, met ?? kindOf(tile));
+    if (met !== "narrow" && wide(x, y) && !climbsOf(s.paths, ground, x, y, courts).length) flats.set(k, met ?? kindOf(tile));
   }
-  const narrow = (x: number, y: number) => !inWide(around, x, y) || meets(key(x, y)) === "narrow";
+  const narrow = (x: number, y: number) => !wide(x, y) || met1(x, y) === "narrow";
   const edged = borders(around, flats, narrow);
   const piecesAt = (k: string): SceneGround[] => {
     const tile = s.paths[k];
@@ -185,7 +197,7 @@ export function pathParts(s: GameState, land: Land, ramps: Map<string, Ramp>, sc
     const down = (label: string) => [...steps(s.paths, land, x, y, kind, label), ...courtSteps(courts, ground, x, y, kind, label)];
     const climb = (up: number, shape: "full" | "half" | "fill", pieceId: string) => piece(pieceId, x, y, "road", climbLabel(kind, shape), SIDES[up].dir);
     const met = meets(k);
-    if (met !== "narrow" && inWide(around, x, y)) {
+    if (met !== "narrow" && wide(x, y)) {
       const as = met ?? kind;
       if (!ups.length) return [...edged.get(k)!, ...down(wayLabel(kind, "fill"))];
       // the rim of a way up runs along the sides across it that nothing goes on from

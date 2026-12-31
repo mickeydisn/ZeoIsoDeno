@@ -45,3 +45,8 @@ numbers for speed.
 ## State (2026-12-30)
 Open: about 1 picture in 20 late on the age 7 save; tremble and lag at middle zoom with effects; pixel edges
 flicker slightly when walking; phone not checked.
+
+## Laying a tile in a big town (2026-12-31, age 7, 6600 path tiles)
+The page rebuilds only the path pieces about what changed (`play/network/pathCache.ts`). Never mark every
+bridge or canal as changed: with 37 bridges it redid most of the town (network 51 ms a tile, now 23).
+Left: the rules take 25 to 40 ms for the `path` action and 30 to 55 ms a tick, both on the page thread.

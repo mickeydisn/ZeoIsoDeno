@@ -7,6 +7,7 @@ import type { SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import { builtTiles } from "../../../../../../libs/engine/game/sites/built.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { courtsOf, openGround } from "./courtSides.ts";
+import { deckLevel } from "./bridgeDeck.ts";
 import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
 import { Seen } from "../../../../../../libs/engine/game/saves/seen.ts";
@@ -50,6 +51,8 @@ export class PathCache {
       courtsOf(s, land),
       openGround(s),
       new Map([...ramps].map(([k, r]) => [k, r.up * 2 + r.half])),
+      // a deck level comes from its whole bridge and its banks, which may be far from the tile
+      new Map(this.bridges.keys.map((k) => [k, deckLevel(s, land, ...xy(k))])),
     ];
     changed.push(...maps.map((m, i) => {
       const was = this.maps[i] ?? new Map();
@@ -59,13 +62,10 @@ export class PathCache {
     this.maps = maps;
     if (!all && changed.every((l) => !l.length)) return false;
     const dirty = new Set<string>();
-    if (!all) {
-      for (const list of changed) for (const k of list) dirty.add(k);
-      // the level of a deck and the water under it are read far from the tile that changed
-      for (const k of this.bridges.keys) dirty.add(k);
-      for (const k of this.canals.keys) dirty.add(k);
-    }
+    if (!all) for (const list of changed) for (const k of list) dirty.add(k);
     const out = all ? null : around(dirty, REACH, this.rank.size * ALL);
+    // a bridge piece reads its banks far along the bridge: all are made again, without the tiles round them
+    if (out) for (const k of this.bridges.keys) out.add(k);
     if (!out) this.parts.clear(), this.spills.clear();
     else for (const k of out) this.parts.delete(k), this.spills.delete(k);
     const scope = out && {
