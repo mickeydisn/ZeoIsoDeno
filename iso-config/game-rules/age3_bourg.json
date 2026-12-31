@@ -1051,7 +1051,7 @@
             "id": "smelter",
             "name": "Fourneau à cuivre",
             "text": "Fond le cuivre. Chaque agrandissement donne une place de travail de plus.",
-            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }, { "id": "torch", "n": 1 }],
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
             "unlock": "four_cuivre",
             "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } },
@@ -1427,12 +1427,7 @@
             "id": "winch3",
             "name": "Treuil et seaux",
             "text": "On remonte plus de minerai à chaque descente.",
-            "cost": [
-              { "n": 4, "id": "beam" },
-              { "n": 4, "id": "rope" },
-              { "n": 2, "id": "bucket" },
-              { "id": "torch", "n": 2 }
-            ],
+            "cost": [{ "n": 4, "id": "beam" }, { "n": 4, "id": "rope" }, { "n": 2, "id": "bucket" }],
             "seconds": 20,
             "unlock": "outils_cuivre",
             "role": "bonus",
@@ -1787,7 +1782,7 @@
       "id": "ecritoire",
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
-      "cost": [{ "id": "bark", "n": 22 }, { "id": "soot", "n": 22 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 22 }, { "id": "soot", "n": 9 }, { "id": "tablet", "n": 3 }],
       "needs": ["four_cuivre", "tissage"],
       "seconds": 3,
       "effects": { "builds": ["scriptorium"] }
@@ -1981,7 +1976,7 @@
         { "id": "scroll", "n": 14 },
         { "id": "bark", "n": 3 },
         { "id": "tablet", "n": 3 },
-        { "id": "copper_ingot", "n": 2 }
+        { "id": "hinge", "n": 2 }
       ],
       "needs": ["ecritoire"],
       "seconds": 3,
@@ -2013,7 +2008,7 @@
       "id": "grand_scriptorium",
       "name": "Le scriptorium",
       "text": "Des salles de copistes, une bibliothèque et une tour d’alchimiste autour d’un cloître.",
-      "cost": [{ "id": "bark", "n": 16 }, { "id": "soot", "n": 11 }, { "id": "tablet", "n": 3 }],
+      "cost": [{ "id": "bark", "n": 16 }, { "id": "soot", "n": 6 }, { "id": "tablet", "n": 3 }],
       "needs": ["maison_savoir"],
       "age": 3,
       "seconds": 3,
@@ -2232,7 +2227,7 @@
         { "want": { "id": "lamp", "n": 2 }, "give": { "id": "coal", "n": 15 } },
         { "want": { "id": "bucket", "n": 3 }, "give": { "id": "iron_ingot", "n": 13 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
+      "road": [{ "id": "plank", "n": 15 }, { "id": "cutstone", "n": 15 }],
       "trust": 3,
       "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2248,7 +2243,7 @@
         { "want": { "id": "hinge", "n": 3 }, "give": { "id": "nail", "n": 9 } },
         { "want": { "id": "wheel", "n": 1 }, "give": { "id": "beam", "n": 2 }, "size": 2 }
       ],
-      "road": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 20 }, { "id": "wheel", "n": 2 }],
+      "road": [{ "id": "plank", "n": 15 }, { "id": "cutstone", "n": 15 }],
       "trust": 3,
       "text": "Ils gardent leurs troupeaux là-haut : ils tissent et forgent, et cherchent des pots et des roues.",
       "outpost": { "seed": 7, "size": "small" }
@@ -2265,7 +2260,7 @@
       "id": "forest_folk",
       "exchanges": [
         { "want": { "id": "hide", "n": 8 }, "give": { "id": "wood", "n": 24 } },
-        { "want": { "id": "thatch", "n": 12 }, "give": { "id": "plank", "n": 12 } },
+        { "want": { "id": "charcoal", "n": 10 }, "give": { "id": "plank", "n": 16 } },
         { "want": { "id": "leather", "n": 1 }, "give": { "id": "cutstone", "n": 6 }, "size": 2 }
       ]
     }

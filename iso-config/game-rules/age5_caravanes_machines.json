@@ -504,7 +504,8 @@
         "out": [{ "id": "steel", "n": 3 }],
         "seconds": 14,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
       },
       "power": { "needs": 2, "grid": "steam" },
       "hidden": true
@@ -988,7 +989,6 @@
               { "id": "brick", "n": 30 },
               { "id": "cutstone", "n": 20 },
               { "id": "glass", "n": 4 },
-              { "id": "torch", "n": 2 },
               { "id": "bucket", "n": 2 }
             ],
             "seconds": 80,
@@ -2315,13 +2315,7 @@
             "id": "dock5",
             "name": "Grande halle",
             "text": "Une grande halle de brique : 1200 pièces (20 piles) de plus pour les choses de l’âge 5. Deux halles voisines se rejoignent.",
-            "cost": [
-              { "id": "brick", "n": 20 },
-              { "id": "beam", "n": 8 },
-              { "id": "nail", "n": 4 },
-              { "id": "crate", "n": 3 },
-              { "id": "chart", "n": 2 }
-            ],
+            "cost": [{ "id": "brick", "n": 20 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 8 }],
             "seconds": 55,
             "gives": { "capacity": 1200, "storeAge": 5 },
             "accepts": ["crate", "pulley", "compass"]
@@ -3116,8 +3110,8 @@
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "crate", "n": 8 },
-        { "id": "wheel", "n": 8 }
+        { "id": "wheel", "n": 8 },
+        { "id": "leather", "n": 3 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3134,7 +3128,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "compass", "n": 3 }
+        { "id": "lamp", "n": 3 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3184,7 +3178,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "compass", "n": 11 }
+        { "id": "compass", "n": 6 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3287,8 +3281,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "leather", "n": 8 },
-        { "id": "piston", "n": 3 }
+        { "id": "leather", "n": 13 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3320,7 +3313,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "pipe", "n": 8 }
+        { "id": "hinge", "n": 10 }
       ],
       "needs": ["tuyauterie"],
       "age": 5,
@@ -3337,8 +3330,8 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "boiler_part", "n": 3 },
-        { "id": "piston", "n": 3 }
+        { "id": "bucket", "n": 3 },
+        { "id": "tar", "n": 6 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3355,7 +3348,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "gear", "n": 15 }
+        { "id": "gear", "n": 8 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3372,8 +3365,8 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "boiler_part", "n": 3 },
-        { "id": "piston", "n": 8 }
+        { "id": "hinge", "n": 8 },
+        { "id": "torch", "n": 8 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3390,7 +3383,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "piston", "n": 8 }
+        { "id": "leather", "n": 8 }
       ],
       "needs": ["vapeur"],
       "age": 5,
@@ -3443,7 +3436,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "soot", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "gear", "n": 11 }
+        { "id": "torch", "n": 10 }
       ],
       "age": 5,
       "seconds": 3,
@@ -3475,7 +3468,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "compass", "n": 3 }
+        { "id": "bucket", "n": 3 }
       ],
       "needs": ["cite_pierre", "quartier_sciences"],
       "age": 5,
@@ -3671,7 +3664,7 @@
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },
-        { "id": "gear", "n": 8 }
+        { "id": "lamp", "n": 3 }
       ],
       "needs": ["quartier_sciences", "piece_gear5"],
       "age": 5,
@@ -3864,11 +3857,11 @@
       "biome": "mountain",
       "distance": [5, 6],
       "exchanges": [
-        { "want": { "id": "fruit", "n": 8 }, "give": { "id": "iron_ore", "n": 21 } },
-        { "want": { "id": "preserves", "n": 3 }, "give": { "id": "steel", "n": 11 } },
-        { "want": { "id": "crate", "n": 4 }, "give": { "id": "iron_ingot", "n": 6 }, "size": 2 }
+        { "want": { "id": "fruit", "n": 20 }, "give": { "id": "iron_ingot", "n": 26 } },
+        { "want": { "id": "charcoal", "n": 28 }, "give": { "id": "steel", "n": 35 } },
+        { "want": { "id": "wheel", "n": 5 }, "give": { "id": "gear", "n": 40 }, "size": 2 }
       ],
-      "road": [{ "id": "cutstone", "n": 40 }, { "id": "brick", "n": 40 }, { "id": "crate", "n": 4 }],
+      "road": [{ "id": "cutstone", "n": 20 }, { "id": "brick", "n": 20 }],
       "trust": 3,
       "text": "Leurs fourneaux ne s'éteignent jamais : ils fondent l'acier contre des conserves et du goudron.",
       "outpost": { "seed": 7, "size": "small" }
@@ -3880,11 +3873,11 @@
       "biome": "meadow",
       "distance": [5, 6],
       "exchanges": [
-        { "want": { "id": "cheese", "n": 8 }, "give": { "id": "wood", "n": 20 } },
-        { "want": { "id": "bucket", "n": 2 }, "give": { "id": "stone", "n": 22 } },
-        { "want": { "id": "pulley", "n": 1 }, "give": { "id": "cutstone", "n": 5 }, "size": 2 }
+        { "want": { "id": "cheese", "n": 25 }, "give": { "id": "paper", "n": 30 } },
+        { "want": { "id": "scroll", "n": 20 }, "give": { "id": "beam", "n": 13 } },
+        { "want": { "id": "leather", "n": 9 }, "give": { "id": "cloth", "n": 32 }, "size": 2 }
       ],
-      "road": [{ "id": "cutstone", "n": 40 }, { "id": "brick", "n": 40 }, { "id": "crate", "n": 4 }],
+      "road": [{ "id": "cutstone", "n": 20 }, { "id": "brick", "n": 20 }],
       "trust": 3,
       "text": "Leurs branches plient sous les fruits : des seaux et du fromage les aideraient à la cueillette.",
       "outpost": { "seed": 7, "size": "small" }
