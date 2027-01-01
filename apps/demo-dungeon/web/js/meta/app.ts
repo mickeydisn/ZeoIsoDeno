@@ -5,7 +5,7 @@
  * that come from below for that way, a place, the player and the settings. The rules are in progress.ts, the badges in badges.ts.
  */
 import { type Definition, DEFINITIONS, drawnRatio, isSeen } from "@iso-game/page/definition.ts";
-import { h } from "../../../../../libs/web/dom.ts";
+import { h, readLocal, writeLocal } from "../../../../../libs/web/dom.ts";
 import { glyph, points, starRow, xpBar } from "../ending.ts";
 import { picture } from "../icons.ts";
 import { artRatio } from "../pixels.ts";
@@ -21,7 +21,8 @@ import { howToCity } from "../howto.ts";
 import { type ActionId, type ArenaSave, type DeckId, sizeOfSave } from "../decks/types.ts";
 import type { Arenas } from "./arenas.ts";
 import { AXES, bitAt, LEVEL_IDS, bitOf, MANY, RELIEFS, SIZES, THIRD, saysOfWay, countOf, EACH, type Way } from "./badges.ts";
-import { shownWorlds, worldOf } from "./worlds.ts";
+import { ARENA_WORLDS, shownWorlds, siteOf, worldOf } from "./worlds.ts";
+import { wonSites } from "./won.ts";
 import { type CityRun, dayOf, levelOf, OUTFITS, type Outfit, type Progress, titleOf, type Track, trackOf, TROPHIES, WORTH } from "./progress.ts";
 import { askedOf } from "./tally.ts";
 import { HORDE } from "../horde/about.ts";
@@ -29,6 +30,8 @@ import { SIDES } from "../others/games.ts";
 import { bestOf } from "../others/play.ts";
 import type { SideAbout, SideId } from "../others/types.ts";
 
+/** Where the last world picked for an arena is kept. */
+const ARENA_WORLD = "demo-dungeon:arena-world";
 /** How a game apart is played, one line by sign. */
 const howList = (how: SideAbout["how"]): HTMLElement => h("ul", { class: "how" }, ...how.map(([sign, says, color]) => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says))));
 /** Where the menus are: one game, « Autres jeux » (the page of OTHER_GAMES), or the first page (null). */
@@ -112,7 +115,7 @@ export class App {
       button: (look, press, ...inside) => this.button(look, press, ...inside), sheet: (title, ...inside) => this.sheet(title, ...inside), close: () => this.close(),
       toast: (...inside) => this.toast(...inside), redraw: (top) => { const at = top ? 0 : this.body.scrollTop; this.draw(), this.body.scrollTop = at; },
     }, progress, arenas, {
-      free: () => this.game === "horde", build: act.build, prepare: (save) => this.game !== "horde" && act.prepare(save), play: (save) => this.night(save), toBuild: () => this.show("mine"), shown: (a) => this.game === "city" ? this.cityShown(a.id) : this.game === "horde" ? {} : a,
+      free: () => this.game === "horde", build: act.build, prepare: (save) => this.game !== "horde" && act.prepare(this.inWorld(save)), play: (save) => this.night(save), toBuild: () => this.show("mine"), shown: (a) => this.game === "city" ? this.cityShown(a.id) : this.game === "horde" ? {} : a,
       // a place that is shut only says what opens it
       open: (p, { level }, third) => {
         const track = trackOf({ level, third });
@@ -217,7 +220,7 @@ export class App {
   private city(): Node[] {
     return [...this.shelf.toPlay(), h("details", {}, h("summary", {}, "Comment jouer"), howToCity())];
   }
-  /** « Sept âges, une nuit »: the same page; an arena pressed there begins the night at once. */
+  /** « Sept âges, une nuit »: the same page; an arena pressed there asks for its world only. */
   private horde(): Node[] {
     return [...this.shelf.toPlay(), h("details", {}, h("summary", {}, "Comment jouer"), howList(HORDE.how))];
   }
@@ -228,21 +231,70 @@ export class App {
   }
   /** All of an arena: what one meets there, the level, then the night begins; where one builds, what else can be done with it. */
   night(save: ArenaSave): void {
-    if (this.game === "horde") return this.close(), this.act.side("horde", save.third ? "3d" : save.level ?? topOf(save, this.progress) ?? "normal", save);
+    const world = this.arenaWorlds(save, () => this.night(save));
+    if (this.game === "horde") {
+      const play = this.button("main go", () => (this.close(), this.act.side("horde", save.third ? "3d" : save.level ?? topOf(save, this.progress) ?? "normal", this.inWorld(save))), glyph("play"), h("span", {}, `Jouer le monde ${this.arenaWorld}`));
+      return this.sheet(save.name, world, play);
+    }
+    const there = this.inWorld(save);
+    // (a surprise not grown yet: it may be grown ahead, in the world shown)
+    if (!save.blocks.length && save.complete) this.act.prepare(there);
     const names: Record<Level, string> = { easy: "Facile", normal: "Normal", hard: "Difficile" };
     const city = this.game === "city", runs = city ? this.progress.cityOf(save.id) : null, shown = city ? this.cityShown(save.id) : save;
     const record = (l: Track) => runs ? runs[l]?.score : save.best[l], won = Object.values(runs ?? {}).reduce((n, r) => n + r.wins, 0), tried = Object.values(runs ?? {}).reduce((n, r) => n + r.plays, 0);
     const top: Track | null = save.third ? "3d" : save.level ?? topOf(save, this.progress), levels: readonly Track[] = save.third ? ["3d"] : save.level ? [save.level] : [...LEVEL_IDS, "3d"], next = levels.find((l): l is Level => l !== "3d" && lacksOf(save, l, this.progress).length > 0);
-    this.sheet(save.name, h("div", { class: "about" }, h("span", {}, picture(sizeOfSave(save)), SIZE_NAMES[sizeOfSave(save)]), h("span", {}, picture(save.relief === "gentle" ? "flat" : save.relief), RELIEFS.find((r) => r.id === save.relief)?.name ?? "Plat")),
+    this.sheet(save.name, h("div", { class: "about" }, h("span", {}, picture(sizeOfSave(save)), SIZE_NAMES[sizeOfSave(save)]), h("span", {}, picture(there.relief === "gentle" ? "flat" : there.relief), RELIEFS.find((r) => r.id === there.relief)?.name ?? "Plat")),
       h("ul", { class: "asks deck-asks" }, ...save.decks.map((d) => h("li", { style: { "--sign": GAME_SIGNS[DECKS[d].game].color } }, glyph(GAME_SIGNS[DECKS[d].game].glyph), h("span", {}, (city ? JOBS : BRINGS)[DECKS[d].game], h("small", {}, DECKS[d].name))))),
+      save.complete ? world : null,
       save.complete ? h("div", { class: `levels${save.level ? " single" : " four"}` }, ...levels.map((level) => {
-        const lacks = lacksOf(save, level, this.progress), shut = lacks.length > 0, b: HTMLButtonElement = this.button(shut ? "shut" : level === top ? "main" : "", () => shut ? (this.refuse(b), this.toast(level === "3d" ? `Gagne d’abord en 3D : ${[...new Set(lacks.map((l) => DECKS[l.deck].name))].join(", ")}` : "Gagne d’abord les étoiles qui manquent")) : city ? this.act.city(save, level === "3d" ? "normal" : level, level === "3d") : this.act.playArena(save, level), shut ? glyph("lock") : level === "3d" ? glyph("eye") : picture(level),
+        const lacks = lacksOf(save, level, this.progress), shut = lacks.length > 0, b: HTMLButtonElement = this.button(shut ? "shut" : level === top ? "main" : "", () => shut ? (this.refuse(b), this.toast(level === "3d" ? `Gagne d’abord en 3D : ${[...new Set(lacks.map((l) => DECKS[l.deck].name))].join(", ")}` : "Gagne d’abord les étoiles qui manquent")) : city ? this.act.city(there, level === "3d" ? "normal" : level, level === "3d") : this.act.playArena(there, level), shut ? glyph("lock") : level === "3d" ? glyph("eye") : picture(level),
           h("span", {}, level === "3d" ? "3D" : names[level], h("small", {}, shut ? "Fermé" : record(level) ? `Record ${points(record(level)!)}` : `Points ×${String(WORTH[level === "3d" ? "normal" : level]).replace(".", ",")}`)));
         return b;
       })) : null,
       ...(next && save.complete ? this.lacking(lacksOf(save, next, this.progress), wayOf(save, next)) : []),
       save.complete ? h("p", { class: "runs" }, medalsRow(shown), h("span", {}, runsOf(city ? { wins: won, losses: tried - won } : save))) : null,
       ...(this.game === "mine" ? ownActs(save, this.menu, this.arenas, this.act) : (this.game === "arena" || city) && this.arenas.list().some((o) => o.id === save.id) ? [h("div", { class: "row" }, removeAct(save, this.menu, this.arenas))] : []));
+  }
+
+  /** The world picked for the arenas, the same from one visit to the next. */
+  private get arenaWorld(): number {
+    const n = Number(readLocal(ARENA_WORLD).n);
+    return Number.isInteger(n) && n >= 1 && n <= ARENA_WORLDS ? n : 1;
+  }
+  /**
+   * An arena in that world: its site. A surprise, and any arena of « Sept âges », also takes the world's own streets and
+   * relief (a surprise under its own id for each world); a saved arena keeps them, and so its buildings.
+   */
+  private inWorld(save: ArenaSave): ArenaSave {
+    const n = this.arenaWorld, site = siteOf(n).id, kept = this.arenas.list().some((a) => a.id === save.id);
+    if (kept && this.game !== "horde") return { ...save, site };
+    const { seed, relief } = worldOf(`arena ${save.id}`, n);
+    return { ...save, site, seed, relief, ...(!kept && { id: `${save.id}~w${n}` }) };
+  }
+  /** The worlds of an arena, as those of a place: the chosen one and its site, arrows, and all of them in one line. */
+  private arenaWorlds(save: ArenaSave, then: () => void): HTMLElement {
+    const won = wonSites(this.game === "city" || this.game === "horde" ? this.game : "arena", save), world = this.arenaWorld, go = (n: number) => (writeLocal(ARENA_WORLD, { n }), then());
+    const arrow = (look: string, label: string, n: number) => {
+      const b = this.button(`sq ${look}`, () => go(n), glyph("arrow"));
+      return b.setAttribute("aria-label", label), b.disabled = n < 1 || n > ARENA_WORLDS, b;
+    };
+    const grid = h("div", { class: "world-grid" }, ...Array.from({ length: ARENA_WORLDS }, (_, i) => {
+      const n = i + 1, beaten = won.includes(siteOf(n).id), b = this.button(`${beaten ? "won" : ""}${n === world ? " on" : ""}`, () => go(n), String(n));
+      return b.setAttribute("aria-label", `Monde ${n} : ${siteOf(n).name}${beaten ? ", gagné" : ""}`), b.setAttribute("aria-pressed", String(n === world)), b;
+    }));
+    this.centres(grid);
+    return h("section", { class: "worlds" },
+      h("div", { class: "world-at" }, arrow("", "Monde précédent", world - 1), h("div", {}, h("b", {}, `Monde ${world}`), h("small", { class: won.includes(siteOf(world).id) ? "won" : "" }, `${siteOf(world).name}${won.includes(siteOf(world).id) ? " · gagné" : ""}`)), arrow("after", "Monde suivant", world + 1)),
+      grid);
+  }
+  /** The chosen world of a line is centred once it is in the page; the sheet does not move up or down. */
+  private centres(grid: HTMLElement): void {
+    requestAnimationFrame(() => {
+      const on = grid.querySelector<HTMLElement>(".on");
+      if (!on) return;
+      const c = on.getBoundingClientRect(), t = grid.getBoundingClientRect();
+      grid.scrollLeft += c.left + c.width / 2 - (t.left + t.width / 2);
+    });
   }
 
   /** What is still to be won to play an arena at a level: a press leads there. */
@@ -445,14 +497,7 @@ export class App {
       return b.setAttribute("aria-label", `Monde ${n} : ${!ok ? "verrouillé" : state === "won" ? "gagné" : state === "lost" ? "raté" : "pas encore joué"}`), b.setAttribute("aria-pressed", String(n === world)), b;
     };
     const grid = h("div", { class: "world-grid" }, ...list.map(cell));
-    // (the chosen one is centred once it is in the page; the sheet does not move up or down)
-    const centre = () => {
-      const on = grid.querySelector<HTMLElement>(".on");
-      if (!on) return;
-      const c = on.getBoundingClientRect(), t = grid.getBoundingClientRect();
-      grid.scrollLeft += c.left + c.width / 2 - (t.left + t.width / 2);
-    };
-    requestAnimationFrame(centre);
+    this.centres(grid);
     // (what settles near the middle is chosen, if it is open; a programmatic centring picks the same world, so it stops there)
     let settle = 0;
     grid.addEventListener("scroll", () => {

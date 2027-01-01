@@ -98,7 +98,8 @@ function shot(deck: DeckId, target: string): void {
 function begin(): void {
   discard();
   town = new Growing(plan, kits, whole);
-  const all = town.stands();
+  tell({ share: 0.55 });
+  const all = town.stands(() => tell({ share: 0.8 }));
   tell({ ready: { seed: plan.seed, heart: town.heart, mark: town.mark.target, ...all } }, buffers(all));
   prepare();
 }
@@ -112,13 +113,12 @@ async function open(ask: Extract<HordeAsk, { open: unknown }>["open"]): Promise<
   for (const [i, deck] of decks.entries()) {
     Object.assign(kits, await kitsAt(ask.from[deck]));
     if (mine !== turn) return;
-    tell({ share: (i + 1) / (decks.length + 2) });
+    tell({ share: (i + 1) / decks.length * 0.4 });
   }
-  // the pictures of the decks first, for the card of the start
-  for (const h of plan.hearts) shot(h.deck, h.target);
-  for (const [i, c] of plan.chapters.entries()) {
-    // the first chapter is enough to begin: the rest comes while one plays
-    if (i === 0) figures(0), begin();
+  // the town first, it is what one waits for; then the monsters of the first chapter; the pictures come while one plays
+  begin(), figures(0);
+  for (const h of plan.hearts) await yields(), mine === turn && shot(h.deck, h.target);
+  for (const c of plan.chapters) {
     for (const p of c.pieces) {
       await yields();
       if (mine !== turn) return;

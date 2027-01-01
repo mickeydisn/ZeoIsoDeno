@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** The game page: one of the five games is chosen, its place appears, and one plays in it; or an arena is built. What is won is kept (meta/progress.ts). */
+import { winSite } from "./meta/won.ts";
 import { definitionOf } from "@iso-game/page/definition.ts";
 import { byId, readLocal, writeLocal } from "../../../../libs/web/dom.ts";
 import { Controls } from "./controls.ts";
@@ -71,7 +72,7 @@ function side(id: SideId, track: Track, arena?: ArenaSave): void {
   stop(), ahead.drop(), view.show(null), view.runs(false);
   apart = playSide(id, {
     track, arena, definition: definitionOf(readLocal(CONFIG).definition ?? "extra"), effects: view.effects, fine: view.fine, sound: noise.on,
-    tell: (e) => noise.tell(e), worker: SIDE_MAKERS[id],
+    tell: (e) => noise.tell(e), won: () => { if (arena && id === "horde") winSite("horde", arena); }, worker: SIDE_MAKERS[id],
     leave: () => (apart?.close(), apart = null, view.runs(true), ui.together()),
   });
 }
@@ -112,6 +113,8 @@ function city(save: ArenaSave, level: Level, third: boolean): void {
   grower(save, (data) => {
     if ("blocks" in data) save.blocks = data.blocks;
     if (!("packed" in data)) return;
+    // (a step on the way: it is only seen)
+    if (data.packed.grows!.step < data.packed.grows!.wanted) return view.then(data.packed, level);
     stop();
     save.shine = data.packed.arena!.shine;
     const p = data.packed, make = () => new Heist(p, level, save.seed, third ? THIRD_SCALE : 1);
@@ -138,6 +141,8 @@ function playArena(save: ArenaSave, track: Track): void {
     // (an arena that was thrown just now: it is known from here on)
     if ("blocks" in data) save.blocks = data.blocks;
     if (!("packed" in data)) return;
+    // (a step on the way: it is only seen)
+    if (data.packed.grows!.step < data.packed.grows!.wanted) return view.then(data.packed, level);
     stop();
     save.shine = data.packed.arena!.shine;
     const p = data.packed, surprise = isThrown(save) || !!save.thrown, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() }, arena: { ...p.arena!, ...(surprise && { thrown: true as const }) } }, level, save.seed, book, scale);

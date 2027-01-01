@@ -21,7 +21,7 @@ import { familyAt, isPlace, placeDrawings } from "./places.ts";
 import { type ActionId, type ArenaBlock, type ArenaSave, type DeckId, type Effect, type Role, WAYS } from "./types.ts";
 
 type Made = Extract<GrowAnswer, { ok: true }>;
-export type ArenaFrom = Pick<ArenaSave, "seed" | "relief" | "decks" | "pieces">;
+export type ArenaFrom = Pick<ArenaSave, "seed" | "relief" | "site" | "decks" | "pieces">;
 /** The effects of two lists, the greater of each. */
 const both = (a: readonly Effect[], b: readonly Effect[]): Effect[] => [...a.map((e) => ({ ...e, n: Math.max(e.n, ...b.filter((o) => o.id === e.id && o.what === e.what).map((o) => o.n)) })), ...b.filter((o) => !a.some((e) => e.id === o.id && e.what === o.what))];
 export interface Dealt { target: string; deck: DeckId; name: string; roles: readonly Role[]; does: readonly Effect[]; quarter: string }
@@ -72,13 +72,14 @@ export class ArenaGrowing {
   /** What stood before each block, to take it away. */
   private past: { made: Made; done: { kind: string; n: number }[] }[] = [];
   private land: number[];
+  private site?: string;
   /** The block each tile was laid for. */
   private owner = new Map<string, number>();
   readonly seed: number;
   readonly decks: DeckId[];
 
-  constructor({ seed, relief, decks, pieces }: ArenaFrom) {
-    this.seed = seed, this.decks = [...decks];
+  constructor({ seed, relief, site, decks, pieces }: ArenaFrom) {
+    this.seed = seed, this.site = site, this.decks = [...decks];
     for (const target of pieces) for (const deck of decks) {
       const p = DECKS[deck].pieces.find((p) => p.target === target);
       const had = this.dealt.get(target);
@@ -197,7 +198,7 @@ export class ArenaGrowing {
   stage(draw: Drawings, roomy = false, beyond: readonly [number, number][] = []): ArenaStage {
     const things = Object.keys(this.family.kinds).filter((k) => this.family.kinds[k].how === "thing");
     const { made, from } = roomy ? drawnApart([this.made], (name) => things.includes(draw.layer(name)), ROOMY)[0] : { made: this.made, from: null };
-    const { tiles, stand, ways, loose } = laySite(GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH, beyond);
+    const { tiles, stand, ways, loose } = laySite(this.site ?? GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH, beyond);
     const built = stand.filter((s) => Object.hasOwn(this.family.kinds, s.kind) && !Object.values(this.family.courts).includes(s.kind));
     const houses = housesOf(built).map((h): ArenaHouseAt => {
       const d = this.dealt.get(h.kind), mine = h.cells.map((c) => `${c.x},${c.y}`).map((k) => this.owner.get(from?.get(k) ?? k)).filter((i) => i !== undefined && this.blocks[i].target === h.kind);

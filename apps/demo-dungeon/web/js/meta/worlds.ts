@@ -3,6 +3,8 @@
  * and see which are still to be tried. A world is its seed (streets, buildings, how many of each), its size and its ground.
  * Pure.
  */
+import { GROUND_SETS } from "@iso-engine/game/land/groundSets.ts";
+
 export interface World { n: number; seed: number; size: "medium" | "large"; relief: "rough" | "steep" }
 /** Grounds and sizes come in turn: four worlds in a row give all of them. */
 const TURN = [["medium", "rough"], ["large", "rough"], ["medium", "steep"], ["large", "steep"]] as const;
@@ -29,3 +31,8 @@ export function shownWorlds(runs: Record<number, { won: number }>, all: boolean)
   const past = Object.keys(runs).map(Number).filter((n) => n > last && runs[n]?.won).sort((a, b) => a - b);
   return [...Array.from({ length: last }, (_, i) => i + 1), ...past];
 }
+
+/** The worlds of an arena: one by site. */
+export const ARENA_WORLDS = GROUND_SETS.length;
+/** The site of its world `n`: four sets further each time, so that two in a row do not look alike (all come before one comes again). */
+export const siteOf = (n: number): { id: string; name: string } => GROUND_SETS[(n - 1) * 4 % GROUND_SETS.length];

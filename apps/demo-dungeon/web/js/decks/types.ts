@@ -65,6 +65,8 @@ export interface ArenaSave {
   name: string;
   seed: number;
   relief: DungeonRelief;
+  /** The ground it is laid on (a ground set id, libs/engine/game/land/groundSets.ts); missing: that of its age. Set by the world one plays (meta/worlds.ts). */
+  site?: string;
   decks: DeckId[];
   /** The kinds dealt, 18 at most. */
   pieces: string[];

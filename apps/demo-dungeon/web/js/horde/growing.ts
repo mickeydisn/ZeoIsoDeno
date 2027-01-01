@@ -54,7 +54,7 @@ export class Growing {
   /** `whole`: of a 3D night, the mesh is seen from all sides. */
   constructor(private plan: Plan, kits: Kits, private whole = false) {
     const pieces = [...new Set([...plan.hearts.map((h) => h.target), ...plan.chapters.flatMap((c) => c.pieces.map((p) => p.target))])];
-    this.arena = new ArenaGrowing({ seed: plan.seed, relief: plan.relief, decks: plan.decks, pieces });
+    this.arena = new ArenaGrowing({ seed: plan.seed, relief: plan.relief, site: plan.site, decks: plan.decks, pieces });
     this.draw = this.arena.drawings(kits, TINY);
     this.mark = this.heartOf();
     if (!this.arena.add({ target: this.mark.target, at: [0, 0] })) throw new Error(`horde ${plan.seed}: no heart`);
@@ -175,8 +175,11 @@ export class Growing {
     return out;
   }
   /** All as it stands, about the heart, its ground at 0; what is new in the mesh rises. */
-  stands(): Stands {
-    const stage = this.arena.stage(this.draw, false, this.beyond()), inside = fence(stage, peopleOf(this.plan.decks[0]), this.plan.seed), { packed, stood } = packArena(stage, this.plan.seed, "medium", this.plan.decks, this.was, this.whole);
+  /** `half`: told once the ground is laid, before its mesh is made. */
+  stands(half?: () => void): Stands {
+    const stage = this.arena.stage(this.draw, false, this.beyond());
+    half?.();
+    const inside = fence(stage, peopleOf(this.plan.decks[0]), this.plan.seed), { packed, stood } = packArena(stage, this.plan.seed, "medium", this.plan.decks, this.was, this.whole);
     this.was = stood;
     const { grid: g, position, tile, color, puffs } = packed;
     this.base ??= g.level[(this.heart[1] + this.cy - g.y) * g.w + this.heart[0] + this.cx - g.x];

@@ -209,6 +209,7 @@ class Game implements SideRun {
     this.ended += real;
     if (night.over === "won" && (this.sparkled -= real) < 0) this.sparkled = 0.28, stage.firework();
     if (was < ENDS[night.over] && this.ended >= ENDS[night.over]) {
+      if (night.over === "won") host.won?.();
       const record = host.keep(night.score), best = Math.max(host.best, this.top, night.score);
       this.top = best, hud.ending(night, record, best);
     }

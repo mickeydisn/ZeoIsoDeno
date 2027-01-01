@@ -412,7 +412,8 @@ export class DungeonView {
     else if (made.haul && isLast(made)) this.load(new Round(made, level, { scale: this.third ? THIRD_SCALE : 1 }), made.built);
     else if (made.feast && isLast(made)) this.carnival = new Carnival(new Parade(made, level, { scale: this.third ? THIRD_SCALE : 1 }), made.built), this.scene.add(this.carnival.group), this.uniforms.uLight.value = this.carnival.light;
     else if (night) this.rally(night, made.built);
-    else if (made.arena) this.dwell(made);
+    // (a step of a played arena: nobody strolls in it)
+    else if (made.arena && isLast(made)) this.dwell(made);
     // somebody who asked for less motion sees it whole at once
     this.uniforms.uTime.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? made.shown : 0;
     this.stands = false;

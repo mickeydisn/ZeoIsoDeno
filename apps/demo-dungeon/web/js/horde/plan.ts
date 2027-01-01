@@ -33,6 +33,8 @@ export interface Plan {
   decks: DeckId[];
   /** How uneven its land is. */
   relief: ArenaSave["relief"];
+  /** The ground of the world chosen in the menus. */
+  site?: string;
   chapters: Chapter[];
   /** The landmarks of the decks: one of them stands in the middle (growing.ts chooses it). */
   hearts: { target: string; deck: DeckId; name: string }[];
@@ -53,6 +55,8 @@ function folkOf(age: number, had: readonly DungeonId[]): DungeonId {
 }
 
 export function planOf(seed: number, arena?: ArenaSave): Plan {
+  // (a world chosen in the menus has its own town: its seed holds, night after night)
+  if (arena?.site) seed = arena.seed;
   const from = arena ?? surpriseOf(seed, DECK_IDS, "normal"), decks = [...new Set(from.decks)].sort((a, b) => DECKS[a].age - DECKS[b].age);
   const hearts = decks.map((deck) => ({ deck, ...DECKS[deck].pieces.find((p) => p.tier === "gold")! })), folks: DungeonId[] = [], had = new Set<string>();
   const chapters = decks.map((deck): Chapter => {
@@ -62,5 +66,5 @@ export function planOf(seed: number, arena?: ArenaSave): Plan {
     for (const p of own) had.add(p.target);
     return { deck, name, age, folk, pieces: own.map((p) => ({ target: p.target, deck, name: p.name, powers: powersOf(p) })) };
   });
-  return { seed, decks, relief: from.relief, chapters, hearts: hearts.map(({ deck, target, name }) => ({ deck, target, name })) };
+  return { seed, decks, relief: from.relief, site: from.site, chapters, hearts: hearts.map(({ deck, target, name }) => ({ deck, target, name })) };
 }

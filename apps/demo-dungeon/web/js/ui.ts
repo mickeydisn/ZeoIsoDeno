@@ -24,6 +24,7 @@ import { endCard, glyph, points } from "./ending.ts";
 import { howTo, howToCity, howToGrand } from "./howto.ts";
 import type { Level } from "./beasts/hero.ts";
 import { isThrown, ownOf } from "./decks/daily.ts";
+import { winSite } from "./meta/won.ts";
 import { topOf } from "./decks/rights.ts";
 import { cityCard } from "./city/ending.ts";
 import type { Heist, HeistEvent } from "./city/heist.ts";
@@ -379,6 +380,7 @@ export class Ui {
   private counts({ save, level }: Slips, c: Heist): void {
     const sum = c.sum(), was = this.progress.cityOf(save.id)[level]?.score ?? 0, from = this.progress.kept.xp;
     const { best } = this.progress.cityNight(save.id, level, { score: sum.score, stars: sum.stars, won: sum.won });
+    if (sum.won) winSite("city", save);
     this.nights++;
     this.end.dataset.game = "arena";
     this.end.replaceChildren(cityCard({ sum, dares: c.dares, was, record: best, xp: { from, to: this.progress.kept.xp } }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave() }));
@@ -434,6 +436,7 @@ export class Ui {
   }
   private dawns({ save, level }: Great, c: Contest): void {
     const sum = c.sum(), was = save.best[level] ?? 0, record = this.arenas.best(save.id, level, sum.score, sum.won);
+    if (sum.won) winSite("arena", save);
     const gains = this.progress.night(sum.won, level === "3d" ? "normal" : level, dayOf(new Date()), isThrown(save));
     // (the arena that is kept has the record; the one at hand too)
     if (record) save.best = { ...save.best, [level]: sum.score };

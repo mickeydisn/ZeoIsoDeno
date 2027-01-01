@@ -38,6 +38,8 @@ export interface SideHost {
   best: number;
   /** A game is over: true if its score is the new best. */
   keep(score: number): boolean;
+  /** The night in the arena given was won. */
+  won?(): void;
   /** A short sound of the page (noise.ts). */
   tell(e: Event): void;
   /** Its thread (`<id>/<id>Worker.ts`): only main.ts may name it, for the bundle. */

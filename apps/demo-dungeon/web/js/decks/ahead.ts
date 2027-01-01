@@ -5,8 +5,8 @@ import type { ArenaSave, DeckId } from "./types.ts";
 
 export type Opening = Extract<ArenaAsk, { open: unknown }>["open"];
 /** What a thread is told to open an arena; `from` gives the address of the kits of a deck. */
-export const openingOf = ({ seed, relief, decks, pieces, blocks, size, most }: ArenaSave, from: (id: DeckId) => string, played = false, whole = false): Opening =>
-  ({ save: { seed, relief, decks, pieces, blocks, size, most }, from: kitDecksOf(decks).map(from), played, whole });
+export const openingOf = ({ seed, relief, site, decks, pieces, blocks, size, most }: ArenaSave, from: (id: DeckId) => string, played = false, whole = false): Opening =>
+  ({ save: { seed, relief, decks, pieces, blocks, size, most, ...(site && { site }) }, from: kitDecksOf(decks).map(from), played, whole });
 
 export class Ahead<T extends Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">> {
   private had: { key: string; own: T; told: ArenaTold[]; to?: (t: ArenaTold) => void; failed?: (why: string) => void; dead?: true } | null = null;
