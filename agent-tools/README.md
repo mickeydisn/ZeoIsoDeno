@@ -34,7 +34,7 @@ Tout se lance depuis la racine du dépôt. Pour un agent : commencer par [skills
 | [panels/](panels/README.md) | les panneaux : audit, page d'essai, sons |
 | [dungeon/](dungeon/README.md) | les jeux de donjon : Wi-Fi, images, vitesse |
 | [pictures/](pictures/README.md) | dessiner des planches, archiver les images |
-| `picture-archive/` | les images d'essai (1,1 Go, hors Git) |
+| `picture-archive/` | les images des sessions, avec leurs notes et pages web (0,5 Go, hors Git) |
 | [checks/](checks/README.md) | contrôles du code, des configs et de ce dossier |
 | [archive/](archive/README.md) | travaux finis, à ne pas relancer |
 

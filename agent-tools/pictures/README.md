@@ -11,7 +11,7 @@
 | `D/building-config/looks.ts [port] [folder]` | the looks of each building on a sheet, in a browser (page: `sheet.ts`) |
 | `D/walkable-decor/build.ts` | **writes** `index.html` beside it: which decor the player walks over |
 | `grid.py <out> <cols> <box> <png>...` | the same box of several pictures side by side |
-| `archivePictures.py` | files the new pictures in `agent-tools/picture-archive/` (local, never in Git) |
+| `archivePictures.py [--status, --untitled, --page]` | the picture archive (local, never in Git): new pictures of the sessions with their texts, web pages and notes, and its page. Parts: `archive/sessions.py`, `archive/pages.py`, `archive/page.html` |
 | `cutIcons.py <sheet.png> <repo> [cols rows ids]` | **writes** the icons of the interface, cut from a painted sheet |
 | `banana3/contact.py <dir> <out>`, `banana3/silhouette.py <dir> <json>` | sheets of the banana3 tiles, and which way a row turns |
 | `D/voxel-env/exports.ts`, `format.ts`, `mapSwitch.ts [map]` | **write** the Voxel Environment configs in `iso-config/` |

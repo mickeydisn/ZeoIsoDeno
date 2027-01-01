@@ -38,7 +38,7 @@ root of the repo.
 | see every panel of the game, its code and what is wrong on it | [check-panels](check-panels.md) | `D agent-tools/panels/run.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `D agent-tools/shared/server.ts .` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | `D agent-tools/pictures/building.ts <id> <out.png>` |
-| bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py` |
+| bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py --status` |
 | work on the dungeon games, show them on the phone (Wi-Fi, 8098) | [demo-dungeon](demo-dungeon.md) | `bash agent-tools/dungeon/dungeonWifi.sh` |
 | put the dungeon page on the web (only when asked) | [publish-dungeon-page](publish-dungeon-page.md) | read the skill first: it pushes on `gh-pages` |
 
