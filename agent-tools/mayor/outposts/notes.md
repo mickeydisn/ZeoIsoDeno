@@ -42,7 +42,7 @@ undoes. No browser, no long game. One or two named test files, run once. Report 
 
 ## State (2026-12-31)
 Engine, ground, drawings of the 6 new peoples, trains and panels are done. Panels: `outpostDialog.ts` (village),
-`tradeTab.ts` (trading post), same cards in `dealCards.ts`. Report with pictures: `rapport.html`, `images/`.
+`tradeTab.ts` (trading post), same cards in `dealCards.ts`. Report with pictures: `../../notebook/outposts/rapport.html`, `images/` beside it.
 
 ## Notes
 - A trip with little room under the limit pays in proportion.

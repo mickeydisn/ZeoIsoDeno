@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote
 
 WHERE = ('documents/', 'agent-tools/')
-SKIP = re.compile(r'a-trier/|img-fixers|browser-trials|/skills/|^(?:agent-tools)/index\.html$|panels/out/|picture-archive|\.(?:before|orig)\.|before\.html$')
+SKIP = re.compile(r'a-trier/|img-fixers|browser-trials|/skills/|^(?:agent-tools)/index\.html$|panels/out/|agent-tools/notebook/(?:index\.html|panels/|picture-archive/|plans/)|picture-archive|\.(?:before|orig)\.|before\.html$')
 MIN_PICTURES, MIN_SIDE = 3, 96  # smaller ones are icons
 
 

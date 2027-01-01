@@ -2,7 +2,7 @@
  * The page of what the player walks over in the quarters: every decor and every piece of 1x1, 1x2 and 2x2 (and the
  * squares), drawn from the pictures of the game, tile by tile "on passe" or "ça bloque".
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/pictures/walkable-decor/build.ts
- * Writes index.html beside it. The rule itself: `pass` in libs/engine/generator/building/grow/quarters/<quarter>.json.
+ * Writes agent-tools/notebook/decor/walkable-decor.html. The rule itself: `pass` in libs/engine/generator/building/grow/quarters/<quarter>.json.
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
@@ -95,7 +95,7 @@ path{stroke:#fff;stroke-width:.08}path.new{fill:#2f8f4e}path.was{fill:#b9c4b9}pa
 <p>« Celui-là, non » : donne le nom écrit sous l'image et le quartier.</p>
 ${GROUPS.map((g) => { const of = all.filter((c) => c.group === g).sort((a, b) => RANK.indexOf(verdict(a)[0]) - RANK.indexOf(verdict(b)[0]) || a.age - b.age); return `<h2>${g} (${of.length})</h2><div class="grid">${of.map(card).join("")}</div>`; }).join("\n")}
 </html>\n`;
-await Deno.writeTextFile(new URL("index.html", import.meta.url), html);
+await Deno.writeTextFile(new URL("../../notebook/decor/walkable-decor.html", import.meta.url), html);
 console.log(`${all.length} drawings: ${count("ok")} open, ${count("part")} in part, ${count("no")} stop, ${count("was")} open before; ${cellsNew} tiles opened; ${Math.round(html.length / 1000)} kB`);
 for (const g of GROUPS) console.log(g, all.filter((c) => c.group === g).length, "ok", count("ok", all.filter((c) => c.group === g)));
 console.log("stop:", all.filter((c) => verdict(c)[0] === "no").map((c) => `${[...c.quarters][0]}.${c.id}`).join(" "));

@@ -1,6 +1,6 @@
 # panels: the audit of every panel of the game
 
-`deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts` builds `out/index.html`.
+`deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts` builds `../notebook/panels/index.html`.
 How to use it and add a panel: [../skills/check-panels.md](../skills/check-panels.md).
 
 | File | Does |

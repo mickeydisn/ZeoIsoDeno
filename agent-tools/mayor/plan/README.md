@@ -3,7 +3,7 @@
 The whole city worked out before any game: blocks from the rules, then placed so that what trades stands near. No game
 is played and the mayor does not use it yet.
 
-`deno run -A --no-check --config deno.json agent-tools/mayor/plan/page.ts [land code]` (2 min) writes `../games/plans/<land>.html` (local).
+`deno run -A --no-check --config deno.json agent-tools/mayor/plan/page.ts [land code]` (2 min) writes `../../notebook/plans/<land>.html` (local).
 
 | File | Content |
 |---|---|

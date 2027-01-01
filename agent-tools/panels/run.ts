@@ -1,9 +1,9 @@
 /**
  * Audit of every panel of the game, without any AI: reads the code, takes the pictures, writes the page.
  * Command: deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts [--code-only] [--only=id,id] [--family=word]
- * Output: agent-tools/panels/out/index.html (pictures beside it in out/img/; not in Git).
+ * Output: agent-tools/notebook/panels/index.html (pictures beside it in img/; not in Git).
  */
-import { HERE, readCatalog, ROOT } from "./catalog.ts";
+import { HERE, OUT, readCatalog, ROOT } from "./catalog.ts";
 import { panelCode, readCode } from "./code.ts";
 import { type Alert, staticAlerts } from "./alerts.ts";
 import { type Result, shoot, type Survey } from "./shoot.ts";
@@ -18,9 +18,9 @@ const { panels, tabs } = await readCatalog(), code = await readCode(), per = pan
 const picked = panels.filter((p) => (!only || only.includes(p.id)) && (!family || p.family.toLowerCase().includes(family)));
 if (!picked.length) throw new Error(`no panel matches; ids: ${panels.map((p) => p.id).join(" ")}`);
 
-await Deno.mkdir(`${HERE}out/img`, { recursive: true });
+await Deno.mkdir(`${OUT}img`, { recursive: true });
 /** The pictures of earlier runs stay for the panels not done again. */
-const KEPT = `${HERE}out/shots.json`;
+const KEPT = `${OUT}shots.json`;
 const kept: { results: Record<string, Result>; survey: Survey; date: string } = await Deno.readTextFile(KEPT).then(JSON.parse, () => ({ results: {}, survey: {}, date: "" }));
 if (!codeOnly) {
   const done = await shoot(picked, (t) => console.log(t));
@@ -30,7 +30,7 @@ if (!codeOnly) {
   await Deno.writeTextFile(KEPT, JSON.stringify(kept, null, 1));
   // pictures no panel uses any more
   const used = new Set(Object.values(kept.results).flatMap((r) => r.pictures.map((p) => p.file)));
-  for await (const e of Deno.readDir(`${HERE}out/img`)) if (!used.has(e.name)) await Deno.remove(`${HERE}out/img/${e.name}`);
+  for await (const e of Deno.readDir(`${OUT}img`)) if (!used.has(e.name)) await Deno.remove(`${OUT}img/${e.name}`);
 }
 
 const alerts: Alert[] = staticAlerts(code, panels, per, tabs), covered = new Set(panels.flatMap((p) => p.covers));
@@ -51,8 +51,8 @@ for (const p of panels) {
 }
 
 const html = await page({ panels, per, tabs, alerts, code, results: kept.results, survey: kept.survey, date: kept.date });
-await Deno.writeTextFile(`${HERE}out/index.html`, html);
+await Deno.writeTextFile(`${OUT}index.html`, html);
 const pictured = panels.filter((p) => kept.results[p.id]?.pictures.length).length;
 console.log(`${panels.length} panneaux, ${pictured} avec capture, ${alerts.length} alertes, ${Math.round((Date.now() - started) / 1000)} s`);
-console.log(`${ROOT}agent-tools/panels/out/index.html`);
+console.log(`${ROOT}agent-tools/notebook/panels/index.html`);
 Deno.exit(0);

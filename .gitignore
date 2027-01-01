@@ -26,5 +26,8 @@ iso-saves/**/.*
 # Game reports and test runs of the app "Parties et maire"
 agent-tools/mayor/games/
 
-# Local picture archive (never committed)
-agent-tools/picture-archive/
+# Notebook (pages for the owner): the local ones, never committed
+agent-tools/notebook/index.html
+agent-tools/notebook/picture-archive/
+agent-tools/notebook/panels/
+agent-tools/notebook/plans/

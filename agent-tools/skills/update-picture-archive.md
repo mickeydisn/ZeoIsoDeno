@@ -1,6 +1,6 @@
 ---
 name: update-picture-archive
-description: Use to bring the picture archive (agent-tools/picture-archive/, page index.html) up to date with the pictures, web pages and notes of the Claude sessions, name its boards and rebuild the page. It is the source of a future artbook.
+description: Use to bring the picture archive (agent-tools/notebook/picture-archive/, page index.html) up to date with the pictures, web pages and notes of the Claude sessions, name its boards and rebuild the page. It is the source of a future artbook.
 ---
 # Update the picture archive
 
@@ -16,7 +16,7 @@ Use when:
 2. `python3 agent-tools/pictures/archivePictures.py`: reads only the conversations, files and pages that changed since
    (`state.json` keeps the size and date of each), adds, sorts, rebuilds the page. A few seconds; a few minutes from nothing.
 3. `python3 agent-tools/pictures/archivePictures.py --untitled`: the boards without a title of ours, one JSON line each.
-   Name them in `agent-tools/picture-archive/curated.json`: `{"<id>": {"title": "…", "theme": "…"}}`. Title: French, 3 to
+   Name them in `agent-tools/notebook/picture-archive/curated.json`: `{"<id>": {"title": "…", "theme": "…"}}`. Title: French, 3 to
    9 words, what the pictures show, no agent talk. Theme: a key of `THEMES` in the script. Over 60 boards: Haiku agents.
 4. `python3 agent-tools/pictures/archivePictures.py --page`: applies the titles (folders and page).
 
@@ -29,6 +29,9 @@ Every run of step 2 thins by itself:
 What leaves goes to the **Trash** (never deleted outright) and its key to `excluded.txt`, so it does not come back.
 Too big (warning over 600 MB): show the heaviest boards to the owner and ask; never empty boards on your own.
 
+## After a page is written
+Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
+
 ## What is a board
 One request of the owner, one job of an agent, one web page, or one folder: its pictures together with the texts made at
 the same time, which say what, why and how.
@@ -37,7 +40,7 @@ the same time, which say what, why and how.
   Each section keeps its title, text and pictures; the page is saved in `pages/`.
 - Conversation no longer on disk: the job is found in the old captions, the text is what Git recorded in the next hours.
 
-## Files (all in `agent-tools/picture-archive/`, never in Git)
+## Files (all in `agent-tools/notebook/picture-archive/`, never in Git)
 | Path | Content |
 |---|---|
 | `index.html`, `data.js` | the page: day by day, by theme or session, boards that open and close, search in the texts |
@@ -59,4 +62,4 @@ Code: `agent-tools/pictures/archivePictures.py`, with `sessions.py` (conversatio
 - Before changing the script: `cp -cR` the folder to the scratchpad (instant), then compare the keys of `manifest.json`: none lost.
 
 ## Hand back
-Pictures added, repeats put in the Trash, boards new and named, total and size. Page: `agent-tools/picture-archive/index.html`.
+Pictures added, repeats put in the Trash, boards new and named, total and size. Page: `agent-tools/notebook/picture-archive/index.html`.

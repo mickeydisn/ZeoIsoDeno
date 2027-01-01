@@ -1,7 +1,7 @@
 # Proposition d'équilibre des ressources : mémoire du travail (2026-12-31)
 
 Demande : analyser les 12 parties de la tournée 15, proposer des règles douces (science, objets complexes, échanges),
-sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat : `rapport.html`, `regles/`, `changements.json`.
+sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat : `../../notebook/balance/rapport.html`, `regles/`, `changements.json`.
 
 ## Ce que le jeu fait (lu dans le code)
 - Le jeu allège les prix (`libs/engine/game/day/pace.ts`) : dès l'âge 2, un coût de 4 ou plus est multiplié par 0,6 ; ateliers
@@ -38,7 +38,7 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
 - `agent-tools/mayor/balance/donnees/premiere.json` garde les chiffres de la première proposition, pour comparer.
 
 ## État
-Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (`../rounds/tournee-16.html`).
+Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (`../../notebook/archive/rounds/tournee-16.html`).
 Troisième passe : appliquée le 2026-12-31, jamais jouée. Ne plus lancer `propose.ts` : il pèserait une deuxième fois des prix déjà pesés.
 
 ## Ce que la tournée 16 a corrigé et appris
@@ -52,7 +52,7 @@ Troisième passe : appliquée le 2026-12-31, jamais jouée. Ne plus lancer `prop
 - Suppositions vues : échanges bien plus rares que supposé (4 villes sur 12 n'en font aucun), aucun train, aucun village d'après l'âge 3.
 
 ## Troisième passe : ce que la tournée 16 a corrigé dans les règles (2026-12-31)
-- Tables dans `pass3/`, liste dans `changements3.json` (71 changements), rapport `rapport.html` ; l'ancien rapport est `rapport-passe2.html`.
+- Tables dans `pass3/`, liste dans `changements3.json` (71 changements), rapport `../../notebook/balance/rapport.html` ; l'ancien rapport est `../../notebook/archive/balance/rapport-passe2.html`.
 - Cause des âges 3 et 6 trop longs : des recherches du chemin du monument demandaient un bien de leur propre âge, à peine découvert.
   Règle : une recherche qui mène au monument n'étudie que des biens d'un âge d'avant ; les pièces à côté peuvent garder les leurs.
 - `recalibrate.ts` part des durées mesurées et retire ces attentes : 599 -> 517 min, plus grand écart à la moyenne 30 -> 9 %.

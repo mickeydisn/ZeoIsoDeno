@@ -1,6 +1,6 @@
 /**
  * The page of the audit, in French: summary, figures, map of the code, one card per panel. Opens without a server.
- * Command: imported by run.ts. Output: the text of out/index.html.
+ * Command: imported by run.ts. Output: the text of notebook/panels/index.html.
  */
 import { HERE, type Panel } from "./catalog.ts";
 import { APART, type Code, KIT, type PanelCode } from "./code.ts";

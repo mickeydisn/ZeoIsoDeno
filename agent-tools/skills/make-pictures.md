@@ -20,7 +20,7 @@ draws one building of `iso-config/building-config/` (an unknown id prints the cl
 | `dungeonCity.ts <out.png> [seed] [width]` | seven dungeons as a city |
 | `outposts.ts <out.png> [seed] [peoples]` | outposts of every people (file of 30 MB) |
 | `stepBoard.ts <out.png>` | paths on slopes |
-| `walkable-decor/build.ts` | **writes** `index.html` beside it: each decor, "on passe" or "ça bloque" |
+| `walkable-decor/build.ts` | **writes** `notebook/decor/walkable-decor.html`: each decor, "on passe" or "ça bloque" |
 | `demo-dungeon.ts [ids]` | **writes** `apps/demo-dungeon/web/img/` (shipped) |
 | `building-config/looks.ts [port] [folder]` | 3D looks of buildings (opens a browser) |
 
@@ -39,8 +39,11 @@ Set by piece, tile by tile, in `pass` of `libs/engine/generator/building/grow/qu
 - After buildings are redrawn, run `deno task lights` (changes shipped light masks).
 
 ## See also
-Looks wanted: [drawings](../memory/drawings.md). Boards already shown: `agent-tools/picture-archive/index.html`
+Looks wanted: [drawings](../memory/drawings.md). Boards already shown: `agent-tools/notebook/picture-archive/index.html`
 (local, [update it](update-picture-archive.md)), `documents/refonte-ages/kits-age*.html`, page `/quarter-inventory/`.
 
 ## Hand back
 One picture path (scratchpad) and what it shows.
+
+## After an HTML page is written
+Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).

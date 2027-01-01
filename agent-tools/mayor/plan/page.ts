@@ -1,7 +1,7 @@
 /**
  * The plan of a new city, before any game: needs from the rules, quarters placed on the land, shown as a web page.
  *   deno run -A --no-check --config deno.json agent-tools/mayor/plan/page.ts [land code] [--out=<file.html>]
- * Writes agent-tools/mayor/games/plans/<land>.html (three ways of placing, age by age) and prints their distances.
+ * Writes agent-tools/notebook/plans/<land>.html (three ways of placing, age by age) and prints their distances.
  */
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { flag, mdTable, positional } from "../common.ts";
@@ -87,7 +87,7 @@ for (const u of units) {
 const half = Math.ceil(Math.max(...plots.map((q) => Math.max(Math.abs(q.x - town.camp.x), Math.abs(q.y - town.camp.y))))) + 16;
 const data = { land: land || "carte du début (bois-vallée)", camp: town.camp, map: town.picture(half), plots: plots.map((q) => q.cells.map((c) => [c.x, c.y])), results, counts, chain: [...chain.values()].sort((a, b) => b.w - a.w), families: FAMILY, missing };
 const view = Deno.readTextFileSync(new URL("./view.html", import.meta.url));
-const out = flag("out") ?? new URL(`../games/plans/${land || "depart"}.html`, import.meta.url).pathname;
+const out = flag("out") ?? new URL(`../../notebook/plans/${land || "depart"}.html`, import.meta.url).pathname;
 Deno.mkdirSync(out.replace(/\/[^/]*$/, ""), { recursive: true });
 Deno.writeTextFileSync(out, view.replace("/*DATA*/null", () => JSON.stringify(data)));
 console.log(`${units.length} blocks, ${placed.length} quarters placed; no quarter for: ${missing.join(", ") || "none"}; no plot for: ${lost.join(", ") || "none"}`);

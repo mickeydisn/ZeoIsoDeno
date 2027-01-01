@@ -1,5 +1,5 @@
 /**
- * Writes rapport-passe2.html (first and second pass, French, for the owner of the game) from the figures the other scripts left in donnees/. No game.
+ * Writes notebook/archive/balance/rapport-passe2.html (first and second pass, French, for the owner of the game) from the figures the other scripts left in donnees/. No game.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/report.ts
  */
 import { barres, C, M, n0, n1, page, paires, replie, S, signe, table, tuiles } from "./report/blocks.ts";
@@ -95,5 +95,5 @@ const suite = `<h2 id="suite">10. Ce qui devrait changer en jouant, et les risqu
 <ul><li>Contrôle des règles : aucun problème. Analyse des règles : 0 erreur, et les 2 mêmes remarques qu'aujourd'hui.</li><li>Aucune recette ne tourne en rond, et aucun bien n'est demandé avant de pouvoir être fait.</li><li>Chaque recherche peut être payée avant d'être faite.</li></ul>
 <h3>Pour l'essayer</h3><p>Les fichiers de règles complets sont dans <code>agent-tools/mayor/balance/regles/</code>. Le script <code>apply.ts</code> refait la liste sur les règles du jour et signale ce qui a bougé ; il n'écrit dans le jeu qu'avec l'option <code>--ecrire</code>, que je n'ai pas utilisée. Conseil : une tournée avec la science et les recettes, puis une avec les échanges, une fois le bonus des villages corrigé dans le moteur.</p>`;
 
-Deno.writeTextFileSync(`${ICI}rapport-passe2.html`, page("Équilibre des ressources", [resume, passe2(), verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
+Deno.writeTextFileSync(`${ICI}../../notebook/archive/balance/rapport-passe2.html`, page("Équilibre des ressources", [resume, passe2(), verif, ou, reelHtml, science(), objets, changements(), temps, niveaux, echanges(), suite].join("\n")));
 console.log(`rapport-passe2.html : ${n0(min[0])} -> ${n0(min[1])} min ; graphe ${T[0].predicted} -> ${T[1].predicted} ; objets ${n0(part(utile[0], faits[0]))} -> ${n0(part(utile[1], faits[1]))} %`);

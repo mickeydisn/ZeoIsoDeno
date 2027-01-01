@@ -19,7 +19,8 @@ Tout se lance depuis la racine du dépôt. Pour un agent : commencer par [skills
 | savoir combien de temps prennent les constructions, et ce qu’elles attendent | `D agent-tools/mayor/read/buildTimes.ts <ville ou tournée> [--json]` |
 | savoir ce qui bloque les villes | `D agent-tools/mayor/read/diagnose.ts <tournée>` |
 | l'image d'un bâtiment | `D agent-tools/pictures/building.ts <id> <sortie.png>` |
-| ranger les images d'essai | `python3 agent-tools/pictures/archivePictures.py`, puis ouvrir `agent-tools/picture-archive/index.html` |
+| voir tous les rapports au même endroit | `D agent-tools/notebook/build.ts`, puis ouvrir `agent-tools/notebook/index.html` |
+| ranger les images d'essai | `python3 agent-tools/pictures/archivePictures.py`, puis ouvrir `agent-tools/notebook/picture-archive/index.html` |
 | prouver qu'un refactor ne change aucun dessin | `D agent-tools/checks/fingerprint.ts --save <fichier>`, puis `--compare <fichier>` |
 | vérifier qu'`agent-tools` est en ordre | `D agent-tools/checks/agentTools.ts` (1 s) |
 
@@ -35,7 +36,7 @@ Tout se lance depuis la racine du dépôt. Pour un agent : commencer par [skills
 | [panels/](panels/README.md) | les panneaux : audit, page d'essai, sons |
 | [dungeon/](dungeon/README.md) | les jeux de donjon : Wi-Fi, images, vitesse |
 | [pictures/](pictures/README.md) | dessiner des planches, archiver les images |
-| `picture-archive/` | les images des sessions, avec leurs notes et pages web (0,5 Go, hors Git) |
+| [notebook/](notebook/README.md) | le carnet : toutes les pages HTML de rapport et leur sommaire `index.html`. `notebook/picture-archive/` : les images des sessions (0,6 Go, hors Git) |
 | [checks/](checks/README.md) | contrôles du code, des configs et de ce dossier |
 | [archive/](archive/README.md) | travaux finis, à ne pas relancer |
 

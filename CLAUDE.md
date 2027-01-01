@@ -20,6 +20,7 @@ For the owner, the same guide as a page: `agent-tools/index.html` (skills, keywo
 | panels, menus, windows | `agent-tools/skills/check-panels.md` |
 | smoothness, speed | `agent-tools/skills/measure-speed.md` |
 | a picture of a building or place | `agent-tools/skills/make-pictures.md` |
+| any HTML page generated for the owner, the list of reports | activate the skill `notebook` (`agent-tools/notebook/skill.md`) |
 
 - Use or extend the script that exists; never write a second one for the same thing.
 - A new script goes in the folder of its subject, with a 3-line header (purpose, command, output) and a line in the `README.md` there.
@@ -39,7 +40,7 @@ For the owner, the same guide as a page: `agent-tools/index.html` (skills, keywo
 - Run only the test files of what you changed, by name, never a whole folder: `deno test -A --no-check --reporter=dot <files>`
 - The full suite (`deno task test`) runs once, at the end of a batch, by one agent.
 - No screenshots or browser trials unless the task asks for them. If it does, produce one image.
-- Pictures you make to test, compare or show something (game screenshots, before/after, trial boards) go in `agent-tools/picture-archive/` (local, not in Git): save them in your scratchpad, then run `python3 agent-tools/pictures/archivePictures.py` once at the end of the job, which files them (skill `agent-tools/skills/update-picture-archive.md`). Never the pictures the game uses: those stay in `img/`.
+- Pictures you make to test, compare or show something (game screenshots, before/after, trial boards) go in `agent-tools/notebook/picture-archive/` (local, not in Git): save them in your scratchpad, then run `python3 agent-tools/pictures/archivePictures.py` once at the end of the job, which files them (skill `agent-tools/skills/update-picture-archive.md`). Never the pictures the game uses: those stay in `img/`.
 
 ## Scope
 

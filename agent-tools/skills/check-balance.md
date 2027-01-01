@@ -35,4 +35,7 @@ The tools of the balance proposals (`agent-tools/mayor/balance/`) are listed in 
 
 ## Hand back
 The numbers with the command and date, what drags and why, a proposed change (not applied unless asked).
-A report for the owner goes in `documents/` only if asked.
+A report page for the owner only if asked, in `agent-tools/notebook/balance/rapport.html`, the only one: replace it ([notebook](../notebook/skill.md)).
+
+## After an HTML page is written
+Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).

@@ -24,14 +24,17 @@ A full run takes about 5 minutes: run it in the background. It starts its own se
 every write, and closes everything.
 
 ## Read the page
-`agent-tools/panels/out/index.html` (not in Git), opened as a file: figures, map of the code, all alerts, one
+`agent-tools/notebook/panels/index.html` (not in Git; listed by the [notebook](../notebook/skill.md)), opened as a file: figures, map of the code, all alerts, one
 card per panel (pictures, how to open, files, kit pieces, styles, tests, alerts). Search and filters on top.
 - "Panneau qui ne s'ouvre pas": the reason is said; run `--only=<id>` to see if it happens again.
 - "Absent du catalogue" / "rattaché à aucun panneau": add it to the catalog.
 - Sections written by hand (changes since last audit, smoothness, interactions): `agent-tools/panels/sections/*.html`, in name order,
-  each starting `<section id="…" data-nav="…">` (its link). Never edit `out/index.html`: a run rewrites it. Their pictures: `out/fluidite/`.
+  each starting `<section id="…" data-nav="…">` (its link). Never edit `notebook/panels/index.html`: a run rewrites it. Their pictures: `notebook/panels/fluidite/`.
 - "Avis UI/UX": written once by hand in `ux-review.json`, never updated by the tool; delete that file when its
-  changes are done. Its pictures are in `out/ux/` (not in Git).
+  changes are done. Its pictures are in `notebook/panels/ux/` (not in Git).
+
+## After a page is written
+Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
 
 ## Add a panel
 One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written part): `id`, `name`, `use`, `files`

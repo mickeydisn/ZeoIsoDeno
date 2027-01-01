@@ -1,11 +1,11 @@
 /**
  * Pictures of every panel and tab, with what goes wrong while each opens. Its own server on a free port and its own
  * headless browser, one page at a time; every write the page asks for is refused, and its storage is thrown away.
- * Command: imported by run.ts. Output: out/img/*.png and a `Result` per panel.
+ * Command: imported by run.ts. Output: notebook/panels/img/*.png and a `Result` per panel.
  */
 import { startServer } from "../shared/server.ts";
 import { openGame, type Player, wait } from "../shared/player.ts";
-import { HERE, type Panel, ROOT } from "./catalog.ts";
+import { HERE, OUT, type Panel, ROOT } from "./catalog.ts";
 import { keptGame } from "./saves.ts";
 
 export interface Picture {
@@ -49,7 +49,7 @@ async function play(p: Player, step: string): Promise<void> {
 
 /** The page of one group of panels, ready to be asked. */
 async function prepare(port: number, group: string): Promise<{ p: Player; fresh: () => Promise<void> }> {
-  const p = await openGame(String(port), `${HERE}out/img`);
+  const p = await openGame(String(port), `${OUT}img`);
   // "-tel": a phone held sideways, with touch
   await p.page.setViewport(group.endsWith("-tel") ? { width: 844, height: 390, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
   await p.page.setRequestInterception(true);
@@ -92,7 +92,7 @@ async function one(p: Player, panel: Panel, fresh: () => Promise<void>): Promise
       const clip = await p.ask(`A.box(${JSON.stringify(shot.sel)})`);
       if (!clip || clip.width < 2 || clip.height < 2) throw new Error(`rien de visible pour ${shot.sel}`);
       const file = `${panel.id}${tab && "-" + tab.replace(/\W/g, "")}.png`;
-      await p.page.screenshot({ path: `${HERE}out/img/${file}`, clip, captureBeyondViewport: false });
+      await p.page.screenshot({ path: `${OUT}img/${file}`, clip, captureBeyondViewport: false });
       result.pictures.push({ file, tab, label });
       result.cut.push(...(await p.ask(`A.check(${JSON.stringify(shot.sel)})`) as string[]).map((c) => (label ? `${label} : ${c}` : c)));
     };
@@ -119,7 +119,7 @@ function freePort(): number {
 
 export async function shoot(panels: Panel[], log: (text: string) => void): Promise<{ results: Map<string, Result>; survey: Survey }> {
   const results = new Map<string, Result>(), survey: Survey = {}, stop = new AbortController(), port = freePort();
-  await Deno.mkdir(`${HERE}out/img`, { recursive: true });
+  await Deno.mkdir(`${OUT}img`, { recursive: true });
   const back = Deno.cwd();
   await startServer(port, stop.signal, ROOT);
   try {

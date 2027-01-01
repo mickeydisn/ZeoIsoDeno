@@ -61,9 +61,13 @@ Past the block: commit, one per change. A resumed save keeps the mayor's old mem
    if asked: `read/roundTable.ts <round> [<last round>]`.
 5. Effect and verdict in the memory. A solved town joins the frozen towns with the invariant that would have shown
    it. Propose older rounds for deletion to the owner (not in Git); rounds 15, 16 and 17 are kept.
+   A report page of a round, if asked, goes in `agent-tools/notebook/rounds/` ([notebook](../notebook/skill.md)).
 
 ## Traps
 - One game more "to be sure" makes a task last an hour. No sweeps of settings.
 - Look at what comes back in several towns, not only the last spectacular block.
 - One setting varies by up to 90 minutes by chance: never compare speeds on one game per land.
 - `longGame.ts` reads the code when it starts: a town started before an edit does not test it.
+
+## After an HTML page is written
+Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).

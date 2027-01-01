@@ -1,5 +1,5 @@
 /**
- * Writes rapport.html, the third pass (French, for the owner of the game), from donnees/ and changements3.json. No game.
+ * Writes notebook/balance/rapport.html, the third pass (French, for the owner of the game), from donnees/ and changements3.json. No game.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/report3.ts
  */
 import { C, M, n0, n1, page, replie, S, table, tuiles } from "./report/blocks.ts";
@@ -65,6 +65,6 @@ ${replie("Le prix des routes", table(["Avant-poste", "Avant", "Maintenant"], rou
 <h2>Contrôles</h2>
 <ul><li>Un nouveau script ouvre les âges un par un : première halle, pièces, agrandissements, centrales, recherches, étapes et quêtes. Il retrouve les cercles qui avaient bloqué la tournée 16.</li>
 <li>Types, réglages, analyse des règles (0 erreur) et tests des règles, des recherches, des quêtes et des échanges : tous passent, sans en assouplir un.</li></ul>
-<p>Le travail des deux premières passes est dans <a href="rapport-passe2.html">rapport-passe2.html</a>.</p>`;
-Deno.writeTextFileSync(`${ICI}rapport.html`, page("Équilibre, troisième passe", html));
+<p>Le travail des deux premières passes est dans <a href="../archive/balance/rapport-passe2.html">rapport-passe2.html</a>.</p>`;
+Deno.writeTextFileSync(`${ICI}../../notebook/balance/rapport.html`, page("Équilibre, troisième passe", html));
 console.log(`rapport.html : ${n0(som("mesure"))} -> ${n0(som("prevu"))} min, écart ${ecart("mesure")} -> ${ecart("prevu")} %, villages ${villes(avant)} -> ${villes(apres)}`);

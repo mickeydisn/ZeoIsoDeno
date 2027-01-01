@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local picture archive of the project, for an artbook: agent-tools/picture-archive/ (git-ignored), page index.html.
+"""Local picture archive of the project, for an artbook: agent-tools/notebook/picture-archive/ (git-ignored), page index.html.
 
   python3 agent-tools/pictures/archivePictures.py             bring it up to date (only what changed is read again)
   python3 agent-tools/pictures/archivePictures.py --status    last update, last picture, conversations changed since (1 s, writes nothing)
@@ -22,7 +22,7 @@ from archive import pages, sessions
 
 Image.MAX_IMAGE_PIXELS = None
 REPO = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..'))
-OUT = os.path.join(REPO, 'agent-tools/picture-archive')
+OUT = os.path.join(REPO, 'agent-tools/notebook/picture-archive')
 PROJECT = re.sub(r'[^A-Za-z0-9]', '-', REPO)
 PROJECTS = os.path.expanduser('~/.claude/projects/')
 TMP = f'/private/tmp/claude-{os.getuid()}'
@@ -518,7 +518,7 @@ def day(t): return f'{datetime.fromtimestamp(t):%Y-%m-%d %H:%M}'
 
 def main():
     if subprocess.run(['git', '-C', REPO, 'check-ignore', '-q', OUT + '/x']).returncode:
-        sys.exit('agent-tools/picture-archive/ is not git-ignored: nothing written')
+        sys.exit('agent-tools/notebook/picture-archive/ is not git-ignored: nothing written')
     os.makedirs(OUT, exist_ok=True)
     a, args = Archive(), set(sys.argv[1:])
     last = max((e['when'] for e in a.pictures.values()), default=0)

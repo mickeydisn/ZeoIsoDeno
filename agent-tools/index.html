@@ -125,6 +125,8 @@ Elles sont en Markdown dans <code>skills/</code>. La liste pour les agents est d
 <td>Dessiner une planche ou une image depuis le code, sans navigateur, pour que vous jugiez le rendu.</td>
 <td class="kw">image, dessin, planche, bâtiment, aspect</td>
 <td><code>D agent-tools/pictures/building.ts &lt;id&gt; &lt;sortie.png&gt;</code></td></tr>
+<tr data-kw="carnet notebook rapports sommaire index pages html"><td><a href="notebook/skill.md">notebook</a></td>
+  <td>Met à jour le <a href="notebook/index.html">carnet des rapports</a> ; dit où ranger une nouvelle page.</td></tr>
 <tr data-kw="archive images essai ranger trier manifest artbook planche notes sessions"><td><a href="skills/update-picture-archive.md">update-picture-archive</a></td>
 <td>Mettre à jour l'archive des images, avec la demande, le compte rendu, les notes et les pages web de chaque travail. Sert de base à un artbook.</td>
 <td class="kw">archive, artbook, images d'essai, ranger, trier</td>
@@ -182,9 +184,9 @@ Le bouton « copier » met la commande dans le presse-papiers.</p>
 <div class="wrap"><table>
 <thead><tr><th>Dossier</th><th>Contenu</th><th>Poids (mesuré le 31 décembre 2026)</th></tr></thead>
 <tbody>
-<tr><td><code>picture-archive/</code></td><td>images des sessions et leurs notes, classées par <a href="skills/update-picture-archive.md">update-picture-archive</a></td><td>environ 0,5 Go</td></tr>
+<tr><td><code>notebook/picture-archive/</code></td><td>images des sessions et leurs notes, classées par <a href="skills/update-picture-archive.md">update-picture-archive</a></td><td>environ 0,5 Go</td></tr>
 <tr><td><code>mayor/games/</code></td><td>parties et tournées du maire ; tournées 15, 16 et 17 gardées</td><td>environ 860 Mo</td></tr>
-<tr><td><code>panels/out/</code></td><td>sorties de l'audit des panneaux</td><td>environ 9 Mo</td></tr>
+<tr><td><code>notebook/panels/</code></td><td>sorties de l'audit des panneaux</td><td>environ 9 Mo</td></tr>
 </tbody></table></div>
 
 <h2 id="notes"><span class="n">6</span>Les notes de mémoire</h2>
@@ -243,7 +245,7 @@ const commandes = [
   ["comparer deux tournées", "D agent-tools/mayor/read/compareRounds.ts <tournée> <ancienne>", ""],
   ["savoir ce qui bloque les villes", "D agent-tools/mayor/read/diagnose.ts <tournée>", ""],
   ["voir l'image d'un bâtiment", "D agent-tools/pictures/building.ts <id> <sortie.png>", "la sortie va dans le dossier temporaire"],
-  ["ranger les images d'essai", "python3 agent-tools/pictures/archivePictures.py", "puis ouvrir agent-tools/picture-archive/index.html"],
+  ["ranger les images d'essai", "python3 agent-tools/pictures/archivePictures.py", "puis ouvrir agent-tools/notebook/picture-archive/index.html"],
   ["prouver qu'un nettoyage ne change aucun dessin", "D agent-tools/checks/fingerprint.ts --save <fichier>", "puis --compare <fichier>"],
   ["vérifier que agent-tools est en ordre", "D agent-tools/checks/agentTools.ts", "1 s ; « all in order » = bon"]
 ];

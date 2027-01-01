@@ -6,6 +6,8 @@ import { fromFileUrl } from "jsr:@std/path@1";
 
 export const ROOT = fromFileUrl(new URL("../../", import.meta.url));
 export const HERE = fromFileUrl(new URL("./", import.meta.url));
+/** Where the page of the audit and its pictures go (the notebook). */
+export const OUT = fromFileUrl(new URL("../notebook/panels/", import.meta.url));
 /** Short names of the two folders of the interface, used in the catalog. */
 const ALIAS: Record<string, string> = { "U/": "apps/game-iso2/web/js/ui/", "G/": "libs/web/gameUi/" };
 

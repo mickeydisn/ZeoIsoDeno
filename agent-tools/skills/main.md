@@ -38,6 +38,7 @@ root of the repo.
 | see every panel of the game, its code and what is wrong on it | [check-panels](check-panels.md) | `D agent-tools/panels/run.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `D agent-tools/shared/server.ts .` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | `D agent-tools/pictures/building.ts <id> <out.png>` |
+| list all the reports, or write a new HTML report | [notebook](../notebook/skill.md) | `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` |
 | bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py --status` |
 | work on the dungeon games, show them on the phone (Wi-Fi, 8098) | [demo-dungeon](demo-dungeon.md) | `bash agent-tools/dungeon/dungeonWifi.sh` |
 | put the dungeon page on the web (only when asked) | [publish-dungeon-page](publish-dungeon-page.md) | read the skill first: it pushes on `gh-pages` |
@@ -51,5 +52,6 @@ Elsewhere: module docs `apps/home/.agent/doc/SKILL-refrech-doc.md`, big plan
 - Outputs go outside the repo (scratchpad) unless the skill says otherwise.
 - Never read in full `iso-saves/`, `iso-config/asset-composer/`, `grow_home4.json`; never touch the player's saves.
 - No git command that undoes (`checkout`, `stash`, `reset`): other sessions share the tree.
+- An HTML report for the owner goes in `agent-tools/notebook/<subject>/` ([notebook](../notebook/skill.md)).
 - Before the job, read its subject in [../memory/](../memory/README.md).
 - A new script: folder of its subject, 3-line header, line in the README there, then `D agent-tools/checks/agentTools.ts`.

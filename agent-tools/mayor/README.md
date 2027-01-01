@@ -100,8 +100,8 @@ Rules worked out from rounds 15 and 16. Nothing touches the game except `apply.t
 | `outpostWeights.ts [--regles] [--round=]` | the mayor's count of each outpost in recorded towns |
 | `reachable.ts [--regles]` | proof that each age is reached from the one before; exit 1 on a circle |
 | `control.ts [--write]` | goods reachable and used, no loop, prices payable without trade; `--write` saves `donnees/controle.json` |
-| `report.ts` | writes `rapport-passe2.html` (first two passes) |
-| `report3.ts` | writes `rapport.html` (third pass) |
+| `report.ts` | writes `../notebook/archive/balance/rapport-passe2.html` (first two passes) |
+| `report3.ts` | writes `../notebook/balance/rapport.html` (third pass) |
 
 Imported only: `lib/` (rules, graph, towns, replay, values, bonus, reach, recipes, spending) and `report/`.
 
@@ -112,7 +112,7 @@ Imported only: `lib/` (rules, graph, towns, replay, values, bonus, reach, recipe
 | `placement.ts` | where every outpost stands on the real map, and whether one can walk to it |
 | `windows.ts <port> <out folder> [village] [kept game]` | pictures of the windows of the trade routes (needs `shared/server.ts`) |
 
-Report: `outposts/rapport.html`, pictures in `outposts/images/`, notes in `outposts/notes.md`.
+Report: `../notebook/outposts/rapport.html`, pictures in `../notebook/outposts/images/`, notes in `outposts/notes.md`.
 
 ## Notes
 
