@@ -8,7 +8,7 @@ import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
 import { MayorBody, straightened } from "./mayorBody.ts";
 import type { MayorHost } from "./mayorPlans.ts";
-import { beside, byHand } from "./mayorTrips.ts";
+import { beside, byHand, standFor } from "./mayorTrips.ts";
 
 /** What he rehearsed, done step by step. */
 export interface Plan {
@@ -21,9 +21,11 @@ export interface Plan {
 }
 
 /** Tiles a second: at ease, on his rounds, and in a hurry; how often the game is told where he stands (ms). */
-const EASE = 4, ROUND = 6, HURRY = 10, TELL = 500;
+const EASE = 4, ROUND = 5, HURRY = 6.5, TELL = 500;
 /** Places of his far orders he still goes to see, and the time he stays there (ms). */
 const VISITS = 3, LOOKS = 1800;
+/** Tiles: nearer than this he is there; further, he steps there (he is never put down half a tile away). */
+const THERE = 0.1;
 
 const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** He acts himself: alone, or because the player asked. */
@@ -35,7 +37,7 @@ function handNext(plan: Plan, s: GameState): { after: number; spot: Point } | nu
   for (let i = plan.next; i < plan.steps.length; i++) {
     const { action, after } = plan.steps[i];
     if (action.type === "move") spot = { x: action.x, y: action.y };
-    else if (byHand(action, s, spot)) return { after, spot };
+    else if (byHand(action, s, spot)) return { after, spot: standFor(action, spot) };
   }
   return null;
 }
@@ -65,7 +67,7 @@ export class MayorWalk {
   /** The rules measure from where he is: he stands there before he does anything. */
   arrived(spot: Point, now: number): boolean {
     const at = this.body.at(now);
-    if (this.body.walking || apart(at, spot) > 0.5) return false;
+    if (this.body.walking || apart(at, spot) > THERE) return false;
     this.body.put(spot);
     this.tell(now, true);
     return true;
@@ -86,7 +88,7 @@ export class MayorWalk {
     const at = body.at(now), go = (to: Point) => this.go(s, rules, land, to, now), hand = plan && handNext(plan, s);
     if (hand) {
       this.advice = null;
-      if (apart(at, hand.spot) > 0.5 || body.walking) go(hand.spot);
+      if (apart(at, hand.spot) > THERE || body.walking) go(hand.spot);
       body.pace = Math.min(HURRY, Math.max(EASE, body.left(now) / Math.max(0.3, hand.after - (s.time - plan.start))));
       return;
     }
@@ -105,7 +107,7 @@ export class MayorWalk {
     this.advice = null;
     if (apart(at, next) > 4) go(beside(s, next, at));
     this.stays = now + body.left(now) / body.pace * 1000 + LOOKS;
-    body.act("work", this.stays - now, now);
+    body.act("work", this.stays - now, now, next);
   }
 
   private go(s: GameState, rules: Rules, land: GameLand, to: Point, now: number): void {

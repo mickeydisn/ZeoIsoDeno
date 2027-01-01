@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 /** The iso world as the menus see it (libs/web/gameUi/menus/stage.ts): walking in, the pause, the settings, the bar of the start. */
 import { DrawLoop, type LoopClock, screenClock } from "../../../../../../libs/engine/core/drawLoop.ts";
-import { ZOOM_MIN } from "../../../../../../libs/engine/iso/camera.ts";
 import type { GameStage, StageMode } from "../../../../../../libs/web/gameUi/menus/stage.ts";
 import type { Settings } from "../../../../../../libs/web/gameUi/games/settings.ts";
 import type { SceneClient } from "../../../../../../iso-game/protocol/sceneClient.ts";
@@ -42,7 +41,6 @@ export class StageIso implements GameStage {
   onStep: () => void = () => {};
   /** Milliseconds of the steps and their number, for the meter (perfMeter.ts). */
   readonly spent = { ms: 0, steps: 0, worst: 0 };
-  private zoomed = START_ZOOM;
 
   /** `mode`: told of each change. */
   constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode, from: StageMode) => void, readonly own?: GameStage["own"], private clock: LoopClock = screenClock) {
@@ -98,20 +96,6 @@ export class StageIso implements GameStage {
     this.pace();
   }
 
-  /** The view from high up and back. */
-  sky(): void {
-    const { camera } = this.client;
-    if (this.mode === "satellite") {
-      camera.zoomTo(this.zoomed);
-      camera.back();
-      this.set("player");
-    } else if (this.mode === "player") {
-      this.zoomed = camera.view.zoom;
-      camera.zoomTo(ZOOM_MIN);
-      this.release();
-      this.set("satellite");
-    }
-  }
 
   /** Starts the steps of the page. Called again (another game is opened), it starts nothing more. */
   start(): void {

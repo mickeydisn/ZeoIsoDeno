@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** Everything owned, by group: a square with its count each, a red arrow when it goes down. It folds, and scrolls inside. */
 import { h } from "../../../../../../libs/web/dom.ts";
+import { listen } from "../../../../../../libs/web/gameUi/events.ts";
 import { square, squares } from "../../../../../../libs/web/gameUi/kit/goods.ts";
 import { icon } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { fold, grow, note } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
@@ -16,6 +17,8 @@ const ACROSS = 5;
 
 export class StockCard {
   private open = isOpen();
+  /** In "Vue du ciel": closed at first, nothing of it is kept, and a good opens no window. */
+  private inSky = false;
   private shown: string | null = null;
   /** The squares shown, to change a count in place. */
   private cells = new Map<string, { root: HTMLElement; count: HTMLElement; title: string }>();
@@ -27,11 +30,20 @@ export class StockCard {
   readonly root = h("div", { class: "stock ui-box" }, this.head, this.body);
 
   /** `pick`: a click on a good. */
-  constructor(private pick: (item: string) => void = () => {}) {}
+  constructor(private pick: (item: string) => void = () => {}) {
+    listen("zeoiso-sky-shown", (on) => {
+      this.inSky = !!on;
+      this.show(!on && isOpen());
+    });
+  }
 
   private flip(): void {
-    this.open = !this.open;
-    if (globalThis.localStorage) gameStore().setItem(STOCK_KEY, this.open ? "1" : "0");
+    this.show(!this.open);
+    if (!this.inSky && globalThis.localStorage) gameStore().setItem(STOCK_KEY, this.open ? "1" : "0");
+  }
+
+  private show(open: boolean): void {
+    this.open = open;
     this.body.hidden = !this.open;
     this.head.setAttribute("aria-expanded", String(this.open));
   }
@@ -74,7 +86,7 @@ export class StockCard {
   }
 
   private cell(i: StockItem): HTMLElement {
-    const root = square({ id: i.id, title: "", n: "", press: () => this.pick(i.id) });
+    const root = square({ id: i.id, title: "", n: "", press: () => void (this.inSky || this.pick(i.id)) });
     root.dataset.item = i.id;
     this.cells.set(i.id, { root, count: root.lastElementChild as HTMLElement, title: "" });
     return root;

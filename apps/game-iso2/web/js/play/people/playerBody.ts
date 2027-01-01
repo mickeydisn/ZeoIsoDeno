@@ -4,7 +4,7 @@ import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { DrawList } from "../../../../../../iso-game/page/drawList.ts";
 import type { GameEvent, GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { harvestRuleFor } from "../../../../../../libs/engine/game/rules/lookup.ts";
-import { gesture } from "../../../../../../libs/engine/game/work/tools.ts";
+import { gestureName } from "../../../../../../libs/engine/game/work/tools.ts";
 import { hasTrunk } from "../../../../../../libs/engine/generator/map/plants/plants.ts";
 import type { ScenePlayer } from "../../../../../../libs/web/gameUi/play/world/scene.ts";
 import { castLabel, PLAYER_WALK_FPS, playerRim } from "./cast.ts";
@@ -12,8 +12,6 @@ import type { Effects } from "../scene/effects.ts";
 import type { SceneIsoParts } from "../scene/sceneIso.ts";
 import { dirOf, type Walk } from "./walk.ts";
 
-/** The gesture of the player, by the family of the tool in hand. */
-const GESTURE: Record<string, string> = { axe: "chop", pickaxe: "mine", hammer: "build" };
 const FPS: Record<string, number> = { stand: 2, walk: PLAYER_WALK_FPS, gather: 7, chop: 8, mine: 8, build: 8 };
 
 export class PlayerBody {
@@ -48,10 +46,15 @@ export class PlayerBody {
   /** The hands at work on a plant or a rock: the body turns to it, and bits fly. */
   gathers(e: Extract<GameEvent, { type: "gesture" }>, s: GameState, rules: Rules): void {
     const p = this.parts.land.plantAt(e.x, e.y, true), rule = p && harvestRuleFor(rules, p.sheet, p.label);
-    const tool = rule && rules.items.find((i) => i.id === gesture(rule, s, rules).item), rock = p?.sheet === "VoxRock";
     const at = { x: e.x + 0.5, y: e.y + 0.5 };
-    this.act(GESTURE[tool?.use?.family ?? ""] ?? "gather", rules.settings.gestureSeconds + 0.1, at);
-    this.effects.puff(rock ? "dust" : "leaves", e.x, e.y, p && hasTrunk(p) ? 2 : 0);
+    this.act(rule ? gestureName(rule, s, rules) : "gather", rules.settings.gestureSeconds + 0.1, at);
+    this.bits(e);
+  }
+
+  /** What flies off a plant or a rock at each gesture, the player's or the mayor's. */
+  bits(e: Point): void {
+    const p = this.parts.land.plantAt(e.x, e.y, true);
+    this.effects.puff(p?.sheet === "VoxRock" ? "dust" : "leaves", e.x, e.y, p && hasTrunk(p) ? 2 : 0);
   }
 
   sprite(): SceneSprite {

@@ -48,7 +48,7 @@ function savedTask(v: unknown): Task | undefined {
   const tiles = list(v.tiles).filter((k): k is string => typeof k === "string");
   if ((v.do === "street" || v.do === "clearStreet" || v.do === "pave") && !tiles.length && v.tiles) return undefined;
   const reason = isObject(r) && typeof r.topic === "string" ? { reason: { topic: r.topic, ...(typeof r.quest === "string" ? { quest: r.quest } : {}), ...(typeof r.item === "string" ? { item: r.item } : {}) } } : {};
-  return { do: v.do as TaskKind, n: v.n, was: v.was, ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}), ...(isNum(v.id) ? { id: v.id } : {}), ...text("what"), ...text("item"), ...(tiles.length ? { tiles } : {}), ...reason };
+  return { do: v.do as TaskKind, n: v.n, was: v.was, ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}), ...(isNum(v.id) ? { id: v.id } : {}), ...text("what"), ...text("item"), ...(tiles.length ? { tiles } : {}), ...reason, ...(isNum(v.ended) ? { ended: v.ended } : {}) };
 }
 
 export function savedMayor(v: unknown): { mayor?: MayorState } {

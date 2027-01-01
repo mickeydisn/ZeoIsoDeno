@@ -4,13 +4,14 @@ import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import type { MayorSays } from "@iso-engine/game/cityMayor/say.ts";
 import { lineOf } from "../web/js/ui/hud/watch.ts";
 
-const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", over: "Le maire", line: "Il regarde.", next: "", doing: false, told: ["Tracer une rue"], orders: [], ...more });
+const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", goal: false, aim: "", action: "", over: "Le maire", line: "Il regarde.", next: "", doing: false, told: ["Tracer une rue"], orders: [], ...more });
 
-Deno.test("card: a task done is said once, then what he is at, then where he walks", () => {
-  assertEquals(lineOf(says(), "b", "a"), { over: "C'est fait", line: "Tracer une rue", why: "", done: true });
-  assertEquals(lineOf(says(), "b", "b").line, "Il regarde.");
-  assertEquals(lineOf(says(), "b", "b", true).over, "Il va voir sur place");
-  assertEquals(lineOf(says({ line: "Construire", task: { text: "Construire", why: "Il faut des lits." } as MayorSays["task"], next: "Il faut des lits." }), "b", "b", true).why, "Il faut des lits.");
+Deno.test("card: his goal is never taken away; over it the task done, a long way, or what he is at", () => {
+  const v = says({ aim: "Recherche le pont", action: "Récolter : 5 bois", told: ["Tracer une rue"] });
+  assertEquals(lineOf(v, "", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont", done: false });
+  assertEquals(lineOf(v, "", "", true), { action: "Se déplace", aim: "Recherche le pont", done: false });
+  assertEquals(lineOf(v, "street", "", true), { action: "C'est fait : Tracer une rue", aim: "Recherche le pont", done: true });
+  assertEquals(lineOf(v, "street", "street").done, false);
 });
 
 Deno.test("camera: gentle to set off, and close to him even in a game eight times faster", () => {

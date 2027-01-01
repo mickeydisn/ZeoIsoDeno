@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
+import { MayorBody } from "../../../iso-game/page/mayorBody.ts";
 import { joinPart, partsOf } from "../../../iso-game/page/mayorParts.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { generate } from "../../../libs/server/play/generate.ts";
@@ -35,4 +36,19 @@ Deno.test("the thread of the mayor: what he rehearses is done in the game with n
     done += steps.length;
   }
   assert(done > 5);
+});
+
+Deno.test("mayor on foot: stepped 15 times a second, he never jumps, even through short legs", () => {
+  const body = new MayorBody();
+  body.pace = 6.5;
+  body.put({ x: 0, y: 0 });
+  body.go([{ x: 0.5, y: 0 }, { x: 1, y: 0.4 }, { x: 8, y: 0.4 }, { x: 8.3, y: 3 }], 0);
+  let last = body.at(0), most = 0;
+  for (let t = 67; t < 4000; t += 67) {
+    body.step(t, 1);
+    const p = body.at(t);
+    most = Math.max(most, Math.hypot(p.x - last.x, p.y - last.y)), last = p;
+  }
+  assert(most < 0.6, `${most}`);
+  assert(!body.walking);
 });

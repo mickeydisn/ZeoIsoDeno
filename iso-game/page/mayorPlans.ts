@@ -9,7 +9,7 @@ import type { Action, GameEvent, GameState, Point, Rules } from "@iso-engine/gam
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
 import { type Part, partsOf } from "./mayorParts.ts";
 import { busy, MayorWalk, type Plan } from "./mayorWalk.ts";
-import { byHand, placeOf, worthALook } from "./mayorTrips.ts";
+import { byHand, gestureFor, placeOf, standFor, worthALook } from "./mayorTrips.ts";
 
 /** What the page lends the mayor. */
 export interface MayorHost {
@@ -94,7 +94,7 @@ export class MayorDrive {
     this.walk.body.step(now, speed);
     this.walk.tell(now);
     this.think(s, m, rules, land, now);
-    if (this.plan) this.play(host, now), this.built = stamp(host.state()!);
+    if (this.plan) this.play(host, rules, now), this.built = stamp(host.state()!);
     this.walk.step(host.state()!, this.plan, rules, land, now);
   }
 
@@ -177,7 +177,7 @@ export class MayorDrive {
   // ---------- what he does ----------
 
   /** The actions that are due, in their order. */
-  private play(host: MayorHost, now: number): void {
+  private play(host: MayorHost, rules: Rules, now: number): void {
     const plan = this.plan!, start = this.now(), time = host.state()!.time - plan.start;
     // many at once are shared out over the next steps: the page never waits for him
     while (plan.next < plan.steps.length && plan.steps[plan.next].after <= time && this.now() - start < SHARE) {
@@ -189,8 +189,10 @@ export class MayorDrive {
         continue;
       }
       const hand = byHand(action, s, plan.spot);
-      if (hand && !this.walk.arrived(plan.spot, now)) return void (plan.start += Math.max(0, time - plan.steps[plan.next].after));
+      if (hand && !this.walk.arrived(standFor(action, plan.spot), now)) return void (plan.start += Math.max(0, time - plan.steps[plan.next].after));
       plan.next++;
+      // (looked at before: a plant is gone once picked)
+      const at = hand ? placeOf(action, s) : undefined;
       const refused = host.act({ ...action, who: "mayor" }).find((e) => e.type === "refused");
       if (refused?.type === "refused") {
         // the last gesture is not over (a picture came late): the same a moment later, and all after it
@@ -202,7 +204,7 @@ export class MayorDrive {
         break;
       }
       mayorStatus.done++;
-      if (hand) this.walk.body.act("work", 900, now);
+      if (hand) this.walk.body.act(gestureFor(action, s, rules), 900, now, at);
       else if (worthALook(action)) this.walk.visit(placeOf(action, s));
     }
     mayorStatus.apply = Math.max(mayorStatus.apply, this.now() - start);

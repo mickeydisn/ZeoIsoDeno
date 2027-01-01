@@ -23,6 +23,7 @@ Deno.test("every label the game asks is in a sheet of the voxel cast, 8 rows eac
   const asked = [
     ...["stand", "walk", "gather", "chop", "mine", "build"].map((g) => `man_astronaut_${g}`),
     ...[...TRADES, "mayor"].flatMap((t) => ["f", "m"].flatMap((s) => ["stand", "walk", "carry", "work", "sit"].map((g) => `man_${t}_${s}_${g}`))),
+    ...["gather", "chop", "mine"].map((g) => `man_mayor_m_${g}`),
   ];
   for (const label of asked) assert(found.has(castLabel(label)), label);
   for (const [label, frames] of found) assertEquals(frames, /_(stand|sit)$/.test(label) ? 1 : /_(walk|carry)$/.test(label) ? 6 : 4, label);

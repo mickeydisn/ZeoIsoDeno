@@ -20,13 +20,11 @@ import { setLand } from "../../../../../libs/web/gameUi/map/land.ts";
 import { mountMenus } from "../../../../../libs/web/gameUi/menus/menus.ts";
 import { landDrawer } from "../../../../../libs/web/gameUi/play/world/landDraw.ts";
 import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/input/walkKeys.ts";
-import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../../../libs/web/gameUi/games/settings.ts";
+import { actionOf, liveKeys } from "../../../../../libs/web/gameUi/games/settings.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../page/hud/tooltip.ts";
-import { h } from "../../../../../libs/web/dom.ts";
-import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GameIso } from "./gameIso.ts";
 import { canvasRatio, finerThan, isSquare } from "../../../../../iso-game/page/definition.ts";
 import { FineChoice } from "./speed/fineChoice.ts";
@@ -120,16 +118,11 @@ async function start(): Promise<void> {
     client,
     game: () => jeu.session && jeu.rules ? { state: jeu.session.state, rules: jeu.rules } : null,
     act: (a) => void jeu.act(a),
-    follow: (on) => {
-      if (on && scene.mode === "satellite") stage.sky();
-      if (on) scene.walk.release();
-      const there = scene.follow(on && scene.mode === "player");
-      client.camera.watch(there);
-      return there;
-    },
-    goes: () => scene.mayorDrive.walk.body.goes,
+    playing: () => scene.mode === "player" && !jeu.filming,
+    hold: () => scene.walk.release(),
+    followed: () => scene.following && !jeu.filming,
+    goes: () => scene.mayorDrive.walk.body.left(performance.now()) > 3,
     // the launch and the title have the camera for themselves
-    followed: () => scene.following && scene.mode === "player" && !jeu.filming,
   });
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
   const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => [...effects.rows(), ...sky.rows(), ...fine.rows()], reset: () => effects.reset(), get keys() {
@@ -191,16 +184,17 @@ async function start(): Promise<void> {
 
   listenView(client);
   listenWalk(scene.walk, () => scene.mode === "player");
-  const fromSky = button({ text: "Vue du ciel", icon: "view", key: keyName("ciel"), wide: true, press: () => (stage.sky(), fromSky.blur()) }), skyBox = h("div", { class: "sky ui", hidden: true }, fromSky);
-  host.append(skyBox);
-  setInterval(() => (skyBox.hidden = scene.mode === "free"), 250);
   host.append(watch.root);
-  listen("zeoiso-mayor-follow", (on) => watch.set(on));
+  listen("zeoiso-mayor-follow", (on) => {
+    if (on) scene.walk.release();
+    scene.follow(on && scene.mode === "player");
+  });
+  scene.onFollow = (on) => document.body.classList.toggle("following", on);
+  listen("zeoiso-sky-view", (on) => watch.set(on));
   document.addEventListener("keydown", (e) => {
-    const back = scene.mode === "satellite" && e.code === FIXED_KEYS.close, sky = actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free";
-    if (!back && !sky) return;
+    if (actionOf(liveKeys(), e) !== "ciel" || e.repeat || typing(e) || scene.mode !== "player") return;
     e.preventDefault();
-    stage.sky();
+    watch.set(true);
   });
   document.addEventListener("keydown", (e) => {
     if (e.code !== SWITCH_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e) || actionOf(liveKeys(), e)) return;

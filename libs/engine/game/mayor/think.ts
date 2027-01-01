@@ -4,7 +4,7 @@
  * with the player's own bag until he comes to a task: nothing of it is done. Pure.
  */
 import { seenBy } from "../cityMayor/self.ts";
-import { sameTask, SMALL, type Task, taskDone, taskOf } from "../cityMayor/task.ts";
+import { sameTask, SMALL, SPOKEN, type Task, taskDone, taskOf } from "../cityMayor/task.ts";
 import { reduce } from "../state.ts";
 import type { Action, GameEvent, GameState, Rules } from "../types.ts";
 import { idlePeople } from "./act/idle.ts";
@@ -83,8 +83,12 @@ class Rehearsal extends CopyHands {
       const all = [...new Set([...this.first.tiles ?? [], ...task.tiles ?? []])];
       this.first = { ...this.first, n: Math.ceil(all.length * 0.8), tiles: all }, this.firstBy.push(action);
     } else this.second = true;
-    this.log[this.from].task = task;
+    // what his hands did until an order is told for itself
+    const own = SPOKEN.has(task.do) ? this.byHand : undefined;
+    if (own) this.log[this.from].task = own;
+    this.log[own ? this.log.length - 1 : this.from].task = task;
     this.from = this.log.length;
+    this.small.clear();
   }
 
   /** What his gestures come to, when no larger task is seen after them: the longest. */

@@ -13,7 +13,7 @@ import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.
 import { icon, type IconName, picture } from "../../../../../../libs/web/gameUi/kit/icons.ts";
 import { button, choices, cols, note, pickButton, plural, say, stack, table, title } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import { GAME_PICTURES, type MayorPictures } from "./mayorPictures.ts";
-import { MODES, taskButtons, toldLines } from "./mayorTask.ts";
+import { isFollowing, MODES, taskButtons, toldLines } from "./mayorTask.ts";
 import type { TownTabDef } from "./tabs.ts";
 
 type Send = (a: MayorAction) => void;
@@ -130,7 +130,7 @@ export function mayorTab(pictures: MayorPictures = GAME_PICTURES): TownTabDef {
     // the pictures come one after the other; alone, the city grows under the view
     stamp: ({ state, rules }) => {
       const v = mayorView(state, rules);
-      return v && [v, picturesStamp(), v.mode === "auto" ? [state.placed.length, Object.keys(state.paths).length] : 0];
+      return v && [v, isFollowing(), picturesStamp(), v.mode === "auto" ? [state.placed.length, Object.keys(state.paths).length] : 0];
     },
     body: (host, again) => body(host, again, pictures, { get family() { return family; }, pick: (f) => (family = f, again()) }),
   };

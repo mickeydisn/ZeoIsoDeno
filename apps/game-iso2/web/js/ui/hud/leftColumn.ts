@@ -1,5 +1,9 @@
 /// <reference lib="dom" />
 /** The left column of the play screen: the performance line, "À faire", the mayor, the alerts, the visitor's offer, the help. */
+import { h } from "../../../../../../libs/web/dom.ts";
+import { emit } from "../../../../../../libs/web/gameUi/events.ts";
+import { keyName } from "../../../../../../libs/web/gameUi/games/settings.ts";
+import { button } from "../../../../../../libs/web/gameUi/kit/pieces.ts";
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/messages/tutorialView.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
@@ -41,6 +45,8 @@ export class LeftColumn {
   private alerts: AlertsBlock;
   private help = new HelpBlock(this.folds);
   readonly perf = new PerfBlock(this.folds);
+  /** "Vue du ciel", under the mayor and his "Suivre": the panels away. */
+  private sky = h("div", { class: "sky ui" }, button({ text: "Vue du ciel", icon: "view", key: keyName("ciel"), wide: true, press: () => emit("zeoiso-sky-view", true) }));
 
   constructor(say: Say, asks: ColumnAsks) {
     this.todo = new TodoBlock(say, this.folds, (yes) => asks.give?.(yes));
@@ -51,7 +57,7 @@ export class LeftColumn {
 
   /** The blocks, from the top: each is a box of its own, that no mark over the map may cover. */
   get blocks(): HTMLElement[] {
-    return [this.perf.root, this.todo.root, this.mayor.root, this.alerts.root, this.offer.root, this.help.root];
+    return [this.perf.root, this.todo.root, this.mayor.root, this.sky, this.alerts.root, this.offer.root, this.help.root];
   }
 
   /** Where the outing of the moment stands, in "À faire". */

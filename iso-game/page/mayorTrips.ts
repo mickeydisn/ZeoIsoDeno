@@ -1,5 +1,7 @@
 /** Where an action of the mayor takes place, and whether he must stand there for it. Pure. */
-import type { Action, GameState, Placed, Point } from "@iso-engine/game/types.ts";
+import { harvestRuleFor } from "@iso-engine/game/rules/lookup.ts";
+import type { Action, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { gestureName } from "@iso-engine/game/work/tools.ts";
 
 /** Orders, given from wherever he is. */
 const AFAR: ReadonlySet<Action["type"]> = new Set([
@@ -29,6 +31,22 @@ export const byHand = (a: Action, s: GameState, from: Point): boolean => {
   const at = EITHER.has(a.type) ? placeOf(a, s) : undefined;
   return !at || Math.hypot(at.x - from.x, at.y - from.y) <= NEAR;
 };
+/** Tiles between him and the plant or the rock in his hands: beside it, where the rules would let him reach from farther. */
+const BESIDE = 1;
+
+/** Where he stands for an action by hand: as rehearsed, but right beside what he picks. */
+export function standFor(a: Action, from: Point): Point {
+  const d = a.type === "harvest" ? Math.hypot(a.x - from.x, a.y - from.y) : 0;
+  if (a.type !== "harvest" || d <= BESIDE) return from;
+  const k = BESIDE / d;
+  return { x: a.x + (from.x - a.x) * k, y: a.y + (from.y - a.y) * k };
+}
+
+/** What his hands do: the gesture of the tool on a plant or a rock, else his work with the hammer. */
+export function gestureFor(a: Action, s: GameState, rules: Rules): string {
+  const rule = a.type === "harvest" ? harvestRuleFor(rules, a.sheet, a.label) : undefined;
+  return rule ? gestureName(rule, s, rules) : "work";
+}
 export const worthALook = (a: Action): boolean => SEEN.has(a.type);
 
 /** The free tile nearest to him round a place: he stands beside what is there, not in it. */

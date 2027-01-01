@@ -82,7 +82,8 @@ export class SceneIso extends SceneBase implements GameScene {
       view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}) });
       this.edits.changed = { hide: [], show: [], level: [] };
     }
-    if (this.following && !this.mayorSeen) this.follow(false);
+    // (the player who walks is looked at again)
+    if (this.following && (!this.mayorSeen || this.walk.moving)) this.follow(false);
     view.player = this.mode === "free" ? undefined : this.following ? "mayor" : "player";
     view.update(dt, now);
     for (const work of this.works.splice(0)) work();
@@ -95,7 +96,7 @@ export class SceneIso extends SceneBase implements GameScene {
 
   /** The page moves something itself, step by step: it must step often. */
   get lively(): boolean {
-    return this.effects.playing || this.body.working;
+    return this.effects.playing || this.body.working || this.mayorDrive.walk.body.goes;
   }
 
   act(name: string, seconds: number, at?: Point): void {
@@ -229,7 +230,7 @@ export class SceneIso extends SceneBase implements GameScene {
       if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
       // the rocket left: the pad is drawn without it at once
       if (e.type === "launched") this.slow = 0;
-      if (e.type === "gesture") who ? this.effects.puff("leaves", e.x, e.y) : this.body.gathers(e, s, rules);
+      if (e.type === "gesture") who ? this.body.bits(e) : this.body.gathers(e, s, rules);
     }
   }
 

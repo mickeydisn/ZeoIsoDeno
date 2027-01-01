@@ -12,7 +12,7 @@ import { dirOf } from "./walk.ts";
 const GOLD = "#ffc94a", PULL = "#a45cff";
 /** A small soft light, at the height of his hand. */
 const LANTERN: SceneBeam = { yaw: 0, ahead: 0, up: 1.5, r: 2, color: "#ffb866" };
-const FPS: Record<string, number> = { stand: 2, work: 6 };
+const FPS: Record<string, number> = { stand: 2, work: 6, gather: 7, chop: 8, mine: 8 };
 
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
@@ -42,7 +42,8 @@ export class MayorIso {
     const { leg } = body, at = body.at(now), base = { kind: "sprite" as const, id: "mayor", w: 1, h: 1, clear: true as const, outline: GOLD, outlineWidth: 1, beam: LANTERN };
     if (!leg) {
       this.told = null;
-      const does = body.doing(now) || "stand", lift = deck(at);
+      const does = body.doing(now) || "stand", lift = deck(at), to = body.faces;
+      if (to && Math.hypot(to.x - at.x, to.y - at.y) > 0.1) this.dir = dirOf(to.x - at.x, to.y - at.y);
       return { ...base, ...(lift ? { lift } : {}), label: castLabel(`man_mayor_m_${does}`), x: round(at.x), y: round(at.y), dir: this.dir, fps: FPS[does] ?? 2 };
     }
     if (this.told?.leg !== leg) {

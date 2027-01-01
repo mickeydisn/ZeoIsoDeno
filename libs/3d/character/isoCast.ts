@@ -89,13 +89,16 @@ export const tradeGestures = (trade: Trade): Record<string, Gesture> => ({
   work: WORK[trade],
   sit: { preset: "Sit", frames: 1 },
 });
-/** The mayor's: the lantern in all of them; he carries a roll of plans, and works with a hammer in the other hand. */
+/** The mayor's: the lantern in all of them; he carries a roll of plans, and works with a hammer in the other hand, or the axe and the pick of the player. */
 export const MAYOR_GESTURES: Record<string, Gesture> = Object.fromEntries(Object.entries({
   stand: { preset: "Idle", frames: 1 },
   walk: { preset: "Walk", frames: 6, smooth: 6, open: 1.2 },
   carry: { preset: "Walk", frames: 6, smooth: 6, open: 1.2, tool: "scroll" },
   work: { preset: "Dig", tool: "hammer" },
   sit: { preset: "Sit", frames: 1 },
+  gather: { preset: "Pickup" },
+  chop: { preset: "Attack horizontal", tool: "axe" },
+  mine: { preset: "Attack horizontal", tool: "pick" },
 } satisfies Record<string, Gesture>).map(([name, g]) => [name, { ...g, lantern: true }]));
 
 interface Figure {

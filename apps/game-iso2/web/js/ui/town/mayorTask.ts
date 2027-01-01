@@ -17,9 +17,14 @@ export interface MayorAsks {
   look(x: number, y: number): void;
 }
 
-/** Every panel away, the camera on him (hud/watch.ts). */
-export const followButton = (): HTMLElement =>
-  button({ text: "Suivre", icon: "view", mini: true, title: "Regarder le maire : la caméra le suit, les panneaux s'effacent", data: { do: "follow" }, press: () => emit("zeoiso-mayor-follow", true) });
+/** Is the camera on him? (play/main.ts marks the page) */
+export const isFollowing = (): boolean => !!globalThis.document?.body?.classList?.contains("following");
+
+/** The camera stays on him, the panels stay; pressed again, it comes back. */
+export const followButton = (): HTMLElement => {
+  const on = isFollowing();
+  return button({ text: on ? "Ne plus suivre" : "Suivre", icon: "view", mini: true, title: on ? "La caméra revient sur toi" : "La caméra suit le maire", data: { do: "follow" }, press: () => emit("zeoiso-mayor-follow", !isFollowing()) });
+};
 
 /** The advice can be given to him to do, and taken back. */
 export function taskButtons(v: MayorSays, asks: MayorAsks): HTMLElement {

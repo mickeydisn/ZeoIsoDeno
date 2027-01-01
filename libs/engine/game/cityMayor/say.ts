@@ -1,4 +1,5 @@
 /** What the mayor says of his work, in words. Pure. */
+import { currentObjective } from "../goals/objectives.ts";
 import { growsOf } from "../growing/lookup.ts";
 import { loadHabits } from "../mayor/know/habits.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
@@ -6,6 +7,7 @@ import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { type TaskWords, taskWords } from "./advice.ts";
+import type { Task } from "./task.ts";
 import type { MayorMode, MayorOrder, MayorState, Phase, Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
@@ -30,7 +32,11 @@ export interface MayorQuarter {
 /** What he says now: cheap, asked at each look. */
 export interface MayorSays {
   mode: MayorMode;
-  /** Who speaks, what he advises or does, and why. */
+  /** Who speaks, what he advises or does, and why. Alone, he tells his goal, which lasts, and under it what he is at (`goal`). */
+  goal: boolean;
+  /** For the card at the foot (ui/hud/watch.ts): the goal, kept whatever he is at (none: ""), and what he is at, in few words. */
+  aim: string;
+  action: string;
   over: string;
   line: string;
   next: string;
@@ -76,15 +82,42 @@ const counted = (lines: string[]): string[] =>
     return n === 1 || lines.length - i === 1 ? l : `${l} ×${n < 0 ? lines.length - i : n}`;
   });
 
+/** Game seconds a task done is still told as what he is at: the next one comes a moment later. */
+const HOLD = 6;
+
+/** The quest he works for, without its explanations; null: none is left. */
+function goalOf(s: GameState, rules: Rules): { id: string; text: string } | null {
+  const o = currentObjective(s, rules, "minute") ?? currentObjective(s, rules, "phase");
+  return o && { id: o.id, text: o.text.split(/ ?: |\. /)[0].replace(/\.$/, "") };
+}
+
+const asAction = (line: string): string => upper(line.replace(/^Il /, "").split(/, |\. /)[0].replace(/\.$/, ""));
+
+/** What he is at while he works alone, in few words, and why when his goal does not say it. */
+function atWork(s: GameState, rules: Rules, goal: string): { action: string; why: string } {
+  const m = s.mayor, last = m?.told?.at(-1), held = !m?.task && last?.ended !== undefined && s.time - last.ended < HOLD;
+  const t: Task | undefined = m?.task ?? (held ? last : undefined);
+  if (!t) return { action: s.atlas ? "Regarde ce qu'il faut faire" : "Découvre la carte", why: "" };
+  const { text, why } = taskWords(s, rules, t, held), plain = !t.reason || t.reason.quest === goal || why === rules.texts.mayor_why_any;
+  return { action: text, why: plain ? "" : why };
+}
+
 export function mayorSays(s: GameState, rules: Rules): MayorSays {
   const m = s.mayor, mode = m?.mode ?? "off", orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
   const task = mode !== "off" && m?.task ? { ...taskWords(s, rules, m.task), ...(m.task.at ? { at: m.task.at } : {}) } : undefined, doing = !!m?.doing;
   const advises = mode === "advice" && task && !doing && !orders.length;
+  const told = counted((m?.told ?? []).map((t) => taskWords(s, rules, t, true).text).reverse());
+  const goal = mode !== "off" && handsOf(m, rules) === "player" ? goalOf(s, rules) : null, aim = goal?.text ?? "";
+  // alone, with no order: his goal is the line, what he is at goes under it
+  if (goal && mode === "auto" && !orders.length) {
+    const { action, why } = atWork(s, rules, goal.id);
+    return { mode, orders, doing, told, goal: true, aim, action, ...(task ? { task } : {}), over: "Objectif du maire", line: aim, next: `En ce moment : ${action}${why ? `. ${why}` : ""}` };
+  }
+  const line = handsOf(m, rules) === "own" ? aideLine(m, rules) : mode !== "off" && !s.atlas && !task ? "Il découvre la carte, une seule fois par partie." : lineOf(mode, orders[0]?.text, task);
   return {
-    mode, orders, doing, ...(task ? { task } : {}),
+    mode, orders, doing, told, goal: false, aim, action: task?.text ?? asAction(line), ...(task ? { task } : {}),
     over: advises ? "Le maire te conseille" : task || orders.length ? "Le maire s'en occupe" : "Le maire",
-    line: handsOf(m, rules) === "own" ? aideLine(m, rules) : mode !== "off" && !s.atlas && !task ? "Il découvre la carte, une seule fois par partie." : lineOf(mode, orders[0]?.text, task), next: nextOf(mode, orders.length > 0, task),
-    told: counted((m?.told ?? []).map((t) => taskWords(s, rules, t, true).text).reverse()),
+    line, next: nextOf(mode, orders.length > 0, task),
   };
 }
 

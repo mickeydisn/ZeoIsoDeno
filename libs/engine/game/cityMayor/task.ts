@@ -33,10 +33,14 @@ export interface Task {
   was: number;
   tiles?: string[];
   reason?: Reason;
+  /** When it was done (game seconds), once it is. */
+  ended?: number;
 }
 
 /** The gestures by hand: a task of their own only when nothing larger comes after them. */
 export const SMALL: ReadonlySet<TaskKind> = new Set(["gather", "craft", "help"]);
+/** Orders he gives from where he is: what his hands did before one of them is not part of it. */
+export const SPOKEN: ReadonlySet<TaskKind> = new Set(["study", "bonus", "street", "clearStreet", "pave", "rail", "village", "leave", "grow", "level"]);
 const TOLD = 5;
 
 const middle = (cells: readonly Point[]): Point => ({ x: Math.round(cells.reduce((n, c) => n + c.x, 0) / cells.length), y: Math.round(cells.reduce((n, c) => n + c.y, 0) / cells.length) });
@@ -168,7 +172,7 @@ function settle(c: Ctx, m: MayorState): void {
   if (!task || !gone(c.s, task) && !taskDone(c.s, c.rules, task)) return;
   if (!gone(c.s, task)) {
     const { tiles: _, ...told } = task;
-    m.told = [...m.told ?? [], told].slice(-TOLD);
+    m.told = [...m.told ?? [], { ...told, ended: c.s.time }].slice(-TOLD);
     c.events.push({ type: "mayorTask" });
   }
   delete m.task, delete m.doing;

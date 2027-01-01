@@ -49,7 +49,7 @@ function column(store: Record<string, string> = {}, tutorial = false) {
   const view = new TutorialView(rules, say, { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v), removeItem: (k) => void kept.delete(k) }, { go: () => said.push("go"), visit: (n) => said.push({ type: "visit", n }) });
   const col = new LeftColumn(say, { goTo: (id) => said.push(["goTo", id]), send: (ids) => said.push(["send", ids]), all: () => said.push("all"), decline: (n) => said.push({ type: "declineVisit", n }), give: () => {}, mayor: { act: () => {}, look: () => {}, portrait: () => null } });
   col.take({ tutorial: view });
-  const [perf, todo, , alerts, offer] = col.blocks as unknown as (El & { hidden: boolean })[];
+  const [perf, todo, , , alerts, offer] = col.blocks as unknown as (El & { hidden: boolean })[];
   const look = (s: GameState) => (view.update(s, null, () => null), col.update(s, rules));
   return { col, view, said, perf, todo, offer, alerts, look };
 }

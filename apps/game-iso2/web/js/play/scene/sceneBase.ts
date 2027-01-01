@@ -72,9 +72,12 @@ export abstract class SceneBase {
   readonly walk: Walk;
   /** The camera stays on the mayor, not on the player. */
   following = false;
+  onFollow: (on: boolean) => void = () => {};
   follow(on: boolean): boolean {
     this.following = on && this.mayorSeen;
+    this.parts.view.camera.watch(this.following);
     this.parts.view.camera.back();
+    this.onFollow(this.following);
     return this.following;
   }
   protected get mayorSeen(): boolean {

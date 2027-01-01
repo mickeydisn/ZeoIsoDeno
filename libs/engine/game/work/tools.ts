@@ -28,6 +28,12 @@ export function gesture(rule: HarvestRule, s: GameState, rules: Rules): { speed:
   return t ? { speed: t.use!.speed, more: t.use!.more ?? 0, reach: t.use!.reach ?? 0, item: t.id } : none;
 }
 
+/** What the hands are seen doing on a plant or a rock: the gesture of the tool in hand, else they pick. */
+export function gestureName(rule: HarvestRule, s: GameState, rules: Rules): "chop" | "mine" | "build" | "gather" {
+  const item = gesture(rule, s, rules).item, family = item && itemOf(rules, item)?.use?.family;
+  return family === "axe" ? "chop" : family === "pickaxe" ? "mine" : family === "hammer" ? "build" : "gather";
+}
+
 /** How much faster a building site goes with the best hammer. */
 export function hammerFactor(s: GameState, rules: Rules): { speed: number; reach: number } {
   const t = bestTool(s, rules, "hammer");

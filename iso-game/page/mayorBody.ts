@@ -4,8 +4,8 @@
  */
 import type { Point } from "@iso-engine/game/types.ts";
 
-/** Tiles of one leg at most: a new way is taken no later than its end. */
-const LEG = 5;
+/** Tiles of one leg at most: a new way is taken no later than its end. Ms of a late step that are caught up. */
+const LEG = 5, LATE = 20;
 
 export interface Leg {
   from: Point;
@@ -33,6 +33,8 @@ export class MayorBody {
   leg: Leg | null = null;
   /** What his hands do when he stands, until when (ms). */
   private pose = { name: "", until: 0 };
+  /** What he is turned to while he stands; null: the way he came. */
+  faces: Point | null = null;
   private route: Point[] = [];
   private stands: Point = { x: 0, y: 0 };
   /** Tiles a second. */
@@ -67,11 +69,14 @@ export class MayorBody {
   /** Takes this way from where he is. */
   go(way: readonly Point[], now: number): void {
     this.put(this.at(now));
+    this.faces = null;
     this.route = way.filter((p, i) => i || apart(p, this.stands) > 0.05);
   }
 
-  act(name: string, ms: number, now: number): void {
+  /** `at`: what his hands work on, he turns to it. */
+  act(name: string, ms: number, now: number, at?: Point): void {
     this.pose = { name, until: now + ms };
+    if (at) this.faces = { ...at };
   }
   doing(now: number): string {
     return now < this.pose.until ? this.pose.name : "";
@@ -85,9 +90,9 @@ export class MayorBody {
       return;
     }
     if (leg && now < leg.at + leg.ms) return;
-    // a late step takes nothing from his pace: the next leg began when the last one ended
+    // a late step catches up a picture at most: more, and he is seen to jump
     let from = this.stands, at = now;
-    if (leg) this.stands = from = leg.to, this.leg = null, at = Math.max(leg.at + leg.ms, now - 200);
+    if (leg) this.stands = from = leg.to, this.leg = null, at = Math.max(leg.at + leg.ms, now - LATE);
     while (this.route.length) {
       const goal = this.route[0], d = apart(from, goal), to = d > LEG ? between(from, goal, LEG / d) : goal;
       if (to === goal) this.route.shift();
