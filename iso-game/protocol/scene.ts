@@ -226,7 +226,7 @@ export interface MarkLine {
   alpha: number;
   /** Light strokes run along it, the way of the points. */
   flow?: boolean;
-  /** Without its dark edge. */
+  /** Without its dark edge, and thinner when seen from far. */
   bare?: true;
 }
 export interface MarkDot {

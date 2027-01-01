@@ -8,6 +8,8 @@ import type { SceneSheets } from "./sheets/sheets.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 /** Signs and texts keep a readable size: their scale stays between these. */
+/** The share of its width a bare line keeps, however far it is seen from. */
+const THINNEST = 0.35;
 const signScale = (zoom: number): number => Math.max(0.7, Math.min(1.6, zoom));
 
 /** How much stronger a veil is in pixel art: under this, about one colour of the palette in four does not move. */
@@ -171,7 +173,8 @@ export class Marks {
     }
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = m.color;
-    ctx.lineWidth = m.width * css;
+    // a bare line is a hint: seen from far it thins with the land, or it is all one sees
+    ctx.lineWidth = m.width * css * (m.bare ? Math.max(THINNEST, Math.min(1, screen.view.zoom)) : 1);
     ctx.stroke(path);
     if (m.flow) {
       this.moving = true;
