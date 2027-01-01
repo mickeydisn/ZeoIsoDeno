@@ -50,7 +50,7 @@ class Game implements SideRun {
   worst = 0;
 
   constructor(private host: SideHost) {
-    this.hud = new Hud(host.root, { pause: (on) => this.pause(on), use: () => this.uses(), strike: (on) => this.strikes(on), play: () => this.play(), again: () => this.again(), other: () => this.other(), menu: () => host.leave() });
+    this.hud = new Hud(host.root, { ready: () => this.night?.ready(), pause: (on) => this.pause(on), use: () => this.uses(), strike: (on) => this.strikes(on), play: () => this.play(), again: () => this.again(), other: () => this.other(), menu: () => host.leave() });
     const { signal } = this.stop;
     document.addEventListener("keydown", (e) => this.key(e), { signal }), document.addEventListener("keyup", (e) => e.code === "Space" && this.strikes(false), { signal }), addEventListener("blur", () => this.strikes(false), { signal }), addEventListener("resize", () => (this.stage?.size(), this.wakes()), { signal });
     this.worker = host.worker();
@@ -60,6 +60,9 @@ class Game implements SideRun {
     // the trial script (?trial only) reads the game from here, as main.ts does for the page
     if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).horde = this;
   }
+  private get third(): boolean {
+    return !!this.host.third || this.host.track === "3d";
+  }
   private ask(a: HordeAsk): void {
     this.worker.postMessage(a);
   }
@@ -68,7 +71,7 @@ class Game implements SideRun {
     const seed = 1 + Math.floor(Math.random() * 1e6), { arena } = this.host;
     this.drop(), this.figures = [], this.restarts = false, this.plan = planOf(seed, arena), this.hud.start(arena?.name);
     const decks = kitDecksOf(this.plan.decks);
-    this.ask({ open: { seed, arena, from: Object.fromEntries(decks.map((id) => [id, this.host.url(`api/deck/${id}.json`)])), whole: this.host.track === "3d" } });
+    this.ask({ open: { seed, arena, from: Object.fromEntries(decks.map((id) => [id, this.host.url(`api/deck/${id}.json`)])), whole: this.third } });
   }
   /** The night that was shown is gone. */
   private drop(): void {
@@ -79,9 +82,9 @@ class Game implements SideRun {
   }
   /** The town is there, empty: its night and its picture. */
   private ready({ heart, land, mesh }: Extract<HordeTold, { ready: unknown }>["ready"]): void {
-    const { track } = this.host;
+    const { track } = this.host, { third } = this;
     this.drop();
-    const night = this.night = new Night(this.plan, heart, land, 1 + Math.floor(Math.random() * 1e6), track === "3d" ? "normal" : track, track === "3d" ? THIRD_SCALE : 1);
+    const night = this.night = new Night(this.plan, heart, land, 1 + Math.floor(Math.random() * 1e6), track === "3d" ? "normal" : track, third ? THIRD_SCALE : 1);
     const stage = this.stage = new Stage(this.host, night);
     this.host.root.prepend(stage.canvas), this.input = new Input(stage.canvas, this.hud.stick, stage);
     for (const f of this.figures) stage.swarm.add(f.chapter, f.figures);
@@ -185,6 +188,7 @@ class Game implements SideRun {
       if (sound && night.time - (this.last.get(e) ?? -9) >= rest!) this.last.set(e, night.time), host.tell(sound), shake && stage.shakes(shake);
       if (e === "tick") stage.ticks();
       else if (e === "rush") hud.tell("Ils arrivent !", "", "bad", 1.4);
+      else if (e === "rest") hud.tell("Vague finie", "Place tes tourelles, puis Prêt", "small", 3);
       else if (e === "warn" && night.time > 2) hud.tell("Une porte est attaquée", "Suis la lumière rouge", "bad small", 2);
       else if (e === "alarm" && night.alarmed) hud.tell(`On casse : ${night.alarmed.name}`, "", "bad small", 1.8);
       else if (e === "fell") hud.tell("Une bâtisse est cassée", "Elle ne donne plus rien le temps de se réparer", "bad small", 2);
@@ -193,7 +197,7 @@ class Game implements SideRun {
       else if (e === "take") hud.tell("Tourelle en main", "Pose-la sur un chemin", "gold small", 1.6);
       else if (e === "storm" || e === "surge" || e === "freeze" || e === "magnet" || e === "aura" || e === "fury" || e === "heal") {
         // (a heart of an elite heals too: only the great care is named)
-        if (e !== "heal" || night.hero.life >= night.hero.whole * 0.5) hud.flash(PICKS[e].color), hud.tell(PICKS[e].label, "", "gold small", 1.4);
+        if (e !== "heal" || night.hero.life >= night.hero.whole * 0.5) hud.flash(PICKS[e].color), hud.got(e);
         stage.pulses(e);
       }
       else if (e === "heart") hud.tell("Le cœur est attaqué !", "", "bad small", 1.8);

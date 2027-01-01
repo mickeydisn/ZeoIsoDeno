@@ -10,11 +10,15 @@ import { points } from "../ending.ts";
 import { third } from "../shared/third.ts";
 import { type Heist, isHunter, JOB_IDS, type JobId, jobOf, JOBS, MOODS, N, POWERS, type PowerId, RANKS } from "./heist.ts";
 import { disguised, TINTS } from "./view.ts";
+import { signEl } from "../shared/signs.ts";
+import { announce, itemBadge } from "../items/view.ts";
 
 type Seen = (x: number, y: number, z: number) => [number, number];
 const EDGE = { side: 30, top: 136, bottom: 210 };
 /** How red the edge of the screen is, by step of the tension. */
 const REDS = [0, 0.3, 0.55, 0.85], MARKS = { stare: "❓", shout: "📣", fetch: "🏃" };
+/** A power as a thing of the games: the same badge and words as everywhere. */
+const thing = (id: PowerId) => ({ kind: id === "decoy" || id === "smoke" ? "tool" as const : "bonus" as const, name: POWERS[id].name, says: POWERS[id].says });
 /** Seconds a news lasts; ms before a card of power may be tapped. */
 const NEWS = 2, SURE = 350;
 /** Signs over the town at once, and of pockets among them; tiles from which a thing is near (its value is shown), and a house is taken apart. */
@@ -175,14 +179,14 @@ export class CityPanel {
           h("i", {}, j.icon), h("span", {}, h("b", {}, j.name), h("small", {}, `Paie ${j.pays} · ${j.risk}`)), h("i", {})),
         h("button", { type: "button", class: `follow${followed ? " on" : ""}`, attrs: { "aria-pressed": String(followed) }, onclick: () => (c.follow = followed ? null : id, followed || c.hidden.delete(id), again()) }, followed ? "➜ Suivi" : "Suivre"));
     };
-    const next = RANKS[c.rank], powers = [...new Set(c.powers)].map((id) => `${POWERS[id].icon} ${POWERS[id].name}${c.has(id) > 1 ? ` ${c.has(id)}` : ""}`);
+    const next = RANKS[c.rank], powers = [...new Set(c.powers)].map((id) => h("li", {}, itemBadge(thing(id)), h("span", {}, h("b", {}, POWERS[id].name, c.has(id) > 1 ? ` ${c.has(id)}` : ""), c.opened.has(id) ? h("small", {}, `Grâce à : ${c.opened.get(id)}`) : null)));
     this.sheet.replaceChildren(
       h("div", { class: "head" }, h("h1", {}, "Carnet"), h("small", {}, `Rang ${c.rank} · ${RANKS[c.rank - 1].name}`)),
       h("ul", { class: "city-jobs" }, ...JOB_IDS.filter((id) => JOBS[id].rank <= c.rank).map(job)),
       h("h2", {}, "Défis"),
       h("ul", { class: "city-dares" }, ...c.dares.map((d) => h("li", { class: d.done ? "done" : "" }, h("span", {}, d.says), h("b", {}, d.done ? "★" : d.need > 1 ? `${Math.floor(d.have * 10) / 10}/${d.need}`.replace(/\./g, ",") : "☆")))),
-      ...(powers.length ? [h("h2", {}, "Tes pouvoirs"), h("p", { class: "city-had" }, powers.join(" · "))] : []),
-      ...(next ? [h("h2", {}, `Ensuite : ${next.name}`), h("ul", { class: "city-adds" }, ...next.adds.map((a) => h("li", {}, h("i", {}, a.icon), h("span", {}, h("b", {}, a.name), h("small", {}, a.says)))))] : []),
+      ...(powers.length ? [h("h2", {}, "Tes pouvoirs"), h("ul", { class: "city-adds city-had" }, ...powers)] : []),
+      ...(next ? [h("h2", {}, `Ensuite : ${next.name}`), h("ul", { class: "city-adds" }, ...next.adds.map((a) => h("li", {}, h("i", {}, signEl(a.name) ?? a.icon), h("span", {}, h("b", {}, a.name), h("small", {}, a.says)))))] : []),
       h("button", { type: "button", class: "main go", onclick: () => this.reads(false) }, "Reprendre"));
   }
 
@@ -193,6 +197,7 @@ export class CityPanel {
   }
   private picks(id: PowerId): void {
     if (performance.now() - this.offeredAt < SURE || !this.heist?.pick(id)) return;
+    announce(this.el, thing(id));
     this.choice.hidden = true, this.offered = null, this.acts.done();
   }
 
@@ -301,10 +306,10 @@ export class CityPanel {
     // (a new rank is told here, once)
     const fresh = RANKS.slice(this.ranked, c.rank).flatMap((r) => r.adds);
     say(this.title, fresh.length ? `Rang ${c.rank} : ${RANKS[c.rank - 1].name}` : "Nouveau pouvoir");
-    this.told.replaceChildren(...fresh.map((a) => h("p", {}, h("i", {}, a.icon), h("b", {}, a.name), h("small", {}, a.says))));
+    this.told.replaceChildren(...fresh.map((a) => h("p", {}, h("i", {}, signEl(a.name) ?? a.icon), h("b", {}, a.name), h("small", {}, a.says))));
     this.ranked = c.rank;
     this.cards.replaceChildren(...c.choice.map((p) => h("button", { type: "button", onclick: () => this.picks(p.id) },
-      h("span", { class: "tool" }, p.icon), h("span", {}, h("b", {}, p.name, p.have ? ` ${p.have + 1}` : ""), h("small", {}, p.says)))));
+      itemBadge(thing(p.id)), h("span", {}, h("b", {}, p.name, p.have ? ` ${p.have + 1}` : ""), h("small", {}, p.says), p.by ? h("small", { class: "thanks" }, `Grâce à : ${p.by}`) : null))));
   }
 
   /** Over the town: the signs, the gauges of who looks, and at the edges what is off the screen. */

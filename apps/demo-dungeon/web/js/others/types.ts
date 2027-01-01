@@ -1,14 +1,15 @@
 /// <reference lib="dom" />
 /**
- * The games apart (« Autres jeux »): each lives in a folder of its own, draws in a canvas of its own and keeps nothing in the
+ * The games apart (« La Fonderie », « Sept âges », « Dernier métro »): each lives in a folder of its own, draws in a canvas of its own and keeps nothing in the
  * progress of the five games. Here is all that the page and such a game know of each other.
  */
 import type { ArenaSave } from "../decks/types.ts";
 import type { Definition } from "@iso-game/page/definition.ts";
 import type { Track } from "../meta/progress.ts";
 import type { Event } from "../noise.ts";
+import type { Sector, Stars } from "../linked/core.ts";
 
-export type SideId = "horde" | "metro";
+export type SideId = "horde" | "metro" | "foundry" | "bigmap" | "rempart" | "foyers";
 /** What the menus say of it. Pure data. */
 export interface SideAbout {
   id: SideId;
@@ -27,8 +28,14 @@ export interface SideHost {
   root: HTMLElement;
   /** « 3d »: the rules of normal, seen from behind the hero. */
   track: Track;
+  /** Seen from behind the hero, at the level of `track` (the old track « 3d » says it too). */
+  third?: true;
   /** The arena that is played, if one was chosen. */
   arena?: ArenaSave;
+  /** The sector of « La Grande Carte » that is played; none: the game is played apart (linked/core.ts). */
+  sector?: Sector;
+  /** The sector was played well, with so many stars. */
+  done?(stars: Stars): void;
   /** How fine the picture is (`ratio`, `palette`: pixel art), smoke and shaking, soft edges and shadows, sounds. */
   definition: Definition;
   effects: boolean;
@@ -36,8 +43,8 @@ export interface SideHost {
   sound: boolean;
   /** The best score on this track; 0: none. */
   best: number;
-  /** A game is over: true if its score is the new best. */
-  keep(score: number): boolean;
+  /** A game is over: true if its score is the new best. `says`: a few words on it, shown beside the score on the page of the game. */
+  keep(score: number, says?: string): boolean;
   /** The night in the arena given was won. */
   won?(): void;
   /** A short sound of the page (noise.ts). */

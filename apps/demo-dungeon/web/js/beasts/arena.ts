@@ -13,7 +13,7 @@ import { type Field, fieldTo, sees, tileAt, wayLeft } from "./field.ts";
 import { armory, BACK, type Blow, CHARGED, DODGE, HEAVY, Hero, HIT, type Level, LEVELS, LIFE, ROW, STRONGER, TAKE, type Weapon, WARDS } from "./hero.ts";
 import { think } from "./minds.ts";
 import { fell, masked, MASKED_TURN, quick, twist, type TwistId, type Twisting, twisting } from "./twists.ts";
-import { type Seal, watchSeals } from "./seals.ts";
+import { kindle, type Seal, watchSeals } from "./seals.ts";
 import { settle } from "./settle.ts";
 import {
   AWAY, type Beast, type Bit, CAUGHT, CAUGHT_BOSS, COMING, cone, ELITE, gap, type Gift, GRAVITY, HALVES, type Hit, type Hurts, KEPT, lane, type Prey, RED, REFRESH, SAFE, type Shape,
@@ -103,7 +103,10 @@ export class Arena {
     this.twisting = twisting();
     this.turns.clear(), this.time = Math.max(this.time, this.made.built ?? 0), this.asked = this.wary = 0, this.fooled = this.aimed = this.met = null;
     this.smashed = 0;
-    for (const s of this.seals) s.done = false, s.share = s.waves = s.left = 0, Object.assign(s, s.first);
+    for (const s of this.seals) {
+      s.done = false, s.share = s.waves = s.left = 0, Object.assign(s, s.first);
+      if (s.kind === "torches") for (const t of s.spots) t.time = 0;
+    }
     this.hero = this.newHero(), this.won = false, this.patches = [], this.thorns = [];
     for (const g of this.gifts) g.away = 0.3 + this.far(g) * 0.03;
     for (const b of this.beasts) Object.assign(b, this.fresh(), { life: b.whole, x: b.home.x, y: b.home.y, z: this.ground(b.home.x, b.home.y), ...(b.wave && AWAY), shut: b.role === "boss" && this.seals.length > 0 });
@@ -212,7 +215,7 @@ export class Arena {
   /** The player rolls that way; false: not yet. */
   dodge(way: number): boolean {
     const { hero, prey } = this;
-    if (!prey || hero.dead || hero.dodge < hero.rest) return false;
+    if (!prey || hero.dead || hero.carrying || hero.dodge < hero.rest) return false;
     hero.dodge = hero.charge = 0, hero.way = hero.faces = way, hero.swing = null;
     this.left = { x: prey.x, y: prey.y }, this.fine = false;
     this.puff(prey, prey.z + 0.1, 8, 2);
@@ -323,6 +326,7 @@ export class Arena {
   private cut(): void {
     const { prey, hero } = this;
     if (!prey) return;
+    if (hero.heavy && this.prey) kindle(this, this.prey);
     const { held, angle, heavy } = hero, used = hero.blows[held], { harm, shape } = used, strong = hero.has("damage") || heavy, reach = used.reach * (heavy ? HEAVY.reach : 1) * this.scale;
     // a charged blow of the blade takes the same everywhere, however heavy the blade
     const base = heavy && held === "sword" ? HIT : harm, row = used.combo && hero.row && hero.row % 3 === 0 ? used.combo : 1;

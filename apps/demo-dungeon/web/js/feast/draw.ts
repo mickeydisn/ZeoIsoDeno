@@ -14,6 +14,8 @@ import { CART, HOT, TRACKS } from "./rules.ts";
 import { middle } from "../beasts/field.ts";
 import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
 import { facing } from "../shared/facing.ts";
+import { raise, SIGNS as SHARED } from "../shared/signs.ts";
+import { GIFTS } from "./parade.ts";
 
 
 /** The colours that say something: that of the game for who is to be brought and where, gold for what helps, red for who sends to bed. The menus say the same. */
@@ -188,10 +190,21 @@ export class Carnival {
       const u = time * 0.4 % 1;
       if (Math.hypot(d.x - hero!.x, d.y - hero!.y) < HEARD) this.sign(bright, SIGNS.z, d.x + u * 0.4, d.y - u * 0.2, d.z + 0.8 + u, 0.09 * Math.sin(u * Math.PI), this.color("#cfdcff"));
     }
+    // the drum left behind, that beats on its own
+    const { lure, held } = this.parade;
+    if (lure && held.decoy > 0) {
+      const z = this.parade.ground(lure.x, lure.y), beat = Math.abs(Math.sin(time * 8)), red = this.color(HUES.grump);
+      solid.add(lure.x, lure.y, z + 0.25, 0.5, 0.4, red, 0), solid.add(lure.x, lure.y, z + 0.48, 0.52, 0.08, this.color("#fff4d6"), 0);
+      this.ring(beacons, lure.x, lure.y, z, 0.6 + 0.5 * beat, 14, 0.1, red, time);
+    }
     for (const g of gifts) {
       if (g.got) continue;
       const near = Math.max(0, 1 - Math.hypot(g.x - hero!.x, g.y - hero!.y) / HEARD), hop = 0.12 * Math.abs(Math.sin(time * 4)) * near, pink = this.color(HUES.gift), white = this.color("#fff4d6");
-      solid.add(g.x, g.y, g.z + 0.24 + hop, 0.44, 0.44, pink, time * near), solid.add(g.x, g.y, g.z + 0.25 + hop, 0.46, 0.12, white, time * near), solid.add(g.x, g.y, g.z + 0.52 + hop, 0.2, 0.14, white, time * near + 0.8);
+      const known = SHARED[GIFTS[g.id].name];
+      if (known) {
+        const tint = this.color(known.color);
+        raise(known, g.x, g.y, g.z - 0.3 + hop, time, (x, y, z, size, turn) => solid.add(x, y, z, size, size, tint, turn));
+      } else solid.add(g.x, g.y, g.z + 0.24 + hop, 0.44, 0.44, pink, time * near), solid.add(g.x, g.y, g.z + 0.25 + hop, 0.46, 0.12, white, time * near), solid.add(g.x, g.y, g.z + 0.52 + hop, 0.2, 0.14, white, time * near + 0.8);
       if (near > 0) this.ring(beacons, g.x, g.y, g.z, 0.6 + 0.08 * Math.sin(time * 6), 14, 0.1 * near, pink, time);
     }
   }

@@ -16,12 +16,15 @@ import { type Drawings, drawingsOf, inOrder, type Kits, laySite, LIGHT } from ".
 import { gate, type House, housesOf, spots } from "../haul/stage.ts";
 import type { OutpostStage } from "../outpost.ts";
 import { DECK_IDS, DECKS, quarterOf, quartersOf, withHosts } from "./decks.ts";
+import type { Door } from "../horde/fence.ts";
+import type { Floor } from "./floors.ts";
 import { together } from "./effects.ts";
 import { familyAt, isPlace, placeDrawings } from "./places.ts";
 import { type ActionId, type ArenaBlock, type ArenaSave, type DeckId, type Effect, type Role, WAYS } from "./types.ts";
 
 type Made = Extract<GrowAnswer, { ok: true }>;
-export type ArenaFrom = Pick<ArenaSave, "seed" | "relief" | "site" | "decks" | "pieces">;
+/** `floor`, `lead`: the ground of a linked game, and the deck whose streets it has (base.ts). */
+export type ArenaFrom = Pick<ArenaSave, "seed" | "relief" | "site" | "decks" | "pieces"> & { floor?: Floor; lead?: DeckId };
 /** The effects of two lists, the greater of each. */
 const both = (a: readonly Effect[], b: readonly Effect[]): Effect[] => [...a.map((e) => ({ ...e, n: Math.max(e.n, ...b.filter((o) => o.id === e.id && o.what === e.what).map((o) => o.n)) })), ...b.filter((o) => !a.some((e) => e.id === o.id && e.what === o.what))];
 export interface Dealt { target: string; deck: DeckId; name: string; roles: readonly Role[]; does: readonly Effect[]; quarter: string }
@@ -37,6 +40,9 @@ export interface ArenaStage extends OutpostStage {
   age: number;
   /** Buildings asked for, streets apart. */
   blocks: number;
+  /** Of a linked game (walled.ts): the tiles within its fence; its doors: what comes in, what goes out, then those of the monsters. */
+  yard?: { x: number; y: number }[];
+  doors?: Door[];
 }
 /** Tiles from the middle where one may point, and that nothing passes. */
 export const FAR_AT = 38, REACH = 54;
@@ -73,13 +79,16 @@ export class ArenaGrowing {
   private past: { made: Made; done: { kind: string; n: number }[] }[] = [];
   private land: number[];
   private site?: string;
+  private floor?: Floor;
+  /** The quarter whose streets are laid, if it is not that of the court. */
+  private streets?: string;
   /** The block each tile was laid for. */
   private owner = new Map<string, number>();
   readonly seed: number;
   readonly decks: DeckId[];
 
-  constructor({ seed, relief, site, decks, pieces }: ArenaFrom) {
-    this.seed = seed, this.site = site, this.decks = [...decks];
+  constructor({ seed, relief, site, decks, pieces, floor, lead }: ArenaFrom) {
+    this.seed = seed, this.site = site, this.floor = floor, this.streets = lead && !isPlace(DECKS[lead].from) ? DECKS[lead].from : undefined, this.decks = [...decks];
     for (const target of pieces) for (const deck of decks) {
       const p = DECKS[deck].pieces.find((p) => p.target === target);
       const had = this.dealt.get(target);
@@ -96,7 +105,7 @@ export class ArenaGrowing {
     const oldest = Math.max(1, ...Object.values(kinds).map((k) => k.age)), towns = [...new Set(kitDecksOf(decks).flatMap(quartersOf))].filter((q) => !isPlace(q)), fit = towns.filter((q) => QUARTERS[q].age >= oldest), able = fit.length ? fit : towns;
     this.age = Math.min(...able.map((q) => QUARTERS[q].age));
     const bases = able.filter((q) => QUARTERS[q].age === this.age);
-    this.base = bases[Math.abs(seed) % bases.length];
+    this.base = bases.includes(this.streets!) ? this.streets! : bases[Math.abs(seed) % bases.length];
     this.quarters = [...new Set([this.base, ...[...this.dealt.values()].map((d) => d.quarter), ...decks.flatMap(quartersOf)])];
     const family = familyWith(kinds, QUARTERS[this.base].family.courts, MANNERS), bodies = Object.assign({}, ...this.quarters.filter(isPlace).map((q) => familyAt(q).bodies)) as Family["bodies"];
     this.family = { ...family, bodies: { ...family.bodies, ...Object.fromEntries(Object.entries(bodies).filter(([k]) => Object.hasOwn(kinds, k))) } };
@@ -180,13 +189,14 @@ export class ArenaGrowing {
 
   /** What draws its tiles: each dealt kind by its own quarter, the rest by that of the court, else by any that has it. */
   drawings(kits: Kits, tiny = LIGHT): Drawings {
-    const all = new Map(this.quarters.map((q) => [q, isPlace(q) ? placeDrawings(q, tiny) : drawingsOf(q, kits, tiny)])), base = all.get(this.base)!, had = new Map<string, Drawings>();
+    const all = new Map(this.quarters.map((q) => [q, isPlace(q) ? placeDrawings(q, tiny) : drawingsOf(q, kits, tiny)])), base = all.get(this.base)!, streets = this.streets ? all.get(this.streets) : undefined, had = new Map<string, Drawings>();
     const owner = new Map([...this.dealt.values()].flatMap((d) => withHosts(d.quarter, [d.target]).map((k): [string, string] => [k, d.quarter])));
     for (const d of this.dealt.values()) owner.set(d.target, d.quarter);
     const of = (name: string): Drawings => {
       let got = had.get(name);
       if (!got) {
-        got = [...all].find(([q, draw]) => owner.get(draw.layer(name)) === q)?.[1] ?? (base.layer(name) ? base : [...all.values()].find((d) => d.layer(name)) ?? base);
+        const sort = streets?.layer(name) ?? "";
+        got = sort === "path" || sort === "grass" ? streets! : [...all].find(([q, draw]) => owner.get(draw.layer(name)) === q)?.[1] ?? (base.layer(name) ? base : [...all.values()].find((d) => d.layer(name)) ?? base);
         had.set(name, got);
       }
       return got;
@@ -198,7 +208,7 @@ export class ArenaGrowing {
   stage(draw: Drawings, roomy = false, beyond: readonly [number, number][] = []): ArenaStage {
     const things = Object.keys(this.family.kinds).filter((k) => this.family.kinds[k].how === "thing");
     const { made, from } = roomy ? drawnApart([this.made], (name) => things.includes(draw.layer(name)), ROOMY)[0] : { made: this.made, from: null };
-    const { tiles, stand, ways, loose } = laySite(this.site ?? GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH, beyond);
+    const { tiles, stand, ways, loose } = laySite(this.site ?? GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH, beyond, this.floor);
     const built = stand.filter((s) => Object.hasOwn(this.family.kinds, s.kind) && !Object.values(this.family.courts).includes(s.kind));
     const houses = housesOf(built).map((h): ArenaHouseAt => {
       const d = this.dealt.get(h.kind), mine = h.cells.map((c) => `${c.x},${c.y}`).map((k) => this.owner.get(from?.get(k) ?? k)).filter((i) => i !== undefined && this.blocks[i].target === h.kind);

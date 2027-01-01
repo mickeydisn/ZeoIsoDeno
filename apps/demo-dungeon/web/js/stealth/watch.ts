@@ -8,6 +8,7 @@ import type { Spot } from "../beasts/arena.ts";
 import { FAR, type Field, fieldTo, middle, roomAbout, tileAt, wayLeft } from "../beasts/field.ts";
 import type { Level } from "../beasts/hero.ts";
 import type { Packed } from "../pack.ts";
+import { BOOTS, type FindId, FINDS, holding } from "../shared/finds.ts";
 import { type Grid, levelAt, open, SLIM, stroll, walk } from "../walk.ts";
 import { COUNTS, DAY, type Guard, HARD, MORE, PACE, PEBBLE, POSTS, type Post, RAMP, SCENT, type Sense, SENSES, SNEAK, STEPS, DEEDS } from "./guards.ts";
 import { route } from "./route.ts";
@@ -53,10 +54,9 @@ export interface Keeper extends Spot {
   turns: number[];
   turned: number;
   asleep: boolean;
-  /** Seconds it is still held in a net, sees nothing, eats. */
+  /** Seconds it is still held in a net, sees nothing. */
   held: number;
   blind: number;
-  eats: number;
   /** Seconds until it shoots again; it could not move for so many. */
   cool: number;
   stuck: number;
@@ -70,6 +70,8 @@ export interface Loot extends Spot {
   /** How much of it is picked up; 1: taken. */
   got: number;
 }
+/** Something that helps, lying there; `got`: taken. */
+export interface Lying extends Spot { id: FindId; z: number; got: boolean }
 export interface Dart extends Spot {
   h: number;
   vx: number;
@@ -136,10 +138,15 @@ export class Watch {
   lamps: Spot[] = [];
   light: Light;
   darts: Dart[] = [];
+  finds: Lying[] = [];
+  /** Seconds what was found still holds. */
+  held = holding();
   pebble: Pebble | null = null;
   /** What the button throws, and what goes on where it landed. */
   readonly tool: Tool;
   spell: Spell | null = null;
+  /** The tiles a thrown wall stops for now. */
+  walled: number[] = [];
   /** What the twist of the place remembers (twists.ts). */
   twisting: Twisting;
   /** Where the player was, the newest last. */
@@ -241,6 +248,11 @@ export class Watch {
       if (still) keeper.turns = this.openest(p);
       else keeper.round = this.round(p, from, guard.gait === "fly");
     }
+    // what helps, last, so that all above stays where it was: away from the gate and from what is taken
+    for (const id of this.post.finds) {
+      const p = best(inner.filter((i) => !grid.solid[i]), (q) => Math.min(apart(q, this.loot, 8), apart(q, this.finds, 8)) + this.rng() * 3);
+      if (p) this.finds.push({ ...p, id, z: this.ground(p.x, p.y), got: false });
+    }
   }
   /** A round: places some tiles from each other, past the things to take, and the ways between them, back to the first, at right angles. */
   round(home: Spot, from: number[], flies: boolean): Corner[] {
@@ -282,30 +294,45 @@ export class Watch {
   keeper(guard: Guard | null, sense: Sense, p: Spot, look: number): Keeper {
     const k: Keeper = {
       guard, sense, x: p.x, y: p.y, z: this.ground(p.x, p.y), lift: guard?.gait === "fly" ? WING : 0, look, ahead: look, mood: "calm", clock: 0, heat: 0, spot: p, lost: 9,
-      round: [{ ...p, stop: true }], at: 0, pause: 1, rail: true, turns: [look], turned: 0, asleep: false, held: 0, blind: 0, eats: 0, cool: 0, stuck: 0, goes: 0, emoji: "", said: 0,
+      round: [{ ...p, stop: true }], at: 0, pause: 1, rail: true, turns: [look], turned: 0, asleep: false, held: 0, blind: 0, cool: 0, stuck: 0, goes: 0, emoji: "", said: 0,
     };
     this.keepers.push(k);
     return k;
+  }
+
+  /** The thrown wall goes up, or falls. */
+  wall(up: boolean): void {
+    for (const i of this.walled) this.grid.solid[i] = up ? 1 : 0;
+    if (!up) this.walled = [];
+    this.fields.clear();
   }
 
   /** Somebody comes in by the gate: all is as it was first. */
   enter(): void {
     const { start } = this.made;
     this.hero = { ...start, lives: this.lives, struck: 9, push: { x: 0, y: 0 }, sneaks: false, moves: false, lit: false, noise: 0, facing: Math.PI / 2, cool: 0, slow: 0, marked: 0 };
+    this.wall(false);
     // the same each time: one learns their rounds
     this.time = 0, this.darts = [], this.pebble = this.spell = null, this.trail = [], this.spent = this.alarms = this.back = 0, this.won = false;
     for (const l of this.loot) l.got = 0;
+    for (const f of this.finds) f.got = false;
+    this.held = holding();
     this.twisting = twisting(this.made.seed, this.twisting.patches);
-    for (const k of this.keepers) Object.assign(k, { x: k.round[0].x, y: k.round[0].y, clock: 0, turned: 0, z: this.ground(k.round[0].x, k.round[0].y), lift: k.guard?.gait === "fly" ? WING : 0, look: k.turns[0], ahead: k.turns[0], mood: "calm", heat: 0, lost: 9, at: 0, pause: 1, rail: true, asleep: false, held: 0, blind: 0, eats: 0, said: 0, stuck: 0, cool: 0 });
+    for (const k of this.keepers) Object.assign(k, { x: k.round[0].x, y: k.round[0].y, clock: 0, turned: 0, z: this.ground(k.round[0].x, k.round[0].y), lift: k.guard?.gait === "fly" ? WING : 0, look: k.turns[0], ahead: k.turns[0], mood: "calm", heat: 0, lost: 9, at: 0, pause: 1, rail: true, asleep: false, held: 0, blind: 0, said: 0, stuck: 0, cool: 0 });
   }
 
   // ---- what is noticed
 
   /** How fast it gets sure of the player, a second; 0: it notices nothing. */
   notices(k: Keeper): number {
+    return this.senses(k) * (this.held.coat > 0 ? 0.5 : 1);
+  }
+  private senses(k: Keeper): number {
     if (k.held > 0 || (this.grace && this.hero && this.hero.struck < this.grace)) return 0;
     const { hero } = this, { sense } = k;
     if (!hero || hero.lives <= 0 || this.back > 0) return 0;
+    // (one who coughs in the pepper notices nothing)
+    if (this.tool.id === "pepper" && this.spell && far(k, this.spell) < this.tool.radius) return 0;
     const d = far(k, hero), heard = d < hero.noise && !deaf(this, false) ? 1.3 : 0;
     // whoever bumps into it wakes it, unless it flies over
     if (d < 0.65 * this.scale && k.lift < 1) return 6;
@@ -363,9 +390,10 @@ export class Watch {
   }
   /** Caught: out before the gate, with what it took; all calm down. */
   private freed(hero: Intruder): void {
+    this.wall(false);
     Object.assign(hero, this.made.start, { push: { x: 0, y: 0 }, facing: Math.PI / 2 });
     this.trail = [], this.darts = [], this.pebble = this.spell = null, hero.slow = hero.marked = 0;
-    for (const k of this.keepers) this.set(k, "calm"), k.held = k.blind = k.eats = 0, k.heat = 0, k.lost = 9, k.stuck = 0;
+    for (const k of this.keepers) this.set(k, "calm"), k.held = k.blind = 0, k.heat = 0, k.lost = 9, k.stuck = 0;
   }
 
   // ---- one step of all
@@ -400,10 +428,10 @@ export class Watch {
   private walks(hero: Intruder, { dx, dy, sneaks, throws, moved }: Asks, dt: number): void {
     hero.struck += dt, hero.cool -= dt, hero.slow -= dt, hero.marked -= dt;
     if (this.back > 0 && (this.back -= dt) <= 0) this.freed(hero);
-    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = moved ? moved.strong : Math.min(1, Math.hypot(dx, dy)), pace = (up ? sneaks ? SNEAK : PACE : 0) * this.scale * (hero.slow > 0 ? DEEDS.slow : 1), thrown = Math.max(0, 1 - hero.struck / 0.3);
+    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = moved ? moved.strong : Math.min(1, Math.hypot(dx, dy)), pace = (up ? sneaks ? SNEAK : PACE : 0) * this.scale * (hero.slow > 0 ? DEEDS.slow : 1) * (this.held.boots > 0 ? BOOTS : 1), thrown = Math.max(0, 1 - hero.struck / 0.3);
     const to = moved ? hero : walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), hero.push.x * thrown * dt, hero.push.y * thrown * dt, SLIM * this.scale);
     hero.x = to.x, hero.y = to.y, hero.sneaks = sneaks, hero.moves = up && strong > 0.05;
-    hero.noise = hero.moves && (!sneaks || cracks(this, hero)) ? STEPS * this.scale * strong : 0;
+    hero.noise = hero.moves && this.held.felt <= 0 && (!sneaks || cracks(this, hero)) ? STEPS * this.scale * strong : 0;
     hero.lit = (this.night && litAt(this.light, hero.x, hero.y) > 0.35) || sparked(this, hero) || hero.marked > 0;
     if (strong > 0.05) hero.facing = moved ? moved.facing : Math.atan2(dy, dx);
     if (!up) return;
@@ -412,11 +440,18 @@ export class Watch {
     if (!last || far(last, hero) > 0.5) this.trail.push({ x: hero.x, y: hero.y, when: this.time });
     while (this.trail.length && this.time - this.trail[0].when > SCENT.stays) this.trail.shift();
     twist(this, dt);
+    for (const id of ["boots", "felt", "coat"] as const) this.held[id] = Math.max(0, this.held[id] - dt);
+    for (const f of this.finds) {
+      if (f.got || far(f, hero) >= 0.95 * this.scale) continue;
+      f.got = true, this.held[f.id] = FINDS[f.id].lasts;
+      if (f.id === "chance") hero.lives++;
+    }
     if (throws && hero.cool <= 0) {
       // over the walls, onto the farthest open ground before it
       let d = PEBBLE.throws * this.scale;
       const at = (n: number) => ({ x: hero.x + Math.cos(hero.facing) * n, y: hero.y + Math.sin(hero.facing) * n });
-      while (d > 1 && !open(grid, at(d).x, at(d).y)) d -= 0.25;
+      // (a grapnel only holds where one could have walked)
+      while (d > 1 && (!open(grid, at(d).x, at(d).y) || this.tool.id === "grapnel" && !this.reached(at(d)))) d -= 0.25;
       this.pebble = { from: { x: hero.x, y: hero.y }, to: at(d), z: this.ground(at(d).x, at(d).y), age: 0 }, hero.cool = this.tool.rest;
     }
     if (this.pebble) {

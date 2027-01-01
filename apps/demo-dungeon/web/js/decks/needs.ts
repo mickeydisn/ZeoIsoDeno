@@ -28,7 +28,7 @@ export function groundOf({ tiles, entrances, houses, ways, grass, out, tall, blo
 const EDGES = 2;
 /** The share of the ground left out of the picture at each side. */
 const CUT = 0.012;
-export function arenaOf({ houses, ways, grass, out, tall, blocks }: Pick<ArenaStage, "houses" | "ways" | "grass" | "out" | "tall" | "blocks">, decks: DeckId[], g: Grid): ArenaGround {
+export function arenaOf({ houses, ways, grass, out, tall, blocks, yard, doors }: Pick<ArenaStage, "houses" | "ways" | "grass" | "out" | "tall" | "blocks" | "yard" | "doors">, decks: DeckId[], g: Grid): ArenaGround {
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x, seen = houses.length ? houses.flatMap((h) => h.cells) : ways;
   // (all that is built, and the ground itself but for its last points: the yards of a dungeon have no house)
   const ground: { x: number; y: number }[] = [];
@@ -39,7 +39,7 @@ export function arenaOf({ houses, ways, grass, out, tall, blocks }: Pick<ArenaSt
   };
   const u = span((l) => l.x - l.y), v = span((l) => l.x + l.y + 1);
   const arena: ArenaGround = {
-    decks, shine: 0, blocks, ways: ways.map(at), grass: grass.map(at), out: { x: (out[0].x + out[1].x + 1) / 2, y: out[0].y + 2.5 },
+    decks, shine: 0, blocks, ...(yard && { yard: yard.map(at) }), ...(doors && { doors: doors.map((d) => d.cells.map(at)) }), ways: ways.map(at), grass: grass.map(at), out: { x: (out[0].x + out[1].x + 1) / 2, y: out[0].y + 2.5 },
     houses: houses.map(({ target, deck, roles, does, cells, top }): ArenaHouse => ({ target, deck, roles, does, cells: cells.map(at), top })),
     frame: { x: (v[0] + v[1] + u[0] + u[1]) / 4, y: (v[0] + v[1] - u[0] - u[1]) / 4, wide: (u[1] - u[0]) * Math.SQRT1_2, deep: (v[1] - v[0]) * Math.SQRT1_2, tall },
   };

@@ -3,7 +3,7 @@
 import { h } from "../../../../libs/web/dom.ts";
 import { DECKS } from "./decks/decks.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./decks/signs.ts";
-import { namesOf, saysOfWay, bitOf, MANY, THIRD } from "./meta/badges.ts";
+import { namesOf, bitOf, MANY, THIRD } from "./meta/badges.ts";
 import { type Gains, levelOf, MEDAL_NAMES, titleOf } from "./meta/progress.ts";
 import type { Goal } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
@@ -51,9 +51,9 @@ export function xpBar(from: number, to: number, tell?: (e: Event) => void, wait 
 }
 
 /** A new deck, or a better one, with what its twist is called. */
-function deckPrize({ id, tier, way, fresh }: NonNullable<Gains["deck"]>, prize: (look: string, sign: string, what: string, of: string) => HTMLElement): HTMLElement {
+function deckPrize({ id, was, tier }: NonNullable<Gains["deck"]>, prize: (look: string, sign: string, what: string, of: string) => HTMLElement): HTMLElement {
   const { name, game } = DECKS[id];
-  return prize(`deck tier${["bronze", "silver", "gold"].indexOf(tier) + 1}`, GAME_SIGNS[game].glyph, fresh ? `Nouveau deck : ${name}` : `Deck ${TIER_NAMES[tier].toLowerCase()} : ${name}`, saysOfWay(way));
+  return prize(`deck tier${["bronze", "silver", "gold"].indexOf(tier) + 1}`, GAME_SIGNS[game].glyph, was === "shut" ? `Nouveau deck : ${name}` : `Deck ${TIER_NAMES[tier].toLowerCase()} : ${name}`, "Pour toutes tes arènes");
 }
 
 /** The card, made anew for each end. */
@@ -78,9 +78,7 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
     ...(gains.deck ? [deckPrize(gains.deck, prize)] : []),
     ...gains.opened.map((p) => prize("open", "lock", p.name, "Nouveau lieu ouvert")),
-    ...(gains.hard ? [prize("open", "sword", "Difficile débloqué", "Dans tout ce jeu")] : []),
     ...gains.trophies.map(({ trophy, tier }) => prize(`tier${tier}`, trophy.glyph, trophy.name, `Trophée ${MEDAL_NAMES[tier].toLowerCase()}`)),
-    ...gains.quests.map((q) => prize("day", "check", q.says, `Défi réussi : +${q.xp} XP à prendre`)),
     ...(up ? [prize("level", "star", `Niveau ${level}`, titleOf(level))] : []),
     ...gains.outfits.map((o) => prize("open", "shirt", `Tenue ${o.name}`, "Dans ton profil")),
   ];

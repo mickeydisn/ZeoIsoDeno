@@ -63,15 +63,20 @@ const MAKERS = {
 
 /** The threads of the games apart (others/), named here for the same reason. */
 const SIDE_MAKERS: Record<SideId, () => Worker> = {
+  // (an arena grown as « Ma belle arène » grows it)
+  foundry: MAKERS.arena,
+  bigmap: MAKERS.arena,
+  rempart: MAKERS.arena,
+  foyers: MAKERS.arena,
   horde: () => new Worker(new URL("./horde/hordeWorker.ts", import.meta.url), { type: "module" }),
   metro: () => new Worker(new URL("./metro/metroWorker.ts", import.meta.url), { type: "module" }),
 };
 /** The game apart that is played: the picture of the others stands still meanwhile. */
 let apart: SideRun | null = null;
-function side(id: SideId, track: Track, arena?: ArenaSave): void {
+function side(id: SideId, track: Track, arena?: ArenaSave, third = false): void {
   stop(), ahead.drop(), view.show(null), view.runs(false);
   apart = playSide(id, {
-    track, arena, definition: definitionOf(readLocal(CONFIG).definition ?? "extra"), effects: view.effects, fine: view.fine, sound: noise.on,
+    track, arena, ...(third && { third: true as const }), definition: definitionOf(readLocal(CONFIG).definition ?? "extra"), effects: view.effects, fine: view.fine, sound: noise.on,
     tell: (e) => noise.tell(e), won: () => { if (arena && id === "horde") winSite("horde", arena); }, worker: SIDE_MAKERS[id],
     leave: () => (apart?.close(), apart = null, view.runs(true), ui.together()),
   });
@@ -105,10 +110,10 @@ function arena(save: ArenaSave): void {
   }, (why) => ui.arena?.failed(why));
 }
 /** « Les Mauvais Coups » in this arena: grown as for a night, and each time played from the same ground and seed. */
-function city(save: ArenaSave, level: Level, third: boolean): void {
+function city(save: ArenaSave, level: Level): void {
   stop();
   view.show(null);
-  view.third = third, view.night = false, view.room = before;
+  view.third = true, view.night = false, view.room = before;
   const failed = (why: string) => (stop(), ui.state("busy", `Rien n’a pu se construire : ${why}`));
   grower(save, (data) => {
     if ("blocks" in data) save.blocks = data.blocks;
@@ -117,14 +122,14 @@ function city(save: ArenaSave, level: Level, third: boolean): void {
     if (data.packed.grows!.step < data.packed.grows!.wanted) return view.then(data.packed, level);
     stop();
     save.shine = data.packed.arena!.shine;
-    const p = data.packed, make = () => new Heist(p, level, save.seed, third ? THIRD_SCALE : 1);
+    const p = data.packed, make = () => new Heist(p, level, save.seed, THIRD_SCALE);
     try {
       const first = make();
       ui.grownCity(make, first), view.then(p, level, first);
     } catch (e) {
       console.error(e), failed((e as Error).message);
     }
-  }, failed, true, third);
+  }, failed, true, true);
 }
 /** The arena that is played: grown once, then its thread is stopped; each night starts from the same ground. */
 function playArena(save: ArenaSave, track: Track): void {
@@ -191,7 +196,7 @@ const ui: Ui = new Ui(byId("ui"), {
   playArena,
   city,
   side,
-  prepare: (save) => ahead.prepare(openingOf(save, kitsAt, true, !!save.third)),
+  prepare: (save, whole = !!save.third) => ahead.prepare(openingOf(save, kitsAt, true, whole)),
   night: (c) => view.play(c),
   heist: (c) => view.play(c),
   fast: () => (view.fast = !view.fast),

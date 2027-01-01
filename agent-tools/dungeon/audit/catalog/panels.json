@@ -1,0 +1,1366 @@
+{
+ "family": "Jeux de la démo donjon",
+ "panels": [
+  {
+   "id": "menu-jouer",
+   "game": "menu",
+   "name": "Accueil : Jouer",
+   "use": "Trois étapes : gagner des decks, les garder dans « Mes belles arènes », jouer dans ses arènes. Les trophées et les autres jeux ont leur bouton.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/meta/places.ts",
+    "J/ending.ts"
+   ],
+   "how": "Première page.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "P.maybe('.topbar [aria-label=Retour]')",
+     "wait:400"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "menu-trophees",
+   "game": "menu",
+   "name": "Accueil : Trophées",
+   "use": "Badges, trophées et reliques gagnés.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/meta/progress.ts",
+    "J/meta/badges.ts"
+   ],
+   "how": "Carré à la coupe, avant « Mes belles arènes ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "P.maybe('.topbar [aria-label=Retour]')",
+     "P.nth('.to-prizes', 0)",
+     "wait:400"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "menu-chemin",
+   "game": "menu",
+   "name": "Chemin des lieux d'un jeu (Donjon)",
+   "use": "Les lieux d'un jeu dans l'ordre, la difficulté et le moment en haut.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/meta/places.ts",
+    "J/meta/badges.ts"
+   ],
+   "how": "Un jeu sur l'accueil.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('dungeon')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "menu-lieu",
+   "game": "menu",
+   "name": "Fiche d'un lieu",
+   "use": "Objectifs, difficulté, mondes et bouton pour jouer.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/meta/worlds.ts",
+    "J/meta/badges.ts"
+   ],
+   "how": "Un lieu sur le chemin.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('dungeon')",
+     "wait:900",
+     "P.click('.app .card')",
+     "wait:900"
+    ],
+    "sel": ".app .veil .sheet"
+   }
+  },
+  {
+   "id": "menu-reglages",
+   "game": "menu",
+   "name": "Réglages",
+   "use": "Image, son, effets et ce qui est ouvert.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css"
+   ],
+   "how": "Roue dentée en haut à droite de l'accueil.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "P.maybe('.app .topbar [aria-label=Retour]')",
+     "P.click('.app .topbar [aria-label=Réglages]')",
+     "wait:700"
+    ],
+    "sel": ".app .veil .sheet"
+   }
+  },
+  {
+   "id": "menu-profil",
+   "game": "menu",
+   "name": "Profil du joueur",
+   "use": "Niveau, titre et tenues gagnées.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/meta/progress.ts"
+   ],
+   "how": "Le niveau en haut à gauche de l'accueil.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "P.maybe('.app .topbar [aria-label=Retour]')",
+     "P.click('.app .topbar .me')",
+     "wait:700"
+    ],
+    "sel": ".app .veil .sheet"
+   }
+  },
+  {
+   "id": "menu-documentation",
+   "game": "menu",
+   "name": "Documentation",
+   "use": "L'album de ce que portent les bâtiments : par deck, par famille, dans tes arènes.",
+   "files": [
+    "J/docs/page.ts",
+    "J/docs/album.ts",
+    "J/docs/book.ts",
+    "J/items/items.ts",
+    "J/items/links.ts",
+    "S/docs.css"
+   ],
+   "how": "Bande « Documentation », sous « Mes decks » dans « Mes belles arènes ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('docs')",
+     "wait:900"
+    ],
+    "sel": ".app",
+    "tabs": ".app .alb-tab"
+   }
+  },
+  {
+   "id": "menu-deck",
+   "game": "menu",
+   "name": "Fiche d'un deck",
+   "use": "Les bâtiments d'un deck et ce que chacun porte.",
+   "files": [
+    "J/docs/page.ts",
+    "J/docs/album.ts",
+    "J/docs/book.ts",
+    "J/items/items.ts",
+    "J/items/links.ts",
+    "S/docs.css"
+   ],
+   "how": "Un deck dans la Documentation.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "import('/demo-dungeon/js/decks/decks.ts').then((k) => trial.ui.app.toDocs(Object.keys(k.DECKS)[0]))",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "menu-mes-arenes",
+   "game": "arena",
+   "name": "Mes belles arènes",
+   "use": "Les arènes du joueur : en bâtir, les rejouer.",
+   "files": [
+    "J/decks/choose.ts",
+    "J/decks/mine.ts",
+    "J/meta/arenas.ts",
+    "S/arena.css"
+   ],
+   "how": "Accueil, étape 2 : « Mes belles arènes ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "Promise.all([import('/demo-dungeon/js/decks/daily.ts'), import('/demo-dungeon/js/decks/decks.ts')]).then(([d, k]) => trial.ui.app.arenas.played(d.surpriseOf(7, Object.keys(k.DECKS), 'normal')))",
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('mine')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "arena-choix",
+   "game": "arena",
+   "name": "La Grande Arène : choix de l'arène",
+   "use": "Une arène surprise ou une des siennes.",
+   "files": [
+    "J/decks/choose.ts",
+    "J/decks/mine.ts",
+    "J/meta/arenas.ts",
+    "S/arena.css"
+   ],
+   "how": "Accueil, étape 3 : La Grande Arène.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "Promise.all([import('/demo-dungeon/js/decks/daily.ts'), import('/demo-dungeon/js/decks/decks.ts')]).then(([d, k]) => trial.ui.app.arenas.played(d.surpriseOf(7, Object.keys(k.DECKS), 'normal')))",
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('arena')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "arena-fiche",
+   "game": "arena",
+   "name": "Fiche d'une arène",
+   "use": "Ses decks, le monde, la difficulté.",
+   "files": [
+    "J/meta/app.ts",
+    "S/app.css",
+    "J/decks/choose.ts",
+    "J/decks/mine.ts"
+   ],
+   "how": "Une arène dans la liste.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "Promise.all([import('/demo-dungeon/js/decks/daily.ts'), import('/demo-dungeon/js/decks/decks.ts')]).then(([d, k]) => trial.ui.app.arenas.played(d.surpriseOf(7, Object.keys(k.DECKS), 'normal')))",
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('arena')",
+     "wait:900",
+     "trial.ui.app.night(trial.ui.app.arenas.list()[0])",
+     "wait:900"
+    ],
+    "sel": ".app .veil .sheet"
+   }
+  },
+  {
+   "id": "city-page",
+   "game": "city",
+   "name": "Les Mauvais Coups : page du jeu",
+   "use": "Les arènes à cambrioler et la façon de jouer.",
+   "files": [
+    "J/meta/app.ts",
+    "J/decks/choose.ts",
+    "S/city.css"
+   ],
+   "how": "Accueil, étape 3 « Joue dans tes arènes » : Les Mauvais Coups.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('city')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "horde-page",
+   "game": "horde",
+   "name": "Sept âges, une nuit : page du jeu",
+   "use": "Les arènes pour la nuit et la façon de jouer.",
+   "files": [
+    "J/meta/app.ts",
+    "J/horde/about.ts"
+   ],
+   "how": "Accueil, étape 3 : Sept âges, une nuit.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('horde')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "foundry-page",
+   "game": "foundry",
+   "name": "La Fonderie : page du jeu",
+   "use": "Mes usines, les arènes et la façon de jouer.",
+   "files": [
+    "J/meta/app.ts",
+    "J/foundry/about.ts",
+    "J/foundry/score.ts"
+   ],
+   "how": "Accueil, étape 3 : La Fonderie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.show('foundry')",
+     "wait:900"
+    ],
+    "sel": ".app"
+   }
+  },
+  {
+   "id": "metro-niveaux",
+   "game": "metro",
+   "name": "Dernier métro : choix du niveau",
+   "use": "La façon de jouer et les quatre niveaux avec leur record.",
+   "files": [
+    "J/meta/app.ts",
+    "J/metro/about.ts"
+   ],
+   "how": "Accueil : Dernier métro, le jeu à part.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "trial.ui.app.show(null)",
+     "wait:700",
+     "P.maybe('.app .bonus.others')",
+     "P.click('.app .game.metro')",
+     "wait:700"
+    ],
+    "sel": ".app .veil .sheet"
+   }
+  },
+  {
+   "id": "dungeon-jeu",
+   "game": "dungeon",
+   "name": "Donjon : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/beasts/names.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:foundry",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "dungeon-pause",
+   "game": "dungeon",
+   "name": "Donjon : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/beasts/names.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:foundry",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "dungeon-fin",
+   "game": "dungeon",
+   "name": "Donjon : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/beasts/names.ts"
+   ],
+   "how": "Boss battu ou joueur tombé.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:foundry",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.herd.arena.won = true",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "mission-jeu",
+   "game": "mission",
+   "name": "Mission : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/stealth/watchers.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:reed_fishers",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "mission-pause",
+   "game": "mission",
+   "name": "Mission : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/stealth/watchers.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:reed_fishers",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "mission-fin",
+   "game": "mission",
+   "name": "Mission : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/stealth/watchers.ts"
+   ],
+   "how": "Tout pris puis sortie, ou capture.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:reed_fishers",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.patrol.watch.won = true",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "fire-jeu",
+   "game": "fire",
+   "name": "Panique incendie : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/fire/gifts.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:fire2",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "fire-pause",
+   "game": "fire",
+   "name": "Panique incendie : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/fire/gifts.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:fire2",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "fire-fin",
+   "game": "fire",
+   "name": "Panique incendie : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/fire/gifts.ts"
+   ],
+   "how": "Feu éteint ou quartier perdu.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:fire2",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.brigade.blaze.dead = 'burnt'",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "haul-jeu",
+   "game": "haul",
+   "name": "Livraison chrono : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/haul/panel.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:haul2",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "haul-pause",
+   "game": "haul",
+   "name": "Livraison chrono : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/haul/panel.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:haul2",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "haul-fin",
+   "game": "haul",
+   "name": "Livraison chrono : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/haul/panel.ts"
+   ],
+   "how": "Tout livré ou temps écoulé.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:haul2",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.freight.round.lost = true",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "feast-jeu",
+   "game": "feast",
+   "name": "La grande fête : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/feast/panel.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:feast1",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "feast-pause",
+   "game": "feast",
+   "name": "La grande fête : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/feast/panel.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:feast1",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "feast-fin",
+   "game": "feast",
+   "name": "La grande fête : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/feast/panel.ts"
+   ],
+   "how": "Quartier à la fête ou jour levé.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "place:feast1",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.carnival.parade.lost = true",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "city-jeu",
+   "game": "city",
+   "name": "Les Mauvais Coups : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/city/panel.ts",
+    "S/city.css",
+    "J/city/ending.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "city",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "city-pause",
+   "game": "city",
+   "name": "Les Mauvais Coups : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/city/panel.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "city",
+    "do": [
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "city-fin",
+   "game": "city",
+   "name": "Les Mauvais Coups : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/city/ending.ts"
+   ],
+   "how": "Grand Coup réussi ou arrestations.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "city",
+    "do": [
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.view.city.heist.over = 'lost'",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "grand-objectifs",
+   "game": "grand",
+   "name": "La Grande Arène : objectifs avant la nuit",
+   "use": "Les buts de la nuit, lus avant de commencer.",
+   "files": [
+    "J/grand/panel.ts",
+    "J/grand/goals.ts",
+    "S/grand.css"
+   ],
+   "how": "Après « C’est parti ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "grand",
+    "do": [],
+    "sel": ".grand-hud .intro"
+   }
+  },
+  {
+   "id": "grand-jeu",
+   "game": "grand",
+   "name": "La Grande Arène : écran de jeu",
+   "use": "Ce qui reste affiché pendant la partie.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/grand/panel.ts",
+    "S/grand.css",
+    "J/grand/ending.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "grand",
+    "do": [
+     "P.maybe('.grand-hud .intro button.go')",
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:900"
+    ],
+    "sel": ".world"
+   }
+  },
+  {
+   "id": "grand-pause",
+   "game": "grand",
+   "name": "La Grande Arène : pause",
+   "use": "Ce qui reste à faire, reprendre, recommencer ou quitter.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/grand/panel.ts"
+   ],
+   "how": "Bouton pause en haut.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "grand",
+    "do": [
+     "P.maybe('.grand-hud .intro button.go')",
+     "wait:500",
+     "P.click('.world [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".world .veil:not(.end) .sheet"
+   }
+  },
+  {
+   "id": "grand-fin",
+   "game": "grand",
+   "name": "La Grande Arène : fin de partie",
+   "use": "Le résultat et ce qu'il rapporte.",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/ending.ts",
+    "J/grand/ending.ts"
+   ],
+   "how": "Aube atteinte ou nuit perdue.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "grand",
+    "do": [
+     "P.maybe('.grand-hud .intro button.go')",
+     "wait:500",
+     "P.maybe('.world .veil:not(.end) button.main')",
+     "wait:400",
+     "trial.ui.great.contest.over = 'lost'",
+     "until:!!document.querySelector('.world .veil.end:not([hidden])')",
+     "wait:3500"
+    ],
+    "sel": ".world .veil.end > *"
+   }
+  },
+  {
+   "id": "ready",
+   "game": "dungeon",
+   "name": "Donjon : avant d'entrer",
+   "use": "Comment jouer et le bouton « C’est parti ».",
+   "files": [
+    "J/ui.ts",
+    "S/demo.css",
+    "J/howto.ts"
+   ],
+   "how": "Quand le lieu est construit.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "ready:foundry",
+    "do": [],
+    "sel": ".world .ready"
+   }
+  },
+  {
+   "id": "horde-depart",
+   "game": "horde",
+   "name": "Sept âges : départ",
+   "use": "Comment jouer et « C’est parti ».",
+   "files": [
+    "J/horde/hud.ts",
+    "J/horde/mod.ts",
+    "S/horde.css"
+   ],
+   "how": "Quand la ville est prête.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "horde",
+    "do": [],
+    "sel": ".side.horde"
+   }
+  },
+  {
+   "id": "horde-jeu",
+   "game": "horde",
+   "name": "Sept âges : écran de jeu",
+   "use": "Cœur, vie, niveau, bonus et boutons.",
+   "files": [
+    "J/horde/hud.ts",
+    "J/horde/mod.ts",
+    "S/horde.css"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "horde",
+    "do": [
+     "horde.play()",
+     "horde.pause(false)",
+     "wait:2500"
+    ],
+    "sel": ".side.horde"
+   }
+  },
+  {
+   "id": "horde-pause",
+   "game": "horde",
+   "name": "Sept âges : pause",
+   "use": "Reprendre, recommencer ou quitter.",
+   "files": [
+    "J/horde/hud.ts",
+    "J/horde/mod.ts",
+    "S/horde.css"
+   ],
+   "how": "Bouton pause.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "horde",
+    "do": [
+     "horde.play()",
+     "wait:500",
+     "horde.pause(true)",
+     "wait:900"
+    ],
+    "sel": ".side.horde > .over > *"
+   }
+  },
+  {
+   "id": "horde-fin",
+   "game": "horde",
+   "name": "Sept âges : fin de partie",
+   "use": "Le résultat de la nuit.",
+   "files": [
+    "J/horde/hud.ts",
+    "J/horde/mod.ts",
+    "S/horde.css"
+   ],
+   "how": "Cœur détruit ou sept âges passés.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "horde",
+    "do": [
+     "horde.play()",
+     "horde.pause(false)",
+     "wait:500",
+     "horde.night.over = 'lost'",
+     "until:!!document.querySelector('.side.horde > .over:not([hidden])')",
+     "wait:3000"
+    ],
+    "sel": ".side.horde > .over > *"
+   }
+  },
+  {
+   "id": "metro-depart",
+   "game": "metro",
+   "name": "Dernier métro : départ",
+   "use": "La ligne du jour ou la course libre.",
+   "files": [
+    "J/metro/hud.ts",
+    "J/metro/mod.ts",
+    "S/metro.css"
+   ],
+   "how": "À l'ouverture du jeu.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "metro",
+    "do": [],
+    "sel": ".side.metro .veil > *"
+   }
+  },
+  {
+   "id": "metro-jeu",
+   "game": "metro",
+   "name": "Dernier métro : écran de jeu",
+   "use": "Points, distance, jauge et consignes.",
+   "files": [
+    "J/metro/hud.ts",
+    "J/metro/mod.ts",
+    "S/metro.css"
+   ],
+   "how": "En courant.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "metro",
+    "do": [
+     "P.maybe('.side.metro .veil .acts button.main')",
+     "wait:3000"
+    ],
+    "sel": ".side.metro"
+   }
+  },
+  {
+   "id": "metro-pause",
+   "game": "metro",
+   "name": "Dernier métro : pause",
+   "use": "Reprendre, recommencer ou retourner au menu.",
+   "files": [
+    "J/metro/hud.ts",
+    "J/metro/mod.ts",
+    "S/metro.css"
+   ],
+   "how": "Bouton pause.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "metro",
+    "do": [
+     "P.maybe('.side.metro .veil .acts button.main')",
+     "wait:1500",
+     "P.click('.side.metro [aria-label=Pause]')",
+     "wait:900"
+    ],
+    "sel": ".side.metro .veil > *"
+   }
+  },
+  {
+   "id": "metro-fin",
+   "game": "metro",
+   "name": "Dernier métro : fin de course",
+   "use": "Points, distance et record.",
+   "files": [
+    "J/metro/hud.ts",
+    "J/metro/mod.ts",
+    "S/metro.css"
+   ],
+   "how": "Au choc.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "metro",
+    "do": [
+     "P.maybe('.side.metro .veil .acts button.main')",
+     "wait:1500",
+     "metro.run.over = true, metro.run.events.push({ what: 'end', of: null })",
+     "until:metro.state === 'over'",
+     "wait:1500"
+    ],
+    "sel": ".side.metro .veil > *"
+   }
+  },
+  {
+   "id": "foundry-depart",
+   "game": "foundry",
+   "name": "La Fonderie : départ",
+   "use": "Comment jouer et « C’est parti ».",
+   "files": [
+    "J/foundry/mod.ts",
+    "J/foundry/start.ts",
+    "S/foundry.css"
+   ],
+   "how": "Quand le terrain est prêt.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "foundry",
+    "do": [],
+    "sel": ".side.foundry"
+   }
+  },
+  {
+   "id": "foundry-jeu",
+   "game": "foundry",
+   "name": "La Fonderie : écran de jeu",
+   "use": "Argent, boutons, panneau des pièces et commandes.",
+   "files": [
+    "J/foundry/mod.ts",
+    "J/foundry/start.ts",
+    "J/foundry/panel.ts",
+    "S/foundry.css",
+    "J/foundry/cross.ts",
+    "J/foundry/picks.ts"
+   ],
+   "how": "En cours de partie.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "foundry",
+    "do": [
+     "P.maybe('.side.foundry .ready button.go')",
+     "wait:2500"
+    ],
+    "sel": ".side.foundry"
+   }
+  },
+  {
+   "id": "foundry-pause",
+   "game": "foundry",
+   "name": "La Fonderie : pause",
+   "use": "Score, continuer, vues, vitesse et quitter.",
+   "files": [
+    "J/foundry/mod.ts",
+    "J/foundry/start.ts",
+    "S/foundry.css"
+   ],
+   "how": "Bouton menu en haut à droite.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "foundry",
+    "do": [
+     "P.maybe('.side.foundry .ready button.go')",
+     "wait:500",
+     "P.click('.side.foundry [aria-label=\"Menu et pause\"]')",
+     "wait:900"
+    ],
+    "sel": ".side.foundry .over > *"
+   }
+  },
+  {
+   "id": "foundry-fin",
+   "game": "foundry",
+   "name": "La Fonderie : carte terminée",
+   "use": "Score et choix d'améliorer ou de quitter.",
+   "files": [
+    "J/foundry/mod.ts",
+    "J/foundry/start.ts",
+    "S/foundry.css"
+   ],
+   "how": "Toutes les commandes servies.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "foundry",
+    "do": [
+     "P.maybe('.side.foundry .ready button.go')",
+     "wait:500",
+     "P.maybe('.side.foundry .over .acts button.main')",
+     "foundry.plant.orders.forEach((o) => o.state = 'done')",
+     "until:!!document.querySelector('.side.foundry .over:not([hidden]) .fscore')",
+     "wait:900"
+    ],
+    "sel": ".side.foundry .over > *"
+   }
+  },
+  {
+   "id": "bigmap-carte",
+   "game": "bigmap",
+   "name": "La Grande Carte",
+   "use": "La carte des secteurs et son bilan.",
+   "files": [
+    "J/bigmap/mod.ts",
+    "J/bigmap/words.ts",
+    "J/linked/core.ts",
+    "S/bigmap.css"
+   ],
+   "how": "Accueil, « Autres jeux », La Grande Carte.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('bigmap', 'normal')",
+     "wait:900"
+    ],
+    "sel": ".side.bigmap"
+   }
+  },
+  {
+   "id": "bigmap-secteur",
+   "game": "bigmap",
+   "name": "La Grande Carte : un secteur",
+   "use": "Le rôle et les cartes d'un secteur.",
+   "files": [
+    "J/bigmap/mod.ts",
+    "J/bigmap/words.ts",
+    "J/linked/core.ts",
+    "S/bigmap.css"
+   ],
+   "how": "Un « + » de la carte.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('bigmap', 'normal')",
+     "wait:900",
+     "document.querySelector('.bm-map g.hex.free').dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+     "wait:600"
+    ],
+    "sel": ".side.bigmap"
+   }
+  },
+  {
+   "id": "rempart-debut",
+   "game": "rempart",
+   "name": "Le Rempart : avant de jouer",
+   "use": "Ce que le lieu récolte et la façon de jouer.",
+   "files": [
+    "J/rempart/hud.ts",
+    "J/rempart/mod.ts",
+    "J/linked/core.ts",
+    "S/rempart.css"
+   ],
+   "how": "Accueil, « Autres jeux », Le Rempart.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('rempart', 'normal')",
+     "until:window.rempart && window.rempart.rules",
+     "wait:900"
+    ],
+    "sel": ".side.rempart"
+   }
+  },
+  {
+   "id": "rempart-jeu",
+   "game": "rempart",
+   "name": "Le Rempart : les outils",
+   "use": "Vie, récolte, vague, tourelles et voies.",
+   "files": [
+    "J/rempart/hud.ts",
+    "J/rempart/mod.ts",
+    "J/linked/core.ts",
+    "S/rempart.css"
+   ],
+   "how": "« Jouer ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('rempart', 'normal')",
+     "until:window.rempart && window.rempart.rules",
+     "wait:900",
+     "P.click('.rcard .rgo')",
+     "wait:900"
+    ],
+    "sel": ".side.rempart"
+   }
+  },
+  {
+   "id": "foyers-debut",
+   "game": "foyers",
+   "name": "Les Foyers : avant de jouer",
+   "use": "Ce que le quartier prend et rend, et la façon de jouer.",
+   "files": [
+    "J/foyers/panel.ts",
+    "J/foyers/mod.ts",
+    "J/linked/core.ts",
+    "S/foyers.css"
+   ],
+   "how": "Accueil, « Autres jeux », Les Foyers.",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('foyers', 'normal')",
+     "until:window.foyers",
+     "wait:900"
+    ],
+    "sel": ".side.foyers"
+   }
+  },
+  {
+   "id": "foyers-jeu",
+   "game": "foyers",
+   "name": "Les Foyers : les outils",
+   "use": "Bâtiments servis, figures et voie.",
+   "files": [
+    "J/foyers/panel.ts",
+    "J/foyers/mod.ts",
+    "J/linked/core.ts",
+    "S/foyers.css"
+   ],
+   "how": "« C’est parti ».",
+   "age": "",
+   "covers": [],
+   "shot": {
+    "save": "menu",
+    "do": [
+     "P.maybe('.sheet [aria-label=Fermer]')",
+     "localStorage.removeItem('demo-dungeon:linked')",
+     "trial.ui.app.show(null)",
+     "trial.ui.app.act.side('foyers', 'normal')",
+     "until:window.foyers",
+     "wait:900",
+     "P.click('.fy-card .fy-go')",
+     "wait:900"
+    ],
+    "sel": ".side.foyers"
+   }
+  }
+ ]
+}

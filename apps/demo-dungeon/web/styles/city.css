@@ -127,6 +127,7 @@
 .city-hud .blow .tool + small { font-size: 12px; }
 .city-act.busy-ring { background: conic-gradient(#ffe14d var(--done), var(--panel) 0); }
 .city-hud .blow.city-dash { bottom: calc(var(--bottom) + 130px); right: calc(var(--right) + 14px); width: 82px; height: 82px; min-width: 0; min-height: 0; padding: 0; background: conic-gradient(#4aa8ff var(--done), #2a2834 0); }
+@media (orientation: portrait) { .city-hud .blow.city-dash { bottom: calc(var(--bottom) + 115px); width: 76px; height: 76px; } }
 .city-dash::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--panel); }
 .city-dash > * { position: relative; }
 .city-dash.spent .tool { opacity: .35; }
@@ -167,7 +168,9 @@
 .city-choice button b { display: block; font-size: 18px; }
 .city-choice button small { display: block; font-size: 13px; color: #e6e2f2; }
 
-.world[data-kind="city"] .hint { top: calc(var(--top) + 154px); bottom: auto; }
+.world[data-kind="city"] .hint { top: calc(var(--top) + 128px); bottom: auto; }
+@media (orientation: landscape) and (min-height: 481px) { .world[data-kind="city"] .hint { top: calc(var(--top) + 96px); } }
+@media (orientation: landscape) and (max-height: 480px) { .world[data-kind="city"] .hint { top: auto; bottom: var(--bottom); } }
 @media (orientation: landscape) {
   .city-hud .body { top: calc(var(--top) + 98px); }
   .city-hud .blow.city-dash { bottom: calc(var(--bottom) + 112px); }
@@ -180,3 +183,5 @@
   .city-jobs { display: grid; grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .city-bank.open, .city-choice { animation: none; } }
+/* the things of the games, as everywhere (items.css) */
+.city-choice .thanks { color: #ffd23c; }

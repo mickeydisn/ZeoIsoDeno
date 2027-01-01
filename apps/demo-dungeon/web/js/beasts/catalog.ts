@@ -11,8 +11,8 @@ import type { Twist, TwistId } from "./twists.ts";
 
 /** How strong it is, and how it comes: hunters are light, three together; a brute and a caster go in pairs. */
 export type Role = "hunter" | "brute" | "caster" | "boss";
-/** A camp to clear, an altar to hold, an elite to bring down, a light to run after. */
-export type SealKind = "camp" | "altar" | "elite" | "run";
+/** A camp to clear, an altar to hold, an elite to bring down, a light to run after, braziers to light with charged blows, a load to carry. */
+export type SealKind = "camp" | "altar" | "elite" | "run" | "torches" | "load";
 /** How it goes about the player between two moves: in a ring, straight at it, from afar, in the air. */
 export type Stance = "pack" | "stalk" | "keep" | "hover";
 export interface Kind {
@@ -108,7 +108,7 @@ export const FOLK: Record<DungeonId, Folk> = {
     brute: kind("Broken Angel", "stalk", 3.2, "spin=Attack horizontal", "👼 💔"),
     caster: kind("Marsh Monk", "keep", 3.8, "heal=Cast, bolt=Throw", "🙏 🐙"),
     boss: kind("Rose Gargoyle", "stalk", 3.2, "jump=Plunge, storm=Cast, sweep=Sweep | jump=Plunge, spiral=Cast, star=Smash", "🌹 🦇 🗿"),
-    colors: ["#5a6fc8", "#ff9ad0"], name: "La Gargouille à la rose", arms: ["chain", "lance"], harm: 0.8, seals: ["camp", "altar", "camp"],
+    colors: ["#5a6fc8", "#ff9ad0"], name: "La Gargouille à la rose", arms: ["chain", "lance"], harm: 0.8, seals: ["camp", "altar", "torches"],
     blade: { name: "Hallebarde", says: "Tu frappes loin, droit devant toi.", long: 0.46, lands: 0.17, reach: 2.8, harm: 12.2, shape: { wide: 0.9 }, pose: "Jab", stick: 2 },
     ward: { id: "blessing", name: "Bénédiction", says: "Une partie de la vie perdue te revient peu à peu." },
     forms: { lance: { name: "Lance de procession", says: "Elle repousse les monstres.", pushes: 1.2 } },
@@ -120,7 +120,7 @@ export const FOLK: Record<DungeonId, Folk> = {
     brute: kind("Slag Golem", "stalk", 2.6, "slam=Smash, quake=Mine", "🪨 🌋", { life: 1.3, trail: true }),
     caster: kind("Kiln Imp", "keep", 4.2, "mortar=Throw", "😏 🧨"),
     boss: kind("Forge Colossus", "stalk", 2.8, "slam=Smash, star=Mine, mortar=Launch | rain=Launch, star=Mine, charge=Attack horizontal, slam=Smash", "🔨 ♨️ 💨", { trail: true }),
-    colors: ["#5a3a34", "#ff8a2e"], name: "Le Colosse de la forge", arms: ["bomb", "hammer"], harm: 1.12, seals: ["elite", "run", "camp"],
+    colors: ["#5a3a34", "#ff8a2e"], name: "Le Colosse de la forge", arms: ["bomb", "hammer"], harm: 1.12, seals: ["elite", "run", "torches"],
     blade: { name: "Tisonnier rouge", says: "Ce que tu frappes brûle encore un peu.", long: 0.4, lands: 0.14, reach: 1.7, harm: 9, shape: { open: 2.4 }, pose: "Attack horizontal", stick: 1, burns: 1.6 },
     ward: { id: "spikes", name: "Plaque à pointes", says: "Qui te frappe de près se blesse." },
     forms: { hammer: { name: "Masse ardente", says: "Elle laisse des braises qui brûlent les monstres.", harm: 18, embers: 2 } },
@@ -132,9 +132,9 @@ export const FOLK: Record<DungeonId, Folk> = {
     brute: kind("Reactor Husk", "stalk", 2.8, "pull=Attack vertical, slam=Smash", "☢️ 💎"),
     caster: kind("Isotope Jelly", "keep", 3.4, "mines=Cast, bolt=Throw", "💡 🧪"),
     boss: kind("Core Crawler", "stalk", 3.6, "dash=Sweep, mines=Launch, bolt=Throw | beam=Aim, blink=Sweep, mines=Launch, dash=Sweep", "🕷️ ☢️ 🪫"),
-    colors: ["#3f8f5a", "#9dff6a"], name: "Le Rampant du réacteur", arms: ["chain", "boomerang"], harm: 0.9, seals: ["altar", "run", "camp"],
+    colors: ["#3f8f5a", "#9dff6a"], name: "Le Rampant du réacteur", arms: ["chain", "boomerang"], harm: 0.9, seals: ["load", "run", "camp"],
     blade: { name: "Matraque électrique", says: "Le courant saute sur un voisin.", long: 0.38, lands: 0.13, reach: 1.7, harm: 9.2, shape: { open: 2.4 }, pose: "Attack horizontal", stick: 1, jumps: 0.4 },
-    ward: { id: "field", name: "Champ de force", says: "Les trois prochains coups ne te touchent pas." },
+    ward: { id: "field", name: "Cœur", says: "Les trois prochains coups ne te touchent pas." },
     forms: {
       chain: { name: "Chaîne d’arcs", says: "Elle touche plus de monstres, moins fort.", harm: 7.6, shape: { links: 5 } },
       boomerang: { name: "Boomerang à décharge", says: "Il sonne les monstres.", harm: 8, stuns: 0.6 },
@@ -147,7 +147,7 @@ export const FOLK: Record<DungeonId, Folk> = {
     brute: kind("Lost Cosmonaut", "stalk", 3, "jump=Bat swing, slam=Smash", "🧑‍🚀 😵"),
     caster: kind("Orbital Sentinel", "keep", 3, "snipe=Aim", "🛰️ 🎯"),
     boss: kind("Star Eater", "stalk", 3, "pull=Cast, spiral=Smash, sweep=Sweep | eclipse=Plunge, pull=Cast, rain=Smash, blink=Sweep", "🌌 ☄️ 🌑"),
-    colors: ["#5b4fa8", "#8ae6ff"], name: "Le Dévoreur d’étoiles", arms: ["frost", "fan"], harm: 1.1, seals: ["run", "camp", "altar", "elite"],
+    colors: ["#5b4fa8", "#8ae6ff"], name: "Le Dévoreur d’étoiles", arms: ["frost", "fan"], harm: 1.1, seals: ["load", "torches", "altar", "elite"],
     blade: { name: "Lame de lumière", says: "Tu frappes de loin et tu renvoies les tirs.", long: 0.44, lands: 0.14, reach: 2.3, harm: 11.5, shape: { open: 2.4 }, pose: "Attack horizontal", stick: 1, parries: true },
     ward: { id: "mirror", name: "Miroir", says: "Les tirs repartent sur celui qui les a lancés." },
     forms: { fan: { name: "Éventail solaire", says: "Plus de lames, plus larges, plus légères.", harm: 3.6, shape: { throws: 7, speed: 14, fan: 1.5 } } },

@@ -28,6 +28,8 @@ export const JET = { reach: 4.6, open: 0.42, force: 0.75, lasts: 12, fills: 1.5 
 export const SPEED = 4.2 * 1.7, TURNS = 16;
 /** Seconds before what is on fire bursts, tiles it takes with it. The rocket: the whole quarter. */
 export const BURST = { fuse: 11, reach: 2.9, rocket: 24, barrel: 7 };
+/** After a burst: the embers of a dome and how far past the blast; how far the steam of a boiler throws; the burning puddle of oil. */
+export const DOME = { embers: 6, far: 5 }, STEAM = { beyond: 2, steps: 10, step: 0.35 }, OIL = { share: 0.6, most: 6 };
 /** The great wave: tiles it runs, seconds it takes, flames put out by hand to have it. */
 export const WAVE = { reach: 7, takes: 0.7, needs: 18 };
 /** Seconds between two flames of one row. */

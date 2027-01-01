@@ -13,6 +13,8 @@ import { Lines } from "./lines.ts";
 import type { Spell } from "./tools.ts";
 import { active, ALARM, EVERY, RADAR, SPARKS } from "./twists.ts";
 import { type Keeper, SAFE, type Watch } from "./watch.ts";
+import { FINDS } from "../shared/finds.ts";
+import { raise, SIGNS } from "../shared/signs.ts";
 
 /** Radians between two rays; the corners there may be. */
 const RAYS = 0.02, MOST = 12000;
@@ -181,6 +183,12 @@ export class Patrol {
       if (l.got > 0) ring(l.x, l.y, l.z, 0.85, 24, 0.16, pale, l.got);
       if (l !== to) this.guide?.sign({ look: "mission", x: l.x, y: l.y, z: l.z }, time);
     }
+    for (const f of w.finds) {
+      if (f.got) continue;
+      const c = this.color(SIGNS[FINDS[f.id].name].color);
+      raise(SIGNS[FINDS[f.id].name], f.x, f.y, f.z, time, (x, y, z, size, turn) => light.add(x, y, z, size, size, c, turn));
+      ring(f.x, f.y, f.z, 0.55, 10, 0.1, c, 1, -time);
+    }
     for (const d of w.darts) {
       solid.add(d.x, d.y, d.h, 0.2, 0.2, dark, d.age * 9), light.add(d.x, d.y, d.h, 0.3, 0.3, this.color(d.net ? "#d8d2c0" : RED), -d.age * 9);
       if (d.net) ring(d.x, d.y, d.h - 0.09, 0.35, 8, 0.08, pale, 1, d.age * 9);
@@ -209,15 +217,30 @@ export class Patrol {
   /** What a tool left on the ground: how far it works, and in cubes what it is. */
   private spell(w: Watch, s: Spell, ring: (x: number, y: number, z: number, r: number, n: number, size: number, c: THREE.Color, share?: number, spin?: number) => void): void {
     const { solid, light } = this, { time } = w, { id, radius, lasts } = w.tool, z = w.ground(s.x, s.y);
-    const c = this.color({ pebble: "#eaf6ff", cracker: "#ff9a3c", honey: "#ffb52e", net: "#d8d2c0", sand: "#e0bc78", smoke: "#8d94a3", jammer: "#4fc8ff", decoy: "#ffe14d" }[id]);
+    const c = this.color({ pebble: "#eaf6ff", net: "#d8d2c0", smoke: "#8d94a3", jammer: "#4fc8ff", decoy: "#ffe14d", grapnel: "#c9ced9", pepper: "#ff4a2a", wall: "#b8a4ff" }[id]);
+    // the wall it blew up, which sinks at the end
+    if (id === "wall") {
+      const up = Math.min(1, s.left, (lasts - s.left) * 5);
+      for (const i of w.walled) {
+        const p = middle(w.grid, i), h = w.ground(p.x, p.y);
+        for (const n of [0, 1]) solid.add(p.x, p.y, h + (0.3 + n * 0.55) * up, 0.92 - n * 0.14, 0.55 * up, c, 0);
+      }
+      return;
+    }
+    // the line, from the player to the hook
+    if (id === "grapnel") {
+      const { hero } = w;
+      solid.add(s.x, s.y, z + 0.5, 0.24, 0.24, c, time * 9);
+      if (hero) for (let i = 1; i < 12; i++) light.add(hero.x + (s.x - hero.x) * i / 12, hero.y + (s.y - hero.y) * i / 12, w.ground(hero.x, hero.y) + 0.8 - 0.3 * i / 12, 0.08, 0.08, c, 0);
+      return;
+    }
     // (the ring empties as it wears off)
     ring(s.x, s.y, z, id === "decoy" ? 0.6 : radius, id === "decoy" ? 14 : 44, 0.12, c, s.left / lasts, time * 0.4);
-    if (id === "honey") solid.add(s.x, s.y, z + 0.2, 0.4, 0.4, c), solid.add(s.x, s.y, z + 0.45, 0.3, 0.1, this.color("#6b4a30"));
     if (id === "jammer") solid.add(s.x, s.y, z + 0.18, 0.3, 0.36, this.color("#3a3f4a"), time * 3), light.add(s.x, s.y, z + 0.45, 0.14, 0.14, c, time * 5);
     if (id === "decoy") solid.add(s.x, s.y, z + 0.45, 0.4, 0.9, c, s.way), solid.add(s.x, s.y, z + 1.1, 0.34, 0.34, c, s.way);
-    if (id === "smoke" || id === "sand") for (let i = 0; i < (id === "smoke" ? 70 : 30); i++) {
-      const a = i * 2.4 + time * (id === "smoke" ? 0.3 : 1.5), r = Math.sqrt((i % 23) / 23) * radius, h = id === "smoke" ? 0.2 + (i % 5) * 0.32 : 0.1 + (i % 3) * 0.15;
-      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, z + h, id === "smoke" ? 0.5 : 0.1, id === "smoke" ? 0.4 : 0.1, c, a);
+    if (id === "smoke" || id === "pepper") for (let i = 0; i < 70; i++) {
+      const a = i * 2.4 + time * 0.3, r = Math.sqrt((i % 23) / 23) * radius, h = 0.2 + (i % 5) * 0.32;
+      light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, z + h, id === "smoke" ? 0.5 : 0.14, id === "smoke" ? 0.4 : 0.14, c, a);
     }
   }
   /** The twist of the place: its patches, and what comes now and then. */

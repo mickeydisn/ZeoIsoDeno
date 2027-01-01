@@ -1,19 +1,16 @@
-/* « Autres jeux »: its square cards, the sheet of a game apart, and the window it is played in. */
-.squares { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* The games played in an arena or apart: the picture of their tiles, the sheet of a game apart, and the window it is played in. */
 .game.city { --own: #a8334b; --under: #2a1e2e; --place: url("../img/arena.png"); --at: 30% 70%; }
+.game.foundry { --own: #b8862a; --under: #2b2230; --place: url("../img/factory.png"); --at: 50% 40%; }
 .game.horde { --own: #b8472a; --under: #2b1c22; --place: url("../img/horde.png"); --at: 50% 40%; }
-.game.metro { --own: #2b7f9e; --under: #18222f; --place: url("../img/metro.png"); --at: 50% 40%; }
 .app[data-game="horde"] { background: radial-gradient(120% 60% at 50% 0, #6a3020, var(--ground) 70%); }
 .side { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: var(--ground); touch-action: none; user-select: none; -webkit-user-select: none; }
 .side > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-@media (orientation: landscape) { .squares { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (orientation: landscape) and (max-height: 480px) { .squares .game small { display: block; } }
 /* a phone on its side: cards tall enough to read, and the sheet of a game apart whole, with its levels in sight */
 @media (orientation: landscape) and (max-height: 480px) {
-  .squares .game { min-height: 150px; }
   .sheet:has(> .how) { gap: 8px; padding-top: 10px; padding-bottom: 12px; }
   .sheet > .how { gap: 4px; }
   .sheet > .how li { font-size: 12.5px; gap: 8px; }
   .sheet > .how .badge { width: 30px; height: 30px; }
   .sheet > .how ~ .levels button { min-height: 54px; }
 }
+.game.metro { --own: #2a8ca6; --under: #17252e; --place: url("../img/metro.png"); --at: 50% 40%; }

@@ -66,7 +66,7 @@ export const ARMS = Object.keys(WEAPONS).filter((w) => w !== "sword") as Arm[];
 const each = (seconds: number) => Object.fromEntries(ARMS.map((a) => [a, seconds])) as Record<Arm, number>;
 /** Seconds a boost lasts, what it does; life is given at once. */
 export const BOOST_TIME: Record<Boost, number> = { speed: 12, damage: 12, armor: 15, life: 0, ...each(15) };
-export const FASTER = 1.35, STRONGER = 2, TOUGHER = 0.5, CARE = 50;
+export const FASTER = 1.35, STRONGER = 2, TOUGHER = 0.5, CARE = 50, CARRIES = 0.8;
 /**
  * What the "armor" boost does, ward by ward: the share of the harm that still gets through. `leather`: the dodge is back
  * sooner; `mask`: only the blows from before are stopped; `blessing`: so much comes back, a second; `spikes`: who strikes
@@ -115,6 +115,8 @@ export class Hero {
   /** Blows of its blade in a row, seconds since the last one ended. */
   row = 0;
   rested = 9;
+  /** It carries the load of a seal: slower, no dodge; a blow makes it fall. */
+  carrying = false;
   /** Blows its field still swallows; life that still comes back. */
   shields = 0;
   mend = 0;
@@ -138,7 +140,7 @@ export class Hero {
   }
   has = (b: Boost): boolean => this.boosts[b] > 0;
   get pace(): number {
-    return this.has("speed") ? FASTER : 1;
+    return (this.has("speed") ? FASTER : 1) * (this.carrying ? CARRIES : 1);
   }
   /** What the next blow is struck with. */
   get weapon(): Weapon {
@@ -165,7 +167,7 @@ export class Hero {
     let share: number = this.has("armor") ? WARDS[this.ward].harm : 1;
     if (this.warded("mask") && from !== undefined && Math.abs(Math.atan2(Math.sin(from - this.faces), Math.cos(from - this.faces))) < WARDS.mask.arc) share = WARDS.mask.front;
     const lost = harm * share;
-    this.life = Math.max(0, this.life - lost), this.struck = this.charge = 0;
+    this.life = Math.max(0, this.life - lost), this.struck = this.charge = 0, this.carrying = false;
     if (this.warded("blessing")) this.mend += lost * WARDS.blessing.back;
     return lost;
   }

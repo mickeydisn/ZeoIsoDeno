@@ -11,10 +11,11 @@ import { DECKS } from "../decks/decks.ts";
 import { type Block, type Grand, groundOf } from "../grand/ground.ts";
 import { about } from "../grand/plan.ts";
 import type { Packed } from "../pack.ts";
+import { CITY_BASE, openIn } from "../items/links.ts";
 import { SLIM, stroll } from "../walk.ts";
 import { between, far, People } from "./people.ts";
 import { Town } from "./town.ts";
-import { type Actor, type Button, BUTTONS, type Crowded, type Dare, type DareId, DARES, type Does, type Goal, type HeistEvent, HUNTERS, isHunter, isLaw, type JobId, jobOf, type Kind, LEVELS, MOODS, N, type PowerCard, POWER_IDS, type PowerId, PARTS, POWERS, PURSE, RANKS, type Site, type Sum, type Target, type TargetKind, TARGETS } from "./table.ts";
+import { type Actor, type Button, BUTTONS, type Crowded, type Dare, type DareId, DARES, type Does, FOOLED, type Goal, type HeistEvent, HUNTERS, isHunter, isLaw, type JobId, jobOf, type Kind, LEVELS, MOODS, N, type PowerCard, POWER_IDS, type PowerId, PARTS, POWERS, PURSE, RANKS, type Site, type Sum, type Target, type TargetKind, TARGETS } from "./table.ts";
 
 export * from "./table.ts";
 
@@ -44,6 +45,8 @@ export class Heist {
   readonly crowds: Crowded[];
   private later: Town["later"];
   private look = 0;
+  /** The powers the buildings of the arena open, each with the name of the one that does. */
+  readonly opened: ReadonlyMap<string, string>;
   carried = 0;
   /** What the bag holds, in weight. */
   weight = 0;
@@ -102,6 +105,8 @@ export class Heist {
   constructor(made: Packed, readonly level: Level = "normal", readonly seed: number = made.seed, readonly scale = 1) {
     const g = this.grand = groundOf(made);
     this.rng = subRng(seed, "city");
+    const { decks, houses } = made.arena!;
+    this.opened = new Map([...openIn("city", { decks, pieces: houses.map((b) => b.target), blocks: [] })].map(([id, c]) => [id, c.building]));
     this.people = new People(made.grid, scale);
     const start = { x: made.start.x, y: made.start.y };
     this.hero = { ...start, z: this.people.ground(start.x, start.y), look: Math.PI / 2, running: false, hidden: false, moves: false, carries: "", dashing: false, covered: false, commotion: 0, wrong: 0, held: 0, swing: 0 };
@@ -347,6 +352,12 @@ export class Heist {
     if (this.over || this.choice || this.reading || this.dashes < 1 || this.dash.left > 0) return false;
     const long = Math.hypot(dx, dy), h = this.hero;
     this.dash = { left: N.dash.time, dx: long > 0.1 ? dx / long : Math.cos(h.look), dy: long > 0.1 ? dy / long : Math.sin(h.look) };
+    if (this.has("decoy")) {
+      for (const a of this.actors) {
+        if (a.state !== "chase" || a.kind === "thug") continue;
+        this.people.set(a, "look"), a.spot = { x: h.x, y: h.y }, a.fooled = FOOLED, a.gauge = 0, this.people.say(a, "🎭", 2);
+      }
+    }
     this.dashes--, h.held = 0, h.commotion = N.commotion, h.hidden = false, this.work = this.lock = null;
     if (this.dashWait <= 0) this.dashWait = N.dash.rest;
     this.events.push("dash");
@@ -363,10 +374,10 @@ export class Heist {
     return true;
   }
   private offer(): void {
-    const fit = POWER_IDS.filter((id) => this.has(id) < POWERS[id].most);
+    const fit = POWER_IDS.filter((id) => (this.opened.has(id) || CITY_BASE.includes(id)) && this.has(id) < POWERS[id].most);
     this.choice = Array.from({ length: Math.min(3, fit.length) }, () => {
       const id = fit.splice(Math.floor(this.rng() * fit.length), 1)[0], p = POWERS[id];
-      return { id, icon: p.icon, name: p.name, says: p.says, have: this.has(id) };
+      return { id, icon: p.icon, name: p.name, says: p.says, have: this.has(id), by: this.opened.get(id) };
     });
     this.events.push("step");
   }
@@ -794,6 +805,7 @@ export class Heist {
     }
     const wide = this.wide * (1 + N.loaded * this.load), police = isLaw(a.kind), fooled = h.covered && !a.job;
     a.sees = !h.hidden && !fooled && this.safe <= 0 && (p.sees(a, h, wide) || isHunter(a.kind) && this.wanted > 0 && far(a, h) < N.felt * this.scale);
+    if (a.fooled && (a.fooled = Math.max(0, a.fooled - dt)) > 0) a.sees = false;
     // (a dog smells a wanted one, bush or wall; a crowd or a fire puts it off)
     const leashed = a.tied && far(a, a.way[0]) > 8 * this.scale;
     if (a.kind === "dog" && this.wanted && !leashed && !h.covered && !this.fire && this.safe <= 0 && far(a, h) < N.smell * this.scale) {

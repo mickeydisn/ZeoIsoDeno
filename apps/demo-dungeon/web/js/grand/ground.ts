@@ -11,6 +11,7 @@ import { DECKS } from "../decks/decks.ts";
 import type { ActionId, ArenaHouse, DeckId, Effect, EffectId } from "../decks/types.ts";
 import { doorstep, topsOf } from "../doorstep.ts";
 import { FEAST_IDS, FEAST_PLACES, type FeastId, type FeastPlace } from "../feast/places.ts";
+import { type Carried, itemsIn } from "../items/items.ts";
 import { FIRE_QUARTERS, type FireQuarter, QUARTER_IDS, type QuarterId, type Stuff } from "../fire/quarters.ts";
 import { HAUL_IDS, HAUL_PLACES, type HaulId, type HaulPlace } from "../haul/places.ts";
 import type { Packed } from "../pack.ts";
@@ -28,6 +29,8 @@ export interface Grand {
   /** How many decks of each game the arena holds: that game has that share of work per deck. */
   copies: Partial<Record<ActionId, number>>;
   blocks: Block[];
+  /** What the buildings that stand carry (items/items.ts), each with its block. */
+  things: (Carried & { block: Block })[];
   shine: number;
   /** The mean age of its decks. */
   age: number;
@@ -44,6 +47,13 @@ export interface Grand {
   dungeon: { fought: Fought; id: DungeonId };
 }
 
+/** What stands of the decks: of the buildings one reaches. */
+function thingsOf(decks: readonly DeckId[], blocks: readonly Block[]): Grand["things"] {
+  const own = blocks.filter((b) => b.deck);
+  return !own.length ? [] : itemsIn({ decks: [...decks], pieces: own.map((b) => b.target), blocks: [] }).map((c) => ({ ...c, block: own.find((b) => b.target === c.target)! }));
+}
+/** Whether a thing of that name stands there. */
+export const stands = (g: Pick<Grand, "things">, name: string): boolean => g.things.some((t) => t.item.name === name);
 /** The effect of that kind a block has, if it has it. */
 export const effect = (b: Pick<Block, "does">, id: EffectId): Effect | undefined => b.does.find((e) => e.id === id);
 
@@ -92,7 +102,7 @@ export function groundOf(made: Packed): Grand {
   const fought: Fought = { id, seed: made.seed, size: made.size, grid, start, boosts: [], built: 0 };
 
   return {
-    made, decks, copies, blocks, shine: arena.shine, age: Math.min(7, Math.max(1, age)), limits: thrown ? halfOf(byDecks(limitsOf(arena.blocks), copies)) : byDecks(limitsOf(arena.blocks), copies), thrown, inside,
+    made, decks, copies, blocks, things: thingsOf(arena.decks, blocks), shine: arena.shine, age: Math.min(7, Math.max(1, age)), limits: thrown ? halfOf(byDecks(limitsOf(arena.blocks), copies)) : byDecks(limitsOf(arena.blocks), copies), thrown, inside,
     fire: { made: { ...made, fire }, conf },
     haul: { place: HAUL_PLACES[haulId], id: haulId },
     feast: { made: { ...made, feast }, place: FEAST_PLACES[feastId] },

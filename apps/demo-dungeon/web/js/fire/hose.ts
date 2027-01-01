@@ -4,7 +4,7 @@
 import { stroll } from "../walk.ts";
 import type { Blaze } from "./blaze.ts";
 import { type Cell, type Gift, HELPS, type Input, JET, NEAR, SPEED, SPLASH, STEP_IN, THROWS, TURNS, WAVE, WET } from "./blazeRules.ts";
-import { type GiftId, giftName, GIFTS } from "./gifts.ts";
+import { type GiftId, GIFTS } from "./gifts.ts";
 
 /** The flame in reach nearest to the way one looks, no farther from it than `open`; -1: none. */
 function flame(w: Blaze, look: number, open: number, reach = w.reach): number {
@@ -119,7 +119,7 @@ function spray(w: Blaze, dt: number, a: number): void {
 
 function take(w: Blaze, g: Gift): void {
   const hero = w.hero!, kind = GIFTS[g.id], { gifts } = w.conf;
-  w.tell(`${giftName(g.id, w.conf.age)} : ${kind.says}`);
+  w.got = { id: g.id, at: w.time };
   if (kind.holds) hero.held[g.id] = kind.holds;
   if (g.id === "tank") hero.holds = 2, hero.water = 2;
   if (g.id === "bell") for (const f of w.folk) if (f.state === "calls" || f.state === "follows") f.state = "flees";

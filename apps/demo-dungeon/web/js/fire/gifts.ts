@@ -1,6 +1,6 @@
 /** What is found in the quarters while they burn: each has two to four kinds of its own. Pure data. */
 import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
-import { BOOST_NAMES } from "../beasts/names.ts";
+import { SIGNS } from "../shared/signs.ts";
 
 export type GiftId = "rain" | "coat" | "tank" | "calm" | "helper" | "boots" | "bell" | "bomb" | "jet" | "foam" | "freeze" | "shield";
 export interface GiftKind {
@@ -15,8 +15,8 @@ export interface GiftKind {
   sign: string[];
 }
 export const GIFTS: Record<GiftId, GiftKind> = {
-  rain: { name: "Orage", names: { 1: "Danse de la pluie" }, says: "il pleut sur tout le quartier", holds: 9, color: "#5aa8ff", sign: ["..###..", ".#####.", "#######", ".......", ".#.#.#.", "#.#.#..", ".#.#.#."] },
-  coat: { name: "Manteau de cuir", names: { 1: "Peau mouillée", 6: "Combinaison" }, says: "la chaleur ne te touche plus", holds: 15, color: "#ff9a4d", sign: ["##...##", "#######", ".#####.", ".#####.", ".#####.", ".#####.", ".##.##."] },
+  rain: { name: "Pluie", names: { 1: "Danse de la pluie" }, says: "il pleut sur tout le quartier", holds: 9, color: "#5aa8ff", sign: ["..###..", ".#####.", "#######", ".......", ".#.#.#.", "#.#.#..", ".#.#.#."] },
+  coat: { name: "Intouchable", says: "la chaleur ne te touche plus", holds: 15, color: "#ff9a4d", sign: ["##...##", "#######", ".#####.", ".#####.", ".#####.", ".#####.", ".##.##."] },
   tank: { name: "Grande cuve", names: { 1: "Grande outre", 7: "Double réservoir" }, says: "ton réservoir double", holds: 0, color: "#38d6d0", sign: [".#####.", "#######", "#.....#", "#######", "#######", "#######", ".#####."] },
   calm: { name: "Accalmie", says: "le vent tombe", holds: 25, color: "#dfe8ef", sign: ["....##.", "......#", "######.", ".......", "#####..", ".....#.", "...##.."] },
   helper: { name: "Chaîne de seaux", names: { 6: "Arroseur automatique", 7: "Drone citerne" }, says: "de l’aide éteint le feu le plus proche", holds: 16, color: "#8dff9a", sign: ["#.....#", ".#...#.", "..###..", "..###..", "..###..", ".#...#.", "#.....#"] },
@@ -26,7 +26,9 @@ export const GIFTS: Record<GiftId, GiftKind> = {
   jet: { name: "Seringue à feu", names: { 5: "Pompe à vapeur" }, says: "ton jet va plus loin et frappe plus fort", holds: 15, color: "#bfe6ff", sign: ["......#", "....##.", "#####..", "#######", "#####..", "....##.", "......#"] },
   foam: { name: "Mousse", says: "ce qu’elle couvre ne brûle plus, même sous tension", holds: 15, color: "#ffffff", sign: [".##.##.", "#######", "#######", ".#####.", "#######", "#######", ".##.##."] },
   // (never found: a house that is saved gives it, as in « La Grande Arène »)
-  shield: { name: BOOST_NAMES.armor, says: "la chaleur ne te touche plus", holds: 6, color: BOOSTS.armor, sign: ["#######", "#######", "#######", "#######", ".#####.", "..###..", "...#..."] },
-  freeze: { name: "Azote liquide", says: "le feu et les comptes à rebours s’arrêtent", holds: 9, color: "#9fe8ff", sign: ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"] },
+  shield: { name: "Intouchable", says: "la chaleur ne te touche plus", holds: 6, color: BOOSTS.armor, sign: ["#######", "#######", "#######", "#######", ".#####.", "..###..", "...#..."] },
+  freeze: { name: "Gel", says: "le feu et les comptes à rebours s’arrêtent", holds: 9, color: "#9fe8ff", sign: ["#..#..#", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "#..#..#"] },
 };
+// (what other games have too looks the same everywhere)
+for (const g of Object.values(GIFTS)) if (SIGNS[g.name]) Object.assign(g, { color: SIGNS[g.name].color, sign: [...SIGNS[g.name].rows] });
 export const giftName = (id: GiftId, age: number): string => GIFTS[id].names?.[age] ?? GIFTS[id].name;

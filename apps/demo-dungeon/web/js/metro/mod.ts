@@ -80,7 +80,7 @@ export const mountMetro: Mount = (host) => {
       else if (e.what === "more") hud.tells(`×${e.times}`, "", "more"), band.strike("lead", root + 48, 0.5);
       else if (e.what === "bonus") hud.found(e.kind), host.tell("gift");
       else if (e.what === "stumble") hud.tells("Attention !", "Encore un choc et c’est fini", "bad"), host.tell("hurt");
-      else if (e.what === "shield") hud.tells("Bouclier brisé", "", "bad"), host.tell("snap");
+      else if (e.what === "shield") hud.tells("Cœur brisé", "", "bad"), host.tell("snap");
       else if (e.what === "age") hud.age(run.beat);
       else if (e.what === "coin" && !e.coin.told) e.coin.told = true, band.strike("lead", e.coin.note.midi, 0.7);
       else if (e.what === "end") state = "falls", ended = 0, stage.fell = e.of?.kind ?? null, band.sink(), host.tell("hurt");

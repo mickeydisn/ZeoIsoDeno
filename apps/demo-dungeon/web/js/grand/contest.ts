@@ -20,6 +20,7 @@ import { DEEDS, POSTS } from "../stealth/guards.ts";
 import { Watch } from "../stealth/watch.ts";
 import { levelAt, SLIM, stroll, walk } from "../walk.ts";
 import { type Button, buttonOf } from "./button.ts";
+import { type Find, findsOf, haste, type Lain, picked, strew } from "./finds.ts";
 import { armsOf, bought, type Gain, lays, type Present, presentsOf, rewards } from "./gifts.ts";
 import type { Look } from "../shared/guide.ts";
 import { type Aim, aimOf, type Goal, goalsOf } from "./goals.ts";
@@ -83,6 +84,11 @@ export class Contest {
   readonly presents: Present[];
   readonly arms: ReturnType<typeof armsOf>;
   made = 0;
+  /** The things of the other games that lie at their buildings (finds.ts), as each game holds them. */
+  readonly finds: Find[];
+  readonly lain: Lain[];
+  /** The clock of the parade as it was: a sandglass of a feast adds to the night. */
+  fed = 0;
   parties = 0;
   /** Things had from the cart of a feast. */
   bought = 0;
@@ -133,9 +139,11 @@ export class Contest {
     this.blaze = new Blaze(g.fire.made, level, { conf: g.fire.conf, bare: true, most: g.limits.fires, scale });
     this.haul = new Round(yard(g, plan, made, book), level, { place: place(g, plan, book), bare: true, scale });
     this.parade = new Parade(g.feast.made, level, { place: g.feast.place, bare: true, scale, where: { homes: plan.homes.map((h) => ({ x: h.x, y: h.y, cells: h.block.cells, top: h.block.top, lives: h.lives })), nooks: plan.nooks } });
-    this.arms = armsOf(g, seed), this.presents = presentsOf(g, seed, subRng(seed, "grand gifts")), lays(this);
+    this.arms = armsOf(g), this.presents = presentsOf(g, subRng(seed, "grand gifts")), lays(this);
+    this.finds = findsOf(g, this.presents);
     this.parade.bought = (at) => bought(this, at);
     this.watch.enter(), this.blaze.enter(), this.haul.enter(), this.parade.enter();
+    this.lain = strew(this), this.fed = this.parade.clock;
     // (who is caught stays where it is: the guards let it go for a while)
     this.watch.hero!.lives = Infinity, this.watch.grace = GRACE;
     const { x, y } = made.start;
@@ -190,6 +198,7 @@ export class Contest {
     holds(this, dt);
     const was = { x: this.hero.x, y: this.hero.y }, strong = this.walks(dt, input);
     drive(this, dt, input, was, strong);
+    picked(this, dt);
     for (const e of this.events) if (e === "take" || e === "put") this.handled = { takes: e === "take", at: this.time };
     this.follows();
     grows(this, dt);
@@ -208,7 +217,9 @@ export class Contest {
   private follows(): void {
     const { parade, watch, arena } = this;
     if (this.awake.feast) for (const f of parade.flashes) if (f.kind === "wake" && f.age === 0) links.wakes(this, f);
-    if (parade.guests > this.guests) this.did("feast", "guest", parade.square, parade.guests - this.guests), this.guests = parade.guests;
+    // (with the « Points doubles » of the feast, they count twice)
+    const twice = parade.prize.twice && parade.prize.at === parade.time ? 2 : 1;
+    if (parade.guests > this.guests) this.did("feast", "guest", parade.square, (parade.guests - this.guests) * twice), this.guests = parade.guests;
     // (a riddle, couples, the music that spreads)
     if (parade.extra > this.extra) this.did("feast", "extra", this.hero, parade.extra - this.extra), this.extra = parade.extra;
     const taken = watch.loot.filter((l) => l.got >= 1);
@@ -231,8 +242,8 @@ export class Contest {
       arena.dodge(goes ? Math.atan2(dy, dx) : hero.look);
     }
     const rolls = own.dodge < DODGE.time, sprays = this.blaze.hero!.sprays && this.button.does === "water" && input.held;
-    const load = this.awake.haul ? LOAD[porter.arms.length] * (porter.muddy ? MUD : 1) : 1;
-    const pace = !free || own.dead || rolls || sprays ? 0 : SPEED * this.scale * own.pace * load * burden(this) * (this.awake.mission && this.watch.hero!.slow > 0 ? DEEDS.slow : 1) * (this.awake.feast && onCarpet(this.parade, hero) ? CARPET.fast : 1) * (own.swing !== null ? 0.45 : own.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed * this.scale : 0;
+    const load = this.awake.haul ? (this.haul.held.back > 0 ? 1 : LOAD[porter.arms.length]) * (porter.muddy ? MUD : 1) : 1;
+    const pace = !free || own.dead || rolls || sprays ? 0 : SPEED * this.scale * own.pace * load * haste(this) * burden(this) * (this.awake.mission && this.watch.hero!.slow > 0 ? DEEDS.slow : 1) * (this.awake.feast && onCarpet(this.parade, hero) ? CARPET.fast : 1) * (own.swing !== null ? 0.45 : own.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed * this.scale : 0;
     // (3D: the leap toward the one the blow is for)
     const leap = input.view === undefined ? { x: 0, y: 0 } : arena.leap;
     const pull = this.awake.dungeon ? arena.pull : { x: 0, y: 0 };

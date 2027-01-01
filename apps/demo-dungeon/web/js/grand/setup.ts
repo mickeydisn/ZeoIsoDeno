@@ -3,7 +3,7 @@ import { type Arena, type Beast } from "../beasts/arena.ts";
 import { AWAY } from "../beasts/arenaTypes.ts";
 import { COUNTS, SENSES } from "../stealth/guards.ts";
 import type { Watch } from "../stealth/watch.ts";
-import type { Grand } from "./ground.ts";
+import { type Grand, stands } from "./ground.ts";
 import { about, type Plan } from "./plan.ts";
 
 /** The life of the boss, beside that of its dungeon: there is much else to do. */
@@ -27,7 +27,9 @@ export function guarded(g: Grand, plan: Plan): (w: Watch) => void {
   return (w) => {
     const { post } = w, grid = g.made.grid;
     plan.guards.forEach((p, k) => {
-      const guard = post.guards[k % 3], keeper = w.keeper(guard, SENSES[guard.sense], p, w.openest(p)[0]);
+      // (those whose building stands; all three if none does)
+      const built = post.guards.filter((o) => stands(g, o.name)), kinds = built.length ? built : post.guards;
+      const guard = kinds[k % kinds.length], keeper = w.keeper(guard, SENSES[guard.sense], p, w.openest(p)[0]);
       const from = about(g, p.block.door, 6).map((o) => Math.floor(o.y - grid.y) * grid.w + Math.floor(o.x - grid.x));
       if (guard.gait === "stand" || guard.gait === "doze" || from.length < 8) keeper.turns = w.openest(p);
       else keeper.round = w.round(p, from, guard.gait === "fly");

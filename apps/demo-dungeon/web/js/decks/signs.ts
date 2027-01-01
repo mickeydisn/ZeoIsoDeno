@@ -1,12 +1,10 @@
 /** One look for what a block does and for the five games: a sign, a colour and a few words, the same on the cards, on the ground and in the last game. */
-import type { ActionId, DeckTier, Effect, EffectId } from "./types.ts";
+import { FACES } from "../meta/faces.ts";
+import { ACTIONS, type ActionId, type DeckTier, type Effect, type EffectId } from "./types.ts";
 
 export interface Sign { glyph: string; color: string; one: string; many: string; /** The only game it is of use to. */ game?: ActionId }
 const sign = (glyph: string, color: string, one: string, many = one): Sign => ({ glyph, color, one, many });
-export const GAME_SIGNS: Record<ActionId, { glyph: string; color: string }> = {
-  dungeon: { glyph: "dungeon", color: "#b49cff" }, mission: { glyph: "mission", color: "#58d98a" }, fire: { glyph: "fire", color: "#ff8a4a" },
-  haul: { glyph: "haul", color: "#6fb2ff" }, feast: { glyph: "feast", color: "#ff7fbf" },
-};
+export const GAME_SIGNS = Object.fromEntries(ACTIONS.map((g) => [g, { glyph: FACES[g].glyph, color: FACES[g].color }])) as Record<ActionId, { glyph: string; color: string }>;
 const of = (game: ActionId) => GAME_SIGNS[game].color;
 export const SIGNS: Record<EffectId, Sign> = {
   spawn: sign("skull", of("dungeon"), "monstre", "monstres"), boss: sign("sword", of("dungeon"), "boss"),

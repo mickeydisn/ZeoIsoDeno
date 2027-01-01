@@ -477,7 +477,7 @@ Deno.test("an arena with no Donjon has its great vault: one lock a game, each op
 
 Deno.test("two decks of one game: that game has its share twice, on the same map; the night is played and won", async () => {
   // (the same map with the second fire deck taken off the list: only the count of decks changes)
-  const two = await arena(["barrows", "fire2", "fire5", "haul4", "feast1"], 8), one = { ...two, arena: { ...two.arena!, decks: two.arena!.decks.filter((d) => d !== "fire5") } } as Packed;
+  const two = await arena(["barrows", "fire2", "fire5", "haul4", "feast1"], 13), one = { ...two, arena: { ...two.arena!, decks: two.arena!.decks.filter((d) => d !== "fire5") } } as Packed;
   const a = paced(two), b = paced(one);
   assertEquals([a.grand.copies.fire, b.grand.copies.fire], [2, 1]);
   assertEquals([a.grand.limits.fires, a.grand.limits.burns], [2 * b.grand.limits.fires, 2 * b.grand.limits.burns]);
@@ -497,8 +497,8 @@ Deno.test("a surprise has about half the goals of a built arena of the same deck
   assert(goals(thrown) <= goals(built) * 0.6, `${goals(thrown)} of ${goals(built)}`);
   assertEquals([thrown.clock, goals(thrown)], [again.clock, goals(again)]);
   assertEquals(thrown.grand.made.arena, again.grand.made.arena);
-  // (the simulated player does not win every surprise, paced or all at once: about one seed in two; one it wins)
-  const other = paced(await arena(decks, 12, true));
+  // (the simulated player does not win every surprise, paced or all at once: about one seed in two; one it wins, as for the two fire decks above)
+  const other = paced(await arena(decks, 13, true));
   play(other);
   assert(other.over && other.sum().won, `the surprise: ${other.over}`);
 });
@@ -513,11 +513,10 @@ Deno.test("3D: everything a little smaller, a blow goes to who is near where the
   assert(c.arena.hero.swing !== null && Math.abs(c.arena.hero.angle) < 0.6, `${c.arena.hero.angle}`);
 });
 
-Deno.test("3D: its own difficulty, open with decks whose place was won in 3D", () => {
-  const save = surpriseOf(5, ["barrows", "fire1", "haul4"], "3d"), none = { tierOn: () => "gold" as const, wonIn: () => false, all: false };
+Deno.test("3D: its own difficulty, open with any deck one has", () => {
+  const save = surpriseOf(5, ["barrows", "fire1", "haul4"], "3d");
   assertEquals([save.level, save.third], ["normal", true]);
-  assertEquals(lacksOf(save, "3d", none).length, save.decks.length);
-  assertEquals(lacksOf(save, "3d", { ...none, wonIn: (_, track) => track === "3d" }), []);
+  assertEquals(lacksOf(save, { tierOf: () => "bronze" as const }), []);
 });
 
 Deno.test("not all at once: little at the first second, then one thing at a time, two kinds apart, the boss late, all of it in time", () => {
@@ -550,4 +549,20 @@ Deno.test("what is still to come counts as not done: no early win", () => {
     if (g) assert(g.need > 0 && !g.done, id);
   }
   assertEquals(c.over, "");
+});
+
+Deno.test("the things of the other games lie only where a building that stands carries them, and are had there", () => {
+  for (const map of maps) {
+    const c = night(map);
+    for (const f of c.finds) {
+      assert(c.grand.things.some((t) => t.block === f.block && t.item.kind === f.item.kind), f.item.name);
+      assert(near(f, f.block, c) < 6, f.item.name);
+    }
+    const [first] = c.finds;
+    if (!first) continue;
+    Object.assign(c.hero, { x: first.x, y: first.y });
+    let told = false;
+    for (let k = 0; k < 30 && !told; k++) c.step(DT, STILL), told = c.gains.some((g) => g.item?.name === first.item.name);
+    assert(told, `${first.game} ${first.id}`);
+  }
 });

@@ -1,4 +1,4 @@
-/** What the menus say of « Dernier métro ». Pure data. */
+/** What the menus say of « Dernier métro », and what is found on the way. Pure data. */
 import type { SideAbout } from "../others/types.ts";
 
 export const METRO: SideAbout = {
@@ -11,3 +11,5 @@ export const METRO: SideAbout = {
   ],
   ready: true,
 };
+/** What is picked up on the way: its sign, its name, what it does. */
+export const FINDS = { magnet: ["gem", "Aimant", "Ce qui se ramasse vient à toi."], shield: ["heart", "Cœur", "Un choc de plus ne termine pas la course."], lights: ["star", "Points doubles", "Les points comptent double."] } as const;

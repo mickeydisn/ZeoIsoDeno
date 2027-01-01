@@ -6,6 +6,7 @@
 import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.ts";
 import { type Family, familyWith, type SiteKind } from "@iso-engine/generator/building/grow/quarters/siteKinds.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonConfig.ts";
+import type { FindId } from "../shared/finds.ts";
 import { MANNERS } from "../fire/quarters.ts";
 import { STEPS } from "../growths.ts";
 
@@ -21,10 +22,10 @@ export interface HaulPlace {
   twist: Twist;
   /** What is in the way there, or offered (hazards.ts), in a few words and in one line. */
   rule: { short: string; says: string };
+  /** What lies on its streets to help (shared/finds.ts). */
+  finds: readonly FindId[];
   short: string;
   says: string;
-  /** The colours of the ground about it, one of game/groundSets.ts. */
-  ground: string;
   /** Its deliveries, one after the other: `c` parcels from a place to another, `m` a recipe, `t` two at once, `r` a round, `g` a gathering, `x` a choice, `f` fragile; and how many at most. The size says how many come. */
   order: string;
   /** What each kind makes: a workshop of the rules, or `=` and a recipe made by hand; several: one for each that stands, in turn. */
@@ -40,7 +41,8 @@ export interface HaulPlace {
 export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   haul1: {
     age: 1, craft: "grow_craft1", store: "grow_store1", name: "Le Camp des premiers colis", twist: "none", short: "Suis les pointillés", says: "Reste sur les pointillés avec tes colis : petit bonus.",
-    rule: { short: "Suis les pointillés", says: "Reste sur les pointillés avec tes colis : petit bonus." }, ground: "forest_folk",
+    rule: { short: "Suis les pointillés", says: "Reste sur les pointillés avec tes colis : petit bonus." },
+    finds: ["hourglass"],
     order: "c1 c2 c3 m2 g2 c4 m3 t2 m2 c4 g3 m3",
     works: { slab1: ["=axe", "=torch", "=basket", "=peg"], hearth1: "=cooked_meat" }, stores: { reserve: "Réserve" },
     steps: [
@@ -52,7 +54,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul2: {
     age: 2, craft: "grow_craft2", store: "grow_store2", name: "La Cour et les Greniers", twist: "mud", short: "Flaques et planches", says: "La boue ralentit. Les flaques gonflent et sèchent : suis les planches.",
-    rule: { short: "Flaques et planches", says: "La boue ralentit. Les flaques gonflent et sèchent : suis les planches." }, ground: "reed_fishers",
+    rule: { short: "Flaques et planches", says: "La boue ralentit. Les flaques gonflent et sèchent : suis les planches." },
+    finds: ["boots", "hourglass"],
     order: "c1 c3 r3 m2 c4 r3 m3 t2 c4 m3 r4 m4",
     works: { carpenter: "carpenter", ropewalk: "ropewalk", loom: "loom", kiln: "kiln", smelter: "smelter_iron", stonecutter: "stonecutter", engraver: "engraver", tarpit: "tarpit" }, stores: { granary: "Grenier", reserve: "Réserve", stock: "Cache" },
     steps: [
@@ -64,7 +67,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul3: {
     age: 3, craft: "grow_craft3", store: "grow_store3", name: "La Manufacture et ses Granges", twist: "warm", short: "De foyer en foyer", says: "Le chaud refroidit vite : passe par les foyers, dans l’ordre.",
-    rule: { short: "De foyer en foyer", says: "Le chaud refroidit vite : passe par les foyers, dans l’ordre." }, ground: "high_miners",
+    rule: { short: "De foyer en foyer", says: "Le chaud refroidit vite : passe par les foyers, dans l’ordre." },
+    finds: ["back", "heart"],
     order: "c1 m2 c3 m2 f2 m3 g3 m4 f3 m3 c4 m4",
     works: { bakery: "bakery", forge: "forge", framer: "framer", smelter: "smelter_copper", alchemist: "scriptorium" }, stores: { barn: "Grange", timber: "Halle", strong: "Cave voûtée", granary: "Grenier" },
     steps: [
@@ -76,7 +80,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul4: {
     age: 4, craft: "grow_craft4", store: "grow_store4", name: "Les Ateliers de la Cité", twist: "rush", short: "Le bon ordre vaut de l’or", says: "Suis les cubes d’or : un, deux, trois. Dans cet ordre, tout devient or.",
-    rule: { short: "Le bon ordre vaut de l’or", says: "Suis les cubes d’or : un, deux, trois. Dans cet ordre, tout devient or." }, ground: "coast_salters",
+    rule: { short: "Le bon ordre vaut de l’or", says: "Suis les cubes d’or : un, deux, trois. Dans cet ordre, tout devient or." },
+    finds: ["hourglass", "back"],
     order: "c2 x2 c4 r3 m2 x3 c4 m3 x3 c4 t2 m4",
     works: { salt4: "saltworks", sand4: "sandwasher", cone4: "glassworks", paper4: "papermill", book4: "bindery", steel4: "steelworks", carpenter2: "carpenter", smelter2: "smelter_iron", loom2: "loom" }, stores: { market: "Halle du marché", salt: "Grenier à sel", ware: "Grand magasin", timber: "Halle" },
     steps: [
@@ -88,7 +93,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul5: {
     age: 5, craft: "grow_craft5", store: "grow_store5", name: "Les Docks de la Vapeur", twist: "steam", short: "Jets de vapeur", says: "Du charbon en plus, et des jets : passe entre deux, sinon tout tombe.",
-    rule: { short: "Jets de vapeur", says: "Du charbon en plus, et des jets : passe entre deux, sinon tout tombe." }, ground: "foundry_hills",
+    rule: { short: "Jets de vapeur", says: "Du charbon en plus, et des jets : passe entre deux, sinon tout tombe." },
+    finds: ["heart", "jammer"],
     order: "c2 m2 g3 m3 c3 m2 t2 m3 g4 m3 r3 m3",
     works: { gear5: "gearworks", pipe5: "pipeworks", tool5: "toolroom", foundry5: "steamfoundry", pulley5: "pulleyworks", crate5: "crateworks", pot5: "stoneware", draw5: "drawingoffice", compass5: "compassmaker" }, stores: { iron5: "Dépôt de fer", jar5: "Dépôt de jarres", cellar5: "Cellier" },
     steps: [
@@ -100,7 +106,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul6: {
     age: 6, craft: "grow_craft6", store: "grow_store5", name: "La Cité électrique", twist: "cuts", short: "Rallume les poteaux", says: "Le courant saute : passe sur les poteaux dans l’ordre des éclairs.",
-    rule: { short: "Rallume les poteaux", says: "Le courant saute : passe sur les poteaux dans l’ordre des éclairs." }, ground: "relay_station",
+    rule: { short: "Rallume les poteaux", says: "Le courant saute : passe sur les poteaux dans l’ordre des éclairs." },
+    finds: ["boots", "heart"],
     order: "c2 m2 r3 m2 x2 m3 c4 m3 r4 m4 x3 m4",
     works: { wire6: "wiremill", bulb6: "bulbworks", can6: "canworks", cannery6: "cannery", battery6: "batteryworks", crystal6: "crystalgrower", magnet6: "magnetworks", ink6: "inkmaker" }, stores: { rack6: "Grand rayonnage", cold6: "Chambre froide", vault6: "Coffre", silo6: "Silo" }, breaker: "power6",
     steps: [
@@ -112,7 +119,8 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
   },
   haul7: {
     age: 7, craft: "grow_craft7", store: "grow_store7", name: "Les Usines du ciel", twist: "drone", short: "Évite les projecteurs", says: "Un projecteur te prend un colis. Le drone t’aide toujours.",
-    rule: { short: "Évite les projecteurs", says: "Un projecteur te prend un colis. Le drone t’aide toujours." }, ground: "launchsite",
+    rule: { short: "Évite les projecteurs", says: "Un projecteur te prend un colis. Le drone t’aide toujours." },
+    finds: ["jammer", "heart", "back"],
     order: "c3 f2 m3 r4 x2 m3 f4 m4 t2 m4 g4 m4",
     works: { alloyfurnace: "alloyfurnace", plasticworks: "plasticworks", hullworks: "hullworks", refinery: "refinery", circuitfab: "circuitfab", fuelplant: "fuelplant", rationplant: "rationplant" }, stores: { hangar7: "Hangar", sphere7: "Sphère", hive7: "Ruche" },
     steps: [

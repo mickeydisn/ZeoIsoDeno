@@ -75,6 +75,8 @@ export const MOODS: { name: string; comes: string }[] = [
   { name: "Chasse à l'homme", comes: "Chasse à l'homme ! Volets clos, planques surveillées. Butin ×2" },
 ];
 
+/** Seconds one who ran after a double sees nothing else. */
+export const FOOLED = 2.5;
 /** What a level changes: the goal, the gendarmes on their rounds, their sight and speed, seconds to be seen and to be caught, lives, guards at the vault, the needle and its green. */
 export const LEVELS: Record<Level, { goal: number; gendarmes: number; /** The steps of money that bring one more gendarme. */ more: number[]; sight: number; speed: number; notice: number; grab: number; arrests: number; guards: number; needle: number; green: number }> = {
   easy: { goal: 7000, gendarmes: 1, more: [2], sight: 0.85, speed: 0.9, notice: 1.4, grab: 1.15, arrests: 4, guards: 2, needle: 0.6, green: 0.26 },
@@ -117,6 +119,8 @@ export interface Actor extends Spot {
   /** It sees the hero now; the gauge over its head, 0 to 1. */
   sees: boolean;
   gauge: number;
+  /** Seconds it still runs after the double a dash left, and sees nothing. */
+  fooled?: number;
   /** Of a passer-by: what its pockets hold (0: nothing to take), seconds before there is again. */
   purse: number;
   wait: number;
@@ -230,26 +234,28 @@ export const RANKS: { name: string; adds: { icon: string; name: string; says: st
   { name: "Gros bonnet", adds: [{ icon: "💎", name: "Bandes et gros coups", says: "Gardes : frappe quand ils se détournent." }, { icon: "🗼", name: "Sentinelles", says: "Passe quand elle tourne le dos." }] },
   { name: "Le Grand Coup", adds: [{ icon: "👑", name: "Le grand coffre", says: "Remplis la barre, il s'ouvre." }, { icon: "🕵️", name: "En civil", says: "Un passant qui te suit." }] },
 ];
-export type PowerId = "bag" | "silent" | "quick" | "green" | "dash" | "smoke" | "sling" | "coat" | "eye" | "porter" | "ghost" | "feet" | "fence" | "life";
+export type PowerId = "bag" | "silent" | "quick" | "green" | "dash" | "smoke" | "sling" | "coat" | "eye" | "porter" | "ghost" | "feet" | "fence" | "life" | "decoy";
 /** `most`: how many times one may have it. */
 export const POWERS: Record<PowerId, { icon: string; name: string; says: string; most: number }> = {
   bag: { icon: "🎒", name: "Grand sac", says: "Il tient bien plus.", most: 2 },
-  silent: { icon: "🤫", name: "Pas feutrés", says: "Courir sans bruit.", most: 1 },
+  silent: { icon: "🤫", name: "Pas feutrés", says: "Tes pas ne font plus de bruit.", most: 1 },
   quick: { icon: "⚡", name: "Doigts vifs", says: "Gestes et serrures plus rapides.", most: 2 },
-  green: { icon: "🎯", name: "Œil sûr", says: "Le vert des serrures s'élargit.", most: 2 },
+  green: { icon: "🎯", name: "Main sûre", says: "Le vert des serrures s'élargit.", most: 2 },
   dash: { icon: "💨", name: "Double bond", says: "Deux bonds d'affilée.", most: 1 },
-  smoke: { icon: "🌫️", name: "Fumigènes", says: "Te libèrent si on t'attrape (2).", most: 3 },
+  smoke: { icon: "🌫️", name: "Pot fumigène", says: "Si on t’attrape, la fumée les aveugle et tu files (2).", most: 3 },
   sling: { icon: "🪨", name: "Fronde", says: "Assomme de loin (3 pierres).", most: 1 },
   coat: { icon: "🧥", name: "Manteau gris", says: "On met bien plus de temps à te voir.", most: 1 },
   eye: { icon: "👁️", name: "Œil de chat", says: "Les gendarmes se voient à travers les murs.", most: 1 },
   porter: { icon: "🏋️", name: "Dos solide", says: "Le sac pèse moitié moins.", most: 1 },
   ghost: { icon: "👻", name: "Passe-partout", says: "Les passants ne voient rien.", most: 1 },
-  feet: { icon: "👟", name: "Bonnes jambes", says: "Tu vas plus vite.", most: 2 },
+  feet: { icon: "👟", name: "Bottes légères", says: "Tu vas plus vite.", most: 2 },
   fence: { icon: "🤝", name: "Bon receleur", says: "+20 % à la planque.", most: 2 },
+  decoy: { icon: "🎭", name: "Leurre", says: "Ton bond laisse un double : tes poursuivants y courent.", most: 1 },
   life: { icon: "❤️", name: "Seconde chance", says: "Une arrestation de plus.", most: 2 },
 };
 export const POWER_IDS = Object.keys(POWERS) as PowerId[];
-export interface PowerCard { id: PowerId; icon: string; name: string; says: string; have: number }
+/** `by`: the building of the arena that opens it; none for those of the base. */
+export interface PowerCard { id: PowerId; icon: string; name: string; says: string; have: number; by?: string }
 
 export type DareId = "safes" | "lair" | "haul" | "combo" | "pockets" | "crates" | "homes" | "fires" | "escape";
 /** `need`: how much of it; `of`: the target the town must have for it to be drawn. */

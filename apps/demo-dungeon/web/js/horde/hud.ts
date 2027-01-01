@@ -8,9 +8,14 @@ import type { Night } from "./night.ts";
 import { type PowerId, POWERS } from "./plan.ts";
 import type { Stage } from "./stage.ts";
 import { type EffectKind, GIVES, needOf, PAIRS, PICKS, SAYS } from "./table.ts";
+import { givenBy } from "./plan.ts";
+import { announce, itemBadge } from "../items/view.ts";
+import type { PickupKind } from "./table.ts";
 
-export interface HudActions { pause(on: boolean): void; use(): void; strike(on: boolean): void; play(): void; again(): void; other(): void; menu(): void }
+export interface HudActions { ready(): void; pause(on: boolean): void; use(): void; strike(on: boolean): void; play(): void; again(): void; other(): void; menu(): void }
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/** A bonus or a turret as a thing of the games: the same name and badge as everywhere. */
+const bonusOf = (k: PickupKind) => ({ kind: k === "arrow" || k === "fire" ? "tool" as const : "bonus" as const, name: PICKS[k].label });
 /** Markers of what is out of sight there are at most. */
 const AWAY = 3;
 
@@ -41,11 +46,12 @@ export class Hud {
   private flashes = h("div", { class: "flash" });
   private layer = h("div", { class: "marks" });
   private badges: HTMLElement[] = [];
-  private effects = new Map<EffectKind, HTMLElement>((["freeze", "aura", "fury"] as const).map((k) => [k, h("span", { class: "effect", hidden: true, style: { "--hue": PICKS[k].color } }, glyph(PICKS[k].sign), h("b", {}, PICKS[k].label), h("small", {}), h("i", {}))]));
+  private effects = new Map<EffectKind, HTMLElement>((["freeze", "aura", "fury"] as const).map((k) => [k, h("span", { class: "effect", hidden: true, style: { "--hue": PICKS[k].color } }, itemBadge(bonusOf(k)), h("b", {}, PICKS[k].label), h("small", {}), h("i", {}))]));
   private useSays = h("b", {}, "Poser");
   private useHint = h("small", {});
   private use = h("button", { type: "button", class: "use", hidden: true, onpointerdown: (e: Event) => (e.preventDefault(), this.act.use()) }, this.useSays, this.useHint);
   private back = h("button", { type: "button", class: "back", attrs: { "aria-label": "Pause" }, onclick: () => this.act.pause(true) }, glyph("pause"));
+  private rest = h("button", { type: "button", class: "rest-go", hidden: true, onclick: () => this.act.ready() }, glyph("play"), h("span", {}, "Prêt"));
   private blow = h("button", { type: "button", class: "blow", attrs: { "aria-label": "Frapper" } }, glyph("sword"));
   private shots = new Map<string, string>();
   private was: Record<string, string | number> = {};
@@ -62,11 +68,10 @@ export class Hud {
   constructor(private root: HTMLElement, private act: HudActions) {
     root.append(this.frost, this.hurt, this.flashes, this.layer, this.stick,
       h("div", { class: "head" },
-        h("div", { class: "line" }, this.back, h("div", { class: "heart-of" }, glyph("house"), this.heartBar, this.heartSays), this.timeOf),
-        h("div", { class: "line" }, h("div", { class: "health" }, glyph("heart"), this.lifeBar, this.lifeSays), h("div", { class: "fact" }, glyph("skull"), this.kills)),
-        h("div", { class: "line" }, h("div", { class: "grade" }, this.level, h("div", { class: "meter" }, this.xp))),
-        h("div", { class: "chips" }, ...this.chips.values()), h("div", { class: "effects" }, ...this.effects.values()), this.boss),
-      this.row, this.shout, this.warn, this.blow, this.use, this.title, this.quit, this.busy, this.starting, this.veil);
+        h("div", { class: "line" }, this.back, h("div", { class: "heart-of" }, glyph("house"), this.heartBar, this.heartSays), h("div", { class: "health" }, glyph("heart"), this.lifeBar, this.lifeSays), this.timeOf),
+        h("div", { class: "line" }, h("div", { class: "grade" }, this.level, h("div", { class: "meter" }, this.xp)), h("div", { class: "fact" }, glyph("skull"), this.kills),
+          h("div", { class: "chips" }, ...this.chips.values()), h("div", { class: "effects" }, ...this.effects.values()), this.boss)),
+      this.row, this.shout, this.warn, this.blow, this.use, this.rest, this.title, this.quit, this.busy, this.starting, this.veil);
     this.blow.addEventListener("pointerdown", (e) => (e.preventDefault(), this.blow.setPointerCapture(e.pointerId), this.act.strike(true)));
     for (const off of ["pointerup", "pointercancel", "lostpointercapture"]) this.blow.addEventListener(off, () => this.act.strike(false));
     this.blow.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -90,6 +95,7 @@ export class Hud {
     if (this.was[key] !== v) this.was[key] = v, set();
   }
   update(n: Night, real: number): void {
+    this.rest.hidden = !n.hold;
     const { hero, heart } = n, share = Math.round(n.had / needOf(n.level) * 200) / 2, life = Math.round(hero.life / hero.whole * 200) / 2, core = Math.round(heart.life / heart.whole * 200) / 2;
     this.once("level", n.level, () => (this.level.textContent = String(n.level), pops(this.level)));
     this.once("xp", share, () => this.xp.style.width = `${share}%`);
@@ -128,7 +134,13 @@ export class Hud {
     if (this.shoutOff > 0 && (this.shoutOff -= real) <= 0) this.shout.hidden = true;
   }
   bossOf = "";
+  /** A bonus of the town is taken: told as a thing is in every game (one thing said at a time). */
+  got(kind: PickupKind): void {
+    this.shout.hidden = true, this.shoutOff = 0;
+    announce(this.root, bonusOf(kind));
+  }
   tell(text: string, small = "", look = "", long = 2): void {
+    this.root.querySelector(":scope > .item-spot")?.replaceChildren();
     this.shout.className = `shout-of ${look}`, this.shout.replaceChildren(h("b", {}, text), ...(small ? [h("span", {}, small)] : [])), this.shout.hidden = false, this.shoutOff = long;
     pops(this.shout);
   }
@@ -136,7 +148,7 @@ export class Hud {
   marks(n: Night | null, stage: Stage | null): void {
     let used = 0;
     if (n && stage) {
-      const w = innerWidth, ht = innerHeight, top = Math.min(ht * 0.3, 210), bottom = ht - 40, { hero } = n;
+      const w = innerWidth, ht = innerHeight, top = Math.min(ht * 0.2, 140), bottom = ht - 30, { hero } = n;
       let away = 0;
       // (the turrets carry a square badge, so that none is taken for a lamp of the town)
       const all = [...n.pickups.map((p) => ({ ...p, turret: false })), ...n.turrets.map((p) => ({ ...p, turret: true }))];
@@ -149,8 +161,10 @@ export class Hud {
         used++;
         if (out) {
           // along the way from the middle of the window, up to its edge
-          const dx = x - w / 2, dy = y - ht / 2, k = Math.max(Math.abs(dx) / (w / 2 - 32), dy < 0 ? -dy / (ht / 2 - top) : dy / (bottom - ht / 2 - 110), 1);
+          const dx = x - w / 2, dy = y - ht / 2, k = Math.max(Math.abs(dx) / (w / 2 - 32), dy < 0 ? -dy / (ht / 2 - top) : dy / (bottom - ht / 2), 1);
           x = w / 2 + dx / k, y = ht / 2 + dy / k;
+          // (the corner of the blow is left free)
+          if (x > w - 130 && y > ht - 140) y = ht - 140;
           el.style.setProperty("--turn", `${Math.atan2(dy, dx)}rad`);
         }
         if (el.dataset.kind !== p.kind) el.dataset.kind = p.kind, el.style.setProperty("--hue", PICKS[p.kind].color), el.lastElementChild!.firstElementChild!.className = `glyph ${PICKS[p.kind].sign}`;
@@ -209,9 +223,14 @@ export class Hud {
   }
   paused(n: Night): void {
     this.open("rests", h("h1", {}, "Pause"), h("p", {}, `${n.plan.chapters[n.age].name}, ${n.blocks.length} bâtisses`),
-      h("div", { class: "stands" }, ...n.blocks.map((b) => h("div", { class: "stand", style: { "--hue": SAYS[b.power].color } }, this.shot(b.target, SAYS[b.power].sign), h("small", {}, `${PICKS[GIVES[b.power]].label}${b.level > 1 ? ` ×${b.level}` : ""}`)))),
+      h("div", { class: "stands" }, ...n.blocks.map((b) => h("div", { class: "stand", style: { "--hue": SAYS[b.power].color } }, this.shot(b.target, SAYS[b.power].sign), h("small", {}, `${PICKS[GIVES[b.power]].label}${b.level > 1 ? ` ×${b.level}` : ""}`), this.thanks(n, b)))),
       ...PAIRS.map((p) => h("div", { class: `with${n.blocks.some((b) => b.paired && p.of.includes(b.power)) ? " on" : ""}` }, glyph("star"), h("span", {}, h("b", {}, p.name), ` : ${p.of.map((id) => PICKS[GIVES[id]].label.toLowerCase()).join(" + ")} côte à côte`))),
       h("div", { class: "acts" }, h("button", { type: "button", class: "main", onclick: () => this.act.pause(false) }, glyph("play"), "Continuer"), h("button", { type: "button", onclick: () => this.act.menu() }, glyph("house"), "Quitter")));
+  }
+  /** The thing of the block that gives its power. */
+  private thanks(n: Night, b: Night["blocks"][number]): HTMLElement | string {
+    const thing = givenBy(n.plan.decks, b.target, b.power);
+    return thing ? h("small", { class: "thanks" }, itemBadge(thing), `Grâce à : ${thing.name}`) : "";
   }
   ending(n: Night, record: boolean, best: number): void {
     const won = n.over === "won", fact = (sign: string, v: string, of: string) => h("div", { class: "sum-of" }, glyph(sign), h("b", {}, v), h("small", {}, of));

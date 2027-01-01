@@ -1,6 +1,7 @@
 /** The games and the places of each, in the order they open; « La Grande Arène » and « Mes belles arènes », where its arenas are built, have none. Pure data. */
 import { type DungeonId, DUNGEONS } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { OUTPOSTS, type OutpostPeople } from "@iso-engine/generator/building/grow/outposts/outpostConfig.ts";
+import { FACES, type FaceId } from "./faces.ts";
 import { FOLK } from "../beasts/catalog.ts";
 import { FIRE_QUARTERS, QUARTER_IDS, type QuarterId } from "../fire/quarters.ts";
 import { FEAST_IDS, FEAST_PLACES, type FeastId } from "../feast/places.ts";
@@ -22,15 +23,16 @@ export interface Place {
   /** What one meets there, in a few words. */
   says: string;
 }
+const game = (id: FaceId, says: string) => ({ name: FACES[id].name, short: FACES[id].short, says });
 export const GAMES: Record<GameId, { name: string; short: string; says: string }> = {
-  dungeon: { name: "Donjon", short: "Donjon", says: "Bats le boss" },
-  mission: { name: "Mission", short: "Mission", says: "Pas vu, pas pris" },
-  fire: { name: "Panique incendie", short: "Incendie", says: "Sauve le quartier" },
-  haul: { name: "Livraison chrono", short: "Livraison", says: "Bats la montre" },
-  feast: { name: "La grande fête", short: "Fête", says: "Réveille tout le quartier" },
-  arena: { name: "La Grande Arène", short: "Arène", says: "Tous les jeux en même temps" },
-  mine: { name: "Mes belles arènes", short: "Mes arènes", says: "Construis la tienne" },
-  city: { name: "Les Mauvais Coups", short: "Mauvais coups", says: "Rafle la ville, cache le butin, file" },
+  dungeon: game("dungeon", "Bats le boss"),
+  mission: game("mission", "Pas vu, pas pris"),
+  fire: game("fire", "Sauve le quartier"),
+  haul: game("haul", "Bats la montre"),
+  feast: game("feast", "Réveille tout le quartier"),
+  arena: game("arena", "Tous les jeux en même temps"),
+  mine: { name: "Mes belles arènes", short: "Mes arènes", says: "Tes decks et tes arènes" },
+  city: game("city", "Rafle la ville, cache le butin, file"),
 };
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 export const PLAYED = GAME_IDS.filter((g) => g !== "arena" && g !== "mine" && g !== "city") as PlayedId[];

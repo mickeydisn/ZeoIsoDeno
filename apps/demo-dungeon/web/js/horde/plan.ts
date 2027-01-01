@@ -4,7 +4,9 @@ import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dun
 import { FOLK } from "../beasts/catalog.ts";
 import { surpriseOf } from "../decks/daily.ts";
 import { DECK_IDS, DECKS } from "../decks/decks.ts";
-import type { ArenaSave, DeckId, DeckPiece } from "../decks/types.ts";
+import type { ArenaSave, DeckId } from "../decks/types.ts";
+import { carriedBy, type Item } from "../items/items.ts";
+import { openedBy, opensOf } from "../items/links.ts";
 
 /** What a block does in the night. */
 export type PowerId = "tower" | "forge" | "chapel" | "fountain" | "clock" | "store" | "life";
@@ -40,12 +42,19 @@ export interface Plan {
   hearts: { target: string; deck: DeckId; name: string }[];
 }
 
-const BY_EFFECT: Record<string, PowerId> = { guard: "tower", spark: "forge", water: "fountain", hides: "fountain", boss: "chapel", spawn: "chapel", helps: "clock", keeps: "store", loot: "store", makes: "store", guests: "life", heals: "life" };
-const BY_ROLE: Record<string, PowerId> = { post: "tower", burn: "forge", lair: "chapel", landmark: "clock", home: "life", store: "store", work: "store" };
-/** The powers of a piece: from what it does first, then from its roles. */
-export function powersOf(p: Pick<DeckPiece, "does" | "roles">): PowerId[] {
-  const all = [...p.does.map((e) => BY_EFFECT[e.id]), ...p.roles.map((r) => BY_ROLE[r])].filter(Boolean);
-  return all.length ? [...new Set(all)] : ["store"];
+/**
+ * The powers of a piece: what the things it carries give (items/links.ts), those named first, then what their sort gives.
+ * `decks`: those of the arena; a piece of two of them has the things of both.
+ */
+export function powersOf(decks: readonly DeckId[], target: string): PowerId[] {
+  const things = decks.flatMap((d) => carriedBy(d, target)), opens = things.flatMap((t) => opensOf(t));
+  const named = things.flatMap((t) => opens.filter((o) => o.game === "horde" && openedBy("horde", o.id).includes(t.name)).map((o) => o.id));
+  return [...new Set([...named, ...opens.filter((o) => o.game === "horde").map((o) => o.id)])] as PowerId[];
+}
+/** The thing of a piece that gives that power. */
+export function givenBy(decks: readonly DeckId[], target: string, power: PowerId): Item | undefined {
+  const things = decks.flatMap((d) => carriedBy(d, target));
+  return things.find((t) => openedBy("horde", power).includes(t.name)) ?? things.find((t) => opensOf(t).some((o) => o.game === "horde" && o.id === power));
 }
 
 /** The dungeon nearest in age, one that no earlier chapter had. */
@@ -64,7 +73,7 @@ export function planOf(seed: number, arena?: ArenaSave): Plan {
     folks.push(folk);
     const own = pieces.filter((p) => (!from.pieces.length || from.pieces.includes(p.target)) && !had.has(p.target));
     for (const p of own) had.add(p.target);
-    return { deck, name, age, folk, pieces: own.map((p) => ({ target: p.target, deck, name: p.name, powers: powersOf(p) })) };
+    return { deck, name, age, folk, pieces: own.map((p) => ({ target: p.target, deck, name: p.name, powers: powersOf(decks, p.target) })) };
   });
   return { seed, decks, relief: from.relief, site: from.site, chapters, hearts: hearts.map(({ deck, target, name }) => ({ deck, target, name })) };
 }

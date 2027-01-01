@@ -1,0 +1,357 @@
+/// <reference lib="dom" />
+/**
+ * « Les Foyers » on the screen, by daylight: the village as the engine packs it, its fields, the one big ride (drawn with the
+ * tracks of « La Fonderie »), the train with its riders, the party-goers of « Fête » at their doors, and the signs. Only draws.
+ */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+import { h } from "../../../../../libs/web/dom.ts";
+import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
+import { Crowd } from "../feast/crowd.ts";
+import { Rig, ZOOM } from "../foundry/camera.ts";
+import { Cursor } from "../foundry/cursor.ts";
+import type { Drive } from "../foundry/drive.ts";
+import { build, type Built, centre, sample, STRIDE } from "../foundry/shape.ts";
+import { Solid } from "../foundry/solid.ts";
+import { moved, type Line, speedAt } from "../foundry/speed.ts";
+import type { Piece, Track } from "../foundry/types.ts";
+import type { Packed } from "../pack.ts";
+import { VERTEX } from "../scene.ts";
+import { chance, KINDS, type Town, xy } from "./town.ts";
+
+const FRAGMENT = `
+precision highp float;
+varying vec3 vColor; varying float vCut;
+void main() {
+  if (vCut > 0.0) discard;
+  // (a fine morning: lighter, a touch warm)
+  gl_FragColor = vec4(mix(vColor * 1.12, vec3(1.0, 0.97, 0.88), 0.14), 1.0);
+}`;
+const SKY = 0xbfe6fb;
+const TOPS = [0xc0563b, 0x3f7cc0, 0xe0a63a, 0x5a9a56, 0x8a62b0, 0xd97f9c], HAIR = [0x5a3a24, 0xd9b05a, 0x2b2320];
+/** Wagons of the train, and the tiles between two. */
+export const WAGONS = 3;
+const GAP = 1.05, BIG = 1.35;
+
+/** One wagon with two riders (`up`: arms in the air); x forward, z up. */
+function wagon(first: number, up: boolean, tail: boolean): THREE.BufferGeometry {
+  const s = new Solid();
+  s.box(0xe8533f, -0.36, -0.22, 0.02, 0.36, 0.22, 0.14);
+  for (const y of [-0.2, 0.17]) s.box(0xffc94a, -0.36, y, 0.14, 0.36, y + 0.03, 0.22);
+  s.box(0xffc94a, 0.32, -0.2, 0.14, 0.36, 0.2, 0.28);
+  for (const x of [-0.24, 0.24]) for (const y of [-0.25, 0.19]) s.box(0x3a3340, x - 0.07, y, -0.03, x + 0.07, y + 0.06, 0.08);
+  if (tail) s.box(0x9b6a3c, -0.33, -0.17, 0.14, 0.3, 0.17, 0.17);
+  else {
+    for (const [i, x] of [[0, -0.16], [1, 0.14]]) {
+      const top = TOPS[(first + i) % TOPS.length];
+      s.box(top, x - 0.07, -0.11, 0.14, x + 0.07, 0.11, 0.34);
+      s.box(0xf2c9a0, x - 0.075, -0.075, 0.34, x + 0.075, 0.075, 0.48);
+      s.box(HAIR[(first + i) % 3], x - 0.08, -0.08, 0.46, x + 0.05, 0.08, 0.52);
+      for (const y of [-0.16, 0.12]) s.box(top, x - 0.03, y, up ? 0.3 : 0.2, x + 0.03, y + 0.04, up ? 0.56 : 0.3);
+    }
+  }
+  return s.geometry();
+}
+
+export interface Pop { el: HTMLElement; at: THREE.Vector3; left: number }
+
+export class View {
+  readonly canvas = document.createElement("canvas");
+  readonly signs = h("div", { class: "fy-signs" });
+  private renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+  private scene = new THREE.Scene();
+  private rig = new Rig();
+  private time = { value: 0 };
+  private townMat = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { uTime: this.time }, side: THREE.DoubleSide });
+  private painted = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  private townMesh: THREE.Mesh | null = null;
+  private rails = new THREE.Group();
+  private fields = new THREE.Group();
+  private marks = new THREE.Group();
+  private crowd: Crowd | null = null;
+  private cars = new THREE.Group();
+  private carGeo: THREE.BufferGeometry[][] = [];
+  private crates: THREE.Mesh[] = [];
+  private paths: Float32Array[] = [];
+  private town: Town | null = null;
+  private labels: { el: HTMLElement; at: THREE.Vector3 }[] = [];
+  private pops: Pop[] = [];
+  private cursor = new Cursor();
+  private w = 1;
+  private hh = 1;
+  private clock = 0;
+  private v = new THREE.Vector3();
+  private hidden = { top: 0, bottom: 0, left: 0, right: 0 };
+
+  constructor() {
+    this.renderer.setClearColor(SKY);
+    const sun = new THREE.DirectionalLight(0xfff2d0, 0.55);
+    sun.position.set(-3, -2, 5);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.rails, this.cars, this.marks, this.cursor.group);
+    for (let i = 0; i < WAGONS; i++) {
+      this.carGeo.push([wagon(i * 2, false, i === WAGONS - 1), wagon(i * 2, true, i === WAGONS - 1)]);
+      const m = new THREE.Mesh(this.carGeo[i][0], this.painted);
+      m.matrixAutoUpdate = false, m.frustumCulled = false, this.cars.add(m);
+    }
+    this.cars.visible = false;
+  }
+  /** The village, as far as it is built. */
+  set(p: Packed): void {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(p.position, 3)), g.setAttribute("aColor", new THREE.BufferAttribute(p.color, 4, true));
+    g.setAttribute("aTile", new THREE.BufferAttribute(p.tile, 4)), g.setIndex(new THREE.BufferAttribute(p.index, 1));
+    if (this.townMesh) this.scene.remove(this.townMesh), this.townMesh.geometry.dispose();
+    this.townMesh = new THREE.Mesh(g, this.townMat), this.townMesh.frustumCulled = false, this.scene.add(this.townMesh);
+    this.time.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1e4 : 0;
+  }
+  /** The fields, the signs and the people of the village. */
+  settle(town: Town): void {
+    this.town = town;
+    this.crowd ??= new Crowd();
+    this.scene.add(this.crowd.group);
+    const { grid } = town.plant, s = new Solid(), R = chance(7);
+    for (const stop of town.stops) {
+      if (stop.kind !== "champ") continue;
+      for (const [n, cell] of stop.cells.entries()) {
+        const [x, y] = centre(town.plant, cell, grid.level[cell]), z = grid.level[cell] * LEVEL_Z;
+        s.box(0x8a5a34, x - 0.5, y - 0.5, z, x + 0.5, y + 0.5, z + 0.05);
+        for (let row = -0.35; row <= 0.36; row += 0.23) {
+          for (let k = -0.38; k <= 0.4; k += 0.19) {
+            const tall = 0.14 + R() * 0.12;
+            s.box(n % 3 ? 0x6fbf4a : 0xe8c64a, x + k - 0.05, y + row - 0.05, z + 0.05, x + k + 0.05, y + row + 0.05, z + 0.05 + tall);
+          }
+        }
+      }
+    }
+    this.fields.clear();
+    if (!s.empty) this.fields.add(new THREE.Mesh(s.geometry(), this.painted));
+    const label = (cells: number[], top: number, html: string, cls: string) => {
+      const mid = cells.map((c) => centre(town.plant, c, grid.level[c]));
+      const x = mid.reduce((a, b) => a + b[0], 0) / mid.length, y = mid.reduce((a, b) => a + b[1], 0) / mid.length;
+      const el = h("div", { class: `fy-sign ${cls}` });
+      el.textContent = html, this.signs.append(el);
+      this.labels.push({ el, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
+    };
+    this.signs.replaceChildren(), this.labels = [], this.pops = [];
+    for (const stop of town.stops) label(stop.cells, stop.top, `${KINDS[stop.kind].sign} ${KINDS[stop.kind].name}`, stop.kind);
+    if (town.station >= 0) {
+      const two = town.last !== town.station, gate = new Solid(), flat = (c: number) => centre(town.plant, c, grid.level[c]);
+      label([town.station], 0.6, two ? "🚉 Départ" : "🚉 Gare", "gare");
+      if (two) label([town.last], 0.6, "🏁 Arrivée", "gare");
+      // (the station: two posts and a beam, and where the track leaves and comes back)
+      for (const cell of new Set([town.station, town.last])) {
+        const [x, y] = flat(cell), z = grid.level[cell] * LEVEL_Z;
+        gate.box(0xfff1d6, x - 0.45, y - 0.45, z, x + 0.45, y + 0.45, z + 0.08);
+        for (const d of [-0.36, 0.28]) gate.box(0xe8533f, x + d, y + d, z, x + d + 0.09, y + d + 0.09, z + 0.72);
+        for (const d of [-0.36, -0.2, -0.04, 0.12, 0.28]) gate.box(0xffc94a, x + d, y + d, z + 0.72, x + d + 0.16, y + d + 0.16, z + 0.86);
+      }
+      for (const [port, hex] of [[town.out, 0x22c55e], [town.in, 0xf5a62c]]) {
+        const [px, py] = flat(town.plant.ports[port].cell), pz = grid.level[town.plant.ports[port].cell] * LEVEL_Z;
+        for (const [a, b, c, d] of [[-0.46, -0.46, 0.46, -0.38], [-0.46, 0.38, 0.46, 0.46], [-0.46, -0.46, -0.38, 0.46], [0.38, -0.46, 0.46, 0.46]]) gate.box(hex, px + a, py + b, pz, px + c, py + d, pz + 0.05);
+      }
+      this.fields.add(new THREE.Mesh(gate.geometry(), this.painted));
+    }
+  }
+  /** Which buildings the loop passes. */
+  served(on: readonly boolean[]): void {
+    on.forEach((yes, i) => this.labels[i]?.el.classList.toggle("on", yes));
+  }
+  /** The track anew; `plan`: the pieces « Construire » would lay. */
+  laid(track: Track | null, hot: ReadonlySet<number> | undefined, plan: readonly Piece[]): void {
+    for (const m of [...this.rails.children, ...this.marks.children]) (m as THREE.Mesh).geometry.dispose();
+    this.rails.clear(), this.marks.clear(), this.paths = [];
+    const town = this.town;
+    if (!town) return;
+    const p = town.plant, out: Built = { deck: new Solid(), frame: new Solid() };
+    if (track) {
+      build(p, track, out, { rail: 0xff8a3d, side: 0x3fa4d8, deck: 0xffe7b0, hot: hot as Set<number> | undefined });
+      this.paths = track.path.map((_, k) => sample(p, track, k));
+      for (const s of [out.deck, out.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
+    }
+    const mark = new Solid();
+    for (const q of plan) {
+      const [x, y, z] = centre(p, q.cell, q.h);
+      mark.box(0xffe14a, x - 0.18, y - 0.18, z + 0.02, x + 0.18, y + 0.18, z + 0.1);
+    }
+    if (!mark.empty) this.marks.add(new THREE.Mesh(mark.geometry(), this.painted));
+  }
+  get mode(): "iso" | "top" { return this.rig.mode; }
+  swap(): void { this.rig.mode = this.rig.mode === "iso" ? "top" : "iso"; }
+  /** The angle on the screen of each of the four ways. */
+  angles(): number[] { return this.rig.angles(); }
+  near(): void { this.rig.near(); }
+  /** The camera goes to the cursor when it leaves what is free of the window. */
+  follow(cell: number, h: number): void {
+    const p = this.town?.plant;
+    if (!p) return;
+    this.rig.aim(this.w, this.hh);
+    const at = new THREE.Vector3(...centre(p, cell, h)), [x, y] = this.project(at), { top, bottom, left, right } = this.hidden;
+    const w = this.w - left - right, tall = this.hh - top - bottom;
+    if (x < left + w * 0.2 || x > left + w * 0.8 || y < top + tall * 0.25 || y > top + tall * 0.75) this.see(cell);
+  }
+  /** The camera glides until a tile is in the middle of what is free. */
+  see(cell: number): void {
+    const p = this.town?.plant;
+    if (!p) return;
+    this.rig.aim(this.w, this.hh);
+    const at = new THREE.Vector3(...centre(p, cell, p.grid.level[cell])), { top, bottom, left, right } = this.hidden;
+    const a = this.ray(this.w / 2, this.hh / 2)(at.z), b = this.ray(left + (this.w - left - right) / 2, top + (this.hh - top - bottom) / 2)(at.z);
+    this.rig.goal = new THREE.Vector3(at.x + a[0] - b[0], at.y + a[1] - b[1], at.z);
+  }
+  /** The piece of a track under a point of the window. */
+  pieceUnder(cx: number, cy: number): { track: Track; piece: number } | undefined {
+    const p = this.town?.plant, r = this.canvas.getBoundingClientRect();
+    if (!p) return;
+    let best: { track: Track; piece: number } | undefined, far = 24;
+    for (const track of p.tracks) {
+      track.path.forEach((q, piece) => {
+        const [x, y] = this.project(new THREE.Vector3(...centre(p, q.cell, q.h))), d = Math.hypot(r.left + x - cx, r.top + y - cy);
+        if (d < far) far = d, best = { track, piece };
+      });
+    }
+    return best;
+  }
+  /** The train: `at` is its head, along the track (piece and share); null: none. `crates`: what the last wagon still holds. */
+  train(line: Line | null, at: number, crates: readonly number[]): number {
+    this.cars.visible = !!line && this.paths.length > 0;
+    for (const c of this.crates) c.visible = false;
+    if (!line || !this.paths.length) return 0;
+    let tail = at;
+    for (let i = 0; i < WAGONS; i++) {
+      const here = i ? moved(line, at, -GAP * i) : at;
+      const k = Math.max(0, Math.min(this.paths.length - 1, Math.floor(here))), path = this.paths[k], n = path.length / STRIDE - 1;
+      const f = Math.max(0, Math.min(1, here - k)) * n, a = Math.min(n - 1, Math.floor(f)), j = a * STRIDE, m = j + STRIDE, g = f - a;
+      const way = new THREE.Vector3(path[m] - path[j], path[m + 1] - path[j + 1], path[m + 2] - path[j + 2]).normalize();
+      const roll = path[j + 5] + (path[m + 5] - path[j + 5]) * g, side = new THREE.Vector3(path[j + 3] * Math.cos(roll), path[j + 4] * Math.cos(roll), Math.sin(roll));
+      const up = new THREE.Vector3().crossVectors(way, side).normalize();
+      side.crossVectors(up, way);
+      const car = this.cars.children[i] as THREE.Mesh, z = path[j + 2] + (path[m + 2] - path[j + 2]) * g;
+      car.matrix.makeBasis(way, side, up).setPosition(path[j] + (path[m] - path[j]) * g, path[j + 1] + (path[m + 1] - path[j + 1]) * g, z + 0.04).scale(new THREE.Vector3(BIG, BIG, BIG));
+      // (arms up when it falls, and fast)
+      car.geometry = this.carGeo[i][speedAt(line, here) > 4 || way.z < -0.4 ? 1 : 0];
+      if (i === WAGONS - 1) {
+        crates.forEach((hex, c) => {
+          let box = this.crates[c];
+          if (!box) {
+            const s = new Solid();
+            s.box(0xffffff, -0.07, -0.07, 0, 0.07, 0.07, 0.13);
+            box = this.crates[c] = new THREE.Mesh(s.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true }));
+            box.matrixAutoUpdate = false, box.frustumCulled = false, this.scene.add(box);
+          }
+          (box.material as THREE.MeshBasicMaterial).color.setHex(hex), box.visible = true;
+          const spot = new THREE.Matrix4().makeTranslation(-0.22 + (c % 3) * 0.2, c % 6 < 3 ? -0.08 : 0.09, 0.17 + Math.floor(c / 6) * 0.14);
+          box.matrix.multiplyMatrices(car.matrix, spot);
+        });
+        tail = here;
+      }
+    }
+    return tail;
+  }
+  /** A word that rises from a building. */
+  pop(stop: number, says: string): void {
+    const at = this.labels[stop]?.at;
+    if (!at) return;
+    const el = h("div", { class: "fy-pop" });
+    el.textContent = says, this.signs.append(el);
+    this.pops.push({ el, at: at.clone(), left: 1.6 });
+  }
+  /** The party-goers: at their doors, in the fields; `glad`: a fine ride runs. */
+  private people(glad: boolean): void {
+    const town = this.town, crowd = this.crowd;
+    if (!town || !crowd) return;
+    const { grid } = town.plant;
+    crowd.start();
+    town.stops.forEach((stop, i) => {
+      if (stop.kind === "champ") {
+        for (let n = 0; n < 2; n++) {
+          const t = this.clock * 0.35 + i * 2 + n * 3.1, cell = stop.cells[0], [x0, y0] = xy(grid, cell);
+          const x = grid.x + x0 + 1 + Math.cos(t) * 0.6, y = grid.y + y0 + 1 + Math.sin(t) * 0.6;
+          crowd.add(2 + n, "Walk", this.clock * 0.7 + n * 0.3, x, y, grid.level[cell] * LEVEL_Z + 0.05, t + Math.PI / 2, 0.55);
+        }
+        return;
+      }
+      // (beside the door: an open tile by the house)
+      const c = stop.cells[0], [cx, cy] = xy(grid, c);
+      for (let n = 0; n < 2; n++) {
+        const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][(i + n * 2) % 4];
+        let k = 1;
+        while (k < 4 && stop.cells.includes((cy + dy * k) * grid.w + cx + dx * k)) k++;
+        const cell = (cy + dy * k) * grid.w + cx + dx * k, level = grid.level[cell] ?? -1;
+        if (level < 0 || town.plant.house.has(cell)) continue;
+        crowd.add((i + n) % 6, glad ? "Cheer" : "Idle", this.clock * (glad ? 1.4 : 0.4) + i * 0.17, grid.x + cx + dx * k + 0.5 - dx * 0.3, grid.y + cy + dy * k + 0.5 - dy * 0.3 + n * 0.12, level * LEVEL_Z, Math.atan2(-dy, -dx), 0.6);
+      }
+    });
+    crowd.end();
+  }
+  inset(hidden: Partial<{ top: number; bottom: number; left: number; right: number }>): void {
+    this.hidden = { top: 0, bottom: 0, left: 0, right: 0, ...hidden };
+  }
+  /** All the buildings in sight. */
+  frame(): void {
+    const town = this.town;
+    if (!town) return;
+    this.size();
+    const cells = town.stops.flatMap((s) => s.cells).concat(town.station >= 0 ? [town.station, town.last] : []);
+    if (!cells.length) return;
+    const at = cells.map((c) => centre(town.plant, c, town.plant.grid.level[c]));
+    const mid = [0, 1, 2].map((d) => (Math.min(...at.map((a) => a[d])) + Math.max(...at.map((a) => a[d]))) / 2);
+    this.rig.look.set(mid[0], mid[1], mid[2]), this.rig.aim(this.w, this.hh);
+    const right = new THREE.Vector3().setFromMatrixColumn(this.rig.camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(this.rig.camera.matrixWorld, 1);
+    const span = (axis: THREE.Vector3) => { const d = at.map((a) => new THREE.Vector3(...a).dot(axis)); return Math.max(...d) - Math.min(...d) + 3; };
+    const { top, bottom, left, right: r } = this.hidden, w = Math.max(80, this.w - left - r), h = Math.max(80, this.hh - top - bottom);
+    this.rig.zooms.iso = Math.max(14, Math.min(ZOOM.iso.first, w / span(right), h / span(up)));
+    // (the middle of what is left free)
+    this.pan(left + w / 2 - this.w / 2, top + h / 2 - this.hh / 2);
+  }
+  private size(): void {
+    const w = this.canvas.clientWidth || innerWidth, hh = this.canvas.clientHeight || innerHeight;
+    if (w === this.w && hh === this.hh) return;
+    this.w = w, this.hh = hh, this.renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)), this.renderer.setSize(w, hh, false);
+  }
+  private project(at: THREE.Vector3): [number, number] {
+    const v = this.v.copy(at).project(this.rig.camera);
+    return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.hh];
+  }
+  private ray(x: number, y: number): (z: number) => [number, number] {
+    const from = new THREE.Vector3(x / this.w * 2 - 1, 1 - y / this.hh * 2, 0).unproject(this.rig.camera), out = this.rig.out;
+    return (z) => { const k = (z - from.z) / out.z; return [from.x + out.x * k, from.y + out.y * k]; };
+  }
+  /** The tile of the ground under a point of the window; -1: none. */
+  pick(cx: number, cy: number): number {
+    const r = this.canvas.getBoundingClientRect(), at = this.ray(cx - r.left, cy - r.top), { x, y, w, h: deep, level } = this.town!.plant.grid;
+    for (let z = 12; z >= -3; z -= 0.08) {
+      const [ax, ay] = at(z), i = Math.floor(ax) - x, j = Math.floor(ay) - y;
+      if (i >= 0 && j >= 0 && i < w && j < deep && level[j * w + i] >= 0 && z <= level[j * w + i] * LEVEL_Z + 0.2) return j * w + i;
+    }
+    return -1;
+  }
+  pan(dx: number, dy: number): void {
+    this.rig.goal = null;
+    this.rig.aim(this.w, this.hh);
+    const z = this.rig.look.z, a = this.ray(0, 0)(z), b = this.ray(dx, dy)(z);
+    this.rig.look.x -= b[0] - a[0], this.rig.look.y -= b[1] - a[1];
+  }
+  pinch(k: number): void { this.rig.pinch(k); }
+  draw(dt: number, glad: boolean, drive: Drive | undefined): void {
+    this.size(), this.rig.advance(dt), this.rig.glide(dt), this.rig.aim(this.w, this.hh);
+    if (this.town) this.cursor.draw(this.town.plant, drive, dt, this.clock);
+    this.time.value += dt * 2, this.clock += dt;
+    this.people(glad);
+    this.renderer.render(this.scene, this.rig.camera);
+    for (const { el, at } of this.labels) { const [x, y] = this.project(at); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
+    for (const p of [...this.pops]) {
+      p.left -= dt, p.at.z += dt * 0.8;
+      const [x, y] = this.project(p.at);
+      p.el.style.transform = `translate(${x.toFixed(1)}px,${(y - 24).toFixed(1)}px) translate(-50%,-100%)`;
+      if (p.left <= 0) p.el.remove(), this.pops.splice(this.pops.indexOf(p), 1);
+    }
+  }
+  close(): void {
+    this.townMesh?.geometry.dispose();
+    for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children]) (g as THREE.Mesh).geometry.dispose();
+    for (const pair of this.carGeo) pair.forEach((g) => g.dispose());
+    for (const c of this.crates) c.geometry.dispose(), (c.material as THREE.Material).dispose();
+    this.townMat.dispose(), this.painted.dispose(), this.cursor.close();
+    this.renderer.dispose(), this.renderer.forceContextLoss();
+  }
+}

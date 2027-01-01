@@ -12,7 +12,7 @@ import { type Grid, levelAt, walk } from "../walk.ts";
 import { type GiftId, GIFTS } from "./gifts.ts";
 import { FIRE_QUARTERS, type FireQuarter, STUFF, type Stuff } from "./quarters.ts";
 import {
-  BACK, BAND, BURST, CALLS, type Cell, COALS, COOLS, COUNTS, type Ember, FINALE, FIRST, type Flash, type Folk, type Fuse, type Gift, GROWS, HARD, HEAT, type Hero,
+  BACK, BAND, BURST, CALLS, type Cell, COALS, COOLS, COUNTS, DOME, OIL, STEAM, type Ember, FINALE, FIRST, type Flash, type Folk, type Fuse, type Gift, GROWS, HARD, HEAT, type Hero,
   type Input, JET, KEEP, LATER, LOST, NEAR, POINTS, type Pop, RAMP, REACH, REST, ROW, SAFE, SPEED, type Switch, TIMES, timesOf, WAVE, WET,
 } from "./blazeRules.ts";
 import { act, type Asked } from "./hose.ts";
@@ -45,6 +45,8 @@ export class Blaze {
   dead: "" | "fell" | "burnt" | "people" | "rocket" = "";
   /** What just happened, for so many seconds. */
   news = { text: "", left: 0, bad: false };
+  /** The last gift had, for the page to tell it. */
+  got: { id: GiftId; at: number } | null = null;
   /** The helper, while there is one. */
   helper = { x: 0, y: 0, z: 0, on: -1 };
   /** The great wave as it runs. */
@@ -140,7 +142,7 @@ export class Blaze {
     const { made, conf } = this, counts = COUNTS[made.size], rng = this.rng = subRng(made.seed, "fire game");
     this.grid.solid.set(this.solid);
     for (const c of this.cells) Object.assign(c, { heat: 0, fire: 0, left: 1, wet: 0, foam: false, coals: 0, state: "whole" });
-    this.time = 0, this.won = false, this.dead = "", this.news = { text: "", left: 0, bad: false };
+    this.time = 0, this.won = false, this.dead = "", this.news = { text: "", left: 0, bad: false }, this.got = null;
     this.embers = [], this.flashes = [], this.helper.on = -1, this.wave = null, this.alight.clear();
     this.score = this.longest = this.doused = this.drowned = 0, this.pops = [], this.bonus = null, this.paid.clear();
     this.wind = { angle: 0, to: 0, force: conf.wind.force, next: conf.wind.holds };
@@ -285,7 +287,7 @@ export class Blaze {
       c.wet = Math.max(0, c.wet - dt);
       if (c.state === "whole") {
         c.heat = Math.max(0, c.heat - COOLS * dt);
-        if (c.coals > 0 && (c.coals -= dt) <= 0 && !c.foam) this.light(i, 0.3), this.tell("Une batterie reprend feu !", true);
+        if (c.coals > 0 && (c.coals -= dt) <= 0 && !c.foam) this.light(i, 0.3), this.tell("Ça reprend feu !", true);
         continue;
       }
       if (c.state !== "fire") continue;
@@ -353,8 +355,31 @@ export class Blaze {
     if (hero && Math.hypot(hero.x - f.x, hero.y - f.y) < r) this.harm(0.6);
     // one barrel sets off the next
     for (const o of this.fuses) if (o.barrel && !o.done && o !== f && Math.hypot(o.x - f.x, o.y - f.y) < r) o.left = Math.min(o.left, 0.4), o.barrel.wet = 0;
+    this.aftermath(f, r);
     if (f.rocket && !this.bare) this.dead = "rocket";
     else this.tell("Explosion !", true);
+  }
+
+  /** What is left behind by what burst: a dome throws its embers far, a boiler throws the player, oil stays on the ground. */
+  private aftermath(f: Fuse, r: number): void {
+    const { cells, hero, rng } = this, stuff = f.barrel ? null : cells[f.cells[0]]?.stuff;
+    if (stuff === "dome") {
+      for (let k = 0; k < DOME.embers; k++) {
+        const a = k / DOME.embers * 2 * Math.PI + rng(), d = r + rng() * DOME.far, tx = f.x + Math.cos(a) * d, ty = f.y + Math.sin(a) * d;
+        const to = cells.findIndex((o) => o.state === "whole" && Math.hypot(o.x - tx, o.y - ty) < 1.2);
+        this.embers.push({ x: f.x, y: f.y, h: f.z + f.top, tx: to < 0 ? tx : cells[to].x, ty: to < 0 ? ty : cells[to].y, to, age: 0, long: 2.6 });
+      }
+    } else if (stuff === "steam" && hero) {
+      const far = Math.hypot(hero.x - f.x, hero.y - f.y);
+      if (far < r + STEAM.beyond) {
+        const a = far > 0.05 ? Math.atan2(hero.y - f.y, hero.x - f.x) : rng() * 2 * Math.PI;
+        for (let k = 0; k < STEAM.steps; k++) Object.assign(hero, walk(this.grid, hero, Math.cos(a) * STEAM.step, Math.sin(a) * STEAM.step));
+        this.tell("Soufflé par la vapeur !", true);
+      }
+    } else if (stuff === "oil") {
+      const near = cells.filter((o) => o.state !== "gone" && o.state !== "ash" && !o.foam && Math.hypot(o.x - f.x, o.y - f.y) < r * OIL.share);
+      for (const o of near.slice(0, OIL.most)) o.coals = COALS, o.wet = 0;
+    }
   }
 
   private start(_dt: number): void {
@@ -445,7 +470,7 @@ export class Blaze {
       const top = this.flashes.at(-1)!;
       if (!this.paid.has(lot)) this.paid.add(lot), this.earn(POINTS.house, top.x, top.y, top.z + 0.6, true);
       // (the great arena gives its own shield for it)
-      if (!this.bare) this.hero!.held.shield = GIFTS.shield.holds, this.tell("Bâtiment sauvé : bouclier !");
+      if (!this.bare) this.hero!.held.shield = GIFTS.shield.holds, this.got = { id: "shield", at: this.time }, this.tell("Bâtiment sauvé !");
       else if (this.news.left < 2) this.tell("Bâtiment sauvé !");
     }
     this.alight = now;

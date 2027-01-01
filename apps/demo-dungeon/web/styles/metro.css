@@ -20,20 +20,20 @@
 .side.metro .own.shield .glyph { color: #6ab8ff; }
 .side.metro .own > i:last-child { position: absolute; left: 0; bottom: 0; height: 4px; background: #fff; }
 
-/* said in the middle, off the way */
+/* said under the top, off the way */
 .side.metro .said, .side.metro .large, .side.metro .count { position: absolute; left: 50%; width: max-content; max-width: 90vw; transform: translate(-50%, -50%); opacity: 0; text-align: center; font-weight: 900; text-shadow: 0 2px 0 #14131a, 0 0 10px #000; }
-.side.metro .said { top: 26%; font-size: 30px; }
+.side.metro .said { top: calc(var(--top) + 128px); font-size: 20px; }
 .side.metro .said.exact { color: #ffe14d; }
-.side.metro .said.good { color: #cfe9ff; font-size: 23px; }
+.side.metro .said.good { color: #cfe9ff; font-size: 17px; }
 .side.metro .said.on { animation: metro-said .6s ease-out; }
-.side.metro .large { top: 35%; color: #fff; font-size: 27px; }
-.side.metro .large.more { top: 19%; color: #ffb03a; font-size: 44px; }
+.side.metro .large { top: calc(var(--top) + 128px); color: #fff; font-size: 19px; }
+.side.metro .large.more { color: #ffb03a; font-size: 24px; }
 .side.metro .large.bad { color: #ff8a7d; }
-.side.metro .large.age { font-size: 34px; }
+.side.metro .large.age { font-size: 22px; }
 .side.metro .large.on { animation: metro-large 1.5s ease-out; }
 .side.metro .large.age.on { animation-duration: 3s; }
-.side.metro .said small, .side.metro .large small { display: block; font-size: 15px; color: #fff; }
-.side.metro .count { top: 42%; font-size: 92px; color: #ffe14d; }
+.side.metro .said small, .side.metro .large small { display: block; font-size: 13px; color: #fff; }
+.side.metro .count { top: calc(var(--top) + 128px); font-size: 44px; color: #ffe14d; }
 .side.metro .count.on { opacity: 1; animation: metro-count .5s ease-out; }
 .side.metro .hint-line { position: absolute; left: 50%; bottom: calc(var(--bottom) + 30px); transform: translateX(-50%); width: max-content; max-width: 88vw; padding: 10px 18px; border-radius: 18px; background: var(--panel); font-size: 18px; font-weight: 800; opacity: 0; transition: opacity .12s; }
 .side.metro .hint-line.on { opacity: 1; }
@@ -51,8 +51,6 @@
 .side.metro .tunes { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); }
 .side.metro .wrong { color: #ff8a7d; }
 @media (max-height: 480px) {
-  .side.metro .said { top: 30%; font-size: 24px; }
-  .side.metro .large { top: 44%; }
   .side.metro .hint-line { bottom: var(--bottom); }
 }
 @media (prefers-reduced-motion: reduce) { .side.metro .said.on, .side.metro .large.on, .side.metro .count.on { animation-timing-function: step-end; } }
@@ -61,4 +59,14 @@
   .side.metro .metro-card h1 { font-size: 22px; }
   .side.metro .metro-card .sum b { font-size: 34px; }
   .side.metro .metro-card .asks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+}
+/* what one holds, with the one badge of the games */
+.side.metro .own .item-badge { width: 28px; height: 28px; border-radius: 9px; } .side.metro .own .item-badge .sign7 { width: 18px; height: 18px; } .side.metro .own .item-badge .glyph { width: 16px; height: 16px; }
+.side.metro .item-spot { top: calc(var(--top) + 108px); }
+/* a phone on its side: the gauge on the top edge's second line, what is said at the bottom edge */
+@media (orientation: landscape) and (max-height: 480px) {
+  .side.metro .under { top: calc(var(--top) + 50px); }
+  .side.metro .said, .side.metro .large, .side.metro .count { top: auto; bottom: var(--bottom); transform: translateX(-50%); }
+  .side.metro .count { font-size: 32px; }
+  .side.metro .item-spot { top: auto; bottom: var(--bottom); }
 }

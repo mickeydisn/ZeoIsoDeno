@@ -172,7 +172,7 @@ export function packFeast(id: FeastId, stage: FeastStage, seed: number, size: Du
 }
 
 /** The same of an arena of the decks (decks/ground.ts). */
-export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, decks: DeckId[], was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, decks: DeckId[], was?: Stood, whole: boolean | "roofs" = false): { packed: Packed; stood: Stood } {
   const { age } = stage, { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was, whole);
   const grid: Grid = { ...packed.grid, climb: 2 };
   return { packed: { ...packed, grid, arena: arenaOf(stage, decks, grid) }, stood };
@@ -200,7 +200,7 @@ function signOf(faces: Tile["faces"]): string {
   return `${n} ${a} ${b}`;
 }
 
-function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood, whole = false): { packed: Packed & { id: Id }; stood: Stood } {
+function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood, whole: boolean | "roofs" = false): { packed: Packed & { id: Id }; stood: Stood } {
   const { tiles, entrances } = scene, at = new Map(tiles.map((t) => [key(t.x, t.y), t]));
   const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1, w = x1 - x0, h = y1 - y0;
@@ -265,8 +265,9 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
     if (old) for (const f of old.faces) add(f.pts as V[], f.color as V, t.x, t.y, KINDS.gone, [t.x + 0.5, t.y + 0.5, old.level * LEVEL_Z, site.at + (site.house ? GOES : 0)]);
     // the edge of the ground, on the two sides seen; or on all four, down to one floor
     const [r, g, b] = t.faces[0]?.color ?? [0.4, 0.4, 0.4], top = base - 0.02, dark = (k: number): V => [r * k, g * k, b * k];
-    const low = whole ? -EDGE : top - EDGE;
-    for (const [dx, dy, k] of whole ? SIDES : SIDES.slice(0, 2)) {
+    // (« roofs »: the buildings from all sides, the ground as the fixed camera sees it)
+    const low = whole === true ? -EDGE : top - EDGE;
+    for (const [dx, dy, k] of whole === true ? SIDES : SIDES.slice(0, 2)) {
       if (at.has(key(t.x + dx, t.y + dy))) continue;
       const p: [number, number] = [(dx + dy) / 2, (dy - dx) / 2], q: [number, number] = [(dx - dy) / 2, (dy + dx) / 2];
       add([[...p, low], [...q, low], [...q, top], [...p, top]], dark(k), t.x, t.y, KINDS.ground, lie);

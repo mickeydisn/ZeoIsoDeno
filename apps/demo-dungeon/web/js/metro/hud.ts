@@ -2,13 +2,13 @@
 /** What lies over « Dernier métro »: the thin line at the top, what is said in the middle, and its cards: start, pause, end. */
 import { h } from "../../../../../libs/web/dom.ts";
 import { glyph, points } from "../ending.ts";
-import { METRO } from "./about.ts";
+import { FINDS, METRO } from "./about.ts";
 import type { BonusKind, Cue } from "./line.ts";
 import { LASTS, type Run } from "./run.ts";
 import { type Age, AGE_BEATS, ageAt } from "./score.ts";
+import { announce, itemBadge, seenNamed } from "../items/view.ts";
 
 const AGES: Record<Age, string> = { 4: "La ville des terrasses", 5: "La ville de brique", 7: "La ville du ciel" };
-const FOUND: Record<BonusKind, [sign: string, says: string]> = { magnet: ["gem", "Aimant"], shield: ["shield", "Bouclier"], lights: ["star", "Ville allumée : points doublés"] };
 const ASKS: Record<Cue["act"], string> = { jump: "Glisse vers le haut", slide: "Glisse vers le bas", side: "Glisse sur le côté" };
 const meters = (n: number) => `${points(Math.floor(n))} m`;
 
@@ -57,7 +57,7 @@ export class Hud {
     this.once("full", full, () => (this.bar.style.width = `${full}%`));
     this.once("chain", run.chain, () => (this.chain.textContent = run.chain > 2 ? `${run.chain} à la suite` : ""));
     const left = (to: number) => Math.max(0, Math.ceil((to - beat) / LASTS * 8)), magnet = left(run.magnet), lights = left(run.lights);
-    this.once("owns", `${magnet} ${lights} ${run.shield}`, () => this.owns.replaceChildren(...([["magnet", magnet], ["lights", lights], ["shield", run.shield ? 8 : 0]] as [BonusKind, number][]).filter(([, n]) => n > 0).map(([k, n]) => h("span", { class: `own ${k}` }, glyph(FOUND[k][0]), h("i", { style: { width: `${n / 8 * 100}%` } })))));
+    this.once("owns", `${magnet} ${lights} ${run.shield}`, () => this.owns.replaceChildren(...([["magnet", magnet], ["lights", lights], ["shield", run.shield ? 8 : 0]] as [BonusKind, number][]).filter(([, n]) => n > 0).map(([k, n]) => h("span", { class: `own ${k}` }, itemBadge(seenNamed(FINDS[k][1])), h("i", { style: { width: `${n / 8 * 100}%` } })))));
     this.once("count", waits, () => { if (waits > 0) this.pops(this.count, "count", String(waits)); else this.count.className = "count", this.count.textContent = ""; });
     this.hints(run);
   }
@@ -81,7 +81,8 @@ export class Hud {
     this.tells(AGES[ageAt(beat)], round > 1 ? `Tour ${round} : plus vite !` : "Plus vite !", "age");
   }
   found(kind: BonusKind): void {
-    this.tells(FOUND[kind][1], "", "found");
+    const [, name, says] = FINDS[kind];
+    announce(this.line, seenNamed(name, "bonus", says));
   }
   fresh(): void {
     this.shown = {}, this.said.className = "said", this.large.className = "large";

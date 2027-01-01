@@ -178,14 +178,20 @@ function thrown(people: People, sense: SenseId = "eyes") {
 
 Deno.test("each tool does its own thing where it lands", () => {
   assertEquals(thrown("reed_fishers").k.mood, "curious");
-  assert(thrown("forest_folk").k.eats > 0);
-  assertEquals(thrown("high_miners", "ears").k.mood, "curious");
+  assert(thrown("forest_folk").t.spell, "the double runs");
+  const hook = thrown("high_miners", "ears").t;
+  assert(hook.hero!.x < 20, "the grapnel pulls the player in");
   assert(thrown("coast_salters").k.held > 0);
-  const sand = thrown("dune_nomads"), jam = thrown("relay_station", "beam");
-  assertEquals([sand.t.reach(sand.k), jam.t.reach(jam.k)], [0, 0]);
+  const hot = thrown("dune_nomads"), jam = thrown("relay_station", "beam");
+  assert(hot.k.emoji === "🤧" && Math.hypot(hot.k.spot.x - hot.t.spell!.x, hot.k.spot.y - hot.t.spell!.y) > hot.t.tool.radius, "it flees the pepper");
+  assertEquals(jam.t.reach(jam.k), 0);
   const smoke = thrown("foundry_hills");
   assert(smoke.t.beam(smoke.k, 0, 8) < 4, "the smoke cuts its sight");
-  const decoy = thrown("hidden_lab");
+  const built = thrown("hidden_lab").t, walls = built.walled.slice();
+  assert(walls.length > 0 && walls.every((i) => built.grid.solid[i]), "the wall stands");
+  for (let s = 0; s < built.tool.lasts; s += DT) built.update(DT, STILL);
+  assert(!built.walled.length && walls.every((i) => !built.grid.solid[i]), "then it falls");
+  const decoy = thrown("forest_folk");
   assert(decoy.k.mood === "curious" && decoy.t.spell!.x < 16);
 });
 
@@ -210,4 +216,16 @@ Deno.test("3D: hero and guards are a tenth smaller, and so are what they cover, 
   for (const w of [a, b]) w.enter(), w.update(DT, { ...STILL, dx: 1, throws: true });
   assertEquals(b.keepers.map((k) => b.reach(k).toFixed(4)), a.keepers.map((k) => (a.reach(k) * 0.9).toFixed(4)));
   assertEquals([b.tool.radius, b.hero!.noise].map((v) => v.toFixed(4)), [a.tool.radius, a.hero!.noise].map((v) => (v * 0.9).toFixed(4)));
+});
+
+Deno.test("what lies there helps: boots are faster, a coat slows their eyes, a second chance is a life more", () => {
+  const w = new Watch(made("reed_fishers", "flat"));
+  w.enter();
+  assertEquals(w.finds.map((f) => f.id), [...POSTS.reed_fishers.finds]);
+  const chance = w.finds.find((f) => f.id === "chance")!, lives = w.hero!.lives;
+  Object.assign(w.hero!, { x: chance.x, y: chance.y }), w.update(DT, STILL);
+  assertEquals([chance.got, w.hero!.lives], [true, lives + 1]);
+  const { w: m, k } = meeting("eyes", 3), seen = m.notices(k);
+  m.held.coat = 5;
+  assertEquals(m.notices(k), seen / 2);
 });

@@ -5,7 +5,7 @@
 import type { Level } from "../beasts/hero.ts";
 import type { DeckId, DeckTier } from "../decks/types.ts";
 import type { DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
-import { badgesOf, cellOf, countOf, EACH, LEVEL_BITS, manyBits, type StarsAt, THIRD, type Way, wayOfBadges, withEasier, wonAt } from "./badges.ts";
+import { badgesOf, countOf, EACH, LEVEL_BITS, manyBits, THIRD, withEasier } from "./badges.ts";
 import type { DungeonRelief } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type GameId, type Place, type PlaceId, placeOf, PLACES, placesOf, PLAYED, type PlayedId, RELICS } from "./places.ts";
 import { plural } from "../shared/plural.ts";
@@ -114,8 +114,8 @@ export interface Try { played: number; lost: number }
 export interface CityRun { plays: number; wins: number; score: number; stars: number }
 interface Kept {
   xp: number;
-  /** `stars`: one bit for each goal; `badges`: one for each way it was won (badges.ts), missing in what was kept before there were any; `at`: the stars for each way (badges.ts), `stars` being all of them. */
-  places: Record<string, { stars: number; medal: number; badges?: number; at?: StarsAt; plays: number; best: Best[]; worlds?: Record<number, WorldRun>; tries?: Partial<Record<Track, Try>> }>;
+  /** `stars`: one bit for each goal; `badges`: one for each way it was won (badges.ts), missing in what was kept before there were any; */
+  places: Record<string, { stars: number; medal: number; badges?: number; plays: number; best: Best[]; worlds?: Record<number, WorldRun>; tries?: Partial<Record<Track, Try>> }>;
   relics: string[];
   /** By arena id; missing in what was kept before there were any. */
   city?: Record<string, Partial<Record<Track, CityRun>>>;
@@ -169,12 +169,11 @@ export interface Gains {
   relic: "" | "new" | "again";
   xp: { from: number; to: number; why: [string, number][] };
   opened: Place[];
-  hard: boolean;
   trophies: { trophy: Trophy; tier: number }[];
   outfits: Outfit[];
   quests: Quest[];
-  /** The deck of the place, if the run changed its tier on the way it was played; `fresh`: there was none on any way. */
-  deck: { id: DeckId; was: DeckTier; tier: DeckTier; way: Way; fresh: boolean } | null;
+  /** The deck of the place, if the run changed its tier. */
+  deck: { id: DeckId; was: DeckTier; tier: DeckTier } | null;
 }
 const TIERS: readonly DeckTier[] = ["shut", "bronze", "silver", "gold"];
 
@@ -208,13 +207,10 @@ export class Progress {
   count = (s: Stat): number => this.kept.stats[s] ?? 0;
   of = (id: PlaceId): Kept["places"][string] => this.kept.places[id] ?? { stars: 0, medal: 0, plays: 0, best: [] };
   starsAt = (id: PlaceId): number => ones(this.of(id).stars);
-  /** The stars of each way; of before they were kept so: all on the hardest its badges tell of. */
-  private waysOf = (id: PlaceId): StarsAt => this.of(id).at ?? wonAt([], this.of(id).stars, wayOfBadges(this.badgesAt(id)));
-  /** The stars of a place that count on that way, as bits: won there, or on a harder one. */
-  starsOn = (id: PlaceId, way: Way): number => this.waysOf(id)[cellOf(way)];
-  /** The tier of a deck where one plays that way. */
-  tierOn = (id: DeckId, way: Way): DeckTier => TIERS[this.all ? 3 : ones(this.starsOn(id, way))];
-  /** The tier of a deck at its best, from the stars of its place: each is won in its own game. */
+  /**
+   * The tier of a deck, from the stars of its place. A star won once counts for good: whatever the difficulty, the ground,
+   * the size or the view it was won on, and wherever the deck is then used.
+   */
   tierOf = (id: DeckId): DeckTier => TIERS[this.all ? 3 : this.starsAt(id)];
   /** The badges of a place, as bits: of before there were any, that of its medal. */
   badgesAt = (id: PlaceId): number => { const { badges, medal } = this.of(id); return withEasier(badges ?? (medal ? 1 << (medal - 1) : 0)) | manyBits(this.wonWorlds(id)) | ((badges ?? 0) & THIRD); };
@@ -231,38 +227,35 @@ export class Progress {
   worldsPlayed = (id: PlaceId, track: Track): number => Object.values(this.worlds(id)).filter((w) => playedOn(w, track)).length;
   /** The runs of a place as won or not on a track, as the lists of worlds.ts read them. */
   runsIn = (id: PlaceId, track: Track): Record<number, { won: number }> => Object.fromEntries(Object.keys(this.worlds(id)).map((n) => [n, { won: this.worldWon(id, Number(n), track) ? 1 : 0 }]));
-  /** On a track, the first world not won: the only one open of those not won, the worlds won stay replayable. */
-  frontier = (id: PlaceId, track: Track): number => {
+  /** The first world not won, on any track: a world won once is open on all of them, and so is the one after. */
+  frontier = (id: PlaceId): number => {
     let n = 1;
-    while (this.worldWon(id, n, track)) n++;
+    while (this.worlds(id)[n]?.won) n++;
     return n;
   };
-  /** Whether a world can be played on a track: won there, or the frontier. */
-  worldOpen = (id: PlaceId, n: number, track: Track): boolean => this.worldWon(id, n, track) || n === this.frontier(id, track);
-  /** The world to play after the one just played (`after`), on a track: the frontier, so a locked world is never proposed; after a loss it is the same world again. */
-  nextWorld(id: PlaceId, after = 0, track: Track = "easy"): number {
-    void after;
-    return this.frontier(id, track);
-  }
+  /** Whether a world can be played: won, or the frontier. */
+  worldOpen = (id: PlaceId, n: number): boolean => !!this.worlds(id)[n]?.won || n === this.frontier(id);
+  /** The world to play after the one just played: the frontier, so a locked world is never proposed; after a loss it is the same world again. */
+  nextWorld = (id: PlaceId): number => this.frontier(id);
   /** How many of a game, or of all. */
   badges = (game?: GameId): number => (game ? placesOf(game) : PLACES).reduce((n, p) => n + countOf(this.badgesAt(p.id)), 0);
   /** Games of one kind played to their end. */
   plays = (game: GameId): number => placesOf(game).reduce((n, p) => n + this.of(p.id).plays, 0);
   /** Games of one kind played to their end on a track (a difficulty, or « 3D »), and those lost; old progress counts for nothing. */
   triesOf = (game: GameId, track: Track): Try => placesOf(game).reduce((t, p) => { const one = this.of(p.id).tries?.[track]; return { played: t.played + (one?.played ?? 0), lost: t.lost + (one?.lost ?? 0) }; }, { played: 0, lost: 0 });
-  /** A place opens at a difficulty once a world of the one before was won there, or at a harder one. */
-  shut = (p: Place, track: Track = "easy"): boolean => !this.all && p.rank > 0 && !this.wonIn(placesOf(p.game)[p.rank - 1].id, track);
-  /** The highest difficulty of a game is for who won one of its places at the middle one. */
-  hardAt = (game: PlayedId): boolean => this.all || placesOf(game).some((p) => this.of(p.id).medal >= MEDALS.normal);
+  /** Whether a place was won once, in any way. */
+  won = (id: PlaceId): boolean => { const { stars, medal, badges } = this.of(id); return !!stars || !!medal || !!((badges ?? 0) & THIRD); };
+  /** A place opens once the one before was won: for good, on every difficulty, ground, size and view. */
+  shut = (p: Place): boolean => !this.all && p.rank > 0 && !this.won(placesOf(p.game)[p.rank - 1].id);
   /** What is worth playing next in a game: the first open place not won yet, else the first with a star left, else the last. */
   next(game: PlayedId, track: Track = "easy"): Place {
-    const open = placesOf(game).filter((p) => !this.shut(p, track));
+    const open = placesOf(game).filter((p) => !this.shut(p));
     return open.find((p) => !this.wonIn(p.id, track)) ?? open.find((p) => this.starsAt(p.id) < 3) ?? open.at(-1)!;
   }
   /** The next one after a place, if it is open. */
-  after = ({ game, rank }: Place, track: Track = "easy"): Place | null => {
+  after = ({ game, rank }: Place): Place | null => {
     const p = placesOf(game)[rank + 1];
-    return p && !this.shut(p, track) ? p : null;
+    return p && !this.shut(p) ? p : null;
   };
   /** The game to propose first: that played last. */
   get going(): PlayedId {
@@ -326,6 +319,12 @@ export class Progress {
 
   /** What « Les Mauvais Coups » kept of an arena, on each track. */
   cityOf = (id: string): Partial<Record<Track, CityRun>> => this.kept.city?.[id] ?? {};
+  /** The same by level, as it is shown: the game is always in 3D, what was kept on the « 3d » track counts as « normal ». */
+  cityRuns(id: string): Partial<Record<Level, CityRun>> {
+    const { "3d": third, ...runs } = this.cityOf(id), had = runs.normal;
+    if (!third) return runs;
+    return { ...runs, normal: had ? { plays: had.plays + third.plays, wins: had.wins + third.wins, score: Math.max(had.score, third.score), stars: Math.max(had.stars, third.stars) } : third };
+  }
   /** A night of « Les Mauvais Coups » is over: kept apart from the grand arena, and counted as a game. `best`: the points are a record. */
   cityNight(id: string, track: Track, r: { score: number; stars: number; won: boolean }): { best: boolean } {
     const all = this.cityOf(id), had = all[track] ?? { plays: 0, wins: 0, score: 0, stars: 0 }, best = r.score > had.score;
@@ -337,9 +336,9 @@ export class Progress {
   add(r: Result, day: string): Gains {
     const quests = this.quests(day), { kept } = this, place = placeOf(r.place), had = this.of(r.place), from = kept.xp, why: [string, number][] = [];
     const track = trackOf(r), third = r.third === true;
-    const opened = PLACES.filter((p) => this.shut(p, track)), hard = this.hardAt(place.game), dressed = this.outfits(), tiered = this.tierOn(r.place, r), none = this.tierOf(r.place) === "shut";
+    const opened = PLACES.filter((p) => this.shut(p)), dressed = this.outfits(), tiered = this.tierOf(r.place);
     const score = Math.round(r.score * WORTH[r.level]), was = had.best[0]?.score ?? 0, record = score > was;
-    const stars = r.goals.map((g) => g && r.won), before = this.starsOn(r.place, r), fresh = stars.map((g, i) => g && !(before >> i & 1)), now = stars.reduce((all, on, i) => on ? all | 1 << i : all, 0), medal = r.won && !third && MEDALS[r.level] > had.medal ? MEDALS[r.level] : 0;
+    const stars = r.goals.map((g) => g && r.won), before = had.stars, fresh = stars.map((g, i) => g && !(before >> i & 1)), now = stars.reduce((all, on, i) => on ? all | 1 << i : all, 0), medal = r.won && !third && MEDALS[r.level] > had.medal ? MEDALS[r.level] : 0;
     const owned = this.badgesAt(r.place), worlds = { ...this.worlds(r.place) };
     if (r.world) {
       const w = worlds[r.world] ?? { won: 0, lost: 0, medal: 0, score: 0 };
@@ -352,7 +351,7 @@ export class Progress {
     const give = (says: string, n: number) => { if (n) why.push([says, n]), kept.xp += n; };
     const tried = had.tries?.[track] ?? { played: 0, lost: 0 };
     kept.places[r.place] = {
-      stars: had.stars | now, at: wonAt(this.waysOf(r.place), now, r), medal: Math.max(had.medal, medal), badges: owned | badges, plays: had.plays + 1, worlds,
+      stars: had.stars | now, medal: Math.max(had.medal, medal), badges: owned | badges, plays: had.plays + 1, worlds,
       best: [...had.best, { score, level: r.level, size: r.size, time: r.time }].sort((a, b) => b.score - a.score).slice(0, MOST),
       tries: { ...had.tries, [track]: { played: tried.played + 1, lost: tried.lost + (r.won ? 0 : 1) } },
     };
@@ -375,11 +374,11 @@ export class Progress {
     give("Relique", relic === "new" ? XP.relic : relic ? XP.again : 0);
     const trophies = this.reached(give);
     this.save();
-    const tier = this.tierOn(r.place, r);
+    const tier = this.tierOf(r.place);
     return {
-      deck: tier === tiered ? null : { id: r.place, was: tiered, tier, way: { level: r.level, relief: r.relief, size: r.size }, fresh: none },
+      deck: tier === tiered ? null : { id: r.place, was: tiered, tier },
       score, was, record, stars, fresh, medal, badges, relic, trophies, quests: done, xp: { from, to: kept.xp, why },
-      opened: opened.filter((p) => !this.shut(p, track)), hard: !hard && this.hardAt(place.game), outfits: this.outfits().filter((o) => !dressed.includes(o)),
+      opened: opened.filter((p) => !this.shut(p)), outfits: this.outfits().filter((o) => !dressed.includes(o)),
     };
   }
 }

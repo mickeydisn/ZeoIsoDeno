@@ -28,14 +28,16 @@ export const PAD = 2, SQUARE = 3, HEARD = 8, FOUND = 1.25;
 /** Seconds a grump grumbles once it sent some to bed. */
 const SULKS = 8;
 /** What the gifts do: seconds of the music and of the chain, seconds on the clock. */
-export const GIFTS = { music: { name: "Musique", says: "Tout le monde accélère", lasts: 14 }, chain: { name: "Farandole", says: "Rien ne coupe la file", lasts: 15 }, cake: { name: "Gâteau", says: "Prochaine arrivée ×2", lasts: 0 }, time: { name: "Sablier", says: "+12 secondes", lasts: 0 },
-  whistle: { name: "Sifflet", says: "Tous les perdus reviennent", lasts: 0 }, bell: { name: "Clochette", says: "La maison la plus proche se lève et te suit", lasts: 0 }, lull: { name: "Berceuse", says: "Les grognons s’endorment", lasts: 9 }, lamps: { name: "Lampions", says: "Tu réveilles de plus loin", lasts: 14 } } as const;
+export const GIFTS = { music: { name: "Bottes légères", says: "Tu cours plus vite", lasts: 15 }, chain: { name: "Intouchable", says: "Rien ne coupe la file", lasts: 15 }, cake: { name: "Points doubles", says: "Prochaine arrivée ×2", lasts: 0 }, time: { name: "Sablier", says: "+12 secondes", lasts: 0 },
+  whistle: { name: "Sifflet", says: "Tous les perdus reviennent", lasts: 0 }, lull: { name: "Gel", says: "Les grognons s’endorment", lasts: 9 }, lamps: { name: "Lampions", says: "Tu réveilles de plus loin", lasts: 14 },
+  cracker: { name: "Pétard", says: "Les maisons voisines se lèvent d’un coup et te suivent", lasts: 0 }, decoy: { name: "Leurre", says: "Les grognons courent après un faux tambour", lasts: 10 },
+  heart: { name: "Cœur", says: "La prochaine coupure ne touche pas ta file", lasts: 0 } } as const;
 export type GiftId = keyof typeof GIFTS;
 /** Guests who give a heart, the most one can have, seconds nothing cuts the line once one is used. */
 export const PARTY = 4;
 const HEARTS = 2, SPARED = 2;
 /** Tiles more from which the lamps wake a house. */
-const LAMPS = 1.2, MORE = 12, SHY = 150, SPARE = 20;
+const LAMPS = 1.2, CRACK = { far: 10, homes: 3 }, MORE = 12, SHY = 150, SPARE = 20;
 /** Points of so many who come at once. */
 export const worth = (n: number): number => 20 * n + 5 * n * n;
 
@@ -97,7 +99,9 @@ export class Parade {
   hearts = 0;
   private spared = -9;
   grumps: Grump[] = [];
-  held: Record<"music" | "chain" | "lull" | "lamps", number> = { music: 0, chain: 0, lull: 0, lamps: 0 };
+  held: Record<"music" | "chain" | "lull" | "lamps" | "decoy", number> = { music: 0, chain: 0, lull: 0, lamps: 0, decoy: 0 };
+  /** Where the false drum was left, while it beats. */
+  lure: At | null = null;
   /** The rule that runs here, and what it remembers. */
   readonly rule: RuleId | undefined;
   ruling!: Ruling;
@@ -122,6 +126,8 @@ export class Parade {
   won = false;
   lost = false;
   events: Event[] = [];
+  /** The last gift had, for the page to tell it. */
+  got: { id: GiftId; at: number } | null = null;
   flashes: Flash[] = [];
   /** The last that came: how many, what it gave. */
   prize = { n: 0, points: 0, twice: false, at: -9 };
@@ -219,10 +225,10 @@ export class Parade {
     this.grumps = Array.from({ length: n }, (_, i) => { const p = middle(this.grid, away[Math.floor(i / n * away.length * 0.6)]); return { ...p, z: this.ground(p.x, p.y), look: 0, goes: 0, field: this.anywhere(), sulks: 0, sees: false, think: 0, leads: null as Grump | null }; });
     // (the second of a pair begins beside the first, and follows it)
     if (kind.pair) this.grumps.forEach((g, i) => { if (i % 2) g.leads = this.grumps[i - 1], g.x = g.leads.x, g.y = g.leads.y, g.z = g.leads.z; });
-    this.line = [], this.folk = [], this.events = [], this.flashes = [], this.trail = [];
+    this.line = [], this.folk = [], this.events = [], this.flashes = [], this.trail = [], this.got = null;
     this.time = this.guests = this.biggest = this.found = this.cuts = this.score = this.beat = 0, this.clock = this.count.time;
     this.hearts = 0, this.spared = -9;
-    this.won = this.lost = this.cake = false, this.held = { music: 0, chain: 0, lull: 0, lamps: 0 }, this.couples = this.extra = 0, this.prize = { n: 0, points: 0, twice: false, at: -9 }, this.news = { big: "", small: "", at: -9, bad: false };
+    this.won = this.lost = this.cake = false, this.held = { music: 0, chain: 0, lull: 0, lamps: 0, decoy: 0 }, this.lure = null, this.couples = this.extra = 0, this.prize = { n: 0, points: 0, twice: false, at: -9 }, this.news = { big: "", small: "", at: -9, bad: false };
     this.ruling = ruling(this), begin(this);
   }
   private anywhere = (): Field => { const p = middle(this.grid, this.streets[Math.floor(this.rng() * this.streets.length)]); return fieldTo(this.grid, p.x, p.y); };
@@ -267,7 +273,7 @@ export class Parade {
       const low = this.clock > 10;
       if (!this.own.bare) this.clock -= dt;
       if (low && this.clock <= 10) this.events.push("low");
-      for (const id of ["music", "chain", "lull", "lamps"] as const) this.held[id] = Math.max(0, this.held[id] - dt);
+      for (const id of ["music", "chain", "lull", "lamps", "decoy"] as const) this.held[id] = Math.max(0, this.held[id] - dt);
       tick(this, dt);
       this.walks(hero, input, dt), this.meets(hero), this.crosses(hero);
     } else hero.goes = 0;
@@ -335,16 +341,19 @@ export class Parade {
   }
   /** A gift is had, picked up or given. */
   takes(id: GiftId, at: At): void {
-    const { name, says } = GIFTS[id];
-    this.tells(`${name} !`, says), this.events.push("gift"), this.flash("gift", at, 1);
+    this.got = { id, at: this.time }, this.events.push("gift"), this.flash("gift", at, 1);
     if (id === "cake") this.cake = true;
     else if (id === "time") this.clock += MORE;
     else if (id === "whistle") {
       for (const f of this.folk) if (f.state === "lost" || f.state === "home") this.joins(f), this.catches(f);
-    } else if (id === "bell") {
-      const hero = this.hero!, d = this.homes.filter((d) => d.folk > 0).sort((a, b) => Math.hypot(a.x - hero.x, a.y - hero.y) - Math.hypot(b.x - hero.x, b.y - hero.y))[0];
-      if (d) this.wakes(d, true);
-    } else this.held[id] = GIFTS[id].lasts;
+    } else if (id === "cracker") {
+      const hero = this.hero!, far = (d: Door) => Math.hypot(d.x - hero.x, d.y - hero.y);
+      for (const d of this.homes.filter((d) => d.folk > 0 && far(d) < CRACK.far * this.scale).sort((a, b) => far(a) - far(b)).slice(0, CRACK.homes)) this.wakes(d, true);
+    } else if (id === "heart") this.hearts++;
+    else {
+      this.held[id] = GIFTS[id].lasts;
+      if (id === "decoy") this.lure = { x: at.x, y: at.y };
+    }
   }
   private joins(f: Folk): void {
     f.state = "line", f.s = this.head, f.since = Math.min(f.since, 0);
@@ -414,8 +423,9 @@ export class Parade {
 
   /** Whether that grump sees who stands there: near enough, and, with a cone, before it and no wall between. */
   notices(g: Grump, at: At): boolean {
-    const { sees: reach, cone } = GRUMPS[this.place.grump], d = Math.hypot(at.x - g.x, at.y - g.y);
-    if (d >= reach * this.scale) return false;
+    const { sees: reach, cone, ears } = GRUMPS[this.place.grump], d = Math.hypot(at.x - g.x, at.y - g.y);
+    // (one who only hears: a line that stands still is not there for them)
+    if (d >= reach * this.scale || (ears && (this.hero?.goes ?? 0) < 1)) return false;
     if (!cone) return true;
     const off = Math.atan2(at.y - g.y, at.x - g.x) - g.look;
     return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) <= cone && seen(this.grid, g, g.z + 1, at, this.ground(at.x, at.y) + 1);
@@ -429,7 +439,8 @@ export class Parade {
     else if (g.think <= 0) {
       g.think = 0.35;
       const prey = this.line.filter((f) => f.since > 0.5 && this.notices(g, f)).reduce<Folk | null>((b, f) => !b || Math.hypot(f.x - g.x, f.y - g.y) < Math.hypot(b.x - g.x, b.y - g.y) ? f : b, null), safe = this.safe || Math.hypot(g.x - this.square.x, g.y - this.square.y) < SQUARE + 2;
-      if (prey && !safe) g.field = fieldTo(this.grid, prey.x, prey.y), g.sees = true;
+      if (this.held.decoy > 0 && this.lure) g.field = fieldTo(this.grid, this.lure.x, this.lure.y), g.sees = false;
+      else if (prey && !safe) g.field = fieldTo(this.grid, prey.x, prey.y), g.sees = true;
       else if (g.leads && Math.hypot(g.leads.x - g.x, g.leads.y - g.y) > 1) g.field = fieldTo(this.grid, g.leads.x, g.leads.y), g.sees = false;
       else if (g.sees || !follow(this.grid, g.field, g.x, g.y)) g.field = g.leads ? fieldTo(this.grid, g.leads.x, g.leads.y) : this.anywhere(), g.sees = false;
     }

@@ -33,6 +33,8 @@ function go(w: Watch, k: Keeper, to: Spot, pace: number, dt: number): boolean {
   const d = far(k, to);
   if (!k.guard || d < 0.12) return true;
   const flies = k.guard.gait === "fly";
+  // (with a wall thrown across its line, it finds its way round)
+  if (w.walled.length && !flies) k.rail = false;
   const next = flies || k.rail || k.stuck < 0.15 && straight(w.grid, k, to, HALF * w.scale).whole ? to : follow(w.grid, w.fieldAt(to), k.x, k.y);
   if (!next) return true;
   const a = Math.atan2(next.y - k.y, next.x - k.x), off = Math.abs(between(a, k.look));
@@ -50,7 +52,7 @@ function glance(k: Keeper, dt: number, wide: number): void {
 
 export function act(w: Watch, k: Keeper, dt: number): void {
   const { hero } = w, run = RUN * w.level.run * (k.guard?.gait === "fly" ? 0.85 : 1);
-  k.clock += dt, k.said -= dt, k.cool -= dt, k.lost += dt, k.goes = 0, k.eats -= dt;
+  k.clock += dt, k.said -= dt, k.cool -= dt, k.lost += dt, k.goes = 0;
   // held in a net it does nothing; a look-out that sees nothing is off
   if (k.held > 0) return void (k.held -= dt);
   if (k.blind > 0 && (k.blind -= dt) > 0 && !k.guard) return void (k.heat = 0);
@@ -71,13 +73,6 @@ export function act(w: Watch, k: Keeper, dt: number): void {
     case "calm":
       return keep(w, k, dt);
     case "curious":
-      // what it eats keeps it there
-      if (k.eats > 0 && k.guard) {
-        if (far(k, k.spot) > 0.9) go(w, k, k.spot, 1.9, dt);
-        else turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 4), k.emoji = "😋", k.said = 0.3;
-        k.clock = 0.6, k.ahead = k.look;
-        return;
-      }
       // it looks there first, then goes
       if (k.clock < 0.5 || !k.guard) turn(k, Math.atan2(k.spot.y - k.y, k.spot.x - k.x), dt, 4), k.ahead = k.guard ? k.look : k.ahead;
       else if (!go(w, k, k.spot, 1.9, dt)) k.clock = 0.6, k.ahead = k.look;

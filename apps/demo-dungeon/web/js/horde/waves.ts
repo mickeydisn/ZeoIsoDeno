@@ -1,6 +1,6 @@
 /** Who comes, when, and by which way in: one first, then both; each wave tells its own before it comes. They appear out of the town (ground.ts). Pure. */
 import type { Night } from "./night.ts";
-import { BRUTE, CASTER, ELITE, FEW, GATES, HUNTER, SMALL, WAVE } from "./table.ts";
+import { BIG, BRUTE, CASTER, ELITE, FEW, GATES, HUNTER, SMALL, WAVE } from "./table.ts";
 
 export class Waves {
   /** The ways in, in the order in which they are attacked. */
@@ -12,6 +12,7 @@ export class Waves {
   private told = -1;
   private rushed = -1;
   private elite = ELITE.every * 0.6;
+  private rested = -1;
 
   constructor(private night: Night) {
     if (night.rng() < 0.5) this.order.reverse();
@@ -41,6 +42,7 @@ export class Waves {
   step(dt: number): void {
     const { night } = this, { stage, clock, foes, rng, boss, ground } = night, share = Math.min(1, clock / stage.long), at = clock % WAVE.long, wave = Math.floor(clock / WAVE.long);
     const most = Math.min(490, (stage.many[0] + (stage.many[1] - stage.many[0]) * share ** 1.15) * night.hard.many * (boss.on ? 0.45 : 1));
+    if (!boss.on && wave % BIG === BIG - 1 && at >= WAVE.long - WAVE.calm && this.rested < wave) this.rested = wave, night.hold = true, night.events.push("rest");
     if (this.told < wave && !boss.on) {
       // one that was never attacked comes first, else one after the other
       const n = this.opens(wave), new_ = this.order.slice(0, n).find((g) => !ground.gates[g].open);

@@ -7,7 +7,7 @@ import { type MoveId, MOVES } from "../web/js/beasts/moves.ts";
 import { FOLK, GROUPS, type Kind, type Role } from "../web/js/beasts/catalog.ts";
 import { fieldTo, follow, wayLeft } from "../web/js/beasts/field.ts";
 import { Figure } from "../web/js/beasts/figure.ts";
-import { ALTAR, RUN } from "../web/js/beasts/seals.ts";
+import { ALTAR, kindle, RUN } from "../web/js/beasts/seals.ts";
 import { ARMS, BACK, BOOST_TIME, CHARGED, HEAVY, HIT, type Level, LEVELS, type Weapon, WARDS, WEAPONS, armory, Hero, LIFE } from "../web/js/beasts/hero.ts";
 import { RAGE } from "../web/js/beasts/minds.ts";
 import { BELL, EMBERS, HORN, quick, RISE, type TwistId } from "../web/js/beasts/twists.ts";
@@ -480,4 +480,23 @@ Deno.test("a blow for the one that is near touches it at the first time, with a 
   const w = arena(court(20), ["brute", 14.5, 8.5]);
   w.update(1 / 60, { x: 8.5, y: 8.5, z: 0, vx: 0, vy: 0 });
   assertEquals(w.foeOf(0), null);
+});
+
+Deno.test("the load is carried to the altar, without a dodge; the braziers are lit together by charged blows", () => {
+  const w = new Arena({ id: "launchsite", seed: 3, size: "small", grid: court(60), start: { x: 30, y: 1.5 }, boosts: [] });
+  const load = w.seals.find((s) => s.kind === "load")!, torches = w.seals.find((s) => s.kind === "torches")!;
+  const at = (p: { x: number; y: number }, seconds: number) => play(w, seconds, p.x, p.y, () => (w.hero.life = 100));
+  w.beasts = w.beasts.filter((b) => b.role === "boss" || b.size > 1);
+  for (const b of w.beasts) b.state = "stunned", b.daze = 999;
+  // (the bare court has one place for all: it is taken farther from where it goes)
+  Object.assign(load.first, { x: 20, y: 20 }), Object.assign(load, load.first);
+  at(load.first, 0.1);
+  assert(w.hero.carrying && !w.dodge(0));
+  w.hero.suffer(1), at({ x: 30, y: 2 }, 0.1);
+  assert(!w.hero.carrying && !load.done);
+  at({ x: 30, y: 2 }, 2), at(load, 0.1), at(load.spots[0], 0.1);
+  assert(load.done);
+  for (const t of torches.spots) kindle(w, t);
+  at({ x: 30, y: 2 }, 0.1);
+  assert(torches.done);
 });

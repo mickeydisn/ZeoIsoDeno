@@ -5,12 +5,14 @@ import type { Run } from "./run.ts";
 import { ageAt, TILES_OF } from "./score.ts";
 import { type Arrows, type Glows, SPINS, type Swarm } from "./swarm.ts";
 import { ROOF } from "./town.ts";
+import { SIGNS } from "../shared/signs.ts";
 
 type RGB = [number, number, number];
 const WHITE: RGB = [1, 1, 1], RED: RGB = [1, 0.2, 0.16], GOLD: RGB = [1, 0.8, 0.22], AMBER: RGB = [1, 0.56, 0.12], IRON: RGB = [0.3, 0.29, 0.36], WOOD: RGB = [0.62, 0.36, 0.2], LAMP: RGB = [1, 0.93, 0.72];
 /** The colour of what is asked: a jump, a slide, a side; and of what is found. */
 export const ASKS = { jump: GOLD, slide: [1, 0.38, 0.72] as RGB, side: [0.42, 1, 0.62] as RGB };
-export const FOUND: Record<"magnet" | "shield" | "lights", RGB> = { magnet: [1, 0.3, 0.3], shield: [0.35, 0.7, 1], lights: GOLD };
+const tint = (name: string): RGB => [1, 3, 5].map((i) => parseInt(SIGNS[name].color.slice(i, i + 2), 16) / 255) as [number, number, number];
+export const FOUND: Record<"magnet" | "shield" | "lights", RGB> = { magnet: tint("Aimant"), shield: tint("Cœur"), lights: tint("Points doubles") };
 /** How fast a train comes, beside the hero; how much its cars are enlarged, and how long one is then. */
 const COMES = 0.8, CAR = 1.36, CAR_LONG = 1.52;
 /** Beats of the line drawn behind and ahead. */

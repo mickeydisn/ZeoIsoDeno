@@ -110,6 +110,9 @@ export interface ArenaGround {
   thrown?: true;
   /** Outside, in the middle of the way out. */
   out: { x: number; y: number };
+  /** Of a linked game: the cells within its fence; its doors, the two cells just inside each: what comes in, what goes out, then those of the monsters. */
+  yard?: number[];
+  doors?: number[][];
   /** What there is to look at, as it is framed to be looked at. */
   frame: { x: number; y: number; wide: number; deep: number; tall: number };
 }

@@ -83,7 +83,7 @@ export class Stage {
       return figure.body.visible = false, this.scene.add(figure.body), { figure, posed };
     });
     this.scene.add(above, moon, this.town.group, this.swarm.group, this.sparks.group, this.player.body, this.clouds.points);
-    if (host.track === "3d") {
+    if (host.third || host.track === "3d") {
       // (it asks for a packed place: only its size and the colour of its ground are read)
       this.behind = new Behind({ grid: { x: -64, y: -64, w: 128, h: 128 }, color: new Uint8Array([30, 36, 48, 0]), index: new Uint32Array([0, 0, 0]) } as unknown as Packed, { ...SIGHT });
       this.scene.add(this.behind.land), this.player.body.scale.setScalar(THIRD_SCALE);

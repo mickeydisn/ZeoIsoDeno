@@ -1,7 +1,9 @@
 /** Where all stands at the first second, read from what the blocks do (ARENAS.md 3): nothing is thrown over the map. Pure. */
 import { middle, tileAt } from "../beasts/field.ts";
 import type { Role } from "../beasts/catalog.ts";
-import { type Block, effect, type Grand, type Spot } from "./ground.ts";
+import { type Block, effect, type Grand, type Spot, stands } from "./ground.ts";
+import { FOLK } from "../beasts/catalog.ts";
+import { BEAST_NAMES } from "../docs/book.ts";
 
 /** Tiles from the gate no monster is put. */
 const QUIET = 7;
@@ -69,7 +71,9 @@ export function planOf(g: Grand, night: number, rng: () => number): Plan {
   };
   const runs = g.decks;
 
-  const spawns = having("spawn").filter((s) => far(s) > QUIET), turn: Role[] = ["hunter", "brute", "hunter", "caster"];
+  const spawns = having("spawn").filter((s) => far(s) > QUIET), folk = FOLK[g.dungeon.id];
+  // (the small ones are always there; the breakers and the throwers come if the building that carries them stands)
+  const turn = (["hunter", "brute", "hunter", "caster"] as const).filter((r) => r === "hunter" || stands(g, BEAST_NAMES[folk[r].species] ?? folk[r].species)) as Role[];
   let k = 0;
   const nests = !runs.dungeon ? [] : spread(spawns.length ? spawns : having("spawn"), LIMITS.nests, rng).map(({ block, n, what }): Nest => {
     const many = Math.max(1, Math.min(LIMITS.perNest, n));

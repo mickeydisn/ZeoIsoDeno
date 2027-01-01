@@ -167,14 +167,16 @@ export class Hazards {
       for (const d of r.drops) if (d.warm > 0) d.warm = this.warmth;
       this.lit++, r.pops("made", next);
     }
+    // (a jammer puts the jets and the lights out)
+    const jammed = r.held.jammer > 0;
     this.jets.forEach((j, i) => {
       const beat = Math.floor((r.time + j.phase) / JETS.every);
-      if (!loaded || this.jet(j) !== 2 || dist(j, hero) > JETS.r * r.scale || this.hit.get(i) === beat) return;
+      if (!loaded || jammed || this.jet(j) !== 2 || dist(j, hero) > JETS.r * r.scale || this.hit.get(i) === beat) return;
       this.hit.set(i, beat), r.spill(hero), r.events.push("empty");
     });
     this.free -= dt;
     // (not on the doorsteps: there one is safe)
-    if (loaded && this.free <= 0 && !r.sites.some((s) => dist(s, hero) < 2 * r.scale) && this.patrols.some((p) => dist(this.light(p), hero) < PATROLS.r * r.scale)) {
+    if (loaded && !jammed && this.free <= 0 && !r.sites.some((s) => dist(s, hero) < 2 * r.scale) && this.patrols.some((p) => dist(this.light(p), hero) < PATROLS.r * r.scale)) {
       this.free = PATROLS.rest, r.takesBack();
     }
     if (this.posts.length) this.relights();

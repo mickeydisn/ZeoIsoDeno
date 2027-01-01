@@ -167,6 +167,16 @@ export class Effects {
       const a = i / n * 2 * Math.PI, on = i / n < (s.kind === "run" && s.waves ? s.left * 0.25 : s.share);
       light.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.06, on ? 0.26 : 0.15, on ? 0.12 : 0.04, on ? this.own : this.pale, a);
     }
+    if (s.kind === "torches") {
+      for (const t of s.spots) {
+        this.solid.add(t.x, t.y, t.z + 0.35, 0.35, 0.7, this.low, Math.PI / 4);
+        if (t.time > 0) for (let i = 0; i < 4; i++) light.add(t.x, t.y, t.z + 0.8 + i * 0.2, 0.34 - i * 0.07, 0.22, this.own, time * 5 + i);
+        else light.add(t.x, t.y, t.z + 0.8, 0.18, 0.12, this.pale, time);
+      }
+      return;
+    }
+    // where the load goes, once it is carried
+    if (s.kind === "load") for (const [i, t] of s.spots.entries()) light.add(t.x, t.y, t.z + 0.1 + i, 0.9, 0.08, s.waves ? this.own : this.pale, time);
     // over the head of the elite, over the ground elsewhere
     const low = s.kind === "elite" ? 1.9 : 0.7;
     for (let i = 0; i < 9; i++) light.add(s.x, s.y, s.z + low + i * 0.3, (0.2 - i * 0.016) * (0.8 + 0.3 * beat), 0.2, this.own, time * 2 + i * 0.5);

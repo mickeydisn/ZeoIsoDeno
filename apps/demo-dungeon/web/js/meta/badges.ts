@@ -50,14 +50,6 @@ export const bitAt = (axis: number, id: string): number => bitOf(axis, ALL[AXES[
 
 /** The easiest: whatever was won counts there. */
 export const EASIEST: Way = { level: "easy", relief: "rough", size: "medium" };
-/** The stars of a place, as bits, for each of the 27 ways. */
-export type StarsAt = readonly number[];
-export const cellOf = (way: Way): number => stepsOf(way).reduce((at, n) => at * 3 + n, 0);
-/** Those stars won that way too, and so on all that are not harder on any axis. */
-export function wonAt(had: StarsAt, stars: number, way: Way): number[] {
-  const top = stepsOf(way);
-  return Array.from({ length: 27 }, (_, i) => (had[i] ?? 0) | ([Math.floor(i / 9), Math.floor(i / 3) % 3, i % 3].every((n, a) => n <= top[a]) ? stars : 0));
-}
 /** "Normal · Accidenté · Petit". */
 export const saysOfWay = (way: Way): string => AXES.map(({ id, all }) => all.find((o) => o.id === way[id])?.name ?? all[0].name).join(" · ");
 export const countOf = (bits: number): number => { let n = 0; for (let i = 0; i < 13; i++) n +=(bits & SHOWN) >> i & 1; return n; };

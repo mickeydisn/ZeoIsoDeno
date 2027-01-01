@@ -16,7 +16,7 @@ import { HEAL, HIT, HURT, makeLists } from "./lists.ts";
 import type { Plan, PowerId } from "./plan.ts";
 import type { BonusKind } from "./table.ts";
 import { Powers } from "./powers.ts";
-import { BLOCKS, BONUS, BOSS, BRUTE, CASTER, ELITE, FIRST, FALL, HARDNESS, HEART, HEARTY, HERO, HIGHEST, NEAR, needOf, OPENS, PAIRS, PASSING, ROW, SCORE, SENSES, SMALL, type Stage, stageOf, TURRET, WALLS, WAVE } from "./table.ts";
+import { BIG, BLOCKS, BONUS, BOSS, BRUTE, CASTER, ELITE, FIRST, FALL, HARDNESS, HEART, HEARTY, HERO, HIGHEST, NEAR, needOf, OPENS, PAIRS, PASSING, ROW, SCORE, SENSES, SMALL, type Stage, stageOf, TURRET, WALLS, WAVE } from "./table.ts";
 import { type Cells, Ground, type Land, type Rect, rectOf, SLIDES } from "./ground.ts";
 import { Waves } from "./waves.ts";
 
@@ -44,7 +44,7 @@ export interface Build {
   hit: number;
   rest: number;
 }
-export type NightEvent = "hit" | "kill" | "hurt" | "gem" | "level" | "raise" | "fell" | "wave" | "bolt" | "blast" | "tick" | "call" | "boss" | "mark" | "slam" | "age" | "passed" | "won" | "lost" | "row" | "rush" | "alarm" | "heal" | "warn" | "heart" | "fallen" | "stands" | "wider" | "bonus" | "take" | "drop" | "refused" | "broke" | BonusKind;
+export type NightEvent = "hit" | "kill" | "hurt" | "gem" | "level" | "raise" | "fell" | "wave" | "rest" | "storm" | "surge" | "bolt" | "blast" | "tick" | "call" | "boss" | "mark" | "slam" | "age" | "passed" | "won" | "lost" | "row" | "rush" | "alarm" | "heal" | "warn" | "heart" | "fallen" | "stands" | "wider" | "bonus" | "take" | "drop" | "refused" | "broke" | BonusKind;
 
 export class Night {
   readonly ground: Ground;
@@ -67,6 +67,8 @@ export class Night {
   age = 0;
   clock = 0;
   passing = -1;
+  /** A big wave is over, the night waits for « Prêt »: the clock and the monsters stop. */
+  hold = false;
   time = 0;
   level = 1;
   had = 0;
@@ -273,6 +275,11 @@ export class Night {
     this.events.push("age");
   }
 
+  /** « Prêt »: the night goes on. */
+  ready(): void {
+    this.hold = false;
+  }
+
   // ---- one step ----
   /** (dx, dy): the way asked for on the ground, 1 long at most. */
   step(dt: number, dx: number, dy: number): void {
@@ -290,9 +297,9 @@ export class Night {
       if (b.hit > WALLS.after && b.life < b.whole) b.life = Math.min(b.whole, b.life + WALLS.mends * dt), b.down &&= b.life < b.whole;
     }
     if (this.passing >= 0) this.pass(dt);
-    else if (!this.over) this.clock += dt, this.waves.step(dt);
+    else if (!this.over) { if (!this.hold) this.clock += dt; this.waves.step(dt); }
     foes.sort();
-    foes.move(dt, hero, this.up && !this.over, this.powers.pace, this.goal, this.heart);
+    foes.move(dt, hero, this.up && !this.over && !this.hold, this.powers.pace, this.goal, this.heart);
     this.boss.step(dt);
     foes.sort();
     if (!this.over) this.powers.step(dt), this.up && this.blade(dt), this.touch(dt);

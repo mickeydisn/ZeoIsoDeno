@@ -16,12 +16,15 @@
 .way { padding: 3px 12px 4px; border-radius: 11px; background: var(--panel); color: var(--sign); font-size: 14px; font-weight: 800; }
 .way:empty, .way[hidden] { display: none; }
 /* what was just won */
-.gains { position: absolute; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.gains b { color: var(--sign); font-size: 25px; font-weight: 900; text-shadow: 0 2px 0 #17151f, 0 0 8px #000; animation: gain 1.8s both; }
+.gains { position: absolute; top: calc(var(--top) + 104px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.gains b { color: var(--sign); font-size: 17px; font-weight: 900; text-shadow: 0 2px 0 #17151f, 0 0 8px #000; animation: gain 1.8s both; }
 @keyframes gain { 0% { transform: scale(.4); opacity: 0; } 12% { transform: scale(1.15); opacity: 1; } 20%, 70% { transform: none; opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@media (orientation: landscape) and (max-height: 480px) { .gains { top: calc(var(--top) + 50px); } }
 @media (prefers-reduced-motion: reduce) { .gains b { animation: none; } }
 /* the life and the shield: in the middle, under the hero, over the buttons */
 .grand-hud .body { position: absolute; left: 50%; bottom: calc(var(--bottom) + 228px); width: min(320px, 100vw - 32px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+/* upright: beside the buttons, not in the middle */
+@media (orientation: portrait) { .grand-hud .body { left: var(--left); bottom: var(--bottom); width: calc(100vw - 172px); transform: none; } .grand-hud .grand-news { white-space: normal; font-size: 13px; text-align: center; } }
 .grand-hud .boosts { margin: 0; }
 .grand-news { max-width: 100%; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
 .hearts { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; color: #ff6a5d; }

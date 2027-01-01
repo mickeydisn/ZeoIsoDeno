@@ -26,6 +26,7 @@ import { STEPS, stepsOf, varied } from "../growths.ts";
 import { AROUND, BASE, drop, type OutpostStage } from "../outpost.ts";
 import { FIRE_QUARTERS, FLAG, MANNERS, type QuarterId, REACH, type Stuff, SWAY } from "./quarters.ts";
 import { drawnApart } from "./widen.ts";
+import type { Floor } from "../decks/floors.ts";
 /** The buildings of a world are more than before: more lines may be widened. */
 const ROOM = { room: 4, most: 10 };
 import { key } from "@iso-engine/game/roads/tileKeys.ts";
@@ -148,8 +149,10 @@ const topOf = (faces: readonly ColoredFace[]) => { let top = 0; for (const f of 
 type Tiles = Map<string, OutpostStage["tiles"][number]>;
 /** A tile something stands on, and of which kind. */
 export interface Stand { x: number; y: number; kind: string; level: number; top: number }
-/** A grown quarter on its ground: its tiles by place, what stands on them, the streets, the grass and the plants. */
-export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings, reach = REACH, beyond: readonly [number, number][] = []): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
+/** Over this, what the kits draw of a street or a court is no ground: it stays on a floor of its own, tiles. */
+const LOW = 0.1;
+/** A grown quarter on its ground: its tiles by place, what stands on them, the streets, the grass and the plants. `floor`: its ground, its streets and its courts are drawn by that. */
+export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings, reach = REACH, beyond: readonly [number, number][] = [], floor?: Floor): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
   const courts = new Set(Object.values(own));
   // the last one of a tile is what is seen there: a piece of the rocket has the pad in its drawing
   const cells = new Map<string, { cell: GrowCell; level: number }>();
@@ -170,12 +173,17 @@ export function laySite(ground: string, { courts: own }: Family, seed: number, {
   };
   for (const [x, y, n] of groundAround(ground, seed, beyond.length ? [...spots, ...beyond] : spots)) {
     const level = levelAt(x, y), z = level * LEVEL_Z - 0.02;
-    tiles.set(key(x, y), { x, y, level, solid: null, faces: [{ pts: [[-0.5, -0.5, z], [0.5, -0.5, z], [0.5, 0.5, z], [-0.5, 0.5, z]], color: tone(shades[(n - SET_FIRST) % 3], 1) }] });
+    if (floor) tiles.set(key(x, y), { x, y, level, solid: null, faces: floor.ground({ x, y, z: z + 0.02, seed, stain: (n - SET_FIRST) % 3, open: [] }) });
+    else tiles.set(key(x, y), { x, y, level, solid: null, faces: [{ pts: [[-0.5, -0.5, z], [0.5, -0.5, z], [0.5, 0.5, z], [-0.5, 0.5, z]], color: tone(shades[(n - SET_FIRST) % 3], 1) }] });
   }
   const stand: Stand[] = [], loose: { x: number; y: number; kind: string }[] = [], ways = new Set<string>();
+  const sortAt = (x: number, y: number) => { const c = cells.get(key(x, y)), kind = c && draw.layer(made.names[c.cell[2]]); return !kind ? "" : kind === "path" ? "way" : courts.has(kind) ? "yard" : ""; };
   for (const [k, { cell: [x, y, n, turn], level }] of cells) {
     const t = tiles.get(k)!, name = made.names[n], kind = draw.layer(name), { seen: own, top } = draw.faces(name, turn), z = level * LEVEL_Z;
-    for (const f of own) t.faces.push({ pts: f.pts.map(([a, b, c]): [number, number, number] => [a, b, c + z]), color: f.color });
+    const laid = floor && sortAt(x, y);
+    // (the ground of the kit gives way to the floor; what stands on it stays)
+    if (laid) t.faces = floor[laid]({ x, y, z, seed, stain: 0, open: [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => sortAt(x + dx, y + dy) !== laid) });
+    for (const f of own) if (!laid || f.pts.some((p) => p[2] > LOW)) t.faces.push({ pts: f.pts.map(([a, b, c]): [number, number, number] => [a, b, c + z]), color: f.color });
     if (kind === "path") { ways.add(k); continue; }
     if (kind === "grass" || kind.startsWith("plants")) { loose.push({ x, y, kind }); continue; }
     if (kind.startsWith("gallery") || (courts.has(kind) && top < STEP)) continue;
@@ -184,7 +192,7 @@ export function laySite(ground: string, { courts: own }: Family, seed: number, {
   }
   for (const t of tiles.values()) for (const side of AROUND) {
     const n = tiles.get(key(t.x + side[0], t.y + side[1]));
-    if (n && n.level < t.level) t.faces.push(...drop(side, n.level * LEVEL_Z - 0.02, t.level * LEVEL_Z - 0.02, shades[1]));
+    if (n && n.level < t.level) t.faces.push(...drop(side, n.level * LEVEL_Z - 0.02, t.level * LEVEL_Z - 0.02, floor?.cliff ?? shades[1]));
   }
   return { tiles, stand, loose, ways };
 }

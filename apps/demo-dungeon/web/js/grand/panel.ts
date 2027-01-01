@@ -3,11 +3,12 @@
 import { h } from "../../../../../libs/web/dom.ts";
 import type { ActionId } from "../decks/types.ts";
 import { BOOST_TIME, HERO_LIFE } from "../beasts/hero.ts";
-import { BOOST_NAMES, boostName } from "../beasts/names.ts";
+import { BOOST_NAMES } from "../beasts/names.ts";
 import { glyph, points } from "../ending.ts";
 import type { Button } from "./button.ts";
 import type { Contest } from "./contest.ts";
-import { COLORS, GIVES } from "./gifts.ts";
+import { COLORS, GIVES, nameOf } from "./gifts.ts";
+import { announce } from "../items/view.ts";
 import type { Goal, GoalId } from "./goals.ts";
 import { GAMES } from "../meta/places.ts";
 import { glyphOf, type Look, LOOKS } from "../shared/guide.ts";
@@ -108,7 +109,7 @@ export class GrandPanel {
       glyph(g.done ? "check" : glyphOf(g.look)), h("b", {}, `${g.got}/${g.need}`));
   }
   private weapons(c: Contest): void {
-    const { does, word } = c.button, { weapon } = c.arena.hero, armed = does === "strike" && weapon !== "sword", says = armed ? boostName(weapon, c.grand.dungeon.id) : word, now = `${does} ${says}`;
+    const { does, word } = c.button, { weapon } = c.arena.hero, armed = does === "strike" && weapon !== "sword", says = armed ? nameOf(c, weapon) : word, now = `${does} ${says}`;
     if (now === this.does) return;
     this.does = now, this.act.dataset.does = does, this.act.setAttribute("aria-label", says);
     this.act.style.boxShadow = armed ? `0 0 0 5px ${COLORS[weapon]}` : "";
@@ -124,7 +125,7 @@ export class GrandPanel {
     this.life.style.width = `${c.hero.life * 100}%`, this.meter.style.width = `${hero.whole / HERO_LIFE * 124}px`, this.meter.parentElement!.classList.toggle("low", c.hero.life < 0.3), this.left.textContent = String(Math.ceil(hero.life));
     for (const { id, el } of this.boosts) {
       el.hidden = hero.boosts[id] <= 0;
-      if (!el.hidden) el.firstElementChild!.textContent = boostName(id, c.grand.dungeon.id);
+      if (!el.hidden) el.firstElementChild!.textContent = nameOf(c, id);
       (el.lastElementChild as HTMLElement).style.cssText = `width: ${Math.min(1, hero.boosts[id] / Math.max(BOOST_TIME[id], id === "damage" ? 0 : 40)) * 100}%; background: ${COLORS[id]}`;
     }
     this.clock.textContent = clockOf(c.clock), this.clock.classList.toggle("soon", c.clock < 30);
@@ -138,7 +139,11 @@ export class GrandPanel {
     const { aim } = c, far = aim ? Math.round(Math.hypot(aim.x - c.hero.x, aim.y - c.hero.y)) : 0, way = aim ? `${aim.says.replace(/\.$/, "")}${far > 2 ? ` · ${far} m` : ""}` : "";
     if (this.way.textContent !== way) this.way.textContent = way, this.way.style.setProperty("--sign", aim ? LOOKS[aim.look] : "");
     this.weapons(c);
-    for (const { boost, says } of c.gains) {
+    for (const { boost, says, item } of c.gains) {
+      if (item) {
+        announce(this.el, item);
+        continue;
+      }
       const el = h("b", { style: { "--sign": COLORS[boost] } }, says);
       this.won.replaceChildren(el), setTimeout(() => el.remove(), WON * 1000);
     }

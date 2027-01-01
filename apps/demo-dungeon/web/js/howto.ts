@@ -14,6 +14,7 @@ import { GIFTS } from "./feast/parade.ts";
 import { FEAST_PLACES, type FeastId, GRUMPS } from "./feast/places.ts";
 import { MARKS } from "./haul/draw.ts";
 import { HAUL_PLACES, type HaulId } from "./haul/places.ts";
+import { FINDS } from "./shared/finds.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { glyph } from "./ending.ts";
 import type { Choice } from "./meta/app.ts";
@@ -58,6 +59,7 @@ const DOES = { burst: "explose après un compte à rebours", embers: "sème des 
 const SEALS: Record<SealKind, string> = {
   camp: "Sceau du camp : bats tous ceux qui le gardent", altar: "Sceau de l’autel : reste dans le cercle pendant les vagues",
   elite: "Sceau de l’élite : bats le grand monstre", run: "Sceau de lumière : touche-la, puis suis-la avant qu’elle s’éteigne",
+  torches: "Sceau des braseros : allume-les tous avec des coups chargés avant qu’ils s’éteignent", load: "Sceau du colis : porte-le au cercle ; sans esquive, un coup le fait tomber",
 };
 
 /** The lines that only that place has. */
@@ -67,14 +69,14 @@ function own(p: Place, pick: Choice): Line[] {
     return [["star", `${twist.short} : ${twist.says}`, "#ff8ac6"], ["skull", says, "#ff8a5a"], ["sword", `${blade.name} : ${blade.says}`, "#ffd23c"], ["shield", `${ward.name} : ${ward.says}`, "#5ab4ff"], ["up", `Armes à trouver : ${arms.map((a) => boostName(a, id).toLowerCase()).join(", ")}`, "#ffc94a"], ...[...new Set(seals)].map((s): Line => ["seal", SEALS[s], "#b8a4ff"])];
   }
   if (p.game === "mission") {
-    const { guards, loot, twist, tool, lookout } = POSTS[p.id as OutpostPeople];
-    return [["star", `${twist.short} : ${twist.says}`, "#ff8ac6"], ["stone", `${tool.name} : ${tool.says}`, "#5ab4ff"], ["box", `À prendre : ${GUARDS[pick.size].loot} ${loot}`, "#ffd23c"], ...guards.map((g): Line => ["eye", `${g.name} : ${SENSES[g.sense].says}`, SENSES[g.sense].color]), ["eye", `${lookout.name} : ${lookout.says}`, lookout.color]];
+    const { guards, loot, twist, tool, lookout, finds } = POSTS[p.id as OutpostPeople];
+    return [["star", `${twist.short} : ${twist.says}`, "#ff8ac6"], ["stone", `${tool.name} : ${tool.says}`, "#5ab4ff"], ["up", `À ramasser : ${finds.map((f) => FINDS[f].name.toLowerCase()).join(", ")}`, "#7dff9a"], ["box", `À prendre : ${GUARDS[pick.size].loot} ${loot}`, "#ffd23c"], ...guards.map((g): Line => ["eye", `${g.name} : ${SENSES[g.sense].says}`, SENSES[g.sense].color]), ["eye", `${lookout.name} : ${lookout.says}`, lookout.color]];
   }
   if (p.game === "fire") {
     const { says, stuff, gifts, age } = FIRE_QUARTERS[p.id as QuarterId], bad = [...new Set(Object.values(stuff))].filter((s): s is Stuff => !!s && !!STUFF[s].does);
     return [["flame", says, "#ff7a4a"], ...bad.map((s): Line => ["flame", `${STUFF[s].name} : ${DOES[STUFF[s].does!]}`, STUFF[s].color]), ["star", `À ramasser : ${gifts.map((g) => giftName(g, age).toLowerCase()).join(", ")}`, "#ffffff"]];
   }
-  if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"]];
+  if (p.game === "haul") return [["star", HAUL_PLACES[p.id as HaulId].says, "#ff8ac6"], ["box", `À ramasser : ${HAUL_PLACES[p.id as HaulId].finds.map((f) => FINDS[f].name.toLowerCase()).join(", ")}`, "#7dff9a"]];
   const grump = GRUMPS[FEAST_PLACES[p.id as FeastId]?.grump];
   if (p.game === "feast") return [["star", FEAST_PLACES[p.id as FeastId].says, "#ff8ac6"], ["eye", "Un buisson qui rit : un timide s’y cache", HUES.shy], ...FEAST_PLACES[p.id as FeastId].gifts.map((g): Line => ["box", `${GIFTS[g].name} : ${GIFTS[g].says.toLowerCase()}`, HUES.gift]), ...(p.age > 1 ? [["people", `${grump.name} : ${grump.says.toLowerCase()}`, HUES.grump] as Line] : [])];
   return [];

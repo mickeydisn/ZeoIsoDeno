@@ -287,3 +287,13 @@ Deno.test("the tension steps up, pays more, and comes down in quiet", () => {
   run(h, 90, () => !h.mood);
   assertEquals([h.mood, h.pays], [0, 1]);
 });
+
+Deno.test("with the double, a dash sends the chasers to where one was", () => {
+  const h = empty();
+  h.powers.push("decoy"), h.wanted = 2;
+  const cop = new Heist(map, "normal", 1).actors.find((a) => a.kind === "gendarme")!;
+  Object.assign(cop, { x: h.hero.x + 2, y: h.hero.y, state: "chase" }), h.actors = [cop];
+  assert(h.leap(1, 0));
+  h.step(DT, STILL);
+  assertEquals([cop.state, cop.sees, cop.fooled! > 0], ["look", false, true]);
+});

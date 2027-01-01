@@ -50,7 +50,9 @@ export function stageOf(i: number, n: number): Stage {
   return n > 3 ? { ...s, long: 58 } : s;
 }
 /** A wave: its seconds; its gate warns first, then a share of all runs in at once, others follow until the calm. `first`: those there at the start. */
-export const WAVE = { long: 25, warns: 5, calm: 3, rush: 0.34, first: 8 };
+export const WAVE = { long: 34, warns: 5, calm: 12, rush: 0.34, first: 8 };
+/** Every third wave is a big one: at its calm, the night stops until the player says « Prêt ». */
+export const BIG = 3;
 /** Gates that are open at each wave of a chapter, the last one with the boss; the share that comes by the gate that warned; tiles before a gate where they come. */
 export const GATES = { opens: [[1, 1, 2, 2], [1, 2, 2, 2], [2, 2, 2, 2], [2, 2, 2, 2]], share: 0.65, near: 30 };
 /** A monster nearer than that to the hero (tiles of way) goes for it: the small, the hunters, the breakers, the throwers; it gives up so much farther. Breakers see a block so far. */
@@ -76,8 +78,8 @@ export const SCORE = { kill: 5, level: 120, age: 1500, won: 4000, life: 20 };
 export const WALLS = { life: 200, more: 40, mends: 14, after: 4, rises: 0.9 };
 
 /** What lies on the ground by a block, for the hero to walk to: the two turrets he carries, the bonuses that act at once. */
-export type TurretKind = "arrow" | "fire";
-export type BonusKind = "storm" | "surge" | "freeze" | "magnet" | "heal" | "aura" | "fury";
+export type TurretKind = "arrow" | "fire" | "storm" | "surge";
+export type BonusKind = "freeze" | "magnet" | "heal" | "aura" | "fury";
 export type PickupKind = TurretKind | BonusKind;
 export type EffectKind = "freeze" | "aura" | "fury";
 /** What a block of each power gives; the heart gives `HEARTS`, one after the other. */
@@ -104,6 +106,8 @@ export const TURRET = {
   life: [140, 170, 200, 240, 280], mends: 8, after: 4, wears: 0.8,
   /** Tiles between two, at least; from so far it is taken back. */
   apart: 0.9, take: 1.3,
+  /** Seconds between two pulses of a lightning or a wave turret, by its level. */
+  pulse: { storm: [2.4, 2.2, 2.0, 1.8, 1.6], surge: [3.4, 3.2, 3.0, 2.8, 2.6] },
   arrow: { reach: [7, 7.5, 8, 8.5, 9], rest: [0.8, 0.68, 0.58, 0.5, 0.42], many: [1, 1, 2, 2, 3], harm: [8, 10, 11, 13, 14], speed: 24 },
   fire: { reach: [7.5, 8, 8.5, 9, 9.5], rest: [2.3, 2.1, 1.9, 1.7, 1.5], many: [1, 2, 2, 3, 3], harm: [14, 18, 22, 27, 34], burst: [1.35, 1.5, 1.65, 1.8, 2], flies: 0.75, burns: [0, 0, 5, 7, 10] },
 } as const;
@@ -138,7 +142,7 @@ export const SAYS: Record<PowerId, { sign: string; color: string; does: string; 
   forge: { sign: "flame", color: "#ff8a3c", does: "Tourelle à braises", says: "Donne une tourelle de feu à poser sur un chemin" },
   chapel: { sign: "bolt", color: "#c79bff", does: "Orage", says: "Donne un orage d'éclairs" },
   fountain: { sign: "drop", color: "#6fc8ff", does: "Onde", says: "Donne une onde qui repousse tout" },
-  clock: { sign: "timer", color: "#7df0c8", does: "Gel", says: "Donne l'arrêt du temps" },
+  clock: { sign: "timer", color: "#9fe8ff", does: "Gel", says: "Donne l'arrêt du temps" },
   store: { sign: "gem", color: "#9dff8a", does: "Aimant", says: "Donne un aimant à gemmes" },
   life: { sign: "heart", color: "#ff7a9a", does: "Grand soin", says: "Donne un grand soin, +8 de vie" },
 };
@@ -147,8 +151,8 @@ export const PICKS: Record<PickupKind, { label: string; sign: string; color: str
   arrow: { label: "Tourelle à flèches", sign: "bow", color: "#ffe08a" },
   fire: { label: "Tourelle à braises", sign: "flame", color: "#ff8a3c" },
   storm: { label: "Orage", sign: "bolt", color: "#c79bff" },
-  surge: { label: "Onde de choc", sign: "drop", color: "#6fc8ff" },
-  freeze: { label: "Temps arrêté", sign: "timer", color: "#7df0c8" },
+  surge: { label: "Onde", sign: "drop", color: "#6fc8ff" },
+  freeze: { label: "Gel", sign: "timer", color: "#9fe8ff" },
   magnet: { label: "Aimant", sign: "gem", color: "#9dff8a" },
   heal: { label: "Grand soin", sign: "heart", color: "#ff7a9a" },
   aura: { label: "Aura", sign: "star", color: "#fff2b0" },

@@ -12,6 +12,7 @@ import { GIFTS } from "./gifts.ts";
 import { chance } from "../shared/chance.ts";
 import { facing } from "../shared/facing.ts";
 import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
+import { raise } from "../shared/signs.ts";
 
 /** What each tall light means; the menus say the same. */
 export const LIGHTS = { fire: "#ff4a3a", people: LOOKS.fire, water: "#8fd8ff", current: "#ffe14d", gate: LOOKS.fire };
@@ -115,7 +116,7 @@ export class Brigade {
 
   private flame(c: Cell, i: number): void {
     const { blaze: b, bright } = this, { time, wind } = b;
-    if (c.coals > 0) for (let k = 0; k < 3; k++) bright.add(c.x + chance(i, k) - 0.5, c.y + chance(i, k + 9) - 0.5, c.z + c.top * chance(i, k + 5) + 0.15, 0.16, 0.16, this.color("#b06cff"), time * 3 + k);
+    if (c.coals > 0) for (let k = 0; k < 3; k++) bright.add(c.x + chance(i, k) - 0.5, c.y + chance(i, k + 9) - 0.5, c.z + c.top * chance(i, k + 5) + 0.15, 0.16, 0.16, this.color(c.is.does === "again" ? "#b06cff" : "#ff7a1a"), time * 3 + k);
     if (c.state !== "fire") {
       if (c.state === "ash" && c.lot >= 0 && i % 5 === 0) this.puff(c, i, 0.4, time * 0.16);
       return;
@@ -195,8 +196,8 @@ export class Brigade {
     }
     for (const g of b.gifts) {
       if (g.away > 0) continue;
-      const { sign, color } = GIFTS[g.id], tint = this.color(color), a = Math.atan2(facing.y, facing.x) + Math.sin(time * 1.6) * 0.4, c = Math.cos(a), s = Math.sin(a), cell = 0.095;
-      sign.forEach((row, j) => [...row].forEach((on, i) => on === "#" && solid.add(g.x + c * (i - 3) * cell, g.y + s * (i - 3) * cell, g.z + 0.5 + 0.07 * Math.sin(time * 3) + (6 - j) * cell, cell, cell, tint, a)));
+      const { sign, color } = GIFTS[g.id], tint = this.color(color);
+      raise({ rows: sign }, g.x, g.y, g.z, time, (x, y, z, size, turn) => solid.add(x, y, z, size, size, tint, turn));
       this.ring(g.x, g.y, g.z, 0.75, 14, 0.12, tint, 1, time);
     }
     if (b.has("helper")) {

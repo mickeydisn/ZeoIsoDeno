@@ -174,3 +174,14 @@ Deno.test("in the way: a jet makes the parcels fall, a light takes one back, the
   plays(gold, () => gold.drops !== drops || gold.hazards.step < 0 || gold.hazards.step === gold.hazards.order.length);
   if (gold.hazards.step >= 0) assert(drops.every((d) => d.gold));
 });
+
+Deno.test("what lies on the streets is picked up and comes back; a heart takes a blow for the arms", () => {
+  for (const id of HAUL_IDS) assertEquals(game(id).finds.map((f) => f.id), [...HAUL_PLACES[id].finds], id);
+  const r = game("haul3"), [d] = r.drops, heart = r.finds.find((f) => f.id === "heart")!;
+  r.hero.x = heart.x, r.hero.y = heart.y, run(r, 0.1);
+  assert(heart.wait > 0 && r.held.heart > 0);
+  stand(r, d.from), press(r);
+  const held = r.hero.arms.length;
+  r.spill(r.hero);
+  assertEquals([r.hero.arms.length, r.held.heart], [held, 0]);
+});

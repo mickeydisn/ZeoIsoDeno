@@ -8,6 +8,7 @@ import type { Night } from "./night.ts";
 import type { Sparks } from "./sparks.ts";
 import { BONUS, BOSS, GIVES, HERO, NEAR, PAIRS, PICKS, SAYS, type TurretKind } from "./table.ts";
 import type { TownView } from "./townView.ts";
+import { raise, SIGNS } from "../shared/signs.ts";
 
 const hue = (s: string) => new THREE.Color(s);
 const GEMS = [hue("#58d8ff"), hue("#7dff8a"), hue("#c98bff"), hue("#ffd23c")], WHITE = hue("#ffffff"), FIRE = hue("#ff9a2e"), EMBERS = hue("#ff5a1e"), GOLD = hue("#ffe9a0"), RED = hue("#ff3b30"), HEART = hue("#ff5a7a"), SHOT = hue("#ff5ad0"), BLACK = hue("#000000"), DARK = hue("#15121c"), WATER = hue(SAYS.fountain.color), FOAM = hue("#e6fbff"), BOLT = hue("#d9b8ff"), TIME = hue(SAYS.clock.color), LIFE = hue("#6fe06a"), RAIL = hue("#ffb454"), NUMBER = hue("#fff2c4"), GREAT = hue("#ffb03c"), HEALS = hue("#7dff9a");
@@ -184,7 +185,7 @@ export class Show {
       if (left[i] <= 0) continue;
       left[i] -= dt;
       const long = what[i] ? STAYS * 1.6 : STAYS, t = 1 - left[i] / long, big = what[i] ? 1.5 : n[i] > 40 ? 1.25 : 1, k = t < 0.15 ? 0.6 + t * 4 : 1.2 - 0.3 * t;
-      s.number(x[i], y[i], z[i] + 0.4 + t * 0.9, n[i], px * big * k, what[i] === HURT ? RED : what[i] === HEAL ? HEALS : n[i] > 40 ? GREAT : NUMBER, t > 0.75 ? 4 - 4 * t : 1, what[i] === HEAL ? 10 : what[i] === HURT ? 11 : -1);
+      s.number(x[i], y[i], z[i] + 0.4 + t * 0.9, n[i], px * big * k * 0.75, what[i] === HURT ? RED : what[i] === HEAL ? HEALS : n[i] > 40 ? GREAT : NUMBER, t > 0.75 ? 4 - 4 * t : 1, what[i] === HEAL ? 10 : what[i] === HURT ? 11 : -1);
     }
   }
   /** What one walks to (ring and beam, its badge is over them: hud.ts), the turrets on the streets, the one carried. */
@@ -194,7 +195,9 @@ export class Show {
       const c = PICK[p.kind], bob = Math.sin(now * 4 + i), r = 0.95 + 0.12 * bob;
       s.stain(4, p.x, p.y, r, r, 0, 0.3, c, 1, 0.06), s.stain(0, p.x, p.y, 1.5, 1.5, 0, 0, c, 0.7, 0.05);
       s.bar(p.x, p.y, 0, p.x, p.y + 0.001, 2.2, 0.09, c, 1);
-      s.cube(p.x, p.y, 0.55 + 0.12 * bob, 0.42, c, 1, now * 3 + i), s.cube(p.x, p.y, 0.55 + 0.12 * bob, 0.24, WHITE, 1, -now * 4);
+      const known = SIGNS[PICKS[p.kind].label];
+      if (known) raise(known, p.x, p.y, 0, now, (x, y, z, size, turn) => s.cube(x, y, z, size * 1.5, c, 1, turn), 0.14);
+      else s.cube(p.x, p.y, 0.55 + 0.12 * bob, 0.42, c, 1, now * 3 + i), s.cube(p.x, p.y, 0.55 + 0.12 * bob, 0.24, WHITE, 1, -now * 4);
     });
     for (const t of night.turrets) {
       const i = night.foes.nearest(t.x, t.y, 8);
@@ -269,9 +272,10 @@ export class Show {
   private own = new THREE.Color();
   private bar(bx: number, by: number, z: number, k: number, w: number): void {
     const { sparks: s } = this, { x, y } = facing;
-    s.bar(bx - x * w, by - y * w, z, bx + x * w, by + y * w, z, 0.26, DARK, 1);
+    w *= 0.7;
+    s.bar(bx - x * w, by - y * w, z, bx + x * w, by + y * w, z, 0.13, DARK, 1);
     // (a hair nearer than its case)
-    s.bar(bx - x * (w - 0.06), by - y * (w - 0.06), z + 0.04, bx + x * (w * (2 * k - 1)), by + y * (w * (2 * k - 1)), z + 0.04, 0.25, k < 0.4 ? RED : LIFE, 1);
+    s.bar(bx - x * (w - 0.06), by - y * (w - 0.06), z + 0.04, bx + x * (w * (2 * k - 1)), by + y * (w * (2 * k - 1)), z + 0.04, 0.12, k < 0.4 ? RED : LIFE, 1);
   }
   /** The night is won. */
   firework(): void {

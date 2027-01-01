@@ -18,14 +18,14 @@ import { type GiftId, giftName, GIFTS } from "./fire/gifts.ts";
 import { HaulPanel, type Seen } from "./haul/panel.ts";
 import { type Round, timesOf as timesOfRow } from "./haul/round.ts";
 import { FeastPanel } from "./feast/panel.ts";
-import type { Parade } from "./feast/parade.ts";
+import { GIFTS as GIFTS_OF_FEAST, type Parade } from "./feast/parade.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { endCard, glyph, points } from "./ending.ts";
 import { howTo, howToCity, howToGrand } from "./howto.ts";
 import type { Level } from "./beasts/hero.ts";
 import { isThrown, ownOf } from "./decks/daily.ts";
 import { winSite } from "./meta/won.ts";
-import { topOf } from "./decks/rights.ts";
+import { lacksOf } from "./decks/rights.ts";
 import { cityCard } from "./city/ending.ts";
 import type { Heist, HeistEvent } from "./city/heist.ts";
 import { CityPanel } from "./city/panel.ts";
@@ -36,12 +36,15 @@ import type { Event } from "./noise.ts";
 import { worldOf } from "./meta/worlds.ts";
 import { App, type AppActions, type Choice, type Settings } from "./meta/app.ts";
 import type { Place, PlayedId } from "./meta/places.ts";
-import { dayOf, type Progress, type Track, trackOf, WORTH } from "./meta/progress.ts";
+import { dayOf, type Progress, type Track, WORTH } from "./meta/progress.ts";
 import { type Goal, Tally } from "./meta/tally.ts";
 import { Arenas } from "./meta/arenas.ts";
 import { type BuildActs, Building } from "./decks/build.ts";
 import type { ArenaSave } from "./decks/types.ts";
 import type { SideId } from "./others/types.ts";
+import { type FindId, FINDS } from "./shared/finds.ts";
+import { signEl } from "./shared/signs.ts";
+import { announce, itemBadge, itemHeld, seenNamed } from "./items/view.ts";
 
 
 export interface UiActions extends Omit<AppActions, "play" | "build">, Omit<BuildActs, "out" | "play" | "tell"> {
@@ -75,7 +78,7 @@ export interface UiActions extends Omit<AppActions, "play" | "build">, Omit<Buil
 /** The arena that is played; `make`: a night of it, once it is grown. */
 interface Great { save: ArenaSave; level: Track; make: (() => Contest) | null; contest: Contest | null; fell: number }
 /** The town of « Les Mauvais Coups » that is played. */
-interface Slips { save: ArenaSave; level: Track; make: (() => Heist) | null; heist: Heist | null; fell: number }
+interface Slips { save: ArenaSave; level: Level; make: (() => Heist) | null; heist: Heist | null; fell: number }
 const CITY_HEARD: Record<HeistEvent, Event> = { take: "take", store: "gift", lock: "seal", tap: "found", miss: "snap", knock: "hit", throw: "dodge", fire: "make", seen: "seen", wanted: "low", calm: "saved", arrest: "lost", robbed: "grump", smoke: "blast", dash: "dodge", hide: "back", step: "wish", power: "prize", dare: "star", open: "arrive", coup: "arrive", victory: "won", defeat: "lost", spot: "spot", shout: "grump", tense: "low", eased: "saved" };
 /** What of a night is heard, in the sounds there are. */
 const HEARD: Record<string, Event | null> = { thing: "done", fire: "seen", ruin: "blast", cleansed: "seal", taken: "loot", hide: "grump", lock: "seal", prize: "loot", arrive: "seen", open: "won", brought: "won", victory: "won", defeat: "lost", won: null, lost: null, feast: null, done: null };
@@ -91,7 +94,7 @@ const LOSSES: Record<Exclude<Blaze["dead"], "">, [string, string]> = {
   rocket: ["La fusée a explosé", "Quand elle prend feu, elle passe avant tout le reste."],
 };
 /** What each seal is. */
-const ASKS: Record<Fight["seals"][number]["kind"], string> = { camp: "camp", altar: "autel", elite: "élite", run: "lumière" };
+const ASKS: Record<Fight["seals"][number]["kind"], string> = { camp: "camp", altar: "autel", elite: "élite", run: "lumière", torches: "braseros", load: "colis" };
 const round = (look: string, sign: string, says: string) => h("button", { type: "button", class: `blow ${look}`, attrs: { "aria-label": says } }, glyph(sign));
 /** A small fact at the top, the same in all the games: a sign and what is counted. */
 const fact = (sign: string, ...says: HTMLElement[]) => h("span", { class: "fact" }, glyph(sign), ...says);
@@ -164,7 +167,7 @@ export class Ui {
   private cityHud: CityPanel;
   private nights = 0;
   /** Of a feast: what was said last. */
-  private heard = { news: -9, prize: -9 };
+  private heard = { news: -9, prize: -9, found: -9, got: -9 };
   /** The arena being built, while one is. */
   private building: Building;
   private arenas = new Arenas(localStorage);
@@ -200,11 +203,11 @@ export class Ui {
   /** Seen from behind: the action button is read again every 150 ms, to look off when nothing can be done. */
   private idle: ReturnType<typeof setInterval> | undefined;
   private seen: string | null = null;
-  private told = { record: false, stars: "", got: 0 };
+  private told = { record: false, stars: "", got: 0, found: 0 };
   private wait: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: HTMLElement, private act: UiActions, private progress: Progress, pick: Choice, settings: Settings) {
-    this.app = new App(progress, this.arenas, pick, settings, { ...act, playArena: (save, level) => this.enters(save, level), city: (save, level, third) => this.slipsIn(save, level, third), side: (id, track, arena) => (arena && isThrown(arena) && this.arenas.played(arena), this.apart = id, this.app.hide(), act.side(id, track, arena)), play: (place, pick) => this.create(place, pick), build: (save) => this.builds(save) });
+    this.app = new App(progress, this.arenas, pick, settings, { ...act, playArena: (save, level) => this.enters(save, level), city: (save, level) => this.slipsIn(save, level), side: (id, track, arena, third) => (arena && isThrown(arena) && this.arenas.played(arena), this.apart = id, this.app.hide(), act.side(id, track, arena, third)), play: (place, pick) => this.create(place, pick), build: (save) => this.builds(save) });
     this.building = new Building(this.arenas, progress, {
       ask: act.ask, flag: act.flag, photo: act.photo, feast: act.feast, tell: act.tell,
       out: (says) => (this.act.home(), this.building.panel.el.hidden = true, this.world.hidden = true, this.app.show("mine"), says ? this.app.toast(says) : undefined),
@@ -274,10 +277,13 @@ export class Ui {
     this.great = this.slips = null, this.hud.hidden = this.cityHud.hidden = true;
     this.place = place, this.pick = pick, this.haul.third = !!pick.third;
     this.app.hide(), this.world.hidden = false, this.world.dataset.kind = place.game, this.world.toggleAttribute("data-behind", !!pick.third);
-    if (place.game === "dungeon") for (const { id, el } of this.boosts) el.firstElementChild!.textContent = boostName(id, place.id as DungeonId);
+    if (place.game === "dungeon") for (const { id, el } of this.boosts) {
+      const seen = this.armed(id, place.id as DungeonId);
+      el.replaceChildren(itemBadge(seen), h("em", {}, seen.name), el.lastElementChild!);
+    }
     if (place.game === "mission") {
       const { sign, name } = POSTS[place.id as OutpostPeople].tool;
-      this.stone.replaceChildren(h("span", { class: "tool" }, sign), h("small", {}, name)), this.stone.setAttribute("aria-label", `Lancer : ${name}`);
+      this.stone.replaceChildren(h("span", { class: "tool" }, signEl(name) ?? sign), h("small", {}, name)), this.stone.setAttribute("aria-label", `Lancer : ${name}`);
     }
     this.name.textContent = place.name, this.sub.textContent = `Âge ${place.age}${pick.third ? " · 3D" : pick.world ? ` · Monde ${pick.world}` : ""}`;
     this.stop.hidden = this.title.hidden = false;
@@ -310,20 +316,18 @@ export class Ui {
 
   /** A game apart is over: its card again. */
   together(): void {
-    const was = this.apart;
-    this.apart = null, this.app.show(was === "horde" ? "horde" : "others");
+    this.apart = null, this.app.show();
   }
 
-  // ---- « Les Mauvais Coups » (city/)
-  private slipsIn(save: ArenaSave, level: Level, third: boolean): void {
+  // ---- « Les Mauvais Coups » (city/), always in 3D
+  private slipsIn(save: ArenaSave, level: Level): void {
     if (isThrown(save)) this.arenas.played(save);
-    const track: Track = third ? "3d" : level;
-    this.great = null, this.slips = { save, level: track, make: null, heist: null, fell: 0 };
-    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "city", this.world.toggleAttribute("data-behind", third), this.cityHud.third = third;
-    this.name.textContent = save.name, this.sub.textContent = third ? "Les Mauvais Coups · 3D" : "Les Mauvais Coups";
+    this.great = null, this.slips = { save, level, make: null, heist: null, fell: 0 };
+    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "city", this.world.toggleAttribute("data-behind", true), this.cityHud.third = true;
+    this.name.textContent = save.name, this.sub.textContent = "Les Mauvais Coups · 3D";
     this.stop.hidden = this.title.hidden = false;
     this.state("busy", "Construction…");
-    this.act.city(save, level, third);
+    this.act.city(save, level);
   }
   /** The town is grown: `first` is the one that is shown. */
   grownCity(make: () => Heist, first: Heist): void {
@@ -340,7 +344,7 @@ export class Ui {
     this.act.start();
     clearTimeout(this.wait);
     if (this.nights > 0) return;
-    this.hint.textContent = touch() ? slips.level === "3d" ? "À gauche : marcher · à droite : agir, tourner" : "Glisse pour marcher" : "Flèches ou ZQSD : marcher · Espace : agir · Maj : courir · K : bondir", this.hint.hidden = false;
+    this.hint.textContent = touch() ? "À gauche : marcher · à droite : agir, tourner" : "Flèches ou ZQSD : marcher · Espace : agir · Maj : courir · K : bondir", this.hint.hidden = false;
     this.wait = setTimeout(() => (this.hint.hidden = true), 6000);
   }
   /** What the town just did: its sounds. */
@@ -378,7 +382,7 @@ export class Ui {
     if (performance.now() - slips.fell > 1500) this.counts(slips, c);
   }
   private counts({ save, level }: Slips, c: Heist): void {
-    const sum = c.sum(), was = this.progress.cityOf(save.id)[level]?.score ?? 0, from = this.progress.kept.xp;
+    const sum = c.sum(), was = this.progress.cityRuns(save.id)[level]?.score ?? 0, from = this.progress.kept.xp;
     const { best } = this.progress.cityNight(save.id, level, { score: sum.score, stars: sum.stars, won: sum.won });
     if (sum.won) winSite("city", save);
     this.nights++;
@@ -445,7 +449,7 @@ export class Ui {
     this.end.replaceChildren(nightCard({ sum, says: saysOfEnd(sum, c.hero.life, c.clock), was, record, xp: gains, trophies: gains.trophies }, {
       tell: this.act.tell, again: () => this.start(), mine: () => this.leave(),
       // (a thrown arena is one's own to change if its decks were won on its ground too)
-      ...(isThrown(save) && !topOf(ownOf(save, [], 0), this.progress) ? {} : { change: () => (this.leave(), this.builds(isThrown(save) ? ownOf(save, this.arenas.list(), Date.now()) : save)) }), changes: isThrown(save) ? "La garder et la changer" : "Changer l’arène",
+      ...(isThrown(save) && lacksOf(ownOf(save, [], 0), this.progress).length ? {} : { change: () => (this.leave(), this.builds(isThrown(save) ? ownOf(save, this.arenas.list(), Date.now()) : save)) }), changes: isThrown(save) ? "La garder et la changer" : "Changer l’arène",
     }));
     this.over();
   }
@@ -461,7 +465,7 @@ export class Ui {
     if (this.great) return this.begins(this.great);
     if (this.slips) return this.slinks(this.slips);
     this.act.tell("start"), this.act.skip();
-    this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0 }, this.heard = { news: -9, prize: -9 };
+    this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0, found: 0 }, this.heard = { news: -9, prize: -9, found: -9, got: -9 };
     this.shout.replaceChildren();
     this.state("walk");
     clearTimeout(this.wait);
@@ -522,6 +526,7 @@ export class Ui {
     this.hud.hidden = !(this.walks && this.great), this.cityHud.hidden = !(this.walks && this.slips);
     if (this.walks && !this.great && !this.slips) for (const el of [...this.shown[this.place.game], ...this.common]) el.hidden = el === this.blow && (this.place.game === "feast" || this.place.game === "haul") && !this.pick.third;
     this.boss.hidden = true, this.hurt.style.opacity = "0";
+    if (s !== "walk") this.world.querySelector(":scope > .item-spot")?.remove(), this.holds([]), this.bore = { life: 1, boosts: {} }, this.said = "";
     if (s === "ready") {
       this.rises(true);
       this.brief.hidden = this.great || this.slips ? this.nights > 0 : this.progress.plays(this.place.game) > 0, this.fill(false);
@@ -555,8 +560,8 @@ export class Ui {
   }
 
   /** Large words in the middle, for a moment. */
-  private shouts(look: string, big: string, small = ""): void {
-    const el = h("div", { class: look }, h("b", {}, big), ...(small ? [h("span", {}, small)] : []));
+  private shouts(look: string, big: string | Node[], small = ""): void {
+    const el = h("div", { class: look }, h("b", {}, ...(Array.isArray(big) ? big : [big])), ...(small ? [h("span", {}, small)] : []));
     this.shout.replaceChildren(el), el.addEventListener("animationend", () => el.remove());
   }
   /** The relic of the place is taken. */
@@ -582,19 +587,34 @@ export class Ui {
     if (best && now > best && !this.told.record && this.end.hidden) this.told.record = true, this.shouts("great", "Nouveau record !"), this.act.tell("prize");
   }
 
+  /** A boost of the dungeon, as a thing of the games. */
+  private armed(id: Boost, dungeon: DungeonId) {
+    const name = boostName(id, dungeon);
+    return seenNamed(name, id === "armor" ? "ward" : id === "life" || id === "speed" || id === "damage" ? "bonus" : "weapon");
+  }
+  /** What the fight had in hand at the last picture. */
+  private bore = { life: 1, boosts: {} as Partial<Record<Boost, number>> };
+  /** What one just took is told: a boost that begins, or life that comes back at once. */
+  private took(life: number, boosts: Record<Boost, number>): void {
+    if (this.great || this.slips) return;
+    const id = (Object.keys(boosts) as Boost[]).find((b) => boosts[b] > (this.bore.boosts[b] ?? 0) + 0.5) ?? (life > this.bore.life + 0.12 ? "life" : undefined);
+    if (id && this.tally.time > 0.5) announce(this.world, this.armed(id, this.place.id as DungeonId));
+    this.bore = { life, boosts: { ...boosts } };
+  }
+
   /** The bars, the boosts and the end, as the fight is now. */
   fight({ life, boosts, boss, over, struck, weapon, dodge, charge, seals, arena }: Fight): void {
     if (!this.end.hidden) return;
-    this.tally.dungeon(arena, this.pick.size), this.keeps();
+    this.tally.dungeon(arena, this.pick.size), this.keeps(), this.took(life, boosts);
     this.lifeBar.style.width = `${life * 100}%`;
     this.hero.classList.toggle("hit", struck < 0.15), this.hero.classList.toggle("low", life < 0.3);
     this.hurt.style.opacity = String(Math.max(0, 1 - struck / 0.6, life < 0.3 && !over ? 0.35 : 0));
     this.blow.style.boxShadow = weapon === "sword" ? "" : `0 0 0 4px ${BOOSTS[weapon]}`;
     this.blow.style.background = charge > 0.2 ? `conic-gradient(#ffe14d ${charge * 360}deg, var(--panel) 0)` : "";
     this.roll.style.opacity = dodge < 1 ? "0.45" : "";
-    const shut = seals.filter((s) => !s.done), altar = shut.find((s) => s.kind === "altar" && s.share > 0), run = shut.find((s) => s.kind === "run" && s.waves > 0);
+    const shut = seals.filter((s) => !s.done), altar = shut.find((s) => s.kind === "altar" && s.share > 0), run = shut.find((s) => s.kind === "run" && s.waves > 0), load = shut.find((s) => s.kind === "load" && s.waves > 0), lit = shut.find((s) => s.kind === "torches" && s.share > 0);
     this.broken.textContent = `${seals.length - shut.length}/${seals.length}`, this.spent.textContent = `${Math.floor(this.tally.time / 60)}:${String(Math.floor(this.tally.time % 60)).padStart(2, "0")}`;
-    this.count.textContent = over || boss ? "" : run ? `Cours vers la lumière ! ${run.waves}/${run.spots.length} · ${Math.ceil(run.left)} s` : altar ? `Tiens l’autel : ${Math.floor(altar.share * 100)} %` : shut.length ? `Sceaux à briser : ${shut.map((s) => ASKS[s.kind]).join(", ")}` : "Va battre le boss !";
+    this.count.textContent = over || boss ? "" : run ? `Cours vers la lumière ! ${run.waves}/${run.spots.length} · ${Math.ceil(run.left)} s` : altar ? `Tiens l’autel : ${Math.floor(altar.share * 100)} %` : load ? "Porte le colis au cercle : pas d’esquive" : lit ? `Braseros : ${Math.round(lit.share * lit.spots.length)}/${lit.spots.length}` : shut.length ? `Sceaux à briser : ${shut.map((s) => ASKS[s.kind]).join(", ")}` : "Va battre le boss !";
     for (const { id, el } of this.boosts) {
       el.hidden = boosts[id] <= 0;
       (el.lastElementChild as HTMLElement).style.cssText = `width: ${boosts[id] / BOOST_TIME[id] * 100}%; background: ${BOOSTS[id]}`;
@@ -607,6 +627,23 @@ export class Ui {
   }
   /** When the fight was last open. */
   private fell = 0;
+
+  /** What was picked up in the mission, already told. */
+  private had = new Set<object>();
+
+  /** What holds for a while in a mission, a delivery, a feast: badges in the line at the top. */
+  private helds = h("span", { class: "item-helds" });
+  private holding = "";
+  private holds(list: { name: string; left?: number }[]): void {
+    const key = list.map((o) => `${o.name} ${o.left ?? ""}`).join();
+    if (key === this.holding) return;
+    this.holding = key;
+    this.helds.replaceChildren(...list.map((o) => itemHeld(seenNamed(o.name), o.left ? `${o.left} s` : undefined)));
+  }
+  /** Of what is found on the ground: those held, with their seconds. */
+  private keptFinds(held: Record<FindId, number>): { name: string; left?: number }[] {
+    return (Object.keys(FINDS) as FindId[]).filter((id) => held[id] > 0 && id !== "hourglass").map((id) => ({ name: FINDS[id].name, ...(FINDS[id].lasts && { left: Math.ceil(held[id]) }) }));
+  }
 
   /** The same of a mission. */
   spies(w: Watch, fast: boolean, seen: Seen): void {
@@ -623,6 +660,10 @@ export class Ui {
     this.stone.style.opacity = hero.cool > 0 ? "0.45" : "";
     if (got > this.told.got && !w.won) this.shouts(all ? "great" : "next", all ? "Tout est pris !" : `${got} / ${w.loot.length}`, all ? "File à la porte" : "Ils se méfient, ils accélèrent");
     this.told.got = got;
+    const found = w.finds.filter((f) => f.got), last = found.find((f) => !this.had.has(f));
+    if (last && found.length > this.told.found) announce(this.world, seenNamed(FINDS[last.id].name, "bonus", FINDS[last.id].says));
+    this.spy.append(this.helds), this.holds(this.keptFinds(w.held));
+    this.told.found = found.length, this.had = new Set(found);
     this.alert.className = `alert ${mood}`;
     this.alert.textContent = mood === "alarm" ? "Repéré ! Cache-toi" : mood === "curious" ? "On te cherche…" : all ? "Tout est pris : ressors par la porte" : "";
     this.hurt.style.opacity = String(Math.max(0, 1 - hero.struck / 0.6, mood === "alarm" ? 0.25 : 0));
@@ -644,10 +685,12 @@ export class Ui {
     this.tank.classList.toggle("low", hero.water / hero.holds < 0.25), this.tank.classList.toggle("wide", hero.holds > 1);
     this.power.style.width = `${hero.power * 100}%`, this.wave.hidden = hero.power < 1;
     this.jet.style.opacity = hero.water <= 0 ? "0.45" : "";
-    const on = (Object.keys(hero.held) as GiftId[]).filter((id) => hero.held[id]! > 0), list = on.map((id) => `${giftName(id, b.conf.age)} ${Math.ceil(hero.held[id]!)} s`);
+    const on = (Object.keys(hero.held) as GiftId[]).filter((id) => hero.held[id]! > 0), list = on.map((id) => `${GIFTS[id].name} ${Math.ceil(hero.held[id]!)} s`);
+    if (b.got && b.got.at > this.heard.got) this.heard.got = b.got.at, announce(this.world, seenNamed(GIFTS[b.got.id].name, "bonus", `${giftName(b.got.id, b.conf.age)} : ${GIFTS[b.got.id].says}`));
+    else if (b.time < 0.1) this.heard.got = -9;
     if (list.join() !== this.said) {
       this.said = list.join();
-      this.held.replaceChildren(...list.map((text, i) => { const el = h("span", { class: "boost" }, text, h("i", {})); (el.lastElementChild as HTMLElement).style.background = GIFTS[on[i]].color; return el; }));
+      this.held.replaceChildren(...on.map((id) => itemHeld(seenNamed(GIFTS[id].name), `${Math.ceil(hero.held[id]!)} s`)));
     }
     this.news.className = `alert news ${news.left > 0 ? news.bad ? "alarm" : "curious" : ""}`;
     this.news.textContent = news.left > 0 ? touch() ? news.text.replace("touche E", "appuie") : news.text : b.later.length ? `Encore ${b.later.length} départ${b.later.length > 1 ? "s" : ""} de feu` : "Éteins les dernières flammes !";
@@ -660,6 +703,9 @@ export class Ui {
   hauls(r: Round, seen: Seen): void {
     if (!this.end.hidden) return;
     this.tally.haul(r), this.keeps(timesOfRow(r.row)), this.haul.show(r, seen);
+    if (r.picked && r.picked.at > this.heard.found) this.heard.found = r.picked.at, announce(this.world, seenNamed(FINDS[r.picked.id].name, "bonus", FINDS[r.picked.id].says));
+    else if (r.time < 0.1) this.heard.found = -9;
+    this.haul.facts.append(this.helds), this.holds(this.keptFinds(r.held));
     this.hurt.style.opacity = String(r.won || r.lost ? 0 : r.clock < 10 ? 0.25 + 0.2 * Math.sin(r.time * 8) : 0);
     // (the last one is seen to be whole before the card comes)
     if (!(r.won || r.lost) || (r.won && r.time - r.prize.at < 1.6)) return;
@@ -670,6 +716,9 @@ export class Ui {
   marches(p: Parade, seen: Seen): void {
     if (!this.end.hidden) return;
     this.tally.feast(p), this.keeps(), this.feast.show(p, WORTH[this.pick.level], seen);
+    if (p.got && p.got.at > this.heard.got) this.heard.got = p.got.at, announce(this.world, seenNamed(GIFTS_OF_FEAST[p.got.id].name, "bonus", GIFTS_OF_FEAST[p.got.id].says));
+    else if (p.time < 0.1) this.heard.got = -9;
+    this.feast.facts.append(this.helds), this.holds((["music", "chain", "lull", "lamps", "decoy"] as const).filter((id) => p.held[id] > 0).map((id) => ({ name: GIFTS_OF_FEAST[id].name, left: Math.ceil(p.held[id]) })));
     if (p.prize.at > this.heard.prize) this.heard.prize = p.prize.at, this.shouts("great", p.prize.n > 1 ? `${p.prize.n} invités !` : "Un invité !", `+${points(p.prize.points * WORTH[this.pick.level])}${p.prize.twice ? "  gâteau ×2" : ""}`);
     else if (p.news.at > this.heard.news) this.heard.news = p.news.at, this.shouts(p.news.bad ? "next bad" : "next", p.news.big, p.news.small);
     this.hurt.style.opacity = String(p.over ? 0 : p.clock < 10 ? 0.25 + 0.2 * Math.sin(p.time * 8) : 0);
@@ -684,7 +733,7 @@ export class Ui {
     // what was asked and was still open when it ended was not reached
     const goals: Goal[] = tally.goals.map((g) => ({ ...g, state: won && g.state === "sure" ? "sure" : "lost" }));
     const gains = progress.add({ place: place.id, level: pick.level, third: pick.third, size: pick.size, relief: pick.relief, world: pick.world, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts }, day);
-    const n = progress.nextWorld(place.id, pick.world ?? 0, trackOf(pick)), onward = () => (this.act.home(), this.walks = false, this.create(place, { ...pick, ...worldOf(place.id, n), world: n }));
+    const n = progress.nextWorld(place.id), onward = () => (this.act.home(), this.walks = false, this.create(place, { ...pick, ...worldOf(place.id, n), world: n }));
     this.end.dataset.game = place.game;
     if (place.game !== "haul") this.act.tell(won ? "won" : "lost");
     this.end.replaceChildren(endCard({ won, name, says, goals, gains }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave(), next: n === pick.world ? null : onward }));

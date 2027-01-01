@@ -12,6 +12,7 @@ import { type Field, fieldTo, follow, middle, tileAt, wayLeft } from "../beasts/
 import type { Level } from "../beasts/hero.ts";
 import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";
 import type { Packed } from "../pack.ts";
+import { type FindId, FINDS, holding, SAND } from "../shared/finds.ts";
 import { type Grid, levelAt, SLIM, stroll } from "../walk.ts";
 import type { Book, Recipe } from "./book.ts";
 import { Hazards } from "./hazards.ts";
@@ -50,6 +51,8 @@ export const PAD = 1.7;
 const HAND = 0.11, KEEPS = 0.45, MAKES = 2.6;
 /** Seconds between a delivery and the next one. */
 const REST = 0.9;
+/** What lies on the streets: tiles from where one takes it, from the places, from each other; seconds until it is there again. */
+export const FOUND = { take: 1, clear: 3, apart: 8, back: 20 };
 /** Of the twists: how slow the mud is; times the usual pace something stays warm; tiles a second of the drone. */
 export const MUD = 0.6, WARM = 1.7, DRONE = 6;
 /** So many times the pace of who never stops is perfect, is quick. */
@@ -92,6 +95,8 @@ export type Act = "take" | "put" | "fix";
 /** What the picture, the sounds and the phone make something of; each is told once. */
 export type Event = "spawn" | "take" | "put" | "empty" | "make" | "made" | "cut" | "fix" | "perfect" | "quick" | "done" | "low" | "won" | "lost";
 export interface Flash { kind: "moves" | "lands" | "made" | "done" | "spawn"; item: string; x: number; y: number; z: number; tx: number; ty: number; tz: number; age: number; long: number }
+/** Something that helps, on a street; `wait`: seconds until it is there again, 0: it lies there. */
+export interface Lying { id: FindId; x: number; y: number; z: number; wait: number }
 export interface Input { dx: number; dy: number; /** The button is held; it was pressed. */ held: boolean; press: boolean }
 
 export class Round {
@@ -126,6 +131,11 @@ export class Round {
   lost = false;
   flashes: Flash[] = [];
   events: Event[] = [];
+  finds: Lying[] = [];
+  /** Seconds what was found still holds; a heart: 1 until a blow uses it. */
+  held = holding();
+  /** The last thing picked up, and when. */
+  picked: { id: FindId; at: number } | null = null;
   /** The last delivery that was whole: what it gave. */
   prize = { points: 0, seconds: 0, says: "", at: -9 };
   private beat = 0;
@@ -268,12 +278,43 @@ export class Round {
   private reset(): void {
     this.tasks = this.own.bare ? [] : this.plan();
     this.hazards = new Hazards(this);
+    this.finds = this.own.bare ? [] : this.strews(), this.held = holding(), this.picked = null;
     this.drops = [], this.makes = this.broken = this.does = this.aim = null, this.flashes = [], this.events = [];
     this.time = this.done = this.row = this.longest = this.slow = this.score = this.bonus = this.beat = this.spent = this.rest = this.wish = this.wait = 0;
     this.won = this.lost = false, this.fast = 0, this.prize = { points: 0, seconds: 0, says: "", at: -9 };
     this.clock = Math.min(HARD[this.level].most, HARD[this.level].more + this.gives(0));
     const { x, y, z } = this.gates.in;
     this.drone = this.place.twist === "drone" ? { x: x + 1, y, z: z + 3, drop: null, full: false } : null;
+  }
+  /** What helps, laid on the streets of the map, from a stream of its own. */
+  private strews(): Lying[] {
+    const rng = subRng(this.made.seed, `haul ${this.place.age} finds`), out: Lying[] = [];
+    const free = [...this.streets].map((i) => middle(this.grid, i)).filter((p) => this.sites.every((s) => Math.hypot(s.x - p.x, s.y - p.y) > FOUND.clear));
+    for (const id of this.place.finds) {
+      for (let k = 0; k < 40; k++) {
+        const p = free[Math.floor(rng() * free.length)];
+        if (!p || out.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < (k < 30 ? FOUND.apart : 2))) continue;
+        out.push({ id, ...p, z: this.ground(p.x, p.y), wait: 0 });
+        break;
+      }
+    }
+    return out;
+  }
+  private picks(hero: NonNullable<Round["hero"]>, dt: number): void {
+    for (const id of ["boots", "back", "jammer"] as const) this.held[id] = Math.max(0, this.held[id] - dt);
+    for (const f of this.finds) {
+      if (f.wait > 0) { f.wait = Math.max(0, f.wait - dt); continue; }
+      if (Math.hypot(f.x - hero.x, f.y - hero.y) >= FOUND.take * this.scale) continue;
+      f.wait = FOUND.back, this.held[f.id] = FINDS[f.id].lasts || 1, this.events.push("fix"), this.pops("made", f), this.picked = { id: f.id, at: this.time };
+      if (f.id === "boots") this.fast = Math.max(this.fast, FINDS.boots.lasts);
+      if (f.id === "hourglass") this.clock = Math.min(HARD[this.level].most, this.clock + SAND);
+    }
+  }
+  /** A heart takes a blow for the arms. */
+  private spared(): boolean {
+    if (this.held.heart <= 0) return false;
+    this.held.heart = 0, this.events.push("empty");
+    return true;
   }
   /** Seconds a delivery puts on the clock. */
   private gives = (i: number): number => this.tasks[i] ? Math.ceil(this.tasks[i].par * HARD[this.level].times * (RAMP.first - RAMP.less * (this.place.age - 1))) : 0;
@@ -304,7 +345,7 @@ export class Round {
   /** A blow: all in the arms falls there, to be taken again; nothing is lost. */
   spill({ x, y }: { x: number; y: number }): void {
     const { hero } = this;
-    if (!hero?.arms.length) return;
+    if (!hero?.arms.length || this.spared()) return;
     const here = this.spot("in", "Colis tombé", x, y);
     const fallen = new Map<Drop, number>();
     for (const d of hero.arms) fallen.set(d, (fallen.get(d) ?? 0) + 1);
@@ -318,6 +359,7 @@ export class Round {
 
   /** A patrol light: the last parcel goes back to where it lay. */
   takesBack(): void {
+    if (this.hero?.arms.length && this.spared()) return;
     const d = this.hero?.arms.pop();
     if (!d) return;
     d.left++, this.aim = null, this.flash("moves", d.item, this.hero!, d.from, 0.6), this.events.push("empty");
@@ -393,6 +435,7 @@ export class Round {
     if (low && this.clock <= 10) this.events.push("low");
     this.walks(hero, input, dt);
     this.hands(hero, input, dt);
+    this.picks(hero, dt);
     this.hazards.update(dt);
     this.flies(dt);
     this.cools(dt);
@@ -408,7 +451,7 @@ export class Round {
   private walks(hero: NonNullable<Round["hero"]>, { dx, dy }: Input, dt: number): void {
     const go = Math.min(1, Math.hypot(dx, dy)), i = tileAt(this.grid, hero.x, hero.y), { hazards } = this;
     hero.muddy = this.place.twist === "mud" && (!this.streets.has(i) || hazards.wet(hero)) && !hazards.dry(hero) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6 * this.scale);
-    const own = SPEED * this.scale * (this.fast > 0 ? FAST.pace : 1) * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
+    const own = SPEED * this.scale * (this.fast > 0 ? FAST.pace : 1) * (this.held.back > 0 ? 1 : LOAD[hero.arms.length]) * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
     if (go > 0.05) {
       const to = stroll(this.grid, hero, dx * own * dt, dy * own * dt, SLIM * this.scale);
       hero.x = to.x, hero.y = to.y, hero.look = Math.atan2(dy, dx);

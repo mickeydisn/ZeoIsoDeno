@@ -4,6 +4,7 @@
  */
 import type { DungeonRelief, DungeonSize } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import { type Drawings, drawingsOf, LIGHT, type Grown, growSite, inOrder, type Kits, laySite, mixedSteps, type Stand } from "../fire/stage.ts";
+import { FLOOR_OF_WORKS } from "../decks/floors.ts";
 import { AROUND, type OutpostStage } from "../outpost.ts";
 import { stepsOf } from "../growths.ts";
 import { HAUL_PLACES, haulFamily, lastOf, type HaulId } from "./places.ts";
@@ -46,7 +47,7 @@ export function housesOf(stand: readonly Stand[]): House[] {
 export const spots = (keys: Iterable<string>) => [...keys].map((k) => { const [x, y] = k.split(",").map(Number); return { x, y }; });
 
 export function haulStage(id: HaulId, seed: number, grown: Grown, draw: Drawings): HaulStage {
-  const { ground, works, stores, breaker } = HAUL_PLACES[id], { tiles, stand, ways } = laySite(ground, haulFamily(id), seed, grown, draw);
+  const { works, stores, breaker } = HAUL_PLACES[id], { tiles, stand, ways } = laySite(FLOOR_OF_WORKS.site, haulFamily(id), seed, grown, draw, undefined, undefined, FLOOR_OF_WORKS);
   const houses = housesOf(stand.filter(({ kind }) => kind in works || kind in stores || kind === breaker));
   return { tiles: inOrder(tiles), entrances: gate(-1, tiles, stand, ways), out: gate(1, tiles, stand, ways), houses, ways: spots(ways) };
 }

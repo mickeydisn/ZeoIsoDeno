@@ -25,7 +25,8 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/sites.ts` when each thing is built and its smoke, `web/js/clouds.ts` the smoke drawn: see « The appearing ».
 - `web/js/walk.ts`: what stops a walker.
 - `web/js/city/`: « Les Mauvais Coups » (`CITY.md`). Rules, pure: `heist.ts`, `people.ts`, `table.ts`. On the screen: `view.ts` (people, sights, targets, places, fire, arrows), `panel.ts` (hud, values over the town, lock dial, powers, what is off screen), `ending.ts`; `web/styles/city.css`; wired by `main.ts`, `ui.ts` and `scene.ts`.
-- `web/js/others/`: « Autres jeux », the games apart: `types.ts` all that the page and such a game know of each other, `games.ts` their list, `play.ts` puts one over the page and keeps its best scores. Each has its folder (`horde/`, `metro/`), its worker and its style sheet, and its own canvas.
+- `web/js/docs/`: « Documentation », from « Mes belles arènes », under « Mes decks »: `book.ts` one list of what the games have of their own (weapons, monsters, tools, gifts, rules), each once with all its places and its other names, read from the data of the nine games; `album.ts` sorts it (by deck, by family, in the arenas, search), `yours.ts` says which of one's arenas have a thing and in which game, and which deck would give it; `page.ts` draws it. A game more: a line in `PLACED` and `OWN`, or in `AGELESS` and `APART`. Why it is sorted so, and what was changed in the games: `MECHANICS.md`.
+- `web/js/others/`: the games with a page of their own (« La Fonderie », « Sept âges », « Dernier métro »): `types.ts` all that the page and such a game know of each other, `play.ts` puts one over the page and keeps its best scores. `foundry/` (« La Fonderie »): parcels on roller-coaster tracks, changed by stations to fit the doors of the workshops. `types.ts` the words of it (read first); pure rules: `plant.ts`, `place.ts`, `deal.ts` (the one chain of orders: raw things in by the entry gate, products taken again by later orders, out by the exit gate), `needs.ts` (the Frisson, Force, Nausée and Pep a door asks), `money.ts` (what one earns, what the pieces cost), `track.ts`, `route.ts`, `ground.ts`, `save.ts`, `speed.ts` (the speed by energy all along a track, and where a wagon stops), `ride.ts` (the test ride: speed, G, drops, thrill), `run.ts`; picture: `view.ts`, `camera.ts` (iso and from above), `shape.ts`, `figure.ts` (loop, twist, hill and falls at their true size), `solid.ts`, `stations.ts`, `parcels.ts`, `marks.ts`, `ghosts.ts`, `shells.ts` (clear cubes on what is chosen and on the ways in and out), `cursor.ts`, `boom.ts` (what bursts or falls off a track), `chain.ts` (an order as numbered lines, each from one place to another: what stands, what waits), `status.ts` (how each track stands, the ways proposed), `looks.ts` and `tracks.ts` (colours and style, the card of a line), `score.ts` (the score of a map, shown where an arena is chosen), `glyphs.ts`; the cursor and all changes of a track: `drive.ts` (pure); hands: `mod.ts`, `acts.ts`, `cross.ts`, `panel.ts` (narrow, folds away), `arrows.ts` (the four arrows of the shape: one touch, two, none), `fingers.ts`, `picks.ts` (the menu of pieces), `report.ts` (the test ride in the panel), `orders.ts` (the panel one always comes back to: the orders, their stars, the cut lines, the lines of the one chosen), `start.ts`; the arena is grown by `decks/arenaWorker.ts`, the recipes come from `api/foundry.json`. Each has its folder (`horde/`, `metro/`), its worker and its style sheet, and its own canvas.
 - `web/styles/`: the window that stands first; `lying.css` moves the menus to the sides when it lies (phone on its side, computer). In a game: one thin line at the top (`.top-line`), what to do now at the bottom (`.now-line`).
 - `web/js/scene.ts`: the picture, by the graphics card (the dungeons are in no sheet of the game), the appearing, what is
   seen through before the player.
@@ -62,9 +63,9 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 ## The progress
 
 - Three goals for each place (`ASKED` in `tally.ts`; the third changes from a place to the next), a star each, that may be won in several runs.
-- Each place has worlds, numbered (`worlds.ts`): a number gives the same map each time, its size (medium or large), its ground (rough or steep) and how often each building comes (`varied` in `growths.ts`). The sheet lists the worlds not won, up to the tenth one not won (never further); a tap on the title shows all of them, and the list scrolls sideways around the chosen world. What was won and lost is kept by world. A place opens at a difficulty once a world of the one before was won there.
+- Each place has worlds, numbered (`worlds.ts`): a number gives the same map each time, its size (medium or large), its ground (rough or steep) and how often each building comes (`varied` in `growths.ts`). The sheet lists the worlds not won, up to the tenth one not won (never further); a tap on the title shows all of them, and the list scrolls sideways around the chosen world. What was won and lost is kept by world and by difficulty, for display. **Unlocking is once for all**: one win, on any difficulty, ground, size or view, opens the next place, the next world, and the deck, everywhere.
 - Ten badges for each place (`badges.ts`): three difficulties, two grounds, two sizes, and 1, 5 and 10 worlds won. The harder holds the easier.
-- The hard difficulty of a game opens once one of its places was won in normal, and its points count half as much again (`WORTH`).
+- Every difficulty is open from the start; « Difficile » counts half as much again (`WORTH`).
 - The three best scores of each place are kept, and the best is to be beaten.
 - A relic is hidden in each place, in a nook far from the gate; the gem at the right of the screen fills as one comes near. 36 to find.
 - Experience (`XP`), levels, and the clothes they give (`OUTFITS`). Fifteen trophies in three steps (`TROPHIES`).
@@ -72,7 +73,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 
 ## « Mes belles arènes »
 
-- The stars of a place give its deck: one star bronze, two silver, three gold (`tierOn` a way, `tierOf` at its best). The end card says so.
+- The stars of a place give its deck: one star bronze, two silver, three gold (`tierOf`), won on any way. The end card says so.
 - Two pages: « La Grande Arène » to play (« Arène surprise » with the decks picked, then one's own as square cells), « Mes belles arènes » to build. A surprise is kept among one's arenas once played (`meta/arenas.ts` `played`), and can be deleted. Each arena counts what was won and lost, and has a badge for each difficulty won.
 - Decks: 3 or 4, all different (two of one game allowed); 18 kinds at most are dealt. Those of the Donjon and the Mission bring the own buildings of their place (`places.ts`).
 - Building: « Par cartes » (three a turn, one answers what is lacking) or « À la main » (all the pieces, to the flag one plants); « Compléter au hasard » takes
@@ -82,7 +83,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 
 ## « La Grande Arène »
 
-3D is a difficulty of its own there (rules of normal): a deck counts once its place was won in 3D. One button (`grand/button.ts`) turns the view when drawn and acts when tapped; `grand/pins.ts` shows at the edges what is off screen.
+3D is a difficulty of its own there (rules of normal), open like the others. One button (`grand/button.ts`) turns the view when drawn and acts when tapped; `grand/pins.ts` shows at the edges what is off screen.
 
 - At the top of the first page, always open. An arena is chosen, then a level; the worker grows it and is stopped. Small arenas are easy, large ones hard.
 - One game, all from the first second: the games of its 3 or 4 decks, each with the twist of its deck, one hero, one life, one button, one night.

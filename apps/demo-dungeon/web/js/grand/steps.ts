@@ -27,6 +27,8 @@ export function drive(c: Contest, dt: number, input: Pressed, was: { x: number; 
   if (awake.mission) {
     spy.x = x, spy.y = y;
     watch.update(dt, { dx: 0, dy: 0, sneaks: false, throws: button.does === "throw" && input.press, moved: { strong, facing: view !== undefined && !strong ? view : look } });
+    // (the grapnel moves the one player of all)
+    if (watch.spell && watch.tool.id === "grapnel") c.hero.x = spy.x, c.hero.y = spy.y;
     // (it has just been caught)
     if (spy.struck === 0) c.hurts(CAUGHT), c.blow(spy.push);
   }

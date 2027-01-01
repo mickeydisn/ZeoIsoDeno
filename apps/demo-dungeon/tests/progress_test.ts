@@ -5,7 +5,7 @@ import { enough, surpriseOf } from "../web/js/decks/daily.ts";
 import { shownWorlds, worldOf } from "../web/js/meta/worlds.ts";
 import type { ArenaSave, DeckId } from "../web/js/decks/types.ts";
 import { ARENAS, Arenas, MOST_ARENAS } from "../web/js/meta/arenas.ts";
-import { badgesOf, countOf, EASIEST, namesOf } from "../web/js/meta/badges.ts";
+import { badgesOf, countOf, namesOf } from "../web/js/meta/badges.ts";
 import {
   offers3D,
   PLACES,
@@ -23,7 +23,7 @@ import {
   xpFor,
 } from "../web/js/meta/progress.ts";
 import { THIRD } from "../web/js/meta/badges.ts";
-import { lacksOf, topOf } from "../web/js/decks/rights.ts";
+import { lacksOf } from "../web/js/decks/rights.ts";
 import { DECK_IDS, DECKS } from "../web/js/decks/decks.ts";
 import { relicSpot } from "../web/js/meta/relic.ts";
 import { parOf, Tally } from "../web/js/meta/tally.ts";
@@ -41,7 +41,6 @@ const store = (): Store => {
   };
 };
 const DAY = "2026-12-29", NEXT = "2026-12-30";
-const WAY = { level: "normal", relief: "rough", size: "medium" } as const;
 const dungeons = placesOf("dungeon"), first = dungeons[0].id;
 const run = (more: Partial<Result> = {}): Result => ({
   place: first,
@@ -57,38 +56,24 @@ const run = (more: Partial<Result> = {}): Result => ({
   ...more,
 });
 
-Deno.test("a place opens once a world of the one before was won, at that difficulty or a harder one; the first always is", () => {
+Deno.test("a place opens once the one before was won, for good and on every difficulty; the first always is", () => {
   for (const g of PLAYED) {
-    assertEquals(new Progress(store()).shut(placesOf(g)[0], "hard"), false);
+    assertEquals(new Progress(store()).shut(placesOf(g)[0]), false);
   }
   const p = new Progress(store()), second = dungeons[1];
   p.add(run({ won: false, world: 1 }), DAY);
-  assertEquals(p.shut(second, "easy"), true);
-  p.add(run({ world: 2 }), DAY);
-  assertEquals([
-    p.shut(second, "easy"),
-    p.shut(second, "normal"),
-    p.shut(second, "hard"),
-    p.shut(dungeons[2]),
-  ], [false, false, true, true]);
+  assertEquals(p.shut(second), true);
+  p.add(run({ level: "easy", world: 2 }), DAY);
+  assertEquals([p.shut(second), p.shut(dungeons[2])], [false, true]);
 });
 
-Deno.test("« 3D » is its own track: its wins and the difficulties open nothing of each other, old progress loads, only the dungeon offers it", () => {
-  const second = dungeons[1], third = dungeons[2];
-  // a win in 3D opens the next place in 3D only, and gives its own badge, not a difficulty
-  const p = new Progress(store());
+Deno.test("« 3D » has its own badge; a win in it opens as any other, old progress loads, only the dungeon offers it", () => {
+  const second = dungeons[1], p = new Progress(store());
   p.add({ ...run({ world: 1 }), third: true }, DAY);
-  assertEquals([
-    p.shut(second, "3d"),
-    p.shut(second, "normal"),
-    p.shut(second, "hard"),
-  ], [false, true, true]);
+  assertEquals([p.shut(second), p.shut(dungeons[2])], [false, true]);
   assert(p.badgesAt(first) & THIRD);
-  assertEquals(p.shut(third, "3d"), true);
-  // a win on normal opens nothing in 3D
   const q = new Progress(store());
   q.add(run({ world: 1 }), DAY);
-  assertEquals([q.shut(second, "3d"), q.shut(second, "normal")], [true, false]);
   assertEquals(q.badgesAt(first) & THIRD, 0);
   // progress saved before 3D loads, with nothing lost
   const old = store();
@@ -109,12 +94,7 @@ Deno.test("« 3D » is its own track: its wins and the difficulties open nothing
     }),
   );
   const o = new Progress(old);
-  assertEquals([
-    o.shut(second, "normal"),
-    o.shut(second, "3d"),
-    o.of(first).medal,
-    o.kept.xp,
-  ], [false, true, 2, 5]);
+  assertEquals([o.shut(second), o.of(first).medal, o.kept.xp], [false, 2, 5]);
   // the 3D track is for the dungeon only
   assert((["dungeon", "fire"] as const).every((g) => PLAYED.filter(offers3D).includes(g)));
 });
@@ -140,9 +120,7 @@ Deno.test("each world of a place is always the same, and what happened on it is 
   // (world 1 lost on easy and normal: the one to play again; the wins of 2 open nothing before it)
   assertEquals([
     p.nextWorld(first),
-    p.nextWorld(first, 1),
-    p.nextWorld(first, 2, "hard"),
-  ], [1, 1, 1]);
+  ], [1]);
   // one world won, then five: a badge more each time
   const before = countOf(p.badgesAt(first));
   for (const n of [3, 4, 5, 6]) p.add(run({ world: n }), DAY);
@@ -214,15 +192,11 @@ Deno.test("stars add up over the runs and a win opens the next place; a lost run
   ], [3, [false, true, false], 0, 0]);
 });
 
-Deno.test("the hard way opens after the normal one, counts more, and gives gold", () => {
+Deno.test("the hard way is open from the start, counts more, and gives gold", () => {
   const p = new Progress(store());
   p.add(run({ level: "easy" }), DAY);
-  assertEquals([
-    p.hardAt("dungeon"),
-    p.of(first).medal,
-    p.of(first).best[0].score,
-  ], [false, 1, 750]);
-  assert(p.add(run(), DAY).hard && p.hardAt("dungeon"));
+  assertEquals([p.of(first).medal, p.of(first).best[0].score], [1, 750]);
+  p.add(run(), DAY);
   assertEquals([
     p.add(run({ level: "hard" }), DAY).medal,
     p.add(run(), DAY).medal,
@@ -267,8 +241,7 @@ Deno.test("the experience is what it says, levels follow, and their clothes", ()
   assert(!p.outfits().includes(OUTFITS.at(-1)!));
   p.all = true;
   assert(
-    p.outfits().length === OUTFITS.length && !p.shut(dungeons.at(-1)!) &&
-      p.hardAt("dungeon"),
+    p.outfits().length === OUTFITS.length && !p.shut(dungeons.at(-1)!),
     "all is open when asked",
   );
 });
@@ -365,22 +338,16 @@ Deno.test("a deck is won by the stars of its place, none is given, and a run tel
     id: first,
     was: "shut",
     tier: "bronze",
-    way: WAY,
-    fresh: true,
   });
   assertEquals(p.add(run({ goals: [false, true, false] }), DAY).deck, {
     id: first,
     was: "bronze",
     tier: "silver",
-    way: WAY,
-    fresh: false,
   });
   assertEquals(p.add(run({ place: second }), DAY).deck, {
     id: second,
     was: "shut",
     tier: "bronze",
-    way: WAY,
-    fresh: true,
   });
   p.all = true;
   assertEquals([p.tierOf(dungeons.at(-1)!.id), p.add(run(), DAY).deck], [
@@ -543,65 +510,17 @@ Deno.test("broken arenas are left out; a full storage drops the oldest photos, a
   ]);
 });
 
-Deno.test("stars count on the way they were won and on all that are easier, never on a harder one; those of before too", () => {
-  const s = store(),
-    p = new Progress(s),
-    on = (
-      level: "easy" | "normal" | "hard",
-      relief: "flat" | "rough" | "steep",
-      size: "small" | "medium" | "large",
-    ) => p.starsOn(first, { level, relief, size });
-  p.add(run({ size: "medium", goals: [true, true, false] }), DAY);
-  assertEquals([
-    on("normal", "rough", "medium"),
-    on("easy", "flat", "small"),
-    on("easy", "rough", "medium"),
-  ], [3, 3, 3]);
-  assertEquals([
-    on("hard", "flat", "small"),
-    on("easy", "steep", "small"),
-    on("easy", "flat", "large"),
-  ], [0, 0, 0]);
-  // (a second run elsewhere adds only there and under it: the ways are not mixed)
-  const more = p.add(
-    run({ level: "easy", relief: "steep", goals: [true, false, true] }),
-    DAY,
-  );
-  assertEquals([
-    more.fresh,
-    on("easy", "steep", "small"),
-    on("normal", "steep", "small"),
-    on("easy", "flat", "small"),
-    on("normal", "rough", "medium"),
-  ], [[true, false, true], 5, 0, 7, 3]);
-  assertEquals([
-    p.tierOf(first),
-    p.tierOn(first, WAY),
-    p.tierOn(first, { ...WAY, level: "hard" }),
-  ], ["gold", "silver", "shut"]);
-  s.setItem(
-    PROGRESS,
-    JSON.stringify({
-      places: {
-        [first]: {
-          stars: 3,
-          medal: 2,
-          badges: badgesOf(WAY),
-          plays: 1,
-          best: [],
-        },
-      },
-    }),
-  );
-  const old = new Progress(s);
-  assertEquals([
-    old.starsOn(first, WAY),
-    old.starsOn(first, EASIEST),
-    old.starsOn(first, { ...WAY, size: "large" }),
-  ], [3, 3, 0]);
+Deno.test("a star won once counts for good: whatever the difficulty, the ground and the size it was won on", () => {
+  const p = new Progress(store());
+  assertEquals(p.tierOf(first), "shut");
+  p.add(run({ level: "easy", relief: "steep", size: "small", goals: [true, false, false] }), DAY);
+  assertEquals(p.tierOf(first), "bronze");
+  const more = p.add(run({ level: "hard", goals: [false, true, false] }), DAY);
+  assertEquals([more.fresh, more.deck, p.tierOf(first)], [[false, true, false], { id: first, was: "bronze", tier: "silver" }, "silver"]);
 });
 
-Deno.test("an arena is played up to the level where all its blocks were won, on its ground and at its size", () => {
+
+Deno.test("an arena is played at every level once its decks have the stars its blocks ask for", () => {
   const p = new Progress(store()),
     piece = (tier: string) =>
       DECKS[first].pieces.find((q) => q.tier === tier)!.target,
@@ -610,20 +529,12 @@ Deno.test("an arena is played up to the level where all its blocks were won, on 
         relief: "rough",
         blocks: blocks.map((target) => ({ target, at: null })),
       });
-  assertEquals([
-    topOf(of(piece("bronze")), p),
-    lacksOf(of(piece("gold")), "easy", p),
-  ], [null, [{ deck: first, stars: 3 }]]);
-  p.add(run({ goals: [true, true, true] }), DAY),
-    p.add(run({ level: "hard" }), DAY);
-  assertEquals([
-    topOf(of(piece("bronze")), p),
-    topOf(of(piece("gold")), p),
-    topOf({ ...of(piece("bronze")), relief: "steep" }, p),
-  ], ["hard", "normal", null]);
-  // a thrown one asks for one star at its level, whatever its ground; so does one that was kept as it was
+  assertEquals(lacksOf(of(piece("gold")), p), [{ deck: first, stars: 3 }]);
+  p.add(run({ level: "easy", goals: [true, true, true] }), DAY);
+  assertEquals([lacksOf(of(piece("gold")), p), lacksOf({ ...of(piece("gold")), relief: "steep" }, p)], [[], []]);
+  // a thrown one asks for one star only; so does one that was kept as it was
   const thrown = surpriseOf(1, [first, "fire1", "haul1"], "hard");
-  assert(lacksOf(thrown, "hard", p).every((l) => l.stars === 1));
+  assert(lacksOf(thrown, p).every((l) => l.stars === 1));
 });
 
 Deno.test("the sheet lists the worlds not won up to the tenth one not won; the next world is the first one not won, never a locked one", () => {
@@ -653,9 +564,8 @@ Deno.test("the sheet lists the worlds not won up to the tenth one not won; the n
     }),
   );
   assertEquals([
-    new Progress(s).nextWorld(first, 11),
-    new Progress(s).nextWorld(first, 12),
-  ], [2, 2]);
+    new Progress(s).nextWorld(first),
+  ], [2]);
 });
 
 Deno.test("each difficulty counts its games played and lost, « 3D » too; old progress counts for nothing", () => {
@@ -691,26 +601,19 @@ Deno.test("each difficulty counts its games played and lost, « 3D » too; old p
   });
 });
 
-Deno.test("worlds open one after the other in each difficulty, « 3D » apart; a won world stays replayable; old progress reads as its medal", () => {
+Deno.test("a world won once is open on every difficulty, and so is the one after; what was won where is still told apart", () => {
   const p = new Progress(store());
   p.add(run({ world: 1, level: "easy" }), DAY);
-  p.add({ ...run({ world: 1 }), third: true }, DAY);
-  p.add(run({ won: false, world: 2 }), DAY);
-  assertEquals(
-    [p.frontier(first, "easy"), p.frontier(first, "normal"), p.frontier(first, "3d")],
-    [2, 1, 2],
-  );
-  assertEquals(
-    [p.worldOpen(first, 1, "normal"), p.worldOpen(first, 1, "easy"), p.worldOpen(first, 3, "easy"), p.worldWon(first, 1, "normal")],
-    [true, true, false, false],
-  );
-  assertEquals([p.worldsWon(first, "easy"), p.worldsWon(first, "normal"), p.worldsPlayed(first, "normal")], [1, 0, 1]);
+  p.add({ ...run({ world: 2 }), third: true }, DAY);
+  p.add(run({ won: false, world: 3 }), DAY);
+  assertEquals([p.frontier(first), p.worldOpen(first, 1), p.worldOpen(first, 3), p.worldOpen(first, 4)], [3, true, true, false]);
+  assertEquals([p.worldWon(first, 1, "normal"), p.worldsWon(first, "easy"), p.worldsWon(first, "3d")], [false, 1, 1]);
   const old = store();
   old.setItem(PROGRESS, JSON.stringify({ places: { [first]: { stars: 0, medal: 2, plays: 1, best: [], worlds: { 1: { won: 1, lost: 1, medal: 2, score: 5 } } } } }));
   const o = new Progress(old);
   assertEquals(
-    [o.worldWon(first, 1, "easy"), o.worldWon(first, 1, "normal"), o.worldWon(first, 1, "hard"), o.worldWon(first, 1, "3d"), o.frontier(first, "hard"), o.frontier(first, "normal")],
-    [true, true, false, false, 1, 2],
+    [o.worldWon(first, 1, "easy"), o.worldWon(first, 1, "normal"), o.worldWon(first, 1, "hard"), o.frontier(first)],
+    [true, true, false, 2],
   );
 });
 

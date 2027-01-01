@@ -5,12 +5,14 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { Cubes, lend, type Lent } from "../beasts/effects.ts";
+import { FINDS } from "../shared/finds.ts";
 import { PATROLS } from "./hazards.ts";
 import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
 import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { chance } from "../shared/chance.ts";
 import { facing } from "../shared/facing.ts";
 import { Guide, LOOKS } from "../shared/guide.ts";
+import { raise, SIGNS } from "../shared/signs.ts";
 
 /** The colour of the game, for where to take, where to leave, what to mend: the sign over it tells which. */
 export const MARKS: Record<Act, string> = { take: LOOKS.haul, put: LOOKS.haul, fix: LOOKS.haul };
@@ -85,6 +87,7 @@ export class Freight {
       for (const f of r.flashes) this.flash(f);
       if (r.drone) this.drone();
       this.hazards();
+      this.finds();
       if (r.hero) this.hero();
       if (r.won) this.party();
     }
@@ -211,6 +214,19 @@ export class Freight {
       if (hero.muddy) this.solid.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.05 + 1.5 * u * (1 - u), 0.13 * (1 - u * 0.5), 0.12, this.color("#5e452f"), i);
       else if (i < 6) this.smoke.add(hero.x + Math.cos(a) * u * 0.9, hero.y + Math.sin(a) * u * 0.9, z + 0.1 + 0.25 * u, 0.24 * (1 - u), 0.2 * (1 - u), this.color("#e8dcc4"), i);
     }
+  }
+
+  /** What lies on the streets to help: it turns over a ring of its colour. */
+  private finds(): void {
+    const { bright, round: { finds, time, held } } = this;
+    for (const f of finds) {
+      if (f.wait > 0) continue;
+      const c = this.color(SIGNS[FINDS[f.id].name].color);
+      raise(SIGNS[FINDS[f.id].name], f.x, f.y, f.z, time, (x, y, z, size, turn) => bright.add(x, y, z, size, size, c, turn));
+      this.ring(f.x, f.y, f.z, 0.55, 10, 0.1, c, 1, time);
+    }
+    const hero = this.round.hero;
+    if (hero && held.heart > 0) bright.add(hero.x, hero.y, this.round.ground(hero.x, hero.y) + 2.6, 0.22, 0.22, this.color(SIGNS[FINDS.heart.name].color), time * 3);
   }
 
   /** What the map puts in the way (hazards.ts). */

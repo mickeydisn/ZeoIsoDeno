@@ -15,7 +15,7 @@ export interface Carried { kind: TurretKind; from: number; level: number; life: 
 /** Seconds left of an effect and all of it (left 0: none); of the aura, its radius. */
 export interface Effect { left: number; long: number; level: number; r: number }
 
-const isTurret = (k: PickupKind): k is TurretKind => k === "arrow" || k === "fire";
+const isTurret = (k: PickupKind): k is TurretKind => k === "arrow" || k === "fire" || k === "storm" || k === "surge";
 /** How high arrows and embers start, tiles over the ground. */
 const HIGH = { arrow: 1.1, fire: 1.1 };
 
@@ -134,14 +134,7 @@ export class Powers {
   /** A bonus acts, at once. */
   private fires(kind: Exclude<PickupKind, TurretKind>, l: number): void {
     const { night } = this, { hero, heart, lists: { rings, gems, hearts } } = night;
-    if (kind === "storm") {
-      const t = BONUS.storm;
-      for (let n = 0; n < t.bolts[l]; n++) this.lightning(hero.x, hero.y, 2.5, t.reach, t.links[l], t.harm[l] * this.grown);
-    } else if (kind === "surge") {
-      const t = BONUS.surge, k = rings.take(3), { at } = rings;
-      at.x[k] = hero.x, at.y[k] = hero.y, at.r[k] = 0.5, at.far[k] = t.far[l], at.harm[k] = t.harm[l] * this.grown, at.push[k] = t.push, at.level[k] = l, at.shock[k] = night.blocks.some((b) => b.paired && b.power === "fountain") ? TOGETHER.bolts : 0;
-      night.lists.shots.clear();
-    } else if (kind === "freeze") this.starts("freeze", l, BONUS.freeze.long[l]);
+    if (kind === "freeze") this.starts("freeze", l, BONUS.freeze.long[l]);
     else if (kind === "aura") this.starts("aura", l, BONUS.aura.long[l], BONUS.aura.r[l]);
     else if (kind === "fury") this.starts("fury", l, BONUS.fury.long[l]);
     else if (kind === "magnet") {
@@ -152,6 +145,18 @@ export class Powers {
       night.heal(hero.whole * t.hero[l]), night.mend(heart.whole * t.heart[l]);
       for (const b of night.blocks) b.life = Math.min(b.whole, b.life + b.whole * t.blocks), b.down &&= b.life < b.whole;
     }
+  }
+
+  /** A lightning turret's pulse: bolts from its tile, then from one to the next. */
+  private storm(x: number, y: number, l: number): void {
+    const t = BONUS.storm;
+    for (let n = 0; n < t.bolts[l]; n++) this.lightning(x, y, 2.5, t.reach, t.links[l], t.harm[l] * this.grown);
+  }
+  /** A wave: it throws all far back from its tile. */
+  private wave(x: number, y: number, l: number): void {
+    const { night } = this, { rings } = night.lists, t = BONUS.surge, k = rings.take(3), { at } = rings;
+    at.x[k] = x, at.y[k] = y, at.r[k] = 0.5, at.far[k] = t.far[l], at.harm[k] = t.harm[l] * this.grown, at.push[k] = t.push, at.level[k] = l, at.shock[k] = night.blocks.some((b) => b.paired && b.power === "fountain") ? TOGETHER.bolts : 0;
+    night.lists.shots.clear();
   }
 
   step(dt: number): void {
@@ -171,7 +176,9 @@ export class Powers {
       if (t.hit > TURRET.after) t.life = Math.min(t.whole, t.life + TURRET.mends * dt);
       if ((t.rest -= dt) > 0) continue;
       if (t.kind === "arrow") this.arrows(t, t.level - 1, !!b?.paired);
-      else this.embers(t, t.level - 1);
+      else if (t.kind === "fire") this.embers(t, t.level - 1);
+      else if (t.kind === "storm") this.storm(t.x, t.y, t.level - 1), t.rest = TURRET.pulse.storm[t.level - 1], night.events.push("storm");
+      else this.wave(t.x, t.y, t.level - 1), t.rest = TURRET.pulse.surge[t.level - 1], night.events.push("surge");
     }
     this.hand += dt / 3;
     night.sweep();

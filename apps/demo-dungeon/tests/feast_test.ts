@@ -111,12 +111,12 @@ Deno.test("who hides is found from near, a gift helps once, and the chain holds 
 
 const step = (p: Playing, at: { x: number; y: number }, seconds = 0.05) => { p.hero.x = at.x, p.hero.y = at.y, run(p, seconds); };
 
-Deno.test("no two quarters play alike: a rule, a way to search and gifts of their own, four kinds of grump", () => {
+Deno.test("no two quarters play alike: a rule, a way to search and gifts of their own, five kinds of grump", () => {
   const all = FEAST_IDS.map((id) => FEAST_PLACES[id]);
   assertEquals(new Set(all.map((p) => p.rule)).size, 7);
   assertEquals(new Set(all.map((p) => p.search).filter(Boolean)).size, 4);
   assertEquals(new Set(all.map((p) => p.gifts.join())).size, 7);
-  assertEquals(new Set(all.map((p) => p.grump)).size, 4);
+  assertEquals(new Set(all.map((p) => p.grump)).size, 5);
 });
 
 Deno.test("who hides runs off once; the ball counts couples; the friend of the riddle and a house lit in time count a bonus", async () => {
@@ -164,13 +164,13 @@ Deno.test("the cart gives to who goes beside it, the band guards the line, a bus
   }
 });
 
-Deno.test("the new gifts: the whistle brings back the lost, the bell wakes a house, the lullaby stills the grumps", () => {
+Deno.test("the new gifts: the whistle brings back the lost, the cracker wakes houses, the freeze stills the grumps", () => {
   const p = game(first, "hard"), gift = (id: GiftId) => { p.takes(id, p.hero), run(p, 0.05); };
   wakes(p, 3);
   const n = p.line.length;
   p.cut(0, "grump"), gift("whistle");
   assertEquals(p.line.length, n);
-  gift("bell");
+  gift("cracker");
   assert(p.line.length > n);
   gift("lull");
   assert(p.grumps.length > 0 && p.grumps.every((g) => g.sulks > 0));
@@ -194,4 +194,16 @@ Deno.test("in 3D the feast is the same, figures and speeds a little smaller", ()
   const two = new Parade(first, "normal"), three = new Parade(first, "normal", { scale: 0.9 });
   assertEquals([three.goal, three.all, three.homes.length], [two.goal, two.all, two.homes.length]);
   assertEquals(three.speed, two.speed * 0.9);
+});
+
+Deno.test("the gifts from other games: the cracker wakes the houses about, the drum left behind draws the grumps, a heart keeps the line", () => {
+  const p = game(first), n = p.line.length, h = p.hearts;
+  p.hero.x = p.homes[0].x, p.hero.y = p.homes[0].y;
+  p.takes("cracker", p.hero);
+  assert(p.line.length > n);
+  p.takes("heart", p.hero);
+  assertEquals(p.hearts, h + 1);
+  p.takes("decoy", p.nooks[0]);
+  run(p, 0.5);
+  assert(p.held.decoy > 0 && p.grumps.every((g) => !g.sees));
 });

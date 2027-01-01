@@ -10,7 +10,7 @@
  *
  * Published only when the user asks: agent-tools/skills/publish-dungeon-page.md.
  */
-import { deckPack, feastPack, haulPack, metroSounds, researchKits } from "./kits.ts";
+import { deckPack, feastPack, foundryPack, haulPack, metroSounds, researchKits } from "./kits.ts";
 import { DECK_IDS } from "./web/js/decks/decks.ts";
 import { FEAST_IDS } from "./web/js/feast/places.ts";
 import { HAUL_IDS } from "./web/js/haul/places.ts";
@@ -48,6 +48,7 @@ export async function writePages(site: string): Promise<void> {
     copy(`${web}/styles`, `${out}/styles`),
     copy(`${web}/img`, `${out}/img`),
     answer("kits", researchKits(KITS)),
+    answer("foundry", foundryPack(RULES)),
     answer("sounds", metroSounds(SOUNDS)),
     ...HAUL_IDS.map((id) => answer(`haul/${id}`, haulPack(id, KITS, RULES))),
     ...FEAST_IDS.map((id) => answer(`feast/${id}`, feastPack(id, KITS))),
