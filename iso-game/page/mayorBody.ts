@@ -5,7 +5,7 @@
 import type { Point } from "@iso-engine/game/types.ts";
 
 /** Tiles of one leg at most: a new way is taken no later than its end. Ms of a late step that are caught up. */
-const LEG = 5, LATE = 20;
+const LEG = 14, LATE = 20;
 
 export interface Leg {
   from: Point;

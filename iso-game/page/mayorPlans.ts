@@ -100,7 +100,9 @@ export class MayorDrive {
     this.walk.tell(now);
     this.think(s, m, rules, land, now, speed);
     if (this.plan) this.play(host, rules, now), this.built = stamp(host.state()!);
-    this.walk.step(host.state()!, this.plan, rules, land, now);
+    this.walk.step(host.state()!, this.plan, rules, land, now, this.ready);
+    // a new way is set off on in this very picture: he is never shown standing between two
+    this.walk.body.step(now, speed);
   }
 
   // ---------- his thread ----------

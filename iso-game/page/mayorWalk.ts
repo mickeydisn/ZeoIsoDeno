@@ -21,7 +21,7 @@ export interface Plan {
 }
 
 /** Tiles a second, always the same: between a walk and the player's run; how often the game is told where he stands (ms). */
-const PACE = 6, TELL = 500;
+const PACE = 5, TELL = 500;
 /** Places of his far orders he still goes to see, and the time he stays there (ms). */
 const VISITS = 3, LOOKS = 1800;
 /** Tiles: nearer than this he is there; further, he steps there (he is never put down half a tile away). */
@@ -31,15 +31,17 @@ const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** He acts himself: alone, or because the player asked. */
 export const busy = (m: MayorState): boolean => m.mode === "auto" || m.mode === "advice" && (!!m.doing || m.orders.length > 0);
 
-/** The next gesture he must walk to, among the steps to come. */
-function handNext(plan: Plan, s: GameState): { spot: Point } | null {
-  let { spot } = plan;
-  for (let i = plan.next; i < plan.steps.length; i++) {
-    const { action } = plan.steps[i];
-    if (action.type === "move") spot = { x: action.x, y: action.y };
-    else if (byHand(action, s, spot)) return { spot: standFor(action, spot) };
+/**
+ * Where he must walk to: beside his next gesture, among the steps to come, those thought ahead too. A long way has no
+ * gesture yet: the end of it as far as he rehearsed it, so he sets off at once and does not wait for the gesture.
+ */
+function nextStop(plan: Plan, ready: Pick<Plan, "steps"> | null, s: GameState): Point | null {
+  let { spot } = plan, moves = false;
+  for (const { action } of [...plan.steps.slice(plan.next), ...ready?.steps ?? []]) {
+    if (action.type === "move") spot = { x: action.x, y: action.y }, moves = true;
+    else if (byHand(action, s, spot)) return standFor(action, spot);
   }
-  return null;
+  return moves ? spot : null;
 }
 
 export class MayorWalk {
@@ -82,14 +84,14 @@ export class MayorWalk {
     this.host().act({ type: "move", x, y, who: "mayor" });
   }
 
-  step(s: GameState, plan: Plan | null, rules: Rules, land: GameLand, now: number): void {
+  step(s: GameState, plan: Plan | null, rules: Rules, land: GameLand, now: number, ready: Pick<Plan, "steps"> | null = null): void {
     const { body } = this, m = s.mayor;
     if (!m?.self) return;
     body.pace = PACE;
-    const at = body.at(now), go = (to: Point) => this.go(s, rules, land, to, now), hand = plan && handNext(plan, s);
-    if (hand) {
+    const at = body.at(now), go = (to: Point) => this.go(s, rules, land, to, now), stop = plan && nextStop(plan, ready, s);
+    if (stop) {
       this.advice = null;
-      if (apart(at, hand.spot) > THERE || body.walking) go(hand.spot);
+      if (apart(at, stop) > THERE || body.walking) go(stop);
       return;
     }
     const to = m.mode === "advice" && !busy(m) ? m.task?.at : undefined;
