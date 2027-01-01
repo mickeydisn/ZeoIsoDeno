@@ -7,6 +7,7 @@ import type { MayorAction, MayorState } from "@iso-engine/game/cityMayor/types.t
 import type { Thought, Timed } from "@iso-engine/game/mayor/think.ts";
 import type { Action, GameEvent, GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
+import type { VillageSite } from "@iso-engine/generator/map/lands/villageSite.ts";
 import { type Part, partsOf } from "./mayorParts.ts";
 import { busy, MayorWalk, type Plan } from "./mayorWalk.ts";
 import { byHand, gestureFor, placeOf, standFor, worthALook } from "./mayorTrips.ts";
@@ -72,7 +73,7 @@ export class MayorDrive {
 
   clear(): void {
     this.worker?.terminate();
-    this.worker = null, this.of = "";
+    this.worker = null, this.of = "", this.settled = [];
     this.drop();
     this.notBefore = 0, this.saved = -Infinity, this.walk.clear(), this.advised.at = -Infinity;
   }
@@ -107,7 +108,17 @@ export class MayorDrive {
 
   // ---------- his thread ----------
 
+  /** The villages his thread knows: the page alone finds their ground, and they take more of it as they grow. */
+  private settled: readonly VillageSite[] = [];
+  private news(land: GameLand): boolean {
+    const now = [...land.villages.values()];
+    return now.length !== this.settled.length || now.some((v, i) => v !== this.settled[i]);
+  }
+
   private think(s: GameState, m: MayorState, rules: Rules, land: GameLand, now: number, speed: number): void {
+    // thought before a village came there: a plant he was going to is gone
+    const lost = (p: Pick<Plan, "steps"> | null, from = 0) => !!p?.steps.slice(from).some(({ action: a }) => a.type === "harvest" && land.inVillage(a.x, a.y));
+    if (this.worker && this.news(land) && (this.waiting || this.sending || lost(this.plan, this.plan?.next) || lost(this.ready))) this.drop();
     const works = busy(m);
     if (!works && this.plan) this.drop();
     if (works && m.mode === "advice") {
@@ -121,6 +132,7 @@ export class MayorDrive {
       const plan = this.plan, early = !!plan && m.mode === "auto" && !m.orders.length && plan.span - (s.time - plan.start) < EARLY * Math.max(1, speed);
       if (plan && !early || now < this.notBefore || !works && !this.stale(s, m, now)) return;
       this.open(rules, land);
+      if (this.news(land)) this.worker!.postMessage({ type: "villages", sites: this.settled = [...land.villages.values()] });
       this.worker!.postMessage({ type: "begin" });
       this.sending = partsOf(s);
       const done = plan ? s.time - plan.start : 0;

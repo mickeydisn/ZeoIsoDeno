@@ -126,3 +126,21 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF, patch?: Readon
     reader: landReader(rules, conf, patch),
   };
 }
+
+/** The same land without the plants of a ground that changes as the game goes on (`bare`: another set at each change): the villages that settle and grow. */
+export function clearedOf<S extends Sight>(sight: S, bare: () => ReadonlySet<string>): S {
+  const kept = new Map<string, readonly Plant[]>();
+  let of: ReadonlySet<string> | undefined;
+  const grows = (p: Plant) => !bare().has(tileKey(p.x, p.y));
+  return {
+    ...sight,
+    around: (x, y, r) => sight.around(x, y, r).filter(grows),
+    // (the same list as long as nothing changes: whoever keeps what it read of it compares them)
+    of: (item) => {
+      if (of !== bare()) of = bare(), kept.clear();
+      let list = kept.get(item);
+      if (!list) kept.set(item, list = of.size ? sight.of(item).filter(grows) : sight.of(item));
+      return list;
+    },
+  };
+}

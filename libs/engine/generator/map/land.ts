@@ -371,7 +371,12 @@ export class GameLand {
     return this.village.kept.has(key(x, y));
   }
 
-  setVillages(sites: VillageSite[]): void {
+  /** The tiles of the villages, where nothing grows: another set at each change. */
+  get villageGround(): ReadonlySet<string> {
+    return this.village.kept;
+  }
+
+  setVillages(sites: readonly VillageSite[]): void {
     this.villages.clear();
     const now = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
     for (const v of sites) {

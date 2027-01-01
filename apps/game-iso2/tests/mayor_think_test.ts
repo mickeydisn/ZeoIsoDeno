@@ -7,6 +7,7 @@ import { joinPart, partsOf } from "../../../iso-game/page/mayorParts.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { generate } from "../../../libs/server/play/generate.ts";
 import { realWorld } from "../../../libs/server/play/world.ts";
+import { clearedOf } from "../../../libs/engine/world/mayor/world.ts";
 import { Thinker } from "../../../libs/engine/game/mayor/think.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
@@ -82,4 +83,15 @@ Deno.test("the mayor sees no plant where the camp of the start has cleared the g
   const seen = realWorld(await playRules(), 48, undefined, "V-BGKABJH3M").around(0, 0, 40);
   assert(seen.length > 50);
   assertEquals(seen.filter((p) => land.plantAt(p.x, p.y)?.label !== p.label), []);
+});
+
+Deno.test("the mayor sees no plant on the ground of a village, and less of them when it grows", async () => {
+  const sight = realWorld(await playRules(), 48), wood = sight.of("wood"), [a, b] = wood, key = (p: { x: number; y: number }) => `${p.x},${p.y}`;
+  let ground: ReadonlySet<string> = new Set();
+  const now = clearedOf(sight, () => ground);
+  assert(now.of("wood") === wood);
+  ground = new Set([key(a)]);
+  assertEquals([now.of("wood").length, now.of("wood") === now.of("wood")], [wood.length - 1, true]);
+  ground = new Set([key(a), key(b)]);
+  assertEquals([now.of("wood").length, now.around(b.x, b.y, 0)], [wood.length - 2, []]);
 });
