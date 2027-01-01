@@ -37,11 +37,12 @@
   <p class="soft" id="how"></p>
   <div class="bar">
     <label>Âge <input type="range" id="age" min="1" max="7" value="7"></label><b id="ageN"></b>
+    <button id="tint" aria-pressed="true">Couleur par âge</button>
     <button id="links" aria-pressed="true">Liens</button>
     <button id="homes" aria-pressed="true">Maisons et réserves</button>
   </div>
   <div class="two">
-    <div><canvas id="map" width="1500" height="1500"></canvas><p class="key" id="key"></p><p class="soft">Crème = les rues du maire. Traits : plus épais = plus de marchandises ; rouge = loin. Gris sombre = gisements. Chiffre = ateliers du quartier.</p></div>
+    <div><canvas id="map" width="1500" height="1500"></canvas><p class="key" id="key"></p><p class="soft">Crème = les rues du maire. Traits : plus épais = plus de marchandises ; rouge = loin. Gris sombre = gisements. Chiffre = âge où le quartier est fondé ; un quartier posé ne bouge plus.</p></div>
     <div class="card" id="side"></div>
   </div>
 
@@ -57,6 +58,7 @@
     <p><b>2. Le dessin de la ville.</b> Le code du maire trace lui-même ses rues et choisit l’emplacement de chaque quartier, dans l’ordre des âges. La forme d’un quartier est approchée.</p>
     <p><b>3. Le rangement.</b> On cherche à réduire la somme « quantité × chemin à pied jusqu’au fournisseur le plus proche », le long des rues.</p>
     <p><b>4. Mieux rangé :</b> 400 000 petits changements sont essayés (déplacer un quartier sur un autre emplacement, échanger deux ateliers) ; il garde les bons, et parfois un mauvais pour ne pas rester bloqué.</p>
+    <p><b>La ville grandit sans trou :</b> un quartier d’un âge ne peut pas être posé plus loin de la mairie que la ville de cet âge, sauf pour creuser ou récolter ce qui n’existe qu’au loin.</p>
     <p><b>Limites.</b> Le nombre d’ateliers est une estimation (111, contre 102 à 105 dans trois villes jouées d’une autre carte). Les cours des quartiers et le relais par les réserves ne sont pas comptés. Les maisons et réserves restent où le maire les met.</p>
   </div>
 </main>
@@ -64,7 +66,8 @@
 const D = /*DATA*/null;
 const $ = (id) => document.getElementById(id);
 const COL = { craft:"#c4622d", research:"#3d5fb8", harvest:"#3f8f46", mine:"#5a5560", farm:"#c9a227", home:"#b5548c", store:"#1f8f96" };
-let way = 1, age = 7, showLinks = true, showHomes = true, picked = null;
+const AGE = ["#b2182b","#e8702a","#e6c229","#4f9d45","#1f9e9e","#3d5fb8","#7b3f98"];
+let way = 1, age = 7, byAge = true, showLinks = true, showHomes = true, picked = null;
 
 const row = (cells, tag = "td", cls = "") => `<tr class="${cls}">${cells.map((c) => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
 $("head").textContent = `Carte : ${D.land}. ${D.counts[6].blocks.reduce((n, b) => n + b[1], 0)} ateliers à l’âge 7, ${D.counts[6].people} habitants.`;
@@ -76,9 +79,9 @@ function sum() {
 $("ways").innerHTML = D.results.map((r, i) => `<button data-i="${i}">${r.title}</button>`).join("");
 $("ways").onclick = (e) => { if (e.target.dataset.i === undefined) return; way = +e.target.dataset.i; picked = null; draw(); };
 $("age").oninput = (e) => { age = +e.target.value; draw(); };
+$("tint").onclick = () => { byAge = !byAge; draw(); };
 $("links").onclick = () => { showLinks = !showLinks; draw(); };
 $("homes").onclick = () => { showHomes = !showHomes; draw(); };
-$("key").innerHTML = Object.entries(D.families).map(([k, v]) => `<span><i style="background:${COL[k]}"></i>${v}</span>`).join("");
 
 const ground = document.createElement("canvas");
 ground.width = ground.height = D.map.rows.length;
@@ -109,6 +112,8 @@ function draw() {
   $("ageN").textContent = age;
   $("links").setAttribute("aria-pressed", showLinks);
   $("homes").setAttribute("aria-pressed", showHomes);
+  $("tint").setAttribute("aria-pressed", byAge);
+  $("key").innerHTML = (byAge ? AGE.map((c, i) => [c, "Âge " + (i + 1)]) : Object.entries(D.families).map(([k, v]) => [COL[k], v])).map(([c, v]) => `<span><i style="background:${c}"></i>${v}</span>`).join("");
   const M = D.map, k = view.k;
   g.fillStyle = "#e4e2d6";
   g.fillRect(0, 0, cv.width, cv.height);
@@ -119,8 +124,8 @@ function draw() {
   for (const [x, y, a] of M.paths) if (a <= age) g.fillRect((x - view.x) * k, (y - view.y) * k, k + 0.6, k + 0.6);
   shown = r.quarters.map((q, i) => ({ ...q, i, n: q.units.filter((u) => u[1] <= age).length })).filter((q) => q.born <= age && (q.units.length ? q.n : showHomes));
   for (const q of shown) {
-    g.fillStyle = COL[q.family];
-    g.globalAlpha = q.i === picked ? 1 : q.units.length ? 0.72 : 0.5;
+    g.fillStyle = byAge ? AGE[q.born - 1] : COL[q.family];
+    g.globalAlpha = q.i === picked ? 1 : q.units.length ? 0.82 : 0.45;
     for (const [x, y] of D.plots[q.plot]) g.fillRect((x - view.x) * k, (y - view.y) * k, k + 0.6, k + 0.6);
   }
   g.globalAlpha = 1;
@@ -142,10 +147,10 @@ function draw() {
     g.globalAlpha = 1;
   }
   g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 24px system-ui";
-  for (const q of shown.filter((q) => q.n)) {
+  for (const q of shown) {
     const [x, y] = px(q);
     g.fillStyle = "#fff"; g.strokeStyle = "#1f2a22"; g.lineWidth = 5;
-    g.strokeText(q.n, x, y); g.fillText(q.n, x, y);
+    g.strokeText(q.born, x, y); g.fillText(q.born, x, y);
   }
   const [cx, cy] = px(D.camp);
   g.fillStyle = "#111"; g.fillRect(cx - 9, cy - 9, 18, 18);

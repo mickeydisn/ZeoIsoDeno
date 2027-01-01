@@ -56,7 +56,7 @@ const dropped = new Set(quarters.filter((q) => !placed.some((x) => x.units[0] ==
 const kept = units.map((u, i) => dropped.has(i) ? { ...u, takes: [], makes: [] } : u);
 
 const results = WAYS.map(([way, title, text]) => {
-  const l = layout(rules, kept, placed, plots, ways, home, way);
+  const l = layout(rules, kept, placed, plots, ways, home, born, way);
   const ages = [1, 2, 3, 4, 5, 6, 7].map((age) => ({ age, ...l.mean(age), flows: l.flows(age).map(([a, b, w, item]) => [a, b, Math.round(w * 100) / 100, name(item)]) }));
   const list = l.quarters.map((q, i) => ({
     plot: q.cell,

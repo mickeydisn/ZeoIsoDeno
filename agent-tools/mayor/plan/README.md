@@ -12,6 +12,8 @@ is played and the mayor does not use it yet.
 | `layout.ts` | `mayor` (quarters filled as the blocks come), `plan` (annealing: same streets and plots, arranged better) |
 | `page.ts`, `view.html` | runs the two and writes the page |
 
-On the map of the start (01/01/2027), tiles walked a piece at age 7: as filled 143, plan 74. The town must never be a
+The town grows without holes: a quarter of an age stands no farther from the camp than the town of that age reaches
+(far resources apart), and nothing placed moves again. The map colours quarters by the age that founds them.
+On the map of the start (01/01/2027), tiles walked a piece at age 7: as filled 144, plan 76. The town must never be a
 square grid (owner): streets and plots come from the mayor's code. Not counted: courts, reserves as relays. Streets are
 kept to about 60 tiles a quarter, as in played towns; one harvest quarter of age 3 finds no plot.

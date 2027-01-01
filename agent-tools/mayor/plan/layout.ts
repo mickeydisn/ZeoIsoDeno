@@ -2,6 +2,7 @@
  * Places the blocks of a city in quarters, and the quarters on the land, so that what trades stands near.
  * Imported by page.ts (no command of its own). The plots are the mayor's (ground.ts); two ways: `mayor` (as he fills them), `plan` (annealing).
  * Cost: for each block and each thing it takes, pieces a minute x tiles to the nearest block that makes it.
+ * The town grows without holes: a quarter of an age stands no farther from the camp than the town of that age reaches.
  */
 import type { Rules } from "../../../libs/engine/game/types.ts";
 import type { Plot } from "./ground.ts";
@@ -11,6 +12,8 @@ import type { Unit } from "./need.ts";
 const INSIDE = 5;
 /** Moves tried by the annealing. */
 const MOVES = 400_000;
+/** Plots the town of an age may choose from, for each quarter it has by then. */
+const ROOM = 1.25;
 
 export interface Quarter {
   sort: string;
@@ -46,9 +49,9 @@ function fits(grows: Grows, units: Unit[], q: Quarter, u: number, without = -1):
 
 /**
  * `start`: the quarters with the plot the mayor gave each. `spare`: plots left free. `walk`: tiles from plot to plot,
- * and from the camp (`home`). `plan` moves quarters between plots and blocks between quarters; it keeps the streets.
+ * and from the camp (`home`); `born`: the age of each of `start`. `plan` moves quarters between plots and blocks between quarters; it keeps the streets.
  */
-export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plot[], walk: number[][], home: number[], way: Way, seed = 7) {
+export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plot[], walk: number[][], home: number[], born: number[], way: Way, seed = 7) {
   let rnd = seed;
   const random = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
   const grows: Grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
@@ -84,6 +87,12 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
   const PULL = total / 2000;
   /** A quarter stands on a plot that has in reach all that its blocks dig or gather. */
   const holds = (list: number[], cell: number) => list.every((u) => !units[u].ground || plots[cell].items.has(units[u].ground!));
+  // how far from the camp the town of each age reaches, and farther only for what is dug or gathered beyond it
+  const near = [...home.slice(0, plots.length)].sort((a, b) => a - b);
+  const radius = [0, 1, 2, 3, 4, 5, 6, 7].map((a) => near[Math.min(near.length - 1, Math.floor(born.filter((x) => x <= a).length * ROOM))]);
+  const reach = units.map((u) => Math.max(radius[u.age], u.ground ? Math.min(...plots.flatMap((p, i) => p.items.has(u.ground!) ? [home[i]] : [])) : 0));
+  /** The tiles a quarter stands beyond the town of its first block. */
+  const over = (q: Quarter) => q.units.length ? Math.max(0, home[q.cell] - Math.min(...q.units.map((u) => reach[u]))) : 0;
   if (way === "plan") anneal();
 
   function anneal() {
@@ -96,15 +105,19 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
     const on = new Map(moving.map((i) => [quarters[i].cell, i]));
     const itemsOf = (qs: number[]) => [...new Set(qs.flatMap((q) => quarters[q].units.flatMap((u) => touches[u])))];
     const first = total * 12 / units.length, end = first / 200;
+    /** What one tile beyond the town of its age costs: far more than any link saves. */
+    const PUSH = total / 20;
     for (let step = 0; step < MOVES; step++) {
       const heat = first * (end / first) ** (step / MOVES), kind = random();
       const a = moving[Math.floor(random() * moving.length)], A = quarters[a];
-      let changed: string[], undo: () => void, pulled = 0;
+      let changed: string[], undo: () => void, pulled = 0, was0 = 0, moved: Quarter[] = [];
       if (kind < 0.4) {
         // a quarter to a free plot, or two quarters change places
         const c = open[Math.floor(random() * open.length)], b = on.get(c) ?? -1, was = A.cell;
         if (c === was || !holds(A.units, c) || (b >= 0 && !holds(quarters[b].units, was))) continue;
         changed = itemsOf(b >= 0 ? [a, b] : [a]);
+        moved = b >= 0 ? [A, quarters[b]] : [A];
+        was0 = moved.reduce((n, q) => n + over(q), 0);
         pulled = PULL * (home[c] - home[was] + (b >= 0 ? home[was] - home[c] : 0));
         const swap = (from: number, to: number) => {
           A.cell = to;
@@ -125,6 +138,8 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
         const v = kind < 0.6 ? -1 : B.units[Math.floor(random() * B.units.length)];
         if (!fits(grows, units, B, u, v) || !holds([u], B.cell) || (v >= 0 && (!fits(grows, units, A, v, u) || !holds([v], A.cell))) || (v < 0 && A.units.length === 1)) continue;
         const beforeA = [...A.units], beforeB = [...B.units];
+        moved = [A, B];
+        was0 = over(A) + over(B);
         changed = [...new Set([...touches[u], ...v >= 0 ? touches[v] : []])];
         A.units = A.units.filter((x) => x !== u), B.units = B.units.filter((x) => x !== v);
         B.units.push(u), of[u] = b;
@@ -135,7 +150,7 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
         };
       }
       const before = value(changed), after = changed.map((i) => [i, costOf(i)] as const);
-      const delta = after.reduce((n, [, v]) => n + v, 0) - before + pulled;
+      const delta = after.reduce((n, [, v]) => n + v, 0) - before + pulled + PUSH * (moved.reduce((n, q) => n + over(q), 0) - was0);
       if (delta <= 0 || random() < Math.exp(-delta / heat)) for (const [i, v] of after) cost.set(i, v);
       else undo();
     }
