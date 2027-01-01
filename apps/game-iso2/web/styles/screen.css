@@ -53,7 +53,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .dial i { position: absolute; top: 0; bottom: 0; }
 .dial .now { width: 2px; background: var(--ink); box-shadow: -2px 0 var(--line), 2px 0 var(--line); }
 .dial-key { display: grid; grid-template-columns: 14px 1fr auto; gap: 3px 8px; align-items: center; }
-.day-speed { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 2px 0; background: var(--line); }
+.day-speed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 2px 0; background: var(--line); }
 .ui .day-speed button { display: grid; place-items: center; min-height: var(--row); background: var(--panel); }
 .ui .day-speed button:hover { background: var(--up); }
 .ui .day-speed button.on { background: var(--gold); color: var(--on-gold); }

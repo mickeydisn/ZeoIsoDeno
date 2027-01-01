@@ -13,7 +13,7 @@ import { pixelText } from "../../../../../../libs/web/gameUi/kit/pixelText.ts";
 import { dayParts, hourShort, nextPart, PART_NAME, partNow } from "./dayModel.ts";
 import { dial } from "./dayView.ts";
 
-const SPEED_TEXT: Record<Speed, string> = { 0: "Pause", 1: "Vitesse normale", 2: "Deux fois plus vite", 4: "Quatre fois plus vite", 8: "Huit fois plus vite" };
+const SPEED_TEXT: Record<Speed, string> = { 0: "Pause", 1: "Vitesse normale", 2: "Deux fois plus vite", 4: "Quatre fois plus vite", 8: "Huit fois plus vite", 16: "Seize fois plus vite" };
 const SKY: Record<string, IconName> = { rain: "rain", fog: "fog", snow: "snow" };
 /** The hour shown goes by this many minutes: it does not flicker. */
 const STEP = 10;

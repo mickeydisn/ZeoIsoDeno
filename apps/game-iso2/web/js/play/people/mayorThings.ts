@@ -80,6 +80,6 @@ export class MayorIso {
       for (let i = 1; i <= n; i++) add({ x: from.x + (to.x - from.x) * i / n, y: from.y + (to.y - from.y) * i / n });
       from = to;
     }
-    return this.drawn = [{ kind: "mark", id: "mayor-way", shape: "line", points, color: "#ffffff", width: 2, alpha: 0.65, bare: true }];
+    return this.drawn = [{ kind: "mark", id: "mayor-way", shape: "line", points, color: "#ffffff", width: 2, alpha: 0.35, bare: true }];
   }
 }
