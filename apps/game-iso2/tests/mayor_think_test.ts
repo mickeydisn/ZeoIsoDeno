@@ -1,3 +1,6 @@
+import { GameLand } from "@iso-engine/generator/map/land.ts";
+import { landConf } from "@iso-engine/generator/map/lands/lands.ts";
+import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { assert, assertEquals } from "@std/assert";
 import { MayorBody, rounded, seen } from "../../../iso-game/page/mayorBody.ts";
 import { joinPart, partsOf } from "../../../iso-game/page/mayorParts.ts";
@@ -68,4 +71,15 @@ Deno.test("mayor on foot: even to the eye along a way, and no side of the map is
   }
   const times = [[6, 6], [6, -6], [-6, 6]].flatMap(([x, y]) => [0, 1].map((turn) => Math.round(lasts([{ x, y }], turn))));
   assert(new Set(times).size === 1, `${times}`);
+});
+
+Deno.test("the mayor sees no plant where the camp of the start has cleared the ground", async () => {
+  const folder = (dir: string): Record<string, string> =>
+    Object.fromEntries([...Deno.readDirSync(new URL(`../../../iso-config/${dir}/`, import.meta.url))].filter((e) => e.name.endsWith(".json")).map((e) => [e.name.replace(/\.json$/, ""), Deno.readTextFileSync(new URL(`../../../iso-config/${dir}/${e.name}`, import.meta.url))]));
+  const conf = landConf(parseMapFiles(folder("generator-map/bois-vallee")).conf, "V-BGKABJH3M"), town = JSON.parse(folder("generator-city")["bois-vallee"]);
+  const land = new GameLand(conf, { models: folder("asset-voxel-env/models"), sheets: folder("asset-voxel-env/sheets") }, { town });
+  assert(land.patch.size > 100);
+  const seen = realWorld(await playRules(), 48, undefined, "V-BGKABJH3M").around(0, 0, 40);
+  assert(seen.length > 50);
+  assertEquals(seen.filter((p) => land.plantAt(p.x, p.y)?.label !== p.label), []);
 });

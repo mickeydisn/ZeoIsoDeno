@@ -75,7 +75,8 @@ export class GameLand {
   readonly relief: Relief;
   private cm: CompiledMap;
   private kinds: (PlantKind | null)[];
-  private patch: Map<string, PatchedTile>;
+  /** What the camp of the start changed on the map, by tile: nothing grows there any more. Whoever reads the map itself must know it. */
+  readonly patch: ReadonlyMap<string, PatchedTile>;
   private chunks = new Map<number, Held>();
   private round = 0;
   private ores = new Map<string, number>();

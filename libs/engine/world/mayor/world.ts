@@ -10,6 +10,7 @@ import { tileKey } from "../../game/roads/field.ts";
 import { growShape, growStamp } from "../../game/quarters/ground.ts";
 import { EDGE } from "../../game/mayor/see/land.ts";
 import { kindsOf, landReader } from "./landReader.ts";
+import type { PatchedTile } from "../../generator/city/campPatch.ts";
 import type { Plant, Sight } from "../../game/mayor/see/sight.ts";
 import type { GameState, Rules } from "../../game/types.ts";
 
@@ -32,11 +33,18 @@ interface Block {
 /** Works.ts of the page: a plain rock is in the way of a building, an ore and a tree are not. */
 const inTheWay = (p: Plant) => p.sheet === "VoxRock" && !p.label.startsWith("vox_ore_");
 
-export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
+/** `patch`: what the camp of the start changed on the map (campPatch.ts), or the mayor sees trees the game has taken away. */
+export function worldOf(rules: Rules, conf: MapConf, half = HALF, patch?: ReadonlyMap<string, PatchedTile>): RobotWorld {
   const map = compileMap(conf);
   const kinds = kindsOf(rules, conf);
   const block = (x0: number, y0: number, size: number): Block => {
     const land = generateRegion(conf, { x: x0, y: y0, size, step: 1 }, undefined, map), plants = new Map<number, Plant>();
+    for (const [key, t] of patch ?? []) {
+      const [x, y] = key.split(",").map(Number);
+      if (x < x0 || y < y0 || x >= x0 + size || y >= y0 + size) continue;
+      const k = (y - y0) * size + x - x0;
+      land.item[k] = -1, land.fields.lvl[k] = t.lvl;
+    }
     land.item.forEach((i, k) => i >= 0 && plants.set(k, { x: k % size + x0, y: Math.floor(k / size) + y0, ...kinds[i] }));
     return { x0, y0, size, land, plants, ores: new Map() };
   };
@@ -115,6 +123,6 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF): RobotWorld {
     density: (item, x, y, r) => around(x, y, r).filter((p) => p.item === item || p.also === item).length,
     water,
     of: (item) => byItem.get(item) ?? [],
-    reader: landReader(rules, conf),
+    reader: landReader(rules, conf, patch),
   };
 }

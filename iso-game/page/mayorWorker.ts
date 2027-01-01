@@ -27,7 +27,7 @@ export function serveMayor(sized: (rules: Rules) => GameLand["townSize"]): void 
     const configs = await read(...rules.builds.flatMap((b) => b.grows ? [b.grows.config] : []));
     land.townSize = sized(rules);
     const look = (s: GameState) => (land.sync(s), land.view);
-    thinker = new Thinker(rules, config, (s) => ({ ...worldOf(rules, conf), view: look(s) }), look, (def, ask) => {
+    thinker = new Thinker(rules, config, (s) => ({ ...worldOf(rules, conf, undefined, land.patch), view: look(s) }), look, (def, ask) => {
       const c = configs.get(def.grows!.config);
       return c ? grow(c, ask) : { ok: false, why: "config" } as ReturnType<typeof grow>;
     });

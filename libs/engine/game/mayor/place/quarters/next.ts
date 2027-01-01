@@ -55,7 +55,7 @@ export abstract class Next extends Fit {
   *commission(id: number, item?: string): Steps<boolean> {
     const { p } = this;
     // (its start comes a moment after the last blow of the hammer)
-    for (let t = 0; t < HABITS.act.pieceSeconds && p.at(id)?.built && !p.at(id)!.grow!.grown.length; t++) yield* p.wait(1);
+    yield* p.until(() => !p.at(id)?.built || p.at(id)!.grow!.grown.length > 0, HABITS.act.pieceSeconds);
     const q = p.at(id);
     if (!q?.built || !this.state(q).started || !this.state(q).empty) return true;
     const least = (k: GrowKind) => (this.wanted.has(k.gives!.work!.build) ? 0 : 1e6) + p.have(this.takes(k)!.item);

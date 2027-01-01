@@ -149,9 +149,11 @@ export class Hamlets {
   private *grow(q: Placed, kind: string, n: number): Steps {
     const { p } = this.k, now = () => p.at(q.id)!;
     for (let guard = 0; guard < 12; guard++) {
-      for (let t = 0; t < HABITS.act.pieceSeconds && now().grow!.order; t++) {
-        yield* p.deliver(now(), growMissing(p.rules, now(), now().input));
+      const end = p.s.time + HABITS.act.pieceSeconds, asks = () => growMissing(p.rules, now(), now().input);
+      while (p.s.time < end && now().grow!.order) {
+        yield* p.deliver(now(), asks());
         yield* p.wait(1);
+        yield* p.until(() => !now().grow!.order || asks().some((m) => p.held(m.id) > 0), end - p.s.time);
       }
       if (now().grow!.order || p.quarters.count(now(), kind) >= n) return;
       const act = p.quarters.within(now(), [kind]);

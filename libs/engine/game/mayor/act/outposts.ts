@@ -91,7 +91,7 @@ export class Outposts {
     yield* p.as("trip", () => p.walkTo(src, 6));
     for (const id of go) yield* p.raise(id, src, true);
     for (const q of homes()) {
-      for (let t = 0; t < 60 && !p.at(q.id)!.grow!.order; t++) yield* p.wait(1);
+      yield* p.until(() => !!p.at(q.id)!.grow!.order, 60, { items: [item] });
       const now = p.at(q.id)!;
       yield* p.deliver(now, growMissing(p.rules, now, now.input));
     }

@@ -12,6 +12,8 @@ import { patches, without } from "../../see/atlas.ts";
 const PATCH = 48;
 /** While something is being made: no errand for less than these seconds, none farther than these tiles. */
 const SPARE = 4, ABOUT = 25;
+/** A plant the player does not see is taken last: as if it were so many tiles farther. */
+const HIDDEN = 60;
 
 export abstract class Gather extends State {
   // ---------- the bag ----------
@@ -135,11 +137,19 @@ export abstract class Gather extends State {
 
   /** Waits for what is being crafted, `most` seconds at most. It is made wherever he is: the hands pick meanwhile. */
   protected *crafting(most: number): Steps {
-    for (const item of this.crafted > SPARE ? this.meanwhile() : []) {
-      const end = () => this.crafted < 1 || !this.roomy;
-      if (!end()) yield* this.as("gather", () => this.picking(item, this.bagRoom(item), this.pos, ABOUT, end));
-    }
-    for (let t = 0; t < most && this.crafts.length; t++) yield* this.wait(1);
+    yield* this.until(() => !this.crafts.length, most, { moment: this.crafted > SPARE ? 0 : most, back: () => this.crafted < 1 || !this.roomy });
+  }
+
+  /**
+   * Waits until `over`, `most` seconds at most: the one way to wait for what is made or grows without the hands. They never stand idle:
+   * past a `moment` they pick `items` about, until `back` calls them. They may end some way off: whoever needs them there walks back.
+   */
+  *until(over: () => boolean, most: number, { items = this.meanwhile(), moment = SPARE, back = over }: { items?: string[]; moment?: number; back?: () => boolean } = {}): Steps {
+    const from = this.s.time, late = (t: number) => this.s.time - from >= t - 1e-6;
+    while (!over() && !late(Math.min(moment, most))) yield* this.wait(1);
+    const end = () => over() || back() || late(most);
+    for (const item of items) if (!end()) yield* this.as("gather", () => this.picking(item, this.bagRoom(item), this.pos, ABOUT, end));
+    while (!over() && !late(most)) yield* this.wait(1);
   }
 
   /** Makes a recipe by hand, `n` times (a tool too). */
@@ -161,6 +171,13 @@ export abstract class Gather extends State {
     const t = this.s.harvested[`${p.x},${p.y}`];
     return t === undefined || (t !== null && t <= this.s.time);
   };
+
+  /** The tiles the game draws bare, though what grew there still stands for the rules: the paths, and one tile round each building. */
+  private beside(): Set<string> {
+    const out = new Set(Object.keys(this.s.paths));
+    for (const p of this.s.placed) for (const c of p.cells) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) out.add(`${c.x + dx},${c.y + dy}`);
+    return out;
+  }
 
   private round(item: string, at: Point, r: number): Plant[] {
     return this.world.around(at.x, at.y, r).filter((q) => q.item === item || q.also === item);
@@ -192,14 +209,14 @@ export abstract class Gather extends State {
   protected *picking(item: string, n: number, near: Point, most = 260, over = () => false): Steps<number> {
     const start = this.held(item), goal = start + Math.min(n, this.bagRoom(item));
     yield* this.walkTo(near, 12);
-    const bad = new Set<string>();
+    const bad = new Set<string>(), hidden = this.beside();
     const animal = item === "meat" || item === "hide";
     for (let guard = 0; guard < 200 && this.held(item) < goal && !over(); guard++) {
       let best: Plant | null = null, far = Infinity;
       const nearest = (list: readonly Plant[]) => {
         for (const p of list) {
-          const d = dist(p, this.pos);
-          if (d < far && this.stands(p) && !bad.has(`${p.x},${p.y}`)) [best, far] = [p, d];
+          const k = `${p.x},${p.y}`, d = dist(p, this.pos) + (hidden.has(k) ? HIDDEN : 0);
+          if (d < far && this.stands(p) && !bad.has(k)) [best, far] = [p, d];
         }
       };
       nearest(animal ? animalsNear(this.s.seed, this.pos.x, this.pos.y, 60).filter((a) => a.label === (item === "meat" ? GAME_MEAT : GAME_HIDE)) : this.world.of(item));
