@@ -139,14 +139,8 @@ export class Chores {
     }
     const tool = ["axe", "pickaxe", "knife"].find((t) => !p.s.tools.includes(t));
     if (tool && p.all("slab")[0]?.built && (yield* p.craft(tool))) return;
-    // first what the most urgent wish waits for, then the raw thing the city will be short of first: its stock against what is still to do
-    const list = this.b.raws().map((item) => {
-      const need = this.b.bill.need.get(item)!, stock = p.have(item), src = p.land.source(item)!, far = p.land.isOutpost(src);
-      const rate = p.s.placed.filter((q) => q.built && !q.conf?.off && !p.land.isOutpost(q)).reduce((n, q) => n + outs(p.def(q.build), item) * Math.min(this.b.atWork(q), 3), 0);
-      const since = far ? Math.min(1, (p.s.time - this.b.memory.at(item)) / 400) : 1;
-      return { item, need, far, src, short: Math.max(0, need - rate * 4) / (stock + 25) * since };
-    }).filter((x) => x.short > 0 && !(x.far && this.b.memory.rests(x.item, HABITS.every.farItem)));
-    list.sort((a, b) => b.short * (b.far ? 0.8 : 1) - a.short * (a.far ? 0.8 : 1));
+    // first what the most urgent wish waits for, then the raw thing the city will be short of first
+    const list = this.short();
     const wanted = this.b.lacking?.item, near = wanted && (p.world.of(wanted).length > 0 || wanted === "hide" || wanted === "meat") ? p.land.source(wanted) ?? p.land.camp : null;
     const top = list.find((x) => x.item === wanted) ?? (wanted && near && !p.land.isOutpost(near) ? { item: wanted, need: 30, far: false, src: near, short: 0 } : list[0]);
     if (!top || (p.depots().length > 0 && p.roomOf(top.item) < 15 && (top.item !== wanted || p.held(top.item) >= 60))) {
@@ -159,6 +153,24 @@ export class Chores {
     // nowhere to put anything down yet: a little at a time, or the bag is full of one thing for ever
     yield* p.pick(top.item, p.depots().length ? Math.max(20, Math.min(top.need, 60)) : 10, p.pos);
     yield* p.empty([]);
+  }
+
+  /** The raw things the city will be short of, the first one first: its stock against what is still to do. */
+  private short() {
+    const { p } = this.b;
+    const list = this.b.raws().map((item) => {
+      const need = this.b.bill.need.get(item)!, stock = p.have(item), src = p.land.source(item)!, far = p.land.isOutpost(src);
+      const rate = p.s.placed.filter((q) => q.built && !q.conf?.off && !p.land.isOutpost(q)).reduce((n, q) => n + outs(p.def(q.build), item) * Math.min(this.b.atWork(q), 3), 0);
+      const since = far ? Math.min(1, (p.s.time - this.b.memory.at(item)) / 400) : 1;
+      return { item, need, far, src, short: Math.max(0, need - rate * 4) / (stock + 25) * since };
+    }).filter((x) => x.short > 0 && !(x.far && this.b.memory.rests(x.item, HABITS.every.farItem)));
+    return list.sort((a, b) => b.short * (b.far ? 0.8 : 1) - a.short * (a.far ? 0.8 : 1));
+  }
+
+  /** What the hands pick while something is being made: nothing once carriers serve the city. */
+  meanwhile(): string[] {
+    const { p } = this.b;
+    return p.role("relay").length ? [] : this.short().filter((x) => !x.far).map((x) => x.item);
   }
 
   /** The first coal of a new engine is brought by hand. */

@@ -11,6 +11,7 @@
  */
 import { carrierWish } from "../carriers/carrierGear.ts";
 import { openChoices } from "../goals/choices.ts";
+import { sight } from "../land/fog.ts";
 import { Chores } from "./act/chores.ts";
 import { Crews } from "./act/crews.ts";
 import type { Hands } from "./act/hands.ts";
@@ -67,6 +68,7 @@ export class Brain {
     this.needs = new Needs(know);
     this.out = new Outposts(know);
     this.chores = new Chores(know, this.out);
+    p.meanwhile = () => this.chores.meanwhile();
     this.hamlets = new Hamlets(know);
     this.crews = new Crews(know);
     this.upkeep = new Upkeep(know);
@@ -199,7 +201,7 @@ export class Brain {
   private *decide(): Steps<string> {
     const { p, chores, upkeep, know: { memory } } = this;
     p.reason = undefined;
-    this.found();
+    yield* this.found();
     this.look();
     // a monument is done: the first bonus it offers
     if (this.does("research")) for (const c of openChoices(p.s, p.rules)) p.send({ type: "chooseBonus", build: c.build, option: c.options[0].id });
@@ -233,12 +235,14 @@ export class Brain {
   }
 
   /** Nothing stands yet: the city goes where the land is good. */
-  private found(): void {
+  private *found(): Steps {
     const { p } = this;
     if (this.founded) return;
     this.founded = true;
     if (p.s.age > 1 || p.s.citizens.length || !p.s.placed.every((q) => p.def(q.build).salvage)) return;
     p.land.camp = siteOf(p, p.land.camp);
     p.note?.(`city at ${p.land.camp.x},${p.land.camp.y}`);
+    // nothing is planned on a land nobody has seen: he goes there first
+    if (!sight(p.s, p.rules)(p.land.camp.x, p.land.camp.y)) yield* p.as("trip", () => p.walkTo(p.land.camp, 4));
   }
 }

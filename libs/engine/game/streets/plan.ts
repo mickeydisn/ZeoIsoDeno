@@ -69,7 +69,10 @@ export const gravity = (centre: Tile, pull?: Tile) => (t: Tile): number => pull 
 export function planStreets(asked: StreetAsk): StreetPlan {
   const drop = doubledEnds(asked.paths, [asked.hall, ...asked.buildings ?? []]), gone = new Set(drop.map((t) => keyOf(t.x, t.y)));
   const ask = drop.length ? { ...asked, paths: new Set([...asked.paths].filter((k) => !gone.has(k))) } : asked;
-  const net = new Network(ask), { land, centre, graph } = net, worth = gravity(centre, ask.pull), how = { seed: ask.seed, worth };
+  const net = new Network(ask), { land, centre, graph } = net;
+  // not a tile round the town hall can take a street (nobody has seen that land yet)
+  if (!graph.nodes.length) return { graph, old: 0, place: [], streets: [], roads: [], lacks: [], ways: [], reserved: [], kept: [], spurs: [], widen: [], drop };
+  const worth = gravity(centre, ask.pull), how = { seed: ask.seed, worth };
   gather(net);
   shorten(net, 6);
   const before = graph.nodes.length, { roads, lacks } = ask.patches ? layRoads(net, ask.patches, worth) : { roads: [], lacks: [] };

@@ -112,3 +112,8 @@ Deno.test("a village by hand is taken over: joined, widened, its buildings left 
   assert([...tiles].filter((k) => wide(tiles, tileOf(k))).length / tiles.size > 0.97);
   assert(plan.streets.some((s) => s.a > 0 && s.a < plan.old && s.b >= plan.old));
 });
+
+Deno.test("a town hall on a land nobody has seen: no street, and no failure", () => {
+  const plan = planStreets(askOf({ ground: { free: (x, y) => x > 40 && y > 40, level: () => 0 } }));
+  assertEquals([plan.streets, plan.place], [[], []]);
+});
