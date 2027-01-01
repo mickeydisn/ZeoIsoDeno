@@ -24,6 +24,13 @@ export class MayorBlock extends Block {
     super("mayor");
   }
 
+  /** On a phone the open mayor stands at the top of the column (screen.css): the column is shown from there. */
+  private toggle(id: string, first: boolean): void {
+    this.folds.flip(id, first);
+    this.update(...this.last!);
+    if (this.folds.isOpen(id, first) && globalThis.matchMedia?.(PHONE).matches && this.root.parentElement) this.root.parentElement.scrollTop = 0;
+  }
+
   update(s: GameState, rules: Rules): void {
     this.last = [s, rules];
     // no mayor in the rules, or a town on another planet with none
@@ -33,7 +40,7 @@ export class MayorBlock extends Block {
     const id = off ? "mayor-off" : "mayor", first = !off && !globalThis.matchMedia?.(PHONE).matches, open = this.folds.isOpen(id, first);
     const face = this.portrait();
     this.draw([v.mode, v.over, v.line, v.next, v.doing, v.task?.at, v.told, v.orders.length, face], () => {
-      const head = fold(open, `${v.over} : ${v.line}`, () => (this.folds.flip(id, first), this.update(...this.last!)), face ? picture(face) : icon("town"),
+      const head = fold(open, `${v.over} : ${v.line}`, () => this.toggle(id, first), face ? picture(face) : icon("town"),
         off ? grow("Appeler le maire") : grow(h("small", {}, v.over), h("b", {}, v.line)));
       if (!open) return [head];
       const modes = choices(MODES.map(([mode, label]) => ({ id: mode, label: SHORT[mode] ?? label, title: label })), v.mode, (mode) => this.asks.act({ type: "mayor", config: IN_GAME, mode }));

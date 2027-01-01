@@ -56,6 +56,8 @@ window.A = (() => {
     const out = new Set(), say = (e) => e.textContent.trim().replace(/\s+/g, " ").slice(0, 50);
     for (const root of all(sel)) {
       const r = root.getBoundingClientRect();
+      // wholly out of sight (the loupe keeps the bubbles of far buildings): nothing is cut
+      if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
       if (r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.left < -2 || r.top < -2) out.add("le panneau sort de l'écran");
       for (const e of [root, ...root.querySelectorAll("*")]) {
         if (!seen(e) || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;

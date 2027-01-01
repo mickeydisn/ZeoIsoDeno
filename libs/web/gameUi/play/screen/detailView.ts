@@ -42,18 +42,34 @@ const SIGN = {
 
 /** The colour of the dot of a worker (a variable of the theme); a free place is hollow. */
 const DOT: Record<WorkerState, string> = { work: "ok", walk: "blue", wait: "gold", stuck: "bad", rest: "off", empty: "" };
+/** Px kept between a box and the edge of the screen. */
+const EDGE = 3;
 /** Above this many places, one dot for each state with its number. */
 const DOTS = 8;
 
-/** Boxes about to cover one another are moved up, the lowest first; each was measured (`data-w`, `data-h`). */
-function settle(seen: { el: HTMLElement; x: number; bottom: number }[]): void {
+/** The screen, counted as the places of the boxes are. */
+export interface Screen {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * Boxes about to cover one another are moved up, the lowest first; each was measured (`data-w`, `data-h`). One that
+ * shows only in part is then drawn whole inside the screen, without moving the others; one out of sight stays there.
+ */
+function settle(seen: { el: HTMLElement; x: number; bottom: number }[], screen: Screen): void {
   const taken: { left: number; right: number; top: number; bottom: number }[] = [];
+  const within = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
   for (const { el, x, bottom: from } of [...seen].sort((a, b) => b.bottom - a.bottom || a.x - b.x)) {
     const w = Number(el.dataset.w), tall = Number(el.dataset.h), left = x - w / 2, right = left + w;
     let bottom = from;
     for (let hit; (hit = taken.find((t) => left < t.right && right > t.left && bottom > t.top && bottom - tall < t.bottom));) bottom = hit.top - 2;
     taken.push({ left, right, top: bottom - tall, bottom });
-    el.style.left = `${left}px`, el.style.top = `${bottom - tall}px`;
+    const shows = right > screen.left && left < screen.right && bottom > screen.top && bottom - tall < screen.bottom;
+    el.style.left = `${shows ? within(left, screen.left + EDGE, screen.right - EDGE - w) : left}px`;
+    el.style.top = `${shows ? within(bottom - tall, screen.top + EDGE, screen.bottom - EDGE - tall) : bottom - tall}px`;
   }
 }
 
@@ -97,8 +113,14 @@ export class DetailView {
       fillList(el, rows);
       seen.push({ el, x: at.x, bottom: at.y });
     }
-    settle(seen);
+    settle(seen, this.screen);
     return seen.length;
+  }
+
+  /** The screen from where the boxes are counted: the land's origin when they go with it. */
+  private get screen(): Screen {
+    const from = this.laid ?? { x: 0, y: 0 };
+    return { left: -from.x, top: -from.y, right: innerWidth - from.x, bottom: innerHeight - from.y };
   }
 
   private get max(): number {
@@ -133,7 +155,7 @@ export class DetailView {
         // centred on the building, unless moved up
         seen.push({ el, x: at.x, bottom: at.y + Number(el.dataset.h) / 2 });
       }
-      settle(seen);
+      settle(seen, this.screen);
     } else if (this.on) {
       if (detailMode.stays) l = this.showLists(s, rules, screen);
       for (const p of s.placed) {

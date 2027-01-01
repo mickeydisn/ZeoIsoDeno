@@ -18,13 +18,13 @@ function fogMask(d: MapData, size: number): HTMLCanvasElement {
   return holes;
 }
 
-/** The whole picture (land, paths, buildings, fog), in the square of the map. */
-export function basePicture(d: MapData, s: GameState, rules: Rules, size = 768): HTMLCanvasElement {
+/** The whole picture (land, paths, buildings, fog), in the square of the map. `landSide`: fewer points of land, quicker. */
+export function basePicture(d: MapData, s: GameState, rules: Rules, size = 768, landSide?: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const g = canvas.getContext("2d")!, k = size / (2 * d.half);
   const px = (x: number) => (x - d.home.x + d.half) * k, py = (y: number) => (y - d.home.y + d.half) * k;
-  const land = landPicture(d.home, d.half);
+  const land = landPicture(d.home, d.half, landSide);
   g.fillStyle = "#4c5a3a";
   g.fillRect(0, 0, size, size);
   g.imageSmoothingQuality = "high";

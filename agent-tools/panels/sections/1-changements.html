@@ -1,13 +1,13 @@
 <section id="changements" data-nav="Depuis le dernier audit"><h2>Ce qui a changé depuis le dernier audit</h2>
 <p>Dernier audit : 31/12 à 22 h 47. Celui-ci : 01/01/2027.</p>
-<h3>À corriger, du plus gênant au moins gênant</h3>
+<h3>Les 6 points relevés, corrigés ou expliqués le 01/01</h3>
 <ol>
-<li><b>Téléphone : « Fais-le » et « Suivre » sont hors de l’écran.</b> Quand on déplie le maire, le bas de sa boîte est coupé. Il faut faire glisser la colonne de gauche pour le voir (378 points visibles sur 954). La colonne met « À faire » au-dessus du maire. <small>leftColumn.ts, mayorBlock.ts</small></li>
-<li><b>Ville &gt; Maire &gt; « Automatique » : un à-coup la première fois.</b> 0,43 s au premier clic, puis 16 et 40 ms. Cause probable, non vérifiée : le dessin de la ville se fabrique à ce moment. <small>mayorPictures.ts</small></li>
-<li><b>Le dessin de la ville est tout petit</b> au milieu d’un grand cadre noir, dans le même onglet. <small>mayorPictures.ts</small></li>
-<li><b>La bannière « Bravo ! » passe par-dessus une fenêtre ouverte</b> et cache ses onglets quelques secondes (vu sur Ville &gt; Maire). <small>rankBanner.ts</small></li>
-<li><b>Loupe des bâtiments :</b> une bulle sort de l’écran (alerte déjà connue).</li>
-<li><b>Deux gestes dépassent encore 100 ms</b> (mesurés une seule fois) : « Les usines du ciel » dans Ville (144 ms) et « Choisir » au quartier du savoir (104 ms).</li>
+<li><b>Téléphone, maire déplié :</b> corrigé. Sa boîte passe en haut de la colonne : « Fais-le » et « Suivre » sont à l’écran sans faire glisser (vérifié en 844 × 390 et 390 × 844). <small>screen.css, mayorBlock.ts</small></li>
+<li><b>Ville &gt; Maire &gt; « Automatique » :</b> corrigé. De 0,43 s à 40–64 ms (5 clics). La cause : le fond de carte du dessin était fabriqué d’un coup (environ 130 ms) pendant que le jeu était déjà chargé. Il est maintenant plus léger et fait après l’affichage de l’onglet. <small>mayorPictures.ts</small></li>
+<li><b>Dessin de la ville tout petit :</b> corrigé. Il cadre la ville autour du totem (84 quartiers sur 91 dans la partie d’essai) ; les avant-postes lointains restent hors du dessin. <small>mayorPictures.ts, mapData.ts</small></li>
+<li><b>Bannière « Bravo ! » :</b> corrigé. Avec une fenêtre ouverte elle s’affiche en bas de l’écran : les onglets restent visibles et se touchent. Elle couvre alors le bas de la fenêtre quelques secondes, sans bloquer les clics. <small>screen.css</small></li>
+<li><b>Bulles de la loupe :</b> corrigé. Une bulle visible reste entière dans l’écran, aux quatre bords. L’alerte venait aussi de bulles entièrement hors champ : l’outil ne les compte plus. <small>detailView.ts, inpage.js</small></li>
+<li><b>Les deux gestes lents, remesurés 5 fois :</b> « Choisir » : 24 à 72 ms, c’était du bruit. « Les usines du ciel » : 152 ms la première fois (première ouverture de la fenêtre du savoir), puis 24 à 48 ms ; laissé tel quel.</li>
 </ol>
 <h3>Nouveau : le maire dans le jeu</h3>
 <ul>

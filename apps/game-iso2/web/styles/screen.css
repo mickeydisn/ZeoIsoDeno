@@ -120,6 +120,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .cheer > :is(.ui-ico, .ui-pic) { --s: 48px; }
 .cheer small { display: block; }
 .rank-banner { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 24px; pointer-events: none; }
+/* a window open: at the foot of the screen, its tabs stay in sight (.hud-top starts at --m from the top) */
+.hud:has(.win) .hud-top > .rank-banner { position: absolute; top: calc(100vh - 2 * var(--m)); left: 50%; transform: translate(-50%, -100%); width: max-content; max-width: calc(100vw - 2 * var(--m)); box-sizing: border-box; }
 /* a reward, flying to the bag */
 .fly { position: absolute; left: -16px; top: -16px; z-index: 30; width: 32px; height: 32px; background: center / contain no-repeat; pointer-events: none; }
 
@@ -170,9 +172,13 @@ body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
   .hud:has(.win) :is(.hud-left, .hud-right, .tabs), .hud:has(.win):not(:has([data-dialog=trains])) .hud-bottom, body:has(.win) :is(.sky, #game > .minimap) { display: none; }
   /* what is said goes to the foot, away from the title */
   .hud:has(.win) .hud-top { top: auto; bottom: var(--m); left: 0; right: 0; transform: none; }
+  /* there what is said is already at the foot, the banner with it */
+  .hud:has(.win) .hud-top > .rank-banner { position: static; transform: none; }
   .hud:has(.win) .said-now { position: static !important; width: auto !important; max-width: 90vw !important; }
   .win > .ui-head button { min-width: 32px; min-height: 32px; }
   .win .ui-seg button { min-width: 32px; }
+  /* the mayor unfolded comes first: his buttons are on the screen without scrolling */
+  .hud-left > [data-block="mayor"].open { order: -1; }
   /* the quarters of the mayor: one under the other */
   .win .ui-cols:has(> [data-quarter]) { --n: 1 !important; }
 }

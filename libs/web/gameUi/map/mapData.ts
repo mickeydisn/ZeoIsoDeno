@@ -29,7 +29,8 @@ export const MARK_NAME: Record<PlaceKind, string> = { part: "Pièce de capsule",
 /** One colour a kind, from the theme. */
 export const KIND_COLOR: Record<PlaceKind | "camp" | "town", string> = { camp: "var(--ink)", town: "var(--dim)", part: "var(--day)", ruin: "var(--bad)", cave: "var(--blue)", village: "var(--gold)", outpost: "var(--ok)" };
 
-export function mapData(s: GameState, rules: Rules): MapData {
+/** `view`: another square than the one of the whole map, for a picture of one place. */
+export function mapData(s: GameState, rules: Rules, view?: { home: Point; half: number }): MapData {
   const home = homeOf(s), area = areaSize(rules);
   const all = partsAt(s, rules);
   const dist = (p: Point) => Math.hypot(p.x - home.x, p.y - home.y);
@@ -38,15 +39,15 @@ export function mapData(s: GameState, rules: Rules): MapData {
   const towns = (s.towns ?? []).map(({ id, name, x, y, level }) => ({ id, name, x, y, level }));
   const far = [...marks, ...towns].map((p) => Math.max(Math.abs(p.x - home.x), Math.abs(p.y - home.y)));
   const half = Math.max(area * 4, ...far.map((d) => d + area));
-  const seen: Point[] = [];
-  const n = Math.ceil(half / area);
+  const seen: Point[] = [], middle = view?.home ?? home;
+  const n = Math.ceil((view?.half ?? half) / area);
   for (let i = -n; i <= n; i++) {
     for (let j = -n; j <= n; j++) {
-      const x = (Math.floor(home.x / area) + i) * area, y = (Math.floor(home.y / area) + j) * area;
+      const x = (Math.floor(middle.x / area) + i) * area, y = (Math.floor(middle.y / area) + j) * area;
       if (!fogOn(rules) || revealed(s, rules, x + area / 2, y + area / 2)) seen.push({ x, y });
     }
   }
   const at = (id: number) => id === 0 ? home : towns.find((t) => t.id === id) ?? home;
   const on = townTransport(rules);
-  return { home, half, area, seen, marks, routes: Object.keys(s.tradeRoads ?? {}), hint, towns, links: (on ? s.links ?? [] : []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
+  return { home: middle, half: view?.half ?? half, area, seen, marks, routes: Object.keys(s.tradeRoads ?? {}), hint, towns, links: (on ? s.links ?? [] : []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
 }

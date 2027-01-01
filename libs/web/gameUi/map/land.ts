@@ -21,9 +21,9 @@ export function setLand(c: MapConf): void {
 export const shade = (rise: number): number => Math.max(0.6, Math.min(1.35, 1 + rise * 0.09));
 
 /** The square of side 2 * half around `home`, or null when the page gave no map. */
-export function landPicture(home: Point, half: number): HTMLCanvasElement | null {
+export function landPicture(home: Point, half: number, side = SIDE): HTMLCanvasElement | null {
   if (!conf) return null;
-  const step = Math.max(1, Math.ceil(2 * half / SIDE)), size = Math.ceil(2 * half / step);
+  const step = Math.max(1, Math.ceil(2 * half / side)), size = Math.ceil(2 * half / step);
   const x = home.x - half, y = home.y - half, key = `${x},${y},${step},${size}`;
   const known = cache.get(key);
   if (known) return known;
