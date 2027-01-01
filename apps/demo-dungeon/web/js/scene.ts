@@ -9,6 +9,8 @@ import { DEFAULT_LIGHT, TO_CAMERA } from "@iso-engine/asset/voxelEnv/render.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
 import { SoftRise } from "@iso-engine/iso/softRise.ts";
 import { Herd } from "./beasts/herd.ts";
+import { Heist, type HeistEvent } from "./city/heist.ts";
+import { CityView, COVERED } from "./city/view.ts";
 import type { Contest } from "./grand/contest.ts";
 import { poseOf } from "./grand/pose.ts";
 import { GrandView } from "./grand/view.ts";
@@ -17,7 +19,7 @@ import { artRatio, Pixels } from "./pixels.ts";
 import { Finish } from "./finish.ts";
 import { EAVES, KINDS, type Packed, RISE } from "./pack.ts";
 import { CHARGED, DODGE, HERO_LIFE, type Level, type Weapon } from "./beasts/hero.ts";
-import type { Arena } from "./beasts/arena.ts";
+import { Arena } from "./beasts/arena.ts";
 import type { Seal } from "./beasts/seals.ts";
 import type { Boost } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { type Held, Player } from "./player.ts";
@@ -28,17 +30,19 @@ import { SAFE, Watch } from "./stealth/watch.ts";
 import { Blaze } from "./fire/blaze.ts";
 import { Brigade } from "./fire/draw.ts";
 import { Freight } from "./haul/draw.ts";
+import { DOES } from "./haul/panel.ts";
 import { Round } from "./haul/round.ts";
 import { Carnival } from "./feast/draw.ts";
 import { Parade } from "./feast/parade.ts";
 import { Life, shining } from "./decks/life.ts";
 import { Behind, HAZE, type Sight, SIGHT } from "./behind.ts";
+import { THIRD_SCALE, type ThirdAction, third } from "./shared/third.ts";
 import { blockedMap, DOTS, type Grid, levelAt, onGround, SLIM, stroll, walk } from "./walk.ts";
 
 /** Tiles a second: the player of Iso game 2 when it runs (game-iso2, play/walk.ts: SPEED x RUN). */
 const SPEED = 4.2 * 1.7;
 /** How much faster than in the game all is built, and more still while its next step waits. */
-const PACE = 1.3, HURRY = 2.2;
+const PACE = 4, HURRY = 2.2;
 /** How much faster a mission goes when asked. Seconds a blow throws the player for, and it is seen struck. */
 const FAST = 2, THROWN = 0.32, STRUCK = 0.5;
 /** Seconds all but stops when a blow lands on the player or the boss, on another; tiles the view shakes by. */
@@ -166,6 +170,8 @@ const isLast = ({ grows }: Packed) => !grows || grows.step >= grows.wanted;
 /** Ms between two pictures, at least. */
 const FASTEST = 10;
 
+/** The sky of a feast seen from behind. */
+const NIGHT_SKY = 0x26304d;
 /** Css px the menus take on the sides of the window. */
 export interface Room { top: number; bottom: number; right: number }
 
@@ -184,7 +190,7 @@ export class DungeonView {
   private mesh: THREE.Mesh | null = null;
   private clouds = new Clouds(OUT, UP);
   /** The steps of a dungeon that grows that wait for the one shown to be built. */
-  private queue: { made: Packed; level: Level; night?: Contest }[] = [];
+  private queue: { made: Packed; level: Level; night?: Contest | Heist }[] = [];
   /** Told of each dungeon as it begins to appear. */
   shows: (made: Packed) => void = () => {};
   /** Told when the last step asked for is all made (it may be shown at once: `skip`), and when all of it stands. */
@@ -202,6 +208,15 @@ export class DungeonView {
   private carnival: Carnival | null = null;
   /** All the games of « La Grande Arène », once it is played. */
   private grand: GrandView | null = null;
+  /** The town of « Les Mauvais Coups », once it is played. */
+  private city: CityView | null = null;
+  /** The dash was asked. */
+  dash = false;
+  get town(): boolean {
+    return !!this.city;
+  }
+  /** Told of the town at each picture while it is played, with where a point of it is on the page. */
+  prowled: (h: Heist, seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
   /** Told of the night at each picture while it is played, with where a point of it is on the page. */
   fought: (c: Contest, seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
   /** Who strolls in the arena one builds; from one of its steps to the next they stay. */
@@ -251,7 +266,7 @@ export class DungeonView {
   way: [number, number] = [0, 0];
   /** The same on the screen: x right, y up. */
   private pushed: [number, number] = [0, 0];
-  /** The player of a dungeon is to be seen from behind (the bonus « 3e personne »). */
+  /** The player of a 3D game is seen from behind. */
   third = false;
   private behind: Behind | null = null;
   /** How high and how far that camera is; told when a hand changed it. */
@@ -278,7 +293,7 @@ export class DungeonView {
   /** Told of the fight at each picture while somebody walks. */
   told: (fight: Fight) => void = () => {};
   /** The same of a mission. */
-  spied: (watch: Watch) => void = () => {};
+  spied: (watch: Watch, seen: (x: number, y: number, z: number) => [number, number]) => void = () => {};
   /** The same of a fire. */
   burnt: (blaze: Blaze) => void = () => {};
   /** The same of the deliveries, with where a point of the place is on the page. */
@@ -338,7 +353,7 @@ export class DungeonView {
   }
 
   /** The same after the one that is being built, if there is one: nothing is cut short. */
-  then(made: Packed, level: Level, night?: Contest): void {
+  then(made: Packed, level: Level, night?: Contest | Heist): void {
     this.queue.push({ made, level, night });
     if (isLast(made)) this.whole.made();
     this.next();
@@ -365,7 +380,7 @@ export class DungeonView {
   }
 
   /** Another dungeon in place of the one shown (null: none): it starts to appear, and nobody is in it. A step more of the same: the view glides to it. */
-  show(made: Packed | null, level: Level = "normal", night?: Contest): void {
+  show(made: Packed | null, level: Level = "normal", night?: Contest | Heist): void {
     const more = !!made?.grows?.step && !!this.made;
     this.leave();
     if (this.mesh) this.scene.remove(this.mesh), this.mesh.geometry.dispose(), this.mesh = null;
@@ -391,11 +406,11 @@ export class DungeonView {
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
     if (isLast(made)) this.block(made.grid);
-    if (made.id) this.herd = new Herd({ ...made, id: made.id }, level), this.scene.add(this.herd.group);
-    else if (made.mission && isLast(made)) this.guard(new Watch({ ...made, mission: made.mission }, level, this.night), made.built);
-    else if (made.fire && isLast(made)) this.kindle(new Blaze(made, level), made.built);
-    else if (made.haul && isLast(made)) this.load(new Round(made, level), made.built);
-    else if (made.feast && isLast(made)) this.carnival = new Carnival(new Parade(made, level), made.built), this.scene.add(this.carnival.group), this.uniforms.uLight.value = this.carnival.light;
+    if (made.id) this.herd = new Herd({ ...made, id: made.id }, level, new Arena({ ...made, id: made.id }, level, undefined, undefined, this.third ? THIRD_SCALE : 1)), this.scene.add(this.herd.group);
+    else if (made.mission && isLast(made)) this.guard(new Watch({ ...made, mission: made.mission }, level, this.night, undefined, undefined, this.third ? THIRD_SCALE : 1), made.built);
+    else if (made.fire && isLast(made)) this.kindle(new Blaze(made, level, { scale: this.third ? THIRD_SCALE : 1 }), made.built);
+    else if (made.haul && isLast(made)) this.load(new Round(made, level, { scale: this.third ? THIRD_SCALE : 1 }), made.built);
+    else if (made.feast && isLast(made)) this.carnival = new Carnival(new Parade(made, level, { scale: this.third ? THIRD_SCALE : 1 }), made.built), this.scene.add(this.carnival.group), this.uniforms.uLight.value = this.carnival.light;
     else if (night) this.rally(night, made.built);
     else if (made.arena) this.dwell(made);
     // somebody who asked for less motion sees it whole at once
@@ -437,19 +452,21 @@ export class DungeonView {
     u.uFires.value = round.place.twist === "mud" ? 1 : 0, u.uFire.value = this.freight.marks, u.uLight.value = this.freight.light;
   }
   private disband(): void {
+    if (this.city) this.scene.remove(this.city.group), this.city.dispose(), this.city = null, this.player.flash(false);
     if (!this.grand) return;
     this.scene.remove(this.grand.group), this.grand.dispose(), this.grand = null;
     this.uniforms.uFire.value = this.uniforms.uLight.value = null;
   }
   /** The games of an arena, all at once. */
-  private rally(night: Contest, born: number): void {
+  private rally(night: Contest | Heist, born: number): void {
+    if (night instanceof Heist) return void (this.city = new CityView(night), this.scene.add(this.city.group));
     const { uniforms: u } = this, grand = this.grand = new GrandView(night, born);
     this.scene.add(grand.group);
     u.uLight.value = grand.light, u.uFire.value = grand.marks, u.uFires.value = grand.marks ? 1 : 0;
   }
   /** Another night of the arena that stands: all of its games anew. */
-  play(night: Contest): void {
-    if (this.grand?.contest === night) return;
+  play(night: Contest | Heist): void {
+    if (this.grand?.contest === night || this.city?.heist === night) return;
     this.disband(), this.rally(night, 0), this.dirty = true;
   }
   /** Its people, and its lights if it is night. */
@@ -532,32 +549,32 @@ export class DungeonView {
   enter(): void {
     if (!this.made) return;
     // nobody walks in an arena being built: one looks at it from above
-    if (this.made.arena && !this.grand) return this.fit();
+    if (this.made.arena && !this.grand && !this.city) return this.fit();
     const { start, grid, shown } = this.made;
     this.uniforms.uTime.value = Math.max(this.uniforms.uTime.value, shown);
     this.at = { ...start, z: Math.max(0, levelAt(grid, start.x, start.y)) * LEVEL_Z };
     this.way = [0, 0], this.pushed = [0, 0], this.blow.since = 9;
-    this.stop = this.shake = 0;
+    this.stop = this.shake = this.spurt = 0;
     this.player.flash(false);
-    this.striking = this.once = this.rolling = this.wave = false, this.hose = null;
-    this.canvas.style.cursor = this.brigade ? "crosshair" : "";
+    this.striking = this.once = this.rolling = this.wave = this.dash = false, this.hose = null;
+    this.canvas.style.cursor = this.brigade && !this.third ? "crosshair" : "";
     this.crouched = this.low = this.fast = false;
-    if (this.third && this.herd) this.follows(new Behind(this.made, this.sight));
+    if (this.third && (this.herd || this.patrol || this.brigade || this.freight || this.carnival || this.grand || this.city)) this.follows(new Behind(this.made, this.sight));
     this.herd?.arena.reset(), this.patrol?.watch.enter(), this.brigade?.blaze.enter(), this.freight?.round.enter(), this.carnival?.parade.enter();
-    if (!this.relic && !this.grand && !this.behind) {
+    if (!this.relic && !this.grand && !this.city && !this.behind) {
       const spot = relicSpot(this.patrol?.watch.grid ?? this.brigade?.blaze.grid ?? grid, start, this.made.seed);
       if (spot) this.relic = new Relic(spot), this.scene.add(this.relic.group);
     }
     this.relic?.reset(), this.paused = false;
     this.player.face();
     this.player.body.visible = true;
-    this.aim = { at: this.feet(), zoom: Math.max(this.zoom, this.patrol || this.freight || this.carnival || this.grand ? OVERSEE : NEAR) };
+    this.aim = { at: this.feet(), zoom: Math.max(this.zoom, this.patrol || this.freight || this.carnival || this.grand || this.city ? OVERSEE : NEAR) };
   }
   /** The player in these colours, by the parts of its body. */
   dress(colors: Record<string, string>): void {
     const { body } = this.player;
     this.scene.remove(body);
-    this.player = new Player(colors), this.player.body.visible = body.visible, this.player.body.position.copy(body.position);
+    this.player = new Player(colors), this.player.body.visible = body.visible, this.player.body.position.copy(body.position), this.player.body.scale.copy(body.scale);
     this.scene.add(this.player.body), this.dirty = true;
   }
   leave(): void {
@@ -574,9 +591,12 @@ export class DungeonView {
   private follows(behind: Behind | null): void {
     if (this.behind) this.scene.remove(this.behind.land), this.behind.dispose();
     if (this.behind !== behind) this.behind = behind, this.size();
+    third.action = behind ? this.city ? this.crook : this.grand ? this.every : this.carnival ? this.drum : this.brigade ? this.water : this.freight ? this.hands : this.patrol ? this.thrown : this.blows : null, this.player.body.scale.setScalar(behind ? THIRD_SCALE : 1);
     const { scene, uniforms: { uHaze } } = this;
     if (!behind) return void (scene.background = null, scene.fog = null, uHaze.value.set(0, 0, 0, 0));
     const { sky } = behind;
+    // (the feast is at night, and so are most missions: the sky and the land about are dark too)
+    if (this.carnival || this.grand || (this.patrol && this.night)) sky.setHex(NIGHT_SKY), behind.land.material.color.multiply(new THREE.Color(0.34, 0.41, 0.62));
     scene.add(behind.land), scene.background = sky, scene.fog = new THREE.Fog(sky.getHex(), HAZE.from, HAZE.to), uHaze.value.set(sky.r, sky.g, sky.b, 1);
     this.look.copy(this.feet()), this.rise.reset();
   }
@@ -590,10 +610,58 @@ export class DungeonView {
   tilt(dy: number): void {
     if (!this.paused && this.behind) this.behind.tilt(dy), this.sighted(this.sight);
   }
-  /** Behind the player a press strikes only if somebody is there to be touched; whether it does. */
+  /** Behind the player a tap acts only if it can (strikes somebody in reach, throws water there is); whether it does. */
   hits(): boolean {
-    if (this.paused || !this.at || !this.behind || !this.herd?.arena.foeOf(this.behind.heading)) return false;
-    return this.once = true;
+    return third.action?.act() ?? false;
+  }
+  /** Whether the blow can be struck now: somebody is in reach. */
+  private canAct(): boolean {
+    return !this.paused && !!this.at && !!this.behind && !!this.herd?.arena.foeOf(this.behind.heading);
+  }
+  /** What the action button does in each 3D game (shared/third.ts): the blow, the water. */
+  private readonly blows: ThirdAction = { icon: "sword", label: "Frapper", can: () => this.canAct(), act: () => this.canAct() && (this.once = true) };
+  private readonly water: ThirdAction = {
+    icon: "drop", label: "Arroser", can: () => this.canDouse(), act: () => this.canDouse() && (this.once = true),
+    hold: (on) => this.striking = on && this.canDouse(),
+  };
+  /** The feast has nothing to press, as seen from above (one wakes, finds and takes by running): the button only turns the view. */
+  private readonly drum: ThirdAction = { icon: "feast", label: "Tourner la vue", can: () => false, act: () => false };
+  /** The deliveries: take, leave or mend where one stands, as the button of 2D (haul/panel.ts). */
+  private readonly hands: ThirdAction = ((doable: () => ReturnType<Round["can"]>) => ({
+    get icon() { return doable()?.act ?? "take"; },
+    get label() { return DOES[doable()?.act ?? "take"]; },
+    can: () => !!doable(), act: () => !!doable() && (this.once = true),
+  }))(() => this.doable());
+  /** A mission: the tool of the place is thrown, once the next one is ready; crouching keeps its own button. */
+  private readonly thrown: ThirdAction = ((name: () => string) => ({
+    icon: "", get label() { return `Lancer : ${name()}`; },
+    can: () => this.canThrow(), act: () => this.canThrow() && (this.once = true),
+  }))(() => this.patrol?.watch.tool.name ?? "");
+  /** « La Grande Arène »: one button for all of its games, that of grand/button.ts; water is held. Its sign and word are the panel's. */
+  private readonly every: ThirdAction = ((does: () => Contest["button"] | undefined, can: () => boolean, press: (on: boolean) => void, held: () => boolean) => ({
+    icon: "", get label() { return does()?.word ?? ""; },
+    can, act: () => can() && (this.once = true),
+    get hold() { return does()?.does === "water" || held() ? press : undefined; },
+  }))(() => this.grand?.contest.button, () => this.canAll(), (on) => this.striking = on && this.canAll(), () => this.striking);
+  /** « Les Mauvais Coups »: the one button does what the town says it does (city/heist.ts). */
+  private readonly crook: ThirdAction = ((button: () => Heist["button"] | undefined, can: () => boolean) => ({
+    icon: "", get label() { return button()?.label ?? ""; },
+    can, act: () => can() && (this.once = true),
+  }))(() => this.city?.heist.button, () => !this.paused && !!this.at && !!this.behind && !!this.city?.heist.button.can);
+  private canAll(): boolean {
+    const c = this.grand?.contest;
+    if (this.paused || !this.at || !this.behind || !c || c.over) return false;
+    return c.button.does === "strike" ? !!c.arena.foeOf(this.behind.heading) : c.button.does !== "throw" || c.watch.hero!.cool <= 0;
+  }
+  private canThrow(): boolean {
+    const w = this.patrol?.watch, hero = w?.hero;
+    return !this.paused && !!this.at && !!hero && hero.cool <= 0 && hero.lives > 0 && !w.won && w.back <= 0;
+  }
+  private doable(): ReturnType<Round["can"]> {
+    return !this.paused && this.at ? this.freight?.round.can() ?? null : null;
+  }
+  private canDouse(): boolean {
+    return !this.paused && !!this.at && !!this.brigade?.blaze.canSpray;
   }
   /** The button that turns the view, -1 (left) to 1, and has it look a little up (-1) or down; 0: it is let go. */
   spin(way: number, nod = 0): void {
@@ -614,6 +682,8 @@ export class DungeonView {
   }
   /** The flame seen under a point of the window; -1: none. */
   flameAt(x: number, y: number, tiles = 0.8): number {
+    // (behind the player no flame is picked on the screen: the jet goes where one looks)
+    if (this.behind) return -1;
     const blaze = this.brigade?.blaze, p = new THREE.Vector3(), onScreen = (cx: number, cy: number, z: number): [number, number] => (p.set(cx, cy, z).project(this.camera), [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]);
     let best = Math.max(28, this.zoom * tiles), on = -1;
     blaze?.cells.forEach((c, i) => {
@@ -637,6 +707,7 @@ export class DungeonView {
   /** Where the pointer wants the water; undefined: the jet finds its flames by itself. */
   private wanted(blaze: Blaze): { x: number; y: number; to?: number } | undefined {
     const { hose, hover } = this;
+    if (this.behind) return;
     if (!hose) {
       // the flame under the mouse comes first, as long as the keys do not turn the jet
       const over = hover && Math.hypot(...this.way) < 0.3 ? this.flameAt(hover.x, hover.y) : -1, c = blaze.cells[this.flame = over];
@@ -700,7 +771,9 @@ export class DungeonView {
     if (this.queue.length) this.next();
     this.settled();
     if (at && uniforms.uMarks.value < 1) uniforms.uMarks.value = Math.min(1, uniforms.uMarks.value + real * 2);
-    if (this.grand && made) {
+    if (this.city && made) {
+      this.prowl(this.city.heist, at, dt), this.dirty = true;
+    } else if (this.grand && made) {
       if (uniforms.uNight.value < 1 && uniforms.uTime.value > made.built) this.dusk(Math.min(1, uniforms.uNight.value + dt * 1.2));
       this.strive(this.grand.contest, at, dt), this.dirty = true;
     } else if (this.patrol && made) {
@@ -725,8 +798,8 @@ export class DungeonView {
       // (thrown back, the press waits: it is not lost)
       this.once &&= !free && !!this.behind, this.rolling = false;
       // it goes on, slower, while it strikes or gathers its strength
-      const rolls = hero.dodge < DODGE.time, own = !free || hero.dead || rolls ? 0 : SPEED * hero.pace * (hero.swing !== null ? 0.45 : hero.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed : 0, { leap } = arena;
-      const to = walk(made.grid, stroll(made.grid, at, dx * own * dt, dy * own * dt), (Math.cos(hero.way) * roll + blow.x * left + arena.pull.x + leap.x) * dt, (Math.sin(hero.way) * roll + blow.y * left + arena.pull.y + leap.y) * dt, SLIM);
+      const rolls = hero.dodge < DODGE.time, own = !free || hero.dead || rolls ? 0 : SPEED * arena.scale * hero.pace * (hero.swing !== null ? 0.45 : hero.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed * arena.scale : 0, { leap } = arena;
+      const to = walk(made.grid, stroll(made.grid, at, dx * own * dt, dy * own * dt), (Math.cos(hero.way) * roll + blow.x * left + arena.pull.x + leap.x) * dt, (Math.sin(hero.way) * roll + blow.y * left + arena.pull.y + leap.y) * dt, SLIM * arena.scale);
       const prey = { x: to.x, y: to.y, z: at.z, vx: (to.x - at.x) / dt || 0, vy: (to.y - at.y) / dt || 0 };
       at.x = to.x, at.y = to.y, blow.since += dt;
       at.z += (levelAt(made.grid, to.x, to.y) * LEVEL_Z - at.z) * (1 - Math.exp(-16 * dt));
@@ -795,8 +868,13 @@ export class DungeonView {
   private strive(c: Contest, at: { x: number; y: number; z: number } | null, dt: number): void {
     if (!at) return;
     const [dx, dy] = this.way;
-    c.step(dt, { dx, dy, held: this.striking, press: this.once, dodge: this.rolling });
+    // (3D: a tap on the water goes on a moment; the camera says where one aims)
+    const view = this.behind?.heading;
+    if (view !== undefined) this.spurt = this.once && c.button.does === "water" ? 0.7 : this.spurt - dt;
+    c.step(dt, { dx, dy, held: this.striking || (view !== undefined && this.spurt > 0), press: this.once, dodge: this.rolling, view });
     this.once = this.rolling = false;
+    const touched = this.behind && c.arena.touched();
+    if (touched) this.behind!.leads(touched);
     if (!this.calm && c.events.includes("hurt")) this.stop = STOP.hero, this.shake = SHAKE.hero;
     else if (!this.calm && c.events.includes("thing")) this.shake = SHAKE.boss;
     const { hero } = c, walks = !c.over && Math.hypot(hero.x - at.x, hero.y - at.y) > 0.3 * dt;
@@ -808,11 +886,37 @@ export class DungeonView {
     this.aimed(), this.fought(c, this.seen);
   }
 
+  /** One step in the town of « Les Mauvais Coups »; `at`: null as long as nobody came in. */
+  private prowl(c: Heist, at: { x: number; y: number; z: number } | null, dt: number): void {
+    if (!at) return;
+    const [dx, dy] = this.way, { hero } = c;
+    // (the other button, Shift or the right button of the mouse: on foot or running)
+    if (this.rolling) c.toggleRun();
+    c.step(dt, { dx, dy, press: this.once, view: this.behind?.heading });
+    // (after the step: what it tells is heard with the rest)
+    if (this.dash) c.leap(dx, dy);
+    this.once = this.rolling = this.dash = false;
+    const happens = (...e: HeistEvent[]) => !this.calm && e.some((x) => c.events.includes(x));
+    if (happens("arrest", "robbed")) this.stop = STOP.hero, this.shake = SHAKE.hero;
+    else if (happens("knock", "seen", "coup", "store", "miss")) this.shake = SHAKE.boss;
+    at.x = hero.x, at.y = hero.y, at.z = hero.z;
+    const walks = !c.over && !c.choice && hero.moves, runs = hero.running;
+    const held: Held | undefined = hero.dashing ? { name: "Roll", at: c.time * 9 % 2.999, angle: hero.look } : c.over ? { name: c.over === "won" ? "Cheer" : "Tired", at: c.time * 3 % 3 } : hero.swing > 0 ? { name: "Punch", at: (1 - hero.swing) * 2.999, angle: hero.look } : !walks && c.button.progress > 0 ? { name: "Plant", at: c.time * 3 % 3 } : undefined;
+    this.player.update(dt, walks ? Math.cos(hero.look) : 0, walks ? Math.sin(hero.look) : 0, held, hero.hidden, !runs);
+    this.player.body.visible = true, this.player.body.position.set(at.x, at.y, at.z);
+    // (lost in the crowd: pale, so that one sees it at once)
+    this.player.flash(hero.covered, COVERED);
+    this.follow(dt);
+    this.aimed(), this.prowled(c, this.seen);
+  }
+
   /** One step of a mission; `at`: null as long as nobody came in. */
   private sneak(watch: Watch, at: { x: number; y: number; z: number } | null, dt: number): void {
     const [dx, dy] = this.way, { hero } = watch;
     if (!at || !hero) return watch.update(dt, null);
     const struck = hero.struck;
+    // (behind the player, one who stands still throws where one looks)
+    if (this.behind && this.once && !dx && !dy) hero.facing = this.behind.heading;
     // (one step after the other: none is longer than usual)
     for (let n = this.fast ? FAST : 1; n > 0; n--) watch.update(dt, { dx, dy, sneaks: this.low !== this.crouched, throws: this.once }), this.once = false;
     if (watch.mood === "alarm" || watch.won || watch.dead) this.fast = false;
@@ -825,8 +929,9 @@ export class DungeonView {
     this.player.flash(hero.struck < 0.16);
     this.player.body.visible = watch.dead || hero.struck > SAFE || hero.struck < 0.2 || hero.struck * 12 % 2 < 1.3;
     this.player.body.position.set(at.x, at.y, at.z);
-    this.spied(watch);
     this.follow(dt);
+    this.aimed();
+    this.spied(watch, this.seen);
   }
 
   /** One step of a fire; `at`: null as long as nobody came in. */
@@ -835,7 +940,7 @@ export class DungeonView {
     if (!at || !hero) return blaze.update(dt, null);
     const { shocked, back } = hero, was = { x: hero.x, y: hero.y };
     this.spurt = this.once ? 0.7 : this.spurt - dt;
-    blaze.update(dt, { dx, dy, sprays: this.striking || !!this.hose || this.spurt > 0, wave: this.wave, facing: this.player.facing, aim: this.wanted(blaze) });
+    blaze.update(dt, { dx, dy, sprays: this.striking || !!this.hose || this.spurt > 0, wave: this.wave, facing: this.player.facing, aim: this.wanted(blaze), view: this.behind?.heading });
     this.once = this.rolling = this.wave = false;
     // a blast, the great wave: all holds its breath, the view shakes
     if (!this.calm && blaze.flashes.some((f) => f.kind === "blast" && f.age === 0)) this.stop = 0.16, this.shake = SHAKE.hero * 2;
@@ -895,7 +1000,12 @@ export class DungeonView {
   }
   private point = new THREE.Vector3();
   /** Where a point of the place is on the page, css px, as the camera stands. */
-  private seen = (x: number, y: number, z: number): [number, number] => (this.point.set(x, y, z).project(this.eye), [(this.point.x + 1) / 2 * innerWidth, (1 - this.point.y) / 2 * innerHeight]);
+  private seen = (x: number, y: number, z: number): [number, number] => {
+    this.point.set(x, y, z).project(this.eye);
+    // (behind the camera of a 3D game: it is thrown mirrored; told as below, on its side)
+    if (this.behind && this.point.z > 1) return [(1 - this.point.x) / 2 * innerWidth, 2 * innerHeight];
+    return [(this.point.x + 1) / 2 * innerWidth, (1 - this.point.y) / 2 * innerHeight];
+  };
 
   /** The camera as the view is now. */
   private aimed(): void {
@@ -920,7 +1030,7 @@ export class DungeonView {
       const p = this.feet().applyMatrix4(this.eye.matrixWorldInverse);
       this.uniforms.uPlayer.value.set(p.x, p.y, p.z, 1), this.uniforms.uFeet.value = this.at.z;
     }
-    this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value), this.grand?.draw(this.uniforms.uTime.value);
+    this.herd?.draw(this.uniforms.uTime.value), this.patrol?.draw(this.uniforms.uTime.value), this.brigade?.draw(this.uniforms.uTime.value), this.freight?.draw(this.uniforms.uTime.value), this.carnival?.draw(this.uniforms.uTime.value), this.grand?.draw(this.uniforms.uTime.value), this.city?.draw(this.uniforms.uTime.value);
     if (!this.effects || this.behind) this.clouds.points.visible = false;
     else if (this.made) this.clouds.draw(this.made.puffs, this.uniforms.uTime.value, this.zoom * this.renderer.getPixelRatio());
     this.render();

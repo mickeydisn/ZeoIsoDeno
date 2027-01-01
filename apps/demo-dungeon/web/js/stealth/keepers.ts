@@ -29,17 +29,17 @@ function turn(k: Keeper, to: number, dt: number, fast: number): void {
 }
 /** One step toward a place; true: it is there, or comes no nearer. */
 function go(w: Watch, k: Keeper, to: Spot, pace: number, dt: number): boolean {
-  const speed = pace * SLOW * (k.mood === "calm" ? 1 + WARY.pace * w.taken : 1);
+  const speed = pace * w.scale * SLOW * (k.mood === "calm" ? 1 + WARY.pace * w.taken : 1);
   const d = far(k, to);
   if (!k.guard || d < 0.12) return true;
   const flies = k.guard.gait === "fly";
-  const next = flies || k.rail || k.stuck < 0.15 && straight(w.grid, k, to, HALF).whole ? to : follow(w.grid, w.fieldAt(to), k.x, k.y);
+  const next = flies || k.rail || k.stuck < 0.15 && straight(w.grid, k, to, HALF * w.scale).whole ? to : follow(w.grid, w.fieldAt(to), k.x, k.y);
   if (!next) return true;
   const a = Math.atan2(next.y - k.y, next.x - k.x), off = Math.abs(between(a, k.look));
   turn(k, a, dt, k.mood === "calm" ? 3.5 : 9);
   // it turns about before it goes
   const long = Math.min(far(k, next), speed * dt * (off > 1.2 ? 0.15 : 1)), free = flies || k.rail, dx = Math.cos(a) * long, dy = Math.sin(a) * long;
-  const there = free ? { x: k.x + dx, y: k.y + dy } : walk(w.grid, k, dx, dy, HALF), done = far(k, there);
+  const there = free ? { x: k.x + dx, y: k.y + dy } : walk(w.grid, k, dx, dy, HALF * w.scale), done = far(k, there);
   k.x = there.x, k.y = there.y, k.goes = done / dt;
   k.stuck = done < speed * dt * 0.1 ? k.stuck + dt : 0;
   return k.stuck > 1.2;
@@ -60,7 +60,7 @@ export function act(w: Watch, k: Keeper, dt: number): void {
   if (k.heat >= 1 && prey && !["chase", "rest"].includes(k.mood)) {
     w.alarms += w.keepers.some((o) => o.mood === "chase") ? 0 : 1;
     w.set(k, "chase"), k.asleep = false, k.spot = { x: prey.x, y: prey.y }, w.say(k, "❗");
-    for (const o of w.keepers) if (o !== k && o.guard && far(o, k) < CALL && o.mood === "calm") w.wonder(o, prey);
+    for (const o of w.keepers) if (o !== k && o.guard && far(o, k) < CALL * w.scale && o.mood === "calm") w.wonder(o, prey);
   } else if (k.lost === 0 && k.heat > DOUBT && prey && !["chase", "rest"].includes(k.mood)) w.wonder(k, prey);
 
   if (k.mood === "calm" || k.mood === "curious") {
@@ -105,7 +105,7 @@ export function act(w: Watch, k: Keeper, dt: number): void {
       }
       if (k.guard.gait === "fly") k.lift += ((far(k, prey) < 2.2 ? 0.25 : WING) - k.lift) * Math.min(1, dt * 4);
       if (go(w, k, k.spot, run, dt) && k.lost >= LOSES || k.lost > 6) w.set(k, "search"), k.ahead = k.look, w.say(k, "❓");
-      if (far(k, prey) < GRAB && k.lift < 0.8 && Math.abs(k.z - w.ground(prey.x, prey.y)) < 0.7) w.catches(k, prey);
+      if (far(k, prey) < GRAB * w.scale && k.lift < 0.8 && Math.abs(k.z - w.ground(prey.x, prey.y)) < 0.7) w.catches(k, prey);
       return;
     case "search":
       glance(k, dt, 1.6);
@@ -125,7 +125,7 @@ function deed(w: Watch, k: Keeper): void {
     for (const o of free.sort((a, b) => far(a, k) - far(b, k)).slice(0, DEEDS.called)) w.wonder(o, hero);
   } else if (deed === "light") hero.marked = DEEDS.marked, w.say(k, "💡");
   else {
-    const c = Math.cos(k.look), s = Math.sin(k.look), speed = deed === "net" ? 6.5 : 7.5;
+    const c = Math.cos(k.look), s = Math.sin(k.look), speed = (deed === "net" ? 6.5 : 7.5) * w.scale;
     w.darts.push({ x: k.x + c * 0.8, y: k.y + s * 0.8, h: k.z + 0.9, vx: c * speed, vy: s * speed, age: 0, net: deed === "net" });
   }
 }

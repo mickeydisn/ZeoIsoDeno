@@ -8,14 +8,14 @@ import { drawings, growQuarter, type Kits, quarterStage } from "./stage.ts";
 import { send } from "../shared/reply.ts";
 
 
-self.onmessage = async ({ data: { seed, size, relief, kits, ...w } }: MessageEvent<Wanted & { kits: string }>) => {
+self.onmessage = async ({ data: { seed, size, relief, kits, whole, ...w } }: MessageEvent<Wanted & { kits: string }>) => {
   try {
     const id = w.id as QuarterId, got = await fetch(kits);
     if (!got.ok) throw new Error(`les dessins du quartier manquent (${got.status})`);
     const draw = drawings(id, await got.json() as Kits), wanted = STEPS.fire[size];
     let stood: Stood | undefined, step = 0;
     for (const grown of growQuarter(id, seed, size, relief)) {
-      const made = packQuarter(id, quarterStage(id, seed, grown, draw), seed, size, stood);
+      const made = packQuarter(id, quarterStage(id, seed, grown, draw), seed, size, stood, whole);
       stood = made.stood;
       send({ ...made.packed, grows: { step: step++, wanted } });
     }

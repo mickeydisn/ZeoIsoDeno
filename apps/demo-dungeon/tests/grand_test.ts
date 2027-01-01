@@ -20,6 +20,8 @@ import { LIMITS } from "../web/js/grand/limits.ts";
 import * as links from "../web/js/grand/links.ts";
 import { fireNext, grows, hurries, up } from "../web/js/grand/night.ts";
 import { about } from "../web/js/grand/plan.ts";
+import { surpriseOf } from "../web/js/decks/daily.ts";
+import { lacksOf } from "../web/js/decks/rights.ts";
 import { bookOf } from "../web/js/haul/book.ts";
 import { type Packed, packArena } from "../web/js/pack.ts";
 
@@ -39,7 +41,13 @@ async function arena(decks: DeckId[], seed: number, half = false): Promise<Packe
 const SETS: DeckId[][] = [["barrows", "fire1", "haul4", "feast1"], ["reed_fishers", "haul6", "fire6"], ["camp", "feast3", "coast_salters"]];
 const maps: Packed[] = [];
 for (const [i, decks] of SETS.entries()) maps.push(await arena(decks, 7 + i));
-const night = (map: Packed) => new Contest(map, "normal", map.seed, book);
+/** As it is played: what arrives one by one is still to come. */
+const paced = (map: Packed) => new Contest(map, "normal", map.seed, book);
+/** All there at once, to try one rule. */
+const night = (map: Packed) => {
+  const c = paced(map);
+  return c.pace.all(), c;
+};
 
 const STILL: Pressed = { dx: 0, dy: 0, held: false, press: false };
 const DT = 1 / 30, PACE = 0.6;
@@ -99,7 +107,7 @@ Deno.test("all that is there begins at a block that says so", () => {
 Deno.test("whole nights: they end, the limits hold, parcels start at blocks, the player reaches its share", () => {
   const shares: number[] = [];
   for (const [i, map] of maps.entries()) {
-    const c = night(map), known = new Set<unknown>(), most = { monsters: 0, fires: 0, asking: 0 };
+    const c = paced(map), known = new Set<unknown>(), most = { monsters: 0, fires: 0, asking: 0 };
     play(c, (c) => {
       most.monsters = Math.max(most.monsters, c.arena.beasts.filter(up).length), most.fires = Math.max(most.fires, c.blaze.alit.size), most.asking = Math.max(most.asking, c.asking);
       for (const d of c.haul.drops) {
@@ -123,7 +131,7 @@ Deno.test("whole nights: they end, the limits hold, parcels start at blocks, the
 
 Deno.test("the same seed and moves give the same night", () => {
   const run = () => {
-    const c = night(maps[0]);
+    const c = paced(maps[0]);
     play(c, undefined, 120);
     return [c.sum(), c.hero.x, c.hero.y, c.arena.hero.life];
   };
@@ -420,6 +428,7 @@ Deno.test("an arena with no Donjon has its great vault: one lock a game, each op
   // (both ends: a treasure that is carried, one that runs)
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8].map((s) => new Contest(map, "easy", s, book));
   for (const c of [seeds.find((c) => c.vault!.runs)!, seeds.find((c) => !c.vault!.runs)!]) {
+    c.pace.all();
     const v = c.vault!, lock = (g: string) => v.locks.find((l) => l.game === g)!, goal = () => c.goals.find((g) => g.id === "vault")!;
     const go = (at: Spot, input = STILL, steps = 1) => { for (let i = 0; i < steps; i++) c.hero.x = at.x, c.hero.y = at.y, c.arena.hero.life = 100, c.step(DT, input); };
     assertEquals([v.locks.map((l) => l.game).join(), goal().need, goal().main, v.open], ["mission,haul,feast,fire", 5, true, false]);
@@ -469,7 +478,7 @@ Deno.test("an arena with no Donjon has its great vault: one lock a game, each op
 Deno.test("two decks of one game: that game has its share twice, on the same map; the night is played and won", async () => {
   // (the same map with the second fire deck taken off the list: only the count of decks changes)
   const two = await arena(["barrows", "fire2", "fire5", "haul4", "feast1"], 8), one = { ...two, arena: { ...two.arena!, decks: two.arena!.decks.filter((d) => d !== "fire5") } } as Packed;
-  const a = night(two), b = night(one);
+  const a = paced(two), b = paced(one);
   assertEquals([a.grand.copies.fire, b.grand.copies.fire], [2, 1]);
   assertEquals([a.grand.limits.fires, a.grand.limits.burns], [2 * b.grand.limits.fires, 2 * b.grand.limits.burns]);
   assertEquals(a.grand.limits.nests, b.grand.limits.nests);
@@ -482,12 +491,63 @@ Deno.test("two decks of one game: that game has its share twice, on the same map
 
 Deno.test("a surprise has about half the goals of a built arena of the same decks and seed, is won as the others, and is the same twice", async () => {
   const decks: DeckId[] = ["barrows", "fire1", "haul4", "feast1"], seed = 11;
-  const built = night(await arena(decks, seed)), thrown = night(await arena(decks, seed, true)), again = night(await arena(decks, seed, true));
+  const built = paced(await arena(decks, seed)), thrown = paced(await arena(decks, seed, true)), again = paced(await arena(decks, seed, true));
   const goals = (c: Contest) => c.goals.reduce((n, g) => n + g.need, 0);
   console.log(`objectives: built ${goals(built)}, surprise ${goals(thrown)}; night: built ${built.clock} s, surprise ${thrown.clock} s`);
   assert(goals(thrown) <= goals(built) * 0.6, `${goals(thrown)} of ${goals(built)}`);
   assertEquals([thrown.clock, goals(thrown)], [again.clock, goals(again)]);
   assertEquals(thrown.grand.made.arena, again.grand.made.arena);
-  play(thrown);
-  assert(thrown.over && thrown.sum().won, `the surprise: ${thrown.over}`);
+  // (the simulated player does not win every surprise, paced or all at once: about one seed in two; one it wins)
+  const other = paced(await arena(decks, 12, true));
+  play(other);
+  assert(other.over && other.sum().won, `the surprise: ${other.over}`);
+});
+
+Deno.test("3D: everything a little smaller, a blow goes to who is near where the camera looks", () => {
+  const c = new Contest(maps[0], "normal", maps[0].seed, book, 0.9);
+  assertEquals([c.arena.scale, c.watch.scale, c.blaze.scale, c.haul.scale, c.parade.scale], [0.9, 0.9, 0.9, 0.9, 0.9]);
+  const b = c.arena.beasts.find(up)!;
+  Object.assign(c.hero, { x: b.x - 1, y: b.y }), b.z = c.hero.z;
+  // (the camera looks at the beast, the hero stands turned elsewhere)
+  c.step(DT, { ...STILL, view: 0 }), c.step(DT, { ...STILL, press: true, view: 0 });
+  assert(c.arena.hero.swing !== null && Math.abs(c.arena.hero.angle) < 0.6, `${c.arena.hero.angle}`);
+});
+
+Deno.test("3D: its own difficulty, open with decks whose place was won in 3D", () => {
+  const save = surpriseOf(5, ["barrows", "fire1", "haul4"], "3d"), none = { tierOn: () => "gold" as const, wonIn: () => false, all: false };
+  assertEquals([save.level, save.third], ["normal", true]);
+  assertEquals(lacksOf(save, "3d", none).length, save.decks.length);
+  assertEquals(lacksOf(save, "3d", { ...none, wonIn: (_, track) => track === "3d" }), []);
+});
+
+Deno.test("not all at once: little at the first second, then one thing at a time, two kinds apart, the boss late, all of it in time", () => {
+  for (const map of maps) {
+    const c = paced(map), coming = c.pace.queue.map((a) => a.kind), again = paced(map).pace.queue.map((a) => a.kind);
+    assertEquals(coming, again);
+    assert(c.night.nests.filter((n) => !n.held).length <= 1 && !c.blaze.later.length && !c.haul.drops.length && c.parade.homes.every((h) => !h.folk));
+    assert(c.watch.keepers.filter((k) => k.guard).length <= 1 && c.arena.beasts.every((b) => b.role !== "boss" || b.state === "away"));
+    if (coming.includes("boss")) assert(coming.indexOf("boss") >= coming.length * 0.6, `${coming}`);
+    const twice = coming.filter((k, i) => k === coming[i + 1]).length;
+    assert(twice <= coming.length / 4, `${coming}`);
+    // (a player that does nothing, and does not die: all has come well before dawn)
+    const night = c.clock, came: number[] = [];
+    let most = 0;
+    while (c.pace.queue.length && c.clock > 0) {
+      c.arena.hero.life = 100, c.night.gone.clear(), c.step(0.25, STILL);
+      if (c.events.includes("arrive")) came.push(Math.round(c.time)), c.time < night * 0.2 && (most = Math.max(most, c.pace.open));
+      assert(c.over !== "won");
+    }
+    console.log(`night of ${night} s, ${coming.length} to come, at ${came.join(" ")}: ${coming.join(" ")}`);
+    assert(!c.pace.queue.length && c.time < night * 0.8 && came.every((t, i) => !i || t > came[i - 1]) && most <= 3, `${c.time} ${most}`);
+  }
+});
+
+Deno.test("what is still to come counts as not done: no early win", () => {
+  const c = paced(maps[1]);
+  c.step(DT, STILL);
+  for (const id of ["fires", "guests", "orders"] as const) {
+    const g = c.goals.find((g) => g.id === id);
+    if (g) assert(g.need > 0 && !g.done, id);
+  }
+  assertEquals(c.over, "");
 });

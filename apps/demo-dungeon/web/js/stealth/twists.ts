@@ -124,12 +124,12 @@ export function twist(w: Watch, dt: number): void {
   if (!active(w)) return;
   if (id === "wind") {
     for (const k of w.keepers.filter(free)) {
-      if (t.told.has(k) || far(k, hero) > WIND.reach || Math.abs(between(Math.atan2(k.y - hero.y, k.x - hero.x), t.way)) > WIND.open) continue;
+      if (t.told.has(k) || far(k, hero) > WIND.reach * w.scale || Math.abs(between(Math.atan2(k.y - hero.y, k.x - hero.x), t.way)) > WIND.open) continue;
       t.told.add(k), w.wonder(k, hero), w.say(k, "👃");
     }
   } else if (id === "radar") {
     const r = (lasts - t.left) * RADAR.speed, d = far(hero, t.at);
     // the wave is on the player: only one who moves shows
-    if (d <= r && d > r - RADAR.speed * dt && hero.moves) for (const k of w.keepers.filter(free)) if (far(k, hero) < RADAR.calls) w.wonder(k, hero);
+    if (d <= r && d > r - RADAR.speed * dt && hero.moves) for (const k of w.keepers.filter(free)) if (far(k, hero) < RADAR.calls * w.scale) w.wonder(k, hero);
   }
 }

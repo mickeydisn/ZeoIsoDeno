@@ -10,9 +10,9 @@ import { type Shot, shotOf } from "./shots.ts";
 import { type ArenaBlock, type ArenaSave, type ArenaSize, mostOf } from "./types.ts";
 
 /** What it is asked: an arena to open, with the addresses of the kits of its decks (api/deck/<id>.json); then to change it. */
-export type ArenaAsk = { open: { save: Pick<ArenaSave, "seed" | "relief" | "decks" | "pieces" | "blocks" | "size" | "most">; from: string[]; played?: boolean } } | { add: ArenaBlock } | { undo: true } | { fill: true };
+export type ArenaAsk = { open: { save: Pick<ArenaSave, "seed" | "relief" | "decks" | "pieces" | "blocks" | "size" | "most">; from: string[]; played?: boolean; whole?: boolean } } | { add: ArenaBlock } | { undo: true } | { fill: true };
 /** What it tells: the arena as it stands, its ticks, shine and blocks; how far the block asked for stands; a picture; no room. */
-export type ArenaTold = { packed: Packed } | { needs: Need[] } | { shine: Shine } | { balance: ReturnType<typeof balanceOf> } | { blocks: ArenaBlock[] } | { far: number } | { shot: Shot; id: string } | { refused: string[] } | { book: Book };
+export type ArenaTold = { packed: Packed } | { needs: Need[] } | { shine: Shine } | { balance: ReturnType<typeof balanceOf> } | { blocks: ArenaBlock[] } | { far: number } | { built: number } | { shot: Shot; id: string } | { refused: string[] } | { book: Book };
 
 /** Faces under this are not seen from where one looks at an arena; those of a picture may be finer. */
 const TINY = 0.0015, FINE = 0.0006, SHOT = 184;
@@ -25,18 +25,22 @@ let surprise = false;
 let steps: number[] = [];
 /** It is played, not built. */
 let played = false;
+/** Played in 3D: packed seen from all sides. */
+let whole = false;
 
 function show(): void {
-  const step = was ? was.step + 1 : 0, { packed: p, stood } = packArena(arena.stage(draw, played), arena.seed, "medium", arena.decks, was?.stood);
+  const step = was ? was.step + 1 : 0, { packed: p, stood } = packArena(arena.stage(draw, played), arena.seed, "medium", arena.decks, was?.stood, whole);
   was = { stood, step };
-  tell({ needs: needsOf({ grid: p.grid, start: p.start, arena: p.arena! }) }), tell({ shine: shineOf({ grid: p.grid, arena: p.arena! }) }), tell({ balance: balanceOf({ arena: p.arena! }) }), tell({ blocks: [...arena.blocks] });
+  // (its ticks, shine and balance are only shown where one builds; a played one has its shine in what is packed)
+  if (!played) tell({ needs: needsOf({ grid: p.grid, start: p.start, arena: p.arena! }) }), tell({ shine: shineOf({ grid: p.grid, arena: p.arena! }) }), tell({ balance: balanceOf({ arena: p.arena! }) });
+  tell({ blocks: [...arena.blocks] });
   tell({ packed: { ...p, grows: { step, wanted: step } } }, [p.position.buffer, p.color.buffer, p.tile.buffer, p.index.buffer, p.grid.level.buffer, p.grid.solid.buffer]);
 }
 function thrown(size: ArenaSize | number): void {
   let s = arena.seed + ++turn * 7919;
-  fill(arena, () => (s = (s * 48271) % 2147483647) / 2147483647, draw, typeof size === "number" ? Math.min(cap, size) : goalOf(size, surprise), cap);
+  fill(arena, () => (s = (s * 48271) % 2147483647) / 2147483647, draw, typeof size === "number" ? Math.min(cap, size) : goalOf(size, surprise), cap, played ? (built) => tell({ built }) : undefined);
 }
-async function open({ save, from, played: plays }: Extract<ArenaAsk, { open: unknown }>["open"]): Promise<void> {
+async function open({ save, from, played: plays, whole: all }: Extract<ArenaAsk, { open: unknown }>["open"]): Promise<void> {
   const packs = await Promise.all(from.map(async (address) => {
     const got = await fetch(address);
     if (!got.ok) throw new Error(`les dessins manquent (${got.status})`);
@@ -45,7 +49,7 @@ async function open({ save, from, played: plays }: Extract<ArenaAsk, { open: unk
   const kits: Kits = Object.assign({}, ...packs.map((p) => p.kits));
   // (the deck of the deliveries brings the recipes of the rules)
   for (const { book } of packs) if (book) tell({ book });
-  was = undefined, turn = 0, played = !!plays, cap = mostOf(save.most), steps = [], surprise = save.size !== undefined, arena = new ArenaGrowing(save).grow(save.blocks), draw = arena.drawings(kits, TINY);
+  was = undefined, turn = 0, played = !!plays, whole = !!all, cap = mostOf(save.most), steps = [], surprise = save.size !== undefined, arena = new ArenaGrowing(save).grow(save.blocks), draw = arena.drawings(kits, TINY);
   if (save.size && !save.blocks.length) thrown(save.size);
   show();
   if (played) return;

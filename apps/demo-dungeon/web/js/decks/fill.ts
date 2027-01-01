@@ -66,11 +66,14 @@ export const moreThan = (blocks: number, surprise = false): number => {
 };
 
 /** An arena of that size (or of so many blocks), coherent and of `cap` blocks at most, over what stands already: `arena` holds it at the end. Where none is found, the nearest to it: the player ends it by hand. */
-export function fill(arena: ArenaGrowing, rng: () => number, draw: Drawings, size: ArenaSize | number = "small", cap = BLOCKS_MOST): ArenaBlock[] {
+export function fill(arena: ArenaGrowing, rng: () => number, draw: Drawings, size: ArenaSize | number = "small", cap = BLOCKS_MOST, far?: (share: number) => void): ArenaBlock[] {
   const stood = arena.blocks.length, kept = [...arena.blocks], goal = typeof size === "number" ? size : THROWN[size], had = new Set(kept.map((b) => b.target)), before = kept.filter((b) => !WAYS.includes(b.target)).length;
   const all = [...arena.dealt.values()], pick = <T>(l: readonly T[]) => l[Math.floor(rng() * l.length)];
   const about = (x: number, y: number): [number, number] => [Math.round(x + (rng() - 0.5) * 8), Math.round(y + (rng() - 0.5) * 8)];
   let best: { blocks: ArenaBlock[]; ok: number } = { blocks: [], ok: -1 };
+  // how far it stands, 0 to 1, never back
+  let said = 0;
+  const say = (share: number) => share > said && far?.(said = share);
   for (let turn = 0; turn < TURNS; turn++) {
     while (arena.blocks.length > stood) arena.undo();
     const most = Math.min(cap, goal + 6) + stood - before, many = Math.max(0, Math.min(cap, goal + Math.floor(rng() * 4) - (turn > 2 ? 3 : 0)) - before);
@@ -78,8 +81,9 @@ export function fill(arena: ArenaGrowing, rng: () => number, draw: Drawings, siz
     // each deck has its share: in turn, one of its kinds
     const own = arena.decks.map((deck) => all.filter((d) => d.deck === deck && !d.roles.includes("landmark"))).filter((l) => l.length), list = [...first, ...rest];
     for (let i = 0; list.length < many; i++) list.push(pick(own[i % own.length]).target);
-    for (const target of list.slice(0, many)) arena.add({ target, at: null });
+    for (const [i, target] of list.slice(0, many).entries()) arena.add({ target, at: null }), say(0.6 * (i + 1) / many);
     let needs: Need[] = needsOf(groundOf(arena.stage(draw), arena.decks));
+    say(0.85);
     for (let tries = 0; tries < 10 && !needs.every((n) => n.ok) && !needs.some((n) => n.over) && arena.blocks.length < most; tries++) {
       const { wants, at } = pick(needs.filter((n) => !n.ok)), able = all.filter((d) => d.does.some((e) => e.id === wants));
       arena.add({ target: pick(able.length ? able : all).target, at: at ? about(at.x, at.y) : null });

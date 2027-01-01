@@ -39,7 +39,7 @@ void main() {
 }`;
 
 /** What each of them covers: flat, at the height of its eyes, as far as walls and hills let it. */
-class Cones {
+export class Cones {
   readonly mesh: THREE.Mesh;
   private at = new Float32Array(MOST * 3);
   private tint = new Float32Array(MOST * 3);
@@ -70,7 +70,7 @@ class Cones {
       const heart = n, put = (x: number, y: number, r: number) => {
         at[n * 3] = x, at[n * 3 + 1] = y, at[n * 3 + 2] = z;
         tint[n * 3] = color.r, tint[n * 3 + 1] = color.g, tint[n * 3 + 2] = color.b;
-        look[n * 4] = r, look[n * 4 + 1] = sense.sees ? sense.near : 1, look[n * 4 + 2] = k.heat, look[n * 4 + 3] = sense.sees ? 1 : 0.8;
+        look[n * 4] = r, look[n * 4 + 1] = sense.sees ? sense.near : 1, look[n * 4 + 2] = k.heat, look[n * 4 + 3] = (k as { faint?: number }).faint ?? (sense.sees ? 1 : 0.8);
         n++;
       };
       put(k.x, k.y, 0);
@@ -112,7 +112,7 @@ export class Patrol {
     const glow = new THREE.Color();
     this.beasts = watch.keepers.flatMap((k) => {
       if (!k.guard) return [];
-      const posed = { kind: { species: k.guard.species }, role: "hunter" as const, size: 1, life: 1, clock: 0, born, struck: 9, knock: 0, pose: { name: "Idle", at: 0 }, x: k.x, y: k.y, z: k.z, heading: k.look, lift: k.lift, phase: 1, fight: 0, emoji: "", said: 0 };
+      const posed = { kind: { species: k.guard.species }, role: "hunter" as const, size: watch.scale, life: 1, clock: 0, born, struck: 9, knock: 0, pose: { name: "Idle", at: 0 }, x: k.x, y: k.y, z: k.z, heading: k.look, lift: k.lift, phase: 1, fight: 0, emoji: "", said: 0 };
       const figure = new Figure(posed, glow);
       return [{ k, posed, figure, bubble: new Bubble(posed, figure.tall) }];
     });
@@ -162,10 +162,11 @@ export class Patrol {
     }
     for (const k of w.keepers) if (!k.guard) {
       const c = Math.cos(k.look), s = Math.sin(k.look), hot = k.mood === "chase" ? this.color(RED) : k.heat > 0 ? this.color(WARM) : this.color(k.sense.color);
-      solid.add(k.x, k.y, k.z + 0.12 * up, 0.62, 0.24 * up, dark), solid.add(k.x, k.y, k.z + 0.55 * up, 0.26, 0.7 * up, wood);
-      solid.add(k.x, k.y, k.z + 1.08 * up, 0.46, 0.36 * up, dark, k.look), solid.add(k.x + c * 0.32, k.y + s * 0.32, k.z + 1.06 * up, 0.18, 0.18 * up, dark, k.look);
+      const m = w.scale, high = up * m;
+      solid.add(k.x, k.y, k.z + 0.12 * high, 0.62 * m, 0.24 * high, dark), solid.add(k.x, k.y, k.z + 0.55 * high, 0.26 * m, 0.7 * high, wood);
+      solid.add(k.x, k.y, k.z + 1.08 * high, 0.46 * m, 0.36 * high, dark, k.look), solid.add(k.x + c * 0.32 * m, k.y + s * 0.32 * m, k.z + 1.06 * high, 0.18 * m, 0.18 * high, dark, k.look);
       if (k.blind > 0 || k.asleep) continue;
-      light.add(k.x + c * 0.44, k.y + s * 0.44, k.z + 1.06 * up, 0.14, 0.14 * up, hot, k.look), light.add(k.x, k.y, k.z + 1.32 * up, 0.16, 0.12 * up, hot, k.look);
+      light.add(k.x + c * 0.44 * m, k.y + s * 0.44 * m, k.z + 1.06 * high, 0.14 * m, 0.14 * high, hot, k.look), light.add(k.x, k.y, k.z + 1.32 * high, 0.16 * m, 0.12 * high, hot, k.look);
     }
     const tint = this.color(w.post.tint), own = this.color(LOOKS.mission), near = (o: { x: number; y: number }) => hero ? Math.hypot(o.x - hero.x, o.y - hero.y) : 0;
     // the nearest thing to take, then the way out: arrows and a large sign; a small one over the other things

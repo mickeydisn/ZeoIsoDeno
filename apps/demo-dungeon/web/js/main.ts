@@ -11,18 +11,24 @@ import type { Packed, Wanted } from "./pack.ts";
 import { DungeonView, type Room } from "./scene.ts";
 import { Ui } from "./ui.ts";
 import { wheels } from "./wheel.ts";
+import { Ahead, openingOf } from "./decks/ahead.ts";
 import type { ArenaAsk, ArenaTold } from "./decks/arenaWorker.ts";
 import type { ArenaSave } from "./decks/types.ts";
 import { isThrown } from "./decks/daily.ts";
 import type { Level } from "./beasts/hero.ts";
+import { Heist } from "./city/heist.ts";
 import { Contest } from "./grand/contest.ts";
+import type { Track } from "./meta/progress.ts";
+import { THIRD_SCALE } from "./shared/third.ts";
 import type { Book } from "./haul/book.ts";
+import { playSide } from "./others/play.ts";
+import type { SideId, SideRun } from "./others/types.ts";
 
 const KEY = "demo-dungeon:choice", CONFIG = "demo-dungeon:config";
 
 function saved(): Choice {
   const s = readLocal(KEY);
-  return { size: SIZES.find((z) => z.id === s.size)?.id ?? "small", relief: RELIEFS.find((r) => r.id === s.relief)?.id ?? "rough", level: LEVEL_IDS.find((l) => l === s.level) ?? "normal", time: TIMES.find((t) => t.id === s.time)?.id ?? "night" };
+  return { size: SIZES.find((z) => z.id === s.size)?.id ?? "small", relief: RELIEFS.find((r) => r.id === s.relief)?.id ?? "rough", level: LEVEL_IDS.find((l) => l === s.level) ?? "normal", time: TIMES.find((t) => t.id === s.time)?.id ?? "night", ...(s.third === true && { third: true as const }) };
 }
 const config = (more: Record<string, unknown>) => writeLocal(CONFIG, { ...readLocal(CONFIG), ...more });
 
@@ -54,22 +60,42 @@ const MAKERS = {
   arena: () => new Worker(new URL("./decks/arenaWorker.ts", import.meta.url), { type: "module" }),
 };
 
+/** The threads of the games apart (others/), named here for the same reason. */
+const SIDE_MAKERS: Record<SideId, () => Worker> = {
+  horde: () => new Worker(new URL("./horde/hordeWorker.ts", import.meta.url), { type: "module" }),
+  metro: () => new Worker(new URL("./metro/metroWorker.ts", import.meta.url), { type: "module" }),
+};
+/** The game apart that is played: the picture of the others stands still meanwhile. */
+let apart: SideRun | null = null;
+function side(id: SideId, track: Track, arena?: ArenaSave): void {
+  stop(), ahead.drop(), view.show(null), view.runs(false);
+  apart = playSide(id, {
+    track, arena, definition: definitionOf(readLocal(CONFIG).definition ?? "extra"), effects: view.effects, fine: view.fine, sound: noise.on,
+    tell: (e) => noise.tell(e), worker: SIDE_MAKERS[id],
+    leave: () => (apart?.close(), apart = null, view.runs(true), ui.together()),
+  });
+}
+
 /** What the button and the card take before one goes in: the bottom of a window that stands, the right of one that lies (styles/lying.css). */
 const before = (): Room => innerWidth > innerHeight ? { top: 24, bottom: 24, right: Math.min(400, innerWidth * 0.46) } : { top: 90, bottom: Math.min(360, innerHeight * 0.45), right: 0 };
 /** Ms from « Finir » to the photograph: the evening, the first fireworks. */
 const FEAST = 3300, PHOTO = 320;
 
-/** A thread that grows an arena: asked to open it, with the decks it is drawn with. */
-function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: string) => void, played = false): void {
+const ahead = new Ahead(MAKERS.arena);
+const kitsAt = (id: string) => new URL(`api/deck/${id}.json`, document.baseURI).href;
+/** A thread that grows an arena: asked to open it, with the decks it is drawn with; the one grown ahead if it is that very one. */
+function grower(save: ArenaSave, told: (t: ArenaTold) => void, failed: (why: string) => void, played = false, whole = false): void {
+  const open = openingOf(save, kitsAt, played, whole), had = ahead.take(open);
+  const hears = (t: ArenaTold) => "built" in t ? ui.growth(t.built) : told(t);
+  if (had) return maker = had.own, had.listen(hears, failed), void 0;
   const own = maker = MAKERS.arena();
-  const from = save.decks.map((id) => new URL(`api/deck/${id}.json`, document.baseURI).href);
   own.onerror = (e) => (console.error(e), failed(e.message));
-  own.onmessage = ({ data }: MessageEvent<ArenaTold>) => told(data);
-  own.postMessage({ open: { save: { seed: save.seed, relief: save.relief, decks: save.decks, pieces: save.pieces, blocks: save.blocks, size: save.size, most: save.most }, from, played } } satisfies ArenaAsk);
+  own.onmessage = ({ data }: MessageEvent<ArenaTold>) => hears(data);
+  own.postMessage({ open } satisfies ArenaAsk);
 }
 /** The arena being built is opened. */
 function arena(save: ArenaSave): void {
-  stop();
+  stop(), ahead.drop();
   view.show(null);
   view.night = false, view.room = () => ui.arena?.room ?? before();
   grower(save, (data) => {
@@ -77,10 +103,32 @@ function arena(save: ArenaSave): void {
     ui.arena?.told(data);
   }, (why) => ui.arena?.failed(why));
 }
-/** The arena that is played: grown once, then its thread is stopped; each night starts from the same ground. */
-function playArena(save: ArenaSave, level: Level): void {
+/** « Les Mauvais Coups » in this arena: grown as for a night, and each time played from the same ground and seed. */
+function city(save: ArenaSave, level: Level, third: boolean): void {
   stop();
   view.show(null);
+  view.third = third, view.night = false, view.room = before;
+  const failed = (why: string) => (stop(), ui.state("busy", `Rien n’a pu se construire : ${why}`));
+  grower(save, (data) => {
+    if ("blocks" in data) save.blocks = data.blocks;
+    if (!("packed" in data)) return;
+    stop();
+    save.shine = data.packed.arena!.shine;
+    const p = data.packed, make = () => new Heist(p, level, save.seed, third ? THIRD_SCALE : 1);
+    try {
+      const first = make();
+      ui.grownCity(make, first), view.then(p, level, first);
+    } catch (e) {
+      console.error(e), failed((e as Error).message);
+    }
+  }, failed, true, third);
+}
+/** The arena that is played: grown once, then its thread is stopped; each night starts from the same ground. */
+function playArena(save: ArenaSave, track: Track): void {
+  stop();
+  view.show(null);
+  const level: Level = track === "3d" ? "normal" : track, scale = track === "3d" ? THIRD_SCALE : 1;
+  view.third = track === "3d";
   // (upright, the card with the rules takes the lower half)
   view.night = true, view.room = before;
   let book: Book | undefined;
@@ -89,26 +137,26 @@ function playArena(save: ArenaSave, level: Level): void {
     if ("book" in data) book = data.book;
     // (an arena that was thrown just now: it is known from here on)
     if ("blocks" in data) save.blocks = data.blocks;
-    if ("shine" in data) save.shine = data.shine.total;
     if (!("packed" in data)) return;
     stop();
-    const p = data.packed, surprise = isThrown(save) || !!save.thrown, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() }, arena: { ...p.arena!, ...(surprise && { thrown: true as const }) } }, level, save.seed, book);
+    save.shine = data.packed.arena!.shine;
+    const p = data.packed, surprise = isThrown(save) || !!save.thrown, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() }, arena: { ...p.arena!, ...(surprise && { thrown: true as const }) } }, level, save.seed, book, scale);
     try {
       const first = make();
       ui.grown(make, first), view.then(p, level, first);
     } catch (e) {
       console.error(e), failed((e as Error).message);
     }
-  }, failed, true);
+  }, failed, true, view.third);
 }
 
 const ui: Ui = new Ui(byId("ui"), {
   create({ id, game }, pick) {
-    stop();
+    stop(), ahead.drop();
     view.show(null);
-    view.third = !!pick.behind, view.night = pick.time === "night" || game === "feast", view.room = before;
+    view.third = !!pick.third, view.night = pick.time === "night" || game === "feast", view.room = before;
     maker = MAKERS[game]();
-    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: pick.seed ?? 1 + Math.floor(Math.random() * 1e6), ...(pick.behind && { whole: true }) };
+    const wanted: Wanted = { id, size: pick.size, relief: pick.relief, seed: pick.seed ?? 1 + Math.floor(Math.random() * 1e6), ...(pick.third && { whole: true }) };
     maker.onerror = (e) => (console.error(e), stop(), ui.state("busy", `Rien n’a pu se construire : ${e.message}`));
     maker.onmessage = ({ data }: MessageEvent<Packed>) => {
       if (!data.grows || data.grows.step >= data.grows.wanted) stop();
@@ -125,6 +173,7 @@ const ui: Ui = new Ui(byId("ui"), {
   dodge: () => view.duck(),
   wave: () => (view.wave = true),
   hits: () => view.hits(),
+  dash: () => (view.dash = true),
   spin: (way, nod) => view.spin(way, nod),
   arena,
   ask: (a) => maker?.postMessage(a),
@@ -135,7 +184,11 @@ const ui: Ui = new Ui(byId("ui"), {
     wait(() => view.still, () => (view.celebrate(), setTimeout(() => maker === of && then(view.photo(PHOTO)), FEAST)));
   },
   playArena,
+  city,
+  side,
+  prepare: (save) => ahead.prepare(openingOf(save, kitsAt, true, !!save.third)),
   night: (c) => view.play(c),
+  heist: (c) => view.play(c),
   fast: () => (view.fast = !view.fast),
   define: (d) => (view.define(d.ratio, d.palette), config({ definition: d.id })),
   sound: (on) => (noise.on = on, on ? noise.wake() : noise.rest(), config({ sound: on })),
@@ -152,7 +205,7 @@ view.raised = (seen) => {
 };
 view.planted = (at) => ui.arena?.planted(at);
 view.told = (fight) => ui.fight(fight);
-view.spied = (watch) => ui.spies(watch, view.fast);
+view.spied = (watch, seen) => ui.spies(watch, view.fast, seen);
 view.burnt = (blaze) => ui.burns(blaze);
 view.hauled = (round, seen) => {
   for (const e of round.events.splice(0)) noise.tell(e);
@@ -162,7 +215,8 @@ view.marched = (parade, seen) => {
   for (const e of parade.events.splice(0)) if (e !== "feast") noise.tell(e);
   ui.marches(parade, seen);
 };
-view.fought = (c) => ui.fought(c);
+view.fought = (c, seen) => ui.fought(c, seen);
+view.prowled = (c, seen) => ui.prowled(c, seen);
 view.found = () => ui.finds();
 view.felt = (near, got) => ui.feels(near, got);
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => noise.wake(), { capture: true });
@@ -171,7 +225,7 @@ wheels(byId("ui"), (k) => view.zoomBy(k));
 // the trial script (?trial only) reads the page from here
 if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).trial = { view, ui, progress };
 /** Put away, the page does nothing: no picture, no sound. */
-const seen = (on: boolean) => (view.runs(on), on || noise.rest());
+const seen = (on: boolean) => (apart ? apart.seen(on) : view.runs(on), on || noise.rest());
 document.addEventListener("visibilitychange", () => seen(!document.hidden));
 addEventListener("pagehide", () => seen(false));
 addEventListener("pageshow", () => seen(!document.hidden));

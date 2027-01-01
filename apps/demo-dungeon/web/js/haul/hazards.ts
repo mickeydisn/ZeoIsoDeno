@@ -120,8 +120,8 @@ export class Hazards {
   }
 
   /** Whether that ground is mud (2): a puddle of the moment; a plank keeps one dry. */
-  sizeOf = (p: { phase: number }): number => PUDDLES.r * Math.max(0, Math.sin((this.round.time + p.phase) / PUDDLES.every * 2 * Math.PI));
-  dry = (at: Point): boolean => this.planks.some((p) => dist(p, at) < ON);
+  sizeOf = (p: { phase: number }): number => PUDDLES.r * this.round.scale * Math.max(0, Math.sin((this.round.time + p.phase) / PUDDLES.every * 2 * Math.PI));
+  dry = (at: Point): boolean => this.planks.some((p) => dist(p, at) < ON * this.round.scale);
   wet = (at: Point): boolean => this.puddles.some((p) => dist(p, at) < this.sizeOf(p));
 
   /** 0 to 1 while it is announced, 2 while it blows, -1 at rest. */
@@ -131,7 +131,7 @@ export class Hazards {
   }
   /** Where a patrol light is now. */
   light({ way, phase }: Hazards["patrols"][number]): Point {
-    const n = way.length - 1, u = ((this.round.time + phase) * PATROLS.speed * 2) % (2 * n), i = u < n ? u : 2 * n - u, k = Math.floor(i), a = way[k], b = way[Math.min(n, k + 1)];
+    const n = way.length - 1, u = ((this.round.time + phase) * PATROLS.speed * this.round.scale * 2) % (2 * n), i = u < n ? u : 2 * n - u, k = Math.floor(i), a = way[k], b = way[Math.min(n, k + 1)];
     return { x: a.x + (b.x - a.x) * (i - k), y: a.y + (b.y - a.y) * (i - k) };
   }
 
@@ -161,26 +161,26 @@ export class Hazards {
 
   update(dt: number): void {
     const { round: r } = this, hero = r.hero!, loaded = hero.arms.length > 0;
-    if (this.trail.length && loaded && hero.goes > 1) this.carried += dt, this.on += this.trail.some((p) => dist(p, hero) < ON) ? dt : 0;
+    if (this.trail.length && loaded && hero.goes > 1) this.carried += dt, this.on += this.trail.some((p) => dist(p, hero) < ON * r.scale) ? dt : 0;
     const next = this.hearths[this.lit];
-    if (next && dist(next, hero) < 1.8 && hero.arms.some((d) => d.warm > 0)) {
+    if (next && dist(next, hero) < 1.8 * r.scale && hero.arms.some((d) => d.warm > 0)) {
       for (const d of r.drops) if (d.warm > 0) d.warm = this.warmth;
       this.lit++, r.pops("made", next);
     }
     this.jets.forEach((j, i) => {
       const beat = Math.floor((r.time + j.phase) / JETS.every);
-      if (!loaded || this.jet(j) !== 2 || dist(j, hero) > JETS.r || this.hit.get(i) === beat) return;
+      if (!loaded || this.jet(j) !== 2 || dist(j, hero) > JETS.r * r.scale || this.hit.get(i) === beat) return;
       this.hit.set(i, beat), r.spill(hero), r.events.push("empty");
     });
     this.free -= dt;
     // (not on the doorsteps: there one is safe)
-    if (loaded && this.free <= 0 && !r.sites.some((s) => dist(s, hero) < 2) && this.patrols.some((p) => dist(this.light(p), hero) < PATROLS.r)) {
+    if (loaded && this.free <= 0 && !r.sites.some((s) => dist(s, hero) < 2 * r.scale) && this.patrols.some((p) => dist(this.light(p), hero) < PATROLS.r * r.scale)) {
       this.free = PATROLS.rest, r.takesBack();
     }
     if (this.posts.length) this.relights();
   }
   private relights(): void {
-    const { round: r } = this, hero = r.hero!, at = this.posts.find((p, i) => i >= this.relit && dist(p, hero) < 1.2) ?? null;
+    const { round: r } = this, hero = r.hero!, at = this.posts.find((p, i) => i >= this.relit && dist(p, hero) < 1.2 * r.scale) ?? null;
     if (at === this.touched) return;
     this.touched = at;
     if (!at) return;

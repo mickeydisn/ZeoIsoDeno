@@ -46,10 +46,10 @@ export function falls(c: Contest): void {
     if (b.life > 0 && b.state !== "away") {
       c.up.add(b.id);
       if (c.awake.fire && FIERY.has(b.kind.species) && b.state !== "rest" && (c.sparked.get(b.id) ?? 0) < c.time) {
-        const i = c.blaze.cells.findIndex((o) => o.lot >= 0 && o.state === "whole" && !o.foam && !o.wet && d(o, b) < PASSES);
+        const i = c.blaze.cells.findIndex((o) => o.lot >= 0 && o.state === "whole" && !o.foam && !o.wet && d(o, b) < PASSES * c.scale);
         if (i >= 0) c.sparked.set(b.id, c.time + AGAIN), c.blaze.hearth(i), c.links.add(2);
       }
-      if (c.awake.fire && c.blaze.cells.some((o) => o.state === "fire" && d(o, b) < IN)) c.alight.set(b.id, c.time + BURNS);
+      if (c.awake.fire && c.blaze.cells.some((o) => o.state === "fire" && d(o, b) < IN * c.scale)) c.alight.set(b.id, c.time + BURNS);
     } else if (had) {
       c.up.delete(b.id);
       let near = -1;
@@ -68,8 +68,8 @@ export function fight(c: Contest, dt: number): void {
     if (!k.guard) continue;
     for (const b of c.arena.beasts) {
       const far = d(k, b);
-      if (!there(b) || far > 4) continue;
-      if (far > MEETS) {
+      if (!there(b) || far > 4 * c.scale) continue;
+      if (far > MEETS * c.scale) {
         if (k.mood === "calm") c.watch.wonder(k, b);
         continue;
       }
@@ -87,13 +87,13 @@ export function line(c: Contest, dt: number): void {
   for (const b of c.arena.beasts) {
     if (!there(b)) continue;
     if (b.role === "hunter") {
-      const f = parade.line.length >= 3 ? parade.line.find((f) => d(f, b) < SCARES) : undefined;
+      const f = parade.line.length >= 3 ? parade.line.find((f) => d(f, b) < SCARES * c.scale) : undefined;
       if (!f) continue;
       const far = d(f, b) || 1;
       c.arena.go(b, { x: b.x + (b.x - f.x) / far * 3, y: b.y + (b.y - f.y) / far * 3 }, 6, dt);
       b.cool = Math.max(b.cool, 1), c.links.add(4);
     } else if (b.role !== "caster") {
-      const i = parade.line.findIndex((f) => f.since > 0.5 && d(f, b) < CUTS);
+      const i = parade.line.findIndex((f) => f.since > 0.5 && d(f, b) < CUTS * c.scale);
       if (i < 0) continue;
       parade.cut(i, "grump"), parade.news.big = "Le monstre coupe la file !", c.links.add(4);
     }

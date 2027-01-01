@@ -72,7 +72,7 @@ export class Building {
 
   told(t: ArenaTold): void {
     // (the recipes are for the night)
-    if ("book" in t) return;
+    if ("book" in t || "built" in t) return;
     if ("needs" in t) this.state.needs = t.needs;
     else if ("shine" in t) this.save.shine = t.shine.total, this.factor = t.shine.factor;
     else if ("balance" in t) return;

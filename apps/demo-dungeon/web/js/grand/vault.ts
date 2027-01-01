@@ -104,7 +104,7 @@ function unlocks(c: Contest, v: Vault, lock: Lock, at: Spot = v): void {
 }
 /** One picks it up by walking on it. */
 function picks(c: Contest, t: Thing, dt: number): boolean {
-  if (!t.at || (t.since += dt) < FELL || d(t.at, c.hero) > PICKS) return false;
+  if (!t.at || (t.since += dt) < FELL || d(t.at, c.hero) > PICKS * c.scale) return false;
   t.at = null, t.held = true, c.events.push("prize");
   return true;
 }
@@ -113,13 +113,13 @@ const TURNS: Partial<Record<ActionId, (c: Contest, v: Vault, lock: Lock, dt: num
   mission(c, v, lock, dt) {
     const { keeper: k, key } = v;
     if (k) {
-      const can = d(k, c.hero) < SNATCH && k.mood !== "chase" && k.mood !== "rest";
+      const can = d(k, c.hero) < SNATCH * c.scale && k.mood !== "chase" && k.mood !== "rest";
       lock.share = can ? Math.min(0.5, lock.share + dt / SNATCHES / 2) : 0;
       if (lock.share >= 0.5) v.keeper = null, key.held = true, c.events.push("prize"), c.watch.say(k, "❗");
       return;
     }
     picks(c, key, dt);
-    if (key.held && d(c.hero, v) < BY) key.held = false, unlocks(c, v, lock);
+    if (key.held && d(c.hero, v) < BY * c.scale) key.held = false, unlocks(c, v, lock);
   },
   /** The first order that is done is paid with a lever. */
   haul(c, v, lock, dt) {
@@ -130,16 +130,16 @@ const TURNS: Partial<Record<ActionId, (c: Contest, v: Vault, lock: Lock, dt: num
       return;
     }
     picks(c, lever, dt);
-    if (lever.held && d(c.hero, v) < BY) lever.held = false, unlocks(c, v, lock);
+    if (lever.held && d(c.hero, v) < BY * c.scale) lever.held = false, unlocks(c, v, lock);
   },
   /** The guests at the square tell the password: three slabs, one after the other. */
   feast(c, v, lock) {
-    const left = [...c.parade.homes, ...c.parade.nooks].reduce((n, h) => n + h.folk, 0) + c.parade.folk.filter((f) => f.state !== "dances").length;
+    const left = [...c.parade.homes, ...c.parade.nooks].reduce((n, h) => n + h.folk, 0) + [...c.night.later.values()].reduce((n, f) => n + f, 0) + c.parade.folk.filter((f) => f.state !== "dances").length;
     if (!v.told) {
       if (c.parade.guests < v.asks && left) return void (lock.share = c.parade.guests / v.asks / 2);
       v.told = true, lock.share = 0.5, c.events.push("told");
     }
-    const on = v.slabs.findIndex((s) => d(s, c.hero) < STEPS);
+    const on = v.slabs.findIndex((s) => d(s, c.hero) < STEPS * c.scale);
     if (on === v.step) v.step++, c.events.push("slab");
     // (the last one done may be stood on; any other one: all over again)
     else if (on >= 0 && on !== v.step - 1) v.step = 0;
@@ -158,13 +158,13 @@ const TURNS: Partial<Record<ActionId, (c: Contest, v: Vault, lock: Lock, dt: num
 function flees(c: Contest, v: Vault, dt: number): void {
   const at = v.treasure.at!, { grid } = c.grand.made, r = running.get(v) ?? running.set(v, { field: null, left: 0, rest: 0, went: 0 }).get(v)!;
   v.treasure.since += dt;
-  if (d(at, c.hero) < PICKS && v.treasure.since > FELL) {
+  if (d(at, c.hero) < PICKS * c.scale && v.treasure.since > FELL) {
     v.treasure.since = 0, r.field = null, r.rest = 0, c.events.push("prize");
     if (++v.caught >= RUNS.catches) return void (v.treasure.at = null, v.treasure.held = true);
   }
   if ((r.rest -= dt) > 0) return;
   if (!r.field) {
-    if (d(at, c.hero) > RUNS.sees) return;
+    if (d(at, c.hero) > RUNS.sees * c.scale) return;
     // (a door that is far from the hero, not on its side)
     const way = (p: Spot) => d(p, c.hero) - 0.6 * d(p, at) + 4 * Math.sign((p.x - at.x) * (at.x - c.hero.x) + (p.y - at.y) * (at.y - c.hero.y));
     const to = c.grand.blocks.map((b) => b.door).filter((p) => d(p, at) > 4).sort((a, b) => way(b) - way(a))[0];
@@ -173,7 +173,7 @@ function flees(c: Contest, v: Vault, dt: number): void {
   }
   const next = follow(grid, r.field, at.x, at.y);
   if (next) {
-    const far = d(next, at) || 1, go = Math.min(far, RUNS.pace * dt);
+    const far = d(next, at) || 1, go = Math.min(far, RUNS.pace * c.scale * dt);
     v.treasure.at = { x: at.x + (next.x - at.x) / far * go, y: at.y + (next.y - at.y) / far * go };
   }
   if ((r.left -= dt) <= 0 || !next) r.field = null, r.rest = RUNS.rest * (1 + RUNS.tires * r.went);
@@ -186,9 +186,9 @@ export function keeps(c: Contest, dt: number): void {
   const v = c.vault;
   if (!v || v.done) return;
   // (it is a thing one cannot walk through)
-  const near = d(v, c.hero);
-  if (near < 0.8 && near > 0.01) {
-    const to = walk(c.grand.made.grid, c.hero, (c.hero.x - v.x) / near * (0.8 - near), (c.hero.y - v.y) / near * (0.8 - near), SLIM);
+  const near = d(v, c.hero), wide = 0.8 * c.scale;
+  if (near < wide && near > 0.01) {
+    const to = walk(c.grand.made.grid, c.hero, (c.hero.x - v.x) / near * (wide - near), (c.hero.y - v.y) / near * (wide - near), SLIM * c.scale);
     c.hero.x = to.x, c.hero.y = to.y;
   }
   for (const l of v.locks) if (!l.done) TURNS[l.game]!(c, v, l, dt);
@@ -207,9 +207,9 @@ export function keeps(c: Contest, dt: number): void {
   if (!v.treasure.held) return;
   // the guards are after who has it
   const wait = (alarm.get(v) ?? 0) - dt;
-  if (c.awake.mission && wait <= 0) for (const k of c.watch.keepers) if (k.guard && k.mood !== "chase" && k.mood !== "rest" && d(k, c.hero) < HEARD) c.watch.wonder(k, c.hero), c.watch.say(k, "🚨");
+  if (c.awake.mission && wait <= 0) for (const k of c.watch.keepers) if (k.guard && k.mood !== "chase" && k.mood !== "rest" && d(k, c.hero) < HEARD * c.scale) c.watch.wonder(k, c.hero), c.watch.say(k, "🚨");
   alarm.set(v, wait <= 0 ? ALARM : wait);
-  if (d(c.hero, v.home) < HOME) ends(c, v);
+  if (d(c.hero, v.home) < HOME * c.scale) ends(c, v);
 }
 
 /** Whose colour it has. */

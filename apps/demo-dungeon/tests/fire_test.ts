@@ -256,3 +256,18 @@ Deno.test("points: more for flames in a row, for a house once, for each person, 
   assertEquals(b.score, POINTS.flame + POINTS.house + b.bonus!.quarter + b.bonus!.lives);
   assertEquals([timesOf(1), timesOf(4), timesOf(99)], [1, 2, TIMES]);
 });
+
+Deno.test("seen from behind the jet goes where one looks, onto a flame a little aside, never by walking to one", () => {
+  const p = quarter(QUARTER_IDS[0]), b = new Blaze(p, "normal", { scale: 0.9 });
+  b.enter();
+  assertEquals(b.reach, new Blaze(p, "normal").reach * 0.9);
+  const c = b.cells.find((c) => c.lot >= 0 && c.is.does !== "shock")!;
+  only(b, [c]);
+  const way = beside(b, c), { x, y } = b.hero!;
+  run(b, 0.2, { sprays: true, view: way + 0.3 });
+  assertEquals(b.cells[b.hero!.on], c);
+  only(b, [c]);
+  run(b, 0.5, { sprays: true, view: way + Math.PI });
+  assertEquals([b.hero!.on, b.hero!.x, b.hero!.y], [-1, x, y]);
+  assert(Math.abs(Math.cos(b.hero!.look - way) + 1) < 0.01, "it looks away from the fire");
+});

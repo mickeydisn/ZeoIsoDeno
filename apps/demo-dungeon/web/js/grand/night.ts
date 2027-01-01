@@ -8,6 +8,7 @@ import { walk } from "../walk.ts";
 import type { Contest } from "./contest.ts";
 import { gains } from "./gifts.ts";
 import type { Block, Spot } from "./ground.ts";
+import { type Arrival, beaten, PACE } from "./pace.ts";
 import { about, type Nest } from "./plan.ts";
 
 /** Seconds: before fallen monsters come again, one stands to cleanse a nest, a workshop works, before its sparks. */
@@ -21,12 +22,14 @@ const BURNT = 0.6;
 /** What an order pays more that was kept warm, brought by the good way, or in the order worth gold. */
 const FINE = 1.5;
 const GOODS = ["wood", "stone", "grain", "cloth"];
-export interface NestNow { at: Nest; beasts: Beast[]; cleansed: boolean; gone: boolean; still: number; wait: number; came: number }
+export interface NestNow { at: Nest; beasts: Beast[]; cleansed: boolean; gone: boolean; still: number; wait: number; came: number; /** Not arrived yet (pace.ts). */ held: boolean }
 export interface Order {
   maker: Block;
   from: Block[];
   /** In: its goods go to the workshop; works; out: what it made goes to a store. */
-  stage: "in" | "works" | "out" | "done" | "gone";
+  stage: "later" | "in" | "works" | "out" | "done" | "gone";
+  /** Its parcels, once it arrives. */
+  loads: { id: string; n: number; from: Site }[];
   wait: number;
   out: { item: string; to: Site[] };
   /** Its parcels were kept warm, or taken in the order worth gold: it pays more. */
@@ -34,7 +37,8 @@ export interface Order {
   /** What is made. */
   says: string;
 }
-export interface Fire { block: Block; when: number; state: "later" | "on" | "out" | "burnt"; since: number }
+/** `when`: Infinity while it has not arrived; `laid`: its hour by the plan. */
+export interface Fire { block: Block; when: number; laid?: number; state: "later" | "on" | "out" | "burnt"; since: number }
 export interface Night {
   nests: NestNow[];
   orders: Order[];
@@ -45,6 +49,8 @@ export interface Night {
   timed: Set<number>;
   /** The homes whose people hide, by their place in `parade.homes`. */
   hid: Set<number>;
+  /** The homes whose people have not come yet (pace.ts): how many, by their place in `parade.homes`. */
+  later: Map<number, number>;
   /** The order whose way is laid, and its stage. */
   led: string;
 }
@@ -105,35 +111,64 @@ function orders(c: Contest): Order[] {
     const needs = (recipe?.in ?? [{ id: GOODS[out.length % GOODS.length], n: 2 }]).slice(0, c.grand.limits.parcels).map((i) => ({ id: i.id, n: 1 }));
     if (needs.length < c.grand.limits.parcels) needs[0].n = c.grand.limits.parcels;
     if (haul.place.twist === "steam" && !needs.some((i) => i.id === "coal")) needs.push({ id: "coal", n: 1 });
-    const from: Block[] = [];
-    needs.forEach(({ id, n }, k) => {
-      const store = near[k % Math.min(2, near.length)];
-      parcels(c, out.length, id, store.site, maker, n), from.push(store.block);
-    });
+    const at = needs.map((_, k) => near[k % Math.min(2, near.length)]), from = at.map((s) => s.block);
+    const loads = needs.map(({ id, n }, k) => ({ id, n, from: at[k].site }));
     // (a map that has rounds: one parcel each to two stores)
     const far = near.slice(haul.place.order.includes("r") ? -2 : -1).map((s) => s.site);
-    out.push({ maker: block, from, stage: "in", wait: 0, fine: false, out: { item: made, to: far }, says: recipe?.name ?? block.name });
+    out.push({ maker: block, from, loads, stage: "later", wait: 0, fine: false, out: { item: made, to: far }, says: recipe?.name ?? block.name });
   }
   return out;
 }
 
 export function nightOf(c: Contest): Night {
   const { plan, arena, blaze, haul } = c;
-  const nests = plan.nests.map((at, i): NestNow => ({ at, beasts: arena.beasts.filter((b) => b.group === i + 1), cleansed: false, gone: false, still: 0, wait: 0, came: 0 }));
-  const night: Night = { nests, orders: [], fires: [], gone: new Set(), timed: new Set(), hid: new Set(), led: "" };
-  for (const n of nests) calls(c, n);
-  const boss = arena.beasts.find((b) => b.role === "boss");
-  if (boss) arena.call(boss, plan.boss!), boss.state = "rest";
+  const nests = plan.nests.map((at, i): NestNow => ({ at, beasts: arena.beasts.filter((b) => b.group === i + 1), cleansed: false, gone: false, still: 0, wait: 0, came: 0, held: true }));
+  const night: Night = { nests, orders: [], fires: [], gone: new Set(), timed: new Set(), hid: new Set(), later: new Map(), led: "" };
   // the water of the quarter is that of its blocks
   blaze.wells.splice(0, blaze.wells.length, ...plan.water.map((w) => ({ x: w.x, y: w.y, z: c.ground(w.x, w.y) })));
-  blaze.later = plan.fires.toSorted((a, b) => a.when - b.when).flatMap((f) => {
-    const own = blaze.cells.findIndex((o) => o.lot === f.block.lot && o.stuff !== "fuel");
-    if (own < 0) return [];
-    night.fires.push({ block: f.block, when: f.when, state: "later", since: 0 });
-    return [{ when: f.when, at: own, told: false }];
-  });
+  blaze.later = [];
+  for (const f of plan.fires.toSorted((a, b) => a.when - b.when)) if (blaze.cells.some((o) => o.lot === f.block.lot && o.stuff !== "fuel")) night.fires.push({ block: f.block, when: Infinity, laid: f.when, state: "later", since: 0 });
   if (c.awake.haul) night.orders = orders(c), haul.events.length = 0;
   return night;
+}
+
+/** What may arrive one by one (pace.ts), each held back until then. The guards are held by the pace itself. */
+export function arrives(c: Contest): Arrival[] {
+  const { night, parade, blaze, haul, arena, plan } = c, out: Arrival[] = [];
+  for (const n of night.nests) out.push({ kind: "nest", done: () => beaten(n), open: () => n.gone ? null : (n.held = false, calls(c, n), n.at) });
+  const boss = arena.beasts.find((b) => b.role === "boss");
+  if (boss) out.push({ kind: "boss", done: () => boss.life <= 0, open: () => (arena.call(boss, plan.boss!), boss.state = "rest", plan.boss!) });
+  if (c.awake.feast) parade.homes.forEach((door, i) => {
+    if (!door.folk) return;
+    night.later.set(i, door.folk), door.folk = 0;
+    out.push({
+      kind: "home", done: () => !door.folk,
+      open: () => {
+        const folk = night.later.get(i);
+        if (!folk) return null;
+        return night.later.delete(i), door.folk = folk, door;
+      },
+    });
+  });
+  night.orders.forEach((o, tag) => out.push({
+    kind: "order", done: () => o.stage === "done" || o.stage === "gone",
+    open: () => {
+      if (o.stage !== "later") return null;
+      o.stage = "in";
+      for (const l of o.loads) parcels(c, tag, l.id, l.from, siteOf(c, o.maker)!, l.n);
+      return o.loads[0].from;
+    },
+  }));
+  for (const f of night.fires) out.push({
+    kind: "fire", done: () => f.state === "out" || f.state === "burnt",
+    open: (now) => {
+      if (f.state !== "later") return null;
+      f.when = now ? f.laid! : blaze.time + PACE.lead;
+      blaze.later.push({ when: f.when, at: blaze.cells.findIndex((o) => o.lot === f.block.lot && o.stuff !== "fuel"), told: false }), blaze.later.sort((a, b) => a.when - b.when);
+      return f.block.door;
+    },
+  });
+  return out;
 }
 
 /** A fire more, at a workshop that heats up. */
@@ -150,7 +185,7 @@ const asks = (c: Contest) => c.goals.filter((g) => g.main && !g.done);
 /** Only the fires are left: the next one is known, and shown. */
 export const fireNext = (c: Contest): Fire | undefined => {
   const open = asks(c);
-  return open.length === 1 && open[0].id === "fires" ? c.night.fires.filter((f) => f.state === "later").sort((a, b) => a.when - b.when)[0] : undefined;
+  return open.length === 1 && open[0].id === "fires" ? c.night.fires.filter((f) => f.state === "later" && f.when < Infinity).sort((a, b) => a.when - b.when)[0] : undefined;
 };
 /** The fewer goals are left, the sooner their next fire or band comes: the player never waits for something to do. */
 export function hurries(c: Contest): void {
@@ -163,7 +198,7 @@ export function hurries(c: Contest): void {
   }
   // (a nest whose last band has come waits for the hero to cleanse it)
   if (open.some((g) => g.id === "nests") && !night.nests.some((n) => n.beasts.some(up))) {
-    for (const n of night.nests) if (!n.cleansed && !n.gone && n.came < c.grand.limits.waves) n.wait = Math.min(n.wait, pause);
+    for (const n of night.nests) if (!n.held && !n.cleansed && !n.gone && n.came < c.grand.limits.waves) n.wait = Math.min(n.wait, pause);
   }
 }
 
@@ -214,14 +249,14 @@ function ruins(c: Contest): void {
     const block = c.grand.blocks[lot];
     c.arena.gifts = c.arena.gifts.filter((g) => g.lot !== lot);
     for (const n of night.nests) if (n.at.block === block && !n.cleansed) n.gone = true;
-    plan.homes.forEach((h, i) => h.block === block && (parade.homes[i].folk = 0));
+    plan.homes.forEach((h, i) => h.block === block && (parade.homes[i].folk = 0, night.later.delete(i)));
     plan.nooks.forEach((n, i) => n.block === block && (parade.nooks[i].folk = 0));
     plan.loot.forEach((p, i) => {
       if (p.block !== block || watch.loot[i].got >= 1) return;
       c.lostLoot.add(i), Object.assign(watch.loot[i], { x: -99, y: -99, got: 0 });
     });
     night.orders.forEach((o, tag) => {
-      if (o.stage === "done" || (o.maker !== block && !(o.stage === "in" && o.from.includes(block)))) return;
+      if (o.stage === "done" || (o.maker !== block && !((o.stage === "in" || o.stage === "later") && o.from.includes(block)))) return;
       o.stage = "gone", haul.drops = haul.drops.filter((p) => p.tag !== tag);
       if (haul.hero) haul.hero.arms = haul.hero.arms.filter((p) => p.tag !== tag);
       if (haul.drone?.drop?.tag === tag) haul.drone.drop = null;
@@ -271,12 +306,12 @@ function works(c: Contest, dt: number): void {
 
 function monsters(c: Contest, dt: number): void {
   for (const n of c.night.nests) {
-    if (n.cleansed || n.gone) continue;
+    if (n.held || n.cleansed || n.gone) continue;
     if (n.beasts.some(up)) {
       n.still = 0, n.wait = AGAIN;
       continue;
     }
-    n.still = d(c.hero, n.at) < BY ? n.still + dt : 0;
+    n.still = d(c.hero, n.at) < BY * c.scale ? n.still + dt : 0;
     if (n.still >= CLEANSE && n.came >= c.grand.limits.waves) n.cleansed = true, c.events.push("cleansed"), c.did("dungeon", "nest", n.at);
     else if ((n.wait -= dt) <= 0) calls(c, n);
   }
@@ -291,7 +326,7 @@ export function calms(c: Contest): void {
 
 /** A house that wakes makes noise: the monsters of the nearest nest come there. */
 export function noise(c: Contest, at: Spot): void {
-  const near = c.night.nests.filter((n) => !n.cleansed && !n.gone).sort((a, b) => d(a.at, at) - d(b.at, at))[0];
+  const near = c.night.nests.filter((n) => !n.held && !n.cleansed && !n.gone).sort((a, b) => d(a.at, at) - d(b.at, at))[0];
   if (!near || !room(c, at)) return;
   for (const b of near.beasts) if (b.life > 0 && b.state === "rest") b.home = { x: at.x, y: at.y }, b.state = "home";
   if (!near.beasts.some(up)) near.wait = Math.min(near.wait, 3);
@@ -301,7 +336,7 @@ export function noise(c: Contest, at: Spot): void {
 function frights(c: Contest): void {
   const { parade, plan, night } = c, beasts = c.arena.beasts.filter(up);
   plan.homes.forEach((home, i) => {
-    const door = parade.homes[i], near = beasts.some((b) => d(b, home) < FRIGHT), hid = night.hid.has(i);
+    const door = parade.homes[i], near = beasts.some((b) => d(b, home) < FRIGHT * c.scale), hid = night.hid.has(i);
     if (near && !hid && door.folk > 0) night.hid.add(i), parade.shelters(door, plan.shelters[i]), c.events.push("hide");
     else if (!near && hid) night.hid.delete(i), parade.shelters(door, null);
   });
@@ -310,7 +345,7 @@ function frights(c: Contest): void {
 /** What a block gives to who stands by it. */
 function gives(c: Contest, dt: number): void {
   const { plan, night, hero } = c, man = c.blaze.hero!;
-  const by = <T extends Spot & { block: Block }>(all: readonly T[]) => all.filter((a) => !night.gone.has(a.block.lot) && d(a, hero) < BY);
+  const by = <T extends Spot & { block: Block }>(all: readonly T[]) => all.filter((a) => !night.gone.has(a.block.lot) && d(a, hero) < BY * c.scale);
   // (no block gives water: the tank fills by itself, slowly)
   if (!plan.water.length) man.water = Math.min(man.holds, man.water + dt / 30);
   for (const { what, block } of by(plan.helps)) {

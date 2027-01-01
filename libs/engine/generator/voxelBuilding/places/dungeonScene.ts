@@ -197,7 +197,8 @@ function build(o: DungeonLayout, seed: number): DungeonScene & { spread: Set<str
     if (inside.has(key([x, y]))) return o.level[y * o.w + x];
     let best = Infinity, level = 0;
     for (const [a, b] of o.ground) {
-      const d = Math.hypot(a - x, b - y);
+      // (the square of the distance: as good to compare, and this runs millions of times)
+      const d = (a - x) * (a - x) + (b - y) * (b - y);
       if (d < best) best = d, level = o.level[b * o.w + a];
     }
     return level;

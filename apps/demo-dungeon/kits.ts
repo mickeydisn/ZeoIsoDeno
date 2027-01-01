@@ -6,6 +6,7 @@ import { QUARTERS } from "@iso-engine/generator/building/grow/quarters/quarters.
 import { DECKS, quarterOf, quartersOf, withHosts } from "./web/js/decks/decks.ts";
 import { isPlace } from "./web/js/decks/places.ts";
 import type { DeckId } from "./web/js/decks/types.ts";
+import { INSTRUMENTS, type Sounds } from "./web/js/metro/tones.ts";
 
 /** The kits that draw the research quarters (iso-config/asset-voxel-building-kit/research*.json), in one answer. Only read. */
 export async function researchKits(dir: string): Promise<Record<string, unknown>> {
@@ -15,6 +16,10 @@ export async function researchKits(dir: string): Promise<Record<string, unknown>
 }
 
 const read = async (path: string) => JSON.parse(await Deno.readTextFile(path));
+/** The six instruments of « Dernier métro », in one answer. Only read. */
+export async function metroSounds(dir: string): Promise<Sounds> {
+  return Object.fromEntries(await Promise.all(INSTRUMENTS.map(async (n) => [n, await read(`${dir}/${n}.json`)]))) as Sounds;
+}
 const itemIcons = (): Promise<Record<string, string>> => read(new URL("../../libs/web/itemIconsData.json", import.meta.url).pathname);
 /** The kits that draw these quarters. */
 async function kitsOf(quarters: readonly string[], dir: string, keeps: (quarter: string, layer: string) => boolean = () => true): Promise<Record<string, unknown>> {

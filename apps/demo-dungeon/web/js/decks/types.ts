@@ -75,15 +75,17 @@ export interface ArenaSave {
   most?: ArenaSize;
   /** Of a thrown one: the level it is played at; its decks were won there, or at a harder one. */
   level?: "easy" | "normal" | "hard";
+  /** Of a thrown one: it is played in 3D (then `level` is normal). */
+  third?: true;
   /** 0 to 100. */
   shine: number;
   complete: boolean;
   /** The best score of each level in « La Grande Arène ». */
-  best: Partial<Record<"easy" | "normal" | "hard", number>>;
+  best: Partial<Record<"easy" | "normal" | "hard" | "3d", number>>;
   /** Runs won and lost, and the difficulties it was won at: its badges. */
   wins?: number;
   losses?: number;
-  medals?: ("easy" | "normal" | "hard")[];
+  medals?: ("easy" | "normal" | "hard" | "3d")[];
   /** A surprise that was kept as it was: it asks for one star, as a thrown one. */
   thrown?: true;
   /** A small photograph, as an address. */

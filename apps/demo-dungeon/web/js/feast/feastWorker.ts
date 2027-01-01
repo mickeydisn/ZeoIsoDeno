@@ -8,14 +8,14 @@ import { feastDrawings, feastStage, growFeast } from "./stage.ts";
 import { send } from "../shared/reply.ts";
 
 
-self.onmessage = async ({ data: { seed, size, relief, from, ...w } }: MessageEvent<Wanted & { from: string }>) => {
+self.onmessage = async ({ data: { seed, size, relief, from, whole, ...w } }: MessageEvent<Wanted & { from: string }>) => {
   try {
     const id = w.id as FeastId, got = await fetch(from);
     if (!got.ok) throw new Error(`les dessins manquent (${got.status})`);
     const draw = feastDrawings(id, (await got.json() as { kits: Kits }).kits), wanted = STEPS.feast[size];
     let stood: Stood | undefined, step = 0;
     for (const grown of growFeast(id, seed, size, relief)) {
-      const made = packFeast(id, feastStage(id, seed, grown, draw), seed, size, stood);
+      const made = packFeast(id, feastStage(id, seed, grown, draw), seed, size, stood, whole);
       stood = made.stood;
       send({ ...made.packed, grows: { step: step++, wanted } });
     }

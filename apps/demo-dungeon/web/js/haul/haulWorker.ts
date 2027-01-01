@@ -8,14 +8,14 @@ import { growHaul, haulDrawings, haulStage } from "./stage.ts";
 import { send } from "../shared/reply.ts";
 
 
-self.onmessage = async ({ data: { seed, size, relief, from, ...w } }: MessageEvent<Wanted & { from: string }>) => {
+self.onmessage = async ({ data: { seed, size, relief, from, whole, ...w } }: MessageEvent<Wanted & { from: string }>) => {
   try {
     const id = w.id as HaulId, got = await fetch(from);
     if (!got.ok) throw new Error(`les dessins ou les recettes manquent (${got.status})`);
     const { kits, book } = await got.json() as { kits: Kits; book: Book }, draw = haulDrawings(id, kits), wanted = lastOf(id, size);
     let stood: Stood | undefined, step = 0;
     for (const grown of growHaul(id, seed, size, relief)) {
-      const made = packHaul(id, haulStage(id, seed, grown, draw), seed, size, book, stood);
+      const made = packHaul(id, haulStage(id, seed, grown, draw), seed, size, book, stood, whole);
       stood = made.stood;
       send({ ...made.packed, grows: { step: step++, wanted } });
     }

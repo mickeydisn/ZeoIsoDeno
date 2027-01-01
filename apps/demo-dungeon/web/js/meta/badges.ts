@@ -28,8 +28,12 @@ export const MANY = [1, 5, 10] as const;
 export const manyBits = (won: number): number => MANY.reduce((all, n, i) => won >= n ? all | 1 << (9 + i) : all, 0);
 /** Of a place. */
 export const EACH = 10;
+/** The badge of a win in « 3D » (progress.ts `Track`): its own track, apart from the three difficulties; only games of IN_3D have it. */
+export const THIRD = 1 << 12;
+/** The bits of the three difficulties. */
+export const LEVEL_BITS = 0b111;
 /** The bits that are shown and counted. */
-const SHOWN = 0b111110110111;
+const SHOWN = 0b1111110110111;
 
 /** The bit of the i-th choice of an axis. */
 export const bitOf = (axis: number, i: number): number => i < 0 ? 0 : 1 << (axis * 3 + i);
@@ -56,6 +60,6 @@ export function wonAt(had: StarsAt, stars: number, way: Way): number[] {
 }
 /** "Normal · Accidenté · Petit". */
 export const saysOfWay = (way: Way): string => AXES.map(({ id, all }) => all.find((o) => o.id === way[id])?.name ?? all[0].name).join(" · ");
-export const countOf = (bits: number): number => { let n = 0; for (let i = 0; i < 12; i++) n += (bits & SHOWN) >> i & 1; return n; };
+export const countOf = (bits: number): number => { let n = 0; for (let i = 0; i < 13; i++) n +=(bits & SHOWN) >> i & 1; return n; };
 /** The names of those, axis by axis; `i`: its rank among all the steps of the axis. */
 export const namesOf = (bits: number): { axis: Axis; i: number; name: string }[] => AXES.flatMap((axis, a) => axis.all.flatMap((o, k) => bits & bitAt(a, o.id) ? [{ axis, i: k + FROM[axis.id], name: o.name }] : []));

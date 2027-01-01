@@ -12,7 +12,7 @@ import { type Field, fieldTo, follow, middle, tileAt, wayLeft } from "../beasts/
 import type { Level } from "../beasts/hero.ts";
 import { doorstep, hiddenAt, topsOf } from "../doorstep.ts";
 import type { Packed } from "../pack.ts";
-import { type Grid, levelAt, stroll } from "../walk.ts";
+import { type Grid, levelAt, SLIM, stroll } from "../walk.ts";
 import type { Book, Recipe } from "./book.ts";
 import { Hazards } from "./hazards.ts";
 import { HAUL_PLACES, type HaulPlace, type Twist } from "./places.ts";
@@ -101,6 +101,8 @@ export class Round {
   readonly sites: Site[] = [];
   readonly gates: { in: Site; out: Site };
   readonly count: { goal: number };
+  /** 1, or THIRD_SCALE seen from behind: the player, the drone, the speeds, the hazards and what one reaches are that much smaller. */
+  readonly scale: number;
   tasks: Task[] = [];
   hero: { x: number; y: number; look: number; arms: Drop[]; goes: number; muddy: boolean } | null = null;
   /** The drops of now, and the workshop that works (its share done). */
@@ -139,7 +141,8 @@ export class Round {
   private tops: Map<number, number>;
 
   /** `own`: a place in place of that of the map; `bare`: no deliveries and no clock of its own, who calls shows the parcels (`shows`). */
-  constructor(readonly made: Packed, readonly level: Level, private own: { place?: HaulPlace; bare?: boolean } = {}) {
+  constructor(readonly made: Packed, readonly level: Level, private own: { place?: HaulPlace; bare?: boolean; scale?: number } = {}) {
+    this.scale = own.scale ?? 1;
     const { haul, grid, start } = made;
     if (!haul) throw new Error("no workshop there");
     this.place = own.place ?? HAUL_PLACES[haul.id], this.book = haul.book, this.grid = grid, this.count = COUNTS[made.size];
@@ -239,7 +242,7 @@ export class Round {
         beats.push({ drops: [drop(r.out[0].id, site, i === 5 ? store() : gates.out, Math.min(r.out[0].n, kind.n - 1), gold)] });
       }
       let par = 0;
-      const go = (s: Site) => (par += this.far(s, from) / (SPEED * 0.93) + 0.6, from = s);
+      const go = (s: Site) => (par += this.far(s, from) / (SPEED * this.scale * 0.93) + 0.6, from = s);
       /** All these places, the nearest one next. */
       const goAll = (all: Site[]) => { const left = [...new Set(all)]; while (left.length) go(left.splice(left.indexOf(left.reduce((a, b) => this.far(b, from) < this.far(a, from) ? b : a)), 1)[0]); };
       for (const b of beats) {
@@ -253,7 +256,7 @@ export class Round {
         if (b.breaks) go(this.sites.find((s) => s.sort === "power")!), par += 7;
         if (b.makes) go(b.makes.site), par += MAKES;
         const [d] = b.drops;
-        if (twist === "warm" && d.from.sort === "work") d.warm = (this.far(d.to, d.from) / SPEED + 1.5) * WARM;
+        if (twist === "warm" && d.from.sort === "work") d.warm = (this.far(d.to, d.from) / (SPEED * this.scale) + 1.5) * WARM;
       }
       // (more time where something is in the way)
       return { kind, beats, par: par * (SLOWS[twist] ?? 1) };
@@ -333,7 +336,7 @@ export class Round {
   can(): { act: Act; site: Site; n: number } | null {
     const { hero } = this;
     if (!hero || this.won || this.lost) return null;
-    const near = (s: Site) => Math.hypot(s.x - hero.x, s.y - hero.y) < PAD;
+    const near = (s: Site) => Math.hypot(s.x - hero.x, s.y - hero.y) < PAD * this.scale;
     // (with posts to light there is no button: one runs over them)
     if (this.broken) return !this.hazards.posts.length && near(this.broken) ? { act: "fix", site: this.broken, n: 1 } : null;
     const put = hero.arms.find((d) => near(d.to));
@@ -404,10 +407,10 @@ export class Round {
 
   private walks(hero: NonNullable<Round["hero"]>, { dx, dy }: Input, dt: number): void {
     const go = Math.min(1, Math.hypot(dx, dy)), i = tileAt(this.grid, hero.x, hero.y), { hazards } = this;
-    hero.muddy = this.place.twist === "mud" && (!this.streets.has(i) || hazards.wet(hero)) && !hazards.dry(hero) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6);
-    const own = SPEED * (this.fast > 0 ? FAST.pace : 1) * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
+    hero.muddy = this.place.twist === "mud" && (!this.streets.has(i) || hazards.wet(hero)) && !hazards.dry(hero) && !this.sites.some((s) => Math.hypot(s.x - hero.x, s.y - hero.y) < 2.6 * this.scale);
+    const own = SPEED * this.scale * (this.fast > 0 ? FAST.pace : 1) * LOAD[hero.arms.length] * (hero.muddy ? MUD : 1), was = { x: hero.x, y: hero.y };
     if (go > 0.05) {
-      const to = stroll(this.grid, hero, dx * own * dt, dy * own * dt);
+      const to = stroll(this.grid, hero, dx * own * dt, dy * own * dt, SLIM * this.scale);
       hero.x = to.x, hero.y = to.y, hero.look = Math.atan2(dy, dx);
     }
     hero.goes = Math.hypot(hero.x - was.x, hero.y - was.y) / dt;
@@ -501,7 +504,7 @@ export class Round {
   private flies(dt: number): void {
     const { drone: d } = this;
     if (!d) return;
-    const to = d.drop ? d.full ? d.drop.to : d.drop.from : this.hero!, dx = to.x + (d.drop ? 0 : 1.2) - d.x, dy = to.y - d.y, far = Math.hypot(dx, dy), go = Math.min(far, DRONE * dt);
+    const to = d.drop ? d.full ? d.drop.to : d.drop.from : this.hero!, dx = to.x + (d.drop ? 0 : 1.2) - d.x, dy = to.y - d.y, far = Math.hypot(dx, dy), go = Math.min(far, DRONE * this.scale * dt);
     if (far > 0.05) d.x += dx / far * go, d.y += dy / far * go;
     d.z += (this.ground(d.x, d.y) + 3 - d.z) * (1 - Math.exp(-3 * dt));
     if (far > 0.1 || !d.drop) return;

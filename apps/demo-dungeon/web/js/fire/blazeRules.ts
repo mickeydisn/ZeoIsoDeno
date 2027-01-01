@@ -34,6 +34,8 @@ export const WAVE = { reach: 7, takes: 0.7, needs: 18 };
 export const ROW = 2.5;
 /** Tiles about its flame the jet drowns; tiles farther than the jet one goes to a flame by oneself. */
 export const SPLASH = 1.3, STEP_IN = 2.5;
+/** Seen from behind: radians aside of where one looks within which the jet goes onto a flame. */
+export const HELPS = 0.5;
 /** Tiles about a well, a door, a switch, a gift, the gate; seconds to call people out and to throw a switch. */
 export const NEAR = { well: 1.3, door: 1.35, gift: 0.9, gate: 2.2 }, CALLS = 0.7, THROWS = 0.8;
 /** People that follow at once; the share of a house gone at which those inside are lost. */
@@ -95,6 +97,8 @@ export const timesOf = (combo: number): number => Math.min(TIMES, 1 + Math.floor
 /** Points that fly up from where they were won. */
 export interface Pop { points: number; x: number; y: number; z: number; age: number; big: boolean }
 export interface Input { dx: number; dy: number; sprays: boolean; facing: number;
+  /** Seen from behind: the way the camera looks, radians on the ground. The jet goes there; `aim` and the walk to a flame are not used. */
+  view?: number;
   /** The great wave, once it is ready. */
   wave?: boolean;
   /** Where the pointer asks for water; `to`: the flame it holds, one goes there when it is too far. */

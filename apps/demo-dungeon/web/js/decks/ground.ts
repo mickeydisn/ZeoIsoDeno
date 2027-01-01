@@ -15,7 +15,7 @@ import { drawnApart } from "../fire/widen.ts";
 import { type Drawings, drawingsOf, inOrder, type Kits, laySite, LIGHT } from "../fire/stage.ts";
 import { gate, type House, housesOf, spots } from "../haul/stage.ts";
 import type { OutpostStage } from "../outpost.ts";
-import { DECKS, quarterOf, quartersOf, withHosts } from "./decks.ts";
+import { DECK_IDS, DECKS, quarterOf, quartersOf, withHosts } from "./decks.ts";
 import { together } from "./effects.ts";
 import { familyAt, isPlace, placeDrawings } from "./places.ts";
 import { type ActionId, type ArenaBlock, type ArenaSave, type DeckId, type Effect, type Role, WAYS } from "./types.ts";
@@ -53,6 +53,11 @@ type Unit = Parameters<typeof researchGrow>[1]["units"][number];
 const ONE = { bias: "reach", targetFirst: true, steps: 1 } as const, WIDE: Unit = { ...ONE, target: "", way: "wide", group: 8 }, PLAZA: Unit = { ...ONE, target: "", way: "plaza", group: 5 };
 const GROUNDS = ["", "forest_folk", "reed_fishers", "high_miners", "coast_salters", "foundry_hills", "relay_station", "launchsite"];
 
+/** Lent to decks that are all dungeons and outposts: a court and its ground are of a town, the youngest one. */
+const LENT = DECK_IDS.filter((d) => !isPlace(DECKS[d].from)).sort((a, b) => QUARTERS[DECKS[a].from].age - QUARTERS[DECKS[b].from].age)[0];
+/** The decks whose drawings an arena of these is drawn with. */
+export const kitDecksOf = (decks: readonly DeckId[]): DeckId[] => decks.flatMap(quartersOf).every(isPlace) ? [...decks, LENT] : [...decks];
+
 export class ArenaGrowing {
   readonly blocks: ArenaBlock[] = [];
   readonly dealt = new Map<string, Dealt>();
@@ -87,7 +92,7 @@ export class ArenaGrowing {
       const own = familyAt(quarter);
       for (const k of withHosts(quarter, [target])) if (!Object.values(own.courts).includes(k)) kinds[k] ??= own.kinds[k];
     }
-    const oldest = Math.max(1, ...Object.values(kinds).map((k) => k.age)), able = [...new Set(decks.flatMap(quartersOf))].filter((q) => !isPlace(q) && QUARTERS[q].age >= oldest);
+    const oldest = Math.max(1, ...Object.values(kinds).map((k) => k.age)), towns = [...new Set(kitDecksOf(decks).flatMap(quartersOf))].filter((q) => !isPlace(q)), fit = towns.filter((q) => QUARTERS[q].age >= oldest), able = fit.length ? fit : towns;
     this.age = Math.min(...able.map((q) => QUARTERS[q].age));
     const bases = able.filter((q) => QUARTERS[q].age === this.age);
     this.base = bases[Math.abs(seed) % bases.length];
@@ -189,10 +194,10 @@ export class ArenaGrowing {
   }
 
   /** `roomy`: its buildings drawn apart, to be played in; as it is built, a touch asks for the very tile. */
-  stage(draw: Drawings, roomy = false): ArenaStage {
+  stage(draw: Drawings, roomy = false, beyond: readonly [number, number][] = []): ArenaStage {
     const things = Object.keys(this.family.kinds).filter((k) => this.family.kinds[k].how === "thing");
     const { made, from } = roomy ? drawnApart([this.made], (name) => things.includes(draw.layer(name)), ROOMY)[0] : { made: this.made, from: null };
-    const { tiles, stand, ways, loose } = laySite(GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH);
+    const { tiles, stand, ways, loose } = laySite(GROUNDS[this.age], this.family, this.seed, { made, land: this.land }, draw, REACH, beyond);
     const built = stand.filter((s) => Object.hasOwn(this.family.kinds, s.kind) && !Object.values(this.family.courts).includes(s.kind));
     const houses = housesOf(built).map((h): ArenaHouseAt => {
       const d = this.dealt.get(h.kind), mine = h.cells.map((c) => `${c.x},${c.y}`).map((k) => this.owner.get(from?.get(k) ?? k)).filter((i) => i !== undefined && this.blocks[i].target === h.kind);

@@ -12,7 +12,7 @@ import { type Act, type Kind, type Round, type Site } from "./round.ts";
 
 /** Where a point of the place is on the page, css px. */
 export type Seen = (x: number, y: number, z: number) => [number, number];
-const DOES: Record<Act, string> = { take: "Prendre", put: "Poser", fix: "Réparer" };
+export const DOES: Record<Act, string> = { take: "Prendre", put: "Poser", fix: "Réparer" };
 const parcels = (n: number) => `${n} colis`;
 /** What a delivery is, said when it begins. */
 const SAYS: Record<Kind["kind"], (n: number) => string> = { carry: parcels, make: () => "Une recette !", two: () => "Deux livraisons à la fois",
@@ -29,6 +29,8 @@ export class HaulPanel {
   readonly facts = h("div", { class: "facts" }, h("span", { class: "fact" }, h("i", { class: "glyph timer" }), this.clock), h("span", { class: "fact" }, this.steps));
   readonly task = h("div", { class: "task" });
   private shout = h("div", { class: "shout" });
+  /** Seen from behind the action is the button of the 3D games (shared/third.ts), not this one. */
+  set third(on: boolean) { this.act.style.display = on ? "none" : ""; }
   private act = h("button", { type: "button", class: "act" });
   private said = new Map<HTMLElement, string>();
   private on = new Map<Site, HTMLElement>();

@@ -55,7 +55,7 @@ export function lasting(w: Watch, dt: number): void {
   if (!s) return;
   if ((s.left -= dt) <= 0) return void (w.spell = null);
   if (w.tool.id !== "decoy") return;
-  const x = s.x + Math.cos(s.way) * DOUBLE * dt, y = s.y + Math.sin(s.way) * DOUBLE * dt;
+  const x = s.x + Math.cos(s.way) * DOUBLE * w.scale * dt, y = s.y + Math.sin(s.way) * DOUBLE * w.scale * dt;
   if (open(w.grid, x, y)) s.x = x, s.y = y;
   for (const k of near(w, s, w.tool.radius).filter(free)) w.wonder(k, s);
 }

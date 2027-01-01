@@ -10,6 +10,7 @@ import { Player } from "../player.ts";
 import { type Blaze, type Cell, type Folk, JET, ROW, WAVE } from "./blaze.ts";
 import { GIFTS } from "./gifts.ts";
 import { chance } from "../shared/chance.ts";
+import { facing } from "../shared/facing.ts";
 import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
 
 /** What each tall light means; the menus say the same. */
@@ -20,7 +21,6 @@ const NEARBY = 9;
 const GLOW = 3;
 /** How the people are dressed, one after the other. */
 const DRESS = [{ sleeve: "#4a7fb0", belly: "#4a7fb0", hair: "#5a3a24" }, { sleeve: "#b0564a", belly: "#b0564a", hair: "#d9b05a" }, { sleeve: "#5f9c46", belly: "#5f9c46", hair: "#2b2320" }, { sleeve: "#8a5fb0", belly: "#8a5fb0", hair: "#a8a8b0" }];
-const SIDE = Math.SQRT1_2;
 /** The colours of what is won. */
 const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ffffff"];
 /** A number between 0 and 1 that is always the same for these two. */
@@ -150,8 +150,8 @@ export class Brigade {
   private number(n: number, x: number, y: number, h: number, color: THREE.Color, cell = 0.15): void {
     const text = String(n), wide = text.length * 4 - 1;
     [...text].forEach((d, k) => [...DIGITS[Number(d)]].forEach((dot, i) => {
-      const u = (k * 4 + i % 3 - (wide - 1) / 2) * cell;
-      if (dot === "#") this.beacons.add(x + u * SIDE, y - u * SIDE, h + (4 - Math.floor(i / 3)) * cell, cell, cell, color, -Math.PI / 4);
+      const u = (k * 4 + i % 3 - (wide - 1) / 2) * cell, a = Math.atan2(facing.y, facing.x);
+      if (dot === "#") this.beacons.add(x + u * facing.x, y + u * facing.y, h + (4 - Math.floor(i / 3)) * cell, cell, cell, color, a);
     }));
   }
 
@@ -195,7 +195,7 @@ export class Brigade {
     }
     for (const g of b.gifts) {
       if (g.away > 0) continue;
-      const { sign, color } = GIFTS[g.id], tint = this.color(color), a = -Math.PI / 4 + Math.sin(time * 1.6) * 0.4, c = Math.cos(a), s = Math.sin(a), cell = 0.095;
+      const { sign, color } = GIFTS[g.id], tint = this.color(color), a = Math.atan2(facing.y, facing.x) + Math.sin(time * 1.6) * 0.4, c = Math.cos(a), s = Math.sin(a), cell = 0.095;
       sign.forEach((row, j) => [...row].forEach((on, i) => on === "#" && solid.add(g.x + c * (i - 3) * cell, g.y + s * (i - 3) * cell, g.z + 0.5 + 0.07 * Math.sin(time * 3) + (6 - j) * cell, cell, cell, tint, a)));
       this.ring(g.x, g.y, g.z, 0.75, 14, 0.12, tint, 1, time);
     }
@@ -223,7 +223,7 @@ export class Brigade {
       for (let i = 0; i < n; i++) {
         const u = (time * 2.6 + chance(i, 7)) % 1, d = 0.35 + u * (far - 0.35), side = (chance(i, 11) - 0.5) * 2 * Math.tan(JET.open * 0.7) * d * u * (on ? 0.5 : 0.12);
         const x = hero.x + c * d - s * side, y = hero.y + s * d + c * side, size = on ? 0.17 + 0.2 * u : 0.05 + 0.03 * u;
-        bright.add(x, y, z + 0.55 + ((on ? 2.6 : 1.2) + Math.max(0, end)) * u * (1 - u) + (end - 0.55 + (on ? 0.2 : 0.05)) * u, size, size, foam ? white : i % 3 ? water : pale, i);
+        bright.add(x, y, z + 0.55 * b.scale + ((on ? 2.6 : 1.2) + Math.max(0, end)) * u * (1 - u) + (end - 0.55 * b.scale + (on ? 0.2 : 0.05)) * u, size, size, foam ? white : i % 3 ? water : pale, i);
       }
     }
     if (hero.sprays && on) for (let i = 0; i < 40; i++) {
@@ -304,7 +304,8 @@ export class Brigade {
     if (!had && !out) return;
     if (!had) {
       const posed = { x: f.x, y: f.y, z: f.z, lift: 0, role: "hunter" as const, emoji: "", said: 0 };
-      had = { body: new Player(DRESS[i % DRESS.length]), posed, bubble: new Bubble(posed, 0.85) };
+      had = { body: new Player(DRESS[i % DRESS.length]), posed, bubble: new Bubble(posed, 0.85 * b.scale) };
+      had.body.body.scale.setScalar(b.scale);
       this.folk.set(i, had), this.group.add(had.body.body, had.bubble.sprite);
     }
     const { body, posed, bubble } = had;
@@ -314,7 +315,7 @@ export class Brigade {
     if (!out) return;
     if (f.state === "calls") {
       // it jumps and waves toward the screen
-      body.update(dt, 0, 0, { name: "Panic", at: b.time * 5 % 3, angle: -0.75 * Math.PI });
+      body.update(dt, 0, 0, { name: "Panic", at: b.time * 5 % 3, angle: Math.atan2(-facing.x, facing.y) });
       this.guide?.sign({ look: "fire", what: "person", x: f.door.x, y: f.door.y, z: f.z + 0.7 }, b.time), this.ring(f.door.x, f.door.y, f.z, 0.8, 16, 0.12, this.color(LIGHTS.people), 1, b.time);
       if (f.held > 0) this.ring(f.door.x, f.door.y, f.z, 1.05, 26, 0.18, this.color("#ffffff"), f.held);
     } else body.update(dt, f.goes > 0.3 ? Math.cos(f.look) : 0, f.goes > 0.3 ? Math.sin(f.look) : 0);

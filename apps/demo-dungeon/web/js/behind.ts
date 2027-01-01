@@ -1,5 +1,5 @@
 /**
- * The camera behind the player (the bonus « 3e personne »). It turns by hand and with the way one goes; how high it looks
+ * The camera behind the player of the 3D games. It turns by hand and with the way one goes; how high it looks
  * from and how far it is are chosen by hand and never change by themselves: what comes between is seen through (scene.ts,
  * FRAGMENT). There are a sky and a land as far as one sees. The place must be packed whole (pack.ts): seen from all sides.
  */

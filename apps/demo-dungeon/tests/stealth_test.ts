@@ -204,3 +204,10 @@ Deno.test("the look-outs each do their own thing once sure, and no two places ar
     assertEquals([darts, net, w.hero!.marked > 0, other.mood !== "calm" && k.emoji === "🔔"], [lookout.deed === "dart" || lookout.deed === "net", lookout.deed === "net", lookout.deed === "light", lookout.deed === "bell"], people);
   }
 });
+
+Deno.test("3D: hero and guards are a tenth smaller, and so are what they cover, hear and throw", () => {
+  const p = made("forest_folk", "flat"), a = new Watch(p, "normal", true), b = new Watch(p, "normal", true, undefined, undefined, 0.9);
+  for (const w of [a, b]) w.enter(), w.update(DT, { ...STILL, dx: 1, throws: true });
+  assertEquals(b.keepers.map((k) => b.reach(k).toFixed(4)), a.keepers.map((k) => (a.reach(k) * 0.9).toFixed(4)));
+  assertEquals([b.tool.radius, b.hero!.noise].map((v) => v.toFixed(4)), [a.tool.radius, a.hero!.noise].map((v) => (v * 0.9).toFixed(4)));
+});

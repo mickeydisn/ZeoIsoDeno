@@ -1,0 +1,64 @@
+/* « Dernier métro »: what lies over it while it is played (metro/hud.ts). */
+.side.metro { --own: #2b7f9e; --low: #14435a; font-variant-numeric: tabular-nums; }
+.side.metro > canvas { touch-action: none; }
+.side.metro .over { position: absolute; inset: 0; pointer-events: none; transition: opacity .2s; }
+.side.metro .over.quiet { opacity: 0; }
+.side.metro .over:not(.quiet) button { pointer-events: auto; }
+.side.metro .veil { pointer-events: auto; padding: var(--top) var(--right) var(--bottom) var(--left); background: linear-gradient(rgba(10, 9, 20, .1), rgba(10, 9, 20, .72) 60%); }
+.side.metro .top-line .back { width: 56px; height: 56px; }
+.side.metro .fact.far { margin-left: auto; height: 34px; border-radius: 17px; font-size: 16px; }
+
+/* under it: how near the next times is, the chain, what was found */
+.side.metro .under { position: absolute; top: calc(var(--top) + 64px); left: var(--left); right: var(--right); display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.side.metro .gauge { width: 132px; height: 8px; overflow: hidden; border-radius: 4px; background: rgba(12, 11, 20, .7); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .25); }
+.side.metro .gauge i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ffb03a, #ffe14d); transition: width .15s; }
+.side.metro .chain { color: #ffe14d; font-size: 14px; font-weight: 800; text-shadow: 0 1px 3px #000; }
+.side.metro .owns { display: flex; gap: 6px; margin-left: auto; }
+.side.metro .own { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 34px; overflow: hidden; border-radius: 12px; background: var(--panel); }
+.side.metro .own .glyph { width: 20px; height: 20px; color: #ffd23c; }
+.side.metro .own.magnet .glyph { color: #ff6a5d; }
+.side.metro .own.shield .glyph { color: #6ab8ff; }
+.side.metro .own > i:last-child { position: absolute; left: 0; bottom: 0; height: 4px; background: #fff; }
+
+/* said in the middle, off the way */
+.side.metro .said, .side.metro .large, .side.metro .count { position: absolute; left: 50%; width: max-content; max-width: 90vw; transform: translate(-50%, -50%); opacity: 0; text-align: center; font-weight: 900; text-shadow: 0 2px 0 #14131a, 0 0 10px #000; }
+.side.metro .said { top: 26%; font-size: 30px; }
+.side.metro .said.exact { color: #ffe14d; }
+.side.metro .said.good { color: #cfe9ff; font-size: 23px; }
+.side.metro .said.on { animation: metro-said .6s ease-out; }
+.side.metro .large { top: 35%; color: #fff; font-size: 27px; }
+.side.metro .large.more { top: 19%; color: #ffb03a; font-size: 44px; }
+.side.metro .large.bad { color: #ff8a7d; }
+.side.metro .large.age { font-size: 34px; }
+.side.metro .large.on { animation: metro-large 1.5s ease-out; }
+.side.metro .large.age.on { animation-duration: 3s; }
+.side.metro .said small, .side.metro .large small { display: block; font-size: 15px; color: #fff; }
+.side.metro .count { top: 42%; font-size: 92px; color: #ffe14d; }
+.side.metro .count.on { opacity: 1; animation: metro-count .5s ease-out; }
+.side.metro .hint-line { position: absolute; left: 50%; bottom: calc(var(--bottom) + 30px); transform: translateX(-50%); width: max-content; max-width: 88vw; padding: 10px 18px; border-radius: 18px; background: var(--panel); font-size: 18px; font-weight: 800; opacity: 0; transition: opacity .12s; }
+.side.metro .hint-line.on { opacity: 1; }
+@keyframes metro-said { 0% { opacity: 0; scale: .5; } 14% { opacity: 1; scale: 1.25; } 30% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -26px; } }
+@keyframes metro-large { 0% { opacity: 0; scale: .6; } 10% { opacity: 1; scale: 1.15; } 18% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes metro-count { 0% { scale: 1.6; } 100% { scale: 1; } }
+
+/* the cards */
+.side.metro .metro-card { text-align: center; }
+.side.metro .metro-card.first, .side.metro .metro-card.rest { background: linear-gradient(#1f5870, #2a2834 40%); }
+.side.metro .metro-card p { margin: 0; }
+.side.metro .metro-card > small { color: var(--gold); font-weight: 800; }
+.side.metro .metro-card button span small { display: block; font-size: 13px; color: inherit; font-weight: 700; opacity: .9; }
+.side.metro .metro-card.first .acts button:last-child:nth-child(odd) { grid-column: auto; }
+.side.metro .tunes { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); }
+.side.metro .wrong { color: #ff8a7d; }
+@media (max-height: 480px) {
+  .side.metro .said { top: 30%; font-size: 24px; }
+  .side.metro .large { top: 44%; }
+  .side.metro .hint-line { bottom: var(--bottom); }
+}
+@media (prefers-reduced-motion: reduce) { .side.metro .said.on, .side.metro .large.on, .side.metro .count.on { animation-timing-function: step-end; } }
+/* the end of a run on a phone on its side: the facts two by two, all above the buttons */
+@media (orientation: landscape) and (max-height: 480px) {
+  .side.metro .metro-card h1 { font-size: 22px; }
+  .side.metro .metro-card .sum b { font-size: 34px; }
+  .side.metro .metro-card .asks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+}

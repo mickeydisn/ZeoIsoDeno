@@ -6,7 +6,10 @@ import { deckPack } from "../kits.ts";
 import { DECK_IDS, DECKS, quarterOf, withHosts } from "../web/js/decks/decks.ts";
 import { deal, fill, goalOf, KINDS_MOST, moreThan } from "../web/js/decks/fill.ts";
 import { surpriseOf } from "../web/js/decks/daily.ts";
-import { ArenaGrowing } from "../web/js/decks/ground.ts";
+import { ArenaGrowing, kitDecksOf } from "../web/js/decks/ground.ts";
+import { Ahead, openingOf } from "../web/js/decks/ahead.ts";
+import type { ArenaTold } from "../web/js/decks/arenaWorker.ts";
+import { Arenas } from "../web/js/meta/arenas.ts";
 import { balanceOf, completeOf, groundOf, needsOf } from "../web/js/decks/needs.ts";
 import { isPlace, placeCells, placeDrawings } from "../web/js/decks/places.ts";
 import { marksOf } from "../web/js/decks/marks.ts";
@@ -216,4 +219,35 @@ Deno.test("each effect has its sign; the twist of a dungeon or a mission deck is
     assert(twist && says, id);
     if (own) assertEquals([twist, says], [own.short, own.says], id);
   }
+});
+
+Deno.test("a surprise of dungeons and missions only is built, with the drawings of a lent town", async () => {
+  const own = DECK_IDS.filter((d) => ["dungeon", "mission"].includes(DECKS[d].game)), save = surpriseOf(12, own, "normal");
+  const arena = new ArenaGrowing(save), draw = arena.drawings(await kitsOf(kitDecksOf(save.decks)), 0.0015);
+  let s = 7;
+  fill(arena, () => (s = (s * 48271) % 2147483647) / 2147483647, draw, goalOf(save.size!, true));
+  assert(completeOf(groundOf(arena.stage(draw), arena.decks)));
+});
+
+Deno.test("a surprise is grown ahead once, taken only by the same arena, and kept with its blocks", () => {
+  const made: { asked: unknown[]; over: boolean }[] = [];
+  const ahead = new Ahead(() => {
+    const own = { asked: [] as unknown[], over: false, onmessage: null as ((e: MessageEvent) => void) | null, onerror: null, postMessage(a: unknown) { this.asked.push(a); }, terminate() { this.over = true; } };
+    return made.push(own), own;
+  });
+  const save = surpriseOf(12, DECK_IDS, "normal"), open = openingOf(save, (id) => id, true);
+  ahead.prepare(open), ahead.prepare(open);
+  assertEquals(made.length, 1);
+  (made[0] as unknown as { onmessage(e: unknown): void }).onmessage({ data: { built: 0.5 } });
+  const got: ArenaTold[] = [];
+  ahead.take(open)!.listen((t) => got.push(t), () => {});
+  assertEquals(got, [{ built: 0.5 }]);
+  ahead.prepare(open);
+  assertEquals(ahead.take(openingOf({ ...save, seed: 13 }, (id) => id, true)), null);
+  assert(made[1].over && !made[0].over);
+
+  const store = new Map<string, string>(), arenas = new Arenas({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v), removeItem: (k) => void store.delete(k) });
+  arenas.played(save);
+  arenas.built({ ...save, blocks: [{ target: save.pieces[0], at: null }] });
+  assertEquals(arenas.list()[0].blocks.length, 1);
 });

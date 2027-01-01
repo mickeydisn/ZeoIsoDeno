@@ -9,6 +9,7 @@ import { PATROLS } from "./hazards.ts";
 import { type Act, type Flash, PAD, Round, type Site } from "./round.ts";
 import { BOOSTS } from "@iso-engine/generator/voxelBuilding/places/dungeonDressing.ts";
 import { chance } from "../shared/chance.ts";
+import { facing } from "../shared/facing.ts";
 import { Guide, LOOKS } from "../shared/guide.ts";
 
 /** The colour of the game, for where to take, where to leave, what to mend: the sign over it tells which. */
@@ -157,12 +158,12 @@ export class Freight {
     const { round: r, bright } = this, { time } = r, near = !!r.hero && Math.hypot(s.x - r.hero.x, s.y - r.hero.y) < NEARBY;
     if (this.lent && !near) return;
     const c = this.color(MARKS[act]), here = r.can()?.site === s, beat = Math.sin(time * 6);
-    this.ring(s.x, s.y, s.z, PAD * (here ? 0.95 + 0.06 * beat : 0.85 + 0.03 * beat), 30, here ? 0.24 : 0.17, here ? this.color("#ffffff") : c, 1, time * 0.8);
+    this.ring(s.x, s.y, s.z, PAD * r.scale * (here ? 0.95 + 0.06 * beat : 0.85 + 0.03 * beat), 30, here ? 0.24 : 0.17, here ? this.color("#ffffff") : c, 1, time * 0.8);
     // (seen through the walls too)
-    if (!this.lent) for (let i = 0; i < 24; i++) this.beacons.add(s.x + Math.cos(i * 0.2618) * PAD * 0.85, s.y + Math.sin(i * 0.2618) * PAD * 0.85, s.z + 0.08, 0.1, 0.04, c, i * 0.2618);
+    if (!this.lent) for (let i = 0; i < 24; i++) this.beacons.add(s.x + Math.cos(i * 0.2618) * PAD * r.scale * 0.85, s.y + Math.sin(i * 0.2618) * PAD * r.scale * 0.85, s.z + 0.08, 0.1, 0.04, c, i * 0.2618);
     // a wave that goes out for who brings, that comes in for who takes
     const u = time * 0.9 % 1, wide = act === "take" ? u : 1 - u;
-    this.ring(s.x, s.y, s.z, 0.3 + (PAD - 0.4) * wide, 18, 0.13 * Math.sin(u * Math.PI), c, 1, -time);
+    this.ring(s.x, s.y, s.z, 0.3 + (PAD * r.scale - 0.4) * wide, 18, 0.13 * Math.sin(u * Math.PI), c, 1, -time);
     if (s !== this.goal?.site) this.guide?.sign({ look: "haul", what: act, x: s.x, y: s.y, z: s.z + (act === "take" ? 0.5 : 0) }, time);
     if (act !== "take") return;
     const all = items.flatMap((i) => Array<typeof i>(i.n).fill(i)).slice(0, 8);
@@ -195,10 +196,12 @@ export class Freight {
     const { round: r } = this, hero = r.hero!, { time } = r, z = r.ground(hero.x, hero.y), sway = Math.min(1, hero.goes / 6);
     if (r.flashes.some((f) => f.kind === "moves" && f.age === 0 && f.tx === hero.x && f.ty === hero.y)) this.took = time;
     const press = Math.max(0, 1 - (time - this.took) / 0.22);
+    // (seen from behind the pile is lower: one sees ahead over it)
+    const k = r.scale, low = k < 1 ? 0.85 * k : 1;
     hero.arms.forEach((d, i) => {
       // the higher the more it swings, and it leans back; the pile gives when one more lands on it
-      const k = (i + 0.5) * 0.06 * sway, x = hero.x - Math.cos(hero.look) * k - Math.sin(hero.look) * k * Math.sin(time * 11), y = hero.y - Math.sin(hero.look) * k + Math.cos(hero.look) * k * Math.sin(time * 11), h = z + HEAD + i * 0.42 * (1 - 0.3 * press) + 0.04 * sway * Math.abs(Math.sin(time * 16));
-      this.crate(d.item, x, y, h, CRATE * (1 + 0.25 * press), hero.look);
+      const b = (i + 0.5) * 0.06 * sway, x = hero.x - Math.cos(hero.look) * b - Math.sin(hero.look) * b * Math.sin(time * 11), y = hero.y - Math.sin(hero.look) * b + Math.cos(hero.look) * b * Math.sin(time * 11), h = z + HEAD * k + i * 0.42 * low * (1 - 0.3 * press) + 0.04 * sway * Math.abs(Math.sin(time * 16));
+      this.crate(d.item, x, y, h, CRATE * low * (1 + 0.25 * press), hero.look);
       if (d.gold) for (let n = 0; n < 3; n++) { const u = (time * 1.3 + n / 3) % 1, a = n * 2.1 + time * 3; this.bright.add(x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, h + u * 0.7, 0.09 * (1 - u), 0.09 * (1 - u), this.color("#ffe14d"), a); }
       if (d.warm > 0) for (let n = 0; n < 2; n++) { const u = (time * 0.9 + n / 2 + i * 0.3) % 1; this.smoke.add(x, y, h + 0.4 + u * 0.8, 0.26 * (1 - u), 0.26 * (1 - u), this.color("#ffffff"), n); }
     });
@@ -221,15 +224,15 @@ export class Freight {
     }
     z.hearths.forEach((p, i) => {
       const h = ground(p.x, p.y), on = i < z.lit, c = this.color(on ? "#7dff9a" : "#ff9a2e");
-      this.ring(p.x, p.y, h, 1.1, 14, 0.2, c, 1, time);
+      this.ring(p.x, p.y, h, 1.1 * this.round.scale, 14, 0.2, c, 1, time);
       for (let n = 0; n <= i; n++) solid.add(p.x, p.y, h + 0.2 + n * 0.32, 0.24, 0.24, c);
       if (i === z.lit) for (let n = 0; n < 4; n++) { const u = (time * 1.2 + n / 4) % 1; bright.add(p.x + (chance(n, i) - 0.5), p.y + (chance(n, i + 3) - 0.5), h + u * 1.6, 0.16 * (1 - u), 0.16 * (1 - u), c); }
     });
     // the order that is worth gold: one, two, three cubes over the places
-    if (z.step >= 0) z.order.forEach((s, i) => { if (i >= z.step) for (let n = 0; n <= i; n++) beacons.add(s.x + (n - i / 2) * 0.5, s.y, s.z + 4, 0.32, 0.32, gold, time); });
+    if (z.step >= 0) z.order.forEach((s, i) => { if (i >= z.step) for (let n = 0; n <= i; n++) beacons.add(s.x + (n - i / 2) * 0.5 * (this.round.scale < 1 ? facing.x : 1), s.y + (n - i / 2) * 0.5 * (this.round.scale < 1 ? facing.y : 0), s.z + 4, 0.32, 0.32, gold, time); });
     for (const j of z.jets) {
       const h = ground(j.x, j.y), s = z.jet(j);
-      this.ring(j.x, j.y, h, 1.1, 14, 0.2, this.color(s < 0 ? "#6a6668" : "#ff5a4d"), s < 0 || s === 2 ? 1 : s);
+      this.ring(j.x, j.y, h, 1.1 * this.round.scale, 14, 0.2, this.color(s < 0 ? "#6a6668" : "#ff5a4d"), s < 0 || s === 2 ? 1 : s);
       if (s === 2) for (let i = 0; i < 12; i++) { const u = (time * 2.4 + i / 12) % 1; smoke.add(j.x + (chance(i, 1) - 0.5), j.y + (chance(i, 2) - 0.5), h + u * 3, 0.3 + 0.6 * u, 0.3 + 0.6 * u, white, i); }
     }
     z.posts.forEach((p, i) => {
@@ -239,7 +242,7 @@ export class Freight {
     });
     for (const own of z.patrols) {
       const p = z.light(own), h = ground(p.x, p.y), c = this.color("#ff5a4d");
-      this.ring(p.x, p.y, h, PATROLS.r, 22, 0.18, c, 1, time), this.ring(p.x, p.y, h, 0.7, 10, 0.18, white, 1, -time);
+      this.ring(p.x, p.y, h, PATROLS.r * this.round.scale, 22, 0.18, c, 1, time), this.ring(p.x, p.y, h, 0.7, 10, 0.18, white, 1, -time);
       bright.add(p.x, p.y, h + 4.5, 0.5, 0.3, white), smoke.add(p.x, p.y, h + 2.2, 0.5, 4.4, c);
     }
   }

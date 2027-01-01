@@ -154,7 +154,7 @@ export function tick(p: Parade, dt: number): void {
 /** A bush one comes to that held a grump: it is up, and goes after the line for a while. */
 function springs(p: Parade): void {
   for (const t of p.ruling.traps) {
-    if (t.sprung || gap(t, p.hero!) >= 1.25) continue;
+    if (t.sprung || gap(t, p.hero!) >= 1.25 * p.scale) continue;
     t.sprung = true, p.grumps.push({ x: t.x, y: t.y, z: t.z, look: 0, goes: 0, field: fieldTo(p.grid, t.x, t.y), sulks: BUSHES.wakes, sees: false, think: 0, leads: null, stays: BUSHES.wakes + BUSHES.stays });
     p.tells("Un grognon !", "Il dormait dans le buisson", true), p.events.push("grump");
   }
@@ -168,7 +168,7 @@ function listens(p: Parade, dt: number): void {
 /** Somebody came near who hides: it runs to another place in sight, once. */
 export function flees(p: Parade, d: Door): boolean {
   const hero = p.hero!;
-  if (p.rule !== "hides" || !p.nooks.includes(d) || d.fled || d.dash || gap(d, hero) >= FLEE.from) return false;
+  if (p.rule !== "hides" || !p.nooks.includes(d) || d.fled || d.dash || gap(d, hero) >= FLEE.from * p.scale) return false;
   const free = p.hideouts.filter((o) => {
     const far = gap(o, d);
     return far >= FLEE.least && far <= FLEE.most && gap(o, hero) > gap(d, hero) + 1.5 && [...p.nooks, ...p.gifts].every((n) => n === d || gap(n, o) > 2) && p.homes.every((h) => gap(h, o) > 3);
@@ -183,7 +183,7 @@ function dashes(p: Parade, d: Door, dt: number): void {
   if (!d.dash) return;
   const to = follow(p.grid, d.dash, d.x, d.y);
   if (to) {
-    const far = gap(to, d), step = Math.min(far, FLEE.speed * dt);
+    const far = gap(to, d), step = Math.min(far, FLEE.speed * p.scale * dt);
     d.x += (to.x - d.x) / Math.max(far, 1e-6) * step, d.y += (to.y - d.y) / Math.max(far, 1e-6) * step;
   } else d.field = d.dash, d.dash = null;
   d.z = p.ground(d.x, d.y), d.roof = { x: d.x, y: d.y, z: d.z + 1 };
@@ -199,10 +199,10 @@ export function pairs(line: Folk[]): number {
 /** It goes its round; who goes beside it long enough gets a gift of the place. */
 function sells(p: Parade, dt: number): void {
   const c = p.ruling.cart!, was = { x: c.x, y: c.y };
-  goes(p, c, CART.speed * dt);
+  goes(p, c, CART.speed * p.scale * dt);
   if (gap(was, c) > 0.005) c.look = Math.atan2(c.y - was.y, c.x - was.x);
   c.z = p.ground(c.x, c.y);
-  if (gap(c, p.hero!) >= CART.from) return void (c.beside = Math.max(0, c.beside - dt));
+  if (gap(c, p.hero!) >= CART.from * p.scale) return void (c.beside = Math.max(0, c.beside - dt));
   if ((c.beside += dt) < CART.every) return;
   c.beside = 0;
   if (p.bought) return p.bought(c);
@@ -214,7 +214,7 @@ function plays(p: Parade, dt: number): void {
   const b = p.ruling.band!, hero = p.hero!, was = { x: b.x, y: b.y };
   if (b.with > 0) {
     b.with = Math.max(0, b.with - dt);
-    const k = 1 - Math.exp(-9 * dt), x = hero.x + Math.cos(hero.look) * 1.1, y = hero.y + Math.sin(hero.look) * 1.1;
+    const k = 1 - Math.exp(-9 * dt), x = hero.x + Math.cos(hero.look) * 1.1 * p.scale, y = hero.y + Math.sin(hero.look) * 1.1 * p.scale;
     b.x += (x - b.x) * k, b.y += (y - b.y) * k;
     if (!b.with) {
       // it goes on its round from where the player left it
@@ -222,8 +222,8 @@ function plays(p: Parade, dt: number): void {
     }
   } else {
     b.rests = Math.max(0, b.rests - dt);
-    goes(p, b, BAND.speed * dt);
-    if (!b.rests && gap(b, hero) < BAND.from) b.with = BAND.lasts, p.tells("La fanfare !", "Rien ne coupe la file"), p.events.push("gift");
+    goes(p, b, BAND.speed * p.scale * dt);
+    if (!b.rests && gap(b, hero) < BAND.from * p.scale) b.with = BAND.lasts, p.tells("La fanfare !", "Rien ne coupe la file"), p.events.push("gift");
   }
   if (gap(was, b) > 0.005) b.look = Math.atan2(b.y - was.y, b.x - was.x);
   b.z = p.ground(b.x, b.y);

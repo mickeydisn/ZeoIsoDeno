@@ -15,7 +15,9 @@ export function drive(c: Contest, dt: number, input: Pressed, was: { x: number; 
   const { arena } = c, prey = { x, y, z, vx: (x - was.x) / dt, vy: (y - was.y) / dt };
   const strikes = button.does === "strike";
   arena.prey ??= prey;
-  arena.hold(strikes && input.held, strikes && input.press, look, dt);
+  // (3D: a blow goes to the one that is near, where the camera looks)
+  const { view } = input, foe = view !== undefined && strikes ? arena.foeOf(view) : null;
+  arena.hold(strikes && input.held, strikes && input.press, foe ? Math.atan2(foe.y - y, foe.x - x) : look, dt, foe);
   // (with no dungeon there is nobody to fight, but what lies about is taken all the same)
   arena.update(dt, prey), takes(c);
   const hit = arena.taken();
@@ -24,7 +26,7 @@ export function drive(c: Contest, dt: number, input: Pressed, was: { x: number; 
   const { watch } = c, spy = watch.hero!;
   if (awake.mission) {
     spy.x = x, spy.y = y;
-    watch.update(dt, { dx: 0, dy: 0, sneaks: false, throws: button.does === "throw" && input.press, moved: { strong, facing: look } });
+    watch.update(dt, { dx: 0, dy: 0, sneaks: false, throws: button.does === "throw" && input.press, moved: { strong, facing: view !== undefined && !strong ? view : look } });
     // (it has just been caught)
     if (spy.struck === 0) c.hurts(CAUGHT), c.blow(spy.push);
   }
@@ -33,7 +35,7 @@ export function drive(c: Contest, dt: number, input: Pressed, was: { x: number; 
   if (awake.fire) {
     man.x = x, man.y = y, man.life = 1, man.lives = Infinity, man.back = 0, man.fell = 99;
     const sprays = button.does === "water" && (input.held || input.press);
-    blaze.update(dt, { dx: 0, dy: 0, sprays, facing: look, stays: true });
+    blaze.update(dt, { dx: 0, dy: 0, sprays, facing: look, stays: true, view });
     const lost = 1 - man.life;
     if (lost > 0) c.hurts(lost * FLAMES);
     // a burst throws the parcels out of the arms

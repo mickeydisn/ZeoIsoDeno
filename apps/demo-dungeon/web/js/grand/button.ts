@@ -29,7 +29,7 @@ export function buttonOf(c: Contest): Button {
   if (c.awake.fire && hero.water > 0 && c.blaze.cells.some((o, i) => c.blaze.burns(i) && !breakerOf(c, o) && Math.hypot(o.x - c.hero.x, o.y - c.hero.y) < c.blaze.reach - 0.6)) return BUTTONS.water;
   if (c.awake.fire && hero.water > 0 && cools(c)) return BUTTONS.water;
   const spy = c.watch.hero!, own = c.arena.hero, d = (a: { x: number; y: number }) => Math.hypot(a.x - c.hero.x, a.y - c.hero.y);
-  if (c.awake.mission && spy.cool <= 0 && own.swing === null && !own.charge && c.watch.keepers.some((k) => d(k) < THROWS) && !c.arena.beasts.some((b) => there(b) && d(b) < FOE)) {
+  if (c.awake.mission && spy.cool <= 0 && own.swing === null && !own.charge && c.watch.keepers.some((k) => d(k) < THROWS * c.scale) && !c.arena.beasts.some((b) => there(b) && d(b) < FOE * c.scale)) {
     return { ...BUTTONS.throw, word: c.watch.tool.name, sign: c.watch.tool.sign };
   }
   return BUTTONS.strike;

@@ -24,6 +24,8 @@ export class Herd {
     this.guide = lent ? null : new Guide(this.arena.grid, this.arena.ground);
     const glow = new THREE.Color(this.arena.folk.colors[1]);
     this.figures = this.arena.beasts.map((b) => new Figure(b, glow));
+    // (a 3D game draws the beasts smaller: the arena's scale, 1 otherwise; their bubbles and bars keep their size)
+    for (const f of this.figures) f.body.scale.setScalar(this.arena.scale);
     this.bubbles = this.arena.beasts.map((b, i) => new Bubble(b, this.figures[i].tall));
     this.bars = this.arena.beasts.map((b, i) => new Bar(b, this.figures[i].tall));
     this.group.add(...this.figures.map((f) => f.body), ...this.bubbles.map((b) => b.sprite), ...this.bars.map((b) => b.group), this.effects.group);

@@ -5,9 +5,12 @@ import { glyph } from "../ending.ts";
 import { picture } from "../icons.ts";
 import { type Arenas } from "../meta/arenas.ts";
 import { LEVEL_IDS } from "../meta/badges.ts";
+import { GAMES } from "../meta/places.ts";
+import { DECKS } from "./decks.ts";
+import { GAME_SIGNS } from "./signs.ts";
 import type { Progress } from "../meta/progress.ts";
 import { topOf } from "./rights.ts";
-import { type ArenaSave, type ArenaSize } from "./types.ts";
+import { type ArenaSave, type ArenaSize, type DeckId } from "./types.ts";
 
 /** What the screens of the arenas need of the menus. */
 export interface Menu {
@@ -32,8 +35,9 @@ export const runsOf = (a: Pick<ArenaSave, "wins" | "losses">): string => {
 };
 /** Its badges, one a difficulty; the harder holds the easier. */
 export const medalsRow = (a: Pick<ArenaSave, "medals">): HTMLElement => {
-  const top = Math.max(-1, ...(a.medals ?? []).map((l) => LEVEL_IDS.indexOf(l)));
-  return h("span", { class: "won-at", attrs: { role: "img", "aria-label": `${top + 1} badges sur ${LEVEL_IDS.length}` } }, ...LEVEL_IDS.map((l, i) => h("i", { class: i <= top ? "has" : "" }, picture(l))));
+  const top = Math.max(-1, ...(a.medals ?? []).map((l) => l === "3d" ? -1 : LEVEL_IDS.indexOf(l)));
+  const third = !!a.medals?.includes("3d");
+  return h("span", { class: "won-at", attrs: { role: "img", "aria-label": `${top + 1 + Number(third)} badges sur ${LEVEL_IDS.length + 1}` } }, ...LEVEL_IDS.map((l, i) => h("i", { class: i <= top ? "has" : "" }, picture(l))), h("i", { class: third ? "has" : "" }, glyph("eye")));
 };
 /** The games won there, as a trophy with the number: the same sign on the cards of the places and of the arenas. */
 export const trophySign = (won: number): HTMLElement =>
@@ -47,12 +51,17 @@ export function nameField(name: string): HTMLInputElement {
   return h("input", { class: "name-field", value: name, onkeydown: (e: Event) => e.stopPropagation(), attrs: { type: "text", maxlength: "30", "aria-label": "Nom de l’arène" } }) as HTMLInputElement;
 }
 
+/** The picture of a deck, with the sign of the game it comes from. */
+const deckOf = (d: DeckId): HTMLElement => {
+  const { game } = DECKS[d], { glyph: sign, color } = GAME_SIGNS[game];
+  return h("span", { class: "deck-of" }, h("img", { src: `img/${d}.png`, alt: "", loading: "lazy", draggable: false }), h("i", { style: { "--sign": color }, attrs: { role: "img", "aria-label": GAMES[game].name } }, glyph(sign)));
+};
 /** An arena as a square cell, as a place is: one small picture per deck (a game may come twice), its name, the difficulties won and the trophy of the games won. */
-export function arenaCell(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress): HTMLElement {
+export function arenaCell(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress, shown: Pick<ArenaSave, "wins" | "medals"> = a): HTMLElement {
   const top = a.level ?? topOf(a, progress);
   return menu.button(`card arena-cell${top ? "" : " shut"}`, () => acts.play(a),
-    h("span", { class: "view" }, h("span", { class: "decks-of" }, ...a.decks.map((d) => h("img", { src: `img/${d}.png`, alt: "", loading: "lazy", draggable: false }))), trophySign(a.wins ?? 0)),
-    h("b", {}, a.name), a.medals?.length ? medalsRow(a) : null);
+    h("span", { class: "view" }, h("span", { class: "decks-of" }, ...a.decks.map(deckOf)), trophySign(shown.wins ?? 0)),
+    h("b", {}, a.name), shown.medals?.length ? medalsRow(shown) : null);
 }
 /** Deleted on the second press: the first one asks, as the settings do. */
 export function removeAct(a: Pick<ArenaSave, "id">, menu: Menu, arenas: Arenas): HTMLButtonElement {

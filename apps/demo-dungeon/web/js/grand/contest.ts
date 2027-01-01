@@ -26,6 +26,7 @@ import { type Aim, aimOf, type Goal, goalsOf } from "./goals.ts";
 import { type Grand, groundOf, type Spot } from "./ground.ts";
 import * as links from "./links.ts";
 import { askingOf, calms, grows, holds, type Night, nightOf } from "./night.ts";
+import { Pace } from "./pace.ts";
 import { type Plan, planOf } from "./plan.ts";
 import { guarded, lurk } from "./setup.ts";
 import { drive } from "./steps.ts";
@@ -33,8 +34,8 @@ import { burden, keeps, type Vault, vaultOf } from "./vault.ts";
 
 export type { Aim, Goal } from "./goals.ts";
 /** The stick; the button: held, just pressed; the other button: dodge. */
-export interface Pressed { dx: number; dy: number; held: boolean; press: boolean; dodge?: boolean }
-export type GrandEvent = "hurt" | "thing" | "fire" | "ruin" | "cleansed" | "taken" | "hide" | "victory" | "defeat" | "lock" | "slab" | "prize" | "lever" | "told" | "open" | "brought" | HaulEvent | FeastEvent;
+export interface Pressed { dx: number; dy: number; held: boolean; press: boolean; dodge?: boolean; /** Only in 3D: the way the camera looks, radians on the ground. */ view?: number }
+export type GrandEvent = "hurt" | "thing" | "fire" | "ruin" | "cleansed" | "taken" | "hide" | "victory" | "defeat" | "lock" | "slab" | "prize" | "lever" | "told" | "open" | "brought" | "arrive" | HaulEvent | FeastEvent;
 export interface Pop { points: number; x: number; y: number; z: number; age: number; big: boolean }
 export interface Pose { name: string; at: number; stick?: number; angle?: number }
 export interface Sum { score: number; won: boolean; by: Record<ActionId, number>; chain: number; links: number[]; goals: Goal[] }
@@ -87,6 +88,9 @@ export class Contest {
   bought = 0;
   /** What helps the hero from this step on. */
   gains: Gain[] = [];
+  /** What arrives one by one, and the words for the last one. */
+  readonly pace: Pace;
+  news = "";
   /** Seconds of night left. */
   clock: number;
   chain = 0;
@@ -118,17 +122,17 @@ export class Contest {
   private slain = false;
 
   /** `book`: the recipes of the rules (haul/book.ts); without it the orders are simple goods. */
-  constructor(made: Packed, readonly level: Level = "normal", seed: number = made.seed, book: Book = { items: {}, recipes: {} }) {
+  constructor(made: Packed, readonly level: Level = "normal", seed: number = made.seed, book: Book = { items: {}, recipes: {} }, readonly scale = 1) {
     const g = this.grand = groundOf(made), runs = g.decks;
     this.rng = subRng(seed, "grand");
     this.clock = nightOfBlocks(g.blocks.length, g.thrown);
     const plan = this.plan = plansOf(g, seed);
     this.awake = Object.fromEntries(ACTIONS.map((a) => [a, !!runs[a]])) as Record<ActionId, boolean>;
-    this.arena = new Arena(g.dungeon.fought, level, runs.dungeon ? FOLK[g.dungeon.id].twist.id : null, lurk(plan));
-    this.watch = new Watch(g.mission.kept, level, true, runs.mission ? POSTS[g.mission.people].twist.id : null, guarded(g, plan));
-    this.blaze = new Blaze(g.fire.made, level, { conf: g.fire.conf, bare: true, most: g.limits.fires });
-    this.haul = new Round(yard(g, plan, made, book), level, { place: place(g, plan, book), bare: true });
-    this.parade = new Parade(g.feast.made, level, { place: g.feast.place, bare: true, where: { homes: plan.homes.map((h) => ({ x: h.x, y: h.y, cells: h.block.cells, top: h.block.top, lives: h.lives })), nooks: plan.nooks } });
+    this.arena = new Arena(g.dungeon.fought, level, runs.dungeon ? FOLK[g.dungeon.id].twist.id : null, lurk(plan), scale);
+    this.watch = new Watch(g.mission.kept, level, true, runs.mission ? POSTS[g.mission.people].twist.id : null, guarded(g, plan), scale);
+    this.blaze = new Blaze(g.fire.made, level, { conf: g.fire.conf, bare: true, most: g.limits.fires, scale });
+    this.haul = new Round(yard(g, plan, made, book), level, { place: place(g, plan, book), bare: true, scale });
+    this.parade = new Parade(g.feast.made, level, { place: g.feast.place, bare: true, scale, where: { homes: plan.homes.map((h) => ({ x: h.x, y: h.y, cells: h.block.cells, top: h.block.top, lives: h.lives })), nooks: plan.nooks } });
     this.arms = armsOf(g, seed), this.presents = presentsOf(g, seed, subRng(seed, "grand gifts")), lays(this);
     this.parade.bought = (at) => bought(this, at);
     this.watch.enter(), this.blaze.enter(), this.haul.enter(), this.parade.enter();
@@ -139,6 +143,7 @@ export class Contest {
     this.night = nightOf(this);
     this.vault = vaultOf(this, subRng(seed, "grand vault"));
     if (this.vault) this.clock += g.thrown ? Math.ceil(NIGHT.vault / 2) : NIGHT.vault;
+    this.pace = new Pace(this, subRng(seed, "grand pace"));
     this.button = buttonOf(this);
     this.goals = goalsOf(this);
     this.aim = aimOf(this, this.goals);
@@ -188,6 +193,7 @@ export class Contest {
     for (const e of this.events) if (e === "take" || e === "put") this.handled = { takes: e === "take", at: this.time };
     this.follows();
     grows(this, dt);
+    this.pace.step();
     keeps(this, dt);
     links.water(this, dt), links.falls(this), links.fight(this, dt), links.line(this, dt);
     links.smoke(this), links.buckets(this, dt);
@@ -226,9 +232,11 @@ export class Contest {
     }
     const rolls = own.dodge < DODGE.time, sprays = this.blaze.hero!.sprays && this.button.does === "water" && input.held;
     const load = this.awake.haul ? LOAD[porter.arms.length] * (porter.muddy ? MUD : 1) : 1;
-    const pace = !free || own.dead || rolls || sprays ? 0 : SPEED * own.pace * load * burden(this) * (this.awake.mission && this.watch.hero!.slow > 0 ? DEEDS.slow : 1) * (this.awake.feast && onCarpet(this.parade, hero) ? CARPET.fast : 1) * (own.swing !== null ? 0.45 : own.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed : 0;
+    const pace = !free || own.dead || rolls || sprays ? 0 : SPEED * this.scale * own.pace * load * burden(this) * (this.awake.mission && this.watch.hero!.slow > 0 ? DEEDS.slow : 1) * (this.awake.feast && onCarpet(this.parade, hero) ? CARPET.fast : 1) * (own.swing !== null ? 0.45 : own.charge > 0 ? 0.6 : 1), roll = rolls ? DODGE.speed * this.scale : 0;
+    // (3D: the leap toward the one the blow is for)
+    const leap = input.view === undefined ? { x: 0, y: 0 } : arena.leap;
     const pull = this.awake.dungeon ? arena.pull : { x: 0, y: 0 };
-    const to = walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), (Math.cos(own.way) * roll + thrown.x * left + pull.x) * dt, (Math.sin(own.way) * roll + thrown.y * left + pull.y) * dt, SLIM);
+    const to = walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), (Math.cos(own.way) * roll + thrown.x * left + pull.x + leap.x) * dt, (Math.sin(own.way) * roll + thrown.y * left + pull.y + leap.y) * dt, SLIM * this.scale);
     hero.x = to.x, hero.y = to.y, thrown.since += dt;
     hero.z += (this.ground(to.x, to.y) - hero.z) * (1 - Math.exp(-16 * dt));
     if (goes) hero.look = Math.atan2(dy, dx);

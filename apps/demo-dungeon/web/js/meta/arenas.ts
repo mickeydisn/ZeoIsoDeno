@@ -1,8 +1,7 @@
 /** The arenas that were built, with their best scores and a small photograph. Apart from the progress: they are large. */
-import type { Level } from "../beasts/hero.ts";
 import type { ArenaSave } from "../decks/types.ts";
 import { LEVEL_IDS } from "./badges.ts";
-import type { Store } from "./progress.ts";
+import type { Store, Track } from "./progress.ts";
 
 export const ARENAS = "demo-dungeon:arenas";
 export const MOST_ARENAS = 24;
@@ -23,12 +22,12 @@ function sound(v: unknown): v is ArenaSave {
 export class Arenas {
   private all: ArenaSave[] = [];
   /** The level the arenas are thrown at. */
-  private at: Level = "normal";
+  private at: Track = "normal";
   constructor(private store: Store) {
     try {
       const had = JSON.parse(store.getItem(ARENAS) ?? "null");
       if (Array.isArray(had?.arenas)) this.all = had.arenas.filter(sound);
-      if (LEVEL_IDS.includes(had?.level)) this.at = had.level;
+      if ([...LEVEL_IDS, "3d"].includes(had?.level)) this.at = had.level;
     } catch { /* it cannot be read: none */ }
   }
   /** Written, without the oldest photographs if there is no room with them; false: it cannot be. */
@@ -45,10 +44,10 @@ export class Arenas {
       out[i] = bare;
     }
   }
-  get level(): Level {
+  get level(): Track {
     return this.at;
   }
-  set level(level: Level) {
+  set level(level: Track) {
     this.at = level, this.save();
   }
   /** Newest first. */
@@ -62,6 +61,12 @@ export class Arenas {
       this.all = this.all.filter((o) => o !== old);
     }
     this.all.push({ ...a, thrown: true, made: Math.max(Date.now(), ...this.all.map((o) => o.made + 1)) }), this.save();
+  }
+  /** A surprise kept before it was grown: its blocks, so that it is not thrown again. */
+  built({ id, blocks, shine }: ArenaSave): void {
+    const bare = this.all.filter((o) => o.id === id && !o.blocks.length);
+    for (const o of bare) o.blocks = blocks, o.shine = shine;
+    if (bare.length && blocks.length) this.save();
   }
   /** A new one, or one that was changed (same id). */
   keep(a: ArenaSave): Keeping {
@@ -79,7 +84,7 @@ export class Arenas {
     this.all = this.all.filter((o) => o.id !== id), this.save();
   }
   /** A night was played there: won or lost is counted, and the score kept if it is the best of that level; true: it is a record. */
-  best(id: string, level: Level, score: number, won = false): boolean {
+  best(id: string, level: Track, score: number, won = false): boolean {
     const all = this.all.filter((o) => o.id === id);
     if (!all.length) return false;
     const record = score > (all[0].best[level] ?? 0);

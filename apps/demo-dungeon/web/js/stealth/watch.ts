@@ -126,6 +126,7 @@ export class Watch {
   readonly post: Post;
   readonly grid: Grid;
   readonly level: (typeof HARD)[Level];
+  /** `scale`: 1, or THIRD_SCALE in 3D: the figures, their speeds, radii, reaches and what they see and hear are that much smaller. */
   /** Its place among the others. */
   readonly rank: number;
   /** How many one starts with. */
@@ -161,9 +162,9 @@ export class Watch {
   private rng: () => number;
 
   /** `twist`: the rule of its own, that of the place if not said; null: none. `plan`: puts guards and things in place of the mission, which then is never won. */
-  constructor(private made: Kept, level: Level = "normal", readonly night = true, readonly twist: TwistId | null = POSTS[made.mission.people].twist.id, private plan?: (w: Watch) => void) {
+  constructor(private made: Kept, level: Level = "normal", readonly night = true, readonly twist: TwistId | null = POSTS[made.mission.people].twist.id, private plan?: (w: Watch) => void, readonly scale = 1) {
     this.post = POSTS[made.mission.people], this.rank = Object.keys(POSTS).indexOf(made.mission.people), this.level = { ...HARD[level], sharp: HARD[level].sharp * RAMP.sharp(this.rank) }, this.lives = this.level.lives + MORE[made.size];
-    this.tool = this.post.tool;
+    this.tool = scale === 1 ? this.post.tool : { ...this.post.tool, radius: this.post.tool.radius * scale };
     this.grid = { ...made.grid, solid: made.grid.solid.slice() };
     this.rng = subRng(made.seed, `watch ${made.mission.people}`);
     if (plan) plan(this);
@@ -185,7 +186,7 @@ export class Watch {
     return this.loot.filter((l) => l.got >= 1).length / Math.max(1, this.loot.length);
   }
   /** What it covers now: farther by day; nothing asleep. */
-  reach = (k: Keeper): number => k.blind > 0 && k.sense.sees ? 0 : k.sense.reach * (this.night || !k.sense.sees ? 1 : DAY) * sight(this, k.sense.sees);
+  reach = (k: Keeper): number => k.blind > 0 && k.sense.sees ? 0 : k.sense.reach * this.scale * (this.night || !k.sense.sees ? 1 : DAY) * sight(this, k.sense.sees);
   /** The height what it covers lies at: low, so that one sees whether one stands in it. */
   eye = (k: Keeper): number => k.z + EYE;
   /** How far it sees or feels that way. */
@@ -307,7 +308,7 @@ export class Watch {
     if (!hero || hero.lives <= 0 || this.back > 0) return 0;
     const d = far(k, hero), heard = d < hero.noise && !deaf(this, false) ? 1.3 : 0;
     // whoever bumps into it wakes it, unless it flies over
-    if (d < 0.65 && k.lift < 1) return 6;
+    if (d < 0.65 * this.scale && k.lift < 1) return 6;
     if (deaf(this, sense.sees)) return 0;
     if (k.asleep || (this.veiled && sense.sees) || hidden(this, sense.sees)) return heard;
     const reach = this.reach(k);
@@ -326,7 +327,7 @@ export class Watch {
   /** The newest scent near it. */
   scent(k: Keeper): Spot & { when: number } | undefined {
     if (k.sense !== SENSES.nose || (k.mood === "curious" && k.clock < 1.6)) return;
-    return this.trail.findLast((p) => far(p, k) < SCENT.near && this.time - p.when > 0.8);
+    return this.trail.findLast((p) => far(p, k) < SCENT.near * this.scale && this.time - p.when > 0.8);
   }
   /** All that hear something there go and look, unless they are after the player. */
   hear(at: Spot, reach: number): void {
@@ -382,13 +383,13 @@ export class Watch {
     // two do not stand on each other
     for (const [i, a] of this.keepers.entries()) for (const b of this.keepers.slice(i + 1)) {
       const d = far(a, b);
-      if (!a.guard || !b.guard || a.rail || b.rail || a.guard.gait === "fly" || b.guard.gait === "fly" || d > 0.55 || d < 1e-3) continue;
+      if (!a.guard || !b.guard || a.rail || b.rail || a.guard.gait === "fly" || b.guard.gait === "fly" || d > 0.55 * this.scale || d < 1e-3) continue;
       const dx = (a.x - b.x) / d * dt, dy = (a.y - b.y) / d * dt;
-      Object.assign(a, walk(grid, a, dx, dy, HALF)), Object.assign(b, walk(grid, b, -dx, -dy, HALF));
+      Object.assign(a, walk(grid, a, dx, dy, HALF * this.scale)), Object.assign(b, walk(grid, b, -dx, -dy, HALF * this.scale));
     }
     this.darts = this.darts.filter((d) => {
       d.x += d.vx * dt, d.y += d.vy * dt, d.age += dt;
-      if (hero && hero.lives > 0 && far(d, hero) < 0.42) {
+      if (hero && hero.lives > 0 && far(d, hero) < 0.42 * this.scale) {
         if (d.net) hero.slow = DEEDS.slowed;
         else this.catches(null, hero, { x: d.vx, y: d.vy });
         return false;
@@ -399,10 +400,10 @@ export class Watch {
   private walks(hero: Intruder, { dx, dy, sneaks, throws, moved }: Asks, dt: number): void {
     hero.struck += dt, hero.cool -= dt, hero.slow -= dt, hero.marked -= dt;
     if (this.back > 0 && (this.back -= dt) <= 0) this.freed(hero);
-    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = moved ? moved.strong : Math.min(1, Math.hypot(dx, dy)), pace = (up ? sneaks ? SNEAK : PACE : 0) * (hero.slow > 0 ? DEEDS.slow : 1), thrown = Math.max(0, 1 - hero.struck / 0.3);
-    const to = moved ? hero : walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), hero.push.x * thrown * dt, hero.push.y * thrown * dt, SLIM);
+    const { grid } = this, up = hero.lives > 0 && !this.won && this.back <= 0, strong = moved ? moved.strong : Math.min(1, Math.hypot(dx, dy)), pace = (up ? sneaks ? SNEAK : PACE : 0) * this.scale * (hero.slow > 0 ? DEEDS.slow : 1), thrown = Math.max(0, 1 - hero.struck / 0.3);
+    const to = moved ? hero : walk(grid, stroll(grid, hero, dx * pace * dt, dy * pace * dt), hero.push.x * thrown * dt, hero.push.y * thrown * dt, SLIM * this.scale);
     hero.x = to.x, hero.y = to.y, hero.sneaks = sneaks, hero.moves = up && strong > 0.05;
-    hero.noise = hero.moves && (!sneaks || cracks(this, hero)) ? STEPS * strong : 0;
+    hero.noise = hero.moves && (!sneaks || cracks(this, hero)) ? STEPS * this.scale * strong : 0;
     hero.lit = (this.night && litAt(this.light, hero.x, hero.y) > 0.35) || sparked(this, hero) || hero.marked > 0;
     if (strong > 0.05) hero.facing = moved ? moved.facing : Math.atan2(dy, dx);
     if (!up) return;
@@ -413,7 +414,7 @@ export class Watch {
     twist(this, dt);
     if (throws && hero.cool <= 0) {
       // over the walls, onto the farthest open ground before it
-      let d = PEBBLE.throws;
+      let d = PEBBLE.throws * this.scale;
       const at = (n: number) => ({ x: hero.x + Math.cos(hero.facing) * n, y: hero.y + Math.sin(hero.facing) * n });
       while (d > 1 && !open(grid, at(d).x, at(d).y)) d -= 0.25;
       this.pebble = { from: { x: hero.x, y: hero.y }, to: at(d), z: this.ground(at(d).x, at(d).y), age: 0 }, hero.cool = this.tool.rest;
@@ -425,8 +426,8 @@ export class Watch {
       if (this.pebble.age > PEBBLE.flies + 0.7) this.pebble = null;
     }
     lasting(this, dt);
-    for (const l of this.loot) if (l.got < 1) l.got = far(l, hero) < 0.95 ? Math.min(1, l.got + dt / 0.6) : 0;
-    if (!this.plan && this.loot.every((l) => l.got >= 1) && far(hero, this.made.start) < 1.6) this.won = true;
+    for (const l of this.loot) if (l.got < 1) l.got = far(l, hero) < 0.95 * this.scale ? Math.min(1, l.got + dt / 0.6) : 0;
+    if (!this.plan && this.loot.every((l) => l.got >= 1) && far(hero, this.made.start) < 1.6 * this.scale) this.won = true;
   }
   /** How the whole place is: the worst of all. */
   get mood(): "calm" | "curious" | "alarm" {

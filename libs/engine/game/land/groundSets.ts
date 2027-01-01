@@ -62,13 +62,14 @@ const MORE = 3.5;
 export function groundAround(id: string, seed: number, cells: readonly (readonly [number, number])[]): [number, number, number][] {
   const set = GROUND_SETS.findIndex((s) => s.id === id);
   if (set < 0) return [];
-  const far = Math.ceil(REACH + MORE), near = new Map<string, [number, number, number]>();
+  // (every tile about every cell, some millions of times for a large place: the keys are numbers)
+  const far = Math.ceil(REACH + MORE), around: [number, number, number][] = [], near = new Map<number, [number, number, number]>();
+  for (let dx = -far; dx <= far; dx++) for (let dy = -far; dy <= far; dy++) around.push([dx, dy, Math.hypot(dx, dy)]);
   for (const [cx, cy] of cells) {
-    for (let dx = -far; dx <= far; dx++) {
-      for (let dy = -far; dy <= far; dy++) {
-        const k = `${cx + dx},${cy + dy}`, d = Math.hypot(dx, dy), old = near.get(k);
-        if (!old || d < old[2]) near.set(k, [cx + dx, cy + dy, d]);
-      }
+    for (const [dx, dy, d] of around) {
+      const x = cx + dx, y = cy + dy, k = (x + 32768) * 65536 + y + 32768, old = near.get(k);
+      if (!old) near.set(k, [x, y, d]);
+      else if (d < old[2]) old[2] = d;
     }
   }
   const out: [number, number, number][] = [];

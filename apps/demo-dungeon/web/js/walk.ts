@@ -116,17 +116,17 @@ function clear(g: Grid, a: { x: number; y: number }, b: { x: number; y: number }
   return true;
 }
 /** A step of the player: as `walk`, but it hardly slows down along a wall, and goes by itself round a corner, a post or a tree that holds it. */
-export function stroll(g: Grid, at: { x: number; y: number }, dx: number, dy: number): { x: number; y: number } {
-  const long = Math.hypot(dx, dy), to = walk(g, at, dx, dy, SLIM);
+export function stroll(g: Grid, at: { x: number; y: number }, dx: number, dy: number, half = SLIM): { x: number; y: number } {
+  const long = Math.hypot(dx, dy), to = walk(g, at, dx, dy, half);
   if (long < 1e-6) return to;
   const mx = to.x - at.x, my = to.y - at.y, along = (mx * dx + my * dy) / long ** 2, d = Math.hypot(mx, my);
   if (along > 0.85) return to;
-  if (along > 0.2) return d < long * GLIDE ? walk(g, at, mx / d * long * GLIDE, my / d * long * GLIDE, SLIM) : to;
+  if (along > 0.2) return d < long * GLIDE ? walk(g, at, mx / d * long * GLIDE, my / d * long * GLIDE, half) : to;
   for (let r = 0.15; r <= ROUND; r += 0.15) for (const [c, s] of ASIDE) {
     // (hardly any way back)
     if (c < -0.1 && r > 0.4) continue;
     const ux = (dx * c - dy * s) / long, uy = (dx * s + dy * c) / long, side = { x: at.x + ux * r, y: at.y + uy * r };
-    if (clear(g, at, side, SLIM) && clear(g, side, { x: side.x + dx / long * BEYOND, y: side.y + dy / long * BEYOND }, SLIM)) return walk(g, at, ux * Math.min(r, long), uy * Math.min(r, long), SLIM);
+    if (clear(g, at, side, half) && clear(g, side, { x: side.x + dx / long * BEYOND, y: side.y + dy / long * BEYOND }, half)) return walk(g, at, ux * Math.min(r, long), uy * Math.min(r, long), half);
   }
   return to;
 }

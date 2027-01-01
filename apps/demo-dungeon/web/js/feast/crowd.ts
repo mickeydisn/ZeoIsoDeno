@@ -7,10 +7,14 @@ import * as THREE from "three";
 import { Player } from "../player.ts";
 
 /** How each is dressed: top, legs, hair. The last one wears a nightshirt. */
-const LOOKS = [["#c0563b", "#4a3a2c", "#5a3a24"], ["#3f7cc0", "#2f3548", "#d9b05a"], ["#e0a63a", "#5a4630", "#2b2320"], ["#5a9a56", "#3b3a44", "#a8552c"], ["#8a62b0", "#3a2f4a", "#d8d4cc"], ["#d97f9c", "#5b4a5c", "#3a2a20"], ["#f1ecdc", "#f1ecdc", "#b9b5b0"]] as const;
-export const NIGHTSHIRT = LOOKS.length - 1;
+const LOOKS = [["#c0563b", "#4a3a2c", "#5a3a24"], ["#3f7cc0", "#2f3548", "#d9b05a"], ["#e0a63a", "#5a4630", "#2b2320"], ["#5a9a56", "#3b3a44", "#a8552c"], ["#8a62b0", "#3a2f4a", "#d8d4cc"], ["#d97f9c", "#5b4a5c", "#3a2a20"], ["#f1ecdc", "#f1ecdc", "#b9b5b0"],
+  // of the town of « Les Mauvais Coups »: a gendarme, a guard, a gang, its chief, the one followed, a buyer
+  ["#2b4a9a", "#1f2a52", "#2b2320"], ["#4a5058", "#23262c", "#2b2320"], ["#7a2c2c", "#231d22", "#1c1614"], ["#5b2a6a", "#1d1a24", "#d8d4cc"], ["#e8d44a", "#4a3a2c", "#5a3a24"], ["#6a5a3a", "#3a3226", "#a8552c"],
+  // a bodyguard
+  ["#22202a", "#141319", "#1c1614"]] as const;
+export const NIGHTSHIRT = 6, GENDARME = 7, GUARD = 8, GANG = 9, CHIEF = 10, MARK = 11, BUYER = 12, BODYGUARD = 13;
 /** The movements, and the still figures made of each turn of them. */
-const MOVES = { Run: 8, Dance: 8, Cheer: 8, Idle: 2, Yawn: 4 } as const;
+const MOVES = { Walk: 8, Run: 8, Dance: 8, Cheer: 8, Idle: 2, Yawn: 4 } as const;
 export type Move = keyof typeof MOVES;
 const MOST = 200;
 /** The side of the cubes a figure is made of: some two pixels of a phone. */
@@ -80,6 +84,7 @@ export class Crowd {
   private size = new THREE.Vector3();
   private turn = new THREE.Quaternion();
   private z = new THREE.Vector3(0, 0, 1);
+  private flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 
   constructor() {
     this.shades.frustumCulled = false, this.group.add(this.shades);
@@ -102,10 +107,12 @@ export class Crowd {
     for (const f of this.meshes.values()) f.count = 0;
   }
   /** `look`: the way it looks, radians on the ground; `turn`: turns of its movement. */
-  add(dress: number, move: Move, turn: number, x: number, y: number, z: number, look: number, size = 1): void {
+  add(dress: number, move: Move, turn: number, x: number, y: number, z: number, look: number, size = 1, lies = false): void {
     const n = MOVES[move], mesh = this.mesh(dress, move, Math.floor((turn - Math.floor(turn)) * n) % n);
     if (mesh.count >= MOST) return;
     this.m.compose(this.at.set(x, y, z), this.turn.setFromAxisAngle(this.z, look + Math.PI / 2), this.size.setScalar(size));
+    // on its back, on the ground
+    if (lies) this.turn.multiply(this.flat), this.at.z += 0.14 * size, this.m.compose(this.at, this.turn, this.size);
     mesh.setMatrixAt(mesh.count++, this.m), mesh.visible = true;
     if (this.n < MOST) this.at.z += 0.03, this.m.compose(this.at, this.turn, this.size), this.shades.setMatrixAt(this.n++, this.m);
   }

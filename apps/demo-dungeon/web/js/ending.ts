@@ -3,7 +3,7 @@
 import { h } from "../../../../libs/web/dom.ts";
 import { DECKS } from "./decks/decks.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./decks/signs.ts";
-import { namesOf, saysOfWay, bitOf, MANY } from "./meta/badges.ts";
+import { namesOf, saysOfWay, bitOf, MANY, THIRD } from "./meta/badges.ts";
 import { type Gains, levelOf, MEDAL_NAMES, titleOf } from "./meta/progress.ts";
 import type { Goal } from "./meta/tally.ts";
 import type { Event } from "./noise.ts";
@@ -56,13 +56,6 @@ function deckPrize({ id, tier, way, fresh }: NonNullable<Gains["deck"]>, prize: 
   return prize(`deck tier${["bronze", "silver", "gold"].indexOf(tier) + 1}`, GAME_SIGNS[game].glyph, fresh ? `Nouveau deck : ${name}` : `Deck ${TIER_NAMES[tier].toLowerCase()} : ${name}`, saysOfWay(way));
 }
 
-/** The card of a trial, of which nothing is kept. */
-export function trialCard(won: boolean, name: string, says: string, act: Pick<EndActions, "again" | "menu">): HTMLElement {
-  const button = (look: string, sign: string, label: string, press: () => void) => h("button", { type: "button", class: look, onclick: press }, glyph(sign), h("span", {}, label));
-  return h("div", { class: `final ${won ? "won" : "lost"}`, attrs: { role: "dialog", "aria-label": name } },
-    h("h1", {}, name), h("p", {}, says), h("div", { class: "acts" }, button("main", "redo", "Rejouer", act.again), button("", "house", "Menu", act.menu)));
-}
-
 /** The card, made anew for each end. */
 export function endCard({ won, name, says, goals, gains }: Ending, act: EndActions): HTMLElement {
   let when = FIRST;
@@ -80,6 +73,7 @@ export function endCard({ won, name, says, goals, gains }: Ending, act: EndActio
   const level = levelOf(gains.xp.to).level, up = level > levelOf(gains.xp.from).level;
   const prizes = [
     ...MANY.flatMap((n, i) => gains.badges & bitOf(3, i) ? [prize("badge", "cup", `Badge ${n} monde${n > 1 ? "s" : ""}`, "Mondes gagnés ici")] : []),
+    ...(gains.badges & THIRD ? [prize("tier3", "eye", "Badge 3D", "Gagné en 3D")] : []),
     ...namesOf(gains.badges).map(({ axis, i, name }) => axis.id === "level" ? prize(`tier${i + 1}`, "medal", `Badge ${name}`, `Médaille ${["de bronze", "d’argent", "d’or"][i]}`) : prize("badge", axis.glyph, `Badge ${name}`, axis.name)),
     ...(gains.relic === "new" ? [prize("gem", "gem", "Relique trouvée", "Dans ta collection")] : []),
     ...(gains.deck ? [deckPrize(gains.deck, prize)] : []),

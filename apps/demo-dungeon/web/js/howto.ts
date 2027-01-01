@@ -89,6 +89,17 @@ export const howToGrand = (): HTMLElement => h("ul", { class: "how" }, ...([
   ["timer", "Enchaîne vite, et change de jeu : les points montent jusqu’à ×5"],
   ["skull", "Perdu sans vie, ou si la moitié des maisons brûle", "#ff6a5d"],
 ] as Line[]).map(line));
+/** Of « Les Mauvais Coups ». */
+export const howToCity = (): HTMLElement => h("ul", { class: "how" }, ...([
+  ["take", "Un seul bouton. D’abord les poches (par derrière) et les fenêtres ; chaque rang ouvre autre chose"],
+  ["house", "▲ = le danger de ce qui est près. Le sac n’est à toi qu’à la planque (drapeau vert)"],
+  ["eye", "Ne sois pas vu. Un habitant qui doute crie puis court chercher un gendarme : file, fonds-toi ou fais-le taire. 👁️ montre les vues"],
+  ["sneak", "La tension du quartier monte : patrouilles, chasse… et le butin paie jusqu’à ×2. Cache-toi pour la calmer"],
+  ["people", "Dès le rang 2, la foule te couvre. Mais courir, bondir ou frapper te fait remarquer"],
+  ["sneak", "Chaque traqueur a sa parade. Un coup par derrière assomme. Méfie-toi des passants qui te suivent"],
+  ["up", "Ranger fait monter en rang et donne des pouvoirs. Un coup non vu monte le combo, jusqu’à ×3", "#ffc94a"],
+  ["star", "Au dernier rang, remplis la barre et rapporte le grand coffre. Carnet 📓 : suivre, masquer, défis", "#ffd23c"],
+] as Line[]).map(line));
 /** `all`: what is special to the place too. */
 export const howTo = (p: Place, pick: Choice, all: boolean): HTMLElement =>
-  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), pick.behind ? line(["eye", "Sur l’épée : une touche frappe l’ennemi proche, et la vue se tourne vers lui ; glisser à gauche ou à droite tourne la vue, en haut ou en bas l’incline un peu. Au milieu : de haut en bas pour la hauteur, à deux doigts pour le zoom", "#a9c9dd"]) : line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));
+  h("ul", { class: "how" }, ...HOW[p.game].map(line), ...(all ? own(p, pick).map(line) : []), line(["gem", "Une relique est cachée ici : la gemme se remplit quand tu approches", "#ffd24a"]));

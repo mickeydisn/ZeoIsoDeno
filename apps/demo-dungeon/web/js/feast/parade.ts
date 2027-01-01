@@ -75,6 +75,8 @@ export type Event = "wake" | "found" | "gift" | "snap" | "grump" | "arrive" | "f
 export interface Flash extends At { kind: "wake" | "found" | "snap" | "arrive" | "gift"; z: number; n: number; age: number; long: number }
 
 export class Parade {
+  /** 1, or THIRD_SCALE in 3D: the figures, their speeds and the reaches are multiplied by it. */
+  readonly scale: number;
   readonly place: FeastPlace;
   readonly grid: Grid;
   readonly square: At & { z: number };
@@ -134,7 +136,8 @@ export class Parade {
   private spots: At[];
 
   /** `own`: a quarter in place of that of the map; `bare`: no clock, no end, nobody hides and no gift. */
-  constructor(readonly made: Packed, readonly level: Level, private own: { place?: FeastPlace; bare?: boolean; where?: Where } = {}) {
+  constructor(readonly made: Packed, readonly level: Level, private own: { place?: FeastPlace; bare?: boolean; where?: Where; scale?: number } = {}) {
+    this.scale = own.scale ?? 1;
     const { feast, grid, start, seed } = made;
     if (!feast) throw new Error("no home there");
     this.place = own.place ?? FEAST_PLACES[feast.id], this.grid = grid, this.count = { ...COUNTS[made.size], shy: COUNTS[made.size].shy + (this.place.twist.shy ?? 0), gifts: COUNTS[made.size].gifts + (this.place.twist.gifts ?? 0), ...(own.bare && { shy: 0, gifts: 0 }) }, this.streets = feast.ways;
@@ -229,7 +232,7 @@ export class Parade {
     this.hero = { x, y, look: Math.PI / 2, goes: 0 }, this.trail = [{ x, y: y - 0.01, s: 0 }, { x, y, s: 0.01 }];
   }
   /** Tiles a second of the player, on plain ground. */
-  get speed(): number { return SPEED * (this.held.music > 0 ? 1.28 : 1); }
+  get speed(): number { return SPEED * this.scale * (this.held.music > 0 ? 1.28 : 1); }
   get over(): boolean { return this.won || this.lost; }
   private get head(): number { return this.trail[this.trail.length - 1].s; }
   /** The point of the way one took, so far along it. */
@@ -247,7 +250,7 @@ export class Parade {
     const { hero } = this;
     if (!hero || this.over) return null;
     const left = this.homes.filter((d) => d.folk > 0);
-    if (this.line.length >= 10 || !left.length || (this.line.length && this.clock < this.far(hero) / SPEED + 6)) return this.line.length ? { to: null, field: this.toSquare } : null;
+    if (this.line.length >= 10 || !left.length || (this.line.length && this.clock < this.far(hero) / (SPEED * this.scale) + 6)) return this.line.length ? { to: null, field: this.toSquare } : null;
     const to = left.reduce((a, b) => wayLeft(this.grid, b.field, hero.x, hero.y) < wayLeft(this.grid, a.field, hero.x, hero.y) ? b : a);
     return { to, field: to.field };
   }
@@ -272,7 +275,7 @@ export class Parade {
     if (!this.over) for (const g of this.grumps) this.grumbles(g, dt);
     this.grumps = this.grumps.filter((g) => g.stays === undefined || (g.stays -= dt) > 0);
     if (this.over) return;
-    if (this.line.length && Math.hypot(hero.x - this.square.x, hero.y - this.square.y) < SQUARE) this.arrives();
+    if (this.line.length && Math.hypot(hero.x - this.square.x, hero.y - this.square.y) < SQUARE * this.scale) this.arrives();
     if (this.own.bare) return;
     if (this.guests >= this.all) this.score += Math.round(this.clock) * SPARE, this.won = true;
     else if (this.clock <= 0) this.clock = 0, this.won = this.guests >= this.goal, this.lost = !this.won;
@@ -297,19 +300,19 @@ export class Parade {
   /** Doors, nooks, gifts, and who was left behind. */
   private meets(hero: At): void {
     const near = (p: At, r: number) => Math.hypot(p.x - hero.x, p.y - hero.y) < r;
-    const pad = PAD + wider(this) + (this.held.lamps > 0 ? LAMPS : 0);
+    const k = this.scale, pad = (PAD + wider(this) + (this.held.lamps > 0 ? LAMPS : 0)) * k;
     for (const d of [...this.homes, ...this.nooks]) {
-      if (d.folk && !(d.nook && (d.dash || flees(this, d))) && near(d, d.nook ? FOUND : pad)) this.wakes(d);
+      if (d.folk && !(d.nook && (d.dash || flees(this, d))) && near(d, d.nook ? FOUND * k : pad)) this.wakes(d);
     }
     for (const g of this.gifts) {
-      if (g.got || !near(g, FOUND)) continue;
+      if (g.got || !near(g, FOUND * k)) continue;
       g.got = true, g.since = 0;
       this.takes(g.id, g);
     }
-    const back = this.folk.filter((f) => (f.state === "lost" ? f.since > 0.9 : f.state === "home") && near(f, 1.4));
+    const back = this.folk.filter((f) => (f.state === "lost" ? f.since > 0.9 : f.state === "home") && near(f, 1.4 * k));
     if (!back.length) return;
     // (all who stand about come along)
-    for (const f of this.folk) if ((f.state === "lost" || f.state === "home") && near(f, 3.2)) this.joins(f);
+    for (const f of this.folk) if ((f.state === "lost" || f.state === "home") && near(f, 3.2 * k)) this.joins(f);
     this.events.push("back");
   }
   /** Who lives there gets up and falls in; `tail`: they are there at once, at the end of the line. */
@@ -326,7 +329,7 @@ export class Parade {
     woke(this, d);
   }
   private catches(f: Folk): void {
-    f.s = this.head - this.line.length * GAP;
+    f.s = this.head - this.line.length * GAP * this.scale;
     const at = this.along(f.s);
     f.x = at.x, f.y = at.y, f.z = this.ground(at.x, at.y);
   }
@@ -356,7 +359,7 @@ export class Parade {
   /** One walks through one's own line: it is cut there. */
   private crosses(hero: NonNullable<Parade["hero"]>): void {
     if (this.safe || hero.goes < 1) return;
-    const i = this.line.findIndex((f) => f.since > 0 && this.head - f.s > FREE && Math.hypot(f.x - hero.x, f.y - hero.y) < CROSS);
+    const i = this.line.findIndex((f) => f.since > 0 && this.head - f.s > FREE * this.scale && Math.hypot(f.x - hero.x, f.y - hero.y) < CROSS * this.scale);
     if (i >= 0) this.cut(i, "snap");
   }
   cut(i: number, why: "snap" | "grump"): void {
@@ -386,8 +389,8 @@ export class Parade {
     f.since += dt;
     const was = { x: f.x, y: f.y };
     if (f.state === "line" || f.state === "comes") {
-      const i = f.state === "line" ? this.line.indexOf(f) : 0, slot = f.state === "line" ? this.head - (i + 1) * GAP : this.head;
-      if (f.since > 0 && slot > f.s) f.s = Math.min(slot, f.s + RUN * (this.ruling.carpet.size ? CARPET.fast : 1) * dt);
+      const i = f.state === "line" ? this.line.indexOf(f) : 0, slot = f.state === "line" ? this.head - (i + 1) * GAP * this.scale : this.head;
+      if (f.since > 0 && slot > f.s) f.s = Math.min(slot, f.s + RUN * this.scale * (this.ruling.carpet.size ? CARPET.fast : 1) * dt);
       // (who is on the way to the fire leaves the way of the player as soon as the square is near)
       const near = f.state === "comes" && Math.hypot(f.x - this.square.x, f.y - this.square.y) < SQUARE + 1.5, side = (f.id % 3 - 1) * 0.1, p = near ? f.to : this.along(f.s), d = Math.hypot(p.x - f.x, p.y - f.y), k = near ? Math.min(1, 5.5 * dt / Math.max(d, 1e-6)) : 1 - Math.exp(-15 * dt);
       if (f.since > 0) f.x += (p.x + (near ? 0 : side) - f.x) * k, f.y += (p.y - (near ? 0 : side) - f.y) * k;
@@ -399,7 +402,7 @@ export class Parade {
     } else if (f.state === "home") {
       const to = follow(this.grid, f.door.field, f.x, f.y);
       if (!to) return void (f.door.folk++, f.door.awake = false, f.door.since = 0, this.folk.splice(this.folk.indexOf(f), 1), f.door.nook && this.found--);
-      const d = Math.hypot(to.x - f.x, to.y - f.y), step = Math.min(d, HOME * dt);
+      const d = Math.hypot(to.x - f.x, to.y - f.y), step = Math.min(d, HOME * this.scale * dt);
       f.x += (to.x - f.x) / Math.max(d, 1e-6) * step, f.y += (to.y - f.y) / Math.max(d, 1e-6) * step;
     }
     const dx = f.x - was.x, dy = f.y - was.y, goes = Math.hypot(dx, dy) / Math.max(dt, 1e-6);
@@ -412,7 +415,7 @@ export class Parade {
   /** Whether that grump sees who stands there: near enough, and, with a cone, before it and no wall between. */
   notices(g: Grump, at: At): boolean {
     const { sees: reach, cone } = GRUMPS[this.place.grump], d = Math.hypot(at.x - g.x, at.y - g.y);
-    if (d >= reach) return false;
+    if (d >= reach * this.scale) return false;
     if (!cone) return true;
     const off = Math.atan2(at.y - g.y, at.x - g.x) - g.look;
     return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) <= cone && seen(this.grid, g, g.z + 1, at, this.ground(at.x, at.y) + 1);
@@ -432,14 +435,14 @@ export class Parade {
     }
     const to = g.sulks > 0 ? null : follow(this.grid, g.field, g.x, g.y);
     if (to) {
-      const d = Math.hypot(to.x - g.x, to.y - g.y), step = Math.min(d, (g.sees ? kind.after : kind.strolls * (g.leads ? 1.15 : 1)) * (kind.jets && onCarpet(this, g) ? CARPET.fast : 1) * dt);
+      const d = Math.hypot(to.x - g.x, to.y - g.y), step = Math.min(d, (g.sees ? kind.after : kind.strolls * (g.leads ? 1.15 : 1)) * (kind.jets && onCarpet(this, g) ? CARPET.fast : 1) * this.scale * dt);
       g.x += (to.x - g.x) / Math.max(d, 1e-6) * step, g.y += (to.y - g.y) / Math.max(d, 1e-6) * step;
     }
     g.goes = Math.hypot(g.x - was.x, g.y - was.y) / dt;
     if (g.goes > 0.2) g.look = Math.atan2(g.y - was.y, g.x - was.x);
     g.z += (this.ground(g.x, g.y) - g.z) * (1 - Math.exp(-16 * dt));
     if (g.sulks > 0 || this.safe) return;
-    const i = this.line.findIndex((f) => f.since > 0.5 && Math.hypot(f.x - g.x, f.y - g.y) < 0.75);
+    const i = this.line.findIndex((f) => f.since > 0.5 && Math.hypot(f.x - g.x, f.y - g.y) < 0.75 * this.scale);
     if (i >= 0) this.cut(i, "grump"), g.sulks = SULKS, g.sees = false, g.field = this.anywhere();
   }
   private flash(kind: Flash["kind"], { x, y }: At, n: number): void { this.flashes.push({ kind, x, y, z: this.ground(x, y), n, age: 0, long: kind === "arrive" ? 2 : 1 }); }

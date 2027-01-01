@@ -24,11 +24,14 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/outpost.ts`: an outpost of `libs/engine` as such a scene, on its ground and its relief; its fence stops along a side of a tile (`Grid.walls`).
 - `web/js/sites.ts` when each thing is built and its smoke, `web/js/clouds.ts` the smoke drawn: see « The appearing ».
 - `web/js/walk.ts`: what stops a walker.
+- `web/js/city/`: « Les Mauvais Coups » (`CITY.md`). Rules, pure: `heist.ts`, `people.ts`, `table.ts`. On the screen: `view.ts` (people, sights, targets, places, fire, arrows), `panel.ts` (hud, values over the town, lock dial, powers, what is off screen), `ending.ts`; `web/styles/city.css`; wired by `main.ts`, `ui.ts` and `scene.ts`.
+- `web/js/others/`: « Autres jeux », the games apart: `types.ts` all that the page and such a game know of each other, `games.ts` their list, `play.ts` puts one over the page and keeps its best scores. Each has its folder (`horde/`, `metro/`), its worker and its style sheet, and its own canvas.
 - `web/styles/`: the window that stands first; `lying.css` moves the menus to the sides when it lies (phone on its side, computer). In a game: one thin line at the top (`.top-line`), what to do now at the bottom (`.now-line`).
 - `web/js/scene.ts`: the picture, by the graphics card (the dungeons are in no sheet of the game), the appearing, what is
   seen through before the player.
 - `web/js/player.ts`: the player of the game, from the Voxel Rigger. `web/js/controls.ts`: keys and fingers.
-- `web/js/behind.ts`: the bonus « 3e personne » at the bottom of the first page, a trial: a small dungeon with the camera behind the player. Its place is packed with all its faces (`Wanted.whole`); no score of it is kept. How high and how far that camera is never change by themselves, only by a hand in the middle of the window, and are kept (`Sight`); `web/js/finish.ts` softens its edges and adds the soft shadows (a switch in the settings); what comes between is seen through (`FRAGMENT` in scene.ts). `web/js/shared/facing.ts`: where the right of the screen is on the ground, for the signs.
+- `web/js/behind.ts`: the camera behind the player of the 3D games. Their places are packed with all their faces (`Wanted.whole`). How high and how far that camera is never change by themselves, only by a hand in the middle of the window, and are kept (`Sight`); `web/js/finish.ts` softens its edges and adds the soft shadows (a switch in the settings); what comes between is seen through (`FRAGMENT` in scene.ts). `web/js/shared/facing.ts`: where the right of the screen is on the ground, for the signs.
+- 3D games (camera behind the player, to be reused by the next mini-games): `web/js/shared/third.ts` holds `THIRD_SCALE` (0.9: the hero and the beasts drawn smaller, their speeds, collision radius and blow reach multiplied by it, the arena's `scale`) and the `ThirdAction` interface: a game only gives the icon, the label, `can()` (can the action be done now; the button looks off when not) and `act()`, and sets `third.action` while it is played. The camera, the zoom, the drag on the button and the tap rule stay in scene.ts and ui.ts. Wired: « Livraison chrono » (the button takes, leaves or mends, `Round` takes `scale`), the dungeon and the fire (`Input.view`: the jet goes where the camera looks; water is held through `ThirdAction.hold`) and the feast (nothing to press, as in 2D: the button only turns the view; `Parade` takes `scale`).
 - `web/js/beasts/`: the beasts. `catalog.ts` who lives where, their attack animations, emojis and colours; `field.ts` the
   distances to the player from every tile, spread once for all of them; `minds.ts` when and
   how each fights, `moves.ts` the library of what they do, `tools.ts` what both share; `arena.ts` where
@@ -78,6 +81,8 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - Éclat (`shineOf`): an arena thrown at random has about half of it and three stars once in ten; 80 and more is for who builds with care.
 
 ## « La Grande Arène »
+
+3D is a difficulty of its own there (rules of normal): a deck counts once its place was won in 3D. One button (`grand/button.ts`) turns the view when drawn and acts when tapped; `grand/pins.ts` shows at the edges what is off screen.
 
 - At the top of the first page, always open. An arena is chosen, then a level; the worker grows it and is stopped. Small arenas are easy, large ones hard.
 - One game, all from the first second: the games of its 3 or 4 decks, each with the twist of its deck, one hero, one life, one button, one night.

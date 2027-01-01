@@ -3,7 +3,7 @@
  */
 import { stroll } from "../walk.ts";
 import type { Blaze } from "./blaze.ts";
-import { type Cell, type Gift, type Input, JET, NEAR, SPEED, SPLASH, STEP_IN, THROWS, TURNS, WAVE, WET } from "./blazeRules.ts";
+import { type Cell, type Gift, HELPS, type Input, JET, NEAR, SPEED, SPLASH, STEP_IN, THROWS, TURNS, WAVE, WET } from "./blazeRules.ts";
 import { type GiftId, giftName, GIFTS } from "./gifts.ts";
 
 /** The flame in reach nearest to the way one looks, no farther from it than `open`; -1: none. */
@@ -23,7 +23,8 @@ function flame(w: Blaze, look: number, open: number, reach = w.reach): number {
 function aims(w: Blaze, dt: number, input: Input): void {
   const hero = w.hero!, { cells, reach } = w, far = (c: { x: number; y: number }) => Math.hypot(c.x - hero.x, c.y - hero.y), toward = (c: { x: number; y: number }) => Math.atan2(c.y - hero.y, c.x - hero.x);
   let to = hero.look;
-  if (input.aim) {
+  if (input.view !== undefined) hero.on = flame(w, to = input.view, HELPS);
+  else if (input.aim) {
     const { aim } = input;
     hero.on = cells.reduce((best, c, i) => w.burns(i) && far(c) < reach && Math.hypot(c.x - aim.x, c.y - aim.y) < (best < 0 ? 3 : Math.hypot(cells[best].x - aim.x, cells[best].y - aim.y)) ? i : best, -1);
     if (far(aim) > 0.2) to = toward(aim);
@@ -44,7 +45,7 @@ export function act(w: Blaze, dt: number, input: Asked): void {
     if ((hero.back -= dt) <= 0) hero.x = w.gate.x, hero.y = w.gate.y, hero.life = 1, hero.water = hero.holds, hero.look = Math.PI / 2;
     return;
   }
-  const stunned = hero.shocked < 0.7, own = input.sprays && !input.aim && flame(w, input.facing, 4) < 0 ? flame(w, input.facing, 1.3, w.reach + STEP_IN) : -1, held = w.cells[input.aim?.to ?? own] as Cell | undefined;
+  const stunned = hero.shocked < 0.7, own = input.sprays && !input.aim && input.view === undefined && flame(w, input.facing, 4) < 0 ? flame(w, input.facing, 1.3, w.reach + STEP_IN) : -1, held = w.cells[input.aim?.to ?? own] as Cell | undefined;
   let { dx, dy } = input, wants = input.sprays;
   // the flame one asks for is a little too far: there first
   if (wants && held && Math.hypot(held.x - hero.x, held.y - hero.y) > w.reach - 0.6) {
@@ -60,28 +61,28 @@ export function act(w: Blaze, dt: number, input: Asked): void {
   } else {
     hero.look = Math.hypot(dx, dy) > 0.05 ? Math.atan2(dy, dx) : input.facing;
     const over = input.aim?.to ?? -1, c = w.cells[over];
-    hero.on = c && w.burns(over) && Math.hypot(c.x - hero.x, c.y - hero.y) < w.reach ? over : flame(w, hero.look, 4);
+    hero.on = c && w.burns(over) && Math.hypot(c.x - hero.x, c.y - hero.y) < w.reach ? over : input.view === undefined ? flame(w, hero.look, 4) : flame(w, input.view, HELPS);
   }
   if (input.wave && hero.power >= 1) {
     hero.power = 0, hero.water = hero.holds, hero.dry = false, w.wave = { x: hero.x, y: hero.y, age: 0, points: 0 };
     w.flashes.push({ kind: "wave", x: hero.x, y: hero.y, z: w.ground(hero.x, hero.y), r: WAVE.reach, age: 0, long: WAVE.takes + 0.35 }), w.tell("Grande vague !");
   }
-  const pace = stunned ? 0 : SPEED * (w.has("boots") ? 1.35 : 1), to = stroll(w.grid, hero, dx * pace * dt, dy * pace * dt);
+  const pace = stunned ? 0 : SPEED * w.scale * (w.has("boots") ? 1.35 : 1), to = stroll(w.grid, hero, dx * pace * dt, dy * pace * dt);
   hero.x = to.x, hero.y = to.y;
   // the heat of what burns close by
   let hot = 0;
   for (const c of w.cells) if (c.state === "fire" && Math.abs(c.x - hero.x) < 1.5 && Math.abs(c.y - hero.y) < 1.5) hot += c.fire * Math.max(0, 1.5 - Math.hypot(c.x - hero.x, c.y - hero.y));
   if (hot > 0.1 && !w.has("coat") && !w.has("shield") && !w.has("freeze")) w.harm(Math.min(0.42, hot * 0.2) * dt);
   else if (hero.hurt > 1.5) hero.life = Math.min(1, hero.life + dt * 0.12);
-  if (w.wells.some((w) => Math.hypot(w.x - hero.x, w.y - hero.y) < NEAR.well)) hero.water = Math.min(hero.holds, hero.water + dt / JET.fills), hero.dry = false;
+  if (w.wells.some((o) => Math.hypot(o.x - hero.x, o.y - hero.y) < NEAR.well * w.scale)) hero.water = Math.min(hero.holds, hero.water + dt / JET.fills), hero.dry = false;
   for (const s of w.switches) {
     if (s.off) continue;
-    s.held = Math.hypot(s.x - hero.x, s.y - hero.y) < NEAR.gift ? s.held + dt / THROWS : 0;
+    s.held = Math.hypot(s.x - hero.x, s.y - hero.y) < NEAR.gift * w.scale ? s.held + dt / THROWS : 0;
     if (s.held >= 1) s.off = true, w.tell("Courant coupé : tu peux arroser");
   }
   for (const g of w.gifts) {
     if (g.away > 0) { g.away -= dt; continue; }
-    if (Math.hypot(g.x - hero.x, g.y - hero.y) < NEAR.gift) take(w, g);
+    if (Math.hypot(g.x - hero.x, g.y - hero.y) < NEAR.gift * w.scale) take(w, g);
   }
 }
 

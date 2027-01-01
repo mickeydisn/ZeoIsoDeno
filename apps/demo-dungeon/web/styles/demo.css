@@ -111,6 +111,8 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .hurt { position: absolute; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 90px 24px rgba(255, 40, 40, .75); }
 .blow { position: absolute; right: calc(var(--right) + 8px); bottom: calc(var(--bottom) + 14px); width: 98px; height: 98px; border-radius: 50%; background: linear-gradient(var(--own), var(--low)); box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .2); touch-action: none; }
 .blow:active { transform: translateY(4px) scale(.96); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2); }
+/* seen from behind: nothing in reach to act on, the button looks off (it still turns the view when dragged) */
+.blow.idle { filter: grayscale(1) brightness(.6); opacity: .55; }
 /* (over the other, where the thumb reaches, and far enough not to press both) */
 .blow.roll { right: calc(var(--right) + 16px); bottom: calc(var(--bottom) + 132px); width: 82px; height: 82px; min-width: 0; padding: 0; background: var(--panel); }
 .blow .glyph { width: 44px; height: 44px; }
@@ -158,6 +160,10 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 .pin .face .glyph { width: 40px; height: 40px; color: #d8481e; }
 .pin.first .face { margin-top: 0; }
 .pin.makes .face { border-color: transparent; background: linear-gradient(#fffaf0, #fffaf0) padding-box, conic-gradient(var(--own) var(--done), #5a5148 0) border-box; }
+/* 3D mission: a guard out of sight */
+.pins.watchers { pointer-events: none; }
+.watchers .pin .face { min-width: 46px; height: 46px; font-size: 24px; line-height: 1; animation: none; }
+.watchers .pin .tip { top: -7px; }
 .pin .tip { position: absolute; left: -11px; top: -7px; border: 11px solid transparent; border-top: 14px solid var(--own); border-bottom: 0; }
 .shout { position: absolute; left: 0; right: 0; top: 34%; display: flex; justify-content: center; }
 .shout div { display: flex; flex-direction: column; align-items: center; text-align: center; white-space: pre; animation: shouts 1.5s both; text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 18px rgba(0, 0, 0, .5); }
@@ -190,6 +196,6 @@ button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep)
 /* seen from behind: the two buttons side by side; the sign of the blow goes with the thumb that turns the view */
 .world[data-behind] { --blow: 98px; }
 .world[data-behind] .blow.roll { right: calc(var(--right) + var(--blow) + 20px); bottom: calc(var(--bottom) + 14px); }
-.world[data-behind] .blow .glyph { translate: var(--x, 0) var(--y, 0); }
+.world[data-behind] .blow .glyph, .world[data-behind] .blow .tool, .world[data-behind] .blow .tool + small { translate: var(--x, 0) var(--y, 0); }
 @media (max-width: 680px) { .world[data-behind] .hero { left: calc(var(--left) + 4px); width: calc(100vw - 234px); max-width: 260px; transform: none; } .world[data-behind] .boosts { justify-content: flex-start; } }
 @media (max-height: 480px) { .world[data-behind] { --blow: 86px; } }

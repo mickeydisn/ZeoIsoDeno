@@ -81,7 +81,7 @@ export function outline(tiles: Set<string>): FenceRun[] {
 /** The side of the squares the outside is made of: a slit or a nook that is narrower is floor. */
 const NOOK = 5;
 /** No slit, no nook and no hole: what is left out is under a square that comes from the outside. */
-function smooth(floor: Set<string>): void {
+export function smooth(floor: Set<string>): void {
   const all = [...floor].map(cell), xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
   const x0 = Math.min(...xs) - NOOK, y0 = Math.min(...ys) - NOOK, w = Math.max(...xs) + NOOK + 1 - x0, h = Math.max(...ys) + NOOK + 1 - y0;
   // on a grid: how many tiles of floor lie above and to the left of each, so that a square is told by its corners

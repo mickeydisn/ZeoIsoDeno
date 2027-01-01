@@ -7,17 +7,16 @@ import { h } from "../../../../../libs/web/dom.ts";
 import { glyph, starRow } from "../ending.ts";
 import { picture } from "../icons.ts";
 import { type Arenas, MOST_ARENAS } from "../meta/arenas.ts";
-import type { Level } from "../beasts/hero.ts";
 import { AXES, EASIEST, LEVEL_IDS, saysOfWay, type Way } from "../meta/badges.ts";
 import { GAMES, type Place, placeOf } from "../meta/places.ts";
-import type { Progress } from "../meta/progress.ts";
+import type { Progress, Track } from "../meta/progress.ts";
 import { enough, FEW, surpriseOf } from "./daily.ts";
 import { DECK_IDS, DECKS } from "./decks.ts";
 import { deal } from "./fill.ts";
 import { newArena } from "./hand.ts";
 import { type ArenaActs, arenaCell, type Menu } from "./mine.ts";
 import { GAME_SIGNS, TIER_NAMES } from "./signs.ts";
-import { ACTIONS, type ActionId, type DeckId } from "./types.ts";
+import { ACTIONS, type ActionId, type ArenaSave, type DeckId } from "./types.ts";
 
 const MANY = 4;
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
@@ -27,10 +26,16 @@ export const BRINGS: Record<ActionId, string> = {
 };
 
 export interface ShelfActs extends ArenaActs {
+  /** A surprise may be asked for soon: it is grown ahead. */
+  prepare(save: ArenaSave): void;
   /** The sheet of a place, over the page one is on, to be played that way. */
-  open(place: Place, way: Way): void;
+  open(place: Place, way: Way, third?: true): void;
   /** To the arenas one builds. */
   toBuild(): void;
+  /** True: a surprise may hold any deck, won or not (« Sept âges »). */
+  free?(): boolean;
+  /** What the game one is in kept of an arena, shown on its cell; none: what the arena itself says. */
+  shown?(a: ArenaSave): Pick<ArenaSave, "wins" | "medals">;
 }
 /** The screens of « Mes belles arènes »: the list, the decks one has; how one wants to play a new arena, then its decks. */
 type Screen = "list" | "stock" | "way" | "pick";
@@ -45,6 +50,8 @@ export class Shelf {
   private way: Way = { ...EASIEST };
   /** The decks picked for the surprise arena being composed; none: all at random. */
   private surprised: DeckId[] = [];
+  /** Drawn when the sheet of the surprise opens. */
+  private seed = 0;
   /** The game whose decks the surprise sheet shows. */
   private surpriseGame: ActionId = "dungeon";
 
@@ -54,17 +61,19 @@ export class Shelf {
     return DECK_IDS.filter((id) => this.progress.tierOf(id) !== "shut");
   }
   /** Those one may build with, that way. */
-  private ownOn = (way: Way): DeckId[] => DECK_IDS.filter((id) => this.progress.tierOn(id, way) !== "shut");
+  private ownOn = (way: Way): DeckId[] => this.acts.free?.() ? [...DECK_IDS] : DECK_IDS.filter((id) => this.progress.tierOn(id, way) !== "shut");
   /** Enough of them, of enough games. */
   private can = (way: Way): boolean => enough(this.ownOn(way));
   get title(): string {
     return TITLES[this.screen];
   }
   /** The level the arenas are thrown at: that one chose, else the hardest one has decks enough for. */
-  private get level(): Level {
+  private get level(): Track {
     const { level } = this.arenas, can = LEVEL_IDS.filter((l) => this.can({ ...EASIEST, level: l }));
-    return !can.length || can.includes(level) ? level : can.at(-1)!;
+    return !can.length || (level === "3d" ? enough(this.ownAt(level)) : can.includes(level)) ? level : can.at(-1)!;
   }
+  /** Those a surprise may hold at a difficulty, or in 3D (won there). */
+  private ownAt = (track: Track): DeckId[] => this.acts.free?.() ? [...DECK_IDS] : track === "3d" ? DECK_IDS.filter((id) => this.progress.all || this.progress.wonIn(id, "3d")) : this.ownOn({ ...EASIEST, level: track });
   /** What is unlocked has changed: nothing chosen before holds. */
   renew(): void {
     this.reset(), this.way = { ...EASIEST };
@@ -73,8 +82,8 @@ export class Shelf {
     this.screen = "list", this.picked = [], this.surprised = [], this.surpriseGame = "dungeon", this.sight = { ...EASIEST };
   }
   /** The place of a deck, to be won that way. */
-  shows(deck: DeckId, way: Way): void {
-    this.acts.open(placeOf(deck), way);
+  shows(deck: DeckId, way: Way, third?: true): void {
+    this.acts.open(placeOf(deck), way, third);
   }
   private to(screen: Screen): void {
     this.screen = screen, this.menu.redraw(true);
@@ -88,17 +97,19 @@ export class Shelf {
   toPlay(): Node[] {
     const { menu, acts, progress } = this, mine = this.arenas.list().filter((a) => a.complete);
     return [
-      this.wide("", "redo", "Arène surprise", "Choisis tes decks, ou tout au hasard", "play", () => this.compose()),
+      this.wide("", "redo", "Arène surprise", "Choisis tes decks, ou tout au hasard", "play", () => (this.seed = seedNow(), this.compose())),
       h("h2", {}, "Mes arènes"),
-      mine.length ? h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress))) : h("p", { class: "note" }, "Tes arènes seront ici."),
+      mine.length ? h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress, acts.shown?.(a)))) : h("p", { class: "note" }, "Tes arènes seront ici."),
       menu.button("to-build", acts.toBuild, glyph("hammer"), h("span", {}, mine.length ? "Mes belles arènes" : "Construis ta première arène")),
     ];
   }
   /** The surprise, composed in a sheet: four slots (three for the arena, one en plus), the games, the decks of the game shown. */
   private compose(): void {
-    const { menu, level } = this, own = this.ownOn({ ...EASIEST, level }), picked = this.surprised = this.surprised.filter((d) => own.includes(d));
+    const { menu, level } = this, own = this.ownAt(level), picked = this.surprised = this.surprised.filter((d) => own.includes(d));
     const has = (g: ActionId) => own.some((d) => DECKS[d].game === g), shown = this.surpriseGame = has(this.surpriseGame) ? this.surpriseGame : ACTIONS.find(has) ?? this.surpriseGame;
-    const go = menu.button("main go", () => this.acts.play(surpriseOf(seedNow(), own, level, picked)), glyph("play"), h("span", {}, "Lancer l’arène surprise"));
+    const surprise = surpriseOf(this.seed, own, level, picked);
+    if (enough(own)) this.acts.prepare(surprise);
+    const go = menu.button("main go", () => this.acts.play(surprise), glyph("play"), h("span", {}, "Lancer l’arène surprise"));
     go.disabled = !enough(own);
     menu.sheet("Arène surprise",
       h("div", { class: "board" }, this.hardness(level)),
@@ -134,13 +145,15 @@ export class Shelf {
     return b.setAttribute("aria-pressed", String(n > 0)), b;
   }
   /** How hard the surprise is: only decks won there, or on a harder level, come in them. */
-  private hardness(now: Level): HTMLElement {
+  private hardness(now: Track): HTMLElement {
     const [axis] = AXES, { menu } = this;
-    return h("div", { class: "line", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name), ...LEVEL_IDS.map((id, i) => {
+    const third = now === "3d", few = !enough(this.ownAt("3d")), eye = menu.button(`tile tint4${third ? " on" : ""}${few ? " shut" : " has"}`, () => few ? menu.toast(`Gagne d’abord ${FEW} decks en 3D`) : (this.arenas.level = "3d", this.compose()), glyph(few ? "lock" : "eye"), h("span", {}, "3D"));
+    eye.setAttribute("aria-pressed", String(third));
+    return h("div", { class: "line four", attrs: { role: "group", "aria-label": axis.name } }, h("small", {}, glyph(axis.glyph), axis.name), ...LEVEL_IDS.map((id, i) => {
       const on = id === now, shut = !this.can({ ...EASIEST, level: id }), { name } = axis.all[i];
       const b = menu.button(`tile${on ? " on" : ""}${shut ? " shut" : " has"}`, () => shut ? menu.toast(`Gagne d’abord ${FEW} decks en ${name.toLowerCase()}`) : (this.arenas.level = id, this.compose()), shut ? glyph("lock") : picture(id), h("span", {}, name));
       return b.setAttribute("aria-pressed", String(on)), b;
-    }));
+    }), eye);
   }
   /** A press adds the deck to the next empty slot, the same deck again if wanted; at MANY slots full, it says so. */
   private surprisePick(id: DeckId): void {

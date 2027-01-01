@@ -5,7 +5,7 @@ import type { Event as Feast } from "./feast/parade.ts";
 import type { Sound } from "./meta/tally.ts";
 
 /** Of the deliveries, of the other games, of the menus. */
-export type Event = Delivery | Exclude<Feast, "feast"> | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start" | "build" | "wish" | "photo";
+export type Event = Delivery | Exclude<Feast, "feast"> | Sound | "tap" | "star" | "xp" | "level" | "prize" | "relic" | "start" | "build" | "wish" | "photo" | "spot";
 
 type Note = [from: number, to: number, long: number, wave: OscillatorType, loud: number, after?: number];
 const NOTES: Record<Event, Note[]> = {
@@ -51,6 +51,7 @@ const NOTES: Record<Event, Note[]> = {
   back: [[500, 760, 0.1, "triangle", 0.2]],
   arrive: [[523, 523, 0.09, "triangle", 0.26], [659, 659, 0.09, "triangle", 0.26, 0.08], [784, 784, 0.09, "triangle", 0.26, 0.16], [1047, 1047, 0.35, "triangle", 0.28, 0.24]],
   beat: [[130, 62, 0.11, "sine", 0.16]],
+  spot: [[1500, 2100, 0.07, "square", 0.07]],
   start: [[330, 330, 0.1, "triangle", 0.22], [494, 494, 0.2, "triangle", 0.22, 0.1]],
 };
 /** Ms the phone shakes, and rests between. */

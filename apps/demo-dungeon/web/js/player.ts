@@ -22,7 +22,7 @@ export interface Held {
   stick?: number;
 }
 /** Turns of a gait a second, and how fast one turns about (1/s). */
-const GAIT: Record<string, number> = { Idle: 0.5, Run: 2.6, Sneak: 1.7, Low: 0 }, TURN = 14;
+const GAIT: Record<string, number> = { Idle: 0.5, Walk: 1.4, Run: 2.6, Sneak: 1.7, Low: 0 }, TURN = 14;
 
 const STRUCK = new THREE.MeshBasicMaterial({ color: 0xff5a4d });
 
@@ -59,13 +59,13 @@ export class Player {
     this.made.set(name, had);
     return had;
   }
-  /** All of one light colour, or as it is. */
-  flash(on: boolean): void {
+  /** All of one colour (by default that of a blow), or as it is. */
+  flash(on: boolean, look: THREE.Material = STRUCK): void {
     if (on === this.lit) return;
     this.lit = on;
     this.rig.world.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
-      if (on) this.own.set(o, o.material as THREE.Material), o.material = STRUCK;
+      if (on) this.own.set(o, o.material as THREE.Material), o.material = look;
       else o.material = this.own.get(o) ?? o.material;
     });
   }
@@ -89,8 +89,8 @@ export class Player {
     this.body.rotation.z = 0;
   }
   /** (dx, dy): the way it goes on the ground, its length the share of its speed; `low`: crouched. */
-  update(dt: number, dx: number, dy: number, held?: Held, low = false): void {
-    const go = held ? 0 : Math.hypot(dx, dy), gait = held ? held.name : go > 0.05 ? low ? "Sneak" : "Run" : low ? "Low" : "Idle", { rig } = this;
+  update(dt: number, dx: number, dy: number, held?: Held, low = false, strolls = false): void {
+    const go = held ? 0 : Math.hypot(dx, dy), gait = held ? held.name : go > 0.05 ? low ? "Sneak" : strolls ? "Walk" : "Run" : low ? "Low" : "Idle", { rig } = this;
     if (gait !== this.gait) this.gait = gait, this.clock = 0;
     rig.stick.visible = !!held?.stick;
     if (held?.stick) rig.stick.scale.z = held.stick;

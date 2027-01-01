@@ -73,10 +73,13 @@ export class Blaze {
   /** How many lots may burn at once; 0: all. */
   private readonly most: number;
 
+  /** 1, or THIRD_SCALE seen from behind: the figures, their speeds and what they reach are that much smaller. */
+  readonly scale: number;
+
   /** `own`: a quarter in place of that of the map, `bare`, and `most`. */
-  constructor(private made: Packed, readonly level: Level, own: { conf?: FireQuarter; bare?: boolean; most?: number } = {}) {
+  constructor(private made: Packed, readonly level: Level, own: { conf?: FireQuarter; bare?: boolean; most?: number; scale?: number } = {}) {
     const { fire, grid, start } = made, { w } = grid;
-    this.bare = !!own.bare, this.most = own.most ?? 0;
+    this.bare = !!own.bare, this.most = own.most ?? 0, this.scale = own.scale ?? 1;
     if (!fire) throw new Error("nothing burns there");
     this.conf = own.conf ?? FIRE_QUARTERS[fire.id], this.solid = grid.solid, this.grid = { ...grid, solid: grid.solid.slice() };
     this.gate = { ...start, z: this.ground(start.x, start.y) };
@@ -393,7 +396,12 @@ export class Blaze {
   /** Whether water is wanted there. */
   burns = (i: number): boolean => !!this.cells[i] && (this.cells[i].state === "fire" || this.cells[i].coals > 0);
   get reach(): number {
-    return JET.reach * (this.has("jet") ? 1.45 : 1);
+    return JET.reach * this.scale * (this.has("jet") ? 1.45 : 1);
+  }
+  /** Whether water can come now. */
+  get canSpray(): boolean {
+    const h = this.hero;
+    return !!h && !this.won && !this.dead && h.back <= 0 && h.shocked >= 0.7 && h.water > 0;
   }
 
   /** One more flame put out by hand. */
@@ -452,20 +460,20 @@ export class Blaze {
         if (f.state === "home" && burns) f.state = "calls", this.tell("Quelqu’un appelle au secours !");
         if (f.state !== "calls") continue;
         if (own.filter((c) => c.state === "ash").length + own.reduce((s, c) => s + (c.state === "fire" ? 1 - c.left : 0), 0) >= own.length * LOST) { f.state = "lost", this.tell("Trop tard pour quelqu’un…", true); continue; }
-        const here = Math.hypot(f.door.x - hero.x, f.door.y - hero.y) < NEAR.door && hero.back <= 0;
+        const here = Math.hypot(f.door.x - hero.x, f.door.y - hero.y) < NEAR.door * this.scale && hero.back <= 0;
         f.held = here && behind.length < BAND ? f.held + dt / CALLS : 0;
         if (f.held >= 1) f.state = "follows", behind.push(f), this.tell(behind.length === BAND ? "Ils sont trois : ramène-les à la porte" : "Suis-moi ! Direction la porte");
         continue;
       }
       if (f.state !== "follows" && f.state !== "flees") continue;
       const n = behind.indexOf(f), lead = n > 0 ? behind[n - 1] : hero, near = Math.hypot(lead.x - f.x, lead.y - f.y);
-      const to = f.state === "flees" ? follow(this.grid, this.ways, f.x, f.y) : near > 0.75 ? near < 1.6 ? lead : follow(this.grid, this.toHero(), f.x, f.y) ?? lead : null;
+      const to = f.state === "flees" ? follow(this.grid, this.ways, f.x, f.y) : near > 0.75 * this.scale ? near < 1.6 * this.scale ? lead : follow(this.grid, this.toHero(), f.x, f.y) ?? lead : null;
       if (to) {
-        const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy) || 1, pace = Math.min(d / dt, f.state === "flees" ? 4.6 : SPEED * (near > 3 ? 1.25 : 0.98)), at = walk(this.grid, f, dx / d * pace * dt, dy / d * pace * dt, 0.16);
+        const dx = to.x - f.x, dy = to.y - f.y, d = Math.hypot(dx, dy) || 1, pace = Math.min(d / dt, this.scale * (f.state === "flees" ? 4.6 : SPEED * (near > 3 ? 1.25 : 0.98))), at = walk(this.grid, f, dx / d * pace * dt, dy / d * pace * dt, 0.16 * this.scale);
         f.goes = Math.hypot(at.x - f.x, at.y - f.y) / dt, f.x = at.x, f.y = at.y, f.look = Math.atan2(dy, dx);
       }
       f.z += (this.ground(f.x, f.y) - f.z) * Math.min(1, 14 * dt);
-      if (Math.hypot(f.x - this.gate.x, f.y - this.gate.y) < NEAR.gate) f.state = "safe", this.earn(POINTS.person, f.x, f.y, f.z + 1.4, true), this.tell("À l’abri !");
+      if (Math.hypot(f.x - this.gate.x, f.y - this.gate.y) < NEAR.gate * this.scale) f.state = "safe", this.earn(POINTS.person, f.x, f.y, f.z + 1.4, true), this.tell("À l’abri !");
     }
   }
   private road: { at: number; field: Field } | null = null;

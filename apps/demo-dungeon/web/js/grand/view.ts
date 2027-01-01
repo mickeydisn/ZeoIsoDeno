@@ -15,6 +15,7 @@ import { Freight } from "../haul/draw.ts";
 import { Patrol } from "../stealth/draw.ts";
 import { FINE } from "../stealth/light.ts";
 import { Guide } from "../shared/guide.ts";
+import { facing } from "../shared/facing.ts";
 import type { Contest } from "./contest.ts";
 import { mergeLight } from "./light.ts";
 import { drawVault } from "./vaultDraw.ts";
@@ -42,6 +43,8 @@ export class GrandView {
   };
   private guide: Guide;
   private games: Drawn[] = [];
+  /** The picture of the guards, made anew when one more arrives. */
+  private patrol: { drawn: Patrol; guards: number; born: number } | null = null;
   private lamps: Uint8Array | null = null;
   private over: THREE.DataTexture[] = [];
   /** The tiles that are muddy, in the marks of the fire. */
@@ -56,7 +59,11 @@ export class GrandView {
     this.guide = new Guide(grand.made.grid, contest.ground);
     // (what helps the hero is drawn by it, with no dungeon too)
     this.games.push(new Herd(grand.dungeon.fought, level, arena, own));
-    if (awake.mission) this.games.push(new Patrol(watch, born, own)), this.lamps = watch.light.data;
+    if (awake.mission) {
+      const drawn = new Patrol(watch, born, own);
+      this.patrol = { drawn, guards: watch.keepers.length, born };
+      this.games.push(drawn), this.lamps = watch.light.data;
+    }
     if (awake.fire) {
       const brigade = new Brigade(blaze, born, own);
       this.games.push(brigade), this.over.push(brigade.light), marks = brigade.marks;
@@ -84,6 +91,7 @@ export class GrandView {
 
   draw(clock: number): void {
     const cubes = Object.values(this.own) as Cubes[];
+    this.joins();
     for (const c of cubes) c.start();
     for (const g of this.games) g.draw(clock);
     this.helps(), drawVault(this.contest, this.own, this.colors), this.leads();
@@ -94,6 +102,15 @@ export class GrandView {
       for (const i of this.mud.cells) m[i] = Math.max(m[i], this.mud.from[i]), m[i + 2] = Math.max(m[i + 2], this.mud.from[i + 2]);
     }
     this.merge();
+  }
+
+  private joins(): void {
+    const { patrol, contest: { watch } } = this;
+    if (!patrol || watch.keepers.length === patrol.guards) return;
+    const drawn = new Patrol(watch, patrol.born, this.own);
+    this.group.remove(patrol.drawn.group), this.group.add(drawn.group), patrol.drawn.dispose();
+    this.games[this.games.indexOf(patrol.drawn)] = drawn;
+    this.patrol = { drawn, guards: watch.keepers.length, born: patrol.born };
   }
 
   /** Only when one of the maps was drawn again. */
@@ -127,7 +144,7 @@ export class GrandView {
       if (c.night.gone.has(block.lot) || Math.hypot(x - c.hero.x, y - c.hero.y) > BY) continue;
       const what = block.does.find((e) => e.id === "helps" && (e.what === "time" ? !c.night.timed.has(block.lot) : e.what === "water" && c.awake.fire && c.blaze.hero!.holds < 2))?.what;
       if (!what) continue;
-      const { color, sign } = HELPS[what], a = -Math.PI / 4 + Math.sin(c.time * 1.6) * 0.4, cell = 0.095, z = c.ground(x, y) + 0.5 + 0.07 * Math.sin(c.time * 3);
+      const { color, sign } = HELPS[what], a = Math.atan2(facing.y, facing.x) + Math.sin(c.time * 1.6) * 0.4, cell = 0.095, z = c.ground(x, y) + 0.5 + 0.07 * Math.sin(c.time * 3);
       sign.forEach((row, v) => [...row].forEach((on, u) => on === "#" && own.solid.add(x + Math.cos(a) * (u - 3) * cell, y + Math.sin(a) * (u - 3) * cell, z + (6 - v) * cell, cell, cell, color, a)));
     }
   }

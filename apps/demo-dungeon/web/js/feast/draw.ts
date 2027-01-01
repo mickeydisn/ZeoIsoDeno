@@ -13,6 +13,7 @@ import { GRUMPS } from "./places.ts";
 import { CART, HOT, TRACKS } from "./rules.ts";
 import { middle } from "../beasts/field.ts";
 import { Guide, LOOKS, type Sought } from "../shared/guide.ts";
+import { facing } from "../shared/facing.ts";
 
 
 /** The colours that say something: that of the game for who is to be brought and where, gold for what helps, red for who sends to bed. The menus say the same. */
@@ -24,8 +25,6 @@ const BALL = [{ hue: HUES.red, sign: [".##.", "####", "####", ".##."] }, { hue: 
 const PARTY = ["#ffe14d", "#7dff9a", "#6fc0ff", "#ff8ac6", "#ff9a3c"];
 /** Signs in cubes, row after row from the top. */
 const SIGNS = { z: ["####", "..#.", ".#..", "####"], what: [".##.", "#..#", "..#.", "....", "..#."], wow: ["#", "#", "#", ".", "#"], note: [".###", ".#.#", ".#.#", "##.#", "##.."] };
-/** Along the screen, on the ground. */
-const SIDE = Math.SQRT1_2;
 
 export class Carnival {
   readonly group = new THREE.Group();
@@ -116,7 +115,7 @@ export class Carnival {
   }
   private sign(c: Cubes, rows: string[], x: number, y: number, z: number, size: number, color: THREE.Color): void {
     const w = rows[0].length;
-    rows.forEach((row, v) => [...row].forEach((on, u) => { if (on === "#") { const k = (u - (w - 1) / 2) * size; c.add(x + k * SIDE, y - k * SIDE, z + (rows.length - 1 - v) * size, size, size, color, Math.PI / 4); } }));
+    rows.forEach((row, v) => [...row].forEach((on, u) => { if (on === "#") { const k = (u - (w - 1) / 2) * size; c.add(x + k * facing.x, y + k * facing.y, z + (rows.length - 1 - v) * size, size, size, color, Math.atan2(facing.y, facing.x)); } }));
   }
 
   private fire(): void {
@@ -127,7 +126,7 @@ export class Carnival {
       const u = (time * (0.8 + 0.5 * chance(i, 3)) + chance(i, 1)) % 1, a = chance(i, 2) * 6.283 + time, r = 0.3 * (1 - u) * big;
       bright.add(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, s.z + 0.3 + u * 1.7 * big, 0.34 * (1 - u) * big, 0.34 * (1 - u) * big, this.color(u < 0.3 ? "#ffe14d" : u < 0.65 ? "#ff9a2e" : "#ff5a2e"), i + time);
     }
-    if (!this.lent || this.parade.line.length) this.ring(this.beacons, s.x, s.y, s.z, SQUARE, 44, this.parade.line.length ? 0.15 + 0.04 * Math.sin(time * 6) : 0.09, this.color(HUES.square), time * 0.2);
+    if (!this.lent || this.parade.line.length) this.ring(this.beacons, s.x, s.y, s.z, SQUARE * this.parade.scale, 44, this.parade.line.length ? 0.15 + 0.04 * Math.sin(time * 6) : 0.09, this.color(HUES.square), time * 0.2);
   }
   /** Posts about the square, and lamps on strings between them; they light up with the guests. */
   private lanterns(): void {
@@ -154,7 +153,7 @@ export class Carnival {
     }
     if (d.folk && !over) {
       const k = 0.92 + 0.05 * Math.sin(time * 4 + n), c = this.color(HUES.door);
-      if (hero && (!this.lent || Math.hypot(d.x - hero.x, d.y - hero.y) < NEARBY)) this.ring(this.beacons, d.x, d.y, d.z, (PAD - 0.5) * k * 0.62, 18, 0.12, rule === "ball" ? this.color(BALL[d.colour].hue) : c, time * 0.6);
+      if (hero && (!this.lent || Math.hypot(d.x - hero.x, d.y - hero.y) < NEARBY)) this.ring(this.beacons, d.x, d.y, d.z, (PAD - 0.5) * k * 0.62 * this.parade.scale, 18, 0.12, rule === "ball" ? this.color(BALL[d.colour].hue) : c, time * 0.6);
       for (let i = 0; i < 2; i++) { const u = (time * 0.35 + i / 2 + chance(n, 5)) % 1; this.sign(this.bright, SIGNS.z, d.roof.x + u * 0.8, d.roof.y - u * 0.3, d.roof.z + 0.2 + u * 1.5, 0.1 * Math.sin(u * Math.PI), this.color("#cfdcff")); }
     } else if (d.awake && d.since < 5) for (let i = 0; i < 3; i++) {
       const u = (d.since * 0.5 + i / 3) % 1;
@@ -169,7 +168,7 @@ export class Carnival {
     for (const d of nooks) {
       if (!d.folk) continue;
       // it runs off to its other place
-      if (d.dash) { this.crowd.add(d.lives % NIGHTSHIRT, "Run", time * 4, d.x, d.y, d.z, Math.atan2(d.y - hero!.y, d.x - hero!.x), 0.7); continue; }
+      if (d.dash) { this.crowd.add(d.lives % NIGHTSHIRT, "Run", time * 4, d.x, d.y, d.z, Math.atan2(d.y - hero!.y, d.x - hero!.x), 0.7 * this.parade.scale); continue; }
       // hot and cold: nothing is seen until one is near
       if (search === "hotcold" && Math.hypot(d.x - hero!.x, d.y - hero!.y) > HOT.seen) continue;
       const far = Math.hypot(d.x - hero!.x, d.y - hero!.y), near = Math.max(0, 1 - far / HEARD), shy = near > 0 && time * 1.3 % 2 < 1.1, shake = near * 0.07 * Math.sin(time * 40) * (shy ? 1 : 0);
@@ -177,7 +176,9 @@ export class Carnival {
       // (where one searches otherwise, no sign gives it away)
       if (!shy || search) continue;
       // two eyes that look out
-      for (const v of [-0.12, 0.12]) bright.add(d.x - 0.32 + v * SIDE, d.y - 0.32 - v * SIDE, d.z + 0.5, 0.11, 0.13, this.color("#ffffff"), Math.PI / 4), bright.add(d.x - 0.38 + v * SIDE, d.y - 0.38 - v * SIDE, d.z + 0.5, 0.05, 0.07, this.color("#1d1d1f"), Math.PI / 4);
+      // (toward who looks, and along the screen)
+      const { x: ax, y: ay } = facing, turn = Math.atan2(ay, ax), eye = (v: number, out: number, w: number, h: number, hex: string) => bright.add(d.x + ay * out + v * ax, d.y - ax * out + v * ay, d.z + 0.5, w, h, this.color(hex), turn);
+      for (const v of [-0.12, 0.12]) eye(v, 0.45, 0.11, 0.13, "#ffffff"), eye(v, 0.54, 0.05, 0.07, "#1d1d1f");
       this.sign(beacons, SIGNS.what, d.x, d.y, d.z + 1.2 + 0.1 * Math.sin(time * 9), 0.06 + 0.07 * near, this.color(HUES.shy));
     }
     // a false bush looks the same, but snores when one is near
@@ -198,7 +199,7 @@ export class Carnival {
   private people(): void {
     const { parade: p, crowd, solid, bright } = this, { time } = p;
     p.folk.forEach((f) => {
-      const size = f.small ? 0.7 : 0.96, dress = f.id % NIGHTSHIRT, late = f.state === "line" && f.since < 0, turn = time * 2.6 + f.id * 0.31;
+      const k = p.scale, size = (f.small ? 0.7 : 0.96) * k, dress = f.id % NIGHTSHIRT, late = f.state === "line" && f.since < 0, turn = time * 2.6 + f.id * 0.31;
       if (late) return;
       const up = f.since < 0.35 && f.state === "line" ? 0.5 * Math.sin(f.since / 0.35 * Math.PI) : 0;
       if (f.state === "dances") crowd.add(dress, f.id % 2 ? "Dance" : "Cheer", time * 1.1 + f.id * 0.13, f.x, f.y, f.z + 0.12 * Math.abs(Math.sin(time * 5.5 + f.id)), f.look, size);
@@ -210,13 +211,13 @@ export class Carnival {
         f.door.colour ? bright.add(f.x, f.y, z + 0.08, 0.11, 0.42, c, Math.PI / 4) : bright.add(f.x, f.y, z, 0.3, 0.13, c, Math.PI / 4);
         solid.add(f.x, f.y, f.z + size * 0.62, 0.36 * size, 0.2 * size, c, f.look);
       }
-      if (f.state === "lost") this.sign(this.beacons, SIGNS.what, f.x, f.y, f.z + 1.3, 0.08, this.color(HUES.door));
-      else if (f.state === "home") this.sign(bright, SIGNS.z, f.x, f.y, f.z + 1.25, 0.06, this.color("#cfdcff"));
+      if (f.state === "lost") this.sign(this.beacons, SIGNS.what, f.x, f.y, f.z + 1.3 * k, 0.08, this.color(HUES.door));
+      else if (f.state === "home") this.sign(bright, SIGNS.z, f.x, f.y, f.z + 1.25 * k, 0.06, this.color("#cfdcff"));
     });
     // a lantern on a stick for one in three
     p.line.forEach((f, i) => {
       if (i % 3 !== 1 || f.since < 0) return;
-      const x = f.x + Math.cos(f.look) * 0.25, y = f.y + Math.sin(f.look) * 0.25, z = f.z + 1.25 + 0.05 * Math.sin(time * 9 + i);
+      const x = f.x + Math.cos(f.look) * 0.25, y = f.y + Math.sin(f.look) * 0.25, z = f.z + 1.25 * p.scale + 0.05 * Math.sin(time * 9 + i);
       solid.add(x, y, z - 0.35, 0.05, 0.7, this.color("#6b4426")), bright.add(x, y, z + 0.08, 0.24, 0.28, this.color(PARTY[(i / 3 | 0) % 5]), time);
     });
     if (p.held.chain > 0) p.line.forEach((f, i) => bright.add(f.x, f.y, f.z + 0.08, 0.32, 0.05, this.color(PARTY[i % 5]), time * 3));
@@ -224,14 +225,14 @@ export class Carnival {
 
   private grump(g: Parade["grumps"][number], second: boolean): void {
     const { x, y, z, look, goes, sulks, sees } = g, { crowd, solid, bright, parade: p } = this, { time } = p, kind = GRUMPS[p.place.grump], red = this.color(second ? "#5a4aa8" : "#b8353a");
-    if (kind.cone) this.cone(g, kind.sees, kind.cone);
+    if (kind.cone) this.cone(g, kind.sees * p.scale, kind.cone);
     if (kind.jets) for (const v of [-0.14, 0.14]) {
       const fx = x - Math.sin(look) * v, fy = y + Math.cos(look) * v, flame = goes > 0.3 ? 0.24 + 0.12 * Math.sin(time * 30 + v * 9) : 0.08;
       solid.add(fx, fy, z + 0.12, 0.17, 0.2, this.color("#8d8f98"), look), bright.add(fx - Math.cos(look) * 0.2, fy - Math.sin(look) * 0.2, z + 0.1, flame, flame, this.color("#ff9a2e"), time * 9);
     }
-    crowd.add(NIGHTSHIRT, goes > 0.3 ? "Run" : "Idle", time * (sees ? 2.2 : 1.2), x, y, z, look, 1.12);
+    crowd.add(NIGHTSHIRT, goes > 0.3 ? "Run" : "Idle", time * (sees ? 2.2 : 1.2), x, y, z, look, 1.12 * p.scale);
     // its nightcap, that hangs back
-    solid.add(x, y, z + 1.14, 0.36, 0.13, this.color("#f1ecdc"), look), solid.add(x - Math.cos(look) * 0.05, y - Math.sin(look) * 0.05, z + 1.28, 0.27, 0.18, red, look), solid.add(x - Math.cos(look) * 0.2, y - Math.sin(look) * 0.2, z + 1.36, 0.17, 0.16, red, look), solid.add(x - Math.cos(look) * 0.33, y - Math.sin(look) * 0.33, z + 1.26, 0.13, 0.13, this.color("#ffffff"), look);
+    solid.add(x, y, z + 1.14 * p.scale, 0.36, 0.13, this.color("#f1ecdc"), look), solid.add(x - Math.cos(look) * 0.05, y - Math.sin(look) * 0.05, z + 1.28 * p.scale, 0.27, 0.18, red, look), solid.add(x - Math.cos(look) * 0.2, y - Math.sin(look) * 0.2, z + 1.36 * p.scale, 0.17, 0.16, red, look), solid.add(x - Math.cos(look) * 0.33, y - Math.sin(look) * 0.33, z + 1.26 * p.scale, 0.13, 0.13, this.color("#ffffff"), look);
     this.ring(this.beacons, x, y, z, 0.62 + (sees ? 0.1 * Math.sin(time * 14) : 0), 16, sulks > 0 ? 0.06 : 0.12, this.color(sulks > 0 ? "#8d8a99" : HUES.grump), time);
     if (sees && sulks <= 0) this.sign(this.beacons, SIGNS.wow, x, y, z + 1.6, 0.13, this.color(HUES.grump));
   }
@@ -265,7 +266,7 @@ export class Carnival {
     const { crowd, solid, bright, beacons, parade: { time, ruling: { band } } } = this, { x, y, z, look, rests } = band!, on = band!.with > 0, c = Math.cos(look), s = Math.sin(look);
     for (let i = -1; i <= 1; i++) {
       const u = x - s * i * 0.55, v = y + c * i * 0.55;
-      crowd.add((i + 1) * 2, "Dance", time * 1.2 + i * 0.3, u, v, z, look, 0.9);
+      crowd.add((i + 1) * 2, "Dance", time * 1.2 + i * 0.3, u, v, z, look, 0.9 * this.parade.scale);
       solid.add(u + c * 0.28, v + s * 0.28, z + 0.62, i ? 0.16 : 0.34, i ? 0.4 : 0.3, this.color(i ? "#ffc94a" : "#c23b3b"), look);
     }
     for (let i = 0; i < 2; i++) { const u = (time * 0.6 + i / 2) % 1; this.sign(bright, SIGNS.note, x + (i - 0.5), y - (i - 0.5), z + 1.3 + u, 0.1 * Math.sin(u * Math.PI), this.color(PARTY[i * 2])); }
@@ -279,10 +280,10 @@ export class Carnival {
     solid.add(x, y, z + 0.5, 0.75, 0.4, this.color("#8a5a32"), look), solid.add(x, y, z + 0.76, 0.82, 0.08, this.color("#fff4d6"), look);
     for (const v of [-0.4, 0.4]) solid.add(x - s * v, y + c * v, z + 0.22, 0.14, 0.42, this.color("#3a2f2a"), look);
     for (let i = 0; i < 6; i++) solid.add(x + Math.cos(i) * 0.24, y + Math.sin(i) * 0.24, z + 0.88, 0.18, 0.16, this.color(PARTY[i % 5]), i);
-    crowd.add(3, "Run", time * 1.5, x - c * 0.75, y - s * 0.75, z, look, 0.96);
-    for (let i = 0; i < 5; i++) bright.add(x + (i - 2) * 0.22 * SIDE, y - (i - 2) * 0.22 * SIDE, z + 1.55, 0.14, 0.14, this.color(beside > i * CART.every / 5 ? HUES.cart : "#4a4658"));
+    crowd.add(3, "Run", time * 1.5, x - c * 0.75, y - s * 0.75, z, look, 0.96 * this.parade.scale);
+    for (let i = 0; i < 5; i++) bright.add(x + (i - 2) * 0.22 * facing.x, y + (i - 2) * 0.22 * facing.y, z + 1.55, 0.14, 0.14, this.color(beside > i * CART.every / 5 ? HUES.cart : "#4a4658"));
     this.column(x, y, z, HUES.cart);
-    this.ring(beacons, x, y, z, CART.from, 30, 0.08, this.color(HUES.cart), time * 0.5);
+    this.ring(beacons, x, y, z, CART.from * this.parade.scale, 30, 0.08, this.color(HUES.cart), time * 0.5);
   }
 
   private lantern(): void {
@@ -304,7 +305,7 @@ export class Carnival {
 
   /** The drum before the player. */
   private drum(): void {
-    const { solid, parade: { hero, ground, time } } = this, { x, y, look, goes } = hero!, z = ground(x, y) + 0.5 + (goes > 1 ? 0.04 * Math.abs(Math.sin(time * 8.7)) : 0), dx = x + Math.cos(look) * 0.32, dy = y + Math.sin(look) * 0.32;
+    const { solid, parade: { hero, ground, time } } = this, { x, y, look, goes } = hero!, k = this.parade.scale, z = ground(x, y) + 0.5 * k + (goes > 1 ? 0.04 * Math.abs(Math.sin(time * 8.7)) : 0), dx = x + Math.cos(look) * 0.32 * k, dy = y + Math.sin(look) * 0.32 * k;
     solid.add(dx, dy, z, 0.36, 0.28, this.color("#c23b3b"), look), solid.add(dx, dy, z + 0.15, 0.4, 0.06, this.color("#ffc94a"), look), solid.add(dx, dy, z - 0.13, 0.4, 0.06, this.color("#ffc94a"), look), solid.add(dx, dy, z + 0.19, 0.33, 0.03, this.color("#fff4d6"), look);
   }
 

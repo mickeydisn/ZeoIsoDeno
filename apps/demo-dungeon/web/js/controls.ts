@@ -1,10 +1,10 @@
 /**
  * What moves the player and the view. The keys (arrows, or WASD by their place: ZQSD on a French keyboard) and a finger
  * or the mouse held on the picture: how far it went from where it was put down is the way to go. A short
- * touch, the space bar or J is a blow, held a charged one; Shift, K or the right button of the mouse a dodge. In a mission the blow throws the tool of the place, and the dodge crouches: the keys while they are held; F makes it go faster. In a fire the blow is water: a pointer held on a flame goes there and
+ * touch, the space bar or J is a blow, held a charged one; Shift, K or the right button of the mouse a dodge (in « Les Mauvais Coups » K leaps). In a mission the blow throws the tool of the place, and the dodge crouches: the keys while they are held; F makes it go faster. In a fire the blow is water: a pointer held on a flame goes there and
  * sprays it (beside one in reach too), E calls the great wave, the right button sprays where the mouse is. With deliveries the blow takes a crate, held
  * one after the other, and the dodge puts them all away. While nobody walks, the same finger moves the view. Two fingers and the wheel zoom. Over an arena, where nobody walks, a short
- * touch says where to build. Behind the player (the bonus « 3e personne ») the left of the window
+ * touch says where to build. Behind the player (3D) the left of the window
  * leads; the mouse, or a finger on the rest, turns the view. Drawn up or down, only from the middle, it looks from higher or lower; two fingers there zoom.
  */
 import type { DungeonView } from "./scene.ts";
@@ -34,6 +34,8 @@ export class Controls {
   constructor(private view: DungeonView, canvas: HTMLCanvasElement, private stick: HTMLElement) {
     document.addEventListener("keydown", (e) => {
       if (STRIKE.includes(e.code) && view.at) return e.preventDefault(), void (view.striking = true, e.repeat || (view.once = true));
+      // (in the town of « Les Mauvais Coups » K leaps, Shift runs)
+      if (e.code === "KeyK" && view.at && view.town) return e.preventDefault(), void (e.repeat || (view.dash = true));
       if (DODGE.includes(e.code) && view.at) return e.preventDefault(), void ((view.low = true, e.repeat || (view.rolling = true)));
       if (e.code === "KeyE" && view.wet && !e.repeat && !e.ctrlKey && !e.metaKey) return void (view.wave = true);
       if (e.code === "KeyF" && view.at && !e.repeat && !e.ctrlKey && !e.metaKey) return void (view.fast = !view.fast);
@@ -50,7 +52,7 @@ export class Controls {
     addEventListener("blur", () => this.rest());
     canvas.addEventListener("pointerdown", (e) => {
       const right = e.button === 2;
-      if (view.wet && !this.sprays && (right || view.flameBy(e.clientX, e.clientY) >= 0)) return canvas.setPointerCapture(e.pointerId), this.water(e, right);
+      if (view.wet && !view.turns && !this.sprays && (right || view.flameBy(e.clientX, e.clientY) >= 0)) return canvas.setPointerCapture(e.pointerId), this.water(e, right);
       if (right) return view.duck();
       canvas.setPointerCapture(e.pointerId);
       if (view.turns && (e.pointerType === "mouse" || e.clientX > innerWidth * MIDDLE[0])) {
@@ -75,7 +77,7 @@ export class Controls {
       if (this.sprays?.id === e.pointerId) {
         if (this.sprays.right && !right) this.dry();
         else view.hose = { x: e.clientX, y: e.clientY, free: this.sprays.right };
-      } else if (right && view.wet && !this.sprays) this.water(e, true);
+      } else if (right && view.wet && !view.turns && !this.sprays) this.water(e, true);
       if (this.looked(e)) return;
       const was = this.fingers.get(e.pointerId);
       if (!was) return;

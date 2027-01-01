@@ -12,6 +12,8 @@ import type { Goal, GoalId } from "./goals.ts";
 import { GAMES } from "../meta/places.ts";
 import { glyphOf, type Look, LOOKS } from "../shared/guide.ts";
 import { LOCK_SAYS } from "./vault.ts";
+import { third } from "../shared/third.ts";
+import { GrandPins } from "./pins.ts";
 
 export const BUTTON_SIGNS: Record<Button["does"], string> = { take: "take", put: "put", fix: "fix", water: "drop", throw: "stone", strike: "sword" };
 /** Seconds a short news lasts, and what was just won. */
@@ -65,15 +67,21 @@ export class GrandPanel {
   private night: Contest | null = null;
   private done: (() => void) | null = null;
 
-  constructor(strike: (on: boolean) => void, dodge: () => void) {
-    this.act.addEventListener("pointerdown", () => strike(true));
-    for (const off of ["pointerup", "pointercancel", "pointerleave"]) this.act.addEventListener(off, () => strike(false));
+  /** Played in 3D: the button turns the view too (ui.ts `leads`), and what is off screen shows at its edges. */
+  third = false;
+  private pins = new GrandPins();
+
+  constructor(strike: (on: boolean) => void, dodge: () => void, leads: (down: PointerEvent, el: HTMLElement) => void) {
+    this.act.addEventListener("pointerdown", (e) => this.third ? leads(e, this.act) : strike(true));
+    for (const off of ["pointerup", "pointercancel", "pointerleave"]) this.act.addEventListener(off, () => this.third || strike(false));
+    this.el.prepend(this.pins.el, this.pins.watchers.el);
     this.roll.addEventListener("pointerdown", () => dodge());
   }
 
   /** Before the night: what is to be done, and what helps; `then` once the player is ready. */
   open(c: Contest, then: () => void): void {
     this.shown = this.does = "", this.until = 0, this.news.textContent = "", this.won.replaceChildren(), this.done = then;
+    this.pins.clear(), this.act.classList.remove("idle");
     this.show(c);
     const line = (g: Goal, says: string, more: string) => h("li", { style: { "--sign": LOOKS[g.look] } }, glyph(glyphOf(g.look, g.id === "boss" ? "boss" : undefined)), h("span", {}, says, more ? h("small", {}, more) : null), g.id === "boss" ? null : h("b", {}, String(g.need)));
     const asked = c.goals.filter((g) => g.main), helps = c.goals.filter((g) => !g.main), gives = (g: Goal) => isHelp(g.id) ? g.id === "orders" && !c.awake.dungeon ? "de la vitesse à chaque commande" : GIVES[g.id].says : "";
@@ -107,8 +115,11 @@ export class GrandPanel {
     this.act.replaceChildren(does === "throw" ? h("span", { class: "tool" }, c.button.sign) : glyph(BUTTON_SIGNS[does]), h("small", {}, says));
   }
 
-  show(c: Contest): void {
+  show(c: Contest, seen?: (x: number, y: number, z: number) => [number, number]): void {
     this.night = c;
+    if (this.third) this.act.classList.toggle("idle", !third.action?.can());
+    if (this.third && seen) this.pins.show(c, seen);
+    else this.pins.clear();
     const { hero } = c.arena;
     this.life.style.width = `${c.hero.life * 100}%`, this.meter.style.width = `${hero.whole / HERO_LIFE * 124}px`, this.meter.parentElement!.classList.toggle("low", c.hero.life < 0.3), this.left.textContent = String(Math.ceil(hero.life));
     for (const { id, el } of this.boosts) {
@@ -131,7 +142,7 @@ export class GrandPanel {
       const el = h("b", { style: { "--sign": COLORS[boost] } }, says);
       this.won.replaceChildren(el), setTimeout(() => el.remove(), WON * 1000);
     }
-    const said = c.events.map((e) => SAID[e]).find((s) => s);
+    const said = c.events.includes("arrive") ? c.news : c.events.map((e) => SAID[e]).find((s) => s);
     if (said) this.news.textContent = said, this.until = c.time + NEWS;
     // (what the feast tells: a riddle to solve stays till the next house)
     else if (c.awake.feast && c.parade.news.at >= 0 && c.parade.news.at !== this.heard) this.heard = c.parade.news.at, this.news.textContent = `${c.parade.news.big} ${c.parade.news.small}`, this.until = c.time + NEWS * 1.5;

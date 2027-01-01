@@ -189,3 +189,9 @@ Deno.test("four guests give a heart, which keeps the line whole once", () => {
   p.hearts = 0, p.cut(0, "grump");
   assertEquals([p.line.length, p.cuts], [0, 1]);
 });
+
+Deno.test("in 3D the feast is the same, figures and speeds a little smaller", () => {
+  const two = new Parade(first, "normal"), three = new Parade(first, "normal", { scale: 0.9 });
+  assertEquals([three.goal, three.all, three.homes.length], [two.goal, two.all, two.homes.length]);
+  assertEquals(three.speed, two.speed * 0.9);
+});

@@ -33,7 +33,7 @@ export interface Wanted {
   seed: number;
   size: DungeonSize;
   relief: DungeonRelief;
-  /** With the faces the fixed camera never sees too: one may look from all sides (behind.ts). Of a dungeon. */
+  /** With the faces the fixed camera never sees too: one may look from all sides (behind.ts). Of a dungeon, an outpost or a quarter. */
   whole?: boolean;
 }
 export interface Packed {
@@ -142,14 +142,14 @@ export function packStep({ id, seed, step, layout }: GrowingDungeon, was?: Stood
   return packScene(scene, dressDungeon(scene, id, seed, size, FOLK[id].arms, was?.boosts ?? []), { id, seed, size }, MATERIALS[id], was, whole);
 }
 /** The same of an outpost: no beast, no boost. */
-export function packOutpost(o: Outpost, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
-  const { packed, stood } = packScene(outpostStage(o, seed), [], { id: null, seed, size }, MATERIALS[o.people], was), { grid: g } = packed;
+export function packOutpost(o: Outpost, seed: number, size: DungeonSize, was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+  const { packed, stood } = packScene(outpostStage(o, seed), [], { id: null, seed, size }, MATERIALS[o.people], was, whole), { grid: g } = packed;
   return { packed: { ...packed, mission: { people: o.people, inside: o.ground.map(([x, y]) => (y - g.y) * g.w + x - g.x) } }, stood };
 }
 
 /** The same of a research quarter: what burns in it is told with it. */
-export function packQuarter(id: QuarterId, stage: QuarterStage, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
-  const { packed, stood } = packScene(stage, [], { id: null, seed, size }, FIRE_QUARTERS[id].age < 3 ? "wood" : FIRE_QUARTERS[id].age < 5 ? "stone" : "brick", was), { grid: g } = packed;
+export function packQuarter(id: QuarterId, stage: QuarterStage, seed: number, size: DungeonSize, was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+  const { packed, stood } = packScene(stage, [], { id: null, seed, size }, FIRE_QUARTERS[id].age < 3 ? "wood" : FIRE_QUARTERS[id].age < 5 ? "stone" : "brick", was, whole), { grid: g } = packed;
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x;
   const fire = { id, lots: stage.lots.map((l) => ({ ...l, cells: l.cells.map((c) => ({ at: at(c), stuff: c.stuff, unit: c.unit, top: c.top })) })), grass: stage.grass.map((c) => ({ at: at(c), stuff: c.stuff })) };
   // (its terraces are steep: one climbs two levels there)
@@ -157,30 +157,48 @@ export function packQuarter(id: QuarterId, stage: QuarterStage, seed: number, si
 }
 
 /** The same of workshops and stores. */
-export function packHaul(id: HaulId, stage: HaulStage, seed: number, size: DungeonSize, book: Book, was?: Stood): { packed: Packed; stood: Stood } {
-  const { age } = HAUL_PLACES[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was), { grid: g } = packed;
+export function packHaul(id: HaulId, stage: HaulStage, seed: number, size: DungeonSize, book: Book, was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+  const { age } = HAUL_PLACES[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was, whole), { grid: g } = packed;
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x, [a, b] = stage.out;
   const haul: Yard = { id, houses: stage.houses.map((h) => ({ kind: h.kind, top: h.top, cells: h.cells.map(at) })), ways: stage.ways.map(at), out: { x: (a.x + b.x + 1) / 2, y: a.y + 2.5 }, book };
   return { packed: { ...packed, grid: { ...g, climb: 2 }, haul }, stood };
 }
 
 /** The same of homes. */
-export function packFeast(id: FeastId, stage: FeastStage, seed: number, size: DungeonSize, was?: Stood): { packed: Packed; stood: Stood } {
-  const { age } = FEAST_PLACES[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was), { grid: g } = packed;
+export function packFeast(id: FeastId, stage: FeastStage, seed: number, size: DungeonSize, was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+  const { age } = FEAST_PLACES[id], { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was, whole), { grid: g } = packed;
   const at = (c: { x: number; y: number }) => (c.y - g.y) * g.w + c.x - g.x;
   return { packed: { ...packed, grid: { ...g, climb: 2 }, feast: { id, houses: stage.houses.map((h) => ({ ...h, cells: h.cells.map(at) })), ways: stage.ways.map(at) } }, stood };
 }
 
 /** The same of an arena of the decks (decks/ground.ts). */
-export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, decks: DeckId[], was?: Stood): { packed: Packed; stood: Stood } {
-  const { age } = stage, { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was);
+export function packArena(stage: ArenaStage, seed: number, size: DungeonSize, decks: DeckId[], was?: Stood, whole = false): { packed: Packed; stood: Stood } {
+  const { age } = stage, { packed, stood } = packScene(stage, [], { id: null, seed, size }, age < 3 ? "wood" : age < 5 ? "stone" : "brick", was, whole);
   const grid: Grid = { ...packed.grid, climb: 2 };
   return { packed: { ...packed, grid, arena: arenaOf(stage, decks, grid) }, stood };
 }
 
 /** The sides of a tile, those the fixed camera sees first, and how light the edge of the ground is there. */
 const SIDES = [[-1, 0, 0.62], [0, -1, 0.7], [1, 0, 0.62], [0, 1, 0.7]] as const;
-const isOver = (t: Tile, f: Tile["faces"][number]) => Math.max(...f.pts.map((p) => p[2])) > t.level * LEVEL_Z + OVER;
+const isOver = (t: Tile, f: Tile["faces"][number]) => {
+  const z = t.level * LEVEL_Z + OVER;
+  for (const p of f.pts) if (p[2] > z) return true;
+  return false;
+};
+/** What faces are, in a few figures: two steps compare what stands on a tile (as text it cost more than the rest of a step). */
+function signOf(faces: Tile["faces"]): string {
+  let a = 0x811c9dc5, b = 0x01000193, n = 0;
+  const mix = (v: number) => {
+    const q = Math.round(v * 4096);
+    a = Math.imul(a ^ q, 0x01000193), b = Math.imul(b + q, 0x5bd1e995) ^ (b >>> 15), n++;
+  };
+  for (const f of faces) {
+    mix(f.pts.length);
+    for (const p of f.pts) mix(p[0]), mix(p[1]), mix(p[2]);
+    for (const c of f.color) mix(c);
+  }
+  return `${n} ${a} ${b}`;
+}
 
 function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood, whole = false): { packed: Packed & { id: Id }; stood: Stood } {
   const { tiles, entrances } = scene, at = new Map(tiles.map((t) => [key(t.x, t.y), t]));
@@ -204,7 +222,7 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
   // then what stands on it and is not as it was
   const over = new Map(tiles.map((t): [string, Over] => {
     const faces = t.faces.filter((f) => isOver(t, f));
-    return [key(t.x, t.y), { faces, level: t.level, solid: t.solid, says: faces.length ? `${t.level} ${t.solid} ${JSON.stringify(faces)}` : "" }];
+    return [key(t.x, t.y), { faces, level: t.level, solid: t.solid, says: faces.length ? `${t.level} ${t.solid} ${signOf(faces)}` : "" }];
   }));
   const changes = tiles.flatMap((t): Change[] => {
     const now = over.get(key(t.x, t.y))!, had = was?.over.get(key(t.x, t.y));

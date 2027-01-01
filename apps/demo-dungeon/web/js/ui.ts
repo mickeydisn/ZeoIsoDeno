@@ -10,6 +10,8 @@ import { BOOST_NAMES, boostName } from "./beasts/names.ts";
 import type { DungeonId } from "@iso-engine/generator/building/grow/dungeons/dungeonGraph.ts";
 import type { Packed } from "./pack.ts";
 import type { Fight } from "./scene.ts";
+import { third } from "./shared/third.ts";
+import { Watchers } from "./stealth/watchers.ts";
 import type { Watch } from "./stealth/watch.ts";
 import { type Blaze, KEEP, ROW, timesOf } from "./fire/blaze.ts";
 import { type GiftId, giftName, GIFTS } from "./fire/gifts.ts";
@@ -18,11 +20,14 @@ import { type Round, timesOf as timesOfRow } from "./haul/round.ts";
 import { FeastPanel } from "./feast/panel.ts";
 import type { Parade } from "./feast/parade.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { endCard, glyph, points, trialCard } from "./ending.ts";
-import { howTo, howToGrand } from "./howto.ts";
+import { endCard, glyph, points } from "./ending.ts";
+import { howTo, howToCity, howToGrand } from "./howto.ts";
 import type { Level } from "./beasts/hero.ts";
 import { isThrown, ownOf } from "./decks/daily.ts";
 import { topOf } from "./decks/rights.ts";
+import { cityCard } from "./city/ending.ts";
+import type { Heist, HeistEvent } from "./city/heist.ts";
+import { CityPanel } from "./city/panel.ts";
 import type { Contest } from "./grand/contest.ts";
 import { nightCard, saysOfEnd } from "./grand/ending.ts";
 import { GrandPanel } from "./grand/panel.ts";
@@ -30,16 +35,19 @@ import type { Event } from "./noise.ts";
 import { worldOf } from "./meta/worlds.ts";
 import { App, type AppActions, type Choice, type Settings } from "./meta/app.ts";
 import type { Place, PlayedId } from "./meta/places.ts";
-import { dayOf, type Progress, WORTH } from "./meta/progress.ts";
+import { dayOf, type Progress, type Track, trackOf, WORTH } from "./meta/progress.ts";
 import { type Goal, Tally } from "./meta/tally.ts";
 import { Arenas } from "./meta/arenas.ts";
 import { type BuildActs, Building } from "./decks/build.ts";
 import type { ArenaSave } from "./decks/types.ts";
+import type { SideId } from "./others/types.ts";
 
 
 export interface UiActions extends Omit<AppActions, "play" | "build">, Omit<BuildActs, "out" | "play" | "tell"> {
   /** The night that is played from now on. */
   night(c: Contest): void;
+  /** The same of the town of « Les Mauvais Coups ». */
+  heist(c: Heist): void;
   create(place: Place, pick: Choice): void;
   /** The player goes before the gate: the first time, or again. */
   start(): void;
@@ -48,6 +56,8 @@ export interface UiActions extends Omit<AppActions, "play" | "build">, Omit<Buil
   home(): void;
   /** All stands still, or goes on. */
   pause(on: boolean): void;
+  /** The dash of « Les Mauvais Coups ». */
+  dash(): void;
   /** The button of the blow is held, or let go. */
   strike(on: boolean): void;
   dodge(): void;
@@ -62,9 +72,12 @@ export interface UiActions extends Omit<AppActions, "play" | "build">, Omit<Buil
   fast(): void;
 }
 /** The arena that is played; `make`: a night of it, once it is grown. */
-interface Great { save: ArenaSave; level: Level; make: (() => Contest) | null; contest: Contest | null; fell: number }
+interface Great { save: ArenaSave; level: Track; make: (() => Contest) | null; contest: Contest | null; fell: number }
+/** The town of « Les Mauvais Coups » that is played. */
+interface Slips { save: ArenaSave; level: Track; make: (() => Heist) | null; heist: Heist | null; fell: number }
+const CITY_HEARD: Record<HeistEvent, Event> = { take: "take", store: "gift", lock: "seal", tap: "found", miss: "snap", knock: "hit", throw: "dodge", fire: "make", seen: "seen", wanted: "low", calm: "saved", arrest: "lost", robbed: "grump", smoke: "blast", dash: "dodge", hide: "back", step: "wish", power: "prize", dare: "star", open: "arrive", coup: "arrive", victory: "won", defeat: "lost", spot: "spot", shout: "grump", tense: "low", eased: "saved" };
 /** What of a night is heard, in the sounds there are. */
-const HEARD: Record<string, Event | null> = { thing: "done", fire: "seen", ruin: "blast", cleansed: "seal", taken: "loot", hide: "grump", lock: "seal", prize: "loot", open: "won", brought: "won", victory: "won", defeat: "lost", won: null, lost: null, feast: null, done: null };
+const HEARD: Record<string, Event | null> = { thing: "done", fire: "seen", ruin: "blast", cleansed: "seal", taken: "loot", hide: "grump", lock: "seal", prize: "loot", arrive: "seen", open: "won", brought: "won", victory: "won", defeat: "lost", won: null, lost: null, feast: null, done: null };
 /** Runs of a game for which it says how one walks. */
 const TAUGHT = 2;
 const touch = () => matchMedia("(hover: none)").matches;
@@ -84,7 +97,9 @@ const fact = (sign: string, ...says: HTMLElement[]) => h("span", { class: "fact"
 const meter = (look: string, says: string, bar: HTMLElement) => h("div", { class: `life ${look}`, attrs: { role: "meter", "aria-label": says } }, bar);
 
 /** The thumb on the blow, seen from behind: px before the view turns, px more to the full speed, ms a blow lasts at most. */
-const SLIDES = { from: 10, over: 50, touch: 280 };
+const SLIDES = { from: 10, over: 50 };
+/** Ms a press lasts before what is held starts (water): sooner it is a tap, or the start of a drag that only turns. */
+const HOLDS = 160;
 /** Ms in which a second touch of « Finir le terrain » is not one of « C’est parti ». */
 const TWICE = 350;
 
@@ -123,6 +138,8 @@ export class Ui {
   private spy = h("div", { class: "facts" }, fact("heart", this.lives), fact("box", this.taken), fact("eye", this.shade));
   private alert = h("div", { class: "alert" });
   private stone = round("", "stone", "Lancer");
+  /** 3D: the guards one does not see, at the edge of the screen. */
+  private watchers = new Watchers();
   private low = round("roll", "sneak", "S’accroupir");
   private quick = h("button", { type: "button", class: "sq quick", attrs: { "aria-label": "Accélérer" } }, glyph("fast"));
   /** Of a fire: its lives and what is saved, the wind, the water, what one holds for a while. */
@@ -142,6 +159,8 @@ export class Ui {
   private feast = new FeastPanel();
   private hud: GrandPanel;
   private great: Great | null = null;
+  private slips: Slips | null = null;
+  private cityHud: CityPanel;
   private nights = 0;
   /** Of a feast: what was said last. */
   private heard = { news: -9, prize: -9 };
@@ -175,26 +194,32 @@ export class Ui {
   private tally = new Tally();
   private relic = false;
   private walks = false;
+  /** The game apart that is played (others/): it has its own keys. */
+  private apart: SideId | null = null;
+  /** Seen from behind: the action button is read again every 150 ms, to look off when nothing can be done. */
+  private idle: ReturnType<typeof setInterval> | undefined;
+  private seen: string | null = null;
   private told = { record: false, stars: "", got: 0 };
   private wait: ReturnType<typeof setTimeout> | undefined;
 
   constructor(host: HTMLElement, private act: UiActions, private progress: Progress, pick: Choice, settings: Settings) {
-    this.app = new App(progress, this.arenas, pick, settings, { ...act, playArena: (save, level) => this.enters(save, level), play: (place, pick) => this.create(place, pick), build: (save) => this.builds(save) });
+    this.app = new App(progress, this.arenas, pick, settings, { ...act, playArena: (save, level) => this.enters(save, level), city: (save, level, third) => this.slipsIn(save, level, third), side: (id, track, arena) => (arena && isThrown(arena) && this.arenas.played(arena), this.apart = id, this.app.hide(), act.side(id, track, arena)), play: (place, pick) => this.create(place, pick), build: (save) => this.builds(save) });
     this.building = new Building(this.arenas, progress, {
       ask: act.ask, flag: act.flag, photo: act.photo, feast: act.feast, tell: act.tell,
       out: (says) => (this.act.home(), this.building.panel.el.hidden = true, this.world.hidden = true, this.app.show("mine"), says ? this.app.toast(says) : undefined),
       play: (save) => (this.act.home(), this.building.panel.el.hidden = true, this.world.hidden = true, this.app.show("mine"), this.app.night(save)),
     });
     this.haul = new HaulPanel(act.strike);
-    this.hud = new GrandPanel(act.strike, act.dodge);
-    this.shown = { dungeon: [this.bout, this.hero, this.boss, this.count, this.blow, this.roll, this.score], mission: [this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.haul.facts, this.haul.task, this.score], feast: [this.feast.el, this.feast.facts, this.feast.task, this.score] };
+    this.hud = new GrandPanel(act.strike, act.dodge, (e, el) => this.leads(e, el));
+    this.cityHud = new CityPanel({ press: act.strike, leads: (e, el) => this.leads(e, el), rest: () => act.pause(false), done: () => this.drains(), dash: () => act.dash() });
+    this.shown = { dungeon: [this.bout, this.hero, this.boss, this.count, this.blow, this.roll, this.score], mission: [this.watchers.el, this.spy, this.alert, this.stone, this.low, this.quick, this.score], fire: [this.fire, this.news, this.tank, this.jet, this.wave, this.score], haul: [this.haul.el, this.haul.facts, this.haul.task, this.blow, this.score], feast: [this.feast.el, this.feast.facts, this.feast.task, this.blow, this.score] };
     // one line at the top: the pause, the points, how it stands; and one at the bottom: what to do now
-    const top = h("div", { class: "top-line" }, this.stop, this.score, this.bout, this.spy, this.fire, this.haul.facts, this.feast.facts, ...this.hud.top, this.gem, this.stars);
+    const top = h("div", { class: "top-line" }, this.stop, this.score, this.bout, this.spy, this.fire, this.haul.facts, this.feast.facts, ...this.hud.top, ...this.cityHud.top, this.gem, this.stars);
     const now = h("div", { class: "now-line" }, this.count, this.alert, this.news, this.haul.task, this.feast.task), placed = [...top.children, ...now.children];
-    this.world.append(this.hurt, this.hud.el, top, now, this.title, ...[...new Set(Object.values(this.shown).flat()), ...this.common].filter((el) => !placed.includes(el)), this.busy, this.hint, this.ready, this.rest, this.end, this.building.panel.el);
+    this.world.append(this.hurt, this.hud.el, this.cityHud.el, top, now, this.title, ...[...new Set(Object.values(this.shown).flat()), ...this.common].filter((el) => !placed.includes(el)), this.busy, this.hint, this.ready, this.rest, this.end, this.building.panel.el);
     this.building.panel.el.hidden = true;
     for (const el of [this.blow, this.jet]) {
-      el.addEventListener("pointerdown", (e) => this.pick.behind && !this.great ? this.leads(e, el) : act.strike(true));
+      el.addEventListener("pointerdown", (e) => this.pick.third && !this.great && !this.slips ? this.leads(e, el) : act.strike(true));
       for (const off of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(off, () => act.strike(false));
     }
     // (a phone makes no click of a second finger: while one thumb leads the player, the other one still holds the game)
@@ -206,7 +231,7 @@ export class Ui {
     for (const el of [this.roll, this.low]) el.addEventListener("pointerdown", () => act.dodge());
     this.wave.addEventListener("pointerdown", () => act.wave());
     this.quick.addEventListener("pointerdown", () => act.fast());
-    this.stone.addEventListener("pointerdown", () => (act.strike(true), act.strike(false)));
+    this.stone.addEventListener("pointerdown", (e) => this.pick.third && !this.great && !this.slips ? this.leads(e, this.stone) : (act.strike(true), act.strike(false)));
     document.addEventListener("keydown", (e) => this.press(e));
     // the phone is put away, another page is looked at: the game waits
     document.addEventListener("visibilitychange", () => document.hidden && this.walks && this.pause(true));
@@ -215,12 +240,14 @@ export class Ui {
     this.app.show();
   }
 
-  /** Seen from behind, the thumb on the blow strikes at once if somebody is near, and leads the view: drawn aside it turns, the faster the farther, as long as it is held; up or down it looks a little higher or lower, until it is let go. */
+  /** Seen from behind, the thumb on the blow leads the view: drawn aside it turns, the faster the farther, as long as it is held; up or down it looks a little higher or lower, until it is let go. A tap (no drag) does the action, if it can be done now. */
   private leads(down: PointerEvent, el: HTMLElement): void {
     const off = new AbortController(), { signal } = off, of = (e: PointerEvent) => e.pointerId === down.pointerId;
-    // (nobody was near yet: a short touch tries again as it ends)
-    const struck = this.act.hits();
-    let turned = false;
+    let turned = false, held = false;
+    const holds = setTimeout(() => {
+      const a = third.action;
+      if (!turned && a?.hold && a.can()) held = true, a.hold(true);
+    }, HOLDS);
     const turns = (x: number, y: number) => (this.act.spin(x && Math.sign(x) * (0.2 + 0.8 * Math.abs(x)), y), el.style.setProperty("--x", `${x * 16}px`), el.style.setProperty("--y", `${y * 16}px`));
     // -1 to 1, nothing for a thumb that trembles
     const share = (d: number) => Math.sign(d) * Math.max(0, Math.min(1, (Math.abs(d) - SLIDES.from) / SLIDES.over));
@@ -232,48 +259,146 @@ export class Ui {
       if (turned) turns(x, y);
     }, { signal });
     el.addEventListener("pointerup", (e) => {
-      if (of(e) && !struck && !turned && e.timeStamp - down.timeStamp < SLIDES.touch) this.act.hits();
+      if (of(e) && !turned && !held) this.act.hits();
     }, { signal });
-    el.addEventListener("lostpointercapture", (e) => of(e) && (off.abort(), turns(0, 0)), { signal });
+    el.addEventListener("lostpointercapture", (e) => {
+      if (!of(e)) return;
+      clearTimeout(holds), off.abort(), turns(0, 0);
+      if (held) third.action?.hold?.(false);
+    }, { signal });
   }
 
   /** The place chosen is made, in another way each time. */
   private create(place: Place, pick: Choice): void {
-    this.great = null, this.hud.hidden = true;
-    this.place = place, this.pick = pick;
-    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = place.game, this.world.toggleAttribute("data-behind", !!pick.behind);
+    this.great = this.slips = null, this.hud.hidden = this.cityHud.hidden = true;
+    this.place = place, this.pick = pick, this.haul.third = !!pick.third;
+    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = place.game, this.world.toggleAttribute("data-behind", !!pick.third);
     if (place.game === "dungeon") for (const { id, el } of this.boosts) el.firstElementChild!.textContent = boostName(id, place.id as DungeonId);
     if (place.game === "mission") {
       const { sign, name } = POSTS[place.id as OutpostPeople].tool;
       this.stone.replaceChildren(h("span", { class: "tool" }, sign), h("small", {}, name)), this.stone.setAttribute("aria-label", `Lancer : ${name}`);
     }
-    this.name.textContent = place.name, this.sub.textContent = `Âge ${place.age}${pick.behind ? " · 3e personne" : pick.world ? ` · Monde ${pick.world}` : ""}`;
+    this.name.textContent = place.name, this.sub.textContent = `Âge ${place.age}${pick.third ? " · 3D" : pick.world ? ` · Monde ${pick.world}` : ""}`;
     this.stop.hidden = this.title.hidden = false;
     this.state("busy", "Construction…");
+    for (const el of [this.blow, this.jet, this.stone]) el.classList.remove("idle");
+    this.watchers.clear();
+    // (the feast puts its own sign on the button of the blow)
+    this.seen = null, this.blow.replaceChildren(glyph("sword")), this.blow.setAttribute("aria-label", "Frapper");
+    clearInterval(this.idle), this.idle = pick.third ? setInterval(() => this.tick(), 150) : undefined;
     this.act.create(place, pick);
+  }
+  /** The action button of a 3D game: its glyph and label, and off-looking while nothing can be done. */
+  private tick(): void {
+    const a = third.action, el = this.place.game === "fire" ? this.jet : this.place.game === "mission" ? this.stone : this.blow;
+    // (no glyph: the button keeps its own sign, the tool of a mission)
+    if (a && !a.icon) el.setAttribute("aria-label", a.label);
+    else if (a && `${a.icon} ${a.label}` !== this.seen) this.seen = `${a.icon} ${a.label}`, el.replaceChildren(glyph(a.icon)), el.setAttribute("aria-label", a.label);
+    el.classList.toggle("idle", !a?.can());
   }
   /** Out of the place, back on the path it is on. */
   private leave(): void {
     this.act.home(), this.walks = false, this.world.hidden = true;
+    clearInterval(this.idle), this.idle = undefined;
     this.hud.close(), this.hud.hidden = true;
-    const great = !!this.great;
-    this.great = null;
-    this.app.show(great ? "arena" : this.pick.behind ? "behind" : this.place.game);
+    const from = this.slips ? "city" : this.great ? "arena" : null;
+    this.cityHud.hidden = true;
+    this.great = this.slips = null;
+    this.app.show(from ?? this.place.game);
+  }
+
+  /** A game apart is over: its card again. */
+  together(): void {
+    const was = this.apart;
+    this.apart = null, this.app.show(was === "horde" ? "horde" : "others");
+  }
+
+  // ---- « Les Mauvais Coups » (city/)
+  private slipsIn(save: ArenaSave, level: Level, third: boolean): void {
+    if (isThrown(save)) this.arenas.played(save);
+    const track: Track = third ? "3d" : level;
+    this.great = null, this.slips = { save, level: track, make: null, heist: null, fell: 0 };
+    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "city", this.world.toggleAttribute("data-behind", third), this.cityHud.third = third;
+    this.name.textContent = save.name, this.sub.textContent = third ? "Les Mauvais Coups · 3D" : "Les Mauvais Coups";
+    this.stop.hidden = this.title.hidden = false;
+    this.state("busy", "Construction…");
+    this.act.city(save, level, third);
+  }
+  /** The town is grown: `first` is the one that is shown. */
+  grownCity(make: () => Heist, first: Heist): void {
+    if (this.slips) this.slips.make = make, this.slips.heist = first, this.arenas.built(this.slips.save);
+  }
+  private slinks(slips: Slips): void {
+    if (!slips.make) return;
+    this.act.tell("start"), this.act.skip();
+    const c = slips.heist && !slips.heist.time ? slips.heist : slips.make();
+    slips.heist = c, slips.fell = 0;
+    this.act.heist(c);
+    this.state("walk");
+    this.cityHud.open(c);
+    this.act.start();
+    clearTimeout(this.wait);
+    if (this.nights > 0) return;
+    this.hint.textContent = touch() ? slips.level === "3d" ? "À gauche : marcher · à droite : agir, tourner" : "Glisse pour marcher" : "Flèches ou ZQSD : marcher · Espace : agir · Maj : courir · K : bondir", this.hint.hidden = false;
+    this.wait = setTimeout(() => (this.hint.hidden = true), 6000);
+  }
+  /** What the town just did: its sounds. */
+  private hears(c: Heist): void {
+    for (const e of new Set(c.events)) this.act.tell(CITY_HEARD[e]);
+    // (a take of a long combo sounds higher)
+    if (c.events.includes("take") && c.combo >= 2) this.act.tell("done");
+    this.beats(c);
+  }
+  /** The heart: quicker with the tension and as a gauge fills over whoever looks. */
+  private heart = 0;
+  private beats(c: Heist): void {
+    const hot = c.over || c.choice || c.reading ? 0 : Math.max(c.hero.held, ...c.actors.map((a) => a.gauge));
+    if (c.over || !c.mood && hot < 0.05) return;
+    if (c.time < this.heart && this.heart - c.time < 2) return;
+    this.heart = c.time + Math.max(0.4, 1.35 - 0.22 * c.mood - 0.45 * hot), this.act.tell("beat");
+  }
+  /** After the pick of a power, between two steps: what it did is heard and shown, and no finger is held any more. */
+  private drains(): void {
+    const c = this.slips?.heist;
+    if (!c) return;
+    this.act.pause(false);
+    this.hears(c), this.cityHud.show(c);
+    c.events.length = c.messages.length = 0;
+  }
+  /** One picture of the town. */
+  prowled(c: Heist, seen: (x: number, y: number, z: number) => [number, number]): void {
+    const { slips } = this;
+    if (!slips || !this.end.hidden) return;
+    this.hears(c);
+    this.cityHud.show(c, seen);
+    this.hurt.style.opacity = String(c.over ? 0 : c.events.includes("arrest") || c.events.includes("robbed") ? 1 : c.hero.held * 0.7);
+    if (!c.over) return;
+    slips.fell ||= performance.now();
+    if (performance.now() - slips.fell > 1500) this.counts(slips, c);
+  }
+  private counts({ save, level }: Slips, c: Heist): void {
+    const sum = c.sum(), was = this.progress.cityOf(save.id)[level]?.score ?? 0, from = this.progress.kept.xp;
+    const { best } = this.progress.cityNight(save.id, level, { score: sum.score, stars: sum.stars, won: sum.won });
+    this.nights++;
+    this.end.dataset.game = "arena";
+    this.end.replaceChildren(cityCard({ sum, dares: c.dares, was, record: best, xp: { from, to: this.progress.kept.xp } }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave() }));
+    this.over();
   }
 
   // ---- « La Grande Arène » (grand/)
-  private enters(save: ArenaSave, level: Level): void {
+  private enters(save: ArenaSave, level: Track): void {
     if (isThrown(save)) this.arenas.played(save);
+    this.slips = null, this.cityHud.hidden = true;
     this.great = { save, level, make: null, contest: null, fell: 0 };
-    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "grand", this.world.removeAttribute("data-behind");
-    this.name.textContent = save.name, this.sub.textContent = "La Grande Arène";
+    this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "grand", this.world.toggleAttribute("data-behind", level === "3d"), this.hud.third = level === "3d";
+    this.name.textContent = save.name, this.sub.textContent = level === "3d" ? "La Grande Arène · 3D" : "La Grande Arène";
     this.stop.hidden = this.title.hidden = false;
     this.state("busy", "Construction…");
     this.act.playArena(save, level);
   }
   /** It is grown: `first` is the night that is shown. */
   grown(make: () => Contest, first: Contest): void {
-    if (this.great) this.great.make = make, this.great.contest = first;
+    if (this.great) this.great.make = make, this.great.contest = first, this.arenas.built(this.great.save);
   }
   private begins(great: Great): void {
     if (!great.make) return;
@@ -285,17 +410,22 @@ export class Ui {
     this.act.start();
     // (all stands still while the goals are read)
     this.act.pause(true);
-    this.hud.open(c, () => this.act.pause(!this.rest.hidden));
+    this.hud.open(c, () => {
+      this.act.pause(!this.rest.hidden);
+      if (great.level !== "3d" || this.nights > 0) return;
+      this.hint.textContent = touch() ? "À gauche : courir · bouton : touche pour agir, glisse pour tourner" : "Flèches ou ZQSD : courir · souris tirée : tourner · Espace : agir", this.hint.hidden = false;
+      clearTimeout(this.wait), this.wait = setTimeout(() => (this.hint.hidden = true), 5000);
+    });
   }
   /** One picture of a night. */
-  fought(c: Contest): void {
+  fought(c: Contest, seen: (x: number, y: number, z: number) => [number, number]): void {
     const { great } = this;
     if (!great || !this.end.hidden) return;
     for (const e of c.events) {
       const sound = e in HEARD ? HEARD[e] : e as Event;
       if (sound) this.act.tell(sound);
     }
-    this.hud.show(c);
+    this.hud.show(c, seen);
     this.hurt.style.opacity = String(c.over ? 0 : Math.max(0, 1 - c.arena.hero.struck / 0.6, c.hero.life < 0.3 ? 0.3 : 0));
     // (the end is seen before the card comes)
     if (!c.over) return;
@@ -304,7 +434,7 @@ export class Ui {
   }
   private dawns({ save, level }: Great, c: Contest): void {
     const sum = c.sum(), was = save.best[level] ?? 0, record = this.arenas.best(save.id, level, sum.score, sum.won);
-    const gains = this.progress.night(sum.won, level, dayOf(new Date()), isThrown(save));
+    const gains = this.progress.night(sum.won, level === "3d" ? "normal" : level, dayOf(new Date()), isThrown(save));
     // (the arena that is kept has the record; the one at hand too)
     if (record) save.best = { ...save.best, [level]: sum.score };
     this.nights++;
@@ -319,20 +449,21 @@ export class Ui {
   /** The card is there: nothing else is pressed. */
   private over(): void {
     for (const el of [...Object.values(this.shown).flat(), ...this.common, this.stop, this.hint]) el.hidden = true;
-    this.hud.hidden = true;
+    this.hud.hidden = this.cityHud.hidden = true;
     this.walks = false, this.hurt.style.opacity = "0", this.end.hidden = false;
     // (a finger that still strikes presses no button of the card)
     this.end.classList.add("fresh"), setTimeout(() => this.end.classList.remove("fresh"), 500);
   }
   private start(): void {
     if (this.great) return this.begins(this.great);
+    if (this.slips) return this.slinks(this.slips);
     this.act.tell("start"), this.act.skip();
     this.tally = new Tally(this.place.rank), this.relic = false, this.counted = 0, this.told = { record: false, stars: "", got: 0 }, this.heard = { news: -9, prize: -9 };
     this.shout.replaceChildren();
     this.state("walk");
     clearTimeout(this.wait);
-    if (this.pick.behind || this.progress.of(this.place.id).plays < TAUGHT) {
-      this.hint.textContent = touch() ? this.pick.behind ? "À gauche : courir · épée : touche près d’un ennemi pour frapper, glisse pour tourner" : "Glisse ton doigt pour courir" : `Flèches ou ZQSD : courir · ${this.pick.behind ? "souris tirée : tourner · molette : zoom · " : ""}${KEYS[this.place.game]}`;
+    if (this.progress.of(this.place.id).plays < TAUGHT) {
+      this.hint.textContent = touch() ? this.pick.third ? this.place.game === "fire" ? "À gauche : courir · goutte : tiens pour arroser, glisse pour tourner" : this.place.game === "feast" ? "À gauche : courir · tambour : glisse pour tourner" : this.place.game === "mission" ? "À gauche : courir · outil : touche pour lancer, glisse pour tourner" : this.place.game === "haul" ? "À gauche : courir · bouton : touche pour prendre ou poser, glisse pour tourner" : "À gauche : courir · épée : touche près d’un ennemi pour frapper, glisse pour tourner" : "Glisse ton doigt pour courir" : `Flèches ou ZQSD : courir · ${this.pick.third ? "souris tirée : tourner · molette : zoom · " : ""}${KEYS[this.place.game]}`;
       this.hint.hidden = false, this.wait = setTimeout(() => (this.hint.hidden = true), 5000);
     }
     this.act.start();
@@ -346,7 +477,7 @@ export class Ui {
 
   // ---- an arena being built (decks/build.ts)
   private builds(save: ArenaSave): void {
-    this.great = null, this.hud.hidden = true;
+    this.great = this.slips = null, this.hud.hidden = this.cityHud.hidden = true;
     this.app.hide(), this.world.hidden = false, this.world.dataset.kind = "arena";
     for (const el of [...Object.values(this.shown).flat(), ...this.common, this.busy, this.hint, this.ready, this.rest, this.end, this.stop, this.title]) el.hidden = true;
     this.walks = false, this.building.panel.el.hidden = false;
@@ -373,6 +504,10 @@ export class Ui {
     this.rising = on, this.go.classList.toggle("whole", on);
     this.go.replaceChildren(glyph(on ? "fast" : "play"), h("span", {}, on ? "Finir le terrain" : "C’est parti"));
   }
+  /** How far what is being made stands, 0 to 1. */
+  growth(share: number): void {
+    this.busy.lastElementChild!.textContent = `Construction… ${Math.round(share * 100)} %`;
+  }
   /** `busy`: it is being made; `ready`: one may go in, though it still appears; `walk`: somebody is in it. */
   state(s: "busy" | "ready" | "walk", says = ""): void {
     this.walks = s === "walk";
@@ -381,18 +516,18 @@ export class Ui {
     this.title.hidden = this.walks, this.ready.hidden = s !== "ready";
     this.stop.replaceChildren(glyph(this.walks ? "pause" : "close")), this.stop.hidden = false, this.stop.setAttribute("aria-label", this.walks ? "Pause" : "Quitter");
     for (const el of [...Object.values(this.shown).flat(), ...this.common]) el.hidden = true;
-    this.hud.hidden = !(this.walks && this.great);
-    if (this.walks && !this.great) for (const el of [...this.shown[this.place.game], ...this.common]) el.hidden = !!this.pick.behind && el === this.gem;
+    this.hud.hidden = !(this.walks && this.great), this.cityHud.hidden = !(this.walks && this.slips);
+    if (this.walks && !this.great && !this.slips) for (const el of [...this.shown[this.place.game], ...this.common]) el.hidden = el === this.blow && (this.place.game === "feast" || this.place.game === "haul") && !this.pick.third;
     this.boss.hidden = true, this.hurt.style.opacity = "0";
     if (s === "ready") {
       this.rises(true);
-      this.brief.hidden = this.great ? this.nights > 0 : !this.pick.behind && this.progress.plays(this.place.game) > 0, this.fill(false);
+      this.brief.hidden = this.great || this.slips ? this.nights > 0 : this.progress.plays(this.place.game) > 0, this.fill(false);
     }
     // the keys are for the player: none of them presses the button again
     this.go.blur();
   }
   private fill(all: boolean): void {
-    this.brief.replaceChildren(this.great ? howToGrand() : howTo(this.place, this.pick, all));
+    this.brief.replaceChildren(this.slips ? howToCity() : this.great ? howToGrand() : howTo(this.place, this.pick, all));
   }
 
   /** The pause: what is still to be done, and the ways out. */
@@ -402,7 +537,10 @@ export class Ui {
     this.rest.hidden = !on;
     if (!on) return;
     const button = (look: string, sign: string, says: string, press: () => void) => h("button", { type: "button", class: look, onclick: press }, glyph(sign), h("span", {}, says));
-    const goals = this.great?.contest
+    const town = this.slips?.heist;
+    const goals = town
+      ? [{ state: "", says: "À l’abri", now: `${points(town.banked)} / ${points(town.goalMoney)}` }, ...town.dares.map((d) => ({ state: d.done ? "sure" : "", says: d.says, now: d.done || d.need === 1 ? "" : `${Math.floor(d.have)}/${d.need}` }))]
+      : this.great?.contest
       ? this.great.contest.goals.map((g) => ({ state: g.done ? "sure" : "", says: g.says, now: `${g.got}/${g.need}` }))
       : this.tally.goals;
     this.rest.replaceChildren(h("section", { class: "sheet rises", attrs: { role: "dialog", "aria-label": "Pause" } },
@@ -410,7 +548,7 @@ export class Ui {
       h("ul", { class: "asks" }, ...goals.map((g) => h("li", { class: g.state }, glyph(g.state === "lost" ? "close" : "star"), h("span", {}, g.says), h("small", {}, g.now)))),
       button("main go", "play", "Reprendre", () => this.pause(false)),
       h("div", { class: "row" }, button("", "redo", "Recommencer", () => this.start()), button("", "house", "Quitter", () => this.leave())),
-      h("details", {}, h("summary", {}, "Comment jouer"), this.great ? howToGrand() : howTo(this.place, this.pick, true))));
+      h("details", {}, h("summary", {}, "Comment jouer"), this.slips ? howToCity() : this.great ? howToGrand() : howTo(this.place, this.pick, true))));
   }
 
   /** Large words in the middle, for a moment. */
@@ -438,7 +576,7 @@ export class Ui {
     this.times.hidden = times < 2, this.times.textContent = `×${times}`, this.times.style.opacity = String(1 - 0.65 * fades), this.times.classList.toggle("top", times > 2);
     const stand = tally.goals.map((g) => g.state).join();
     if (stand !== this.told.stars) this.told.stars = stand, this.stars.replaceChildren(...tally.goals.map((g) => h("i", { class: `glyph star ${g.state}` })));
-    if (best && !this.pick.behind && now > best && !this.told.record && this.end.hidden) this.told.record = true, this.shouts("great", "Nouveau record !"), this.act.tell("prize");
+    if (best && now > best && !this.told.record && this.end.hidden) this.told.record = true, this.shouts("great", "Nouveau record !"), this.act.tell("prize");
   }
 
   /** The bars, the boosts and the end, as the fight is now. */
@@ -468,8 +606,9 @@ export class Ui {
   private fell = 0;
 
   /** The same of a mission. */
-  spies(w: Watch, fast: boolean): void {
+  spies(w: Watch, fast: boolean, seen: Seen): void {
     if (!this.end.hidden) return;
+    if (this.pick.third) this.watchers.show(w, seen);
     this.tally.mission(w), this.keeps();
     const hero = w.hero!, got = w.loot.filter((l) => l.got >= 1).length, all = got === w.loot.length, { mood } = w;
     this.lives.textContent = String(Math.max(0, hero.lives));
@@ -539,35 +678,33 @@ export class Ui {
   /** The end of the game, whatever the game: what it brought is kept, and its card shown. */
   private ends(won: boolean, name: string, says: string): void {
     const { tally, place, pick, progress } = this, day = dayOf(new Date());
-    if (pick.behind) {
-      this.end.dataset.game = place.game, this.act.tell(won ? "won" : "lost");
-      this.end.replaceChildren(trialCard(won, name, says, { again: () => this.start(), menu: () => this.leave() }));
-      return this.over();
-    }
     // what was asked and was still open when it ended was not reached
     const goals: Goal[] = tally.goals.map((g) => ({ ...g, state: won && g.state === "sure" ? "sure" : "lost" }));
-    const gains = progress.add({ place: place.id, level: pick.level, size: pick.size, relief: pick.relief, world: pick.world, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts }, day);
-    const n = progress.nextWorld(place.id, pick.world ?? 0), onward = () => (this.act.home(), this.walks = false, this.create(place, { ...pick, ...worldOf(place.id, n), world: n }));
+    const gains = progress.add({ place: place.id, level: pick.level, third: pick.third, size: pick.size, relief: pick.relief, world: pick.world, won, goals: goals.map((g) => g.state === "sure"), score: tally.score, time: tally.time, relic: this.relic, counts: tally.counts }, day);
+    const n = progress.nextWorld(place.id, pick.world ?? 0, trackOf(pick)), onward = () => (this.act.home(), this.walks = false, this.create(place, { ...pick, ...worldOf(place.id, n), world: n }));
     this.end.dataset.game = place.game;
     if (place.game !== "haul") this.act.tell(won ? "won" : "lost");
-    this.end.replaceChildren(endCard({ won, name, says, goals, gains }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave(), next: onward }));
+    this.end.replaceChildren(endCard({ won, name, says, goals, gains }, { tell: this.act.tell, again: () => this.start(), menu: () => this.leave(), next: n === pick.world ? null : onward }));
     this.over();
   }
 
   /** Escape goes one step back, or holds the game; Enter does what the green button does; at the end R plays again. */
   private press(e: KeyboardEvent): void {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (this.apart || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const here = !this.world.hidden, over = here && !this.end.hidden, waits = here && !this.rest.hidden;
     if (e.code === "Enter" && document.activeElement instanceof HTMLButtonElement) return;
     if (this.arena) {
       if (e.code === "Escape") this.arena.back(), e.preventDefault();
       return;
     }
-    if (e.code === "Escape") {
+    // (the notebook of « Les Mauvais Coups »: C opens it, Escape closes it first)
+    if (this.slips && this.walks && !waits && (e.code === "KeyC" || e.code === "Escape" && this.cityHud.reading)) this.cityHud.reads(!this.cityHud.reading);
+    else if (e.code === "Escape") {
       if (this.walks) this.pause(!waits);
       else if (here) this.leave();
       else if (!this.app.back()) return;
-    } else if (e.code === "KeyR" && over) this.start();
+    } else if (this.slips && !waits && /^Digit[123]$/.test(e.code)) this.cityHud.key(+e.code.slice(5) - 1);
+    else if (e.code === "KeyR" && over) this.start();
     else if (e.code === "Enter" && waits) this.pause(false);
     else if (e.code === "Enter" && over) this.end.querySelector<HTMLButtonElement>("button.main")?.click();
     else if (e.code === "Enter" && here && !this.ready.hidden) this.go.click();

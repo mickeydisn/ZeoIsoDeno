@@ -21,6 +21,6 @@ self.onmessage = ({ data: { id, seed, size, relief, whole } }: MessageEvent<Want
     // (it found no room to go on: as it stands it is whole)
     if (step <= wanted) send({ ...pack(last!, stood).packed, grows: { step: step - 1, wanted: step - 1 } });
   }
-  if (id in OUTPOSTS) all(growOutpost(id as OutpostPeople, seed, size, relief), STEPS.outpost[size], (o, was) => packOutpost(o, seed, size, was));
+  if (id in OUTPOSTS) all(growOutpost(id as OutpostPeople, seed, size, relief), STEPS.outpost[size], (o, was) => packOutpost(o, seed, size, was, whole));
   else all(growDungeonTo(id as DungeonId, seed, size, relief), STEPS.dungeon[size], (g, was) => packStep(g, was, whole));
 };

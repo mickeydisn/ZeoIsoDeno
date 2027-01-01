@@ -1,6 +1,6 @@
 /** The arena one can play without building any: thrown whenever one likes, at the level one chose and only with decks won there. Pure: the same seed and decks give the same. */
 import { subRng } from "@iso-engine/asset/voxelEnv/params.ts";
-import type { Level } from "../beasts/hero.ts";
+import type { Track } from "../meta/progress.ts";
 import { DECKS } from "./decks.ts";
 import { deal } from "./fill.ts";
 import { nameFor } from "./hand.ts";
@@ -36,16 +36,16 @@ export function decksFor(own: readonly DeckId[], many: number, rng: () => number
   return chosen;
 }
 /** An arena thrown from the decks; `picked` are in it first. */
-export function thrownArena(name: string, id: string, seed: number, size: ArenaSize, many: number, own: readonly DeckId[], relief: Relief, level: Level, picked: readonly DeckId[] = []): ArenaSave {
+export function thrownArena(name: string, id: string, seed: number, size: ArenaSize, many: number, own: readonly DeckId[], relief: Relief, track: Track, picked: readonly DeckId[] = []): ArenaSave {
   const rng = subRng(seed, "thrown arena"), decks = decksFor(own, many, rng, picked);
   // (half the pieces of each deck, by the seed: a surprise is shorter and varies with each one; its needs stay)
   const pieces = deal(decks, Object.fromEntries(decks.map((d) => [d, "gold"])), seed, true);
-  return { v: 1, id: THROWN + id, name, seed, relief, decks, pieces, blocks: [], size, level, shine: 0, complete: true, best: {}, made: 0 };
+  return { v: 1, id: THROWN + id, name, seed, relief, decks, pieces, blocks: [], size, ...(track === "3d" ? { level: "normal" as const, third: true as const } : { level: track }), shine: 0, complete: true, best: {}, made: 0 };
 }
 /** A copy of one's own of a thrown arena, to be changed and kept. */
 export function ownOf(a: ArenaSave, all: readonly Pick<ArenaSave, "name">[], made: number): ArenaSave {
-  const { size: _, level: __, thrown: ___, ...rest } = a;
+  const { size: _, level: __, thrown: ___, third: ____, ...rest } = a;
   return { ...rest, most: sizeOfSave(a), id: `${made.toString(36)}-${a.seed.toString(36)}`, name: nameFor(all), best: {}, made };
 }
 /** Another one each time it is asked for; `picked`: the decks the player chose for it (see decksFor). */
-export const surpriseOf = (seed: number, own: readonly DeckId[], level: Level, picked: DeckId[] = []): ArenaSave => thrownArena("Arène surprise", `once-${seed}`, seed, seed % 2 ? "medium" : "large", seed % 5 ? 3 : 4, own, RELIEFS[Math.floor(seed / 2) % 2], level, picked);
+export const surpriseOf = (seed: number, own: readonly DeckId[], level: Track, picked: DeckId[] = []): ArenaSave => thrownArena("Arène surprise", `once-${seed}`, seed, seed % 2 ? "medium" : "large", seed % 5 ? 3 : 4, own, RELIEFS[Math.floor(seed / 2) % 2], level, picked);

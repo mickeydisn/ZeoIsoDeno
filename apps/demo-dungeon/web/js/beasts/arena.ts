@@ -80,7 +80,8 @@ export class Arena {
   readonly rng: () => number;
 
   /** `twist`: the rule of its own, that of the place if not said; null: none. `settles`: who is put there when it opens. */
-  constructor(private made: Fought, private level: Level = "normal", readonly twist: TwistId | null = FOLK[made.id].twist.id, settles: (w: Arena, made: Fought) => void = settle) {
+  /** `scale`: 1, or THIRD_SCALE in a 3D game: the beasts' speed, collision radius and the reach of the blows are multiplied by it. */
+  constructor(private made: Fought, private level: Level = "normal", readonly twist: TwistId | null = FOLK[made.id].twist.id, settles: (w: Arena, made: Fought) => void = settle, readonly scale = 1) {
     this.folk = FOLK[made.id], this.grid = made.grid;
     this.hero = this.newHero();
     this.rng = subRng(made.seed, `beasts ${made.id}`);
@@ -122,13 +123,13 @@ export class Arena {
   crown(b: Beast): void {
     const { boss } = this.folk, more = boss.moves.find(([id]) => !b.kind.moves.some((m) => m[0] === id));
     b.kind = { ...b.kind, moves: [...b.kind.moves, ...(more ? [more] : [])] };
-    b.size = ELITE.size, b.half = HALVES.boss, b.life = b.whole *= ELITE.life;
+    b.size = ELITE.size, b.half = HALVES.boss * this.scale, b.life = b.whole *= ELITE.life;
   }
   add(role: Role, at: Spot, group: number): Beast {
     const whole = LIFE[role] * LEVELS[this.level].life * (this.folk[role].life ?? 1);
     const b: Beast = {
       ...this.fresh(), id: this.beasts.length, role, kind: this.folk[role], group, home: { ...at }, x: at.x, y: at.y, z: this.ground(at.x, at.y), heading: this.rng() * 6.28,
-      life: whole, whole, half: HALVES[role], aim: { ...at }, from: { ...at }, born: this.first(at), size: 1, wave: false, shut: false,
+      life: whole, whole, half: HALVES[role] * this.scale, aim: { ...at }, from: { ...at }, born: this.first(at), size: 1, wave: false, shut: false,
     };
     // one of each group wears the mask, but for those that have a shield already
     b.masked = this.twist === "masks" && role !== "boss" && !b.kind.shield && !this.beasts.some((o) => o.group === group && o.masked);
@@ -163,7 +164,7 @@ export class Arena {
   turning = (b: Beast): number => b.kind.shield ? 2.4 : 12;
   /** One step toward a place, looking there; how much of the step was made, 0 to 1. */
   go(b: Beast, at: Spot, speed: number, dt: number): number {
-    const dx = at.x - b.x, dy = at.y - b.y, d = Math.hypot(dx, dy), long = Math.min(d, speed * dt);
+    const dx = at.x - b.x, dy = at.y - b.y, d = Math.hypot(dx, dy), long = Math.min(d, speed * this.scale * dt);
     if (d < 0.02) return 1;
     const to = walk(this.grid, b, dx / d * long, dy / d * long, b.half), done = Math.hypot(to.x - b.x, to.y - b.y) / long;
     this.turnTo(b, at, dt, this.turning(b));
@@ -275,7 +276,7 @@ export class Arena {
     hero.swing = 0, hero.angle = heading, hero.held = hero.weapon, hero.heavy = heavy;
     hero.row = hero.held === "sword" && !heavy ? (hero.rested < ROW ? hero.row + 1 : 1) : 0;
     // from afar, what it looks at counts for more than what is near
-    const { reach } = hero.blows[hero.held], close = reach < 3, turn = close ? 0.5 : 2;
+    const base = hero.blows[hero.held].reach, close = base < 3, turn = close ? 0.5 : 2, reach = base * this.scale;
     this.aimed = foe;
     let best = reach + LUNGE;
     if (foe) hero.angle = Math.atan2(foe.y - prey.y, foe.x - prey.x);
@@ -290,7 +291,7 @@ export class Arena {
   foeOf(look: number): Beast | null {
     const { hero, prey } = this;
     if (!prey) return null;
-    const { reach } = hero.blows[hero.weapon], close = reach < 3;
+    const base = hero.blows[hero.weapon].reach, close = base < 3, reach = base * this.scale;
     let best = Infinity, foe: Beast | null = null;
     for (const b of this.beasts) {
       if (!there(b) || b.shut) continue;
@@ -322,7 +323,7 @@ export class Arena {
   private cut(): void {
     const { prey, hero } = this;
     if (!prey) return;
-    const { held, angle, heavy } = hero, used = hero.blows[held], { harm, shape } = used, strong = hero.has("damage") || heavy, reach = used.reach * (heavy ? HEAVY.reach : 1);
+    const { held, angle, heavy } = hero, used = hero.blows[held], { harm, shape } = used, strong = hero.has("damage") || heavy, reach = used.reach * (heavy ? HEAVY.reach : 1) * this.scale;
     // a charged blow of the blade takes the same everywhere, however heavy the blade
     const base = heavy && held === "sword" ? HIT : harm, row = used.combo && hero.row && hero.row % 3 === 0 ? used.combo : 1;
     const full = base * row * (hero.has("damage") ? STRONGER : 1) * (heavy ? HEAVY.harm : 1), c = Math.cos(angle), s = Math.sin(angle);
@@ -578,7 +579,7 @@ export class Arena {
         return !on && s.age < 3 && open(grid, s.x, s.y) && this.ground(s.x, s.y) < s.h;
       }
       if (s.mine) return this.mine(s, s.mine, dt);
-      const hit = !!prey && Math.hypot(prey.x - s.x, prey.y - s.y) < HALF + s.size * 0.7 && Math.abs(prey.z + 0.4 - s.h) < 0.65;
+      const hit = !!prey && Math.hypot(prey.x - s.x, prey.y - s.y) < HALF * this.scale + s.size * 0.7 && Math.abs(prey.z + 0.4 - s.h) < 0.65;
       if (hit && !this.hero.ghost && this.hero.warded("mirror")) return this.sendBack(s), true;
       if (hit) this.strike({ x: s.x - s.vx, y: s.y - s.vy }, [5, s.harm], s.by);
       // (it goes through one who rolls)
@@ -616,7 +617,7 @@ export class Arena {
         if (quick && hero.ghost && !this.fine && z.cells.some((c) => z.age >= c.when && z.age - dt < c.when && Math.abs(c.x - left.x) < 0.4 && Math.abs(c.y - left.y) < 0.4)) this.evade(z.by);
         // one is struck by the ground under one's feet, as it comes up
         for (const c of z.cells) {
-          if (z.age < c.when || z.age > c.when + (z.stay > STAY ? z.stay - 0.2 : 0.22) || Math.abs(c.x - prey.x) > 0.25 + HALF * 0.6 || Math.abs(c.y - prey.y) > 0.25 + HALF * 0.6) continue;
+          if (z.age < c.when || z.age > c.when + (z.stay > STAY ? z.stay - 0.2 : 0.22) || Math.abs(c.x - prey.x) > 0.25 + HALF * this.scale * 0.6 || Math.abs(c.y - prey.y) > 0.25 + HALF * this.scale * 0.6) continue;
           if (quick || !hero.ghost) this.strike(z.from, z.hurts, z.by);
           break;
         }

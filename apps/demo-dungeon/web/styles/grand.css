@@ -62,3 +62,5 @@
 .by li > span i { display: block; height: 100%; background: var(--sign); }
 .by b { min-width: 56px; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
 .final p.chain-best { margin: 0; font-weight: 800; }
+/* 3D: what is off screen, at its edges */
+.grand-pins .pin .face .glyph { width: 28px; height: 28px; color: var(--own); }

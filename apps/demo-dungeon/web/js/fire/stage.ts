@@ -149,7 +149,7 @@ type Tiles = Map<string, OutpostStage["tiles"][number]>;
 /** A tile something stands on, and of which kind. */
 export interface Stand { x: number; y: number; kind: string; level: number; top: number }
 /** A grown quarter on its ground: its tiles by place, what stands on them, the streets, the grass and the plants. */
-export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings, reach = REACH): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
+export function laySite(ground: string, { courts: own }: Family, seed: number, { made, land }: Grown, draw: Drawings, reach = REACH, beyond: readonly [number, number][] = []): { tiles: Tiles; stand: Stand[]; loose: { x: number; y: number; kind: string }[]; ways: Set<string> } {
   const courts = new Set(Object.values(own));
   // the last one of a tile is what is seen there: a piece of the rocket has the pad in its drawing
   const cells = new Map<string, { cell: GrowCell; level: number }>();
@@ -168,7 +168,7 @@ export function laySite(ground: string, { courts: own }: Family, seed: number, {
     const wild = Math.max(Math.abs(x), Math.abs(y)) <= reach ? land[landIndex(reach, x, y)] + BASE : level;
     return Math.max(level - far + 1, Math.min(level + far - 1, wild));
   };
-  for (const [x, y, n] of groundAround(ground, seed, spots)) {
+  for (const [x, y, n] of groundAround(ground, seed, beyond.length ? [...spots, ...beyond] : spots)) {
     const level = levelAt(x, y), z = level * LEVEL_Z - 0.02;
     tiles.set(key(x, y), { x, y, level, solid: null, faces: [{ pts: [[-0.5, -0.5, z], [0.5, -0.5, z], [0.5, 0.5, z], [-0.5, 0.5, z]], color: tone(shades[(n - SET_FIRST) % 3], 1) }] });
   }

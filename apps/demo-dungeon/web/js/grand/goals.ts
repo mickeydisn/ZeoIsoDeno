@@ -49,16 +49,16 @@ export function goalsOf(c: Contest): Goal[] {
     need > 0 && out.push({ id, game, look: id === "vault" ? "vault" : game, main: true, name: NAMES[id], says, need, got, share: Math.min(1, got / need), done, target: done ? null : nearest(at, what) });
 
   const nests = night.nests.filter((n) => !n.gone), open = nests.filter((n) => !n.cleansed);
-  goal("nests", "dungeon", "Nettoie les repaires.", nests.length - open.length, nests.length, open.map((n) => n.beasts.find(up) ?? n.at));
+  goal("nests", "dungeon", "Nettoie les repaires.", nests.length - open.length, nests.length, open.filter((n) => !n.held).map((n) => n.beasts.find(up) ?? n.at));
   const boss = c.arena.beasts.find((b) => b.role === "boss");
-  if (boss) goal("boss", "dungeon", `Abats ${c.arena.folk.name.replace(/^L/, "l")}.`, boss.life > 0 ? 0 : 1, 1, [boss], "boss");
+  if (boss) goal("boss", "dungeon", `Abats ${c.arena.folk.name.replace(/^L/, "l")}.`, boss.life > 0 ? 0 : 1, 1, boss.state === "away" ? [] : [boss], "boss");
 
   const loot = watch.loot.filter((l, i) => l.got >= 1 || !c.lostLoot.has(i));
   if (c.awake.mission) goal("loot", "mission", `Prends les ${watch.post.loot}.`, loot.filter((l) => l.got >= 1).length, loot.length, loot.filter((l) => l.got < 1));
 
   if (c.awake.feast) {
     const doors = [...parade.homes, ...parade.nooks].filter((h) => h.folk > 0), out = parade.folk.filter((f) => f.state !== "dances");
-    const need = doors.reduce((n, h) => n + h.folk, 0) + out.length + parade.guests;
+    const need = doors.reduce((n, h) => n + h.folk, 0) + [...night.later.values()].reduce((n, f) => n + f, 0) + out.length + parade.guests;
     const lost = out.filter((f) => f.state !== "line"), bring = parade.line.length >= 6 || parade.line.length > 0 && !doors.length && !lost.length;
     goal("guests", "feast", "Amène les invités à la place.", parade.guests, need, bring ? [parade.square] : [...doors, ...lost], bring ? "home" : undefined);
   }
@@ -83,6 +83,9 @@ export function aimOf(c: Contest, goals: readonly Goal[]): Aim | null {
   const d = (a: Spot) => Math.hypot(a.x - c.hero.x, a.y - c.hero.y), nearest = <T extends Spot>(all: T[]) => all.length ? all.reduce((a, b) => d(b) < d(a) ? b : a) : null;
   const heart = c.hero.life < LOW ? nearest(c.arena.gifts.filter((g) => g.boost === "life" && g.away <= 0)) : null;
   if (heart) return { id: "heart", look: "heart", says: "Va prendre un cœur.", x: heart.x, y: heart.y, z: heart.z };
+  // (what has just arrived is shown for a moment)
+  const { fresh } = c.pace;
+  if (fresh && c.time < fresh.until && !c.chosen) return { id: fresh.id, look: fresh.look, says: fresh.says, x: fresh.x, y: fresh.y, z: fresh.z, ...(fresh.what && { what: fresh.what }) };
   const can = goals.flatMap(({ id, look, main, says, target }) => target ? [{ id, look, main, says: id === "vault" ? nextOf(c)!.says : says, ...target }] : []);
   // (it stays on what one was going for, unless another is clearly nearer: else it would jump from game to game at each step)
   const steady = (all: typeof can) => {
