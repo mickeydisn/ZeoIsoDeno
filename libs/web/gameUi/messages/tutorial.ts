@@ -48,8 +48,6 @@ interface Step {
 }
 
 export const STEPS: readonly Step[] = [
-  // the capsule is searched first (a game with no wreck, an old save: already done)
-  { id: "capsule", quest: "m_capsule" },
   { id: "walk" },
   { id: "wood", quest: "m_wood", gather: { id: "wood", n: 5 } },
   { id: "stone", quest: "m_stone", gather: { id: "stone", n: 3 } },
@@ -83,7 +81,6 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: r
   if (skipped.includes(st.id)) return true;
   // without the wood post there is nothing to join nor to staff
   if (st.id === "path" && skipped.includes("post") && !s.placed.some((p) => p.build === "gatherer" && p.built)) return true;
-  if (st.id === "capsule") return !s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
   if (st.id === "walk") return walked >= WALK || s.done.length > 0;
   if (st.quest && s.done.includes(st.quest)) return true;
   if (st.unlock) return s.unlocks.includes(st.unlock);
@@ -126,7 +123,6 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     return { ...lack, text: "tuto_gather", keys: ["click"], item, hold: true };
   };
 
-  if (st.id === "capsule") return { ...g, keys: ["click"], hold: true, place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
   if (st.id === "walk") return { ...g, keys: ["move", "courir"] };
   if (st.gather) {
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);

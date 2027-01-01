@@ -73,7 +73,7 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
         act({ type: "move", x, y: y + 2 });
         act({ type: "place", build: tool!, x, y, r: 0, cells: [{ x, y }] });
         tool = null;
-      } else if (g.id === "capsule" || g.text === "tuto_site") {
+      } else if (g.text === "tuto_site") {
         const p = s.placed.find((q) => q.id === g.place)!;
         act({ type: "move", x: p.x, y: p.y });
         act({ type: "work", id: p.id, dt: 1 });
@@ -89,14 +89,14 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
     }
     assertEquals(guide(s, rules!, walked, tool), null, `stuck at ${seen.at(-1)} ${why}`);
     assert(s.unlocks.includes("pont"));
-    // "walk" is behind a player who has just walked to the capsule
-    assertEquals(seen, STEPS.map((x) => x.id).filter((id) => id !== "walk"));
+    // every step is seen, "walk" first: the capsule step is gone
+    assertEquals(seen, STEPS.map((x) => x.id));
   });
 }
 
 Deno.test("tutorial: the axe made with the capsule's rope leaves the rope step and its quest behind", () => {
   const s = newGame(rules!, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -20, y: 0 }, wreck: false });
-  s.done.push("m_capsule", "m_wood", "m_stone", "m_slab");
+  s.done.push("m_wood", "m_stone", "m_slab");
   s.stats.crafted.axe = 1;
   s.tools.push("axe");
   const after = reduce(s, { type: "tick", dt: 0.5 } as Action, rules!).state;

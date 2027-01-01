@@ -1676,13 +1676,6 @@
   ],
   "objectives": [
     {
-      "id": "m_capsule",
-      "line": "minute",
-      "text": "Fouille ta capsule écrasée : approche-toi et tiens le clic dessus. Il y a des pièces de métal, de la corde, des torches et des rations.",
-      "when": { "type": "salvaged", "build": "capsule" },
-      "next": "m_wood"
-    },
-    {
       "id": "m_wood",
       "line": "minute",
       "text": "Ramasse 5 bois : approche-toi d'un arbre et tiens le clic.",
@@ -2556,8 +2549,6 @@
     "item_use_knife": "Coupe les plantes 2 fois plus vite.",
     "item_use_torch": "Éclaire les mines : la mine de cuivre en demande.",
     "item_use_basket": "Le grenier en demande : on y range le grain et le lin.",
-    "tuto_capsule": "Fouiller ta capsule",
-    "tuto_capsule_do": "Va près de la capsule qui fume. Tiens le clic sur la capsule. Elle contient de quoi bien commencer.",
     "item_use_peg": "Un piquet : il marque et tient les fondations des cabanes et des relais.",
     "item_use_thatch": "Du chaume : le toit des cabanes.",
     "item_use_bucket": "Un seau : les fosses d'argile, de résine et de goudron en demandent.",
