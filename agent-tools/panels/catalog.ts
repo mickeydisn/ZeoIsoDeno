@@ -10,7 +10,7 @@ export const HERE = fromFileUrl(new URL("./", import.meta.url));
 const ALIAS: Record<string, string> = { "U/": "apps/game-iso2/web/js/ui/", "G/": "libs/web/gameUi/" };
 
 export interface Shot {
-  /** Which page: title, title2 (a game exists), a5, a7 (kept games), a7-loupe (its own page: the camera has not moved), create. */
+  /** Which page: title, title2 (a game exists), a5, a7 (kept games), a7-loupe (its own page: the camera has not moved), a7-tel (phone, 844 x 390), a7-maire and a7-fin (their own pages: the end screen of the simulated launch stays over all that comes after), create. */
   save: string;
   /** Scripts run in the page, after a reset. */
   do: string[];
@@ -38,7 +38,7 @@ export interface Panel {
 export async function readCatalog(): Promise<{ panels: Panel[]; tabs: Record<string, string> }> {
   const panels: Panel[] = [], names: string[] = [];
   for await (const e of Deno.readDir(`${HERE}catalog`)) if (e.name.endsWith(".json") && e.name !== "tabs.json") names.push(e.name);
-  const order = ["hud", "strips", "buildings", "windows", "menus", "create"], rank = (n: string) => (order.indexOf(n.slice(0, -5)) + 100) % 100;
+  const order = ["hud", "mayor", "strips", "buildings", "windows", "menus", "create"], rank = (n: string) => (order.indexOf(n.slice(0, -5)) + 100) % 100;
   for (const name of names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))) {
     const file = JSON.parse(await Deno.readTextFile(`${HERE}catalog/${name}`));
     for (const p of file.panels) {

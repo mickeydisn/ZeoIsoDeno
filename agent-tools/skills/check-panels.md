@@ -28,6 +28,8 @@ every write, and closes everything.
 card per panel (pictures, how to open, files, kit pieces, styles, tests, alerts). Search and filters on top.
 - "Panneau qui ne s'ouvre pas": the reason is said; run `--only=<id>` to see if it happens again.
 - "Absent du catalogue" / "rattaché à aucun panneau": add it to the catalog.
+- Sections written by hand (changes since last audit, smoothness, interactions): `agent-tools/panels/sections/*.html`, in name order,
+  each starting `<section id="…" data-nav="…">` (its link). Never edit `out/index.html`: a run rewrites it. Their pictures: `out/fluidite/`.
 - "Avis UI/UX": written once by hand in `ux-review.json`, never updated by the tool; delete that file when its
   changes are done. Its pictures are in `out/ux/` (not in Git).
 
@@ -35,7 +37,7 @@ card per panel (pictures, how to open, files, kit pieces, styles, tests, alerts)
 One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written part): `id`, `name`, `use`, `files`
 (`U/` = `apps/game-iso2/web/js/ui/`, `G/` = `libs/web/gameUi/`), `how`, `age`, `covers` (`frame:x`, `window:x`,
 `tab:x`, `block:x`, `modal:x`), then `shot`: `save` (`title`, `title2` = a game exists, `a5`, `a7` = kept games,
-`a7-loupe`, `create`), `do` (scripts run in the page; helpers `A.*` in `inpage.js`, `hover`, `key:X`, `reload`,
+`a7-loupe`, `a7-tel` = phone 844 × 390, `a7-maire` and `a7-fin` = pages apart for what stays on screen, `create`), `do` (scripts run in the page; helpers `A.*` in `inpage.js`, `hover`, `key:X`, `reload`,
 `A.wait(ms)`), `sel` (what is photographed), `tabs` (selector: one picture each), `last` (breaks the page).
 No picture: `why`. A new tab of a window: its sentence in `catalog/tabs.json`.
 

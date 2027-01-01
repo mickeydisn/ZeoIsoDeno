@@ -1,0 +1,31 @@
+<section id="changements" data-nav="Depuis le dernier audit"><h2>Ce qui a changé depuis le dernier audit</h2>
+<p>Dernier audit : 31/12 à 22 h 47. Celui-ci : 01/01/2027.</p>
+<h3>À corriger, du plus gênant au moins gênant</h3>
+<ol>
+<li><b>Téléphone : « Fais-le » et « Suivre » sont hors de l’écran.</b> Quand on déplie le maire, le bas de sa boîte est coupé. Il faut faire glisser la colonne de gauche pour le voir (378 points visibles sur 954). La colonne met « À faire » au-dessus du maire. <small>leftColumn.ts, mayorBlock.ts</small></li>
+<li><b>Ville &gt; Maire &gt; « Automatique » : un à-coup la première fois.</b> 0,43 s au premier clic, puis 16 et 40 ms. Cause probable, non vérifiée : le dessin de la ville se fabrique à ce moment. <small>mayorPictures.ts</small></li>
+<li><b>Le dessin de la ville est tout petit</b> au milieu d’un grand cadre noir, dans le même onglet. <small>mayorPictures.ts</small></li>
+<li><b>La bannière « Bravo ! » passe par-dessus une fenêtre ouverte</b> et cache ses onglets quelques secondes (vu sur Ville &gt; Maire). <small>rankBanner.ts</small></li>
+<li><b>Loupe des bâtiments :</b> une bulle sort de l’écran (alerte déjà connue).</li>
+<li><b>Deux gestes dépassent encore 100 ms</b> (mesurés une seule fois) : « Les usines du ciel » dans Ville (144 ms) et « Choisir » au quartier du savoir (104 ms).</li>
+</ol>
+<h3>Nouveau : le maire dans le jeu</h3>
+<ul>
+<li>Choix Sans / Conseil / Auto dans la colonne de gauche et dans Ville &gt; Maire, conseil avec « Fais-le », mode « Suivre ». Tout est photographié, ordinateur et téléphone (famille « Le maire » plus bas).</li>
+<li>Ce qui va bien : en mode « Suivre » il ne reste que la petite carte et « Quitter », rien d’autre ne traîne ; Échap ramène les panneaux (essayé sur téléphone) ; aucun texte coupé dans la carte ; « Quitter » est facile à trouver, en haut à droite.</li>
+<li>Vitesse : les choix de la colonne répondent en 64 ms au pire, « Suivre » et « Quitter » en 24 ms au pire. Une fois en train de le suivre, la plus longue image dure 28 ms.</li>
+<li>Sur téléphone, les boutons « Fais-le » et « Suivre » font 34 points de haut : suffisant, mais un peu petit pour un pouce.</li>
+</ul>
+<h3>Corrigé ou confirmé</h3>
+<ul>
+<li>Savoir : la lenteur corrigée le 31/12 est confirmée par une nouvelle mesure complète (ouverture 136 ms la première fois puis 16 ms, survol et défilement 18 ms).</li>
+<li>Téléphone : les boutons de choix sont plus larges.</li>
+<li>L’audit lui-même : les images de « Pause » et « Sauvegarder sous » pouvaient être cachées par l’écran de fin de partie simulé. Elles sont maintenant prises à part.</li>
+</ul>
+<h3>Pas vérifié</h3>
+<ul>
+<li>Menu du mode création : l’outil s’arrête avant d’avoir photographié tous ses onglets (délai dépassé, limite connue).</li>
+<li>Téléphone : simulé dans le navigateur, à essayer sur un vrai.</li>
+<li>Fin de partie, bannière de rang, chargement, sauvegarde impossible : pas de capture possible (raison sur chaque fiche).</li>
+</ul>
+</section>

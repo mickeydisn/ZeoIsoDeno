@@ -10,6 +10,7 @@ How to use it and add a panel: [../skills/check-panels.md](../skills/check-panel
 | `code.ts`, `alerts.ts` | files, lines, imports, kit, tests; alerts read in the code |
 | `shoot.ts`, `inpage.js`, `saves.ts` | pictures and checks in a headless browser, from kept games |
 | `report.ts`, `page.css`, `page.js` | the page |
+| `sections/*.html` | the sections written by hand, put at the top of the page |
 
 ## Trials by hand
 `D` = `deno run -A --no-lock --no-check --config deno.json`; `<port>`: a `shared/server.ts` already running.

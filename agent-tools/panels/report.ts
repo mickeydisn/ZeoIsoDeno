@@ -65,7 +65,21 @@ function codeMap(a: Audit): string {
 <details><summary>Les fichiers les plus réutilisés</summary><ul>${shared.map(([f, k]) => `<li>${link(f)} <small>importé ${k} fois</small></li>`).join("")}</ul></details>`;
 }
 
+/** The sections written by hand (sections/*.html, in the order of their names), each with its link: `id` and `data-nav`. */
+async function handSections(): Promise<{ html: string; nav: string }> {
+  const names: string[] = [];
+  try {
+    for await (const e of Deno.readDir(`${HERE}sections`)) if (e.name.endsWith(".html")) names.push(e.name);
+  } catch (e) {
+    if (!(e instanceof Deno.errors.NotFound)) throw e;
+  }
+  const html = (await Promise.all(names.sort().map((x) => Deno.readTextFile(`${HERE}sections/${x}`)))).join("");
+  const nav = [...html.matchAll(/<section id="([^"]+)" data-nav="([^"]+)"/g)].map((m) => `<a href="#${m[1]}">${m[2]}</a>`).join("");
+  return { html, nav };
+}
+
 export async function page(a: Audit): Promise<string> {
+  const hand = await handSections();
   const families = [...new Set(a.panels.map((p) => p.family))], files = [...a.code.ui.values()].filter((s) => !APART.test(s.path));
   const pictures = Object.values(a.results).reduce((k, r) => k + r.pictures.length, 0);
   const figures = [
@@ -81,9 +95,9 @@ export async function page(a: Audit): Promise<string> {
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audit des panneaux du jeu</title><style>${await Deno.readTextFile(`${HERE}page.css`)}</style></head><body>
 <header><h1>Les panneaux du jeu</h1><p>Audit automatique${a.date ? `, captures du ${esc(a.date)}` : ""}. Refaire : <code>deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts</code></p></header>
-<nav><a href="#chiffres">Chiffres</a><a href="#code">Code</a><a href="#alertes">Alertes</a>${families.map((f) => `<a href="#f-${slug(f)}">${esc(f)}</a>`).join("")}</nav>
+<nav>${hand.nav}<a href="#chiffres">Chiffres</a><a href="#code">Code</a><a href="#alertes">Alertes</a>${families.map((f) => `<a href="#f-${slug(f)}">${esc(f)}</a>`).join("")}</nav>
 <main>
-<section id="chiffres"><h2>En chiffres</h2><div class="figures">${figures.map(([v, t]) => `<div><b>${n(v as number)}</b>${esc(t)}</div>`).join("")}</div></section>
+${hand.html}<section id="chiffres"><h2>En chiffres</h2><div class="figures">${figures.map(([v, t]) => `<div><b>${n(v as number)}</b>${esc(t)}</div>`).join("")}</div></section>
 <section id="code"><h2>Structure du code</h2>${codeMap(a)}</section>
 <section id="alertes"><h2>Alertes</h2>${general.join("") || "<p>Aucune.</p>"}</section>
 <div class="filters"><input type="search" id="q" placeholder="Chercher un panneau, un fichier, un texte…">

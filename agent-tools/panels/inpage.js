@@ -23,6 +23,7 @@ window.A = (() => {
   const reset = () => {
     document.body.classList.remove("show-choice");
     if (!window.__jeu?.isoHud) return;
+    all(".watch [data-do=unwatch]")[0]?.click();
     all(".menus[data-view=pause] button").find((b) => b.textContent.trim().startsWith("Continuer"))?.click();
     for (const b of all(".orders-box .ui-head button")) b.click();
     for (const e of document.querySelectorAll(".problem, #errorScreen, .cheer")) e.remove();

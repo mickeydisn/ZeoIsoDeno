@@ -24,7 +24,7 @@ export interface Survey {
   [build: string]: { frame: string; tabs: string[] }[];
 }
 
-const ORDER = ["title", "title2", "a7", "a7-loupe", "a5", "create"];
+const ORDER = ["title", "title2", "a7", "a7-loupe", "a7-tel", "a7-maire", "a7-fin", "a5", "create"];
 const INPAGE = await Deno.readTextFile(`${HERE}inpage.js`);
 
 async function play(p: Player, step: string): Promise<void> {
@@ -50,7 +50,8 @@ async function play(p: Player, step: string): Promise<void> {
 /** The page of one group of panels, ready to be asked. */
 async function prepare(port: number, group: string): Promise<{ p: Player; fresh: () => Promise<void> }> {
   const p = await openGame(String(port), `${HERE}out/img`);
-  await p.page.setViewport({ width: 1440, height: 900 });
+  // "-tel": a phone held sideways, with touch
+  await p.page.setViewport(group.endsWith("-tel") ? { width: 844, height: 390, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
   await p.page.setRequestInterception(true);
   p.page.on("request", (r: any) => r.method() === "GET" || r.method() === "HEAD" ? r.continue() : r.respond({ status: 204 }));
   const fresh = async () => {
