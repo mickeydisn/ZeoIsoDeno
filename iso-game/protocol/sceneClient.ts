@@ -9,7 +9,7 @@ import { softLevel, terrace, toScreen, type Window2D } from "@iso-engine/iso/vie
 import { turnedDir, turnPoint, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
 import { listenToScene, type PictureAt, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
-import { liftAt, type Moving, placeAt } from "./sceneMotion.ts";
+import { liftAt, type Moving, placeAt, sinceOf } from "./sceneMotion.ts";
 
 export interface SceneClientOptions {
   worker: Worker;
@@ -80,7 +80,7 @@ export class SceneClient {
 
   change(c: SceneChange, now = performance.now()): void {
     for (const id of c.drop ?? []) this.sprites.delete(id);
-    for (const t of c.put ?? []) if (t.kind === "sprite") this.sprites.set(t.id, { s: t, since: now });
+    for (const t of c.put ?? []) if (t.kind === "sprite") this.sprites.set(t.id, { s: t, since: sinceOf(t, now) });
     this.send("scene", c);
   }
   /** Pictures a second of the drawing at most; `rest`: a pause. Said when it changes only. */
@@ -122,6 +122,11 @@ export class SceneClient {
   private turned(): void {
     clearTimeout(this.turnWait);
     this.onTurning(false);
+  }
+
+  /** The level of the ground at a point, as who walks there stands on it. */
+  groundAt(x: number, y: number): number {
+    return softLevel(this.levelAt, x, y);
   }
 
   /** Where the camera has the land now (`drawn`: where the screen shows it). */

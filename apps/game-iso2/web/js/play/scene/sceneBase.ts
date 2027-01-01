@@ -37,7 +37,7 @@ import { sceneCamera } from "./sceneCamera.ts";
 import { TotemRise } from "./sceneAir.ts";
 import { Underfoot } from "../land/underfoot.ts";
 
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn" | "preload">> & { player: string | undefined };
+export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "tileUnder" | "screenOf" | "groundAt"> & Partial<Pick<SceneClient, "centreOf" | "place" | "drawn" | "onDrawn" | "preload">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;

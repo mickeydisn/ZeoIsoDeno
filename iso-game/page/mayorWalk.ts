@@ -5,7 +5,7 @@ import type { Timed } from "@iso-engine/game/mayor/think.ts";
 import { graphOf } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
-import { MayorBody, straightened } from "./mayorBody.ts";
+import { MayorBody, rounded, straightened } from "./mayorBody.ts";
 import type { MayorHost } from "./mayorPlans.ts";
 import { destination, townWay } from "./mayorWay.ts";
 import { beside, byHand, standFor } from "./mayorTrips.ts";
@@ -150,7 +150,8 @@ export class MayorWalk {
     loadHabits(rules);
     const way = townWay({ s, rules, events: [], view: land.view, graph: graphOf(s) }, at, to);
     // closed in by walls, the way stops before them: he ends where he is needed all the same
-    this.body.go(straightened(at, way.at(-1) === to ? way : [...way, to], (p) => this.host().deck(p)), now);
+    const deck = (p: Point) => this.host().deck(p);
+    this.body.go(rounded(at, straightened(at, way.at(-1) === to ? way : [...way, to], deck), deck), now);
     this.goal = to, this.stays = 0;
     if (this.body.left(now) <= TRIP) return;
     this.walked = true, this.since ??= s.time, this.to = destination(s, rules, to, action);

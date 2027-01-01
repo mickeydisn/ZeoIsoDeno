@@ -4,7 +4,7 @@
  */
 import { assertEquals } from "@std/assert";
 import type { SceneSprite } from "../protocol/scene.ts";
-import { placeAt } from "../protocol/sceneMotion.ts";
+import { dirAt, isMoving, placeAt } from "../protocol/sceneMotion.ts";
 
 const read = (path: string) => Deno.readTextFile(new URL(path, import.meta.url));
 
@@ -30,4 +30,11 @@ Deno.test("a move: at its start, half way, arrived and staying there", () => {
   const s: SceneSprite = { kind: "sprite", id: "a", label: "l", x: 2, y: 5, w: 1, h: 1, dir: "NE", move: { x: 4, y: 5, ms: 1000 } };
   const at = (now: number) => placeAt({ s, since: 100 }, now);
   assertEquals([at(100), at(600), at(5000)], [{ x: 2, y: 5 }, { x: 3, y: 5 }, { x: 4, y: 5 }]);
+});
+
+Deno.test("a whole way: each bend at its time, turned to where it goes", () => {
+  const s: SceneSprite = { kind: "sprite", id: "a", label: "l", x: 0, y: 0, w: 1, h: 1, dir: "NE", move: { x: 2, y: 0, ms: 1000, then: [{ x: 2, y: 4, ms: 500, dir: "NW" }] } };
+  const m = { s, since: 0 };
+  assertEquals([placeAt(m, 500), placeAt(m, 1250), placeAt(m, 9000)], [{ x: 1, y: 0 }, { x: 2, y: 2 }, { x: 2, y: 4 }]);
+  assertEquals([dirAt(m, 500), dirAt(m, 1250), isMoving(m, 1400), isMoving(m, 1600)], ["NE", "NW", true, false]);
 });

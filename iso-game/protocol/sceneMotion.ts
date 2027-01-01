@@ -1,22 +1,51 @@
 /** Where a moving sprite is at a given time: the same sum in the worker (drawing) and in the page (mouse, cards). */
-import type { SceneSprite } from "./scene.ts";
+import type { SceneDir, SceneSprite } from "./scene.ts";
 
-/** A sprite with the time it was received, ms (the clock of whoever keeps it). */
+/** A sprite with the time it was received, or its move began, ms (the clock of whoever keeps it). */
 export interface Moving {
   s: SceneSprite;
   since: number;
 }
 
+/** A move said to have begun longer ago than this (ms) is counted from now: the clocks do not agree. */
+const ASTRAY = 1000;
+
+/** From when a sprite received `now` is counted. */
+export function sinceOf(s: SceneSprite, now: number): number {
+  const at = s.move?.at === undefined ? now : s.move.at - performance.timeOrigin;
+  return Math.abs(at - now) > ASTRAY ? now : at;
+}
+
+interface Seen {
+  x: number;
+  y: number;
+  lift: number;
+  dir: SceneDir;
+}
+
+function seenAt({ s, since }: Moving, now: number): Seen {
+  let x = s.x, y = s.y, lift = s.lift ?? 0, { dir } = s, left = now - since;
+  for (let leg = s.move, i = 0; leg; leg = s.move!.then?.[i++]) {
+    const k = leg.ms > 0 ? Math.min(1, Math.max(0, left / leg.ms)) : 1;
+    dir = leg.dir ?? dir;
+    x += (leg.x - x) * k, y += (leg.y - y) * k, lift += ((leg.lift ?? lift) - lift) * k;
+    if (k < 1) break;
+    left -= leg.ms;
+  }
+  return { x, y, lift, dir };
+}
+
 export function placeAt(m: Moving, now: number): { x: number; y: number } {
-  const to = m.s.move;
-  if (!to) return m.s;
-  const k = to.ms > 0 ? Math.min(1, Math.max(0, (now - m.since) / to.ms)) : 1;
-  return { x: m.s.x + (to.x - m.s.x) * k, y: m.s.y + (to.y - m.s.y) * k };
+  if (!m.s.move) return m.s;
+  const { x, y } = seenAt(m, now);
+  return { x, y };
 }
-export function liftAt(m: Moving, now: number): number {
-  const to = m.s.move, lift = m.s.lift ?? 0;
-  if (to?.lift === undefined) return lift;
-  const k = to.ms > 0 ? Math.min(1, Math.max(0, (now - m.since) / to.ms)) : 1;
-  return lift + (to.lift - lift) * k;
+export const liftAt = (m: Moving, now: number): number => m.s.move ? seenAt(m, now).lift : m.s.lift ?? 0;
+/** Where it looks: it turns at the bends of its way. */
+export const dirAt = (m: Moving, now: number): SceneDir => m.s.move?.then ? seenAt(m, now).dir : m.s.dir;
+export function isMoving({ s, since }: Moving, now: number): boolean {
+  if (!s.move) return false;
+  let ms = s.move.ms;
+  for (const leg of s.move.then ?? []) ms += leg.ms;
+  return now - since < ms;
 }
-export const isMoving = (m: Moving, now: number): boolean => !!m.s.move && now - m.since < m.s.move.ms;

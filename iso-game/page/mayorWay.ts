@@ -29,7 +29,10 @@ export function townWay(c: Ctx, from: Point, to: Point): Point[] {
   const on = straight > CLOSE ? street(c.s.paths, from) : undefined, off = on && apart(on, from) <= REACH ? street(c.s.paths, to) : undefined;
   const led = on && off && detour(c.s, on, [off], c.rules, c.view, c.graph ??= newGraphIndex());
   if (led) {
-    const way = [...led, to];
+    // the first tiles may lie behind him: he does not turn back to them
+    let first = 0;
+    while (first < led.length - 1 && apart(from, led[first + 1]) <= apart(led[first], led[first + 1]) + 0.3) first++;
+    const way = [...led.slice(first), to];
     if (length(from, way) <= straight * ROUND) return way;
   }
   return ledWay(c, from, [to]);

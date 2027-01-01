@@ -1,7 +1,7 @@
 /** What the page asks to draw (places of the world) as it lies in the turned view (@iso-engine/iso/turn.ts). Pure. */
 import { turnedDir, turnPoint, turnRect, turnSides, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
-import { type Explored, ITEM_STRIDE, type SceneItems, type SceneMood, type SceneThing } from "@iso-game/protocol/scene.ts";
+import { type Explored, ITEM_STRIDE, type SceneItems, type SceneLeg, type SceneMood, type SceneThing } from "@iso-game/protocol/scene.ts";
 
 export function turnedThing(turn: number, t: SceneThing): SceneThing {
   if (!turn) return t;
@@ -13,11 +13,12 @@ export function turnedThing(turn: number, t: SceneThing): SceneThing {
     return { ...t, x, y, ...(t.joins !== undefined ? { joins: turnSides(turn, t.joins) } : {}), dir: turnedDir(turn, t.dir ?? "NE") };
   }
   if (t.kind === "sprite") {
+    const leg = <T extends SceneLeg>(l: T): T => ({ ...l, ...pick(turnRect(turn, l.x, l.y, t.w, t.h)), ...(l.dir ? { dir: turnedDir(turn, l.dir) } : {}) });
     return {
       ...t,
       ...rect(t),
       dir: turnedDir(turn, t.dir),
-      ...(t.move ? { move: { ...t.move, ...pick(turnRect(turn, t.move.x, t.move.y, t.w, t.h)) } } : {}),
+      ...(t.move ? { move: { ...leg(t.move), ...(t.move.then ? { then: t.move.then.map(leg) } : {}) } } : {}),
       ...(t.beam ? { beam: { ...t.beam, yaw: t.beam.yaw + Math.atan2(...turnPoint(turn, 1, 0).reverse() as [number, number]) } } : {}),
       ...(t.over ? { over: t.over.map((o) => o.dir ? { ...o, dir: turnedDir(turn, o.dir) } : o) } : {}),
     };

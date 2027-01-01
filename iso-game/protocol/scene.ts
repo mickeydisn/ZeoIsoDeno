@@ -38,12 +38,20 @@ export interface ScenePart {
 }
 
 /** A straight move the worker plays alone: from where the sprite is now to (x, y), in `ms`. */
-export interface SceneMove {
+export interface SceneMove extends SceneLeg {
+  /** The bends after it, one right after the other: a whole way is played without waiting for the page. */
+  then?: SceneLeg[];
+  /** When it began, ms since 1970 (`performance.timeOrigin + performance.now()`). Absent: when it is received. */
+  at?: number;
+}
+export interface SceneLeg {
   x: number;
   y: number;
   ms: number;
   /** `lift` at the end of the move, reached in a straight line too. Absent: the sprite's own all along. */
   lift?: number;
+  /** Where the sprite looks meanwhile (of `then`). Absent: as before. */
+  dir?: SceneDir;
 }
 
 /** A lamp that goes with its sprite, seen at night: it shines one way (the front of a train) or all round (a lantern). */
@@ -218,6 +226,8 @@ export interface MarkLine {
   alpha: number;
   /** Light strokes run along it, the way of the points. */
   flow?: boolean;
+  /** Without its dark edge. */
+  bare?: true;
 }
 export interface MarkDot {
   shape: "dot";

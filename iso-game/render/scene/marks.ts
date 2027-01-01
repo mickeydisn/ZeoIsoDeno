@@ -163,10 +163,12 @@ export class Marks {
     ctx.save();
     ctx.lineJoin = ctx.lineCap = "round";
     const alpha = ctx.globalAlpha * m.alpha;
-    ctx.globalAlpha = alpha * 0.8;
-    ctx.strokeStyle = "#1f1f21";
-    ctx.lineWidth = (m.width + 4) * css;
-    ctx.stroke(path);
+    if (!m.bare) {
+      ctx.globalAlpha = alpha * 0.8;
+      ctx.strokeStyle = "#1f1f21";
+      ctx.lineWidth = (m.width + 4) * css;
+      ctx.stroke(path);
+    }
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = m.color;
     ctx.lineWidth = m.width * css;

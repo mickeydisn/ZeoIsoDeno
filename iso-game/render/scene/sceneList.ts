@@ -1,7 +1,7 @@
 /** The things the page asked to draw, kept by kind. */
 import type { SceneChange, SceneItems, SceneMark, SceneMood, SceneSprite, SceneThing } from "@iso-game/protocol/scene.ts";
 import { turnedItems, turnedMood, turnedThing } from "./camera/turned.ts";
-import type { Moving } from "@iso-game/protocol/sceneMotion.ts";
+import { type Moving, sinceOf } from "@iso-game/protocol/sceneMotion.ts";
 import type { GroundPictures } from "./ground/groundPictures.ts";
 import type { Cell } from "./sheets/sheets.ts";
 import { Roofs } from "./light/roofs.ts";
@@ -42,7 +42,7 @@ export class SceneList {
     for (const id of change.drop ?? []) this.asked.delete(id), this.drop(id);
     for (const t of change.put ?? []) {
       this.asked.set(t.id, t);
-      this.put(t, now);
+      this.put(t, t.kind === "sprite" ? sinceOf(t, now) : now);
     }
     if (change.mood) this.askedMood = change.mood, this.mood = turnedMood(this.turn, change.mood);
     if (change.items) this.askedItems = change.items, this.items = turnedItems(this.turn, change.items), this.itemsSince = now;

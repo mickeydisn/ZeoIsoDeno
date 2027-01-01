@@ -6,7 +6,7 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import type { MarkGhost, SceneMood, SceneSprite } from "@iso-game/protocol/scene.ts";
-import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
+import { dirAt, isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import type { Atlas } from "./sheets/atlas.ts";
 import type { Slip } from "./camera/slip.ts";
 import { SMALL } from "./effects/pass.ts";
@@ -45,8 +45,9 @@ function* clearOf(list: SceneList) {
 
 /** May a sprite be seen somewhere on its way? */
 export function onWay(screen: SceneScreen, s: SceneSprite): boolean {
-  const to = s.move ?? s, x = Math.min(s.x, to.x), y = Math.min(s.y, to.y);
-  return screen.sees(x, y, Math.abs(to.x - s.x) + s.w, Math.abs(to.y - s.y) + s.h, 80, 40);
+  let x = s.x, y = s.y, x1 = x, y1 = y;
+  for (const p of s.move ? [s.move, ...s.move.then ?? []] : []) x = Math.min(x, p.x), y = Math.min(y, p.y), x1 = Math.max(x1, p.x), y1 = Math.max(y1, p.y);
+  return screen.sees(x, y, x1 - x + s.w, y1 - y + s.h, 80, 40);
 }
 
 /** A lit picture, where it is on the canvas (px), at `q` px of the canvas for one of the sheet. */
@@ -197,7 +198,7 @@ export class SpritePass {
   }
 
   private sprite(screen: SceneScreen, t: SceneThingState, night: number, now: number): void {
-    const s = t.s, pictures = this.pictures;
+    const dir = dirAt(t, now), s = dir === t.s.dir ? t.s : { ...t.s, dir }, pictures = this.pictures;
     if (isMoving(t, now) && onWay(screen, s)) this.moving = true;
     const { x, y } = placeAt(t, now);
     if (!screen.sees(x, y, s.w, s.h, 80, 40)) return;

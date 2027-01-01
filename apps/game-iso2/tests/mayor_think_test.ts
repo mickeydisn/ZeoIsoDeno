@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { MayorBody } from "../../../iso-game/page/mayorBody.ts";
+import { MayorBody, rounded, seen } from "../../../iso-game/page/mayorBody.ts";
 import { joinPart, partsOf } from "../../../iso-game/page/mayorParts.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { generate } from "../../../libs/server/play/generate.ts";
@@ -47,8 +47,25 @@ Deno.test("mayor on foot: stepped 15 times a second, he never jumps, even throug
   for (let t = 67; t < 4000; t += 67) {
     body.step(t, 1);
     const p = body.at(t);
-    most = Math.max(most, Math.hypot(p.x - last.x, p.y - last.y)), last = p;
+    most = Math.max(most, seen(last, p, 0)), last = p;
   }
-  assert(most < 0.6, `${most}`);
+  assert(most < 0.45, `${most}`);
   assert(!body.walking);
+});
+
+Deno.test("mayor on foot: even to the eye along a way, and no side of the map is nearer than another", () => {
+  const way = rounded({ x: 0, y: 0 }, [{ x: 6, y: 0 }, { x: 10, y: 4 }, { x: 14, y: 0 }], () => 0), body = new MayorBody();
+  assert(way.length > 6);
+  const lasts = (to: readonly { x: number; y: number }[], turn: number) => {
+    body.put({ x: 0, y: 0 }), body.pace = 5, body.turn = turn;
+    body.go(to, 0), body.step(0, 1);
+    return body.way!.legs.reduce((n, l) => n + l.ms, 0);
+  };
+  for (const turn of [0, 1]) {
+    const end = lasts(way, turn), speeds: number[] = [];
+    for (let t = 20; t < end; t += 20) speeds.push(seen(body.at(t - 20), body.at(t), turn));
+    assert(Math.max(...speeds) < Math.min(...speeds) * 1.35, `${Math.min(...speeds)} ${Math.max(...speeds)}`);
+  }
+  const times = [[6, 6], [6, -6], [-6, 6]].flatMap(([x, y]) => [0, 1].map((turn) => Math.round(lasts([{ x, y }], turn))));
+  assert(new Set(times).size === 1, `${times}`);
 });

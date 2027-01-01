@@ -96,7 +96,7 @@ export class SceneIso extends SceneBase implements GameScene {
 
   /** The page moves something itself, step by step: it must step often. */
   get lively(): boolean {
-    return this.effects.playing || this.body.working || this.mayorDrive.walk.body.goes;
+    return this.effects.playing || this.body.working || this.mayorDrive.walk.body.walking;
   }
 
   act(name: string, seconds: number, at?: Point): void {
@@ -184,8 +184,9 @@ export class SceneIso extends SceneBase implements GameScene {
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.underfoot.deck(x, y), (p) => this.growings.walkable(p)));
     this.list.set("traders", this.traders.things(s, rules, now, [me, this.middle], (x, y) => this.underfoot.deck(x, y), this.gradedLand.view));
     this.list.set("tradeways", this.traders.paths(s, rules, this.tradeOf(), this.gradedLand.view));
+    this.mayorDrive.walk.body.turn = this.parts.view.camera.view.turn ?? 0;
     this.mayorDrive.step(s, rules, this.gradedLand, this.speed());
-    this.list.set("mayor", this.mayor.things(s, this.mayorDrive.walk.body, now, (p) => this.underfoot.deck(p.x, p.y)));
+    this.list.set("mayor", this.mayor.things(s, this.mayorDrive.walk.body, now, (p) => this.underfoot.deck(p.x, p.y), (p) => this.parts.view.groundAt(p.x, p.y) + this.underfoot.deck(p.x, p.y)));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
