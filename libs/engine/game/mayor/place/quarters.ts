@@ -192,7 +192,7 @@ export class Quarters extends Ahead {
       p.land.lit = lit;
       try {
         const ok = yield* p.raise(def.id, undefined, false, undefined, ore ?? item);
-        if (lit && !ok) for (const at of lit.poles) p.quarters.unlit.add(`${def.id} ${at.x},${at.y}`);
+        if (lit && !ok && !p.gone) for (const at of lit.poles) p.quarters.unlit.add(`${def.id} ${at.x},${at.y}`);
         return ok;
       } finally {
         p.land.plan.pull = undefined;

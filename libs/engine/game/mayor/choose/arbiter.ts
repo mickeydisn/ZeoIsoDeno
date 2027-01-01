@@ -107,9 +107,10 @@ export class Arbiter {
       if (!no) {
         if (!act.order) this.inHand = act.cost;
         p.reason = { topic: w.topic, ...(w.topic === "quest" || w.topic === "next" ? { quest: why } : {}), ...(w.item ? { item: w.item } : {}) };
+        p.gone = undefined;
         const done = yield* act.run();
         if (!act.order) this.inHand = [], this.waits = undefined;
-        this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(act.because ? { because: act.because } : {}), ...(done ? {} : { lack: NO_PLACE }) }, list);
+        this.tell({ at: p.s.time, why, what: act.what, worth, done, ...(act.because ? { because: act.because } : {}), ...(done ? {} : { lack: p.gone ?? NO_PLACE }) }, list);
         memory.savings.delete(key);
         if (done) {
           k.daily.asides.back(this.named(w));
@@ -121,6 +122,14 @@ export class Arbiter {
           k.stale();
           if (!orders || ++said >= HABITS.choose.orders) return true;
           purse.owe(act.cost);
+          continue;
+        }
+        // the goods went while he loaded: lacking, not refused by the ground; tried again in a later round
+        if (p.gone) {
+          this.aside(w, "lacks", `${act.what} attend ${p.gone}`);
+          k.lacking ??= { what: act.what, item: p.gone, at: act.at };
+          poor.add(act.what);
+          k.stale();
           continue;
         }
         memory.noPlace(act);

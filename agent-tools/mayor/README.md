@@ -54,6 +54,7 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `roundTrade.ts <round> [<older round>] [--json=]` | length of each age, what the outposts brought, what stops a research |
 | `diagnose.ts <round> [older rounds...] [--block=<n>]` | what blocks the rounds, short |
 | `waits.ts <folder> [--least=8]` | long waits of one game and their cause |
+| `buildTimes.ts <town or round>... [--json]` | time of each construction, order to end, by sort and distance; what it waited for (`longGame/builds.ts`) |
 | `resources.ts <round or save>... [--age=] [--level=] [--out=]` | are the goods used evenly (levels: `resources/levels.ts`) |
 | `history.ts <save.json> [--short] [--log] [--item=]` | history kept in a save |
 | `chainDistances.ts <round>... [--items] [--since=]` | tiles from each workshop to what makes its inputs, and what swapping blocks between quarters would give |

@@ -16,6 +16,7 @@ import { headsOf, PAIR } from "../../work/herds.ts";
 import type { Sight } from "../see/sight.ts";
 import type { Steps } from "./steps.ts";
 import { dist } from "../../common.ts";
+import { addStacks } from "./stacks.ts";
 
 /** A quarter whose way to the streets is this short is joined once grown, by a street two wide (../cityMayor/day/join.ts). */
 const NEAR_STREET = 8;
@@ -42,21 +43,33 @@ export abstract class Hands extends Gather {
     return this.answer(this.def(q.build), askOf({ s, rules: this.rules, view: this.world.view } as unknown as Ctx, q)).ok;
   }
 
-  /** Brings what the next level of a building still waits for. */
-  *bringRise(q: Placed): Steps<boolean> {
-    const due = q.rise?.due ?? [];
-    if (!due.length || this.lacks(due.map((d) => ({ id: d.id, n: 1 })))) return false;
-    for (const d of due) yield* this.fetch(d.id, Math.min(d.n, 200, this.have(d.id) + this.held(d.id)));
-    if (!due.some((d) => this.held(d.id))) return false;
-    yield* this.walkTo(q, 2);
-    this.send({ type: "riseBring", id: q.id });
-    return true;
+  /** The good that was no longer there when the last building was to be loaded: he stayed, the place is not at fault. */
+  gone?: string;
+
+  /** The slots a load takes in the bag. */
+  slots(list: readonly Stack[]): number {
+    return list.reduce((n, s) => n + Math.ceil(s.n / (this.rules.items.find((i) => i.id === s.id)?.stack ?? 20)), 0);
+  }
+
+  /** Can an emptied bag hold all of `list`, beside what stays in it? */
+  fits(list: readonly Stack[]): boolean {
+    return this.slots(list) + this.bag.slots.filter((x) => !list.some((s) => s.id === x.id)).length <= this.bag.size;
+  }
+
+  /** Loads the bag with `list`, what the city has the least of first, then once more what is short. What of `must` is still short. */
+  *load(list: readonly Stack[], must: readonly Stack[] = list): Steps<Stack[]> {
+    // the carriers go on taking from the reserves meanwhile, and one craft may use up another piece of the price
+    const rare = (c: Stack) => this.have(c.id) / c.n, short = () => must.filter((c) => this.held(c.id) < c.n);
+    for (const c of [...list].sort((x, y) => rare(x) - rare(y))) yield* this.fetch(c.id, c.n);
+    for (const c of short()) yield* this.fetch(c.id, c.n);
+    return short();
   }
 
   // ---------- buildings ----------
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
   *raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point, item?: string): Steps<boolean> {
+    this.gone = undefined;
     const def = this.def(id), find = () => this.land.spot(def, at, outpost, to, item);
     // a deposit still in the fog: the mayor goes and sees, nothing can be put up there before
     // (no room by the first one: the next, seen now, may be in the fog too)
@@ -68,8 +81,17 @@ export abstract class Hands extends Gather {
       spot = find();
     }
     if (!spot) return false;
-    if (!outpost) yield* this.empty(this.cost(def));
-    for (const s of this.cost(def)) yield* this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.bag.size - 3)));
+    const cost = this.cost(def);
+    if (!outpost) yield* this.empty(cost);
+    // never off with half a price (an outpost is loaded before leaving; with no reserve yet, or a price beyond the bag, the site is fed as it goes)
+    if (!outpost && this.depots().length && this.fits(cost)) {
+      const [short] = yield* this.load(cost);
+      if (short) {
+        this.gone = short.id;
+        this.note?.(`${id}: stays, no ${short.id} left`);
+        return false;
+      }
+    } else for (const s of cost) yield* this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.bag.size - 3)));
     // the start of a quarter depends on the number it will get, and time went by: looked at again, now
     if (!(spot = find())) return false;
     const placed = this.send({ type: "place", build: id, x: spot.x, y: spot.y, r: 0, cells: spot.cells, plan: true }).find((e) => e.type === "placed");
@@ -107,18 +129,32 @@ export abstract class Hands extends Gather {
     }
   }
 
-  /** The same for several at once: everything is loaded first, then each is served, the nearest first. */
-  *supplyRound(list: { q: Placed; missing: Stack[] }[]): Steps {
-    const all = new Map<string, number>();
-    for (const { missing } of list) for (const m of missing) all.set(m.id, (all.get(m.id) ?? 0) + Math.min(m.n, 240));
-    for (const [id, n] of all) yield* this.fetch(id, n);
-    for (const left = [...list]; left.length;) {
-      const { q, missing } = left.sort((a, b) => dist(b.q, this.pos) - dist(a.q, this.pos)).pop()!;
-      if (!missing.some((m) => this.held(m.id))) continue;
-      yield* this.walkTo(q, 2);
-      // the carriers may have brought some meanwhile
+  /**
+   * The same for several at once: everything is loaded first, then each is served, the nearest first. `missing` is what
+   * he brings to it, to its order or to its level (`rise`): it is left when the bag no longer covers `need`, unless
+   * `part` (it waited too long).
+   */
+  *supplyRound(list: { q: Placed; missing: Stack[]; need?: Stack[]; part?: boolean; rise?: boolean }[]): Steps {
+    const all: Stack[] = [];
+    for (const { missing } of list) addStacks(all, missing);
+    // (no detour by the reserve while the load fits beside what he holds)
+    if (!this.fits(all)) yield* this.empty(all);
+    yield* this.load(all);
+    // what it still lacks of `of`: the carriers may have brought some meanwhile
+    const owed = (q: Placed, of: Stack[], rise?: boolean) => {
       const now = this.at(q.id)!;
-      yield* this.deliver(now, growMissing(this.rules, now, now.input));
+      return (rise ? now.rise?.due ?? [] : growMissing(this.rules, now, now.input)).flatMap((m) => {
+        const mine = of.find((x) => x.id === m.id);
+        return mine ? [{ id: m.id, n: Math.min(m.n, mine.n) }] : [];
+      });
+    };
+    for (const left = [...list]; left.length;) {
+      const { q, missing, need = missing, part, rise } = left.sort((a, b) => dist(b.q, this.pos) - dist(a.q, this.pos)).pop()!;
+      const due = owed(q, need, rise), has = (m: Stack) => this.held(m.id) >= m.n;
+      if (!owed(q, missing, rise).some((m) => this.held(m.id)) || !(part || due.every(has))) continue;
+      yield* this.walkTo(q, 2);
+      if (!rise) yield* this.deliver(this.at(q.id)!, owed(q, missing));
+      else if (this.at(q.id)!.rise) this.send({ type: "riseBring", id: q.id });
     }
   }
 

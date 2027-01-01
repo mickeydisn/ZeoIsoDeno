@@ -19,7 +19,7 @@ export const WISH_DUTY: Record<string, Duty> = {
 export const JOB_DUTY: Record<string, Duty> = {
   research: "research", welcome: "upkeep", connect: "upkeep", restart: "upkeep", trade: "trade", gear: "upkeep", pave: "upkeep", hands: "supply",
   aside: "monument", seeds: "supply", "haul for the age": "supply", dig: "supply", sites: "posts", relieve: "supply", grow: "supply",
-  hamlets: "posts", rises: "supply", herds: "supply", haul: "supply", sow: "supply", rope: "supply", world: "monument",
+  hamlets: "posts", herds: "supply", haul: "supply", sow: "supply", rope: "supply", world: "monument",
 };
 
 export interface MayorDef {

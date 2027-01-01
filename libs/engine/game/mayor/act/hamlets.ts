@@ -103,12 +103,9 @@ export class Hamlets {
     if (p.lacks(must)) return p.note?.(`hamlet ${item}: waits for ${must.filter((c) => p.have(c.id) < c.n).map((c) => `${c.n} ${c.id}`).join(", ")}`), false;
     addStacks(load, SPARE.filter((c) => p.have(c.id) > 4 * c.n));
     yield* p.empty(load);
-    // what the city has the least of first: the carriers go on taking from the reserves meanwhile
-    const rare = (c: Stack) => p.have(c.id) / c.n, short = () => must.filter((c) => p.held(c.id) < c.n);
-    for (const c of [...load].sort((x, y) => rare(x) - rare(y))) yield* p.fetch(c.id, c.n);
-    for (const c of short()) yield* p.fetch(c.id, c.n);
     // never so far for half a hamlet
-    if (short().length) return p.note?.(`hamlet ${item}: stays, no ${short().map((c) => c.id).join(", ")} left`), k.stale(), false;
+    const short = yield* p.load(load, must);
+    if (short.length) return p.note?.(`hamlet ${item}: stays, no ${short.map((c) => c.id).join(", ")} left`), k.stale(), false;
     const from = p.s.time;
     yield* p.as("trip", () => p.walkTo(at, 10));
     let q = mine;

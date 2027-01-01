@@ -41,7 +41,10 @@ export function givesWay(b: Knowledge, item: string): GivesWay | null {
   return {
     q,
     run: function* () {
-      yield* p.empty([]);
+      const cost = p.cost(way.grow);
+      yield* p.empty(cost);
+      // nothing is taken down before the whole price of what replaces it is in the bag
+      if (p.fits(cost) && (yield* p.load(cost)).length) return false;
       yield* p.walkTo(q, 2);
       if (p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) return false;
       b.stale();

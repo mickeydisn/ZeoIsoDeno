@@ -1,11 +1,14 @@
 /** What the mayor does with its own hands: the fields sown, the materials of the monuments, the pieces brought to the quarters, the workshops fed and helped, the parts of the capsule and the launch. */
 import { launchMissing } from "../../goals/ending.ts";
-import { growMissing } from "../../growing/pay.ts";
+import { growMissing, growQueue } from "../../growing/pay.ts";
+import { unitsOf } from "../../growing/lookup.ts";
 import { powerFactor } from "../../machines/power.ts";
 import { takesHands } from "../../work/handHelp.ts";
 import { placeOf } from "../../goals/parts.ts";
-import type { Placed } from "../../types.ts";
-import { missingInput } from "../../work/workshops.ts";
+import type { Placed, Stack } from "../../types.ts";
+import { missingInput, orderWhy } from "../../work/workshops.ts";
+import { carriers } from "../../conf.ts";
+import { addStacks } from "./stacks.ts";
 import { inCapOf } from "../../goods/workshopStock.ts";
 import { HABITS } from "../know/habits.ts";
 import { gone } from "../know/chain.ts";
@@ -18,6 +21,10 @@ import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { dist } from "../../common.ts";
 
+/** A quarter this close to a reserve is left to the carriers, when one of them has nothing to do. */
+export const NEAR_RESERVE = 30;
+/** A delivery left this long with nothing new: the mayor brings what there is. */
+export const ORDER_WAIT = 120;
 
 export class Chores {
   constructor(private b: Knowledge, private out: Outposts) {}
@@ -97,18 +104,97 @@ export class Chores {
     return p.held(next.id) > had;
   }
 
-  /** Brings their pieces to the quarters that have an order. */
+  /**
+   * Brings their pieces to the quarters that have an order, and to the buildings that rise. An order near a reserve is
+   * left to the carriers; else he leaves with all its next block lacks (a full bag if it is more), or not for it, and
+   * adds the following blocks the city has too. A level needs all it lacks. Left too long: he brings what there is.
+   */
   *grow(): Steps<boolean> {
-    const { p } = this.b, left = (q: Placed) => growMissing(p.rules, q, q.input), now = (q: Placed) => p.at(q.id)!;
-    // what the city has of it now, the rest when it is made
-    const ready = p.s.placed.filter((x) => x.grow?.order && x.built && !p.land.beyond(x) && (!p.land.isOutpost(x) || p.quarters.digs(x)) && !this.b.memory.rests(`bring ${x.id}`, 6))
-      .map((q) => ({ q, missing: left(q).filter((m) => !p.lacks([{ id: m.id, n: Math.min(m.n, 8) }])) })).filter((x) => x.missing.length);
+    const { p } = this.b, { memory } = this.b;
+    const left = (q: Placed, rise?: boolean) => rise ? q.rise?.due ?? [] : growMissing(p.rules, q, q.input);
+    // one for each state of a delivery: something that arrives starts the wait again
+    const wait = (q: Placed, rise?: boolean) => `late ${rise ? `rise ${q.level}` : JSON.stringify(q.grow!.done)} ${q.id} ${left(q, rise).reduce((n, m) => n + m.n, 0)}`;
+    const leave = (q: Placed, rise?: boolean) => void (memory.at(wait(q, rise)) < 0 && memory.mark(wait(q, rise)));
+    // one for each block or level, which nothing restarts: the one that waited longest is served first
+    const want = (q: Placed, rise?: boolean) => `want ${q.id} ${rise ? `rise ${q.level}` : unitsOf(q.grow!.done).length + (q.grow!.order!.paid?.length ?? 0)}`;
+    const ready: { q: Placed; missing: Stack[]; need?: Stack[]; part?: boolean; rise?: boolean; since: number }[] = [];
+    for (const q of p.s.placed) {
+      const order = !!q.grow?.order && q.built && !p.land.beyond(q) && (!p.land.isOutpost(q) || p.quarters.digs(q));
+      const level = !!q.rise?.due.length && !p.land.isOutpost(q);
+      for (const rise of [...order ? [false] : [], ...level ? [true] : []]) {
+        const lack = left(q, rise);
+        if (!lack.length) continue;
+        if (memory.at(want(q, rise)) < 0) memory.mark(want(q, rise));
+        if (memory.rests(`bring ${q.id}`, 6)) continue;
+        const since = memory.at(wait(q, rise)), part = since >= 0 && p.s.time - since >= ORDER_WAIT;
+        if (!part && !rise && this.carried(q)) {
+          leave(q);
+          memory.mark(`bring ${q.id}`);
+          continue;
+        }
+        const at = { q, rise, since: memory.at(want(q, rise)) };
+        if (part) {
+          // (what there is of it)
+          const missing = this.bagful(lack.filter((m) => !p.lacks([{ id: m.id, n: Math.min(m.n, 8) }])));
+          if (missing.length) ready.push({ ...at, missing, part });
+          continue;
+        }
+        const [next, ...more] = rise ? [lack] : this.blocks(q), need = this.bagful(next ?? lack);
+        if (p.lacks(need)) {
+          leave(q, rise);
+          continue;
+        }
+        let missing = need;
+        for (const block of more) {
+          const sum = missing.map((c) => ({ ...c }));
+          addStacks(sum, block);
+          if (p.slots(sum) > p.bag.size || p.lacks(sum)) break;
+          missing = sum;
+        }
+        ready.push({ ...at, missing, need });
+      }
+    }
     if (!ready.length) return false;
-    const [first] = ready, list = ready.sort((a, b) => dist(a.q, first.q) - dist(b.q, first.q)).slice(0, HABITS.act.round), before = list.map(({ q }) => JSON.stringify(left(q)));
+    const [first] = ready.sort((a, b) => a.since - b.since), list: typeof ready = [], load: Stack[] = [];
+    // those the bag can take together: it, then its neighbours
+    for (const x of [first, ...ready.slice(1).sort((a, b) => dist(a.q, first.q) - dist(b.q, first.q))]) {
+      const more = load.map((c) => ({ ...c }));
+      addStacks(more, x.missing);
+      if (list.length >= HABITS.act.round || (list.length && p.slots(more) > p.bag.size)) continue;
+      addStacks(load, x.missing);
+      list.push(x);
+    }
+    const state = () => list.map(({ q, rise }) => JSON.stringify(left(p.at(q.id)!, rise))), before = state();
     yield* p.supplyRound(list);
-    const done = list.map(({ q }, i) => JSON.stringify(left(now(q))) !== before[i]);
-    list.forEach(({ q }, i) => done[i] || this.b.memory.mark(`bring ${q.id}`));
+    const done = state().map((now, i) => now !== before[i]);
+    list.forEach(({ q, rise }, i) => done[i] || (leave(q, rise), memory.mark(`bring ${q.id}`)));
     return done.some(Boolean);
+  }
+
+  /** What each block of an order still lacks, the next one first. */
+  private blocks(q: Placed): Stack[][] {
+    return growQueue(this.b.p.rules, q).filter((u) => u.state === "waits")
+      .map((u) => u.cost.flatMap((c) => c.n > c.has ? [{ id: c.id, n: c.n - c.has }] : [])).filter((b) => b.length);
+  }
+
+  /** Is it near a reserve, with a carrier who has nothing to do and nothing that stops him? */
+  private carried(q: Placed): boolean {
+    const { p } = this.b;
+    if (!p.depots().some((d) => dist(d, q) <= NEAR_RESERVE)) return false;
+    const posts = new Set(p.role("relay").filter((r) => r.built).map((r) => r.id));
+    // (the costly question last: it builds the graph of the ways)
+    return carriers(p.s).some((z) => z.job !== null && posts.has(z.job) && z.phase === "wait" && !z.trip) && !orderWhy(p.s, p.rules, q);
+  }
+
+  /** As much of `list` as one bag takes. */
+  private bagful(list: Stack[]): Stack[] {
+    const { p } = this.b;
+    let free = p.bag.size;
+    return list.flatMap((m) => {
+      const stack = p.rules.items.find((i) => i.id === m.id)?.stack ?? 20, n = Math.min(m.n, free * stack);
+      free -= Math.ceil(n / stack);
+      return n > 0 ? [{ id: m.id, n }] : [];
+    });
   }
 
   /** The materials of the next stage of a monument, in the bag and the reserves beside it. */

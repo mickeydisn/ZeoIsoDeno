@@ -12,6 +12,7 @@
  * the age needs, not held in enough and not waiting for a research, was made not once for `blocked` days of the game while
  * a workshop or post for it stood or was ordered all that time (0: never); `--resume` goes on, the count starts anew.
  * `echanges.jsonl` (agent-tools/mayor/play/longGame/trade.ts): the outposts, what they bring, and why a research stands still.
+ * `constructions.jsonl` (longGame/builds.ts): each construction from its order to its end, read by read/buildTimes.ts.
  * `reserves.jsonl`, `ateliers.jsonl` and `commandes.jsonl` (robot/archive.ts) are read with `suivi.jsonl` by waits.ts.
  *
  * It tells how it goes in the channel, `canal.log` beside the folder, one for all the games: a line every half day of
@@ -37,6 +38,7 @@ import { realWorld } from "../../../libs/server/play/world.ts";
 import { flag, positional } from "../common.ts";
 import { Archive, type Blocked, chainOf, jobsOf, WORK_EVERY } from "../../../apps/game-rules/tools/robot/archive.ts";
 import { TradeLog } from "./longGame/trade.ts";
+import { BuildLog } from "./longGame/builds.ts";
 
 const [land, out] = positional();
 if (land === undefined || !out) throw new Error("longGame.ts <land> <folder>");
@@ -84,7 +86,7 @@ const shares = (o: Record<string, number>) => {
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(100 * v / all)]));
 };
 
-const archive = new Archive(write, blockedAfter), trade = new TradeLog(rules, write);
+const archive = new Archive(write, blockedAfter), trade = new TradeLog(rules, write), builds = new BuildLog(rules, write);
 let blocked: Blocked | undefined, P: Player | undefined, B: Brain, lostAt = 0, asks = 0, told = -1e9, alarmed = false, halted = false, barred = "", begin = -1, next = 0, day = -1, saved = -1, last = 0, aged = 0, heard = -1, acted = -1, idle = false;
 /** Why people stand still, the most common first: "steelworks input_empty"... */
 function halts(p: Player): Record<string, number> {
@@ -194,6 +196,7 @@ const run = playthrough(rules, world, {
   mayor: flag("mayor"),
   lastAge: Number(flag("lastAge") ?? 9),
   stuck: 1e6,
+  log: builds.actions,
   onAge: (age: number, c: unknown) => Deno.writeTextFileSync(`${out}/age${age}.json`, JSON.stringify(c)),
   onStep: (p, b) => {
     P = p, B = b;
@@ -208,10 +211,11 @@ const run = playthrough(rules, world, {
     Deno.writeTextFileSync(latest, save);
     if (date % SAVED === 0) Deno.writeTextFileSync(`${out}/jour-${date}.json`, save);
   },
-  watch: (s) => (ride(s), trade.watch(s), P && look(P, B)),
+  watch: (s) => (ride(s), trade.watch(s), P && (builds.watch(s, P), look(P, B))),
   stop: () => !!P && (halted || !!blocked || P.s.time - last > stuck || (!!minutes && P.s.time - begin > Number(minutes) * 60)),
 });
 const end = run.player.s;
+builds.flush(end);
 sample(run.player);
 Deno.writeTextFileSync(latest, JSON.stringify(checkpointOf(run.player, B!)));
 tell(`${halted ? "ARRET demandé" : blocked ? `ARRET blocage de ${blocked.item} depuis ${min(end.time - blocked.since)} min` : end.time - last > stuck ? `ARRET rien depuis ${min(end.time - last)} min` : "FIN"} à ${min(end.time)} min, H${end.age}, ${end.citizens.length} habitants, ${end.done.length} quêtes : attend ${B!.know.goals[0]?.id ?? "le monument"}, il manque ${B!.lack || "?"}`);

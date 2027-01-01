@@ -1,4 +1,5 @@
 /** What to do when the land is bare about those who pick: a quarter of their own in a rich field farther out. */
+import type { Steps } from "../act/steps.ts";
 import type { Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import { spent } from "../know/chain.ts";
@@ -43,6 +44,11 @@ export function camp(k: Knowledge, item: string): Act | null {
     if (n >= rich && worth > best) [best, at] = [worth, { x: t.x, y: t.y }];
   }
   if (!at) return null;
-  const to = at, run = () => (memory.mark(key(to.x - middle.x, to.y - middle.y)), memory.mark(`far ${item}`), p.raise(way.grow.id, to, false, undefined, item));
+  const to = at, run = function* (): Steps<boolean> {
+    const ok = yield* p.raise(way.grow.id, to, false, undefined, item);
+    // (goods gone meanwhile say nothing of this ground)
+    if (ok || !p.gone) memory.mark(key(to.x - middle.x, to.y - middle.y)), memory.mark(`far ${item}`);
+    return ok;
+  };
   return { do: "pay", sort: "quarter", build: way.grow.id, what: `${way.grow.id} by the ${item}`, item, cost: p.cost(way.grow), run };
 }

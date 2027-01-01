@@ -1,4 +1,5 @@
 /** One more source of food: of all those the age knows, what brings the most for the wait. */
+import type { Steps } from "../act/steps.ts";
 import { placesOf } from "../../conf.ts";
 import type { BuildDef, Point, UnlockDef } from "../../types.ts";
 import type { Act } from "../act/option.ts";
@@ -115,7 +116,12 @@ export class Food {
     for (const at of rings(p.land.camp, 16, HABITS.lever.shore)) {
       if (!p.world.water(at.x, at.y) || this.k.memory.rests(`shore ${at.x} ${at.y}`, HABITS.every.shoreAgain)) continue;
       // one place at a time: the next one if this one has no room
-      const run = () => (this.k.memory.mark(`shore ${at.x} ${at.y}`), p.raise(way.grow.id, at));
+      const k = this.k, run = function* (): Steps<boolean> {
+        const ok = yield* p.raise(way.grow.id, at);
+        // (goods gone meanwhile say nothing of this shore)
+        if (ok || !p.gone) k.memory.mark(`shore ${at.x} ${at.y}`);
+        return ok;
+      };
       return { do: "pay", sort: "quarter", build: way.grow.id, what: `${way.grow.id} by the water`, cost: p.cost(way.grow), run };
     }
     return null;

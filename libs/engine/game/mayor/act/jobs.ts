@@ -40,7 +40,6 @@ export function jobs(c: Crew): Job[] {
     { name: "overdue", run: () => overdue(c) },
     { name: "grow", run: () => chores.grow() },
     { name: "hamlets", run: () => c.hamlets.tend() },
-    { name: "rises", run: () => each(c, (q) => !!q.rise?.due.length && !p.land.isOutpost(q), (q) => p.bringRise(q)) },
     { name: "haul", run: () => out.haul() },
     { name: "sow", run: () => chores.sow() },
     { name: "rope", run: () => chores.rope() },

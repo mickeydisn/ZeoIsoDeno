@@ -16,6 +16,7 @@ Tout se lance depuis la racine du dépôt. Pour un agent : commencer par [skills
 | faire jouer le maire sur 12 cartes neuves | [la fiche du maire](skills/update-mayor.md) d'abord |
 | lire le résultat d'une tournée | `D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/tournee-17` |
 | comparer deux tournées | `D agent-tools/mayor/read/compareRounds.ts <tournée> <ancienne>` |
+| savoir combien de temps prennent les constructions, et ce qu’elles attendent | `D agent-tools/mayor/read/buildTimes.ts <ville ou tournée> [--json]` |
 | savoir ce qui bloque les villes | `D agent-tools/mayor/read/diagnose.ts <tournée>` |
 | l'image d'un bâtiment | `D agent-tools/pictures/building.ts <id> <sortie.png>` |
 | ranger les images d'essai | `python3 agent-tools/pictures/archivePictures.py`, puis ouvrir `agent-tools/picture-archive/index.html` |
