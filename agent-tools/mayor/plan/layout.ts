@@ -1,50 +1,66 @@
 /**
  * Places the blocks of a city in quarters, and the quarters on the land, so that what trades stands near.
- * Imported by page.ts (no command of its own). Three ways: `near` (as one builds), `greedy`, `plan` (annealing).
+ * Imported by page.ts (no command of its own). The plots are the mayor's (ground.ts); two ways: `mayor` (as he fills them), `plan` (annealing).
  * Cost: for each block and each thing it takes, pieces a minute x tiles to the nearest block that makes it.
  */
 import type { Rules } from "../../../libs/engine/game/types.ts";
-import type { Ground } from "./ground.ts";
+import type { Plot } from "./ground.ts";
 import type { Unit } from "./need.ts";
 
 /** Tiles between two blocks of one quarter. */
 const INSIDE = 5;
-/** Patches a block that digs or gathers may choose from, the nearest of the camp. */
-const CHOICE = 5;
 /** Moves tried by the annealing. */
 const MOVES = 400_000;
 
 export interface Quarter {
   sort: string;
+  /** Its plot. */
   cell: number;
   units: number[];
 }
 
-export type Way = "near" | "greedy" | "plan";
+export type Way = "mayor" | "plan";
 
-export function layout(rules: Rules, units: Unit[], land: Ground, way: Way, seed = 7) {
+/** Fills quarters one after another as the blocks come, wherever they stand: the quarters a city needs. */
+export function quartersOf(rules: Rules, units: Unit[]): Quarter[] {
+  const grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
+  const quarters: Quarter[] = [];
+  const order = units.map((_, i) => i).sort((a, b) => units[a].age - units[b].age);
+  for (const u of order) {
+    let q = quarters.find((q) => fits(grows, units, q, u));
+    if (!q) quarters.push(q = { sort: units[u].sort, cell: -1, units: [] });
+    q.units.push(u);
+  }
+  return quarters;
+}
+
+type Grows = Map<string, NonNullable<Rules["builds"][number]["grows"]>>;
+
+// as full as in played towns (about 105 blocks in 46 quarters, round 17), not as the rules would let them be
+const most = (grows: Grows, sort: string) => Math.max(2, Math.floor(grows.get(sort)!.max * 0.12));
+
+function fits(grows: Grows, units: Unit[], q: Quarter, u: number, without = -1): boolean {
+  const list = q.units.filter((x) => x !== without), trades = (grows.get(q.sort) as { levels?: { trades?: number }[] }).levels?.at(-1)?.trades ?? 4;
+  return q.sort === units[u].sort && list.length < most(grows, q.sort) && new Set([...list.map((x) => units[x].def), units[u].def]).size <= trades;
+}
+
+/**
+ * `start`: the quarters with the plot the mayor gave each. `spare`: plots left free. `walk`: tiles from plot to plot,
+ * and from the camp (`home`). `plan` moves quarters between plots and blocks between quarters; it keeps the streets.
+ */
+export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plot[], walk: number[][], home: number[], way: Way, seed = 7) {
   let rnd = seed;
   const random = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
-  const grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
-  // as full as in played towns (about 105 blocks in 46 quarters, round 17), not as the rules would let them be
-  const most = (sort: string) => Math.max(2, Math.floor(grows.get(sort)!.max * 0.12));
-  const trades = (sort: string) => (grows.get(sort) as { levels?: { trades?: number }[] }).levels?.at(-1)?.trades ?? 4;
-  const free = land.cells.map((c, i) => c.free ? i : -1).filter((i) => i >= 0);
-  const home = land.from(land.camp);
-  free.sort((a, b) => home[a] - home[b]);
-  /** The squares a block may stand on. */
-  const allowed = units.map((u) => {
-    const on = u.ground ? (land.patches.get(u.ground) ?? []).filter((c) => land.cells[c].walk).slice(0, CHOICE) : [];
-    return on.length ? new Set(on) : null;
-  });
-  const quarters: Quarter[] = [], of = new Array<number>(units.length).fill(-1), taken = new Set<number>();
+  const grows: Grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
+  const quarters = start.map((q) => ({ ...q, units: [...q.units] })), of = new Array<number>(units.length).fill(-1);
+  quarters.forEach((q, i) => q.units.forEach((u) => of[u] = i));
   const makers = new Map<string, number[]>(), users = new Map<string, { u: number; w: number }[]>();
   units.forEach((u, i) => {
     for (const m of u.makes) (makers.get(m) ?? makers.set(m, []).get(m)!).push(i);
     for (const t of u.takes) (users.get(t.item) ?? users.set(t.item, []).get(t.item)!).push({ u: i, w: t.w });
   });
   const items = [...users.keys()].filter((i) => makers.has(i));
-  const tiles = (a: number, b: number) => a === b ? INSIDE : land.from(quarters[a].cell)[quarters[b].cell];
+  const tiles = (a: number, b: number) => a === b ? INSIDE : walk[quarters[a].cell][quarters[b].cell];
   const costOf = (item: string) => {
     let n = 0;
     const from = makers.get(item)!;
@@ -66,89 +82,53 @@ export function layout(rules: Rules, units: Unit[], land: Ground, way: Way, seed
   const total = items.reduce((n, i) => n + users.get(i)!.reduce((k, x) => k + x.w, 0), 0);
   /** A small pull to the camp, or a quarter with no link drifts to the edge. */
   const PULL = total / 2000;
-  const fits = (q: Quarter, u: number, without = -1) => {
-    const list = q.units.filter((x) => x !== without);
-    return q.sort === units[u].sort && list.length < most(q.sort) && new Set([...list.map((x) => units[x].def), units[u].def]).size <= trades(q.sort) && (!allowed[u] || allowed[u]!.has(q.cell));
-  };
-  const put = (u: number, q: number) => {
-    of[u] = q;
-    quarters[q].units.push(u);
-  };
-  const order = units.map((_, i) => i).sort((a, b) => units[a].age - units[b].age || Number(!allowed[a]) - Number(!allowed[b]));
-  const added = (u: number) => touches[u].reduce((n, i) => n + costOf(i), 0);
-  for (const u of order) {
-    const rooms = quarters.map((q, i) => fits(q, u) ? i : -1).filter((i) => i >= 0);
-    if (rooms.length) {
-      let best = rooms[0];
-      if (way !== "near") {
-        let least = Infinity;
-        for (const q of rooms) {
-          put(u, q);
-          const n = added(u);
-          if (n < least) least = n, best = q;
-          quarters[q].units.pop();
-          of[u] = -1;
-        }
-      }
-      put(u, best);
-      continue;
-    }
-    // a new quarter: the nearest free square of the camp, or the one that costs the least
-    let open = (allowed[u] ? [...allowed[u]!] : free).filter((c) => !taken.has(c));
-    if (!open.length) open = free.filter((c) => !taken.has(c));
-    const q = quarters.push({ sort: units[u].sort, cell: open[0], units: [] }) - 1;
-    put(u, q);
-    if (way !== "near") {
-      let least = Infinity, best = open[0];
-      for (const c of open.slice(0, 140)) {
-        quarters[q].cell = c;
-        const n = added(u) + PULL * home[c];
-        if (n < least) least = n, best = c;
-      }
-      quarters[q].cell = best;
-    }
-    taken.add(quarters[q].cell);
-  }
+  /** A quarter stands on a plot that has in reach all that its blocks dig or gather. */
+  const holds = (list: number[], cell: number) => list.every((u) => !units[u].ground || plots[cell].items.has(units[u].ground!));
   if (way === "plan") anneal();
 
   function anneal() {
     const cost = new Map(items.map((i) => [i, costOf(i)]));
     const value = (list: string[]) => list.reduce((n, i) => n + cost.get(i)!, 0);
-    const wide = free.slice(0, Math.max(120, quarters.length * 4));
-    const holds = (q: Quarter, c: number) => q.units.every((u) => !allowed[u] || allowed[u]!.has(c));
+    const moving = quarters.map((q, i) => q.units.length ? i : -1).filter((i) => i >= 0);
+    // homes and reserves stay where the mayor put them; the spare plots are open
+    const kept = new Set(quarters.filter((q) => !q.units.length).map((q) => q.cell));
+    const open = plots.map((_, i) => i).filter((i) => !kept.has(i));
+    const on = new Map(moving.map((i) => [quarters[i].cell, i]));
     const itemsOf = (qs: number[]) => [...new Set(qs.flatMap((q) => quarters[q].units.flatMap((u) => touches[u])))];
-    const start = total * 12 / units.length, end = start / 200;
+    const first = total * 12 / units.length, end = first / 200;
     for (let step = 0; step < MOVES; step++) {
-      const heat = start * (end / start) ** (step / MOVES), kind = random();
-      const a = Math.floor(random() * quarters.length), A = quarters[a];
+      const heat = first * (end / first) ** (step / MOVES), kind = random();
+      const a = moving[Math.floor(random() * moving.length)], A = quarters[a];
       let changed: string[], undo: () => void, pulled = 0;
       if (kind < 0.4) {
-        // a quarter to an empty square, or two quarters change places
-        const ground = A.units.find((u) => allowed[u]) !== undefined ? [...allowed[A.units.find((u) => allowed[u])!]!] : wide;
-        const c = ground[Math.floor(random() * ground.length)], b = quarters.findIndex((q) => q.cell === c), was = A.cell;
-        if (c === was || !holds(A, c) || (b >= 0 && !holds(quarters[b], was))) continue;
+        // a quarter to a free plot, or two quarters change places
+        const c = open[Math.floor(random() * open.length)], b = on.get(c) ?? -1, was = A.cell;
+        if (c === was || !holds(A.units, c) || (b >= 0 && !holds(quarters[b].units, was))) continue;
         changed = itemsOf(b >= 0 ? [a, b] : [a]);
         pulled = PULL * (home[c] - home[was] + (b >= 0 ? home[was] - home[c] : 0));
-        A.cell = c;
-        if (b >= 0) quarters[b].cell = was;
-        else taken.delete(was), taken.add(c);
+        const swap = (from: number, to: number) => {
+          A.cell = to;
+          on.delete(from);
+          if (b >= 0) quarters[b].cell = from, on.set(from, b);
+          on.set(to, a);
+        };
+        swap(was, c);
         undo = () => {
           A.cell = was;
-          if (b >= 0) quarters[b].cell = c;
-          else taken.delete(c), taken.add(was);
+          on.delete(c), on.set(was, a);
+          if (b >= 0) quarters[b].cell = c, on.set(c, b);
         };
       } else {
         // a block changes quarter, or two blocks change quarters
-        if (!A.units.length) continue;
-        const u = A.units[Math.floor(random() * A.units.length)], b = Math.floor(random() * quarters.length), B = quarters[b];
+        const u = A.units[Math.floor(random() * A.units.length)], b = moving[Math.floor(random() * moving.length)], B = quarters[b];
         if (a === b || A.sort !== B.sort) continue;
-        const v = kind < 0.6 ? -1 : B.units[Math.floor(random() * B.units.length)] ?? -1;
-        if (!fits(B, u, v) || (v >= 0 && !fits(A, v, u)) || (v < 0 && A.units.length === 1)) continue;
+        const v = kind < 0.6 ? -1 : B.units[Math.floor(random() * B.units.length)];
+        if (!fits(grows, units, B, u, v) || !holds([u], B.cell) || (v >= 0 && (!fits(grows, units, A, v, u) || !holds([v], A.cell))) || (v < 0 && A.units.length === 1)) continue;
         const beforeA = [...A.units], beforeB = [...B.units];
         changed = [...new Set([...touches[u], ...v >= 0 ? touches[v] : []])];
         A.units = A.units.filter((x) => x !== u), B.units = B.units.filter((x) => x !== v);
-        put(u, b);
-        if (v >= 0) put(v, a);
+        B.units.push(u), of[u] = b;
+        if (v >= 0) A.units.push(v), of[v] = a;
         undo = () => {
           A.units = beforeA, B.units = beforeB, of[u] = a;
           if (v >= 0) of[v] = b;
