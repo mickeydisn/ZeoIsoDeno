@@ -15,7 +15,7 @@ import { STAGED } from "../../../../../../libs/engine/generator/voxelBuilding/pl
 import { isTownTotem, totemParts } from "../../../../../../libs/engine/game/goals/totem.ts";
 import { boxOf, turnDir } from "../hand/marks.ts";
 import { footprintOf } from "../../../../../../libs/engine/game/sites/footprints.ts";
-import { cutHomes } from "../../../../../../libs/web/gameUi/messages/cutHomes.ts";
+import { cutPosts } from "../../../../../../libs/web/gameUi/messages/cutPosts.ts";
 
 /** A flat floor is drawn as if it stood this far: whoever walks on it is drawn over it. */
 const FLOOR_BEHIND = 8;
@@ -51,9 +51,11 @@ function siteBar(p: Placed): SceneMark[] {
   return p.progress <= 0 ? star : [...star, { kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
 }
 
-/** A sign over each home that no path joins to a post: the one the message speaks of. */
-const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[] => cutHomes(s).flatMap((id) => {
-  const p = s.placed.find((q) => q.id === id), def = p && defs.get(p.build), shown = def && buildingThing(p, def);
+/** A sign over each free post that no path joins to the people without work: the one the message speaks of. */
+const cutSigns = (s: GameState, rules: Rules, defs: ReadonlyMap<string, BuildDef>): SceneMark[] => cutPosts(s, rules).flatMap((id) => {
+  const p = s.placed.find((q) => q.id === id), def = p && defs.get(p.build);
+  // a block of a quarter is drawn by the tiles of its quarter: no picture of its own to wait for
+  const shown = def && !p.part && !p.grow ? buildingThing(p, def) : null;
   return p ? [{ kind: "mark" as const, id: `cut-${id}`, shape: "sign" as const, ...boxOf(p.cells), up: 66, text: "!", color: "#ff5a48", bob: true, ...(shown ? { with: shown.label } : {}) }] : [];
 });
 
@@ -102,7 +104,7 @@ function partSite(s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneTh
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
-  return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
+  return [...cutSigns(s, rules, defs), ...s.placed.flatMap((p): SceneThing[] => {
     // a grown building is drawn by its tiles (growings.ts)
     const def = defs.get(p.build);
     if (p.part && !p.built && def?.stages) return partSite(s, rules, p, def);

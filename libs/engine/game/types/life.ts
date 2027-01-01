@@ -96,6 +96,8 @@ export interface Needs {
   food: number;
   sleep: number;
   warmth: number;
+  /** Those who live too far from their work (`needs.ts` farFromWork). */
+  far?: number[];
   /** Game time of the next count, and of the next departure. */
   at: number;
   leaveAt?: number;

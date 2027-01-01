@@ -20,6 +20,7 @@ import type { Citizen, Dweller, GameState, Placed, Rules } from "../types.ts";
 import { bedsOf } from "../research/effects.ts";
 import { goTo } from "./walking.ts";
 import { release } from "./leaving.ts";
+import { farFromWork } from "./needs.ts";
 import { routeBetween, spanBetween } from "../roads/links.ts";
 
 /** Seconds without a bed before leaving the village: half a day. */
@@ -109,10 +110,54 @@ function moveIn(c: Ctx, z: Citizen, home: Placed, free: Map<number, number>) {
   }
 }
 
+/** Not on the way to bed or in it: its home can change under it. */
+const canSwap = (z: Citizen) => !z.robot && z.homeless === undefined && !["arriving", "home", "toBed", "sleep"].includes(z.phase);
+const sameKind = (a: Citizen, b: Citizen) => a.lives?.kind === b.lives?.kind && a.lives?.age === b.lives?.age;
+
+/**
+ * Two inhabitants exchange their beds, one pair at a time: one who lives too far from its work takes the bed of
+ * somebody it brings near, and that other is no worse off for it. So the well housed only grow in number. A partner
+ * of the same kind and age of home comes first.
+ */
+export function swapHomes(c: Ctx): boolean {
+  const { s } = c, far = new Set(s.needs?.far);
+  if (!far.size) return false;
+  // the homes lived in that are near enough to a work: asked once by work, and mostly there is none
+  const lived = [...new Set(s.citizens.filter(canSwap).map((z) => z.home))], near = new Map<number, Set<number>>();
+  const homesNear = (job: number) => {
+    let set = near.get(job);
+    if (!set) near.set(job, set = new Set(lived.filter((h) => !farFromWork(c, h, job))));
+    return set;
+  };
+  for (const a of s.citizens) {
+    if (!far.has(a.id) || a.job === null || !canSwap(a) || !farFromWork(c, a.home, a.job)) continue;
+    const reach = homesNear(a.job);
+    if (!reach.size) continue;
+    const fits = (b: Citizen) =>
+      reach.has(b.home) && b.home !== a.home && canSwap(b) &&
+      (b.job === null || !farFromWork(c, a.home, b.job) || farFromWork(c, b.home, b.job));
+    let b: Citizen | undefined;
+    for (const z of s.citizens) {
+      if (z === a || !fits(z)) continue;
+      b ??= z;
+      if (sameKind(a, z)) {
+        b = z;
+        break;
+      }
+    }
+    if (!b) continue;
+    [a.home, b.home] = [b.home, a.home];
+    [a.lives, b.lives] = [b.lives, a.lives];
+    return true;
+  }
+  return false;
+}
+
 /** One step; what it does, it does once a game second. */
 export function stepHomes(c: Ctx, dt: number) {
   const { s, rules } = c;
   if (Math.floor(s.time) === Math.floor(s.time - dt)) return;
+  swapHomes(c);
   const now = homesNow(s, rules);
   for (const z of now.homeless) {
     if (z.robot) continue;

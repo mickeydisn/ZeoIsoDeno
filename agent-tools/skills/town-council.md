@@ -40,4 +40,9 @@ How the mayor works: `documents/maire-structure.md`; findings go in `documents/m
 `libs/engine/game/mayor/` (`know/habits.ts`: settings).
 
 ## Hand back
-The before/after table, the folders used, what was kept or dropped. Run folders stay outside the repo.
+The page with your notes, the folders used, what was kept or dropped. Run folders stay outside the repo.
+
+## The report page
+Each barrier writes `council/conseil.html` and renews the index. To add your before/after words:
+`deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/councilReport.ts <folder> [--against=<folder>] --notes=<file.md>`.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

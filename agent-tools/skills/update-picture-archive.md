@@ -29,9 +29,6 @@ Every run of step 2 thins by itself:
 What leaves goes to the **Trash** (never deleted outright) and its key to `excluded.txt`, so it does not come back.
 Too big (warning over 600 MB): show the heaviest boards to the owner and ask; never empty boards on your own.
 
-## After a page is written
-Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
-
 ## What is a board
 One request of the owner, one job of an agent, one web page, or one folder: its pictures together with the texts made at
 the same time, which say what, why and how.
@@ -63,3 +60,8 @@ Code: `agent-tools/pictures/archivePictures.py`, with `sessions.py` (conversatio
 
 ## Hand back
 Pictures added, repeats put in the Trash, boards new and named, total and size. Page: `agent-tools/notebook/picture-archive/index.html`.
+
+## The report page
+The page is `picture-archive/index.html`; then `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` renews the
+index. No analysis in it: your titles and themes stay in `curated.json`.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

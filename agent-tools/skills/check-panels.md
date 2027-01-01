@@ -6,6 +6,7 @@ description: Use to see every panel of the game (HUD, bars, windows, tabs, menus
 
 Use for an overview of the interface, a redesign, a check after UI changes. No AI is needed to build the page.
 Not to check one rule of code ([check-code](check-code.md)).
+The games of `apps/demo-dungeon` are never read here (a guard in `catalog.ts` and `code.ts`): they have their own [audit](audit.md).
 
 It opens a headless Chrome: allowed without asking when the task is about panels. Like every script, it uses
 `launchBrowser` of `agent-tools/shared/browser.ts`, which closes Chrome by itself.
@@ -30,11 +31,6 @@ card per panel (pictures, how to open, files, kit pieces, styles, tests, alerts)
 - "Absent du catalogue" / "rattaché à aucun panneau": add it to the catalog.
 - Sections written by hand (changes since last audit, smoothness, interactions): `agent-tools/panels/sections/*.html`, in name order,
   each starting `<section id="…" data-nav="…">` (its link). Never edit `notebook/panels/index.html`: a run rewrites it. Their pictures: `notebook/panels/fluidite/`.
-- "Avis UI/UX": written once by hand in `ux-review.json`, never updated by the tool; delete that file when its
-  changes are done. Its pictures are in `notebook/panels/ux/` (not in Git).
-
-## After a page is written
-Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
 
 ## Add a panel
 One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written part): `id`, `name`, `use`, `files`
@@ -45,7 +41,12 @@ One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written pa
 No picture: `why`. A new tab of a window: its sentence in `catalog/tabs.json`.
 
 ## Traps
-- Needs Chrome or Edge and the kept games of `agent-tools/mayor/games/frozen/` (ages 5 and 7, read only);
+- Needs Chrome or Edge and the reference games of `agent-tools/mayor/games/runs/essai-3cartes-2027-01-01/` (ages 5 and 7, read only);
   without them those pictures are missing and the page says why.
 - The editor (creation mode) freezes a headless browser: its dialogs and small map have no picture.
 - Launch and travel are photographed with a launch pad or an end added to the trial copy only.
+
+## The report page
+`run.ts` writes `panels/index.html` and renews the index. Your words go in `agent-tools/panels/sections/*.html` only (the run
+frames them); the rest of the page is the script's.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

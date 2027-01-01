@@ -1,7 +1,8 @@
 /** What the mayor does with its own hands: the fields sown, the materials of the monuments, the pieces brought to the quarters, the workshops fed and helped, the parts of the capsule and the launch. */
 import { launchMissing } from "../../goals/ending.ts";
 import { growMissing, growQueue } from "../../growing/pay.ts";
-import { unitsOf } from "../../growing/lookup.ts";
+import { growsOf, kindOf, unitsOf } from "../../growing/lookup.ts";
+import { firstOf } from "../know/firsts.ts";
 import { powerFactor } from "../../machines/power.ts";
 import { takesHands } from "../../work/handHelp.ts";
 import { placeOf } from "../../goals/parts.ts";
@@ -117,7 +118,7 @@ export class Chores {
     const leave = (q: Placed, rise?: boolean) => void (memory.at(wait(q, rise)) < 0 && memory.mark(wait(q, rise)));
     // one for each block or level, which nothing restarts: the one that waited longest is served first
     const want = (q: Placed, rise?: boolean) => `want ${q.id} ${rise ? `rise ${q.level}` : unitsOf(q.grow!.done).length + (q.grow!.order!.paid?.length ?? 0)}`;
-    const ready: { q: Placed; missing: Stack[]; need?: Stack[]; part?: boolean; rise?: boolean; since: number }[] = [];
+    const ready: { q: Placed; missing: Stack[]; need?: Stack[]; part?: boolean; rise?: boolean; since: number; key: boolean }[] = [];
     for (const q of p.s.placed) {
       const order = !!q.grow?.order && q.built && !p.land.beyond(q) && (!p.land.isOutpost(q) || p.quarters.digs(q));
       const level = !!q.rise?.due.length && !p.land.isOutpost(q);
@@ -127,12 +128,13 @@ export class Chores {
         if (memory.at(want(q, rise)) < 0) memory.mark(want(q, rise));
         if (memory.rests(`bring ${q.id}`, 6)) continue;
         const since = memory.at(wait(q, rise)), part = since >= 0 && p.s.time - since >= ORDER_WAIT;
-        if (!part && !rise && this.carried(q)) {
+        const key = !rise && this.key(q);
+        if (!part && !rise && !key && this.carried(q)) {
           leave(q);
           memory.mark(`bring ${q.id}`);
           continue;
         }
-        const at = { q, rise, since: memory.at(want(q, rise)) };
+        const at = { q, rise, key, since: memory.at(want(q, rise)) };
         if (part) {
           // (what there is of it)
           const missing = this.bagful(lack.filter((m) => !p.lacks([{ id: m.id, n: Math.min(m.n, 8) }])));
@@ -155,7 +157,7 @@ export class Chores {
       }
     }
     if (!ready.length) return false;
-    const [first] = ready.sort((a, b) => a.since - b.since), list: typeof ready = [], load: Stack[] = [];
+    const [first] = ready.sort((a, b) => Number(b.key) - Number(a.key) || a.since - b.since), list: typeof ready = [], load: Stack[] = [];
     // those the bag can take together: it, then its neighbours
     for (const x of [first, ...ready.slice(1).sort((a, b) => dist(a.q, first.q) - dist(b.q, first.q))]) {
       const more = load.map((c) => ({ ...c }));
@@ -169,6 +171,12 @@ export class Chores {
     const done = state().map((now, i) => now !== before[i]);
     list.forEach(({ q, rise }, i) => done[i] || (leave(q, rise), memory.mark(`bring ${q.id}`)));
     return done.some(Boolean);
+  }
+
+  /** Does its next block hold the age: a monument, or the first of a trade nobody here has? It is served before the others. */
+  private key(q: Placed): boolean {
+    const { p } = this.b, g = growsOf(p.rules, q)!, next = growQueue(p.rules, q).find((u) => u.state === "waits");
+    return !!next && firstOf(p, kindOf(g, next.kind)!);
   }
 
   /** What each block of an order still lacks, the next one first. */

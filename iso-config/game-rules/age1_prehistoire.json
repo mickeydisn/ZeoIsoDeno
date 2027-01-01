@@ -19,7 +19,7 @@
     "needsFrom": 3,
     "foods": ["meat", "cooked_meat", "root"],
     "winterFood": 1.5,
-    "sleepReach": 40,
+    "sleepReach": 60,
     "leaveEvery": 120,
     "nearCitizens": 150,
     "nearRadius": 48,

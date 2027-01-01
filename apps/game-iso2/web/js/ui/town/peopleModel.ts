@@ -81,7 +81,7 @@ function gaugesOf(s: GameState, rules: Rules): Gauge[] {
     });
   }
   if (d || active) {
-    const tired = d ? s.citizens.filter((z) => z.day?.rest !== undefined && z.day.rest < 0.7).length : 0, far = s.citizens.filter((z) => farHome(s, rules, z)).length;
+    const tired = d ? s.citizens.filter((z) => z.day?.rest !== undefined && z.day.rest < 0.7).length : 0, far = s.citizens.filter((z) => farHome(s, z)).length;
     const asleep = s.citizens.filter((z) => z.phase === "sleep").length, bad = Math.max(tired, far), share = Math.min(1 - bad / n, active ? s.needs?.sleep ?? 1 : 1);
     out.push({
       id: "sleep",
@@ -120,13 +120,8 @@ function kindsOf(s: GameState, rules: Rules) {
   });
 }
 
-function farHome(s: GameState, rules: Rules, z: Citizen): boolean {
-  if (z.job === null) return false;
-  const home = s.placed.find((p) => p.id === z.home), job = s.placed.find((p) => p.id === z.job);
-  if (!home || !job) return false;
-  const a = centerOf(home), b = centerOf(job);
-  return Math.hypot(a.x - b.x, a.y - b.y) > (rules.settings.sleepReach ?? 40);
-}
+/** As the engine counted it, by the paths (`Needs.far`). */
+const farHome = (s: GameState, z: Citizen): boolean => !!s.needs?.far?.includes(z.id);
 
 // ---------- work ----------
 
@@ -303,7 +298,7 @@ export function peopleOf(s: GameState, rules: Rules, say: Say): Person[] {
     return k && dwellerOf(def!, k.id) ? `, ${k.name.toLowerCase()}` : "";
   };
   return s.citizens.map((z) => {
-    const job = z.job === null ? undefined : placed.get(z.job), far = farHome(s, rules, z);
+    const job = z.job === null ? undefined : placed.get(z.job), far = farHome(s, z);
     const grade = job ? gradeOf(z, job.build) : 0, age = job ? tradeAge(rules, job.build) : null;
     const parts = job ? [[GRADE_NAMES[grade], GRADE_SPEED[grade] - 1], ["logement du même âge", homeSpeed(s, rules, z, age)], ["repos et repas", paceOf(rules, z) - 1]] as [string, number][] : [];
     if (parts[1]?.[1] && parts[1][1] < HOME_SPEED[0]) parts[1][0] = "logement d'un âge voisin";

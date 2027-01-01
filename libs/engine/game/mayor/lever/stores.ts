@@ -13,6 +13,7 @@ import { kinds, single } from "./posts.ts";
 import { beside } from "./power.ts";
 import { HABITS } from "../know/habits.ts";
 import { dist } from "../../common.ts";
+import { bedsNear, walkSpan } from "../know/lodging.ts";
 
 /** Does this kind of block take `item`, a thing of this age? */
 const takesIt = (item: string, age: number) => (k: GrowKind): boolean => !!k.gives?.capacity && (k.accepts ? k.accepts.includes(item) : (k.gives.storeAge ?? age) === age);
@@ -74,15 +75,15 @@ export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
   const id = k.daily.worst(), worst = p.s.placed.find((q) => q.id === id && !p.land.isOutpost(q));
   if (p.s.age >= HABITS.from.young || (worst && dist(worst, p.land.camp) <= HABITS.from.youngReach)) return worst;
   // young city: by the quarter that works the farthest from any reserve
-  const stores = p.role("depot"), away = (q: Placed) => Math.min(Infinity, ...stores.map((d) => dist(d, q)));
+  const stores = p.role("depot"), away = (q: Placed) => Math.min(Infinity, ...stores.map((d) => walkSpan(p, d, q)));
   return p.s.placed.filter((q) => q.grow?.grown.length && dist(q, p.land.camp) <= HABITS.from.youngReach && p.parts(q.id).some((x) => p.def(x.build).workshop || p.def(x.build).extractor)).sort((a, b) => away(b) - away(a))[0];
 }
 
 /**
- * How far a place is from all a workshop works with, in tiles for each link: where its inputs are made or a reserve
+ * How far a place is from all a workshop works with, in tiles of walk for each link: where its inputs are made or a reserve
  * holds much of them (what nobody makes yet counts for what it is made of), and where its goods are worked on.
  */
-export function chain(k: Knowledge, kind: GrowKind): ((at: Point) => number) | undefined {
+export function chain(k: Knowledge, kind: GrowKind): ((at: Placed) => number) | undefined {
   const { p } = k, shop = kind.gives?.work && p.def(kind.gives.work.build).workshop;
   if (!HABITS.lever.feeds || !shop || p.s.age < HABITS.lever.feeds) return;
   const from: Placed[][] = [], stores = k.reserves();
@@ -99,18 +100,18 @@ export function chain(k: Knowledge, kind: GrowKind): ((at: Point) => number) | u
     if (users.length) from.push(users);
   }
   if (!from.length) return;
-  const known = new Map<Point, number>();
-  return (q) => known.get(q) ?? known.set(q, from.reduce((n, at) => n + Math.min(...at.map((x) => dist(x, q))), 0) / from.length).get(q)!;
+  const known = new Map<Placed, number>();
+  return (q) => known.get(q) ?? known.set(q, from.reduce((n, at) => n + Math.min(...at.map((x) => walkSpan(p, q, x))), 0) / from.length).get(q)!;
 }
 
-/** A new quarter for this workshop: beside the quarter of the city nearest to all that it works with. */
+/** A new quarter for this workshop: beside the quarter nearest to all that it works with, and rather one with free beds. */
 export function feeds(k: Knowledge, kind: GrowKind): Point | undefined {
   const { p } = k, way = chain(k, kind);
   if (!way) return;
   let best: Placed | undefined, least = Infinity;
   for (const q of p.s.placed) {
     if (!q.grow?.grown.length || p.land.isOutpost(q)) continue;
-    const n = way(q);
+    const n = way(q) + (bedsNear(p, q) ? 0 : p.rules.settings.sleepReach ?? 40);
     if (n < least) best = q, least = n;
   }
   return best;

@@ -8,6 +8,7 @@ import { flag, mdTable, positional } from "../common.ts";
 import { ground, type Plot } from "./ground.ts";
 import { layout, type Quarter, quartersOf, type Way } from "./layout.ts";
 import { need, PEOPLE } from "./need.ts";
+import { build } from "../../notebook/build.ts";
 
 const land = positional()[0] ?? "", rules = await playRules();
 const { units, missing } = need(rules), town = ground(rules, land);
@@ -90,6 +91,7 @@ const view = Deno.readTextFileSync(new URL("./view.html", import.meta.url));
 const out = flag("out") ?? new URL(`../../notebook/plans/${land || "depart"}.html`, import.meta.url).pathname;
 Deno.mkdirSync(out.replace(/\/[^/]*$/, ""), { recursive: true });
 Deno.writeTextFileSync(out, view.replace("/*DATA*/null", () => JSON.stringify(data)));
+await build();
 console.log(`${units.length} blocks, ${placed.length} quarters placed; no quarter for: ${missing.join(", ") || "none"}; no plot for: ${lost.join(", ") || "none"}`);
 console.log(mdTable(["way", "quarters", ...[1, 2, 3, 4, 5, 6, 7].map((a) => `age ${a}`), "> 50"], results.map((r) => [r.way, r.quarters.length, ...r.ages.map((a) => a.tiles), `${r.ages[6].far} %`])));
 console.log(out);

@@ -3,10 +3,17 @@
  * Command: imported by run.ts. Output: a `Code` map and, for each panel, its files.
  */
 import { dirname, join, normalize } from "jsr:@std/path@1";
-import { type Panel, ROOT } from "./catalog.ts";
+import { DUNGEON, type Panel, ROOT } from "./catalog.ts";
 
+/** What is read: scripts, styles, tests; `skip`: never read, whatever the folders say. */
+export interface Scope {
+  ui: string[];
+  css: string[];
+  tests: string[];
+  skip?: RegExp;
+}
 export const UI_ROOTS = ["libs/web/gameUi", "apps/game-iso2/web/js"];
-const TEST_ROOTS = ["apps/game-iso2/tests", "libs/web/gameUi/tests"];
+const GAME: Scope = { ui: UI_ROOTS, css: ["libs/web/gameUi", "apps/game-iso2/web/styles"], tests: ["apps/game-iso2/tests", "libs/web/gameUi/tests"], skip: DUNGEON };
 /** Files that put all the screen together: what they import is not theirs. */
 const ASSEMBLY = /\/(isoHud|main|menus)\.ts$/;
 /** Not panels: sound, workers of the drawing. */
@@ -54,18 +61,17 @@ async function source(path: string): Promise<Source> {
   return { path, text, lines: text.split("\n").length - 1, imports, kit };
 }
 
-export async function readCode(): Promise<Code> {
+export async function readCode(of: Scope = GAME): Promise<Code> {
   const ui = new Map<string, Source>(), css = new Map<string, string>(), tests: Source[] = [];
-  for (const dir of UI_ROOTS) for (const f of await walk(dir, /\.ts$/)) if (!/\/(tests|_archive)\//.test(f)) ui.set(f, await source(f));
-  for (const dir of ["libs/web/gameUi", "apps/game-iso2/web/styles"]) {
-    for (const f of await walk(dir, /\.css$/)) css.set(f, await Deno.readTextFile(join(ROOT, f)));
-  }
-  for (const dir of TEST_ROOTS) for (const f of await walk(dir, /_test\.ts$/)) tests.push(await source(f));
+  const files = async (dir: string, end: RegExp) => (await walk(dir, end)).filter((f) => !of.skip?.test(f));
+  for (const dir of of.ui) for (const f of await files(dir, /\.ts$/)) if (!/\/(tests|_archive)\//.test(f)) ui.set(f, await source(f));
+  for (const dir of of.css) for (const f of await files(dir, /\.css$/)) css.set(f, await Deno.readTextFile(join(ROOT, f)));
+  for (const dir of of.tests) for (const f of await files(dir, /_test\.ts$/)) tests.push(await source(f));
   return { ui, css, tests };
 }
 
 /** The files of each panel: those of the catalog, and those only it imports. */
-export function panelCode(code: Code, panels: Panel[]): Map<string, PanelCode> {
+export function panelCode(code: Code, panels: Panel[], assembly = ASSEMBLY): Map<string, PanelCode> {
   const claimed = new Map<string, Set<string>>(), users = new Map<string, Set<string>>();
   for (const p of panels) for (const f of p.files) claimed.set(f, (claimed.get(f) ?? new Set()).add(p.id));
   for (const s of code.ui.values()) for (const to of s.imports) users.set(to, (users.get(to) ?? new Set()).add(s.path));
@@ -75,7 +81,7 @@ export function panelCode(code: Code, panels: Panel[]): Map<string, PanelCode> {
     for (let grew = true; grew;) {
       grew = false;
       for (const f of [...mine]) {
-        if (ASSEMBLY.test(f)) continue;
+        if (assembly.test(f)) continue;
         for (const to of code.ui.get(f)!.imports) {
           if (mine.has(to) || !code.ui.has(to) || claimed.has(to) || to.startsWith(KIT) || APART.test(to)) continue;
           if (![...users.get(to)!].every((u) => mine.has(u))) continue;

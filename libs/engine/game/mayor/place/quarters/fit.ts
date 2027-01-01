@@ -249,7 +249,7 @@ export abstract class Fit {
     const g = this.p.def(q.build).grows!, units = [...before];
     for (const kind of kinds) {
       while (!units.slice(before.length).includes(kind)) {
-        const room = this.room(q, units, unlocks), step = toward(g, room, kind);
+        const room = this.room(q, units, unlocks), step = toward(g, room, kind, new Set(), (court) => this.noRoom(q, court));
         if (step && "study" in step) return step;
         if (!step || units.length > before.length + g.kinds.length) return { why: room.kinds.find((k) => k.id === kind)?.why ?? "no place in any quarter" };
         units.push(step.order);

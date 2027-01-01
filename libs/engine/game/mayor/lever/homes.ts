@@ -1,6 +1,6 @@
 /** Beds: the best homes the city can pay, while those who come can be fed. */
 import { homesNow } from "../../people/homes.ts";
-import type { Point } from "../../types.ts";
+import type { Placed } from "../../types.ts";
 import type { Act } from "../act/option.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import type { Way } from "../place/gates.ts";
@@ -12,7 +12,7 @@ import { HABITS } from "../know/habits.ts";
 export const bedsBuilt = ({ p, beds }: Knowledge): number => beds() + homesNow(p.s, p.rules).closed + p.quarters.coming((kind) => kind.gives?.beds ?? 0);
 
 /** Homes, only up to the people the city wants; a garden or a court they lack may ask for a research first. */
-export function homes(k: Knowledge, near?: Point): Act | null {
+export function homes(k: Knowledge, near?: Placed): Act | null {
   const { p } = k;
   if (bedsBuilt(k) >= k.demand.wanted() && !homesNow(p.s, p.rules).homeless.length) return null;
   // the best home the city can pay now: beds first, but nothing it cannot make

@@ -4,6 +4,8 @@
   },
   "tasks": {
     "game:play": "deno run -A --no-lock apps/game-rules/tools/playthrough.ts",
+    "linked:rules": "deno run -A --no-lock --no-check agent-tools/dungeon/linkedNumbers.ts",
+    "linked:check": "deno run --no-lock --no-check --allow-read --allow-env agent-tools/dungeon/linkedNumbers.ts --check",
     "rules:analyze": "deno run --no-lock --allow-read agent-tools/mayor/rules/analyze.ts",
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
     "test": "deno test -A --no-check --parallel",

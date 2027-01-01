@@ -9,7 +9,7 @@ import type { Steps } from "../act/steps.ts";
 import { makersOf } from "../know/forecast.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Knowledge } from "../know/knowledge.ts";
-import type { Choice } from "../know/outlook.ts";
+import { type Choice, locks } from "../know/outlook.ts";
 import { held, madeFor, mayTake, reserve } from "../know/reserve.ts";
 import { Means } from "../lever/means.ts";
 import type { Needs } from "../lever/needs.ts";
@@ -40,8 +40,10 @@ export class Arbiter {
   first?: Stack[];
   /** Since when something that can be paid waits for the hands. */
   private waits?: number;
+  /** Is it the first of a trade that locks the age? It does not wait its turn. */
+  private pressing = false;
   /** Has it waited its turn behind the deliveries, which never end in a large city? */
-  overdue = (): boolean => this.waits !== undefined && this.k.p.s.time - this.waits >= HABITS.act.turn;
+  overdue = (): boolean => this.waits !== undefined && (this.pressing || this.k.p.s.time - this.waits >= HABITS.act.turn);
   /** The last decisions, for the journal. */
   readonly choices: Choice[] = [];
   /** The wishes of the last round, only to be shown. */
@@ -58,7 +60,7 @@ export class Arbiter {
     k.asked = [];
     k.studies.list = [...k.prepared];
     k.lacking = null;
-    let hands = false, said = 0, lacked = 0, first: Stack[] | undefined;
+    let hands = false, pressing = false, said = 0, lacked = 0, first: Stack[] | undefined;
     lessons.open();
     const list: Turn[] = [...wishes(k, this.needs, this.only)].map((w) => ({ ...w, rank: w.worth * (memory.saves(w.why) ? HABITS.choose.kept : 1) }));
     for (const w of list) {
@@ -75,10 +77,10 @@ export class Arbiter {
         this.aside(w, "barred", `${act.what} : sans place sur ce terrain, ou économisé en vain`);
         continue;
       }
-      const key = `${why}|${act.what}`, quest = w.topic === "quest";
+      const key = `${why}|${act.what}`, quest = w.topic === "quest", lock = !!w.item && locks(k.outlook?.links.find((l) => l.item === w.item));
       if (!w.found) {
         // (what others wait for costs nothing more to the age)
-        const price = w.item && up.has(w.item) ? 0 : this.price(act.cost), wait = quest || memory.savings.has(key) ? 0 : k.daily.wait(act.cost) / HABITS.lever.patience;
+        const price = lock || w.item && up.has(w.item) ? 0 : this.price(act.cost), wait = quest || memory.savings.has(key) ? 0 : k.daily.wait(act.cost) / HABITS.lever.patience;
         const rank = (w.rank * lessons.trust(act.what) - price) / (1 + wait);
         if (rank <= 0) {
           this.aside(w, "price", `${act.what} coûte plus à l'âge qu'il ne rapporte`);
@@ -90,16 +92,17 @@ export class Arbiter {
         }
       }
       // (the same thing for another wish: it lacks as much)
-      const held = heldBack(w, act, { k, ordering }) ?? (poor.has(act.what) ? "poor" : undefined);
+      const held = heldBack(w, act, { k, ordering }) ?? (!lock && poor.has(act.what) ? "poor" : undefined);
       if (held) {
         this.aside(w, held, held === "poor" ? `${act.what} manque déjà pour un souhait qui vaut plus` : `${act.what} retenu par la règle`);
         continue;
       }
       const vital = mayTake(k, w, act, goods), mine = quest || memory.savings.has(key), founds = !!w.item && up.has(w.item) && !makersOf(k, w.item).some((q) => q.built);
-      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital, first: act.first }));
+      const no = this.lack(act.cost, purse.lacks(act.cost, key, worth, { founds, mine, vital, first: act.first || lock }));
       if (!no && orders && !act.order && (!mine || this.away)) {
         // for the hands, later: its price is kept
         hands = true;
+        pressing ||= lock;
         purse.owe(act.cost);
         this.aside(w, "hands", `${act.what} attend les mains, son prix est gardé`);
         continue;
@@ -164,7 +167,7 @@ export class Arbiter {
     purse.close();
     k.asked.push(...this.extra(), ...kept);
     this.first = first;
-    if (orders) this.waits = hands ? this.waits ?? p.s.time : undefined;
+    if (orders) this.waits = hands ? this.waits ?? p.s.time : undefined, this.pressing = pressing;
     return said > 0;
   }
 

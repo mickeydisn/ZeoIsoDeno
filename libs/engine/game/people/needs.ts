@@ -3,7 +3,7 @@
  * `settings.needsFrom`. A lack slows the work; on a hard difficulty citizens also leave.
  *
  *   food    the food in the reserves for one meal (or 1 while the village is fed by its research)
- *   sleep   the share of citizens who live near their work (`settings.sleepReach`)
+ *   sleep   the share of citizens who live near their work (`settings.sleepReach` tiles by the paths, see `farFromWork`)
  *   warmth  in winter, the share of citizens whose home is near a fire or is a real house
  */
 import { clockOf, phaseOf } from "../day/clock.ts";
@@ -17,7 +17,22 @@ import { amountOf } from "../goods/piles.ts";
 import { fedEffect } from "../research/effects.ts";
 import { foodFactor } from "../quarters/bonus.ts";
 import { release } from "./leaving.ts";
+import { spanBetween } from "../roads/links.ts";
 import type { GameState, Rules } from "../types.ts";
+
+/** Tiles from the home `home` to the work `job`, by the paths; as the crow flies when none links them. */
+export function homeSpan(c: Ctx, home: number, job: number): number {
+  if (home === job) return 0;
+  const way = spanBetween(c, home, job);
+  if (way !== null) return way;
+  const h = placedOf(c.s, home), j = placedOf(c.s, job);
+  if (!h || !j) return 0;
+  const a = centerOf(h), b = centerOf(j);
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/** Is that too far to sleep well? */
+export const farFromWork = (c: Ctx, home: number, job: number): boolean => homeSpan(c, home, job) > (c.rules.settings.sleepReach ?? 40);
 
 /** Below this, on a hard difficulty, somebody leaves. */
 const LEAVE_UNDER = 0.25;
@@ -39,7 +54,8 @@ export function mealSize(s: GameState, rules: Rules): number {
   return Math.ceil(s.citizens.length * d.hunger * cold * appetite - 1e-9);
 }
 
-export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sleep" | "warmth"> {
+export function countNeeds(c: Ctx): Pick<Needs, "food" | "sleep" | "warmth" | "far"> {
+  const { s, rules } = c;
   const n = s.citizens.length;
   if (!n) return { food: 1, sleep: 1, warmth: 1 };
   const depots = builtOf(s, rules, "depot");
@@ -47,24 +63,24 @@ export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sl
   const fed = fedEffect(s, rules) && (s.fedUntil ?? 0) > s.time;
   const food = fed || !rules.settings.foods?.length ? 1 : Math.min(1, stock / Math.max(1, mealSize(s, rules)));
 
-  const reach = rules.settings.sleepReach ?? 40;
   const d = difficultyOf(s, rules);
   const night = !!rules.planets?.find((p) => p.id === s.planet)?.coldNights && phaseOf(s.time, rules.settings, s.clockStart) === "night";
   const cold = (isWinter(s, rules) || night) && d.winter > 0;
   const warmHome = new Map<number, boolean>();
+  const far: number[] = [];
   let rested = 0, warm = 0;
   for (const z of s.citizens) {
     const home = placedOf(s, z.home);
     const job = z.job === null ? undefined : placedOf(s, z.job);
     if (!home) continue;
-    const a = centerOf(home), b = job ? centerOf(job) : a;
-    if (Math.hypot(a.x - b.x, a.y - b.y) <= reach) rested++;
+    if (job && farFromWork(c, home.id, job.id)) far.push(z.id);
+    else rested++;
     if (!cold) continue;
     let w = warmHome.get(home.id);
     if (w === undefined) warmHome.set(home.id, w = solid(rules, home.build) || isLit(s, rules, home));
     if (w) warm++;
   }
-  return { food, sleep: rested / n, warmth: cold ? Math.max(0, 1 - (1 - warm / n) * d.winter) : 1 };
+  return { food, far, sleep: rested / n, warmth: cold ? Math.max(0, 1 - (1 - warm / n) * d.winter) : 1 };
 }
 
 /** Keeps the cold out by itself: a house, or a reserve people live in; not the huts of the first age. */
@@ -97,7 +113,7 @@ export function stepNeeds(c: Ctx) {
     return;
   }
   if (!active(s, rules) || (s.needs && s.time < s.needs.at)) return;
-  const now = countNeeds(s, rules);
+  const now = countNeeds(c);
   const next: Needs = { ...now, at: s.time + 1 };
   const worst = Math.min(now.food, now.sleep, now.warmth);
   if (difficultyOf(s, rules).leave && worst < LEAVE_UNDER && s.citizens.length > 1) {

@@ -11,6 +11,8 @@ import type { Act } from "../../act/option.ts";
 import { done, type Steps } from "../../act/steps.ts";
 import { growCost, kindOf } from "../../../growing/lookup.ts";
 import { chain } from "../gates.ts";
+import { firstOf } from "../../know/firsts.ts";
+import { makersOf } from "../../know/forecast.ts";
 
 export abstract class Next extends Fit {
   abstract saves(q: Placed): boolean;
@@ -42,6 +44,8 @@ export abstract class Next extends Fit {
       // the ground is only known once what is ordered already has grown: the first of its trade waits for that
       if (this.blind(q, step)) return { do: "wait", what: `${q.build} grows` };
       if (this.ground(q, step)) return this.order(q, line.units);
+      // no ground for this court: a smaller one may make the place
+      if (step !== kind && kindOf(g, step)!.role === "court" && this.noRoom(q, step)) return this.next(q, kind);
       this.failed.set(`${q.id} ${kind}`, p.s.time);
     }
     // the court that would make room finds no ground: a level gives the places all the same
@@ -135,7 +139,10 @@ export abstract class Next extends Fit {
       run: (flagged) => {
         // (a flag is only for the pieces that bring the current: lever/power.ts)
         if (!flagged && p.at(q.id)?.grow?.flag) p.send({ type: "growFlag", id: q.id, at: null });
-        return done(p.send({ type: "growOrder", id: q.id, units: this.queued(p.at(q.id) ?? q, kinds) }).some((e) => e.type === "growOrdered"));
+        const now = p.at(q.id) ?? q, order = (units: { kind: string; n: number }[]) => p.send({ type: "growOrder", id: q.id, units }).some((e) => e.type === "growOrdered");
+        // the first of a trade does not wait behind yards and bonuses (refused when it needs one of them: then in its turn)
+        if (now.grow?.order && kinds.some((k) => kindOf(g, k)!.role !== "monument" && firstOf(p, kindOf(g, k)!)) && order(this.queued(now, kinds, true))) return done(true);
+        return done(order(this.queued(now, kinds)));
       },
     };
   }
@@ -144,10 +151,10 @@ export abstract class Next extends Fit {
    * The order, with one more `kind`. The block of a monument waits for its matter for days: what comes after it is put
    * before, once what is paid already is left in its turn.
    */
-  protected queued(q: Placed, more: string[] = []): { kind: string; n: number }[] {
+  protected queued(q: Placed, more: string[] = [], ahead = false): { kind: string; n: number }[] {
     const g = this.p.def(q.build).grows!, order = q.grow!.order, all = (order?.units ?? []).flatMap((u) => Array.from({ length: u.n }, () => u.kind));
     const big = (id: string) => kindOf(g, id)?.role === "monument";
-    const paid = all.splice(0, order?.paid?.length ?? 0), rest = [...all, ...more];
+    const paid = all.splice(0, order?.paid?.length ?? 0), rest = ahead ? [...more, ...all] : [...all, ...more];
     const out: { kind: string; n: number }[] = [];
     for (const id of [...paid, ...rest.filter((k) => !big(k)), ...rest.filter(big)]) out.at(-1)?.kind === id ? out.at(-1)!.n++ : out.push({ kind: id, n: 1 });
     return out;
@@ -169,7 +176,9 @@ export abstract class Next extends Fit {
   protected filler(q: Placed): Act | null {
     const g = this.p.def(q.build).grows!, room = this.room(q);
     const list = room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id) && !k.gives?.work && k.role !== "key" && k.role !== "monument" && !this.crowds(q, [k.id]));
-    const price = (k: GrowKind) => k.cost.reduce((n, s) => n + s.n * (this.p.have(s.id) >= s.n ? 1 : 3), 0) - (k.gives?.hands ? 12 : 0) - (k.gives?.beds ? 6 : 0) - (k.gives?.capacity ? 6 : 0);
+    // what the city neither holds nor makes would be waited for without end: any other piece comes first
+    const short = (id: string, n: number) => this.p.have(id) >= n ? 1 : (this.p.s.stats.produced[id] ?? 0) > 0 && makersOf({ p: this.p }, id).some((m) => m.built) ? 3 : 1000;
+    const price = (k: GrowKind) => k.cost.reduce((n, s) => n + s.n * short(s.id, s.n), 0) - (k.gives?.hands ? 12 : 0) - (k.gives?.beds ? 6 : 0) - (k.gives?.capacity ? 6 : 0);
     list.sort((a, b) => price(a) - price(b));
     // nothing but trades may come: one more of the cheapest
     const any = list[0] ?? room.next.map((id) => kindOf(g, id)!).filter((k) => !this.noRoom(q, k.id) && !this.crowds(q, [k.id])).sort((a, b) => price(a) - price(b))[0];

@@ -15,6 +15,8 @@ export const MODES: [mode: MayorMode, label: string, about: string][] = [
 export interface MayorAsks {
   act(a: MayorAction): void;
   look(x: number, y: number): void;
+  /** Is he on a long way? Where to, when it has a name. */
+  goes?(): boolean | string;
 }
 
 /** Is the camera on him? (play/main.ts marks the page) */

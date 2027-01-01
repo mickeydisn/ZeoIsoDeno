@@ -8,6 +8,7 @@ import { panelCode, readCode } from "./code.ts";
 import { type Alert, staticAlerts } from "./alerts.ts";
 import { type Result, shoot, type Survey } from "./shoot.ts";
 import { page } from "./report.ts";
+import { build } from "../notebook/build.ts";
 
 const started = Date.now(), flag = (n: string) => Deno.args.find((a) => a.startsWith(`--${n}=`))?.split("=")[1];
 const unknown = Deno.args.filter((a) => !/^--(code-only$|only=|family=)/.test(a));
@@ -52,6 +53,7 @@ for (const p of panels) {
 
 const html = await page({ panels, per, tabs, alerts, code, results: kept.results, survey: kept.survey, date: kept.date });
 await Deno.writeTextFile(`${OUT}index.html`, html);
+await build();
 const pictured = panels.filter((p) => kept.results[p.id]?.pictures.length).length;
 console.log(`${panels.length} panneaux, ${pictured} avec capture, ${alerts.length} alertes, ${Math.round((Date.now() - started) / 1000)} s`);
 console.log(`${ROOT}agent-tools/notebook/panels/index.html`);

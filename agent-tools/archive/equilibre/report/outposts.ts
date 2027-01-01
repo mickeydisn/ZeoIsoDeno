@@ -2,7 +2,7 @@
  * The part of the report on the outposts: exchanges, bonus of the people sent there, the change asked to the engine.
  * Imported by report.ts; returns HTML.
  */
-import { C, n0, n1, replie, S, table } from "./blocks.ts";
+import { C, n0, n1, replie, S, table } from "../../../mayor/balance/report/blocks.ts";
 import { base, D, liste, neuf, nom } from "./data.ts";
 
 // deno-lint-ignore no-explicit-any

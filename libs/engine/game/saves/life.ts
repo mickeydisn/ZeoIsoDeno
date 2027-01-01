@@ -40,7 +40,7 @@ export function savedLife(r: Record<string, unknown>): LifeState {
   if (isObject(w) && isNum(w.day) && isNum(w.pen)) out.wolves = { day: w.day, pen: w.pen, ...(w.done === true ? { done: true } : {}) };
   const n = r.needs;
   if (isObject(n) && isNum(n.food) && isNum(n.sleep) && isNum(n.warmth) && isNum(n.at)) {
-    out.needs = { food: n.food, sleep: n.sleep, warmth: n.warmth, at: n.at, ...(isNum(n.leaveAt) ? { leaveAt: n.leaveAt } : {}) };
+    out.needs = { food: n.food, sleep: n.sleep, warmth: n.warmth, at: n.at, ...(Array.isArray(n.far) ? { far: n.far.filter(isNum) } : {}), ...(isNum(n.leaveAt) ? { leaveAt: n.leaveAt } : {}) };
   }
   return out;
 }

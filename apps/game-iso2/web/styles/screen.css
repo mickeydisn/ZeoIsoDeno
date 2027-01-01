@@ -25,12 +25,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .hud-right > .minimap { order: 1; }
 .hud-right > .stock { order: 2; }
 .block-in { padding: 2px 9px 9px; }
-/* the mayor: who speaks over what he says; the last ones done */
-[data-block="mayor"] .ui-fold { text-align: left; }
-[data-block="mayor"] .ui-grow > * { display: block; }
-[data-block="mayor"] .ui-seg { flex-wrap: nowrap; }
-[data-block="mayor"] .ui-seg button { flex: auto; padding-inline: 4px; }
-[data-block="mayor"] .ui-fold > .ui-ico:first-child { width: 28px; height: 34px; }
+/* the mayor: three choices side by side, and under him his journal */
+.mayor-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.ui .mayor-modes .ui-btn { flex-direction: column; gap: 2px; min-width: 0; padding: 5px 2px 4px; }
+.mayor-modes .ui-ico { --s: calc(24 * var(--u)); }
+[data-block="mayor-log"] .ui-fold { text-align: left; }
+[data-block="mayor-log"] .block-in { padding: 0 0 6px; gap: 0; }
+.mayor-part .ui-fold { min-height: var(--btn-mini); }
+.mayor-part h3 { margin: 0; }
+.mayor-log { margin: 0; padding: 0 9px 4px; list-style: none; }
+.mayor-log li > * { display: flex; align-items: center; gap: 7px; width: 100%; padding: 2px 0; text-align: left; }
+.mayor-log li > * > :first-child { flex: none; width: 18px; height: 18px; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.ui .mayor-see:hover { background: var(--up); text-decoration: underline; }
+[data-log="done"] .mayor-log, [data-log="dropped"] .mayor-log { color: var(--dim); }
 .mayor-told { margin: 0; padding: 0; list-style: none; }
 /* alert text: the whole sentence, on as many lines as it takes, words never cut */
 .al-text { text-align: left; }
@@ -159,7 +166,6 @@ body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; t
   .hud-left .ui-say, .hud-left .ui-row:not(.al-line) { flex-wrap: wrap; }
   .hud-left .ui-say > .text { min-width: 60%; }
   .hud-bottom { right: var(--m); }
-  .hud-bottom > .watch-card { left: 0; }
   .hud:not(:has(.win))   .hud:has(.strip:not([hidden])) .hud-right, .hud:has(.win) :is(.hud-left, .hud-right) { display: none; }
 }
 
@@ -176,8 +182,8 @@ body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
   .hud:has(.win) .said-now { position: static !important; width: auto !important; max-width: 90vw !important; }
   .win > .ui-head button { min-width: 32px; min-height: 32px; }
   .win .ui-seg button { min-width: 32px; }
-  /* the mayor unfolded comes first: his buttons are on the screen without scrolling */
-  .hud-left > [data-block="mayor"].open, .hud-left > [data-block="mayor"].open + .sky { order: -1; }
+  /* the mayor comes first, under the sky: his buttons are on the screen without scrolling */
+  .hud-left > .sky, .hud-left > [data-block="mayor"] { order: -1; }
   /* the quarters of the mayor: one under the other */
   .win .ui-cols:has(> [data-quarter]) { --n: 1 !important; }
 }
@@ -196,27 +202,12 @@ body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
 :is(#game > :not(#world, .watch, .scene-error), body > .choice-card) { transition: opacity .45s ease, visibility 0s; }
 :is(body.watching #game > :not(#world, .watch, .scene-error, .hud), body.watching .hud > :not(.hud-right), body.watching .hud-right > :not(.day, .stock), body.watching > :not(#game)) { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
 .watch { position: fixed; inset: 0; z-index: 1500; touch-action: none; animation: watch-in .6s ease; }
-.watch > button { position: absolute; top: max(var(--m), env(safe-area-inset-top)); left: var(--m); }
+.watch-left { position: absolute; top: max(var(--m), env(safe-area-inset-top)); left: calc(var(--m) - 2px); display: flex; flex-direction: column; gap: var(--gap); width: calc(var(--col-left) + 4px); max-height: calc(100% - 2 * var(--m)); padding: 2px; overflow-y: auto; scrollbar-width: none; }
+.watch-left > * { flex: none; }
 /* (above the card of the sky, which takes every other click) */
 body.watching .hud { z-index: 1501; }
 body.watching .ui.hud .hud-right { display: flex; top: var(--m); }
 body.watching .ui.hud .stock { display: flex; }
 body.watching .ui.hud .hud-right > :not(.day, .stock) { display: none; }
 body.watching .hud-right :is(.day-main, .day-line) { pointer-events: none; }
-/* the mayor's card: always the same width */
-.watch-card[hidden] { display: none !important; }
-.watch-card { display: flex; flex: none; align-items: center; gap: 12px; box-sizing: border-box; width: min(460px, calc(100vw - 2 * var(--m))); padding: 10px 14px; pointer-events: auto; }
-/* (the bottom bar stops before the right column: the card is moved back to the middle of the screen) */
-.hud-bottom > .watch-card { position: relative; left: max(0px, min((var(--dock) - var(--m)) / 2, 50% - 230px)); }
-.watch > .watch-card { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
-.watch-card > .ui-pic { --s: calc(44 * var(--u)); }
-.watch-line { flex: 1; min-width: 0; }
-.watch-line > * { display: block; }
-.watch-line > b { line-height: 1.3; }
-.watch-now { font-size: calc(14 * var(--u)); color: var(--ok); margin-bottom: 6px; animation: watch-line .45s ease; }
-.watch-done { margin-bottom: 6px; animation: watch-line .45s ease; }
-.watch-why { margin: -3px 0 8px; }
-.watch-aim { font-size: calc(15 * var(--u)); }
-.watch-line > small { color: var(--dim); }
 @keyframes watch-in { from { opacity: 0; } }
-@keyframes watch-line { from { opacity: 0; transform: translateY(8px); } }

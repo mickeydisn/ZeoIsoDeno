@@ -18,15 +18,16 @@ import { growCost, kindOf, unitsOf } from "../../growing/lookup.ts";
 import { addStacks } from "../act/stacks.ts";
 import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
 import { growMissing } from "../../growing/pay.ts";
+import { bedsNear, homesWanted, homesWithoutWork, walkSpan } from "../know/lodging.ts";
 
 /** Blocks given back that are remembered. */
 const LOST = 50;
 
 export class Quarters extends Ahead {
   /**
-   * One more unit among `ways`, the best first. `most`: quarters of one sort, at most. `near`: rather beside this place. Null: no way in this age.
+   * One more unit among `ways`, the best first. `most`: quarters of one sort, at most. `near`: rather near this quarter, by the paths. Null: no way in this age.
    */
-  more(ways: Way[], most = 1, near?: Point): Act | null {
+  more(ways: Way[], most = 1, near?: Placed): Act | null {
     const { p } = this;
     // a pen still waiting for its first beasts is not made bigger, nor doubled
     const idle = ways.find((w) => p.s.placed.some((q) => q.build === w.kind.gives?.work?.build && q.built && beastless(p.def(q.build), q)));
@@ -50,7 +51,9 @@ export class Quarters extends Ahead {
       const taken = this.room(q).quarter?.branches?.taken;
       return !w.kind.branch || taken?.includes(w.kind.branch) ? 0 : taken?.length ? 2 : 1;
     };
-    const off = ({ q }: { q: Placed }) => near ? Math.hypot(q.x - near.x, q.y - near.y) : 0;
+    // work and home go together: homes where workers lack them, work where beds are free (know/lodging.ts)
+    const lodged = new Map(ready.length > 1 ? ready.map(({ w, q }) => [q, w.kind.gives?.beds ? -homesWanted(p, q) : w.kind.gives?.work && !bedsNear(p, q) ? 1 : 0]) : []);
+    const off = ({ q }: { q: Placed }) => near ? walkSpan(p, q, near) : 0;
     // a workshop goes by the quarter nearest to its chain, in steps: within one, the quarters fill up
     const chains = new Map(ready.length > 1 ? live.map((w) => [w.kind.id, this.chain?.(w.kind)]) : []);
     const link = ({ w, q }: { w: Way; q: Placed }) => Math.floor((chains.get(w.kind.id)?.(q) ?? 0) / HABITS.lever.chainStep);
@@ -59,7 +62,7 @@ export class Quarters extends Ahead {
       const trades = this.room(q).quarter?.trades;
       return [q, trades ? trades.max - trades.used : 0];
     }));
-    ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b) || link(a) - link(b) || spare.get(a.q)! - spare.get(b.q)!);
+    ready.sort((a, b) => apart(a) - apart(b) || lodged.get(a.q)! - lodged.get(b.q)! || off(a) - off(b) || link(a) - link(b) || spare.get(a.q)! - spare.get(b.q)!);
     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
     for (const direct of [true, false]) {
       for (const x of ready) {
@@ -95,7 +98,8 @@ export class Quarters extends Ahead {
     // (a camp or a mine costs little: a new one rather than a level nobody can pay)
     const camps = (!wait || (wait.do === "wait" && wait.level)) && ways.every((w) => ["harvest", "mine"].includes(w.grow.grows!.family ?? ""));
     if (later && (camps ? false : !surge || fresh)) return later;
-    if (study && this.ready(study.gates) && !later) return study;
+    // (a research whose price nobody makes yet may wait for what this very piece starts: one more quarter before it)
+    if (study && this.ready(study.gates) && !later && this.priced(study.gates)) return study;
     // another quarter, the newest sort first
     for (const w of [...live].sort((a, b) => b.grow.age - a.grow.age)) {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
@@ -115,11 +119,11 @@ export class Quarters extends Ahead {
       if (!spread && !last && mine.length >= cap) continue;
       // no place for one a moment ago: what those that stand can do, a level that waits for its price, is worth more
       if (later && this.missed?.({ what: w.grow.id, item: this.takes(w.kind)?.item })) continue;
-      // homes in a young city: beside those who walk the most
-      const beside = near && w.kind.gives?.beds && p.s.age < HABITS.from.young && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= HABITS.from.youngReach ? near : undefined;
+      // homes: beside the posts where most live too far
+      const beside = w.kind.gives?.beds ? near : undefined;
       // a machine whose quarter makes no current: by a pole, never in the dark (lever/power.ts)
       if (this.lights && powerOf(p, w.kind)?.needs && powerOf(p, w.kind)!.grid === "electric" && !w.grow.grows!.kinds.some((k) => powerOf(p, k)?.gives)) return later ?? this.lights(w.grow.id);
-      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow));
+      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow) ?? (w.kind.gives?.work ? homesWithoutWork(p) : undefined));
       return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
     }
     if (later ?? unsure) return later ?? unsure;
@@ -128,6 +132,12 @@ export class Quarters extends Ahead {
     const price = (g: UnlockDef[]) => g.reduce((n, u) => n + u.cost.reduce((k, c) => k + c.n, 0), 0);
     gated.sort((a, b) => price(a) - price(b));
     return gated[0] ? { do: "study", gates: gated[0] } : study;
+  }
+
+  /** Is all the price of these researches held, or made in the city already? */
+  private priced(gates: UnlockDef[]): boolean {
+    const { p } = this;
+    return gates.every((u) => u.cost.every((c) => p.have(c.id) >= c.n || (p.s.stats.produced[c.id] ?? 0) > 0));
   }
 
   /** Where a new quarter is wanted when nothing else says it. */
@@ -148,7 +158,7 @@ export class Quarters extends Ahead {
   /** Where a new quarter stands nearest to what its first block works with (lever/stores.ts). */
   feeds?: (kind: GrowKind) => Point | undefined;
   /** How far a place is from the chain of a workshop (lever/stores.ts). */
-  chain?: (kind: GrowKind) => ((at: Point) => number) | undefined;
+  chain?: (kind: GrowKind) => ((at: Placed) => number) | undefined;
 
   /** A mine too far for any street (act/hamlets.ts). */
   afar?: { price: (def: BuildDef, item: string) => Stack[]; found: (def: BuildDef, item: string) => Steps<boolean> };
@@ -215,6 +225,9 @@ export class Quarters extends Ahead {
       if (this.count(q, kind) >= n) return { do: "wait", what: `${build}.${kind}` };
       const k = kindOf(def.grows!, kind)!;
       if (k.unlock && !p.s.unlocks.includes(k.unlock)) return { do: "study", gates: chain(p, k.unlock) ?? [] };
+      // a piece that asks for another only stands beside it: its place is made there, no quarter is founded for it
+      const host = k.asks?.length ? list.find((x) => k.asks!.some((id) => this.count(x, id))) : undefined, beside = host && this.within(host, [kind]);
+      if (beside) return beside;
       const item = this.takes(k)?.item, act = this.more([{ grow: def, kind: k }], item ? 5 : list.length + 1);
       if (!item || act?.do !== "pay" || act.sort !== "quarter" || !this.missed?.({ what: def.id, item })) return act;
       // nothing of it grows in reach of the city: the quest only asks for the block, wherever it has room

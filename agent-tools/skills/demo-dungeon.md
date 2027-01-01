@@ -5,6 +5,7 @@ description: Use for any work on the dungeon games (apps/demo-dungeon, « démo 
 # Work on the dungeon games
 
 `apps/demo-dungeon/README.md` says what each file does: read only the part you need.
+Things of the games, decks, links between games, the page « Documentation »: [dungeon-docs](dungeon-docs.md) first.
 
 ## Three places
 | Where | What is in it | When | How |

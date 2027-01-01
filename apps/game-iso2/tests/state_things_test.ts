@@ -53,11 +53,22 @@ Deno.test("the line in hand is drawn with the very pieces that are laid, over wa
   assertEquals(withRoute(erased, { ...route!, bad: [{ x: 2, y: 1 }] }), erased);
 });
 
-Deno.test("state things: a sign over the home that no path joins", () => {
-  const p = { id: 7, build: "campfire", built: true, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], store: [] };
-  const citizens = [{ job: null, home: 7, why: { code: "no_path_home" } }, { job: null, home: 7, why: { code: "no_path_home" } }];
-  const signs = (buildingThings({ placed: [p], citizens } as unknown as GameState, rules) as any[]).filter((t) => t.shape === "sign");
-  assertEquals(signs.map((t) => [t.id, t.with?.slice(0, 4)]), [["cut-7", "bld_"]]); // shown with its hut, not before
+Deno.test("state things: a sign over the free post that no path joins, never over the homes", () => {
+  const trades = { ...rules, settings: {}, builds: [...rules.builds, { id: "forge", building: "forge", role: "workshop", age: 1, places: 1 }] } as unknown as Rules;
+  const at = (build: string, id: number, x: number, more: Partial<Placed> = {}) => placed(build, { id, x, cells: [{ x, y: 0 }], input: [], ...more } as Partial<Placed>);
+  const road = (...xs: number[]) => Object.fromEntries(xs.map((x) => [`${x},0`, "earth"]));
+  const idle = { id: 1, job: null, home: 7 }, home = at("campfire", 7, 0);
+  const signs = (paths: unknown, others: Placed[], citizens: unknown[] = [idle]) =>
+    (buildingThings({ placed: [home, ...others], citizens, paths, bridges: {}, age: 1 } as unknown as GameState, trades) as any[]).filter((t) => t.shape === "sign").map((t) => [t.id, t.with]);
+  const near = at("forge", 8, 3), far = at("forge", 9, 9);
+  assertEquals(signs(road(1, 2), [near, far]), [["cut-9", "bld_forge"]]); // shown with its picture, not before
+  assertEquals(signs(road(1, 2), [near]), []);
+  assertEquals(signs(road(1, 2), [near, at("forge", 9, 9, { conf: { off: true } })]), []);
+  assertEquals(signs(road(1, 2), [near, far], [idle, { id: 2, job: 9, home: 7 }]), []);
+  assertEquals(signs({}, [far], []), []); // nobody to send
+  // a quarter cut off wears one sign
+  const part = (id: number, x: number) => at("forge", id, x, { part: { of: 20, kind: "forge", n: 1 } } as Partial<Placed>);
+  assertEquals(signs(road(1, 2), [part(21, 9), part(22, 10)]), [["cut-21", undefined]]);
 });
 
 Deno.test("a monument of a quarter shows the works of its stage, turned as its block will stand", () => {

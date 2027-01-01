@@ -41,7 +41,13 @@ export interface Task {
 export const SMALL: ReadonlySet<TaskKind> = new Set(["gather", "craft", "help"]);
 /** Orders he gives from where he is: what his hands did before one of them is not part of it. */
 export const SPOKEN: ReadonlySet<TaskKind> = new Set(["study", "bonus", "street", "clearStreet", "pave", "rail", "village", "leave", "grow", "level"]);
-const TOLD = 5;
+const TOLD = 24, DROPPED = 4;
+
+/** The last tasks, and of the gestures by hand the very last one only: they never push a task out. */
+const recent = (told: Task[]): Task[] => {
+  const large = told.filter((t) => !SMALL.has(t.do)).slice(-TOLD), last = told.at(-1);
+  return last && SMALL.has(last.do) ? [...large, last] : large;
+};
 
 const middle = (cells: readonly Point[]): Point => ({ x: Math.round(cells.reduce((n, c) => n + c.x, 0) / cells.length), y: Math.round(cells.reduce((n, c) => n + c.y, 0) / cells.length) });
 const keys = (tiles: readonly Point[]) => tiles.map((t) => `${t.x},${t.y}`);
@@ -172,7 +178,7 @@ function settle(c: Ctx, m: MayorState): void {
   if (!task || !gone(c.s, task) && !taskDone(c.s, c.rules, task)) return;
   if (!gone(c.s, task)) {
     const { tiles: _, ...told } = task;
-    m.told = [...m.told ?? [], { ...told, ended: c.s.time }].slice(-TOLD);
+    m.told = recent([...m.told ?? [], { ...told, ended: c.s.time }]);
     c.events.push({ type: "mayorTask" });
   }
   delete m.task, delete m.doing;
@@ -189,5 +195,11 @@ export function giveTask(c: Ctx, m: MayorState, t: Omit<Task, "was"> | null): vo
   settle(c, m);
   if (!t || !KINDS.includes(t.do)) return void delete m.task;
   if (m.task && sameTask(m.task, t)) return;
+  // alone, he leaves a task he did nothing of for another: given up (an advice that changes is not)
+  const left = m.task;
+  if (left && m.mode === "auto" && !SMALL.has(left.do) && !SMALL.has(t.do) && countOf(c.s, c.rules, left) <= left.was) {
+    const { tiles: _, ...dropped } = left;
+    m.dropped = [...m.dropped ?? [], dropped].slice(-DROPPED);
+  }
   m.task = { ...t, was: countOf(c.s, c.rules, t) };
 }

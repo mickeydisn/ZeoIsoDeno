@@ -242,6 +242,11 @@ export class GameIso extends PlayController {
       openTrains: () => this.isoHud?.openTrains(),
       edits: () => editButtons(this.trail, this.hand),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
+      // (a step or two is not told)
+      mayorGoes: () => {
+        const walk = (this.scene as SceneIso).mayorDrive?.walk;
+        return !!walk && walk.body.left(performance.now()) > 3 ? walk.to || true : false;
+      },
       options: () => emit("zeoiso-settings"),
     };
   }

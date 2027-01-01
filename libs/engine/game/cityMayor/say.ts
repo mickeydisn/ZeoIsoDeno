@@ -1,5 +1,6 @@
 /** What the mayor says of his work, in words. Pure. */
 import { currentObjective } from "../goals/objectives.ts";
+import { placeOf as spotPlace } from "../goals/parts.ts";
 import { growsOf } from "../growing/lookup.ts";
 import { loadHabits } from "../mayor/know/habits.ts";
 import { buildOf, nameOf } from "../rules/lookup.ts";
@@ -7,7 +8,7 @@ import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { type TaskWords, taskWords } from "./advice.ts";
-import type { Task } from "./task.ts";
+import { sameTask, SMALL, type Task } from "./task.ts";
 import type { MayorMode, MayorOrder, MayorState, Phase, Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
@@ -30,6 +31,9 @@ export interface MayorQuarter {
 }
 
 /** What he says now: cheap, asked at each look. */
+/** A task in the journal, with its place when it has one. */
+export type LogEntry = TaskWords & { at?: Point };
+
 export interface MayorSays {
   mode: MayorMode;
   /** Who speaks, what he advises or does, and why. Alone, he tells his goal, which lasts, and under it what he is at (`goal`). */
@@ -37,6 +41,8 @@ export interface MayorSays {
   /** For the card at the foot (ui/hud/watch.ts): the goal, kept whatever he is at (none: ""), and what he is at, in few words. */
   aim: string;
   action: string;
+  /** What he is at, or advises, is a delivery ("Apporter …"): his journal does not list it. */
+  brings?: true;
   /** Why he is at it (none: he is at nothing). */
   why?: string;
   over: string;
@@ -46,6 +52,8 @@ export interface MayorSays {
   task?: TaskWords & { at?: Point };
   doing: boolean;
   told: string[];
+  /** His log, the gestures by hand left out: what he has in hand, what comes, what is done and what he gave up, the newest first. */
+  log: { now?: LogEntry; next: LogEntry[]; done: LogEntry[]; dropped: LogEntry[] };
   orders: { order: MayorOrder; text: string }[];
 }
 
@@ -77,6 +85,9 @@ function textOf(s: GameState, rules: Rules, o: MayorOrder): string {
   }
 }
 
+/** The tasks told alike one after another, once with their number. */
+const grouped = (list: LogEntry[]): LogEntry[] => counted(list.map((t) => t.text)).map((text) => ({ ...list.find((t) => t.text === text.replace(/ ×\d+$/, ""))!, text }));
+
 /** The same line several times running, once with its number. */
 const counted = (lines: string[]): string[] =>
   lines.filter((l, i) => l !== lines[i - 1]).map((l) => {
@@ -96,28 +107,50 @@ function goalOf(s: GameState, rules: Rules): { id: string; text: string } | null
 const asAction = (line: string): string => upper(line.replace(/^Il /, "").split(/, |\. /)[0].replace(/\.$/, ""));
 
 /** What he is at while he works alone, in few words, and why: said every time, his gestures by hand too. */
-function atWork(s: GameState, rules: Rules): { action: string; why: string } {
+function atWork(s: GameState, rules: Rules): { action: string; why: string; brings?: true } {
   const m = s.mayor, last = m?.told?.at(-1), held = !m?.task && last?.ended !== undefined && s.time - last.ended < HOLD;
   const t: Task | undefined = m?.task ?? (held ? last : undefined);
   if (!t) return { action: s.atlas ? "Regarde ce qu'il faut faire" : "Découvre la carte", why: "" };
   const { text, why } = taskWords(s, rules, t, held);
-  return { action: text, why };
+  return { action: text, why, ...(t.do === "supply" ? { brings: true as const } : {}) };
+}
+
+/** Where a task is done: its own place, else the village it is for. */
+const whereOf = (s: GameState, rules: Rules, t: Omit<Task, "was">): Point | undefined => {
+  const v = t.do === "village" || t.do === "leave" ? rules.neighbours?.find((n) => n.id === t.what) : undefined;
+  return t.at ?? (v && spotPlace(s, rules, v));
+};
+
+/** Tasks of `list` in words, without the gestures by hand, told with their whole count. */
+const large = (s: GameState, rules: Rules, list: readonly Omit<Task, "was">[]): LogEntry[] =>
+  list.filter((t) => !SMALL.has(t.do)).map((t) => {
+    const at = whereOf(s, rules, t);
+    return { ...taskWords(s, rules, { ...t, was: 0 }, true), ...(at ? { at } : {}) };
+  });
+
+function logOf(s: GameState, rules: Rules, m: MayorState | undefined): MayorSays["log"] {
+  const on = m && m.mode !== "off" ? m : undefined, task = on?.task;
+  // what he has in hand is told apart from what he sees after it
+  const now = task && large(s, rules, [task])[0], next = (on?.next ?? []).filter((t) => !task || !sameTask(t, task));
+  // deliveries ("Apporter …") are in none of these lists
+  const listed = (list: readonly Omit<Task, "was">[]) => grouped(large(s, rules, list.filter((t) => t.do !== "supply")));
+  return { ...(now ? { now } : {}), next: listed(next).slice(0, 4), done: listed([...m?.told ?? []].reverse()).slice(0, 5), dropped: listed([...m?.dropped ?? []].reverse()).slice(0, 3) };
 }
 
 export function mayorSays(s: GameState, rules: Rules): MayorSays {
   const m = s.mayor, mode = m?.mode ?? "off", orders = (m?.orders ?? []).map((order) => ({ order, text: textOf(s, rules, order) }));
   const task = mode !== "off" && m?.task ? { ...taskWords(s, rules, m.task), ...(m.task.at ? { at: m.task.at } : {}) } : undefined, doing = !!m?.doing;
   const advises = mode === "advice" && task && !doing && !orders.length;
-  const told = counted((m?.told ?? []).map((t) => taskWords(s, rules, t, true).text).reverse());
+  const told = counted(large(s, rules, [...m?.told ?? []].reverse()).map((t) => t.text)), log = logOf(s, rules, m);
   const goal = mode !== "off" && handsOf(m, rules) === "player" ? goalOf(s, rules) : null, aim = goal?.text ?? "";
   // alone, with no order: his goal is the line, what he is at goes under it
   if (goal && mode === "auto" && !orders.length) {
-    const { action, why } = atWork(s, rules);
-    return { mode, orders, doing, told, goal: true, aim, action, why, ...(task ? { task } : {}), over: "Objectif du maire", line: aim, next: `En ce moment : ${action}${why ? `. ${why}` : ""}` };
+    const { action, why, brings } = atWork(s, rules);
+    return { mode, orders, doing, told, log, goal: true, aim, action, why, ...(brings ? { brings } : {}), ...(task ? { task } : {}), over: "Objectif du maire", line: aim, next: `En ce moment : ${action}${why ? `. ${why}` : ""}` };
   }
   const line = handsOf(m, rules) === "own" ? aideLine(m, rules) : mode !== "off" && !s.atlas && !task ? "Il découvre la carte, une seule fois par partie." : lineOf(mode, orders[0]?.text, task);
   return {
-    mode, orders, doing, told, goal: false, aim, action: task?.text ?? asAction(line), why: task?.why ?? "", ...(task ? { task } : {}),
+    mode, orders, doing, told, log, goal: false, aim, action: task?.text ?? asAction(line), why: task?.why ?? "", ...(task ? { task } : {}), ...(task && m?.task?.do === "supply" ? { brings: true as const } : {}),
     over: advises ? "Le maire te conseille" : task || orders.length ? "Le maire s'en occupe" : "Le maire",
     line, next: nextOf(mode, orders.length > 0, task),
   };

@@ -61,6 +61,9 @@ export const TRIALS = 5, ANSWERS = 120;
 /** The same when all those were in vain: the search goes on rather than the city waits. */
 export const ALL_TRIALS = 60, ALL_ANSWERS = 1500;
 
+/** Growths tried with none better, a smaller place being good enough already: the search stops there. */
+export const STALE = 20;
+
 /** Put up even where their medium size is not sure: the city cannot wait for them. */
 export const VITAL = ["home", "store", "farm", "harvest"];
 

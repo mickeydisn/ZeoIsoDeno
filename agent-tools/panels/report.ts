@@ -2,6 +2,7 @@
  * The page of the audit, in French: summary, figures, map of the code, one card per panel. Opens without a server.
  * Command: imported by run.ts. Output: the text of notebook/panels/index.html.
  */
+import { AI_CSS, aiFrame } from "../notebook/page.ts";
 import { HERE, type Panel } from "./catalog.ts";
 import { APART, type Code, KIT, type PanelCode } from "./code.ts";
 import { type Alert, KINDS } from "./alerts.ts";
@@ -93,11 +94,11 @@ export async function page(a: Audit): Promise<string> {
   });
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Audit des panneaux du jeu</title><style>${await Deno.readTextFile(`${HERE}page.css`)}</style></head><body>
+<title>Audit des panneaux du jeu</title><style>${await Deno.readTextFile(`${HERE}page.css`)}${AI_CSS}</style></head><body>
 <header><h1>Les panneaux du jeu</h1><p>Audit automatique${a.date ? `, captures du ${esc(a.date)}` : ""}. Refaire : <code>deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts</code></p></header>
 <nav>${hand.nav}<a href="#chiffres">Chiffres</a><a href="#code">Code</a><a href="#alertes">Alertes</a>${families.map((f) => `<a href="#f-${slug(f)}">${esc(f)}</a>`).join("")}</nav>
 <main>
-${hand.html}<section id="chiffres"><h2>En chiffres</h2><div class="figures">${figures.map(([v, t]) => `<div><b>${n(v as number)}</b>${esc(t)}</div>`).join("")}</div></section>
+${hand.html && aiFrame(hand.html)}<section id="chiffres"><h2>En chiffres</h2><div class="figures">${figures.map(([v, t]) => `<div><b>${n(v as number)}</b>${esc(t)}</div>`).join("")}</div></section>
 <section id="code"><h2>Structure du code</h2>${codeMap(a)}</section>
 <section id="alertes"><h2>Alertes</h2>${general.join("") || "<p>Aucune.</p>"}</section>
 <div class="filters"><input type="search" id="q" placeholder="Chercher un panneau, un fichier, un texte…">

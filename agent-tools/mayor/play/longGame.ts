@@ -6,7 +6,7 @@
  * In the folder: `etapes.jsonl`, one line for each step passed (age, quest, research, stage of a monument) with when it
  * came and how long it took; `suivi.jsonl`, the city each minute; a save at each age (`age3.json`) and every five days.
  * Each line of `suivi.jsonl` also tells what the people do (`temps`, shares of the last looks), why some stand still
- * (`arrets`), the blocks ordered and given back for want of ground (`perdus`), the carriers and carters (`porteurs`), what the trains left (`trains`) and what the sites wait for (`chantiers`). `matieres.jsonl`, each
+ * (`arrets`), the blocks ordered and given back for want of ground (`perdus`), the carriers and carters (`porteurs`), the seconds of the mayor's hands by job (`mains`), what the trains left (`trains`) and what the sites wait for (`chantiers`). `matieres.jsonl`, each
  * half day: for each item what was made, used, built in (the counters of the game leave that out) and what is there.
  * It stops when nothing was passed for `stuck` days of the game. It also stops (`BLOCAGE` in the channel) when a thing
  * the age needs, not held in enough and not waiting for a research, was made not once for `blocked` days of the game while
@@ -128,6 +128,15 @@ function ride(s: GameState): void {
   }
 }
 
+/** Seconds the hands of the mayor gave to each thing since the last line: a job, or the wish they serve ("quest", "late"...). */
+const given: Record<string, number> = {};
+let handed = -1;
+function handsOf(p: Player): void {
+  const dt = handed < 0 ? 0 : p.s.time - handed, what = p.reason?.topic ?? "autre";
+  handed = p.s.time;
+  if (dt > 0) given[what] = (given[what] ?? 0) + dt;
+}
+
 const known = new Set<string>(), asked = new Map<string, number>();
 /** The mayor and his habits, on the first line of each run. */
 let mayor: string | undefined = [flag("mayor") ?? "builder", flag("set")].filter(Boolean).join(" ");
@@ -173,11 +182,12 @@ function look(p: Player, b: Brain): void {
     eteints: s.citizens.filter((z) => z.why?.code === "no_power").length, faim: s.citizens.filter((z) => z.why?.code === "hungry").length,
     oeuvre: work && { id: work.build, etape: (work.stage ?? 0) + 1, av: Math.round(work.progress * 100) / 100, manque: stageLack(s, rules, work) }, fige: min(s.time - last),
     ordres: orders.map((c) => ({ t: min(c.at), quoi: c.what, pour: c.why, fait: c.done, ...(c.lack ? { manque: c.lack } : {}) })), inactif: min(s.time - acted),
-    perdus: p.quarters.lost.filter((x) => x.at > lostAt).map((x) => ({ t: min(x.at), quoi: x.what })), ...(s.mono?.trains.length ? { trains: { lignes: s.mono.lines.length, trains: s.mono.trains.length, livre: { ...left } } } : {}), temps: shares(b.know.daily.note.doing), arrets: halts(p), porteurs: porters(p), metiers: jobsOf(p), chaine: chainOf(b), chantiers: Object.fromEntries([...p.quarters.owed()].filter(([id, n]) => n > p.have(id)).map(([id, n]) => [id, n - p.have(id)])),
+    perdus: p.quarters.lost.filter((x) => x.at > lostAt).map((x) => ({ t: min(x.at), quoi: x.what })), ...(s.mono?.trains.length ? { trains: { lignes: s.mono.lines.length, trains: s.mono.trains.length, livre: { ...left } } } : {}), temps: shares(b.know.daily.note.doing), arrets: halts(p), porteurs: porters(p), mains: Object.fromEntries(Object.entries(given).map(([k, v]) => [k, Math.round(v)])), metiers: jobsOf(p), chaine: chainOf(b), chantiers: Object.fromEntries([...p.quarters.owed()].filter(([id, n]) => n > p.have(id)).map(([id, n]) => [id, n - p.have(id)])),
   });
   lostAt = s.time, mayor = undefined;
   trade.look(s, p.world.view, Object.keys(b.know.memory.failed.list));
   for (const id in left) delete left[id];
+  for (const id in given) delete given[id];
   const still = s.time - last, waits = `attend ${b.know.goals[0]?.id ?? "le monument"} depuis ${min(b.know.told())} min${b.lack ? `, il manque ${b.lack}` : ""}${o ? ` ; frein ${o.path.join(" < ")} (${o.links.find((l) => l.item === o.path.at(-1))?.cause})` : ""}`;
   const shut = rules.objectives.find((q) => q.id === currentObjective(s, rules, "minute")?.id);
   if (shut && shut.id !== barred && hopeless(b.know, shut)) barred = shut.id, tell(`ALERTE quête impossible ${shut.id} : aucun quartier ne peut prendre ce bloc, les quêtes suivantes attendent derrière`);
@@ -211,7 +221,7 @@ const run = playthrough(rules, world, {
     Deno.writeTextFileSync(latest, save);
     if (date % SAVED === 0) Deno.writeTextFileSync(`${out}/jour-${date}.json`, save);
   },
-  watch: (s) => (ride(s), trade.watch(s), P && (builds.watch(s, P), look(P, B))),
+  watch: (s) => (ride(s), trade.watch(s), P && (handsOf(P), builds.watch(s, P), look(P, B))),
   stop: () => !!P && (halted || !!blocked || P.s.time - last > stuck || (!!minutes && P.s.time - begin > Number(minutes) * 60)),
 });
 const end = run.player.s;

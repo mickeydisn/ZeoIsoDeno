@@ -23,7 +23,8 @@ export const KINDS: Record<string, string> = {
   "long": "Fichier de plus de 400 lignes",
   "double": "Même code à deux endroits",
 };
-const LONG = 400, TWICE = 8;
+export const LONG = 400;
+const TWICE = 8;
 
 /** What the code says exists: windows, tabs, blocks of the column, pages of the menu. */
 export function discover(code: Code): { keys: Map<string, string>; tabs: Map<string, string> } {
@@ -89,7 +90,7 @@ export function staticAlerts(code: Code, panels: Panel[], per: Map<string, Panel
 }
 
 /** Runs of `TWICE` meaningful lines found in two files. */
-function doubles(code: Code): (Alert & { file: string })[] {
+export function doubles(code: Code): (Alert & { file: string })[] {
   const seen = new Map<string, { file: string; line: number }>(), pairs = new Map<string, { n: number; a: string; b: string; file: string }>();
   for (const s of code.ui.values()) {
     if (APART.test(s.path)) continue;

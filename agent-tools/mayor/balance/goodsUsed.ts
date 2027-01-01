@@ -1,5 +1,5 @@
 /**
- * Where every good of the 12 games of round 15 went, age by age (no game is played): agent-tools/mayor/balance/donnees/bilan.json and a summary.
+ * Where every good of the games of the reference round went, age by age (no game is played): agent-tools/mayor/balance/donnees/bilan.json and a summary.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/goodsUsed.ts
  */
 import { upgradeBill } from "../../../libs/engine/game/sites/upgrade.ts";

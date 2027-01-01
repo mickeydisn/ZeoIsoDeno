@@ -3,7 +3,7 @@
  * and without trade. Every figure comes from donnees/.
  * Imported by report.ts; returns HTML.
  */
-import { barres, C, M, n0, n1, paires, replie, S, signe, table } from "./blocks.ts";
+import { barres, C, M, n0, n1, paires, replie, S, signe, table } from "../../../mayor/balance/report/blocks.ts";
 import { D, liste, neuf, nom } from "./data.ts";
 
 // deno-lint-ignore no-explicit-any

@@ -11,7 +11,7 @@ import { doorOf, hallOf, quarterBuilds } from "./hall.ts";
 import { TUNE } from "./tune.ts";
 import { handsOf } from "./hands.ts";
 import { newSelf, putAway } from "./self.ts";
-import { giveTask } from "./task.ts";
+import { giveTask, KINDS } from "./task.ts";
 import { AIDE, type MayorAction, type MayorOrder, type MayorState, MODES, newMayor, type Section } from "./types.ts";
 
 /** What he was doing stops there: what is laid and built stays. */
@@ -55,7 +55,7 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
   if (a.mode !== undefined && a.mode !== m.mode) {
     m.mode = a.mode, m.orders = [];
     leave(c, m);
-    delete m.doing, delete m.task;
+    delete m.doing, delete m.task, delete m.next;
     if (a.mode === "off") putAway(c, m);
   }
   // in a player's game he has a body of his own: at the totem, or beside the player while there is none
@@ -64,6 +64,7 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
     m.self = newSelf(s, hall ? doorOf(hall) : s.player ? { x: s.player.x + 2, y: s.player.y } : s.home ?? { x: 0, y: 0 });
   }
   if (a.task !== undefined) giveTask(c, m, a.task);
+  if (a.next) m.next = a.next.filter((t) => KINDS.includes(t?.do)).slice(0, 4);
   // a trip of his: kept in the history alone
   if (a.trip) noted(c, "trip", a.trip.to, a.trip.seconds);
   if (a.doing) m.mode === "advice" && m.task && (m.doing = true);

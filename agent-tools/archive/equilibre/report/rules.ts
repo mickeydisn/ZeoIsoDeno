@@ -4,8 +4,8 @@
  */
 import { ageOf } from "../../../../libs/engine/game/research/research.ts";
 import type { Stack } from "../../../../libs/engine/game/types.ts";
-import { FIOLES } from "../propose/science.ts";
-import { n0, replie, table } from "./blocks.ts";
+import { FIOLES } from "../../../mayor/balance/propose/science.ts";
+import { n0, replie, table } from "../../../mayor/balance/report/blocks.ts";
 import { base, D, liste, neuf, nom } from "./data.ts";
 
 // deno-lint-ignore no-explicit-any

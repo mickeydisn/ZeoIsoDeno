@@ -2,11 +2,11 @@
  * The length of the ages set right on round 16: measured, then what the third pass takes away. A research that waits for a good
  * stops all the others, so its wait goes away with the good (ages 3 and 5); at age 6 it is the chain radio, battery, antenna that
  * is moved. Rounds 15 and 16 read, no game played. Writes agent-tools/mayor/balance/donnees/recalage.json, read by report3.ts.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/recalibrate.ts
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/archive/equilibre/recalibrate.ts
  */
-import { ICI, RACINE } from "./lib/rules.ts";
-import { ecrire, lignes, moyenne } from "./lib/towns.ts";
-import { townFolders } from "../common.ts";
+import { ICI, RACINE } from "../../mayor/balance/lib/rules.ts";
+import { ecrire, lignes, moyenne } from "../../mayor/balance/lib/towns.ts";
+import { townFolders } from "../../mayor/common.ts";
 
 const RUNS = `${RACINE}agent-tools/mayor/games/runs/`, FAUSSEES = ["vallee1", "mer1", "montagne1", "montagne3", "iles2"];
 type Etape = { sort: string; id: string; age: number; t: number };

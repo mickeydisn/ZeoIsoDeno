@@ -66,6 +66,8 @@ export interface ShellHost {
   raiseBridges?(on: boolean): void;
   /** Camera on a tile. */
   look?(x: number, y: number): void;
+  /** Is the mayor on a long way? Where to, when it has a name. */
+  mayorGoes?(): boolean | string;
   options?(): void;
 }
 

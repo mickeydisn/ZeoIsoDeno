@@ -44,6 +44,8 @@ export interface Works {
 export interface MemoryNote {
   marks: Record<string, number>;
   failed?: Record<string, string>;
+  /** What found no place, how many times in a row and when last. */
+  misses?: Record<string, { n: number; at: number }>;
   waits: Record<string, { from: number; seen: number }>;
   savings: Record<string, Saving>;
   line?: Works;
@@ -71,6 +73,7 @@ export class Memory {
   /** What was done for each thing that lacked. */
   tries: Record<string, Try[]> = {};
   readonly failed = new Failures();
+  readonly misses = new Map<string, { n: number; at: number }>();
 
   /** `ground`: what a refused place depends on; `stock`: what a wish left for its price depends on; `held`: is that price all in the city? */
   constructor(private now: () => number, readonly ground: () => string = () => "", private stock: (item: string) => string = () => "", private held: (cost: Stack[]) => boolean = () => false) {}
@@ -87,11 +90,25 @@ export class Memory {
   // ---------- what failed: no place, or saved for in vain ----------
 
   private name = (act: Named) => `place ${id(act)} ${act.item ?? ""}`;
-  noPlace = (act: Named): void => this.failed.put(this.name(act), this.ground());
+  noPlace = (act: Named): void => {
+    const key = this.name(act);
+    this.failed.put(key, this.ground());
+    this.misses.set(key, { n: (this.misses.get(key)?.n ?? 0) + 1, at: this.now() });
+  };
   /** It was done: forget the refusal. */
-  placed = (act: Named): void => this.failed.drop(this.name(act));
-  /** Was no place found for it, on the ground as it still is? */
-  missed = (act: Named): boolean => this.failed.holds(this.name(act), this.ground());
+  placed = (act: Named): void => {
+    this.failed.drop(this.name(act));
+    this.misses.delete(this.name(act));
+  };
+  /**
+   * Was no place found for it, on the ground as it still is, or too short a while ago? Each failure in a row doubles
+   * the wait, whatever has changed meanwhile: the same thing is not tried over and over.
+   */
+  missed = (act: Named): boolean => {
+    const key = this.name(act), miss = this.misses.get(key);
+    return this.failed.holds(key, this.ground()) ||
+      (!!miss && miss.n > 1 && this.now() - miss.at < Math.min(HABITS.know.missMost, HABITS.know.missAgain * 2 ** (miss.n - 2)));
+  };
 
   /** This act is left for another answer, until there is more of `item` or more who make it. */
   leave = (what: string, item = ""): void => {
@@ -133,6 +150,7 @@ export class Memory {
     return {
       marks: young(this.marks, (x) => x),
       failed: this.failed.list,
+      misses: Object.fromEntries(this.misses),
       waits: young(this.waits, (x) => x.seen),
       savings: Object.fromEntries(this.savings),
       ...(this.line ? { line: this.line } : {}),
@@ -142,6 +160,8 @@ export class Memory {
   set note(n: MemoryNote) {
     this.marks = new Map(Object.entries(n.marks));
     this.failed.list = n.failed ?? {};
+    this.misses.clear();
+    for (const [k, v] of Object.entries(n.misses ?? {})) this.misses.set(k, v);
     this.waits = new Map(Object.entries(n.waits));
     this.line = n.line;
     this.left = n.left ?? [];

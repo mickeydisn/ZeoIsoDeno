@@ -11,18 +11,18 @@ import type { GameState, Placed, Rules } from "../types.ts";
 /** `order`: the block to order now; `study`: the research one of the blocks on the way waits for. */
 export type Step = { order: string } | { study: string };
 
-/** The next block on the way to `id`: itself, a court when there is no place, what it asks for, the key of a second branch. Null: not in this quarter as it is. */
-export function toward(g: GrowsDef, room: GrowRoom, id: string, seen = new Set<string>()): Step | null {
+/** `shut`: courts that found no ground lately, another is taken. The next block on the way to `id`: itself, a court when there is no place, what it asks for, the key of a second branch. Null: not in this quarter as it is. */
+export function toward(g: GrowsDef, room: GrowRoom, id: string, seen = new Set<string>(), shut?: (court: string) => boolean): Step | null {
   const state = room.kinds.find((k) => k.id === id), kind = g.kinds.find((k) => k.id === id);
   if (!state || !kind || seen.has(id)) return null;
   seen.add(id);
   if (state.can) return { order: id };
   if (state.why === "locked") return { study: kind.unlock! };
   const through = (test: (k: GrowKind) => boolean): Step | null => {
-    const steps = g.kinds.filter(test).map((k) => toward(g, room, k.id, seen)).filter((x) => !!x);
+    const steps = g.kinds.filter(test).map((k) => toward(g, room, k.id, seen, shut)).filter((x) => !!x);
     return steps.find((x) => "order" in x) ?? steps[0] ?? null;
   };
-  if (state.why === "places") return through((k) => k.role === "court");
+  if (state.why === "places") return through((k) => k.role === "court" && !shut?.(k.id)) ?? through((k) => k.role === "court");
   if (state.why === "asks") return through((k) => !!kind.asks?.includes(k.id));
   if (state.why === "branch_key") return through((k) => k.opens === "branch");
   return null;

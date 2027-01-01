@@ -5,6 +5,7 @@
 import type { Stack } from "../../types.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { HABITS } from "../know/habits.ts";
+import { stageWaits } from "../know/stage.ts";
 
 
 export class Purse {
@@ -16,6 +17,8 @@ export class Purse {
   /** `reserve`: kept for a line of trains (know/reserve.ts). */
   constructor(private k: Knowledge, private reserve: Stack[] = []) {
     this.owed = k.p.quarters.owed();
+    // the stage of the great work is an order in hand too: it is paid only once all of it lies there together
+    this.owe(stageWaits(k));
   }
 
   /** This much is spent, or promised. */

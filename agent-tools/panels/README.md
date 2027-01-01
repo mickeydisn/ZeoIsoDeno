@@ -2,11 +2,13 @@
 
 `deno run -A --no-lock --no-check --config deno.json agent-tools/panels/run.ts` builds `../notebook/panels/index.html`.
 How to use it and add a panel: [../skills/check-panels.md](../skills/check-panels.md).
+`apps/demo-dungeon` is refused here: its games have their own audit, [../dungeon/audit/](../dungeon/audit/README.md).
 
 | File | Does |
 |---|---|
 | `run.ts` | the command and its options |
 | `catalog/`, `catalog.ts` | the panels, written by hand, and their reader |
+| `look.js`, `take.ts` | what is seen and photographed of one panel, also used by the dungeon audit |
 | `code.ts`, `alerts.ts` | files, lines, imports, kit, tests; alerts read in the code |
 | `shoot.ts`, `inpage.js`, `saves.ts` | pictures and checks in a headless browser, from kept games |
 | `report.ts`, `page.css`, `page.js` | the page |

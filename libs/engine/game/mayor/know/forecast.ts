@@ -91,7 +91,7 @@ function askedBy(brain: Knowledge, goals: ObjectiveDef[]): Map<string, { goal: s
 const gives = (p: Knowledge["p"], q: Placed, item: string): boolean => outs(p.def(q.build), item) > 0 || tableBuilds(p.rules, q).some((b) => outs(b, item) > 0);
 
 /** Those who make `item`, in the city or at its mines; a table counts only when nothing else makes it. */
-export function makersOf({ p }: Knowledge, item: string): Placed[] {
+export function makersOf({ p }: Pick<Knowledge, "p">, item: string): Placed[] {
   const all = p.s.placed.filter((q) => (!p.land.isOutpost(q) || (!!p.def(q.build).extractor && !!q.part)) && gives(p, q, item)), own = all.filter((q) => !p.def(q.build).tableOf);
   return own.length ? own : all;
 }
@@ -200,7 +200,7 @@ function nextAge({ p, bill }: Knowledge): Lot[] {
 }
 
 /** How many of the things still to make wait, through a research, the price of a workshop or an input, for each one that is not there. */
-function holding({ p }: Knowledge, links: Link[]): Map<string, number> {
+function holding({ p, bill }: Knowledge, links: Link[]): Map<string, number> {
   const by = new Map(links.map((l) => [l.item, l])), makers = new Map<string, Maker | null>(), out = new Map<string, number>();
   const lacks = (cost: { id: string; n: number }[]) => cost.filter((c) => p.have(c.id) < c.n).map((c) => c.id);
   const waits = (l: Link): string[] => {
@@ -208,13 +208,37 @@ function holding({ p }: Knowledge, links: Link[]): Map<string, number> {
     if (!["research", "nobody_makes", "site"].includes(l.cause)) return [];
     if (!makers.has(l.item)) makers.set(l.item, makerOf(p, l.item));
     const m = makers.get(l.item), gate = l.cause === "research" ? m?.gates.find((u) => (u.needs ?? []).every((n) => p.s.unlocks.includes(n))) : undefined;
-    return gate ? lacks(gate.cost) : !m || l.cause === "research" ? [] : lacks(m.way ? growCost(m.way.grow.grows!, [{ kind: m.way.kind.id, n: 1 }]) : p.cost(m.def));
+    // (and what its workshop will take, when nothing of it was ever brought: the ore before the ingot)
+    return gate ? lacks(gate.cost) : !m || l.cause === "research" ? [] : [...lacks(m.way ? growCost(m.way.grow.grows!, [{ kind: m.way.kind.id, n: 1 }]) : p.cost(m.def)), ...(m.def.workshop?.in ?? []).filter((c) => unborn(c.id)).map((c) => c.id)];
   };
+  /** Nobody gives it yet: what waits for it waits for its whole line. */
+  const unborn = (id: string): boolean => p.have(id) === 0 && ["research", "nobody_makes", "site"].includes(by.get(id)?.cause ?? "");
   for (const l of links) {
     const seen = new Set([l.item]), go = (x: Link | undefined) => {
       for (const id of x ? waits(x) : []) if (!seen.has(id)) seen.add(id), out.set(id, (out.get(id) ?? 0) + 1), go(by.get(id));
     };
     go(l);
+  }
+  // the great work of the age waits for all of its line: as much as for a whole age
+  for (const m of bill.monuments) {
+    const seen = new Set<string>(), go = (id: string) => {
+      if (seen.has(id) || !unborn(id)) return;
+      seen.add(id), out.set(id, (out.get(id) ?? 0) + HABITS.worth.key[3]);
+      const l = by.get(id);
+      for (const x of l ? waits(l) : []) go(x);
+    };
+    for (const c of m.stages?.flatMap((x) => x.cost) ?? m.cost) go(c.id);
+  }
+  // the researches of the age that could begin but for it
+  for (const u of bill.unlocks) {
+    if (p.s.unlocks.includes(u.id) || !(u.needs ?? []).every((n) => p.s.unlocks.includes(n))) continue;
+    const seen = new Set<string>(), go = (id: string) => {
+      if (seen.has(id)) return;
+      seen.add(id), out.set(id, (out.get(id) ?? 0) + 1);
+      const l = by.get(id);
+      for (const x of l ? waits(l) : []) if (unborn(x)) go(x);
+    };
+    for (const c of u.cost) if (unborn(c.id)) go(c.id);
   }
   return out;
 }

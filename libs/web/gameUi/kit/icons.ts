@@ -18,6 +18,10 @@ const arrow = (d: string, color = "#fff") => l(INK, d, 9) + l(color, d, 4.6);
 const WOOD = "#b9773f", WOOD_D = "#8d5529", STEEL = "#dfe5ea", STEEL_D = "#9aa6b2", RED = "#e0573f", GREEN = "#69b955", BLUE = "#4fa3d9", GOLD = "#ffc94a", PAPER = "#f6e7c4", PAPER_D = "#dcc393";
 
 const SHAPES = {
+  // ---- the mayor: none, his advice, alone ----
+  mayor_off: p(STEEL_D, "M16 14 Q16 6 24 6 Q32 6 32 14 Q32 22 24 22 Q16 22 16 14 Z") + p(STEEL_D, "M8 43 Q8 25 24 25 Q40 25 40 43 Z") + arrow("M9 9 L39 41", RED),
+  mayor_advice: p(PAPER, "M5 8 L43 8 L43 32 L24 32 L12 43 L13 32 L5 32 Z") + p(GOLD, "M24 12 Q31 12 31 18 Q31 21 28 23 L28 26 L20 26 L20 23 Q17 21 17 18 Q17 12 24 12 Z"),
+  mayor_auto: p(GOLD, "M19 4 L29 4 L30 10 L35 12 L40 8 L46 17 L41 21 L41 27 L46 31 L40 40 L35 36 L30 38 L29 44 L19 44 L18 38 L13 36 L8 40 L2 31 L7 27 L7 21 L2 17 L8 8 L13 12 L18 10 Z") + p(GREEN, "M18 15 L34 24 L18 33 Z"),
   // ---- tabs ----
   terrain: p(GREEN, "M3 36 L14 22 L24 28 L33 14 L45 36 L24 46 Z") + f("#8fd17c", "M14 22 L24 28 L19 33 L9 29 Z M33 14 L38 23 L31 27 L27 23 Z") + l(INK, "M14 22 L24 28 L33 14", 2.6),
   ground_raise: p(GREEN, "M3 34 L24 25 L45 34 L24 44 Z") + arrow("M24 30 L24 7 M15 15 L24 6 L33 15"),

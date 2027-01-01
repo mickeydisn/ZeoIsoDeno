@@ -1,13 +1,13 @@
 /**
  * Writes notebook/archive/balance/rapport-passe2.html (first and second pass, French, for the owner of the game) from the figures the other scripts left in donnees/. No game.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/report.ts
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/archive/equilibre/report.ts
  */
-import { barres, C, M, n0, n1, page, paires, replie, S, signe, table, tuiles } from "./report/blocks.ts";
+import { barres, C, M, n0, n1, page, paires, replie, S, signe, table, tuiles } from "../../mayor/balance/report/blocks.ts";
 import { AGES, BASES, D, fins, nom, premiers } from "./report/data.ts";
 import { echanges } from "./report/outposts.ts";
 import { passe2 } from "./report/pass2.ts";
 import { changements, science } from "./report/rules.ts";
-import { ICI } from "./lib/rules.ts";
+import { ICI } from "../../mayor/balance/lib/rules.ts";
 
 type L = Record<string, number>;
 const lignes: L[] = D.comparer.lignes, som = (k: string) => lignes.reduce((n, l) => n + l[k], 0), min = [som("minutes"), som("minutesApres")];

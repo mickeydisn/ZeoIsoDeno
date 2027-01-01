@@ -1,8 +1,9 @@
 /** Why the village grows or not (arrivals.ts), beds closed by the player, people who move, wait and leave (homes.ts), and taking buildings down (takeDown.ts). */
 import { assert, assertEquals } from "@std/assert";
 import type { Ctx } from "../ctx.ts";
+import { findJob } from "../people/jobs.ts";
 import { firesOf, growthOf } from "../people/arrivals.ts";
-import { evictions, HOMELESS, homesNow, lodgedAt } from "../people/homes.ts";
+import { evictions, HOMELESS, homesNow, lodgedAt, swapHomes } from "../people/homes.ts";
 import { welcome } from "../people/newcomers.ts";
 import { parse, serialize } from "../saves/save.ts";
 import { dismantleWhy } from "../sites/takeDown.ts";
@@ -143,4 +144,24 @@ Deno.test("a finished stage brings people into the free beds only: the others ne
   assertEquals(s.citizens.length, full);
   s.citizens.splice(0, 1);
   assertEquals(pass(s, 1).citizens.length, full - 1);
+});
+
+Deno.test("homes: two people exchange their beds when it brings them near their work", () => {
+  const at = (id: number, x: number): Placed => ({ id, build: "hut", x, y: 0, r: 0, cells: [{ x, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
+  const who = (id: number, home: number, job: number | null) => ({ id, name: "a", home, job, depot: null, phase: "idle" as const, x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null });
+  const s = { ...camp().s, placed: [at(1, 0), at(2, 500), at(3, 0), at(4, 500)], citizens: [who(10, 1, 4), who(11, 2, 3)] };
+  s.needs = { food: 1, sleep: 0, warmth: 1, far: [10, 11], at: 0 };
+  const c: Ctx = { s, rules: R, events: [] };
+  assert(swapHomes(c));
+  assertEquals(s.citizens.map((z) => z.home), [2, 1]);
+  assert(!swapHomes(c), "nobody gains from another exchange");
+});
+
+Deno.test("jobs: a post goes to the one who sleeps nearest to it, not to who asks first", () => {
+  const h = camp(), s = structuredClone(h.s);
+  const who = (id: number, home: number) => ({ id, name: "a", home, job: null, depot: null, phase: "idle" as const, x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null });
+  s.citizens = [who(10, h.id.hut3), who(11, h.id.hut1)]; // hut3 is 4 tiles further west than hut1
+  const c: Ctx = { s, rules: R, events: [] };
+  findJob(c, s.citizens[0]);
+  assertEquals(s.citizens.map((z) => z.job), [null, h.id.cordier]);
 });

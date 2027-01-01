@@ -7,25 +7,15 @@ import { startServer } from "../shared/server.ts";
 import { openGame, type Player, wait } from "../shared/player.ts";
 import { HERE, OUT, type Panel, ROOT } from "./catalog.ts";
 import { keptGame } from "./saves.ts";
+import { photograph, type Picture, type Result } from "./take.ts";
 
-export interface Picture {
-  file: string;
-  tab: string;
-  label: string;
-}
-export interface Result {
-  pictures: Picture[];
-  /** Why it did not open. */
-  failed?: string;
-  errors: string[];
-  cut: string[];
-}
+export type { Picture, Result };
 export interface Survey {
   [build: string]: { frame: string; tabs: string[] }[];
 }
 
 const ORDER = ["title", "title2", "a7", "a7-loupe", "a7-tel", "a7-maire", "a7-fin", "a5", "create"];
-const INPAGE = await Deno.readTextFile(`${HERE}inpage.js`);
+const INPAGE = await Deno.readTextFile(`${HERE}look.js`) + await Deno.readTextFile(`${HERE}inpage.js`);
 
 async function play(p: Player, step: string): Promise<void> {
   const w = step.match(/^A\.wait\((\d+)\)$/);
@@ -88,21 +78,7 @@ async function one(p: Player, panel: Panel, fresh: () => Promise<void>): Promise
     else await p.ask("A.reset()"), await wait(300);
     for (const step of shot.do) await play(p, step);
     await wait(500);
-    const take = async (tab: string, label: string) => {
-      const clip = await p.ask(`A.box(${JSON.stringify(shot.sel)})`);
-      if (!clip || clip.width < 2 || clip.height < 2) throw new Error(`rien de visible pour ${shot.sel}`);
-      const file = `${panel.id}${tab && "-" + tab.replace(/\W/g, "")}.png`;
-      await p.page.screenshot({ path: `${OUT}img/${file}`, clip, captureBeyondViewport: false });
-      result.pictures.push({ file, tab, label });
-      result.cut.push(...(await p.ask(`A.check(${JSON.stringify(shot.sel)})`) as string[]).map((c) => (label ? `${label} : ${c}` : c)));
-    };
-    const tabs: { i: number; id: string; label: string }[] = shot.tabs ? await p.ask(`A.tabs(${JSON.stringify(shot.tabs)})`) : [];
-    if (!tabs.length) await take("", "");
-    for (const t of tabs) {
-      await p.ask(`A.pick(${JSON.stringify(shot.tabs)}, ${t.i})`);
-      await wait(400);
-      await take(t.id, t.label);
-    }
+    await photograph(p, { id: panel.id, sel: shot.sel, tabs: shot.tabs }, `${OUT}img/`, result);
   } catch (e) {
     result.failed = String((e as Error).message ?? e).split("\n")[0].replace(/^Error: /, "");
   }

@@ -39,7 +39,7 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
 
 ## État
 Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (`../../notebook/archive/rounds/tournee-16.html`).
-Troisième passe : appliquée le 2026-12-31, jamais jouée. Ne plus lancer `propose.ts` : il pèserait une deuxième fois des prix déjà pesés.
+Troisième passe : appliquée le 2026-12-31, jouée dans la tournée 17 (`../../archive/maire/tournee-17.md`) ; âges 3 et 6 encore trop longs. Ne plus lancer `propose.ts` : il pèserait une deuxième fois des prix déjà pesés.
 
 ## Ce que la tournée 16 a corrigé et appris
 - Deux cercles que `control.ts` ne voyait pas (il ne lit ni `asks`, ni la première pièce `first` d'un quartier) : batterie dans les blocs

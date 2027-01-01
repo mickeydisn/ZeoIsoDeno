@@ -15,6 +15,7 @@ import { putDown, release } from "./leaving.ts";
 import { centerOf } from "../roads/graph.ts";
 import { beltDrains } from "../machines/belts.ts";
 import { seedComing } from "../day/nourriture.ts";
+import { homeSpan } from "./needs.ts";
 import { plantInReach } from "../work/harvestPlants.ts";
 import { hasSeed } from "../work/planting.ts";
 import { gradeOf, GRADE_SPEED, suits } from "../research/skills.ts";
@@ -46,7 +47,8 @@ export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
 /** The jobs of the camp: posts, workshops and relays (the carriers' base). */
 const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school", "trade", "nursery"];
 
-export const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? "") || !!buildOf(c.rules, p.build)?.shop));
+export const jobPosts = (s: GameState, rules: Rules): Placed[] => s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(rules, p.build)?.role ?? "") || !!buildOf(rules, p.build)?.shop));
+export const jobsOf = (c: Ctx) => jobPosts(c.s, c.rules);
 
 /** Is there a place left at this building? As many people as wanted (see `conf.crew`): one, a relay all its places. */
 function isOpen(c: Ctx, p: Placed): boolean {
@@ -119,7 +121,7 @@ export function findJob(c: Ctx, cit: Citizen) {
       reason = can.why;
       continue;
     }
-    // somebody else without work suits this place better (their home, their grade): it is theirs, and `cit` goes on looking
+    // somebody else without work sleeps nearer or suits it better: it is theirs, and `cit` goes on looking
     const other = betterThan(c, cit, post);
     if (!other) return takeJob(c, cit, post, can.depot);
     takeJob(c, other.cit, post, other.depot);
@@ -128,13 +130,24 @@ export function findJob(c: Ctx, cit: Citizen) {
   cit.why = reason;
 }
 
-/** The one who waits for a job and suits `post` best, when that is better than `cit`; the nearest of them. */
+/**
+ * Who `post` should go to, smallest first: those who sleep near enough to it (see `farFromWork`), then the best
+ * suited (their home, their grade), then the shortest way from home.
+ */
+function rank(c: Ctx, z: Citizen, post: Placed): [number, number, number] {
+  const span = homeSpan(c, z.home, post.id);
+  return [Number(span > (c.rules.settings.sleepReach ?? 40)), -suits(c.rules, z, post), span];
+}
+const byRank = (a: number[], b: number[]) => a[0] - b[0] || (Math.abs(a[1] - b[1]) > 1e-6 ? a[1] - b[1] : 0) || a[2] - b[2];
+
+/** The one who waits for a job and comes before `cit` for `post` (see `rank`). */
 function betterThan(c: Ctx, cit: Citizen, post: Placed): { cit: Citizen; depot: Placed | null } | null {
-  const least = suits(c.rules, cit, post) + 1e-6;
-  const near = (z: Citizen) => Math.hypot(z.x - post.x, z.y - post.y);
-  const list = c.s.citizens.filter((z) => z !== cit && z.job === null && (z.phase === "idle" || z.phase === "home") && !z.carry?.n && suits(c.rules, z, post) > least)
-    .sort((a, b) => suits(c.rules, b, post) - suits(c.rules, a, post) || near(a) - near(b));
-  for (const z of list) {
+  const mine = rank(c, cit, post);
+  const list = c.s.citizens.filter((z) => z !== cit && z.job === null && (z.phase === "idle" || z.phase === "home") && !z.carry?.n)
+    .map((z) => ({ z, at: rank(c, z, post) }))
+    .filter(({ at }) => byRank(at, mine) < 0)
+    .sort((a, b) => byRank(a.at, b.at));
+  for (const { z } of list) {
     const can = cannotTake(c, z, post);
     if (!("why" in can)) return { cit: z, depot: can.depot };
   }
@@ -158,24 +171,23 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
 }
 
 /**
- * The player asked for more people at `post`: the free citizens that a path links to it come at once, those of a home
- * of its age first, then the best grade, then the nearest. When there is none, the next one that is freed takes the place (see `findJob`).
+ * The player asked for more people at `post`: the free citizens that a path links to it come at once, in the order of
+ * `rank`. When there is none, the next one that is freed takes the place (see `findJob`).
  */
 export function callCrew(c: Ctx, post: Placed) {
   const def = buildOf(c.rules, post.build);
   if (!def || !post.built || isOff(post)) return;
   while (isOpen(c, post)) {
     let best: { cit: Citizen; depot: Placed | null } | null = null;
-    let bestLen = Infinity, bestFit = -1;
+    let bestAt: number[] | null = null;
     for (const cit of c.s.citizens) {
       if (cit.job !== null || cit.phase === "arriving" || cit.phase === "toSite" || cit.phase === "build") continue;
       const can = cannotTake(c, cit, post);
       if ("why" in can) continue;
-      const d = Math.hypot(cit.x - post.x, cit.y - post.y), fit = suits(c.rules, cit, post);
-      if (fit > bestFit || (fit === bestFit && d < bestLen)) {
+      const at = rank(c, cit, post);
+      if (!bestAt || byRank(at, bestAt) < 0) {
         best = { cit, depot: can.depot };
-        bestLen = d;
-        bestFit = fit;
+        bestAt = at;
       }
     }
     if (!best) return;

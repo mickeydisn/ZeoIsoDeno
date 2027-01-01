@@ -8,13 +8,13 @@ import { bridgeLimit } from "../../../research/effects.ts";
 import { bridgeCost } from "../../../roads/paths.ts";
 import type { BuildDef, Placed, Point } from "../../../types.ts";
 import { growsOf, merged, newGrow, unitsOf } from "../../../growing/lookup.ts";
-import { digsOre, TRIALS, ANSWERS } from "../landConfig.ts";
+import { digsOre, STALE, TRIALS, ANSWERS } from "../landConfig.ts";
 import { growRoom } from "../../../growing/room.ts";
 import { askOf, firstAsk, startAsk } from "../../../growing/land.ts";
 
 export class Trial extends Far {
   /** `most`: the refused place where the quarter grew the largest, in units. */
-  protected search: { failed: number; answers: number; best?: Point; most?: Point & { units: number } } = { failed: 0, answers: 0 };
+  protected search: { failed: number; answers: number; best?: Point; most?: Point & { units: number }; stale?: number } = { failed: 0, answers: 0 };
 
   protected limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
 
@@ -35,10 +35,13 @@ export class Trial extends Far {
       this.grew = 0;
       if (!this.spent()) this.tried.of.set(k, got = this.grownThere(def, t) || this.grew);
       if (got !== true) this.search.failed++;
+      if (got !== undefined) this.search.stale = got !== true && got <= (this.search.most?.units ?? 0) ? (this.search.stale ?? 0) + 1 : 0;
     }
     if (got === true) return true;
     this.search.best ??= { x: t.x, y: t.y };
     if ((got ?? 0) > (this.search.most?.units ?? 0)) this.search.most = { x: t.x, y: t.y, units: got! };
+    // (the best so far will do as it is, `growSpot`: more trials would hardly find better)
+    if ((this.search.stale ?? 0) >= STALE && !this.lit && !digsOre(def) && (this.search.most?.units ?? 0) >= def.grows!.sizes![0]) this.search.failed = this.limit.trials;
     return false;
   }
 

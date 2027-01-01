@@ -174,8 +174,21 @@ export function seatOf(s: GameState, rules: Rules, view: WorldView | undefined, 
   return out;
 }
 
-/** Why a quarter of mines may not be founded on these cells: no deposit in reach, or on one. */
+/** Is there a deposit on `t` that `def` does not dig? Nothing else is ever built on one. */
+function onForeignSeam(s: GameState, rules: Rules, view: WorldView, def: BuildDef, t: Point): boolean {
+  if (view.amount?.(t.x, t.y) === undefined || s.harvested[tileKey(t.x, t.y)] === null) return false;
+  const ex = def.extractor;
+  return !ex || !view.near?.(t.x, t.y, 0).some((p) => p.x === t.x && p.y === t.y && postRule(rules, ex, p.sheet, p.label) !== undefined);
+}
+
+/** Why these cells may not take `def`: on a deposit it does not dig; a quarter of mines: no deposit in reach, or on one. */
 export function campRefusal(s: GameState, rules: Rules, view: WorldView | undefined, def: BuildDef, cells: readonly Point[]): { code: string; vars: Record<string, string> } | null {
+  const mine = mineRefusal(s, rules, view, def, cells);
+  if (mine || !view) return mine;
+  return cells.some((t) => onForeignSeam(s, rules, view, def, t)) ? { code: "grow_seam_taken", vars: { name: def.name } } : null;
+}
+
+function mineRefusal(s: GameState, rules: Rules, view: WorldView | undefined, def: BuildDef, cells: readonly Point[]): { code: string; vars: Record<string, string> } | null {
   const g = def.grows, mines = g?.kinds.filter((k) => k.near === "ore") ?? [];
   if (!g || !mines.length || !view?.near || !rules.settings.quarters) return null;
   const seams = seamsAbout(s, view, cells[0], g.reach), own = new Set(cells.map((t) => tileKey(t.x, t.y)));

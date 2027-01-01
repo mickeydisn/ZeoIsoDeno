@@ -226,6 +226,16 @@ export class Posts {
       for (const q of x.far) table.set(q.id, this.post(q, x.useful ? roomOf(p, q) : 0, x, was.get(q.id), review, hold));
     }
 
+    // a carter is wanted while a post of his quarter works for him: with all of them shut, or served by a train, he would wait
+    for (const q of p.s.placed) {
+      if (!q.built || !q.part || !p.def(q.build).carry) continue;
+      const works = p.s.placed.some((o) => {
+        const ex = o.part?.of === q.part!.of && p.def(o.build).extractor;
+        return !!ex && (table.get(o.id)?.crew ?? 0) > 0 && !trains.get(o.part!.of)?.has(ex.item);
+      });
+      table.set(q.id, { crew: works ? 1 : 0, shuts: true, why: "porteurs" });
+    }
+
     const places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
     let seen = 0, given = 0;
     for (const q of relays) {

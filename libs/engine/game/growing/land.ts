@@ -44,7 +44,7 @@ export interface GrowGround {
   under?(x: number, y: number): number;
   /** Ground of a town or a village. */
   kept?(x: number, y: number): boolean;
-  /** A seam: a quarter the mayor placed does not grow on it. */
+  /** A seam: only what digs it is built on it. */
   ore?(x: number, y: number): boolean;
 }
 
@@ -88,12 +88,13 @@ export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefi
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
       if (base.has(k)) continue;
       const why: GrowCause[] = [];
-      // the mayor keeps a tile between his quarters and what stands, but for the way in (cityMayor/day/join.ts), and off the seams
+      // the mayor keeps a tile between his quarters and what stands, but for the way in (cityMayor/day/join.ts)
       const edge = !!p.gift?.site && !own.has(k), beside = (is: (k: string) => boolean) => edge && SIDES.some(([a, b]) => is(tileKey(x + a, y + b)));
       if (taken.has(k) || beside((n) => taken.has(n))) why.push("building");
       if (lane.has(`${dx},${dy}`)) why.push("lane");
       if (s.paths[k] || beside((n) => !!s.paths[n]) || rails.has(k)) why.push("path");
-      if (edge && !digs && land?.ore?.(x, y)) why.push("ore");
+      // never on a deposit, but for a camp of miners (what stands there already stays)
+      if (!digs && !own.has(k) && land?.ore?.(x, y)) why.push("ore");
       if (land?.water(x, y)) why.push("water");
       if (village(x, y) || land?.kept?.(x, y)) why.push("village");
       if (me.has(k)) why.push("player");

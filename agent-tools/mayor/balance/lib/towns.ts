@@ -1,5 +1,5 @@
 /**
- * What the 12 games of round 15 did, age by age: pieces built (cached in agent-tools/mayor/balance/donnees/villes.json), people, minutes, goods made.
+ * What the games of the reference round did, age by age: pieces built (cached in agent-tools/mayor/balance/donnees/villes.json), people, minutes, goods made.
  * The meals are added to the goals here.
  * Imported by the sums of balance/; prints nothing.
  */
@@ -31,8 +31,11 @@ export function ecrire(nom: string, data: unknown): void {
 }
 
 export function villes(): Pieces {
+  // (the cache counts for the round it was made from only)
+  const round = TOURNEE.split("/").at(-2)!;
   try {
-    return JSON.parse(Deno.readTextFileSync(`${DONNEES}villes.json`));
+    const kept = JSON.parse(Deno.readTextFileSync(`${DONNEES}villes.json`));
+    if (kept.round === round) return { pieces: kept.pieces, rang: kept.rang };
   } catch (e) {
     if (!(e instanceof Deno.errors.NotFound)) throw e;
   }
@@ -74,7 +77,7 @@ export function villes(): Pieces {
     data.rang[age] = Object.fromEntries(Object.entries(ranks[age]).filter(([, r]) => r > 0).map(([k, r]) => [k, Math.round(100 * r / sum[age][k]) / 100]));
   }
   data.pieces[7] = data.pieces[6], data.rang[7] = data.rang[6];
-  ecrire("villes.json", data);
+  ecrire("villes.json", { round, ...data });
   return data;
 }
 

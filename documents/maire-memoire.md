@@ -68,6 +68,8 @@ Verdict : gain, perte, mixte, non prouvé.
 | Trajets | pas corrigé : les mines à plus de 120 cases de la réserve (7 min par bloc, 35 pour les plus lents) | le maire ne fait qu'une tournée toutes les 2 à 3 min et la ville manque souvent de bois, pierre ou planche à ce moment ; `beyond` (260 cases) n'y est pour rien, essayé | même partie, à l'identique | à reprendre : priorité ou réserve près des mines |
 | Réflexion | la place trouvée pour un nouveau quartier est gardée et reprise tant qu'elle reste libre (`place/land/search.ts`) | ville d'îles jouée dans le jeu : « Il regarde ce qu'il faut faire » sans fin ; 14 à 22 s de recherche d'emplacement, reprise à chaque plan jeté pour une action refusée | mesuré sur cette sauvegarde avec le code de la page : réflexion la plus longue 38 → 18 s, 5,6 → 10,7 min de jeu dans le même temps, quartier enfin posé | gain ; la première recherche reste longue et un plan est encore jeté en entier à la moindre action refusée |
 | Attente | quand rien ne se fait et qu'un quartier attend une place, le maire revient au campement (`brain.ts`, fin de `decide`) | le maire restait au milieu de la forêt, là où la dernière recherche l'avait laissé | mesuré sur la sauvegarde : revient au campement, 7,1 min de jeu, pas de blocage | gain ; la recherche reste longue la première fois |
+| Lieux | travail et logis vont ensemble, mesurés par les chemins : logis près des postes dont les gens dorment loin, ateliers près des lits libres (`know/lodging.ts`) ; distances entre quartiers par les chemins (01/01/2027) | habitants logés trop loin, porteurs des relais d'abord ; distances à vol d'oiseau, relais non comptés | un essai court (mer, âge 5, 90 min de jeu) : tourne ; à 443 min, 29 loin sur 175 | 3 cartes : 3/3 âge 7, à 748/499/580 min (avant : 543/578/584) ; loin à la fin 38/16/43 % (avant 28/25/35) : pas de gain prouvé, vallée lente dès l'âge 3 ; cause : les logis tirés vers les postes éloignés (sans eux, âge 3 à 110 min au lieu de 150), la ville prend le terrain de l'argile, `grow_mine2` « no place » de 100 à 330 min |
+| Lieux | jamais rien sur un gisement sauf ce qui le récolte (`quarters/room.ts`, `growing/land.ts` ; le terrain des simulations ne disait pas où ils sont) ; ce qui ne trouve pas de place deux fois attend 5 min, doublé à chaque fois, 40 au plus (`know/memory.ts`) | argile recouverte, 46 « no place » de suite | vallée rejouée jusqu'à 240 min : âge 3 à 112 au lieu de 150, aucun « no place » de mine | 3 cartes : 3/3 âge 7 à 567/564/566 min (référence 563/615/530) ; loin à la fin 22/24/45 % (avant logis et gisements : 28/25/35) : blocage réglé, sommeil pas mieux |
 
 ## Essayé et retiré avant ce tableau (29 et 30 décembre 2026)
 
@@ -97,3 +99,22 @@ Attentes de 8 min et plus sur neuf parties : bois 261 min (8 parties sur 9), cri
 127 (8, mêmes durées à la minute près en tournées 8 et 9), pièce de machine 114 (6). Deux tiers des minutes viennent de deux causes :
 commencé trop tard (recherche ou atelier absent quand le but arrive) et atelier debout qui tourne mal. Les corrections ont visé à
 chaque fois le blocage qui avait arrêté une ville, pas ces deux causes.
+
+### Recherche des 10 % (01/01/2027, 3 cartes, une tournée)
+| thème | changement | problème | effet | verdict |
+|---|---|---|---|---|
+| Blocs qui bloquent l'âge | premier atelier d'un métier et bloc de monument servis d'abord ; rien ne lui est refusé (« promis », « pauvre », « prix ») | biens du monument qui arrivent un par un, atelier commandé 20 à 45 min après sa recherche | âge 7 : −54 / −90 / −6 min | gardé |
+| Monument tôt | `wish.workFrom` 4 → 2 | monument voulu trop tard | âge 3 : environ −20 min sur 2 cartes | gardé (inclus ci-dessus) |
+| Charretiers, étape, chaîne | charretier fermé sans poste à servir ; étape comptée comme commande ; toute la chaîne d'un bien que personne ne fait | attentes en chaîne | mesurés ensemble | gardés |
+| Porteurs par priorité (moteur) | priorité 2 nourrie avant de vider les autres | ateliers vides | −70 contre −72 | écarté |
+| Libérer un bien | ne plus annuler le premier atelier d'un métier | soupçon d'annulation | aucun | écarté : c'est le démontage d'un quartier sans place |
+| Ordre de construction | plan de l'âge cherché dans un mini-modèle, donné comme priorités (5 variantes) ou en fondant les quartiers d'avance (2 variantes) | ateliers commandés 14 à 20 min après leur recherche | −1,2 à +0,5 min par ouvrage, sur 9 à 12 tranches de 2 jours | écarté : ce sont les mains et la place qui manquent, pas la priorité |
+
+### Âge 7 jusqu'à la fusée (01/01/2027, 3 villes depuis age7.json)
+| thème | changement | problème | effet | verdict |
+|---|---|---|---|---|
+| Bloc en attente sans fin | `filler` écarte une matière ni en stock ni produite | maquettes en plastique posées avant tout plastique | plus d'arrêt | gardé |
+| Recherche avant quartier | une recherche non payable laisse fonder un quartier de plus (`priced`) | clé de quartier demandant des puces qui demandaient ce quartier | vallee1 débloquée | gardé |
+| Pièce liée à une autre | sa place est faite dans le quartier de l'autre (`grown`) ; cour sans terrain : une plus petite | quartiers de la fusée fondés à vide | cabine posée | gardé |
+
+Avec les machines d'âge 7 sans courant (demande du propriétaire) : 3 fusées sur 3, âge 7 en 103, 103 et 156 min.

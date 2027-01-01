@@ -15,8 +15,11 @@ import type { Mind } from "./brain.ts";
 import { Mayor, mayorConfig } from "./mayor.ts";
 import type { Sight } from "./see/sight.ts";
 
-/** Game seconds rehearsed for one answer; for an advice, those looked ahead at most, and the real time it may take (ms). */
-const AHEAD = 10, FAR = 240, PATIENCE = 8000;
+/** Game seconds rehearsed for one answer, and those looked ahead at most. Every budget is in game time, never in computing
+ * time: the same town gives the same answer on any machine (he thinks in a thread of his own). */
+const AHEAD = 10, FAR = 240;
+/** Tasks looked ahead for the log of the panel, and the game seconds between two looks of a mayor who works alone. */
+const COMING = 4, AGAIN = 30;
 
 /** What his own hands do: all he does beside the one thing he is asked for. */
 const GESTURES: ReadonlySet<Action["type"]> = new Set(["move", "harvest", "craft", "cancel", "take", "deposit", "siteBring", "riseBring", "work", "equip", "stock"]);
@@ -42,6 +45,8 @@ export interface Thought {
   lack: string;
   /** What he advises; null: nothing for now. */
   advice?: Asked | null;
+  /** The tasks he sees coming, when they were looked for. */
+  next?: Asked[];
 }
 
 class Rehearsal extends CopyHands {
@@ -54,11 +59,13 @@ class Rehearsal extends CopyHands {
   /** Another task came after it. */
   second = false;
   small = new Map<string, Asked>();
+  /** Every task come to, the gestures by hand left out: what is ahead of him. */
+  coming: Asked[] = [];
   private from = 0;
 
   begin(): void {
     this.log = [], this.now = 0, this.from = 0, this.first = undefined, this.firstBy = [], this.second = false;
-    this.small.clear();
+    this.small.clear(), this.coming = [];
   }
 
   protected override sent(action: Action, events: GameEvent[], before: GameState): void {
@@ -78,6 +85,8 @@ class Rehearsal extends CopyHands {
       else this.small.set(key, task);
       return;
     }
+    const last = this.coming.at(-1);
+    if (!last || !(sameTask(last, task) || PIECES.has(task.do) && task.do === last.do && task.item === last.item)) this.coming.push(task);
     if (!this.first) this.first = task, this.firstBy = [action];
     else if (!this.second && PIECES.has(task.do) && task.do === this.first.do && task.item === this.first.item) {
       const all = [...new Set([...this.first.tiles ?? [], ...task.tiles ?? []])];
@@ -113,6 +122,8 @@ export class Thinker {
   private known?: Set<string>;
   /** What he last advised, and the actions that do it. */
   private advised?: { task: Asked; actions: Action[] };
+  /** Game time of the last look ahead. */
+  private looked = -Infinity;
 
   /** `world`: asked for each pair of hands; `look`: the view of the game for a state. */
   constructor(private rules: Rules, private id: string, private world: (s: GameState) => Sight, private look: (s: GameState) => Sight["view"], private grow: CopyHands["answer"]) {}
@@ -131,6 +142,8 @@ export class Thinker {
     if (m.mode === "advice" && !m.doing && !m.orders.length) return this.advise(s, view);
     const at = seenBy(this.once(s, view, todo));
     if (!this.hands) [this.hands, this.mayor] = this.make(at, view, m.mind);
+    // alone, what comes after is looked for now and then, for the panel (a rehearsal of its own)
+    const next = m.mode === "auto" && !m.orders.length && (s.time - this.looked >= AGAIN || s.time < this.looked) ? this.foresee(at, view) : undefined;
     const p = this.hands, mayor = this.mayor!, wanted = m.doing ? m.task : undefined, ordered = !m.doing && m.orders.length > 0;
     p.world.view = view;
     p.s = at;
@@ -147,7 +160,19 @@ export class Thinker {
     this.live(p, () => p.now >= AHEAD && !afoot() || p.now >= FAR || over());
     const steps = p.told();
     // asked for one thing, he changes nothing else in the town
-    return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack };
+    return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack, ...(next ? { next } : {}) };
+  }
+
+  private foresee(s: GameState, view: Sight["view"]): Asked[] {
+    const { life, left, lack } = this, { self: _, ...mayor } = s.mayor!;
+    this.looked = s.time;
+    const [p, mind] = this.make({ ...s, mayor }, view, mayor.mind && structuredClone(mayor.mind));
+    p.pos = { ...s.player ?? p.pos };
+    this.life = this.living(p, mind), this.left = 0;
+    p.begin();
+    this.live(p, () => p.coming.length >= COMING || p.now >= FAR * 2);
+    this.life = life, this.left = left, this.lack = lack;
+    return p.coming.slice(0, COMING);
   }
 
   private once(s: GameState, view: Sight["view"], todo: readonly Timed[]): GameState {
@@ -175,7 +200,7 @@ export class Thinker {
 
   /** What he would do next, rehearsed with hands of the moment: neither the town nor what he knows is changed by it. */
   private advise(s: GameState, view: Sight["view"]): Thought {
-    const { self, ...mayor } = s.mayor!, own = { ...s, mayor }, from = performance.now();
+    const { self, ...mayor } = s.mayor!, own = { ...s, mayor };
     const [p, mind] = this.make(own, view, mayor.mind && structuredClone(mayor.mind));
     p.pos = { ...s.player ?? self?.at ?? p.pos };
     this.life = this.living(p, mind), this.left = 0;
@@ -183,13 +208,15 @@ export class Thinker {
     // the land is explored first, a piece each second: that is no advice, and is kept
     this.live(p, () => !!p.s.atlas);
     const start = p.now;
-    this.live(p, () => !!p.first || p.now - start >= FAR || performance.now() - from > PATIENCE);
+    this.live(p, () => !!p.first || p.now - start >= FAR);
     const steps = p.log.filter((x) => x.action.type === "atlas").slice(0, 1).map((x) => ({ after: 0, action: x.action }));
     const found = p.now;
-    if (p.first && PIECES.has(p.first.do)) this.live(p, () => p.second || p.now - found >= MORE || performance.now() - from > PATIENCE / 2);
+    if (p.first && PIECES.has(p.first.do)) this.live(p, () => p.second || p.now - found >= MORE);
+    const at = p.now;
+    this.live(p, () => p.coming.length >= COMING || p.now - at >= FAR);
     this.life = undefined;
     this.advised = p.first && { task: p.first, actions: p.firstBy };
-    return { steps, span: 0, lack: this.lack, advice: p.first ?? p.byHand ?? null };
+    return { steps, span: 0, lack: this.lack, advice: p.first ?? p.byHand ?? null, next: p.coming.slice(0, COMING) };
   }
 
   private make(s: GameState, view: Sight["view"], mind?: Mind): [Rehearsal, Mayor] {

@@ -51,3 +51,9 @@ How the picture is built, traps of big towns, looks wanted: [rendering](../memor
 
 ## Hand back
 Before and after figures with the case, the save and the command.
+
+## The report page
+Write the words and the before/after tables in a `.md` (French), then
+`deno run -A --no-lock --no-check --config deno.json agent-tools/display/speedReport.ts <notes.md> [--lag=<folder of lag.ts>]`
+writes `speed/fluidite.html` and renews the index. Your `.md` is the violet frame; the figures of a run go through `--lag`.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

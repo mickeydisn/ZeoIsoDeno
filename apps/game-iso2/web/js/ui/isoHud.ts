@@ -30,7 +30,6 @@ import { DayWindow } from "./hud/dayView.ts";
 import { PeopleCard } from "./hud/peopleCard.ts";
 import { StockCard } from "./hud/stockCard.ts";
 import { AimCard, Messages } from "./hud/messages.ts";
-import { portrait } from "./town/mayorPictures.ts";
 import { type ColumnSources, LeftColumn } from "./hud/leftColumn.ts";
 import { icon, type IconName, picture } from "../../../../../libs/web/gameUi/kit/icons.ts";
 import { button } from "../../../../../libs/web/gameUi/kit/pieces.ts";
@@ -110,7 +109,7 @@ export class IsoHud extends HudActions implements HudFace {
     ({ bag: this.bag, building: this.building, grow: this.grow, choices: this.choices, trains: this.trains, outpost: this.outpost, town: this.town } = makeDialogs(this, this.pinned));
     this.day.asks = { explain: (d) => this.dayWindow.toggle(d), need: () => this.openTown("habitants") };
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
-    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu"), give: (give) => void on.act({ type: "city", give }), mayor: { act: (a) => on.act(a), look: (x, y) => this.shell?.look?.(x, y), portrait } });
+    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu"), give: (give) => void on.act({ type: "city", give }), mayor: { act: (a) => on.act(a), look: (x, y) => this.shell?.look?.(x, y), goes: () => this.shell?.mayorGoes?.() ?? false } });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip };
     this.frames.changed = (id, open) => this.nav.shown(id, open);

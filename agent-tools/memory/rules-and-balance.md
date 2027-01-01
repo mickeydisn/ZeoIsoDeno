@@ -25,10 +25,11 @@
 - Balance prices of the monorail are not tuned (see `trains.md`).
 - Ask before anything that needs new owner choices: neighbours, trials, threats.
 
-## State (2026-12-30)
+## State (2027-01-01)
 - Priorities (12-28): transport between towns very low, end game low; drawings and quarter/monument windows high.
-- Balance of the seven ages is not proven by a full run; age 6 and 7 objective
-  targets fail; recipe changes of 12-29 (iron, copper, cut stone, glass, boiler) not run in a full game.
+- Third pass of the balance: in the game, played in round 17 (6 towns of 6 at age 7). Ages 3 and 6 still too long: 123 min for 105
+  planned, 141 for 112. Exchanges are used, never by train. Age 7 itself is not measured. Objective targets of ages 6 and 7
+  failed on 12-30, not checked since.
 - Mountain land lacks iron.
 - Neighbours and trials wait for the owner.
 - Round 7 (12-30): whole workshops served a single monument (crate, pulley): give them a common use; all

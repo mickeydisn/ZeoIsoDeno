@@ -18,9 +18,11 @@ For the owner, the same guide as a page: `agent-tools/index.html` (skills, keywo
 | the mayor, a round of games | `agent-tools/skills/update-mayor.md` |
 | rules, prices, balance | `agent-tools/skills/check-balance.md` |
 | panels, menus, windows | `agent-tools/skills/check-panels.md` |
+| audit of the dungeon games (mechanics, loops, effects, panels) | `agent-tools/skills/audit.md` |
 | smoothness, speed | `agent-tools/skills/measure-speed.md` |
 | a picture of a building or place | `agent-tools/skills/make-pictures.md` |
 | any HTML page generated for the owner, the list of reports | activate the skill `notebook` (`agent-tools/notebook/skill.md`) |
+| archive or tidy finished work, or the pictures | activate the skill `archive` (`agent-tools/skills/archive.md`) |
 
 - Use or extend the script that exists; never write a second one for the same thing.
 - A new script goes in the folder of its subject, with a 3-line header (purpose, command, output) and a line in the `README.md` there.

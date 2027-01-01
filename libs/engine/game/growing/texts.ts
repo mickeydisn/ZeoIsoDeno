@@ -13,6 +13,7 @@ export const GROW_TEXTS: Record<string, string> = {
   grow_people: "« {name} » demande {need} habitants : il y en a {have}.",
   grow_no_seam: "{name} : pas de gisement à portée. Fonde-le au bord d'un gisement.",
   grow_on_seam: "{name} : on le fonde au bord du gisement, pas dessus.",
+  grow_seam_taken: "{name} : on ne bâtit pas sur un gisement.",
   keep_monument: "{name} : son monument est commencé, le quartier reste.",
   grow_cut_monument: "Le monument est commencé : on ne l'enlève plus.",
   grow_cut_none: "Il n'y en a pas à enlever.",

@@ -10,7 +10,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Say } from "../types.ts";
 import { AlertsBlock } from "./alertsBlock.ts";
 import { Folds } from "./block.ts";
-import { MayorBlock } from "./mayorBlock.ts";
+import { MayorBlock, MayorLogBlock } from "./mayorBlock.ts";
 import type { MayorAsks } from "../town/mayorTask.ts";
 import { HelpBlock } from "./helpBlock.ts";
 import { OfferBlock } from "./offerBlock.ts";
@@ -27,8 +27,8 @@ export interface ColumnAsks {
   decline(n: number): void;
   /** "Donner" or "Non" to what the town asks. */
   give?(yes: boolean): void;
-  /** The mayor: his orders, the camera, his picture. */
-  mayor: MayorAsks & { portrait(): string | null };
+  /** The mayor: his orders, the camera, his ways. */
+  mayor: MayorAsks;
 }
 
 /** The shared views of the page whose content this column draws. */
@@ -41,23 +41,25 @@ export class LeftColumn {
   private folds = new Folds();
   private todo: TodoBlock;
   private mayor: MayorBlock;
+  private log: MayorLogBlock;
   private offer: OfferBlock;
   private alerts: AlertsBlock;
   private help = new HelpBlock(this.folds);
   readonly perf = new PerfBlock(this.folds);
-  /** "Vue du ciel", under the mayor and his "Suivre": the panels away. */
+  /** "Vue du ciel", at the very top of the column: the panels away. */
   private sky = h("div", { class: "sky ui" }, button({ text: "Vue du ciel", icon: "view", key: keyName("ciel"), wide: true, press: () => emit("zeoiso-sky-view", true) }));
 
   constructor(say: Say, asks: ColumnAsks) {
     this.todo = new TodoBlock(say, this.folds, (yes) => asks.give?.(yes));
-    this.mayor = new MayorBlock(this.folds, asks.mayor, () => asks.mayor.portrait());
+    this.mayor = new MayorBlock(asks.mayor);
+    this.log = new MayorLogBlock(this.folds, asks.mayor);
     this.offer = new OfferBlock((n) => asks.decline(n));
     this.alerts = new AlertsBlock(say, this.folds, (id) => asks.goTo(id), (ids) => asks.send(ids), () => asks.all());
   }
 
   /** The blocks, from the top: each is a box of its own, that no mark over the map may cover. */
   get blocks(): HTMLElement[] {
-    return [this.perf.root, this.todo.root, this.mayor.root, this.sky, this.alerts.root, this.offer.root, this.help.root];
+    return [this.sky, this.perf.root, this.todo.root, this.mayor.root, this.log.root, this.alerts.root, this.offer.root, this.help.root];
   }
 
   /** Where the outing of the moment stands, in "À faire". */
@@ -80,6 +82,7 @@ export class LeftColumn {
   update(s: GameState, rules: Rules): void {
     this.todo.update(s, rules);
     this.mayor.update(s, rules);
+    this.log.update(s, rules);
     this.offer.update(s, rules);
     this.alerts.update(s, rules);
     this.help.update();

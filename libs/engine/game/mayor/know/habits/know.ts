@@ -25,6 +25,9 @@ export const KNOW = {
   foodFill: N,
   /** Blocks and buildings more in the city with which the ground has changed: a refused place is looked for again. */
   groundStep: N,
+  /** Seconds before what found no place twice is tried again; doubled at each failure in a row, up to the most. */
+  missAgain: N,
+  missMost: N,
   /** Seconds before an act is judged by what it did for its wish (a quarter of a day); cases that count for a doubt; how little and how much it is believed (lessons.ts). */
   verdict: N,
   doubt: N,

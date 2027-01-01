@@ -93,8 +93,8 @@ Deno.test("besoins : la faim ralentit, sur expert les habitants partent", () => 
   const s = game();
   s.citizens = [1, 2].map((id) => ({ id: id + 10, name: "a", home: 99, job: null, depot: null, phase: "idle" as const, x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null }));
   s.placed = [{ id: 99, build: "hut", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null }];
-  assertEquals(countNeeds(s, R).food, 0);
   const c = { s, rules: R, events: [] as never[] };
+  assertEquals(countNeeds(c).food, 0);
   stepNeeds(c);
   assertEquals(Math.round(needsFactor(s, R) * 10) / 10, 0.7);
   s.difficulty = "expert";

@@ -28,12 +28,17 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 - No field blocks: nursery workers walk and plant in free tiles over a large zone.
 - Try a quarter in the middle of a square of main paths, 3 paths joined to its first shape.
 
+## Reference games (owner, 2027-01-01)
+- `../mayor/games/runs/essai-3cartes-2027-01-01`: 3 lands, all at age 7 (15 min of compute). Compare new games with it.
+- Rounds 15 to 17 and the frozen towns were removed: `../mayor/balance/` and the panel pictures read the reference.
+
 ## Lessons
 - The mayor must measure as the game does: a pole's reach taken from another point left laboratories dark for an hour.
 - Changing the order of actions alone is not enough (quests first lost researches; reverted).
 
 - City planned ahead (owner's wish, 2027-01-01): tried as a page only, `../mayor/plan/`; not wired into the mayor.
 
-## State (2026-12-31)
-- Round 15: 11 games out of 12 at age 7; the last one solved from its block. Later rounds: see the memory above.
+## State (2027-01-01)
+- Every town of the last rounds reached age 7: 12 of 12 in round 16 (resumed from their block), 6 of 6 in round 17 (one replayed after a fix),
+  3 of 3 in the reference (01/01/2027). No round of 12 new lands since the last changes of the mayor.
 - Open: people leave blocked towns (not studied); trains leave almost empty.

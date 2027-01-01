@@ -21,6 +21,7 @@ import type { Outlook } from "./outlook.ts";
 import { type Bill, billOf } from "./plan.ts";
 import { dist } from "../../common.ts";
 import { patches } from "../see/atlas.ts";
+import { workWithoutHomes } from "./lodging.ts";
 
 /** What the mayor lacked at its last decision, in words, and the thing itself. `hand`: for a piece made by hand. */
 export interface Lack {
@@ -171,10 +172,9 @@ export class Knowledge extends City {
     return posts.every((at) => !this.memory.rests(`store by ${at.id}`, HABITS.every.storeByPost) && depots.filter((d) => dist(d, at) < HABITS.lever.storeNear).reduce((n, d) => n + p.roomOf(item, [d]), 0) < STORE_STACK / 3);
   }
 
-  /** Where the people walk the longest to work: the next homes are rather there. */
-  farthest(): Point | undefined {
-    const need = this.daily.note.needs.find((n) => n.kind === "far");
-    return need && this.p.s.placed.find((q: Placed) => q.id === need.id && !this.p.land.isOutpost(q));
+  /** The quarter of work where the most live too far: the next homes are rather there. */
+  farthest(): Placed | undefined {
+    return workWithoutHomes(this.p);
   }
 
   // ---------- with the game ----------

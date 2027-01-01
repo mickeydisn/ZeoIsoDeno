@@ -13,6 +13,9 @@ export function stageCost(p: Hands, site: Placed): Stack[] | null {
   return stage.cost.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * f)) }));
 }
 
+/** What the stages that wait ask for. */
+export const stageWaits = (k: Knowledge): Stack[] => (k.bill?.monuments ?? []).flatMap((d: BuildDef) => k.p.all(d.id)).flatMap((q) => stageCost(k.p, q) ?? []);
+
 export interface Hold {
   /** The goods that lack for the stage or the sites. */
   on: string[];
@@ -21,7 +24,7 @@ export interface Hold {
 }
 
 export function stageHold(k: Knowledge): Hold {
-  const cost = k.bill.monuments.flatMap((d: BuildDef) => k.p.all(d.id)).flatMap((q) => stageCost(k.p, q) ?? []);
+  const cost = stageWaits(k);
   const short = cost.filter((c) => k.p.have(c.id) < c.n).map((c) => c.id), part = new Set<string>();
   const waited = [...k.p.quarters?.owed() ?? []].filter(([id, n]) => k.p.have(id) < n).map(([id]) => id);
   const go = (item: string) => {
@@ -29,7 +32,8 @@ export function stageHold(k: Knowledge): Hold {
     part.add(item);
     for (const q of makersOf(k, item)) for (const c of k.p.def(q.build).workshop?.in ?? []) go(c.id);
   };
-  if (short.length) cost.forEach((c) => go(c.id));
+  // (what the stage has enough of already takes no more of what it lacks: eight dynamos are there, the next one would eat its wire)
+  short.forEach(go);
   /** Does another standing post give `item` without taking `spared`? */
   const otherWay = (q: Placed, item: string, spared: string) => makersOf(k, item).some((o) => o.id !== q.id && o.built && !k.p.def(o.build).workshop?.in.some((c) => c.id === spared));
   return {

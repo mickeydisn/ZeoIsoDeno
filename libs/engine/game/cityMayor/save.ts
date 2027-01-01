@@ -64,6 +64,7 @@ export function savedMayor(v: unknown): { mayor?: MayorState } {
       ...savedSelf(v.self),
       ...(savedTask(v.task) ? { task: savedTask(v.task) } : {}),
       ...(list(v.told).some(savedTask) ? { told: list(v.told).flatMap((t) => savedTask(t) ?? []) } : {}),
+      ...(list(v.dropped).some(savedTask) ? { dropped: list(v.dropped).flatMap((t) => savedTask(t) ?? []) } : {}),
       ...(point(v.pull) ? { pull: { x: v.pull.x, y: v.pull.y } } : {}),
       ...(point(v.at) ? { at: { x: v.at.x, y: v.at.y } } : {}),
       // without its section, he thinks again

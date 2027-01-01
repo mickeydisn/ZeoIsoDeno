@@ -113,7 +113,7 @@ export function worldOf(rules: Rules, conf: MapConf, half = HALF, patch?: Readon
   };
   return {
     view: {
-      growLand: (s) => ({ water, under: natural, level: level(s) }),
+      growLand: (s) => ({ water, under: natural, level: level(s), ore: (x, y) => ore(x, y) !== undefined }),
       near,
       amount: ore,
       blocked: (cells) => cells.some((c) => water(c.x, c.y)) ? "water_here" : cells.some((c) => { const p = plant(c.x, c.y); return p && inTheWay(p); }) ? "plant_in_way" : null,

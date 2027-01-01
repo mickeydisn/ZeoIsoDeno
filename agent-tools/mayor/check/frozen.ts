@@ -76,7 +76,17 @@ async function ask(name: string, land: string): Promise<Asked> {
 }
 
 const o: Record<string, string | undefined> = Object.fromEntries(Deno.args.map((a) => a.replace(/^--/, "").split(/=(.*)/s).slice(0, 2)));
-const towns: Record<string, Town> = JSON.parse(Deno.readTextFileSync(`${DIR}towns.json`));
+let listed = "{}";
+try {
+  listed = Deno.readTextFileSync(`${DIR}towns.json`);
+} catch (e) {
+  if (!(e instanceof Deno.errors.NotFound)) throw e;
+}
+const towns: Record<string, Town> = JSON.parse(listed);
+if (!Object.keys(towns).length) {
+  console.log("aucune ville gelée : rien à vérifier");
+  Deno.exit();
+}
 if (o.one) {
   console.log(`\n${JSON.stringify(await ask(o.one, towns[o.one].land))}`);
   Deno.exit();

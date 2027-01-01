@@ -116,12 +116,8 @@ async function start(): Promise<void> {
   // before the game: its keys come first
   const watch = new Watch({
     client,
-    game: () => jeu.session && jeu.rules ? { state: jeu.session.state, rules: jeu.rules } : null,
-    act: (a) => void jeu.act(a),
     playing: () => scene.mode === "player" && !jeu.filming,
     hold: () => scene.walk.release(),
-    followed: () => scene.following && !jeu.filming,
-    goes: () => scene.mayorDrive.walk.body.left(performance.now()) > 3 ? scene.mayorDrive.walk.to || true : false,
     // the launch and the title have the camera for themselves
   });
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });

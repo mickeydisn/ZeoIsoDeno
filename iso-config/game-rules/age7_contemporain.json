@@ -145,7 +145,6 @@
         "vein": "vox_ore_oil",
         "fewCode": "few_oil"
       },
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {
@@ -166,7 +165,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {
@@ -187,7 +185,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" },
       "hidden": true
     },
     {
@@ -213,7 +210,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" },
       "hidden": true
     },
     {
@@ -238,7 +234,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {
@@ -259,7 +254,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {
@@ -280,7 +274,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {
@@ -305,7 +298,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 4, "grid": "electric" },
       "hidden": true
     },
     {
@@ -329,7 +321,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "electric" },
       "hidden": true
     },
     {
@@ -350,7 +341,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 4, "grid": "electric" },
       "hidden": true
     },
     {
@@ -386,7 +376,6 @@
       ],
       "porters": 8,
       "robots": true,
-      "power": { "needs": 3, "grid": "electric" },
       "hidden": true
     },
     {

@@ -1,21 +1,28 @@
-/** Watching the mayor: what his card says, and a camera that never loses him. */
+/** Watching the mayor: what his journal says, and a camera that never loses him. */
 import { assert, assertEquals } from "@std/assert";
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
-import type { MayorSays } from "@iso-engine/game/cityMayor/say.ts";
-import { lineOf } from "../web/js/ui/hud/watch.ts";
+import { type MayorSays, mayorSays } from "@iso-engine/game/cityMayor/say.ts";
+import { newGame } from "@iso-engine/game/state.ts";
+import { rules } from "../../../libs/engine/game/tests/cityMayor.ts";
+import { journalOf } from "../web/js/ui/hud/mayorBlock.ts";
 
-const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", goal: false, aim: "", action: "", over: "Le maire", line: "Il regarde.", next: "", doing: false, told: ["Tracer une rue"], orders: [], ...more });
+const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", goal: true, aim: "Recherche le pont", action: "Récolter : 5 bois", over: "Le maire", line: "", next: "", doing: false, told: [], orders: [], log: { next: [], done: [{ text: "Tracer une rue", why: "" }], dropped: [] }, ...more });
+const said = (v: MayorSays, goes: boolean | string = false) => journalOf(v, goes).map((p) => [p.name, p.list.map((t) => t.text)]);
 
-Deno.test("card: his goal is never taken away; what he is at or a long way, and above it the task done", () => {
-  const v = says({ aim: "Recherche le pont", action: "Récolter : 5 bois", told: ["Tracer une rue"] });
-  assertEquals(lineOf(v, "", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont" });
-  assertEquals(lineOf(v, "", "", true), { action: "Se déplace", aim: "Recherche le pont" });
-  assertEquals(lineOf(v, "", "", "Quartier d'habitation (âge 2)").action, "Se déplace vers : Quartier d'habitation (âge 2)");
-  assertEquals(lineOf(v, "street", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont", done: "C'est fait : Tracer une rue" });
-  assertEquals(lineOf(v, "street", "street").done, undefined);
-  const because = says({ action: "Récolter : 5 bois", why: "Un chantier attend." });
-  assertEquals(lineOf(because, "", "").why, "Un chantier attend.", "he says why, at each gesture");
-  assertEquals(lineOf(because, "", "", true).why, undefined);
+Deno.test("journal: goal, what he is at or a long way, what is done; advising, the advice and no gesture", () => {
+  assertEquals(said(says()), [["Objectif", ["Recherche le pont"]], ["En ce moment", ["Récolter : 5 bois"]], ["Fait", ["Tracer une rue"]]]);
+  assertEquals(said(says(), true)[1], ["En ce moment", ["Se déplace"]]);
+  assertEquals(said(says(), "La forge")[1], ["En ce moment", ["Se déplace vers : La forge"]]);
+  assertEquals(said(says({ mode: "advice" }))[1], ["Conseil", ["Il réfléchit…"]]);
+});
+
+Deno.test("journal: no delivery among what he is at, what comes, what is done or given up", () => {
+  assertEquals(said(says({ action: "Apporter à Forge : 5 bois", brings: true })).map(([name]) => name), ["Objectif", "Fait"]);
+  const s = newGame(rules, { seed: 7 }), supply = { do: "supply" as const, item: "wood", n: 5 }, street = { do: "street" as const, n: 1 };
+  s.mayor = { ...s.mayor!, mode: "advice", task: { ...supply, was: 0 }, next: [{ ...supply, n: 3 }, street, { ...supply, item: "stone" }], told: [{ ...street, was: 0 }, { ...supply, was: 0 }], dropped: [{ ...supply, was: 0 }, { ...street, was: 0 }] };
+  const v = mayorSays(s, rules);
+  assertEquals(v.brings, true);
+  for (const list of [v.log.next, v.log.done, v.log.dropped]) assertEquals(list.map((t) => t.text), ["Tracer une rue"]);
 });
 
 Deno.test("camera: gentle to set off, and close to him even in a game eight times faster", () => {

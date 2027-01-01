@@ -3,6 +3,7 @@
  * brackets; "–" for a figure that is not in the journals.
  *
  *   deno run -A --no-check agent-tools/mayor/read/roundTable.ts <round folder> [<last round folder>]
+ * Also imported by roundReport.ts (`roundTable`).
  */
 import { basename, resolve } from "jsr:@std/path";
 import { playRules } from "../../../libs/server/play/playRules.ts";
@@ -27,8 +28,6 @@ interface Line {
 }
 type City = string[];
 
-const [round, last] = Deno.args.map((a) => resolve(a));
-if (!round) throw new Error("roundTable.ts <round folder> [<last round folder>]");
 const rules = await playRules();
 const bases = new Set(rules.builds.flatMap((b) => b.extractor?.item ?? []));
 const NONE = "–", DAY = 24;
@@ -116,13 +115,26 @@ function figures(folder: string, dir: string): City {
 
 const ROWS = ["Âge atteint", "Jours de jeu", "Temps réel", "Arrivée aux âges 2 à 7 (min)", "Habitants", "Bâtiments", "Ressources de base collectées", "Objets fabriqués", "Actions du maire", "Quêtes et recherches", "Trains", "Plus longue attente"];
 
-const now = cities(round), before = last ? cities(last) : [];
-const columns = now.map((c) => {
-  const mine = figures(round, c.dir), old = before.find((b) => b.key === c.key), was = old && figures(last, old.dir);
-  return was ? mine.map((v, i) => `${v} (${was[i]})`) : mine;
-});
-const head = (folder: string) => [basename(folder), text(`${folder}/commit.txt`).slice(0, 9)].filter(Boolean).join(" ");
-const mayors = [...new Set(now.flatMap((c) => read<Line>(`${round}/${c.dir}/suivi.jsonl`).flatMap((l) => l.maire ?? [])))];
-console.log(`${head(round)}${last ? ` (entre parenthèses : ${head(last)})` : ""}, maire : ${mayors.join(", ") || NONE}\n`);
-console.log(`| | ${now.map((c) => c.name).join(" | ")} |\n|---|${now.map(() => "---|").join("")}`);
-ROWS.forEach((r, i) => console.log(`| ${r} | ${columns.map((c) => c[i]).join(" | ")} |`));
+/** The table in Markdown, its heading line first. */
+export function roundTable(round: string, last?: string): string {
+  const now = cities(round), before = last ? cities(last) : [];
+  const columns = now.map((c) => {
+    const mine = figures(round, c.dir), old = before.find((b) => b.key === c.key), was = old && figures(last!, old.dir);
+    return was ? mine.map((v, i) => `${v} (${was[i]})`) : mine;
+  });
+  const head = (folder: string) => [basename(folder), text(`${folder}/commit.txt`).slice(0, 9)].filter(Boolean).join(" ");
+  const mayors = [...new Set(now.flatMap((c) => read<Line>(`${round}/${c.dir}/suivi.jsonl`).flatMap((l) => l.maire ?? [])))];
+  return [
+    `${head(round)}${last ? ` (entre parenthèses : ${head(last)})` : ""}, maire : ${mayors.join(", ") || NONE}`,
+    "",
+    `| | ${now.map((c) => c.name).join(" | ")} |`,
+    `|---|${now.map(() => "---|").join("")}`,
+    ...ROWS.map((r, i) => `| ${r} | ${columns.map((c) => c[i]).join(" | ")} |`),
+  ].join("\n");
+}
+
+if (import.meta.main) {
+  const [round, last] = Deno.args.map((a) => resolve(a));
+  if (!round) throw new Error("roundTable.ts <round folder> [<last round folder>]");
+  console.log(roundTable(round, last));
+}

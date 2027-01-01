@@ -45,5 +45,7 @@ Looks wanted: [drawings](../memory/drawings.md). Boards already shown: `agent-to
 ## Hand back
 One picture path (scratchpad) and what it shows.
 
-## After an HTML page is written
-Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
+## The report page
+Only the decor has one: `deno run -A --no-lock --no-check --config deno.json agent-tools/pictures/walkable-decor/build.ts [--notes=<file.md>]`
+writes `decor/walkable-decor.html` and renews the index. Your words go in the `--notes` file.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

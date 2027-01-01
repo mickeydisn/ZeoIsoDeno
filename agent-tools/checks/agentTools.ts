@@ -4,7 +4,7 @@
  *   deno run --no-lock --allow-read --allow-run=git agent-tools/checks/agentTools.ts      (a second; exit 1 when something is wrong)
  */
 const ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname), HOME = "agent-tools/";
-const LOCAL = /^agent-tools\/(mayor\/games|notebook\/(index\.html|picture-archive|panels|plans))(\/|$)/;
+const LOCAL = /^agent-tools\/(mayor\/games|notebook\/(index\.html|picture-archive|panels|plans|council|dungeons))(\/|$)/;
 /** Notes of the past: their old paths are left as they were written. */
 const PAST = /^(agent-tools\/archive\/|agent-tools\/checks\/(agentTools|moveFiles)\.ts|apps\/home\/\.agent\/|documents\/)/;
 

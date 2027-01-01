@@ -43,12 +43,22 @@ action for it, the mayor uses it. A coder gets: cause with figures, files, rule 
 and 15 minutes; it plays no full game and says what it did not verify.
 
 Checks, in one command, before any commit:
-- `check/frozen.ts` (towns once blocked). Known alarm: `g8-montagne`, `m_lighthouse`; any other stops the commit.
+- `check/frozen.ts` (towns once blocked). The old towns were removed on 01/01/2027: until a town blocks again and is
+  frozen, it says "aucune ville gelée".
 - `T=($(ls libs/engine/game/tests/mayor_*test.ts)); deno test -A --no-check --reporter=dot --parallel $T` (no `--` before `$T`)
 - `deno task check`, `deno task configs:check`
 - tidying only: `check/moments.ts --minutes=6 --out=<folder>` before, `--against=<folder>` after: same orders.
+- speed, once a change touches the simulation or the mayor's think: `perf/timeAll.ts .` on the tree, then the same on a
+  `git archive HEAD` export (never a checkout), one after the other: bench, 15 mayor tests, other engine tests, moments,
+  and 120 game minutes on three lands (`--minutes=`). Compare the wall seconds per game minute. Ten to twelve minutes.
 
 ## 4. Proof
+
+**Never whole games to try a change** (owner, 01/01/2027). In this order, stop as soon as there is no effect:
+`play/slices.ts <folder> <round>... --n=18 --days=2` then `--against=<folder>` (same draw, both codes); an effect: `--n=10 --days=10`;
+a whole round only to confirm what is kept. A change of foresight starts from `age<N>.json` saves (`play/ageWindows.ts`).
+Look at the trials already written down (`games/*/journal.md`, reports) before replaying one.
+
 Resume the stopped town from its block, and from the start of its age (`age6.json`), side by side:
 `play/longGame.ts <land> <new folder> --from=<round>/<town>/fin.json --mayor=builder --blocked=0 --stuck=3 --lastAge=6 --minutes=180`
 Past the block: commit, one per change. A resumed save keeps the mayor's old memory: only a round proves a new game.
@@ -57,11 +67,12 @@ Past the block: commit, one per change. A resumed save keeps the mayor's old mem
 1. Commit first (`commit.txt` records it), and do not edit the mayor while it runs.
 2. `play/drawLands.ts <lands.json>`: 12 new lands, 3 of each sort, not those of the last round.
 3. A round only when the owner asks for it (01/01/2027; else no trial over 5 minutes). In the background, 30 to 50 min: `caffeinate -i deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> agent-tools/mayor/games/runs/tournee-<n>` (else a closed Mac sleeps).
-4. Report in French: n out of 12, the table of `--read`, one line per stopped town (cause, next step). Long table,
+4. `goalRound.ts` writes the report page of the round by itself. Add your words to it:
+   `read/roundReport.ts <round> [<last round>] --notes=<file.md>`. Report in French: n out of 12, the table of `--read`, one line per stopped town (cause, next step). Long table,
    if asked: `read/roundTable.ts <round> [<last round>]`.
 5. Effect and verdict in the memory. A solved town joins the frozen towns with the invariant that would have shown
-   it. Propose older rounds for deletion to the owner (not in Git); rounds 15, 16 and 17 are kept.
-   A report page of a round, if asked, goes in `agent-tools/notebook/rounds/` ([notebook](../notebook/skill.md)).
+   it. Propose older rounds for deletion to the owner (not in Git);
+   `runs/essai-3cartes-2027-01-01` is the reference and is kept.
 
 ## Traps
 - One game more "to be sure" makes a task last an hour. No sweeps of settings.
@@ -69,5 +80,8 @@ Past the block: commit, one per change. A resumed save keeps the mayor's old mem
 - One setting varies by up to 90 minutes by chance: never compare speeds on one game per land.
 - `longGame.ts` reads the code when it starts: a town started before an edit does not test it.
 
-## After an HTML page is written
-Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
+## The report page
+`goalRound.ts` writes `rounds/<round>.html` and renews the index. To add your words:
+`deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/roundReport.ts <round> [<last>] --notes=<file.md>`.
+The plan of a town (`mayor/plan/page.ts`) has its own page, `plans/`.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

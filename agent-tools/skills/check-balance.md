@@ -29,13 +29,14 @@ The tools of the balance proposals (`agent-tools/mayor/balance/`) are listed in 
 ## Traps
 - Never change rules or balance from a drawing or wiring task: report the effect instead
   ([rules-and-balance](../memory/rules-and-balance.md)).
-- New measures: `documents/maire-memoire.md` for the mayor, `agent-tools/mayor/rounds/` for a round, dated.
+- New measures: `documents/maire-memoire.md` for the mayor, the page of the round ([update-mayor](update-mayor.md)) for a round.
   `iso-game/.agent/BALANCE.md` is history (nine ages).
 - Older measures of waits and transports: `agent-tools/archive/maire/structure-decembre-2026.md`.
 
 ## Hand back
 The numbers with the command and date, what drags and why, a proposed change (not applied unless asked).
-A report page for the owner only if asked, in `agent-tools/notebook/balance/rapport.html`, the only one: replace it ([notebook](../notebook/skill.md)).
 
-## After an HTML page is written
-Then update the [notebook](../notebook/skill.md): `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` (index up to date, older page to `archive/`).
+## The report page
+Only if asked: `deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/report3.ts [--notes=<file.md>]`
+writes `balance/rapport.html` and renews the index. Your words go in the `--notes` file.
+Rules of every report (one page, older one archived, the words of the agent in the violet frame): [notebook](../notebook/skill.md).

@@ -7,7 +7,7 @@
  *   deno run -A agent-tools/mayor/play/council.ts <folder> --keep
  *
  * In the folder: jour-N.json (the game at the start of day N: the last 7 days, all of them with --real), barriere.json (the game at the barrier),
- * etapes.jsonl (each research and each day: what was picked, made, carried and used, and what the graph says: robot/ledger.ts), rapport.md, carte.png (cityMap.ts), bilan.json. `--to`: another day where it stops. `--against`: the table of both plays. `--show`: the saves of the
+ * the report page (read/councilReport.ts), etapes.jsonl (each research and each day: what was picked, made, carried and used, and what the graph says: robot/ledger.ts), rapport.md, carte.png (cityMap.ts), bilan.json. `--to`: another day where it stops. `--against`: the table of both plays. `--show`: the saves of the
  * player follow the game (robot/councilSaves.ts). `--keep`: no play, the barrier of this folder is the one kept, shown to the player.
  * `--site`: the name of the place in those saves, for several games at once. `--last`: another age that ends the game.
  * `--half`: how far the land is known, when nothing is found near the start.
@@ -26,6 +26,7 @@ import { parse } from "../../../libs/engine/game/saves/save.ts";
 import { Ledger } from "../../../apps/game-rules/tools/robot/ledger.ts";
 import { LAND, playRules } from "../../../libs/server/play/playRules.ts";
 import { realWorld } from "../../../libs/server/play/world.ts";
+import { councilReport, councilTable } from "../read/councilReport.ts";
 
 /** Days between two councils; days kept; days played again, the same ones measured in both plays; the age that ends the game. */
 const EVERY = 5, KEPT = 7, BACK = 3, LAST = 3;
@@ -106,14 +107,7 @@ const sheet = {
   lacks: Object.fromEntries([...whole.lacks].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => [k, Math.round(n / 6) / 10])), produced: made, rows, minds,
 };
 write("bilan.json", JSON.stringify(sheet, null, 1));
-type Sheet = typeof sheet;
-const table = (a: Sheet | null, b: Sheet) => {
-  const lines: [string, (x: Sheet) => number | string][] = [
-    ["Temps de jeu à la barrière (min)", (x) => x.minutes], ["Âge", (x) => x.age], ["Habitants", (x) => x.people], ["Bâtiments", (x) => x.buildings], ["Recherches", (x) => x.research],
-    ["Étapes de monuments", (x) => x.stages], ["Objets produits", (x) => x.made], ["Travail (%)", (x) => x.work], ["Marche (%)", (x) => x.walk], ["Attente (%)", (x) => x.wait], ["Sans métier (%)", (x) => x.free], ["Humeur", (x) => x.mood],
-  ];
-  return [`| | ${a ? "avant | " : ""}après |`, `|---|${a ? "---|" : ""}---|`, ...lines.map(([name, of]) => `| ${name} | ${a ? `${of(a)} | ` : ""}${of(b)} |`)].join("\n");
-};
 if ("stuck" in o && journal.stuck) console.log(`BLOQUÉ : ${journal.stuck}`);
-console.log(`${run.result}, jour ${census.day(s)}, mesuré ${sheet.measured}, fins d'âge ${JSON.stringify(sheet.ageAt)}\nmanque ${JSON.stringify(sheet.lacks)}\n${table(o.against ? JSON.parse(Deno.readTextFileSync(`${o.against}/bilan.json`)) : null, sheet)}`);
+console.log(`${run.result}, jour ${census.day(s)}, mesuré ${sheet.measured}, fins d'âge ${JSON.stringify(sheet.ageAt)}\nmanque ${JSON.stringify(sheet.lacks)}\n${councilTable(o.against ? JSON.parse(Deno.readTextFileSync(`${o.against}/bilan.json`)) : null, sheet)}`);
+await councilReport(dir, o.against).catch((e) => console.error(`rapport non écrit (le refaire : read/councilReport.ts ${dir}) : ${e}`));
 await saves?.end();

@@ -4,8 +4,10 @@
  * Output: <out folder>/NN-name.png, and the text of each window. The goods needed are put in the reserve of the post beforehand.
  */
 import { openGame, wait } from "../../shared/player.ts";
+import { referenceGame } from "../../panels/saves.ts";
 
-const [port = "8117", out = ".", village = "forest_folk", kept = "agent-tools/mayor/games/frozen/g4-montagne.json.gz"] = Deno.args;
+const [port = "8117", out = ".", village = "forest_folk", given] = Deno.args;
+const kept = given ?? await referenceGame("montagne1", 4);
 const GOODS = ["plank", "cutstone", "stone", "wood", "rope", "brick", "beam", "smoked_fish", "thatch", "lamp", "hinge", "pot", "wheel", "bread", "torch", "bucket"];
 Deno.mkdirSync(out, { recursive: true });
 const p = await openGame(port, out);

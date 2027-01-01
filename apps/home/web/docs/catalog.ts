@@ -438,7 +438,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Bar and objects", what: "Item icons and names, the window of a building and its mood.", where: ["libs/web/itemIcons.ts", "libs/web/gameUi/messages/names.ts", "libs/web/gameUi/windows/machine.ts", "libs/web/gameUi/messages/status.ts"] },
           { name: "One game for each land", what: "The games kept side by side in the browser, by the code of their land.", where: ["libs/web/gameUi/games/games.ts"] },
           { name: "Big and turned map", what: "The land as a sheet, far blocks and the map turned as the iso view.", where: ["libs/web/gameUi/map/landSheet.ts", "libs/web/gameUi/map/farBlocks.ts", "libs/web/gameUi/map/turnedMap.ts"] },
-          { name: "Spots and cut homes", what: "A free spot near a place; the homes where somebody waits for want of a path.", where: ["libs/web/gameUi/play/world/clearSpot.ts", "libs/web/gameUi/messages/cutHomes.ts"] },
+          { name: "Spots and cut posts", what: "A free spot near a place; the free posts that no path joins to the people.", where: ["libs/web/gameUi/play/world/clearSpot.ts", "libs/web/gameUi/messages/cutPosts.ts"] },
         ],
       },
       {

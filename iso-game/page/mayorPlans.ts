@@ -180,6 +180,7 @@ export class MayorDrive {
     if (a.failed !== undefined) return console.warn("Mayor:", a.failed), this.fresh = true, void (this.notBefore = now + RETRY);
     mayorStatus.lack = a.lack;
     if (a.mind && s.time - this.saved >= MIND_EVERY) this.saved = s.time, this.tell({ mind: a.mind });
+    if (a.next) this.tell({ next: a.next });
     if (a.advice !== undefined) {
       // the player changed his mode, or asked him to go: that is thought anew
       if (busy(s.mayor)) return;

@@ -2,8 +2,8 @@
  * What the report reads: the figures written by the other scripts, the names, and the sums they need. Nothing is typed by hand.
  * Imported by report.ts and the other parts of report/; prints nothing.
  */
-import { ACTUELLES, ICI, reglesDe } from "../lib/rules.ts";
-import { DONNEES, lire } from "../lib/towns.ts";
+import { ACTUELLES, ICI, reglesDe } from "../../../mayor/balance/lib/rules.ts";
+import { DONNEES, lire } from "../../../mayor/balance/lib/towns.ts";
 import type { Stack } from "../../../../libs/engine/game/types.ts";
 
 export const base = await reglesDe(ACTUELLES), neuf = await reglesDe(`${ICI}regles/`);

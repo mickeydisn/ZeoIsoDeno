@@ -1,4 +1,5 @@
 /** What the mayor foresees (forecast.ts) and decides (means.ts), in the shape the journal of a game reads too. */
+import { HABITS } from "./habits.ts";
 
 /**
  * Why a thing does not come fast enough:
@@ -42,6 +43,9 @@ export interface Link {
   goal: string;
   rank: number;
 }
+
+/** Nobody makes it yet and a whole line, or the great work, waits for it: nothing is refused to the first of its trade. */
+export const locks = (l: Link | undefined): boolean => !!l && ["nobody_makes", "site"].includes(l.cause) && (l.holds ?? 0) >= HABITS.worth.key[3];
 
 export interface Outlook {
   /** Seconds of the game when it was worked out. */

@@ -36,11 +36,14 @@ root of the repo.
 | work on the trading outposts | [notes](../mayor/outposts/notes.md) | `D agent-tools/mayor/outposts/placement.ts` |
 | measure display speed, stutter, uneven scrolling | [measure-speed](measure-speed.md) | `D agent-tools/display/lag.ts <out> <save.json> light walk` |
 | see every panel of the game, its code and what is wrong on it | [check-panels](check-panels.md) | `D agent-tools/panels/run.ts` |
+| study the dungeon games: mechanics, loops, effects, their panels | [audit](audit.md) | `D agent-tools/dungeon/audit/run.ts` |
 | see the page in a browser (only when asked) | [try-interface](try-interface.md) | `D agent-tools/shared/server.ts .` |
 | picture of a building, place or board | [make-pictures](make-pictures.md) | `D agent-tools/pictures/building.ts <id> <out.png>` |
 | list all the reports, or write a new HTML report | [notebook](../notebook/skill.md) | `deno run --no-lock --allow-read --allow-write agent-tools/notebook/build.ts` |
 | bring the picture archive up to date, sort it | [update-picture-archive](update-picture-archive.md) | `python3 agent-tools/pictures/archivePictures.py --status` |
+| close a job: memory, report, leftovers put away; or archive the pictures | [archive](archive.md) | `git status --short agent-tools` |
 | work on the dungeon games, show them on the phone (Wi-Fi, 8098) | [demo-dungeon](demo-dungeon.md) | `bash agent-tools/dungeon/dungeonWifi.sh` |
+| the « Documentation » of the dungeon games: a thing, a deck, a link, the page | [dungeon-docs](dungeon-docs.md) | `cd apps/demo-dungeon && deno test -A --no-check --reporter=dot tests/docs_test.ts tests/items_test.ts` |
 | put the dungeon page on the web (only when asked) | [publish-dungeon-page](publish-dungeon-page.md) | read the skill first: it pushes on `gh-pages` |
 
 Elsewhere: module docs `apps/home/.agent/doc/SKILL-refrech-doc.md`, big plan

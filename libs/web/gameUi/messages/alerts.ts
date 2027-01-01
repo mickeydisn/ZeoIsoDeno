@@ -4,7 +4,7 @@ import { isFire } from "@iso-engine/game/people/arrivals.ts";
 import { difficultyOf } from "@iso-engine/game/day/difficulty.ts";
 import { beltFeeds } from "@iso-engine/game/machines/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
-import { cutHomes } from "./cutHomes.ts";
+import { cutPosts } from "./cutPosts.ts";
 import { growthOf } from "@iso-engine/game/people/arrivals.ts";
 import { homesNow } from "@iso-engine/game/people/homes.ts";
 import { blockText, homelessLine } from "./growthText.ts";
@@ -20,7 +20,7 @@ export interface Alert {
   level: Level;
   /** Les bâtiments touchés. */
   ids: number[];
-  /** The buildings that stand still, when `ids` shows others (the homes to join). */
+  /** The buildings that stand still, when `ids` shows others (the posts to join). */
   posts?: number[];
   /** How many of them, and what is counted. */
   count: number;
@@ -160,9 +160,9 @@ export function alertsOf(s: GameState, rules: Rules, say: Say, { all = false } =
       a.count++;
     } else by.set(cause, { ...(nobody ? { nobody } : {}), code: f.why.code, level: nobody ? "orange" : levelOf(f.why.code), ids: [f.id], count: 1, unit: nobody ? "poste" : "bâtiment", text: sayWhy(say, f.why) + repair(s, rules, f.id, f.why.code), item: look.item });
   }
-  // "Voir" shows the home to join, not the post that waits
-  const path = by.get("no_path_home"), homes = cutHomes(s);
-  if (path && homes.length) path.posts = path.ids, path.ids = homes;
+  // "Voir" shows the posts to join, those that wear the sign on the map
+  const path = by.get("no_path_home"), cut = path ? cutPosts(s, rules) : [];
+  if (path && cut.length) path.posts = path.ids, path.ids = cut;
   const posts = by.get("nobody");
   if (posts && posts.ids.length > 1) posts.text = `Personne au travail : ${posts.ids.length} postes`;
   for (const a of peopleAlerts(s, rules)) by.set(a.code, a);

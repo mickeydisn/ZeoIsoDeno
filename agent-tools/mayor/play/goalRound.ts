@@ -2,10 +2,11 @@
  * The goal round: one full game of the mayor on each land, how many reach age 7 (`--read`: table of a played folder, no game).
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> <folder> [at once] [--minutes=1000] | --read <folder>
  * At once: games played together, by default the cores less 4 (at least 1) and no more than the lands.
- * Writes cartes.json, commit.txt, resultats.jsonl and one folder per land; prints a line per game, then "ÂGE 7 : n / 12".
+ * Writes the report page (read/roundReport.ts), cartes.json, commit.txt, resultats.jsonl and one folder per land; prints a line per game, then "ÂGE 7 : n / 12".
  */
 import { flag, positional, readState } from "../common.ts";
 import { read } from "../journals.ts";
+import { roundReport } from "../read/roundReport.ts";
 
 interface Result {
   nom: string;
@@ -89,6 +90,8 @@ async function play(file: string, out: string, asked?: number) {
   };
   await Promise.all(Array.from({ length: atOnce }, worker));
   total(done, done.length);
+  // the round is on disk: a page that fails must not look like a lost round
+  await roundReport(folder).catch((e) => console.error(`rapport non écrit (le refaire : read/roundReport.ts ${folder}) : ${e}`));
 }
 
 const [first, second, third] = positional();

@@ -2,7 +2,7 @@
  * Checks of the proposed rules, on the graph alone: every good can be made at its age and is used, no loop, every research can
  * be paid before it is done and asks for the science of every age; share of each good's making that serves. No game played.
  *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/balance/control.ts [--write]
- * Prints the result; `--write` also writes it in donnees/controle.json (tracked, read by report.ts).
+ * Prints the result; `--write` also writes it in donnees/controle.json (tracked).
  */
 import { ageOf } from "../../../libs/engine/game/research/research.ts";
 import { goodsOf } from "../read/resources/levels.ts";

@@ -13,11 +13,11 @@ import { playRules } from "../../../libs/server/play/playRules.ts";
 import { Player } from "../../../libs/server/play/player.ts";
 import { realWorld } from "../../../libs/server/play/world.ts";
 import { flag } from "../common.ts";
-import { ACTUELLES, ICI, RACINE } from "./lib/rules.ts";
+import { ACTUELLES, ICI, RACINE, TOURNEE } from "./lib/rules.ts";
 import { ecrire, moyenne } from "./lib/towns.ts";
 
 const propose = Deno.args.includes("--regles");
-const tour = `${RACINE}agent-tools/mayor/games/runs/${flag("round") ?? "tournee-16-reprises"}/`;
+const tour = TOURNEE;
 // (with the settings of the mayor, which reglesDe leaves out)
 Deno.env.set("REGLES", propose ? `${ICI}regles/` : ACTUELLES);
 const rules = await playRules(), cartes = JSON.parse(Deno.readTextFileSync(`${tour}cartes.json`));
