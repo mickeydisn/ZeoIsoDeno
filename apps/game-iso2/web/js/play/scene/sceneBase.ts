@@ -90,6 +90,9 @@ export abstract class SceneBase {
     const { x, y } = this.mayorDrive.walk.body.at(this.now());
     return { x: x + this.shift, y: y + this.shift };
   }
+  get followed(): Point | null {
+    return this.following ? this.eye : null;
+  }
   protected list = new DrawList();
   protected effects = new Effects();
   protected totem = new TotemRise(this.effects);

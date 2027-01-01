@@ -291,7 +291,9 @@ export class PlayController extends PlayLoop implements GameHost {
     if (!this.session || !rules) return;
     if (who) for (const e of events) if (e.type === "roadOrdered") this.hisRoads.add(e.id);
     const tell = (e: GameEvent) => saidOf(e, this.session!.state, rules).forEach((x) => screen.tell(x));
+    // (what the rules refuse him is his own affair)
     if (!who) sound.events(events, rules);
+    else if (scene.followed) sound.events(events.filter((e) => e.type !== "refused"), rules);
     if (events.some((e) => e.type === "launching")) sound.liftoff(scene.draw.launch.countdown, scene.draw.launch.climb);
     scene.draw.events(events, this.session.state, rules, who);
     if (events.some((e) => e.type === "travelled")) {

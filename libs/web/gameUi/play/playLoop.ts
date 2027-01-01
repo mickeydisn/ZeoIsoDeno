@@ -118,9 +118,10 @@ export abstract class PlayLoop implements PlayContext {
     scene.mood.fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     const { weather } = dayInfo(s.state, rules);
     sound.setWeather(weather?.kind ?? "clear", weather?.power);
-    this.soundScape.update(dt, s.state, rules, me, scene.player.top ? 0.4 : 0);
+    const at = scene.followed, ear = at ? { x: at.x - scene.shift, y: at.y - scene.shift } : me;
+    this.soundScape.update(dt, s.state, rules, ear, scene.player.top ? 0.4 : 0);
     sound.ambient(true);
-    this.soundScape.village(dt, s.state, rules, me);
+    this.soundScape.village(dt, s.state, rules, ear);
     this.syncBuilt(dt);
     this.plants.go();
     scene.draw.update(dt, s.state, rules, me);

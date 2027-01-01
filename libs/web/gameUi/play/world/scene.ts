@@ -208,6 +208,8 @@ export interface GameScene {
   readonly draw: SceneDrawing;
   readonly mood: SceneMood;
   readonly player: ScenePlayer;
+  /** The mayor, while the camera stays with him: the game is heard from there, and what he does like the player's own doing. */
+  readonly followed?: Point | null;
   readonly camera: SceneCamera;
   readonly models: SceneModels;
 }

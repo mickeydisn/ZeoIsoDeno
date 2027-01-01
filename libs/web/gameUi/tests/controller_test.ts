@@ -6,6 +6,7 @@ import { COMMANDS } from "../play/input/commands.ts";
 import { saidOf } from "../play/screen/messages.ts";
 import type { PlantSeen } from "../play/world/scene.ts";
 import { ACTIONS, detailMode, PLAYER_CODE } from "../games/settings.ts";
+import { sound } from "../sound/sound.ts";
 import { fakePlay, fakeScene, memory } from "./fakeScene.ts";
 
 const plant = (x: number, y: number, sheet: string, label: string): PlantSeen => ({ x, y, sheet, label, height: 2, tree: sheet === "VoxTree" });
@@ -241,4 +242,28 @@ Deno.test("mouse: a press and a release are on what is under the mouse now, not 
   g.play.controls.press(0);
   g.play.controls.release({ x: 295, y: 245 });
   assertEquals(Object.keys(g.state.paths), ["26,24", "27,24", "28,24", "29,24"]);
+});
+
+Deno.test("the gestures of the mayor are heard only while the camera follows him, his refusals never", async () => {
+  const scene: ReturnType<typeof fakeScene> & { followed?: { x: number; y: number } } = fakeScene(land()), g = fakePlay(rules, scene, memory());
+  await g.enter();
+  const heard: string[] = [], real = sound.events;
+  sound.events = (events) => void heard.push(...events.map((e) => e.type));
+  try {
+    const wood = { type: "harvest", x: 10, y: 20, sheet: "VoxTree", label: "vox_tree_oak", who: "mayor" } as const;
+    g.walk(11, 20);
+    heard.length = 0;
+    g.play.act(wood);
+    assertEquals(heard, []);
+    scene.followed = { x: 11, y: 20 };
+    g.wait(2);
+    heard.length = 0;
+    g.play.act(wood);
+    assert(heard.includes("gesture"), heard.join());
+    heard.length = 0;
+    assert(g.play.act({ type: "research", unlock: "nothing", who: "mayor" }).some((e) => e.type === "refused"));
+    assertEquals(heard, []);
+  } finally {
+    sound.events = real;
+  }
 });

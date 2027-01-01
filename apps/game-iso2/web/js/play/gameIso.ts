@@ -165,14 +165,14 @@ export class GameIso extends PlayController {
     scene.growFailed = (id, units) => this.isoHud?.growRefused(id, units);
     scene.cutFailed = (id, code, vars) => this.isoHud?.cutRefused(id, code, vars);
     scene.growings.calm = reducedMotion;
-    // heard from where the player is, and not one by one when many grow
+    // heard from where the player is, or the mayor he follows, and not one by one when many grow
     scene.growings.onScene = (at, beats) => {
-      const far = Math.hypot(at.x - scene.player.pos.x, at.y - scene.player.pos.y), gain = Math.max(0, 1 - far / HEARD) * 0.8;
-      if (gain > 0) for (const b of beats) sound.play(b.big ? "thud" : "puff", gain, b.at, sound.side(at.x - scene.player.pos.x, at.y - scene.player.pos.y));
+      const ear = scene.eye, far = Math.hypot(at.x - ear.x, at.y - ear.y), gain = Math.max(0, 1 - far / HEARD) * 0.8;
+      if (gain > 0) for (const b of beats) sound.play(b.big ? "thud" : "puff", gain, b.at, sound.side(at.x - ear.x, at.y - ear.y));
     };
     // left and right as on the screen; far away (zoomed out), the ambience is lower and duller
     sound.side = (dx, dy) => {
-      const { x, y } = scene.player.pos, here = client.screenOf(x, y, 0).sx, there = client.screenOf(x + dx, y + dy, 0).sx;
+      const { x, y } = scene.eye, here = client.screenOf(x, y, 0).sx, there = client.screenOf(x + dx, y + dy, 0).sx;
       return Math.max(-0.85, Math.min(0.85, (there - here) / Math.max(300, canvas.clientWidth / 2)));
     };
     sound.high = () => Math.max(0, Math.min(0.8, (1 - client.camera.view.zoom) * 1.2));

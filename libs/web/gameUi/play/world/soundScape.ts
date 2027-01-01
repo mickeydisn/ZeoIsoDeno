@@ -28,12 +28,12 @@ export class SoundScape {
 
   constructor(private sound: Sound, private scene: GameScene) {}
 
-  /** `me`: the player's place in the rules; `height`: how far above the ground it is heard from. */
+  /** `me`: the place in the rules of the player, or of the mayor he follows; `height`: how far above the ground it is heard from. */
   update(dt: number, state: GameState, rules: Rules, me: Point, height = 0): void {
-    const feet = this.scene.player.pos;
+    const { followed } = this.scene, feet = followed ?? this.scene.player.pos;
     const winter = clockOf(state.time, rules.settings).season === 3;
     // in the air (a jump, a fall): no foot on the ground
-    if (this.steps.moved(PLAYER, feet.x, feet.y) && this.scene.player.grounded) {
+    if (this.steps.moved(PLAYER, feet.x, feet.y) && (followed || this.scene.player.grounded)) {
       this.sound.step(this.groundUnder(state, feet.x, feet.y, winter));
     }
     for (const z of state.citizens) {
