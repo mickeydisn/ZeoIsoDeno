@@ -231,6 +231,9 @@ export class Brain {
       return "";
     }
     if (this.does("hands")) yield* chores.hands();
+    // nothing to do while a quarter waits for a place: back to the camp, not where the last search left him
+    const { camp } = p.land;
+    if (p.land.stuck.size && Math.hypot(p.pos.x - camp.x, p.pos.y - camp.y) > 6) yield* p.as("trip", () => p.walkTo(camp, 4));
     return this.lack;
   }
 
