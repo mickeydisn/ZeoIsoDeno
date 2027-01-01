@@ -56,7 +56,7 @@ Past the block: commit, one per change. A resumed save keeps the mayor's old mem
 ## 5. Round and report
 1. Commit first (`commit.txt` records it), and do not edit the mayor while it runs.
 2. `play/drawLands.ts <lands.json>`: 12 new lands, 3 of each sort, not those of the last round.
-3. In the background, 30 to 50 min: `caffeinate -i deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> agent-tools/mayor/games/runs/tournee-<n>` (else a closed Mac sleeps).
+3. A round only when the owner asks for it (01/01/2027; else no trial over 5 minutes). In the background, 30 to 50 min: `caffeinate -i deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/play/goalRound.ts <lands.json> agent-tools/mayor/games/runs/tournee-<n>` (else a closed Mac sleeps).
 4. Report in French: n out of 12, the table of `--read`, one line per stopped town (cause, next step). Long table,
    if asked: `read/roundTable.ts <round> [<last round>]`.
 5. Effect and verdict in the memory. A solved town joins the frozen towns with the invariant that would have shown

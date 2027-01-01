@@ -55,6 +55,7 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `waits.ts <folder> [--least=8]` | long waits of one game and their cause |
 | `resources.ts <round or save>... [--age=] [--level=] [--out=]` | are the goods used evenly (levels: `resources/levels.ts`) |
 | `history.ts <save.json> [--short] [--log] [--item=]` | history kept in a save |
+| `chainDistances.ts <round>... [--items] [--since=]` | tiles from each workshop to what makes its inputs, and what swapping blocks between quarters would give |
 | `minesOf.ts <round> [--save=fin.json] [--json]` | the quarters of mines of saved towns |
 | `powerOf.ts <save.json>` | machines without current, poles, dark quarters |
 | `villageWeights.ts <land> <save.json>` | how the mayor weighs each exchange in a saved town |
