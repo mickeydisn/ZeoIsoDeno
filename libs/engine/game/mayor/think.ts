@@ -117,8 +117,11 @@ export class Thinker {
   /** `world`: asked for each pair of hands; `look`: the view of the game for a state. */
   constructor(private rules: Rules, private id: string, private world: (s: GameState) => Sight, private look: (s: GameState) => Sight["view"], private grow: CopyHands["answer"]) {}
 
-  /** `fresh`: what was in mind is dropped, the game is not as it was thought. */
-  think(s: GameState, fresh: boolean): Thought {
+  /**
+   * `fresh`: what was in mind is dropped, the game is not as it was thought. `todo`: the steps he has not done yet; asked
+   * before their end, he thinks from the town as it will be once they are done, and does not stand waiting.
+   */
+  think(s: GameState, fresh: boolean, todo: readonly Timed[] = []): Thought {
     loadHabits(this.rules);
     // an older save may hold buildings the rules have no more: the mayor does not see them
     this.known ??= new Set(this.rules.builds.map((b) => b.id));
@@ -126,7 +129,7 @@ export class Thinker {
     const m = s.mayor, view = this.look(s);
     if (!m || m.mode === "off" || m.config !== this.id) return { steps: [], span: 0, lack: "" };
     if (m.mode === "advice" && !m.doing && !m.orders.length) return this.advise(s, view);
-    const at = seenBy(s);
+    const at = seenBy(this.once(s, view, todo));
     if (!this.hands) [this.hands, this.mayor] = this.make(at, view, m.mind);
     const p = this.hands, mayor = this.mayor!, wanted = m.doing ? m.task : undefined, ordered = !m.doing && m.orders.length > 0;
     p.world.view = view;
@@ -143,6 +146,15 @@ export class Thinker {
     const steps = p.told();
     // asked for one thing, he changes nothing else in the town
     return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack };
+  }
+
+  private once(s: GameState, view: Sight["view"], todo: readonly Timed[]): GameState {
+    let next = s, time = 0;
+    for (const { after, action } of todo) {
+      if (after > time) next = reduce(next, { type: "tick", dt: after - time }, this.rules, view).state, time = after;
+      next = reduce(next, { ...action, who: "mayor" }, this.rules, view).state;
+    }
+    return next;
   }
 
   /** What he advised, by the actions he saw it in: no other when the town takes them as they are. */

@@ -40,7 +40,7 @@ export function serveMayor(sized: (rules: Rules) => GameLand["townSize"]): void 
     if (data.type === "part") return joinPart(state, data.part);
     const start = performance.now();
     try {
-      self.postMessage({ ...thinker!.think(state as unknown as GameState, data.fresh), n: data.n, ms: performance.now() - start });
+      self.postMessage({ ...thinker!.think(state as unknown as GameState, data.fresh, data.todo), n: data.n, ms: performance.now() - start });
     } catch (e) {
       console.warn("Mayor:", e);
       self.postMessage({ n: data.n, ms: performance.now() - start, failed: String((e as Error)?.stack ?? e) });

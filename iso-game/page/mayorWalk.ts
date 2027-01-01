@@ -20,8 +20,8 @@ export interface Plan {
   spot: Point;
 }
 
-/** Tiles a second: at ease, on his rounds, and in a hurry; how often the game is told where he stands (ms). */
-const EASE = 4, ROUND = 5, HURRY = 6.5, TELL = 500;
+/** Tiles a second, always the same: between a walk and the player's run; how often the game is told where he stands (ms). */
+const PACE = 6, TELL = 500;
 /** Places of his far orders he still goes to see, and the time he stays there (ms). */
 const VISITS = 3, LOOKS = 1800;
 /** Tiles: nearer than this he is there; further, he steps there (he is never put down half a tile away). */
@@ -32,12 +32,12 @@ const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const busy = (m: MayorState): boolean => m.mode === "auto" || m.mode === "advice" && (!!m.doing || m.orders.length > 0);
 
 /** The next gesture he must walk to, among the steps to come. */
-function handNext(plan: Plan, s: GameState): { after: number; spot: Point } | null {
+function handNext(plan: Plan, s: GameState): { spot: Point } | null {
   let { spot } = plan;
   for (let i = plan.next; i < plan.steps.length; i++) {
-    const { action, after } = plan.steps[i];
+    const { action } = plan.steps[i];
     if (action.type === "move") spot = { x: action.x, y: action.y };
-    else if (byHand(action, s, spot)) return { after, spot: standFor(action, spot) };
+    else if (byHand(action, s, spot)) return { spot: standFor(action, spot) };
   }
   return null;
 }
@@ -85,14 +85,13 @@ export class MayorWalk {
   step(s: GameState, plan: Plan | null, rules: Rules, land: GameLand, now: number): void {
     const { body } = this, m = s.mayor;
     if (!m?.self) return;
+    body.pace = PACE;
     const at = body.at(now), go = (to: Point) => this.go(s, rules, land, to, now), hand = plan && handNext(plan, s);
     if (hand) {
       this.advice = null;
       if (apart(at, hand.spot) > THERE || body.walking) go(hand.spot);
-      body.pace = Math.min(HURRY, Math.max(EASE, body.left(now) / Math.max(0.3, hand.after - (s.time - plan.start))));
       return;
     }
-    body.pace = ROUND;
     const to = m.mode === "advice" && !busy(m) ? m.task?.at : undefined;
     if (to) {
       this.visits = [];

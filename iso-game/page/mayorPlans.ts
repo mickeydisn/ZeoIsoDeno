@@ -39,6 +39,8 @@ const SHARE = 3, RETRY = 30_000, QUIET = 2000, AGAIN = 500;
 const CHANGED = 6000, SAME = 90_000, TRIES = 300_000;
 /** Game seconds between two saves of what he knows. */
 const MIND_EVERY = 60;
+/** Game seconds before the end of what he does, at speed 1: the next is asked, so he does not stand while it is thought. */
+const EARLY = 6;
 
 /** Changes when a building is put up or taken down (the pieces that grow by themselves are not counted). */
 const stamp = (s: GameState): number => s.placed.reduce((n, p) => p.part ? n : Math.imul(n, 31) + p.id * 7 + p.x * 131 + p.y | 0, 0);
@@ -55,6 +57,9 @@ export class MayorDrive {
   private waiting = false;
   private from: Point = { x: 0, y: 0 };
   private plan: Plan | null = null;
+  /** What he will do after this plan, already thought; the steps not done yet when the game was copied for it. */
+  private ready: Pick<Plan, "steps" | "span"> | null = null;
+  private todo: Timed[] = [];
   private fresh = true;
   private notBefore = 0;
   private built = 0;
@@ -75,7 +80,7 @@ export class MayorDrive {
   /** What was being thought or done is left: the next question starts again from the game as it is. */
   private drop(): void {
     this.n++;
-    this.sending = null, this.waiting = false, this.plan = null, this.fresh = true, this.tries = 0;
+    this.sending = null, this.waiting = false, this.plan = this.ready = null, this.fresh = true, this.tries = 0;
     mayorStatus.thinking = false;
   }
 
@@ -93,14 +98,14 @@ export class MayorDrive {
     if (of !== this.of) this.clear(), this.of = of, this.walk.body.put(m.self.at);
     this.walk.body.step(now, speed);
     this.walk.tell(now);
-    this.think(s, m, rules, land, now);
+    this.think(s, m, rules, land, now, speed);
     if (this.plan) this.play(host, rules, now), this.built = stamp(host.state()!);
     this.walk.step(host.state()!, this.plan, rules, land, now);
   }
 
   // ---------- his thread ----------
 
-  private think(s: GameState, m: MayorState, rules: Rules, land: GameLand, now: number): void {
+  private think(s: GameState, m: MayorState, rules: Rules, land: GameLand, now: number, speed: number): void {
     const works = busy(m);
     if (!works && this.plan) this.drop();
     if (works && m.mode === "advice") {
@@ -108,12 +113,16 @@ export class MayorDrive {
       if (m.doing && now - this.tries > TRIES) return this.drop(), this.tell({ doing: false, task: null });
     }
     if ((this.plan || (this.waiting || this.sending) && works) && stamp(s) !== this.built) this.drop();
-    if (this.plan || this.waiting) return;
+    if (this.waiting || this.ready) return;
     if (!this.sending) {
-      if (now < this.notBefore || !works && !this.stale(s, m, now)) return;
+      // (alone and with no order: what he does next follows from what he does)
+      const plan = this.plan, early = !!plan && m.mode === "auto" && !m.orders.length && plan.span - (s.time - plan.start) < EARLY * Math.max(1, speed);
+      if (plan && !early || now < this.notBefore || !works && !this.stale(s, m, now)) return;
       this.open(rules, land);
       this.worker!.postMessage({ type: "begin" });
       this.sending = partsOf(s);
+      const done = plan ? s.time - plan.start : 0;
+      this.todo = plan ? plan.steps.slice(plan.next).map(({ action, after }) => ({ action, after: Math.max(0, after - done) })) : [];
       this.from = { ...m.self!.at };
       this.built = stamp(s);
     }
@@ -126,7 +135,7 @@ export class MayorDrive {
         continue;
       }
       this.sending = null, this.waiting = true;
-      this.worker!.postMessage({ type: "ask", n: ++this.n, fresh: this.fresh });
+      this.worker!.postMessage({ type: "ask", n: ++this.n, fresh: this.fresh, todo: this.todo });
       break;
     }
     mayorStatus.slice = Math.max(mayorStatus.slice, this.now() - start);
@@ -171,7 +180,8 @@ export class MayorDrive {
     if (!a.steps.length && s.mayor.doing) return this.drop(), this.tell({ doing: false, task: null });
     // nothing to do: looked at again a little later
     if (!a.steps.length) this.notBefore = now + QUIET;
-    this.plan = { steps: a.steps, next: 0, start: s.time, span: a.span, spot: this.from };
+    if (this.plan) this.ready = a.steps.length ? { steps: a.steps, span: a.span } : null;
+    else this.plan = { steps: a.steps, next: 0, start: s.time, span: a.span, spot: this.from };
   }
 
   // ---------- what he does ----------
@@ -208,6 +218,9 @@ export class MayorDrive {
       else if (worthALook(action)) this.walk.visit(placeOf(action, s));
     }
     mayorStatus.apply = Math.max(mayorStatus.apply, this.now() - start);
-    if (this.plan === plan && plan.next >= plan.steps.length && time >= plan.span) this.plan = null;
+    if (this.plan !== plan || plan.next < plan.steps.length || time < plan.span) return;
+    this.plan = this.ready && { ...this.ready, next: 0, start: host.state()!.time, spot: plan.spot };
+    // thought ahead and not answered yet: it starts where this one ends
+    this.from = plan.spot, this.ready = null;
   }
 }

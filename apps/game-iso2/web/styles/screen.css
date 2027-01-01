@@ -159,6 +159,7 @@ body.turning :is(.detail, .tuto-arrow, .outing, .aim, .aim-hold) { opacity: 0; t
   .hud-left .ui-say, .hud-left .ui-row:not(.al-line) { flex-wrap: wrap; }
   .hud-left .ui-say > .text { min-width: 60%; }
   .hud-bottom { right: var(--m); }
+  .hud-bottom > .watch-card { left: 0; }
   .hud:not(:has(.win))   .hud:has(.strip:not([hidden])) .hud-right, .hud:has(.win) :is(.hud-left, .hud-right) { display: none; }
 }
 
@@ -205,6 +206,8 @@ body.watching .hud-right :is(.day-main, .day-line) { pointer-events: none; }
 /* the mayor's card: always the same width */
 .watch-card[hidden] { display: none !important; }
 .watch-card { display: flex; flex: none; align-items: center; gap: 12px; box-sizing: border-box; width: min(460px, calc(100vw - 2 * var(--m))); padding: 10px 14px; pointer-events: auto; }
+/* (the bottom bar stops before the right column: the card is moved back to the middle of the screen) */
+.hud-bottom > .watch-card { position: relative; left: max(0px, min((var(--dock) - var(--m)) / 2, 50% - 230px)); }
 .watch > .watch-card { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .watch-card > .ui-pic { --s: calc(44 * var(--u)); }
 .watch-line { flex: 1; min-width: 0; }
