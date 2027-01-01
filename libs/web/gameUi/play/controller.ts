@@ -200,7 +200,10 @@ export class PlayController extends PlayLoop implements GameHost {
     const s = this.session;
     if (!s) return;
     this.soundScape.forget();
-    s.restart({ start: this.me(), wreck: true });
+    // the same start as a first game: the camp ground at the middle of the map, dry and with room (startSpot)
+    const start = startSpot({ x: 0, y: 0 }, this.view);
+    s.restart({ start, wreck: true });
+    this.putPlayer(start);
     this.hand.set(null);
     this.hand.history.clear();
     this.scene.draw.clear();
