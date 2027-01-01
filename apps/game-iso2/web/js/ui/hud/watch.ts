@@ -45,9 +45,9 @@ function lastTold(s: GameState | undefined): string {
 }
 
 /** The card: what he is at (a task done is told first; `seen`: the last one told), over his goal. */
-export function lineOf(v: MayorSays, last: string, seen: string, goes: boolean | string = false): { action: string; aim: string; done: boolean } {
+export function lineOf(v: MayorSays, last: string, seen: string, goes: boolean | string = false): { action: string; aim: string; done: boolean; why?: string } {
   const done = !!last && last !== seen;
-  return { action: done ? `C'est fait : ${v.told[0]}` : goes ? `Se déplace${typeof goes === "string" ? ` vers : ${goes}` : ""}` : v.action, aim: v.aim, done };
+  return { action: done ? `C'est fait : ${v.told[0]}` : goes ? `Se déplace${typeof goes === "string" ? ` vers : ${goes}` : ""}` : v.action, aim: v.aim, done, ...(v.why && !done && !goes ? { why: v.why } : {}) };
 }
 
 export class Watch {
@@ -109,16 +109,16 @@ export class Watch {
     // shown anew: what was done before is not told again
     if (this.card.hidden) this.seen = lastTold(game.state), this.said = "", this.until = 0, this.card.hidden = false;
     this.place();
-    const now = performance.now(), v = mayorSays(game.state, game.rules), last = lastTold(game.state), { action, aim, done } = lineOf(v, last, this.seen, this.on.goes());
+    const now = performance.now(), v = mayorSays(game.state, game.rules), last = lastTold(game.state), { action, aim, done, why = "" } = lineOf(v, last, this.seen, this.on.goes());
     const asks = !done && v.mode === "advice" && !!v.task && !v.doing && !v.orders.length;
     // the same task that goes on only changes its number; the goal is changed as soon as it changes
-    const key = `${action.replace(/\d+/g, "")} ${asks}`, turn = key !== this.said && now >= this.until;
+    const key = `${action.replace(/\d+/g, "")} ${why} ${asks}`, turn = key !== this.said && now >= this.until;
     if (!turn && aim === this.aim) {
       const b = this.card.querySelector(".watch-now");
       if (b && key === this.said && b.textContent !== action) b.textContent = action;
       return;
     }
-    const shows = turn || !this.said ? { text: action, done } : { text: this.card.querySelector(".watch-now")?.textContent ?? action, done: !!this.card.querySelector(".watch-now.done") };
+    const shows = turn || !this.said ? { text: action, done, why } : { why: this.card.querySelector(".watch-why")?.textContent ?? why, text: this.card.querySelector(".watch-now")?.textContent ?? action, done: !!this.card.querySelector(".watch-now.done") };
     if (turn) {
       this.said = key, this.until = now + (done ? DONE : STAY);
       if (done) this.seen = last;
@@ -129,6 +129,7 @@ export class Watch {
       ...(face ? [picture(face)] : []),
       h("div", { class: "watch-line" },
         h("b", { class: `watch-now${shows.done ? " done" : ""}` }, shows.text),
+        ...(shows.why ? [h("small", { class: "watch-why" }, shows.why)] : []),
         ...(aim ? [h("small", {}, "Objectif du maire"), h("b", { class: "watch-aim" }, aim)] : [])),
       ...(asks ? [button({ text: "Fais-le", kind: "go", mini: true, title: "Le maire fait ce conseil lui-même", data: { do: "do-it" }, press: () => this.on.act({ type: "mayor", doing: true }) })] : []),
     );

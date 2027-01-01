@@ -7,7 +7,7 @@ import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { type TaskWords, taskWords } from "./advice.ts";
-import { SMALL, type Task } from "./task.ts";
+import type { Task } from "./task.ts";
 import type { MayorMode, MayorOrder, MayorState, Phase, Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
@@ -37,6 +37,8 @@ export interface MayorSays {
   /** For the card at the foot (ui/hud/watch.ts): the goal, kept whatever he is at (none: ""), and what he is at, in few words. */
   aim: string;
   action: string;
+  /** Why he is at it (none: he is at nothing). */
+  why?: string;
   over: string;
   line: string;
   next: string;
@@ -93,15 +95,13 @@ function goalOf(s: GameState, rules: Rules): { id: string; text: string } | null
 
 const asAction = (line: string): string => upper(line.replace(/^Il /, "").split(/, |\. /)[0].replace(/\.$/, ""));
 
-/** What he is at while he works alone, in few words, and why when his goal does not say it. */
-function atWork(s: GameState, rules: Rules, goal: string): { action: string; why: string } {
+/** What he is at while he works alone, in few words, and why: said every time, his gestures by hand too. */
+function atWork(s: GameState, rules: Rules): { action: string; why: string } {
   const m = s.mayor, last = m?.told?.at(-1), held = !m?.task && last?.ended !== undefined && s.time - last.ended < HOLD;
   const t: Task | undefined = m?.task ?? (held ? last : undefined);
   if (!t) return { action: s.atlas ? "Regarde ce qu'il faut faire" : "Découvre la carte", why: "" };
   const { text, why } = taskWords(s, rules, t, held);
-  // the gestures by hand come one after another: their reason is not said each time (the goal is)
-  const plain = !t.reason || t.reason.quest === goal || why === rules.texts.mayor_why_any || SMALL.has(t.do);
-  return { action: text, why: plain ? "" : why };
+  return { action: text, why };
 }
 
 export function mayorSays(s: GameState, rules: Rules): MayorSays {
@@ -112,12 +112,12 @@ export function mayorSays(s: GameState, rules: Rules): MayorSays {
   const goal = mode !== "off" && handsOf(m, rules) === "player" ? goalOf(s, rules) : null, aim = goal?.text ?? "";
   // alone, with no order: his goal is the line, what he is at goes under it
   if (goal && mode === "auto" && !orders.length) {
-    const { action, why } = atWork(s, rules, goal.id);
-    return { mode, orders, doing, told, goal: true, aim, action, ...(task ? { task } : {}), over: "Objectif du maire", line: aim, next: `En ce moment : ${action}${why ? `. ${why}` : ""}` };
+    const { action, why } = atWork(s, rules);
+    return { mode, orders, doing, told, goal: true, aim, action, why, ...(task ? { task } : {}), over: "Objectif du maire", line: aim, next: `En ce moment : ${action}${why ? `. ${why}` : ""}` };
   }
   const line = handsOf(m, rules) === "own" ? aideLine(m, rules) : mode !== "off" && !s.atlas && !task ? "Il découvre la carte, une seule fois par partie." : lineOf(mode, orders[0]?.text, task);
   return {
-    mode, orders, doing, told, goal: false, aim, action: task?.text ?? asAction(line), ...(task ? { task } : {}),
+    mode, orders, doing, told, goal: false, aim, action: task?.text ?? asAction(line), why: task?.why ?? "", ...(task ? { task } : {}),
     over: advises ? "Le maire te conseille" : task || orders.length ? "Le maire s'en occupe" : "Le maire",
     line, next: nextOf(mode, orders.length > 0, task),
   };

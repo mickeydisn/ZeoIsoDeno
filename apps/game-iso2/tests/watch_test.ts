@@ -13,6 +13,9 @@ Deno.test("card: his goal is never taken away; over it the task done, a long way
   assertEquals(lineOf(v, "", "", "Quartier d'habitation (âge 2)").action, "Se déplace vers : Quartier d'habitation (âge 2)");
   assertEquals(lineOf(v, "street", "", true), { action: "C'est fait : Tracer une rue", aim: "Recherche le pont", done: true });
   assertEquals(lineOf(v, "street", "street").done, false);
+  const because = says({ action: "Récolter : 5 bois", why: "Un chantier attend." });
+  assertEquals(lineOf(because, "", "").why, "Un chantier attend.", "he says why, at each gesture");
+  assertEquals(lineOf(because, "", "", true).why, undefined);
 });
 
 Deno.test("camera: gentle to set off, and close to him even in a game eight times faster", () => {
