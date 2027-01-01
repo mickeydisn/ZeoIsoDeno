@@ -20,6 +20,7 @@ From the root of the repo:
 | `read/` | reads games |
 | `rules/` | sums on the rules, no game |
 | `check/` | checks the mayor |
+| `plan/` | plan of a whole city before any game, as a page (`plan/README.md`) |
 | `balance/` | proposed balance of the rules |
 | `outposts/` | outposts on the map and their windows |
 | `games/` | local games, not in Git: `runs/` (rounds), `tables/` (written tables), `frozen/` (towns of `frozen.ts`) |

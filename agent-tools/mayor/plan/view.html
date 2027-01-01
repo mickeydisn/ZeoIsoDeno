@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- The page of a city plan; page.ts puts its data in place of D. Not opened as it is. -->
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan d’une ville neuve</title>
+<style>
+  :root { --ink:#22261f; --soft:#6a7062; --paper:#f4f2ea; --card:#fff; --line:#dcd9cb; --accent:#2f6b4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+  main { max-width:1200px; margin:0 auto; }
+  h1 { margin:0 0 4px; font-size:28px; } h2 { margin:32px 0 10px; font-size:19px; }
+  p { margin:4px 0; } .soft { color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th,td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child,td:first-child { text-align:left; } tr.on { background:#e6f0e9; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--line); background:var(--card); border-radius:8px; cursor:pointer; }
+  button[aria-pressed=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:14px; align-items:start; }
+  @media (max-width:900px) { .two { grid-template-columns:1fr; } }
+  canvas { width:100%; display:block; border-radius:10px; cursor:pointer; }
+  .key span { display:inline-block; margin-right:14px; } .key i { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; }
+  .scroll { max-height:420px; overflow:auto; }
+</style>
+<main>
+  <h1>Plan d’une ville neuve</h1>
+  <p class="soft" id="head"></p>
+
+  <h2>Trois façons de placer : distance moyenne d’une marchandise, en cases</h2>
+  <div class="card"><table id="sum"></table></div>
+  <p class="soft">Plus petit = mieux. Le calcul ne joue aucune partie : ces chiffres sont ceux du plan, pas d’une ville jouée.</p>
+
+  <h2>La ville sur la carte</h2>
+  <div class="bar" id="ways"></div>
+  <p class="soft" id="how"></p>
+  <div class="bar">
+    <label>Âge <input type="range" id="age" min="1" max="7" value="7"></label><b id="ageN"></b>
+    <button id="links" aria-pressed="true">Liens</button>
+    <button id="homes" aria-pressed="true">Maisons et réserves</button>
+  </div>
+  <div class="two">
+    <div><canvas id="map" width="1500" height="1500"></canvas><p class="key" id="key"></p><p class="soft">Traits : plus épais = plus de marchandises ; rouge = plus de 50 cases. Gris sombre = gisements.</p></div>
+    <div class="card" id="side"></div>
+  </div>
+
+  <h2>La ville, âge par âge</h2>
+  <div class="card scroll"><table id="blocks"></table></div>
+
+  <h2>Les liens : qui fournit qui</h2>
+  <div class="card scroll"><table id="chain"></table></div>
+
+  <h2>Comment c’est calculé</h2>
+  <div class="card">
+    <p><b>1. Les besoins.</b> Pour chaque âge, les recherches et le monument donnent les quantités à produire ; le calcul du maire en tire le nombre d’ateliers, avec la population habituelle de l’âge.</p>
+    <p><b>2. Le terrain.</b> La carte est découpée en cases de 18 × 18 (un quartier et sa rue). On écarte l’eau et les fortes pentes. Les mines et les récoltes doivent rester sur une des 5 ressources les plus proches.</p>
+    <p><b>3. Le placement.</b> On cherche à réduire la somme « quantité × distance jusqu’au fournisseur le plus proche », distance à pied autour de l’eau.</p>
+    <p><b>4. Le plan complet</b> essaie 400 000 petits changements (déplacer un quartier, échanger deux ateliers) ; il garde les bons, et parfois un mauvais pour ne pas rester bloqué.</p>
+    <p><b>Limites.</b> Le nombre d’ateliers est une estimation (111, contre 102 à 105 dans trois villes jouées d’une autre carte). Les rues, les cours des quartiers et le relais par les réserves ne sont pas comptés. Les maisons et réserves sont posées à titre indicatif.</p>
+  </div>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const COL = { craft:"#c4622d", research:"#3d5fb8", harvest:"#3f8f46", mine:"#5a5560", farm:"#c9a227", home:"#b5548c", store:"#1f8f96" };
+let way = 2, age = 7, showLinks = true, showHomes = true, picked = null;
+
+const row = (cells, tag = "td", cls = "") => `<tr class="${cls}">${cells.map((c) => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
+$("head").textContent = `Carte : ${D.land}. ${D.counts[6].blocks.reduce((n, b) => n + b[1], 0)} ateliers à l’âge 7, ${D.counts[6].people} habitants.`;
+
+function sum() {
+  $("sum").innerHTML = row(["Façon", "Quartiers", ...[1,2,3,4,5,6,7].map((a) => "Âge " + a), "Liens > 50 cases"], "th") +
+    D.results.map((r, i) => row([r.title, r.quarters.length, ...r.ages.map((a) => a.tiles), r.ages[6].far + " %"], "td", i === way ? "on" : "")).join("");
+}
+$("ways").innerHTML = D.results.map((r, i) => `<button data-i="${i}">${r.title}</button>`).join("");
+$("ways").onclick = (e) => { if (e.target.dataset.i === undefined) return; way = +e.target.dataset.i; picked = null; draw(); };
+$("age").oninput = (e) => { age = +e.target.value; draw(); };
+$("links").onclick = () => { showLinks = !showLinks; draw(); };
+$("homes").onclick = () => { showHomes = !showHomes; draw(); };
+$("key").innerHTML = Object.entries(D.families).map(([k, v]) => `<span><i style="background:${COL[k]}"></i>${v}</span>`).join("");
+
+const ground = document.createElement("canvas");
+ground.width = ground.height = D.map.rows.length;
+{
+  const g = ground.getContext("2d");
+  D.map.rows.forEach((line, y) => [...line].forEach((c, x) => {
+    g.fillStyle = c === "w" ? "#8fb8d8" : c === "o" ? "#8b8690" : c === "r" ? "#a9c193" : `hsl(75 30% ${86 - 3 * +c}%)`;
+    g.fillRect(x, y, 1, 1);
+  }));
+}
+const cv = $("map"), g = cv.getContext("2d");
+let view, shown = [];
+
+/** The part of the map the plans use, the same for all three. */
+function frame() {
+  const all = D.results.flatMap((r) => [...r.quarters, ...r.extra]), xs = all.map((q) => q.x).concat(D.camp.x), ys = all.map((q) => q.y).concat(D.camp.y);
+  const side = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 3 * D.side;
+  return { x: (Math.max(...xs) + Math.min(...xs) - side) / 2, y: (Math.max(...ys) + Math.min(...ys) - side) / 2, k: cv.width / side };
+}
+const px = (p) => [(p.x - view.x) * view.k, (p.y - view.y) * view.k];
+
+function draw() {
+  view ??= frame();
+  sum();
+  const r = D.results[way];
+  [...$("ways").children].forEach((b, i) => b.setAttribute("aria-pressed", i === way));
+  $("how").textContent = r.text;
+  $("ageN").textContent = age;
+  $("links").setAttribute("aria-pressed", showLinks);
+  $("homes").setAttribute("aria-pressed", showHomes);
+  const M = D.map;
+  g.fillStyle = "#e4e2d6";
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.imageSmoothingEnabled = false;
+  const [gx, gy] = px({ x: M.x0, y: M.y0 });
+  g.drawImage(ground, gx, gy, M.rows.length * M.step * view.k, M.rows.length * M.step * view.k);
+  const s = D.side * view.k;
+  shown = r.quarters.map((q, i) => ({ ...q, i, n: q.units.filter((u) => u[1] <= age).length })).filter((q) => q.n);
+  if (showLinks) {
+    const pairs = new Map();
+    for (const [a, b, w] of r.ages[age - 1].flows) {
+      const k = a < b ? a + "," + b : b + "," + a;
+      pairs.set(k, (pairs.get(k) || 0) + w);
+    }
+    const most = Math.max(...pairs.values(), 1);
+    for (const [k, w] of [...pairs].sort((a, b) => a[1] - b[1])) {
+      const [a, b] = k.split(",").map(Number), A = r.quarters[a], B = r.quarters[b];
+      const mine = picked === null || a === picked || b === picked;
+      g.globalAlpha = mine ? 0.75 : 0.08;
+      g.strokeStyle = Math.hypot(A.x - B.x, A.y - B.y) > 50 ? "#c8402f" : "#2b3a2f";
+      g.lineWidth = 1.5 + 12 * Math.sqrt(w / most);
+      g.beginPath(); g.moveTo(...px(A)); g.lineTo(...px(B)); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${Math.round(s * 0.28)}px system-ui`;
+  if (showHomes) {
+    for (const e of r.extra.filter((e) => e.age <= age)) {
+      const [x, y] = px(e);
+      g.fillStyle = COL[e.family];
+      g.globalAlpha = 0.8;
+      g.fillRect(x - s * 0.25, y - s * 0.25, s * 0.5, s * 0.5);
+      g.globalAlpha = 1;
+    }
+  }
+  for (const q of shown) {
+    const [x, y] = px(q);
+    g.fillStyle = COL[q.family];
+    g.strokeStyle = q.i === picked ? "#111" : "#fff";
+    g.lineWidth = q.i === picked ? 7 : 3;
+    g.beginPath(); g.arc(x, y, s * Math.min(0.46, 0.22 + 0.045 * q.n), 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.fillText(q.n, x, y);
+  }
+  const [cx, cy] = px(D.camp);
+  g.fillStyle = "#111"; g.fillRect(cx - s * 0.18, cy - s * 0.18, s * 0.36, s * 0.36);
+  g.font = `700 ${Math.round(s * 0.34)}px system-ui`; g.fillText("Mairie", cx, cy + s * 0.45);
+  panel(r);
+  tables();
+}
+
+function panel(r) {
+  const q = picked === null ? null : r.quarters[picked];
+  if (!q) {
+    $("side").innerHTML = `<b>Âge ${age}</b><p>${shown.length} quartiers de travail, ${shown.reduce((n, q) => n + q.n, 0)} ateliers.</p><p>Distance moyenne : <b>${r.ages[age - 1].tiles} cases</b>.</p><p class="soft">Clique sur un rond pour voir son contenu et ses liens.</p>`;
+    return;
+  }
+  const count = new Map();
+  for (const [n, a] of q.units) if (a <= age) count.set(n, (count.get(n) || 0) + 1);
+  const flows = r.ages[age - 1].flows, list = (side, other) => flows.filter((f) => f[side] === picked).sort((a, b) => b[2] - a[2]).slice(0, 8)
+    .map((f) => `<li>${f[3]} · ${r.quarters[f[other]].sort}</li>`).join("") || "<li class='soft'>rien</li>";
+  $("side").innerHTML = `<b>${q.sort}</b><ul>${[...count].map(([n, c]) => `<li>${n}${c > 1 ? " × " + c : ""}</li>`).join("")}</ul><b>Reçoit</b><ul>${list(0, 1)}</ul><b>Envoie</b><ul>${list(1, 0)}</ul>`;
+}
+
+function tables() {
+  const c = D.counts, names = c[6].blocks.map((b) => b[0]);
+  const of = (a, n) => (c[a].blocks.find((b) => b[0] === n) || [n, ""])[1];
+  $("blocks").innerHTML = row(["Atelier", ...c.map((x) => "Âge " + x.age)], "th") + row(["Habitants", ...c.map((x) => x.people)]) +
+    names.map((n) => row([n, ...c.map((_, a) => of(a, n))])).join("");
+  $("chain").innerHTML = row(["Marchandise", "Faite par", "Utilisée par", "Par minute", "Dès l’âge"], "th") +
+    D.chain.map((l) => row([l.item, l.from, l.to, l.w.toFixed(1), l.age])).join("");
+}
+
+cv.onclick = (e) => {
+  const box = cv.getBoundingClientRect(), x = (e.clientX - box.left) * cv.width / box.width, y = (e.clientY - box.top) * cv.height / box.height;
+  const hit = shown.find((q) => Math.hypot(px(q)[0] - x, px(q)[1] - y) < D.side * view.k / 2);
+  picked = hit ? hit.i : null;
+  draw();
+};
+draw();
+</script>
+</html>

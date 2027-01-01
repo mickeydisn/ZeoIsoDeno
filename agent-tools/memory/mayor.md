@@ -32,6 +32,8 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 - The mayor must measure as the game does: a pole's reach taken from another point left laboratories dark for an hour.
 - Changing the order of actions alone is not enough (quests first lost researches; reverted).
 
+- City planned ahead (owner's wish, 2027-01-01): tried as a page only, `../mayor/plan/`; not wired into the mayor.
+
 ## State (2026-12-31)
 - Round 15: 11 games out of 12 at age 7; the last one solved from its block. Later rounds: see the memory above.
 - Open: people leave blocked towns (not studied); trains leave almost empty.
