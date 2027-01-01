@@ -7,7 +7,7 @@ import type { GameState, Placed, Point, Rules } from "../types.ts";
 import { handsOf } from "./hands.ts";
 import { hallOf, quarterBuilds, quartersOf, unitsIn } from "./hall.ts";
 import { type TaskWords, taskWords } from "./advice.ts";
-import type { Task } from "./task.ts";
+import { SMALL, type Task } from "./task.ts";
 import type { MayorMode, MayorOrder, MayorState, Phase, Section } from "./types.ts";
 
 const WORKS = { place: "la place du totem", widen: "un chemin à élargir", spur: "l'accès d'un bâtiment", street: "une nouvelle rue" };
@@ -98,7 +98,9 @@ function atWork(s: GameState, rules: Rules, goal: string): { action: string; why
   const m = s.mayor, last = m?.told?.at(-1), held = !m?.task && last?.ended !== undefined && s.time - last.ended < HOLD;
   const t: Task | undefined = m?.task ?? (held ? last : undefined);
   if (!t) return { action: s.atlas ? "Regarde ce qu'il faut faire" : "Découvre la carte", why: "" };
-  const { text, why } = taskWords(s, rules, t, held), plain = !t.reason || t.reason.quest === goal || why === rules.texts.mayor_why_any;
+  const { text, why } = taskWords(s, rules, t, held);
+  // the gestures by hand come one after another: their reason is not said each time (the goal is)
+  const plain = !t.reason || t.reason.quest === goal || why === rules.texts.mayor_why_any || SMALL.has(t.do);
   return { action: text, why: plain ? "" : why };
 }
 
