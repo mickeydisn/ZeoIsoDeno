@@ -17,3 +17,7 @@ The town grows without holes: a quarter of an age stands no farther from the cam
 On the map of the start (01/01/2027), tiles walked a piece at age 7: as filled 144, plan 76. The town must never be a
 square grid (owner): streets and plots come from the mayor's code. Not counted: courts, reserves as relays. Streets are
 kept to about 60 tiles a quarter, as in played towns; one harvest quarter of age 3 finds no plot.
+
+`mayor-plan.patch`: the plan wired into the mayor (new quarters and workshops), tried on 01/01/2027 and not kept: no gain
+at age 4 on four lands (`documents/maire-memoire.md`, "Lieux"). `git apply` puts it back. The "as filled" way of the page
+is not the real mayor: he already goes near his chain, so the page shows more gain than there is (real towns: a third at most).
