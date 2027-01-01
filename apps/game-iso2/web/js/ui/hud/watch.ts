@@ -6,7 +6,8 @@
  * were.
  *
  * The mayor's card, at the foot, here and while he is followed with the panels there: his goal, which is never taken
- * away, and over it what he is at (or, a few seconds, what he just did).
+ * away, over it what he is at, and
+ * above that, a few seconds, what he just did.
  */
 import type { MayorAction } from "@iso-engine/game/cityMayor/types.ts";
 import { type MayorSays, mayorSays } from "@iso-engine/game/cityMayor/say.ts";
@@ -35,7 +36,7 @@ export interface Watched {
   goes(): boolean | string;
 }
 
-/** Milliseconds: between two looks at him, that a line stays at least, and that a task done is told. */
+/** Milliseconds: between two looks at him, that what he is at stays at least, and that a task done is told. */
 const LOOK = 200, STAY = 1300, DONE = 3500;
 
 /** The last task done, as a text: the state is made anew each time. None for a gesture by hand, done every few seconds. */
@@ -44,10 +45,11 @@ function lastTold(s: GameState | undefined): string {
   return t && !SMALL.has(t.do) ? JSON.stringify(t) : "";
 }
 
-/** The card: what he is at (a task done is told first; `seen`: the last one told), over his goal. */
-export function lineOf(v: MayorSays, last: string, seen: string, goes: boolean | string = false): { action: string; aim: string; done: boolean; why?: string } {
-  const done = !!last && last !== seen;
-  return { action: done ? `C'est fait : ${v.told[0]}` : goes ? `Se déplace${typeof goes === "string" ? ` vers : ${goes}` : ""}` : v.action, aim: v.aim, done, ...(v.why && !done && !goes ? { why: v.why } : {}) };
+/** The card: above, the task just done (`seen`: the last one told); what he is at, always; his goal. */
+export function lineOf(v: MayorSays, last: string, seen: string, goes: boolean | string = false): { action: string; aim: string; done?: string; why?: string } {
+  const done = last && last !== seen ? `C'est fait : ${v.told[0]}` : "";
+  const action = goes ? `Se déplace${typeof goes === "string" ? ` vers : ${goes}` : ""}` : v.action;
+  return { action, aim: v.aim, ...(done ? { done } : {}), ...(v.why && !goes ? { why: v.why } : {}) };
 }
 
 export class Watch {
@@ -59,6 +61,9 @@ export class Watch {
   private said = "";
   private aim = "";
   private until = 0;
+  /** The task just done, and until when it is told. */
+  private done = "";
+  private doneUntil = 0;
 
   constructor(private on: Watched) {
     listenWheel(this.root, on.client);
@@ -107,28 +112,29 @@ export class Watch {
       return;
     }
     // shown anew: what was done before is not told again
-    if (this.card.hidden) this.seen = lastTold(game.state), this.said = "", this.until = 0, this.card.hidden = false;
+    if (this.card.hidden) this.seen = lastTold(game.state), this.said = "", this.until = 0, this.done = "", this.card.hidden = false;
     this.place();
     const now = performance.now(), v = mayorSays(game.state, game.rules), last = lastTold(game.state), { action, aim, done, why = "" } = lineOf(v, last, this.seen, this.on.goes());
-    const asks = !done && v.mode === "advice" && !!v.task && !v.doing && !v.orders.length;
+    const before = this.done;
+    if (done) this.done = done, this.doneUntil = now + DONE, this.seen = last;
+    else if (now >= this.doneUntil) this.done = "";
+    const asks = v.mode === "advice" && !!v.task && !v.doing && !v.orders.length;
     // the same task that goes on only changes its number; the goal is changed as soon as it changes
     const key = `${action.replace(/\d+/g, "")} ${why} ${asks}`, turn = key !== this.said && now >= this.until;
-    if (!turn && aim === this.aim) {
+    if (!turn && aim === this.aim && before === this.done) {
       const b = this.card.querySelector(".watch-now");
       if (b && key === this.said && b.textContent !== action) b.textContent = action;
       return;
     }
-    const shows = turn || !this.said ? { text: action, done, why } : { why: this.card.querySelector(".watch-why")?.textContent ?? why, text: this.card.querySelector(".watch-now")?.textContent ?? action, done: !!this.card.querySelector(".watch-now.done") };
-    if (turn) {
-      this.said = key, this.until = now + (done ? DONE : STAY);
-      if (done) this.seen = last;
-    }
+    const shows = turn || !this.said ? { text: action, why } : { text: this.card.querySelector(".watch-now")?.textContent ?? action, why: this.card.querySelector(".watch-why")?.textContent ?? why };
+    if (turn) this.said = key, this.until = now + STAY;
     this.aim = aim;
     const face = portrait();
     this.card.replaceChildren(
       ...(face ? [picture(face)] : []),
       h("div", { class: "watch-line" },
-        h("b", { class: `watch-now${shows.done ? " done" : ""}` }, shows.text),
+        ...(this.done ? [h("small", { class: "watch-done" }, this.done)] : []),
+        h("b", { class: "watch-now" }, shows.text),
         ...(shows.why ? [h("small", { class: "watch-why" }, shows.why)] : []),
         ...(aim ? [h("small", {}, "Objectif du maire"), h("b", { class: "watch-aim" }, aim)] : [])),
       ...(asks ? [button({ text: "Fais-le", kind: "go", mini: true, title: "Le maire fait ce conseil lui-même", data: { do: "do-it" }, press: () => this.on.act({ type: "mayor", doing: true }) })] : []),

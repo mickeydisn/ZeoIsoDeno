@@ -6,13 +6,13 @@ import { lineOf } from "../web/js/ui/hud/watch.ts";
 
 const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", goal: false, aim: "", action: "", over: "Le maire", line: "Il regarde.", next: "", doing: false, told: ["Tracer une rue"], orders: [], ...more });
 
-Deno.test("card: his goal is never taken away; over it the task done, a long way, or what he is at", () => {
+Deno.test("card: his goal is never taken away; what he is at or a long way, and above it the task done", () => {
   const v = says({ aim: "Recherche le pont", action: "Récolter : 5 bois", told: ["Tracer une rue"] });
-  assertEquals(lineOf(v, "", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont", done: false });
-  assertEquals(lineOf(v, "", "", true), { action: "Se déplace", aim: "Recherche le pont", done: false });
+  assertEquals(lineOf(v, "", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont" });
+  assertEquals(lineOf(v, "", "", true), { action: "Se déplace", aim: "Recherche le pont" });
   assertEquals(lineOf(v, "", "", "Quartier d'habitation (âge 2)").action, "Se déplace vers : Quartier d'habitation (âge 2)");
-  assertEquals(lineOf(v, "street", "", true), { action: "C'est fait : Tracer une rue", aim: "Recherche le pont", done: true });
-  assertEquals(lineOf(v, "street", "street").done, false);
+  assertEquals(lineOf(v, "street", ""), { action: "Récolter : 5 bois", aim: "Recherche le pont", done: "C'est fait : Tracer une rue" });
+  assertEquals(lineOf(v, "street", "street").done, undefined);
   const because = says({ action: "Récolter : 5 bois", why: "Un chantier attend." });
   assertEquals(lineOf(because, "", "").why, "Un chantier attend.", "he says why, at each gesture");
   assertEquals(lineOf(because, "", "", true).why, undefined);

@@ -214,7 +214,7 @@ body.watching .hud-right :is(.day-main, .day-line) { pointer-events: none; }
 .watch-line > * { display: block; }
 .watch-line > b { line-height: 1.3; }
 .watch-now { font-size: calc(14 * var(--u)); color: var(--ok); margin-bottom: 6px; animation: watch-line .45s ease; }
-.watch-now.done { font-size: calc(11 * var(--u)); }
+.watch-done { margin-bottom: 6px; animation: watch-line .45s ease; }
 .watch-why { margin: -3px 0 8px; }
 .watch-aim { font-size: calc(15 * var(--u)); }
 .watch-line > small { color: var(--dim); }
