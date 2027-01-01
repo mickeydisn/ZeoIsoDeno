@@ -190,7 +190,9 @@ export class MayorDrive {
 
   /** The actions that are due, in their order. */
   private play(host: MayorHost, rules: Rules, now: number): void {
-    const plan = this.plan!, start = this.now(), time = host.state()!.time - plan.start;
+    const plan = this.plan!, start = this.now();
+    this.walk.hurry(plan, host.state()!, now);
+    const time = host.state()!.time - plan.start;
     // many at once are shared out over the next steps: the page never waits for him
     while (plan.next < plan.steps.length && plan.steps[plan.next].after <= time && this.now() - start < SHARE) {
       const s = host.state()!, step = plan.steps[plan.next], { action } = step;

@@ -1,13 +1,13 @@
 /** Where the mayor goes: to his next gesture, beside what he advises, or to see what he ordered from afar. */
-import { wayTo } from "@iso-engine/game/cityMayor/day/walk.ts";
 import type { MayorState } from "@iso-engine/game/cityMayor/types.ts";
 import { loadHabits } from "@iso-engine/game/mayor/know/habits.ts";
 import type { Timed } from "@iso-engine/game/mayor/think.ts";
 import { graphOf } from "@iso-engine/game/state.ts";
-import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import type { Action, GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
 import { MayorBody, straightened } from "./mayorBody.ts";
 import type { MayorHost } from "./mayorPlans.ts";
+import { destination, townWay } from "./mayorWay.ts";
 import { beside, byHand, standFor } from "./mayorTrips.ts";
 
 /** What he rehearsed, done step by step. */
@@ -26,6 +26,8 @@ const PACE = 5, TELL = 500;
 const VISITS = 3, LOOKS = 1800;
 /** Tiles: nearer than this he is there; further, he steps there (he is never put down half a tile away). */
 const THERE = 0.1;
+/** Tiles: a way longer than this is a trip: told, kept in the history, and not waited out at its end. */
+const TRIP = 3;
 
 const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 /** He acts himself: alone, or because the player asked. */
@@ -35,13 +37,13 @@ export const busy = (m: MayorState): boolean => m.mode === "auto" || m.mode === 
  * Where he must walk to: beside his next gesture, among the steps to come, those thought ahead too. A long way has no
  * gesture yet: the end of it as far as he rehearsed it, so he sets off at once and does not wait for the gesture.
  */
-function nextStop(plan: Plan, ready: Pick<Plan, "steps"> | null, s: GameState): Point | null {
+function nextStop(plan: Plan, ready: Pick<Plan, "steps"> | null, s: GameState): { at: Point; action?: Action } | null {
   let { spot } = plan, moves = false;
   for (const { action } of [...plan.steps.slice(plan.next), ...ready?.steps ?? []]) {
     if (action.type === "move") spot = { x: action.x, y: action.y }, moves = true;
-    else if (byHand(action, s, spot)) return standFor(action, spot);
+    else if (byHand(action, s, spot)) return { at: standFor(action, spot), action };
   }
-  return moves ? spot : null;
+  return moves ? { at: spot } : null;
 }
 
 export class MayorWalk {
@@ -53,17 +55,38 @@ export class MayorWalk {
   private advice: Point | null = null;
   private visits: Point[] = [];
   private stays = 0;
+  /** He set off on a trip since the last thing he did. */
+  private walked = false;
+  /** Where his trip goes, in words; the game second it began. */
+  to = "";
+  private since: number | null = null;
   private told = { at: 0, x: NaN, y: NaN };
 
   constructor(private host: () => MayorHost) {}
 
   clear(): void {
-    this.visits = [], this.goal = this.advice = null, this.stays = 0;
+    this.visits = [], this.goal = this.advice = null, this.stays = 0, this.since = null;
   }
 
   visit(at: Point | undefined): void {
     if (!at || this.visits.some((v) => apart(v, at) < 6)) return;
     this.visits = [...this.visits, at].slice(-VISITS);
+  }
+
+  /** Come to the end of a way, he does what he came for at once: the time he rehearsed the trip in is not waited out. */
+  hurry(plan: Plan, s: GameState, now: number): void {
+    if (!this.walked || this.body.walking) return;
+    let { spot } = plan;
+    for (const { action, after } of plan.steps.slice(plan.next)) {
+      if (action.type === "move") {
+        spot = { x: action.x, y: action.y };
+        continue;
+      }
+      if (!byHand(action, s, spot) || apart(this.body.at(now), standFor(action, spot)) > THERE) return;
+      this.walked = false;
+      plan.start -= Math.max(0, after - (s.time - plan.start));
+      return;
+    }
   }
 
   /** The rules measure from where he is: he stands there before he does anything. */
@@ -88,10 +111,11 @@ export class MayorWalk {
     const { body } = this, m = s.mayor;
     if (!m?.self) return;
     body.pace = PACE;
-    const at = body.at(now), go = (to: Point) => this.go(s, rules, land, to, now), stop = plan && nextStop(plan, ready, s);
+    this.trip(s, now);
+    const at = body.at(now), go = (to: Point, action?: Action) => this.go(s, rules, land, to, now, action), stop = plan && nextStop(plan, ready, s);
     if (stop) {
       this.advice = null;
-      if (apart(at, stop) > THERE || body.walking) go(stop);
+      if (apart(at, stop.at) > THERE || body.walking) go(stop.at, stop.action);
       return;
     }
     const to = m.mode === "advice" && !busy(m) ? m.task?.at : undefined;
@@ -111,14 +135,25 @@ export class MayorWalk {
     body.act("work", this.stays - now, now, next);
   }
 
-  private go(s: GameState, rules: Rules, land: GameLand, to: Point, now: number): void {
+  /** A trip ended is a line of the history: where to, and how many game seconds (for the analyses of the saves). */
+  private trip(s: GameState, now: number): void {
+    if (this.since === null || this.body.walking) return;
+    const seconds = Math.round(s.time - this.since), to = this.to || "sur place";
+    this.since = null;
+    if (seconds > 0) this.host().act({ type: "mayor", trip: { to, seconds } });
+    this.tell(now, true);
+  }
+
+  private go(s: GameState, rules: Rules, land: GameLand, to: Point, now: number, action?: Action): void {
     if (this.goal && this.body.walking && apart(this.goal, to) < 0.01) return;
     const start = performance.now(), at = this.body.at(now);
     loadHabits(rules);
-    const way = apart(at, to) < 1.5 ? [to] : wayTo({ s, rules, events: [], view: land.view, graph: graphOf(s) }, at, to);
+    const way = townWay({ s, rules, events: [], view: land.view, graph: graphOf(s) }, at, to);
     // closed in by walls, the way stops before them: he ends where he is needed all the same
     this.body.go(straightened(at, way.at(-1) === to ? way : [...way, to], (p) => this.host().deck(p)), now);
     this.goal = to, this.stays = 0;
+    if (this.body.left(now) <= TRIP) return;
+    this.walked = true, this.since ??= s.time, this.to = destination(s, rules, to, action);
     this.slowest = Math.max(this.slowest, performance.now() - start);
   }
 }

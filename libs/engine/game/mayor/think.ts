@@ -142,7 +142,9 @@ export class Thinker {
     p.begin();
     // (asked for one thing only, he does no more)
     const over = () => ordered && !p.s.mayor!.orders.length || !!wanted && taskDone(p.s, this.rules, wanted);
-    this.live(p, () => p.now >= AHEAD || over());
+    // never left on the road: a trip is told with what he does at its end, so that he walks it in one go
+    const afoot = () => p.log.at(-1)?.action.type === "move";
+    this.live(p, () => p.now >= AHEAD && !afoot() || p.now >= FAR || over());
     const steps = p.told();
     // asked for one thing, he changes nothing else in the town
     return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack };

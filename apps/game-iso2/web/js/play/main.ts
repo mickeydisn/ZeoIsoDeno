@@ -121,7 +121,7 @@ async function start(): Promise<void> {
     playing: () => scene.mode === "player" && !jeu.filming,
     hold: () => scene.walk.release(),
     followed: () => scene.following && !jeu.filming,
-    goes: () => scene.mayorDrive.walk.body.left(performance.now()) > 3,
+    goes: () => scene.mayorDrive.walk.body.left(performance.now()) > 3 ? scene.mayorDrive.walk.to || true : false,
     // the launch and the title have the camera for themselves
   });
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });

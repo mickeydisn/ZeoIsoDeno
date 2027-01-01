@@ -31,8 +31,8 @@ export interface Watched {
   followed(): boolean;
   /** The player stops walking. */
   hold(): void;
-  /** Is the mayor on a long way? (a step or two is not told) */
-  goes(): boolean;
+  /** Is the mayor on a long way? (a step or two is not told) Where to, when it has a name. */
+  goes(): boolean | string;
 }
 
 /** Milliseconds: between two looks at him, that a line stays at least, and that a task done is told. */
@@ -45,9 +45,9 @@ function lastTold(s: GameState | undefined): string {
 }
 
 /** The card: what he is at (a task done is told first; `seen`: the last one told), over his goal. */
-export function lineOf(v: MayorSays, last: string, seen: string, goes = false): { action: string; aim: string; done: boolean } {
+export function lineOf(v: MayorSays, last: string, seen: string, goes: boolean | string = false): { action: string; aim: string; done: boolean } {
   const done = !!last && last !== seen;
-  return { action: done ? `C'est fait : ${v.told[0]}` : goes ? "Se déplace" : v.action, aim: v.aim, done };
+  return { action: done ? `C'est fait : ${v.told[0]}` : goes ? `Se déplace${typeof goes === "string" ? ` vers : ${goes}` : ""}` : v.action, aim: v.aim, done };
 }
 
 export class Watch {

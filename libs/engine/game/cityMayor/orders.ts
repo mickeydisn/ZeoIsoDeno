@@ -1,4 +1,5 @@
 /** What the player and the page tell the mayor: his mode, orders, the big pylon, and what the plan has for him. */
+import { noted } from "../history/record.ts";
 import { finite, placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
 import { growsOf } from "../growing/lookup.ts";
@@ -63,6 +64,8 @@ export function orderMayor(c: Ctx, a: Extract<MayorAction, { type: "mayor" }>): 
     m.self = newSelf(s, hall ? doorOf(hall) : s.player ? { x: s.player.x + 2, y: s.player.y } : s.home ?? { x: 0, y: 0 });
   }
   if (a.task !== undefined) giveTask(c, m, a.task);
+  // a trip of his: kept in the history alone
+  if (a.trip) noted(c, "trip", a.trip.to, a.trip.seconds);
   if (a.doing) m.mode === "advice" && m.task && (m.doing = true);
   else if (a.doing === false) delete m.doing;
   if (a.order) {

@@ -115,6 +115,6 @@ export type MayorAction =
    * Chooses his mode, sets the big pylon (null: none), gives an order, takes back the order number `drop`; `doing`: does
    * the advised task himself, or leaves it. `task`, `mind`: what he thought in his thread.
    */
-  | { type: "mayor"; config?: string; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number; mind?: Mind; doing?: boolean; task?: Omit<Task, "was"> | null }
+  | { type: "mayor"; config?: string; mode?: MayorMode; pull?: Point | null; order?: MayorOrder; drop?: number; mind?: Mind; doing?: boolean; task?: Omit<Task, "was"> | null; trip?: { to: string; seconds: number } }
   /** The answer to question `n` (`asked`): what he may do next, the best first; none: nothing. */
   | { type: "mayorPlan"; n: number; sections: Section[] };
