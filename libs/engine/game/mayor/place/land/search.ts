@@ -2,6 +2,7 @@
 import type { CityPlan } from "../cityPlan.ts";
 import type { Islets } from "../islets.ts";
 import { Mines } from "./mine.ts";
+import { key } from "./ground.ts";
 import type { Spot } from "./ground.ts";
 import type { BuildDef, Point } from "../../../types.ts";
 import { familyOf, gap, ofTown } from "../../../cityMayor/plan/town.ts";
@@ -23,6 +24,14 @@ export abstract class Search extends Mines {
     this.search = { failed: 0, answers: 0, best: undefined };
     this.limit = { trials: TRIALS, answers: ANSWERS, more: 0 };
     this.starts = new Map();
+    // the place of the last search, while it still holds: seeking again can take many seconds, and a plan thrown away
+    // (a refused action) would ask for the same one each time
+    const plain = !this.lit && !def.grows!.kinds.some((k) => k.near === "ore"), pull = this.plan.pull;
+    const id = `${def.id} ${from.x},${from.y} ${outpost} ${asked} ${pull?.x},${pull?.y}`, last = plain ? this.found.get(id) : undefined;
+    if (last && this.holds(def, last, held)) {
+      this.starts = undefined;
+      return last;
+    }
     let spot = this.seek(def, from, held, outpost, asked);
     // no luck near: every place in turn, the nearest first, and farther than usual
     if (!spot && this.search.best && !VITAL.includes(familyOf(def.id))) {
@@ -38,6 +47,7 @@ export abstract class Search extends Mines {
     const { failed, best } = this.search;
     if (spot || !best) {
       if (spot) this.stuck.delete(def.id);
+      if (spot && plain) this.found.set(id, spot);
       return spot;
     }
     // no place surely holds its medium size: the best one all the same for what cannot wait
@@ -52,6 +62,15 @@ export abstract class Search extends Mines {
     this.stuck.set(def.id, `je ne sais pas quoi faire : aucune place où ${def.id} atteint sa taille moyenne (${failed} essayées, ${most?.units ?? 0} unités au mieux)`);
     return null;
   }
+
+  /** Is a place found before still free for this quarter, its way too? */
+  protected holds(def: BuildDef, spot: Spot, held: { cells: Set<string>; boxes: Box[] }): boolean {
+    const free = (c: Point) => !held.cells.has(key(c.x, c.y));
+    return !this.bad.has(`${def.id} ${spot.x},${spot.y}`) && spot.cells.every(free) && spot.road.every(free) && !this.overOre(def, spot) &&
+      this.allowed(def, spot, held.cells) && this.stands(def, spot, false) && this.reachesMedium(def, spot);
+  }
+
+  protected found = new Map<string, Spot>();
 
   /** The quarters that wait for a place, with the cause. */
   readonly stuck = new Map<string, string>();
