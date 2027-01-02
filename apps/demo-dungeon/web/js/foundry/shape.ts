@@ -6,7 +6,7 @@ import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene
 import { eased, hump, profile, RINGS, soft, type Steep, steepOf, TALL, TWIST } from "./figure.ts";
 import { type Look, postOf } from "./looks.ts";
 import type { P3, Solid } from "./solid.ts";
-import { back, clash } from "./ground.ts";
+import { back, clash, spread } from "./ground.ts";
 import { dirAt, dirOf, groundOf, heading, passes, stepOf } from "./track.ts";
 import { CLEAR, FALL, fallFor, type Plant, STEP, spanOf, type Track, turnsOver } from "./types.ts";
 
@@ -340,12 +340,17 @@ function sleepers(s: Float32Array, edge: ReturnType<typeof across>, part: number
     out.quad(wood ? dim(wood, [1, 0.8, 0.92, 0.72][w % 4]) : SLEEPER, a, b, c, d);
   }
 }
+/** Whether a leg may stand on this tile under a track at level `low`: not where it would go through a track that passes below. */
+export const mayStand = (p: Plant, cell: number, low: number): boolean => low < groundOf(p, cell) + CLEAR || !clash(p, cell, groundOf(p, cell), low - 2 * CLEAR + 1);
 /** What a piece stands on: a leg on each of its tiles, under the track as it is there; masts at a figure that turns over. */
 function props(p: Plant, t: Track, k: number, s: Float32Array, out: Solid): void {
   const q = t.path[k], n = s.length / STRIDE - 1, [a, , b] = ends(p, t, k), span = q.make === "jump" ? 1 : spanOf(q.make), over = turnsOver(q.make), [dx, dy] = flat(a, b), cells: number[] = [];
   for (let i = 0, cell = q.cell; i < span && cell >= 0; i++, cell = stepOf(p.grid, cell, dirAt(p, t, k))) cells.push(cell);
   if (q.make === "elevator") return shaft(out, centre(p, q.cell, q.h), groundOf(p, q.cell) * LEVEL_Z, fallFor(q), dx, dy, t.look);
+  // (a track not laid yet passes over itself too)
+  const all = p.tracks.includes(t) ? p : { ...p, tracks: [...p.tracks, t] }, lows = spread(p.grid, q, dirAt(p, t, k));
   cells.forEach((cell, i) => {
+    if (!mayStand(all, cell, lows[i][1])) return;
     let j = Math.round((i + 0.5) / span * n);
     if (over) {
       // (under its way in and its way out; nothing where it turns)

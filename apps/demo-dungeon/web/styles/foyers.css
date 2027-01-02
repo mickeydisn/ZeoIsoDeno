@@ -4,16 +4,38 @@
 .foyers .fy-sign, .foyers .fy-pop { position: absolute; left: 0; top: 0; padding: 2px 7px; border-radius: 10px; font: 800 11px/1.3 system-ui, sans-serif; white-space: nowrap; }
 .foyers .fy-sign { background: #fff8ece6; color: #3a2d1f; box-shadow: 0 1px 4px #0004; border: 2px solid #e8a04a; }
 .foyers .fy-sign.on { border-color: #2fa45a; background: #e4fbe7; }
-.foyers .fy-sign.on::after { content: " ✓"; color: #2fa45a; }
+.foyers .fy-sign.ride.on::after, .foyers .fy-sign.on > span::after { content: " ✓"; color: #2fa45a; }
 .foyers .fy-sign.gare { border-color: #3fa4d8; }
 .foyers .fy-pop { background: #ffe27a; color: #3a2d1f; box-shadow: 0 2px 6px #0004; }
 .foyers .fy-pop.bad { background: #e2483d; color: #fff; }
 .foyers .fy-sign.ride { border-color: #ff5fa2; }
 .foyers .fy-sign.ride.on { border-color: #2fa45a; }
 /* Là où va la voie que l’on trace : sur la carte, et en haut du panneau. */
-.foyers .fy-sign.aim { border-color: #3a2d1f; background: #ffe14a; }
+.foyers .fy-sign.aim { flex-direction: column; align-items: stretch; gap: 0; text-align: center; border-color: #3a2d1f; background: #ffe14a; }
 .foyers .faim { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; padding: 5px 7px; border-left: 5px solid var(--line); border-radius: 9px; background: #2a2533; color: #fff; }
 .foyers .faim > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .foyers .faim b { font: 800 15px/1.2 system-ui, sans-serif; }
 .foyers .faim small { font-size: 10.5px; line-height: 1.25; opacity: 0.85; }
 .foyers .faim i { color: #6ee08a; font-style: normal; font-weight: 900; }
+
+/* Une livraison d’une commande d’avant : on la voit, on ne la choisit pas. */
+.foyers .fgame button.fline.past { min-height: 0; background: none; opacity: 0.75; cursor: default; }
+
+/* L’exigence d’un bâtiment : sous son nom sur la carte, dans le menu, et en haut du panneau quand on y va. */
+.foyers .fy-sign small { display: block; width: auto; margin: 1px -4px 0; color: #1d3644; opacity: 1; padding: 0 4px; border-radius: 6px; background: #d5effc; font-size: 10px; text-align: center; }
+.foyers .fy-sign small[hidden] { display: none; }
+.foyers .fy-sign small.ok { background: #bfeecb; }
+.foyers .fy-sign small.no { background: #ffc9c2; }
+.foyers .fask { display: flex; align-items: center; gap: 7px; }
+.foyers .fask > b { flex: 1; min-width: 0; font: 800 12px/1.25 system-ui, sans-serif; }
+.foyers .fline .fask i { font-style: normal; font-weight: 900; }
+.foyers .fline .fask .fbox { --line: #4fc3ff; flex: none; }
+.foyers .fline.ok .fask i { color: #6ee08a; }
+.foyers .fline.error .fask i { color: #ffb0a8; }
+.foyers .fask.wish { margin-bottom: 5px; padding: 4px 7px; border-left: 5px solid #4fc3ff; border-radius: 9px; background: #2a2533; color: #fff; }
+.foyers .fask.wish.ok { border-color: #3fd06a; }
+.foyers .fask.wish.no { border-color: #ff5a4a; }
+.foyers .fask.wish > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.foyers .fask.wish b { font: 800 12.5px/1.25 system-ui, sans-serif; }
+.foyers .fask.wish small { font-size: 10.5px; line-height: 1.25; opacity: 0.85; }
+.foyers .fask.wish i { font-style: normal; font-weight: 900; }

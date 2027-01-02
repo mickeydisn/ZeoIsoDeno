@@ -89,3 +89,38 @@ Après les fusions, trois outils servaient deux fois. Chaque peuple a de nouveau
 ## 7. Chaque chose vient d’un bâtiment
 
 Chaque bâtiment d’un deck porte au moins une chose de cette documentation ; posé dans une arène, il l’y apporte. La Grande Arène reprend les choses telles quelles. Dans Les Mauvais Coups et Sept âges, un bonus est la même chose ou une variante, ouverte par le bâtiment qui la porte. Le détail et les exceptions : `ARENAS.md`, partie 5.
+
+## 8. Les Foyers : l’exigence de chaque bâtiment (2027-01-02)
+
+Le train doit passer **d’une certaine façon** dans la zone de chaque bâtiment (2 à 4 cases autour, selon la ville).
+Tout est dans `web/js/foyers/wishes.ts` ; la mesure est celle du tour d’essai de La Fonderie.
+
+| Jeu du deck | Ses bâtiments aiment |
+|---|---|
+| Donjon | une vrille, rester bas, un virage serré, aucune figure |
+| Mission | un trampoline, passer haut, passer vite, peu de poids |
+| Pompiers | passer vite, une grande pente, passer haut, passer lentement |
+| Livraison | une bosse, peu de force de côté, passer lentement, rester bas |
+| Fête | un looping, flotter, un virage serré, passer lentement |
+
+- **L’âge du deck** durcit le nombre demandé. Un champ n’a pas de bâtiment : il prend un des decks de l’arène.
+- **Le moins de répétitions possible** dans une ville ; jamais une figure avant la commande qui la donne, ni sans la place de la poser.
+- **La Salle d’étude** ne demande ni figure ni vitesse : les fioles qu’on y livre cassent.
+- **Une attraction** peut remplir une exigence, jamais la gâcher : on ne peut pas la modifier.
+- **Elle compte pour ★★**, avec les toits ; dès la commande 2, on peut en laisser une. La livraison ne dépend pas d’elle.
+
+## 9. Les modèles de voie : La Fonderie, Le Rempart, Les Foyers (2027-01-02)
+
+Un bouton « Modèles de voie », le même dans les trois jeux, ouvre une liste de morceaux de voie tout faits.
+
+| Modèle de base | Ce qu’il fait |
+|---|---|
+| Montée et chute | une montée normale de 4, puis une chute abrupte de 4 |
+| Demi-tour | la même, avec deux petits virages en haut : un U |
+| Nœud | deux U à la suite, sur trois voies serrées : monte de 1, demi-tour, monte de 3, demi-tour, chute abrupte de 4, petite bosse ; il sort dans la direction où il est entré |
+| Nœud croisé | sur trois lignes : entre sur la première, monte de 1, grand tour vers la troisième, monte de 3, demi-tour vers celle du milieu, passe en l’air au-dessus du grand tour, puis chute abrupte de 4 |
+| Croisement | une grande bosse qui passe au-dessus d’une petite |
+
+- **Poser** : on le prend, on le tourne autour de son point d’ancrage, on touche la carte, « Poser ». Il se raccorde à une voie ouverte ou à une entrée qu’on touche. Un seul « Annuler » le reprend.
+- **Copier** : un doigt entoure des voies, on choisit l’ancrage (une entrée ou une sortie), on donne un nom. 40 modèles au plus, gardés sur l’appareil et communs aux trois jeux.
+- **Pas de raccourci** : les pièces se paient au même prix (sauf aux Foyers, où rien ne se paie) ; un modèle avec une pièce pas encore débloquée reste fermé et dit laquelle ; une attraction déjà posée ne se copie pas.

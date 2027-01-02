@@ -4,15 +4,17 @@ import type { ArenaHouse } from "../web/js/decks/types.ts";
 import { Drive } from "../web/js/foundry/drive.ts";
 import { load, save } from "../web/js/foundry/save.ts";
 import { route } from "../web/js/foundry/track.ts";
-import { checkOf, fresh, GOALS, lockedBy, openGoal, quaysFor, sectorStars, serve } from "../web/js/foyers/goals.ts";
+import { checkOf, earned, fresh, GOALS, lockedBy, openGoal, quaysFor, sectorStars, serve } from "../web/js/foyers/goals.ts";
 import { Hand } from "../web/js/foyers/hand.ts";
-import { errandsOf, judge, litOf, type Spot, towardOf, trainOf, tripOf, wantsOf } from "../web/js/foyers/loop.ts";
+import { errandAt, errandsOf, judge, litOf, type Spot, towardOf, trainOf, tripOf, wantsOf } from "../web/js/foyers/loop.ts";
 import { townOf } from "../web/js/foyers/town.ts";
 import { arrowOf } from "../web/js/foyers/next.ts";
 import { pull } from "./pull.ts";
 import { placeAt, zonesOf } from "../web/js/foyers/zones.ts";
 import { stepOf } from "../web/js/foundry/track.ts";
 import type { Dir } from "../web/js/foundry/types.ts";
+import { metBy, SORTS, wantedOf, type Wish, wishesOf } from "../web/js/foyers/wishes.ts";
+import { DECK_IDS, DECKS } from "../web/js/decks/decks.ts";
 import { AGES, cardsOf, trySector } from "../web/js/linked/core.ts";
 
 const W = 24, at = (x: number, y: number) => y * W + x;
@@ -170,6 +172,9 @@ Deno.test("a delivery chosen leads to what it takes, then to where it goes", () 
   const t = village(), drive = new Drive(t.plant, t.plant.ports[t.out].cell), hand = new Hand(t, drive, quiet), errands = errandsOf(t);
   const first = errands[0], crop = errands.find((e) => e.id === "recolte")!, toward = (e: typeof first) => towardOf(e, tripOf(t, errands, 1, 2));
   assertEquals([toward(first), toward(crop)], ["in", crop.from]);
+  // (the canteen waits for the crop, before it gives its meals)
+  const touched = (stop: Spot, day: number) => errandAt(errands.filter((e) => e.day <= day), tripOf(t, errands, day, 2), stop)?.id;
+  assertEquals([touched(crop.from, 2), touched(crop.to, 1), touched(crop.to, 0)], ["recolte", "recolte", undefined]);
   hand.open(), hand.main().press();
   assertEquals([toward(first), toward(crop)], [first.to, crop.from]);
 });
@@ -195,4 +200,42 @@ Deno.test("how far things reach: a platform shows the buildings it gets to, neve
   assertEquals(place.stop, stop);
   assertEquals(zonesOf(t, place, [], () => false), []);
   assert(zonesOf(t, place, [], () => true).some((z) => z.kind === "stop" && z.cells.includes(cells[0] - W - 1)));
+});
+
+Deno.test("what the buildings ask for: by their decks, never before one has the pieces, never what breaks the vials; the same each time", () => {
+  const t = village(), errands = errandsOf(t), seen = new Set<string>();
+  for (let n = 0; n < DECK_IDS.length; n++) {
+    const decks = [0, 1, 2].map((i) => DECK_IDS[(n + i * 11) % DECK_IDS.length]), list = wishesOf(t, errands, decks, n + 1);
+    assertEquals(list, wishesOf(t, errands, decks, n + 1));
+    assertEquals(list.length, t.stops.length);
+    for (const w of list) {
+      seen.add(w.ask);
+      const { makes } = SORTS[w.ask], { kind } = t.stops[w.stop];
+      assert(w.reach >= 2 && w.reach <= 4 && decks.includes(w.deck!));
+      if (makes) assert(kind !== "etude" && makes.some((m) => { const i = GOALS.findIndex((g) => g.unlocks.includes(m)); return i <= w.day; }), `${w.ask} on order ${w.day}`);
+    }
+    assert(wantedOf(list, 0) === 1 && wantedOf(list, 4) === list.length - 1);
+  }
+  assertEquals(seen.size, Object.keys(SORTS).length);
+  // (an older deck asks for more)
+  const fast = (age: number) => DECK_IDS.filter((d) => DECKS[d].game === "fire" && DECKS[d].age === age).flatMap((d) => wishesOf(t, errands, [d], 1)).find((w) => w.ask === "fast")!.n;
+  const ages = DECK_IDS.filter((d) => DECKS[d].game === "fire").map((d) => DECKS[d].age);
+  assert(fast(Math.max(...ages)) > fast(Math.min(...ages)));
+});
+
+Deno.test("what the buildings get: measured in their zone only, and it counts for the second star", () => {
+  const { t, errands } = toured((e) => [e.colis.to, e.recolte.from, e.recolte.to]), stop = errands[0].to as number, k = trainOf(t)!;
+  const wish = (ask: Wish["ask"], n: number): Wish => ({ stop, day: 0, ask, n, reach: 2, says: "", sign: "", tip: "" }), got = (ask: Wish["ask"], n: number) => metBy(t, [wish(ask, n)])[0];
+  assertEquals([got("slow", 9).ok, got("slow", 0.5).ok, got("fast", 9).ok, got("calm", 0).ok, got("hill", 1).ok, got("low", 9).ok, got("high", 0).ok, got("high", 9).ok], [true, false, false, true, false, true, true, false]);
+  // (the figure: far away it is nothing to the house, in its zone it is)
+  const { cells } = t.stops[stop], far = (q: { cell: number }) => Math.min(...cells.map((c) => Math.max(Math.abs(c % W - q.cell % W), Math.abs(Math.floor(c / W) - Math.floor(q.cell / W)))));
+  const away = k.path.find((q, i) => i && q.make === "belt" && far(q) > 4)!, close = k.path.find((q, i) => i && q.make === "belt" && far(q) <= 1)!;
+  away.make = "launch";
+  assertEquals(got("calm", 0).ok, true);
+  close.make = "launch";
+  assertEquals([got("calm", 0).ok, got("fast", 4).ok], [false, true]);
+  // (not gone by: neither met nor missed)
+  assertEquals(metBy(village(), [wish("slow", 9)])[0].ok, undefined);
+  const c = (ask: Wish["ask"], n: number) => ({ ...checkOf(t, errands, { word: "bon", says: "" }, 2, [wish(ask, n)]), roofs: 100 });
+  assertEquals([earned(GOALS[0], c("fast", 4)), earned(GOALS[0], c("calm", 0))], [2, 1]);
 });

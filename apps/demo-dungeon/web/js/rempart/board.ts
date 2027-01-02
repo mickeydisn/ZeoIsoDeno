@@ -12,6 +12,7 @@ import { parcelGlyph, sketch, TRACK } from "../foundry/glyphs.ts";
 import { againOf, cargo, linePath } from "../foundry/orders.ts";
 import { button, Panel, type Sheet, toMachines } from "../foundry/panel.ts";
 import type { Pick } from "../foundry/drive.ts";
+import { kitsButton } from "../foundry/kitBench.ts";
 import { COST } from "../foundry/money.ts";
 import { lineGlyph } from "../foundry/picks.ts";
 import { trackCard } from "../foundry/tracks.ts";
@@ -261,7 +262,7 @@ export class Board {
         ...(rows.length > laid ? [h("h4", { class: "fgoal" }, `Sans voie · ${rows.length - laid}`), ...rows.slice(laid).map((r) => r.el)] : []),
         h("h4", { class: "fgoal" }, "La Porte donne, sans fin"), ...two.map((i) => h("p", { class: "rgood" }, this.good(i, 24), h("span", {}, this.nameOf(i)))),
         ...(shutWall ? [] : [h("h4", { class: "fgoal rstone" }, "La Carrière donne, sans fin"), h("p", { class: "rgood" }, this.good(2, 24), h("span", {}, this.nameOf(2)))])],
-      foot: [call],
+      foot: [kitsButton(acts.kits), call],
     };
   }
 

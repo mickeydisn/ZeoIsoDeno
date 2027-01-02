@@ -13,7 +13,9 @@ import type { Change } from "../foundry/acts.ts";
 import { Cross } from "../foundry/cross.ts";
 import { Drive } from "../foundry/drive.ts";
 import { listen } from "../foundry/fingers.ts";
+import { Bench } from "../foundry/kitBench.ts";
 import { COST } from "../foundry/money.ts";
+import { type Special, unlockedBy } from "../foundry/picks.ts";
 import { rated } from "../foundry/ride.ts";
 import { sectorItems } from "../foundry/sector.ts";
 import { Flip, FLIP_SAYS } from "../foundry/flip.ts";
@@ -84,7 +86,7 @@ export const mountRempart: Mount = (host) => {
   const { sector, arena, kept } = playedIn(host, "rempart"), age = ageFor(sector.cards);
   let stars = host.sector?.stars ?? 0;
   let book: Book | undefined, view: View | undefined, worker: Worker | null = null, town: Packed | undefined;
-  let siege: Siege | null = null, battle: Battle | undefined, foes: Sliced | undefined, drive: Drive | undefined, acts: Lines | undefined, cross: Cross | undefined, board: Board | undefined;
+  let siege: Siege | null = null, battle: Battle | undefined, foes: Sliced | undefined, drive: Drive | undefined, acts: Lines | undefined, cross: Cross | undefined, board: Board | undefined, kits: Bench | undefined;
   let playing = false, held = false, bare = false, tucked = false, onTrack = false, fast = false, frame = 0, then = 0, owed = 0, away = false, closed = false, told = false;
   let said: ReturnType<typeof setTimeout> | undefined, cheered: ReturnType<typeof setTimeout> | undefined;
   /** Seconds left of the camera coming near; whether what changes comes from a touch on the picture. */
@@ -232,12 +234,13 @@ export const mountRempart: Mount = (host) => {
     const pays = drive?.track ? PRICES.filter((n) => n <= siege!.gold).length : -1;
     if (pays !== paid) { const was = paid; paid = pays; if (was >= 0 && pays >= 0) return changed("world"); }
     if (board.show(version)) fit();
+    kits?.step();
   }
   /** What the panel and the cross hide, told to the view. */
   function fit(): void {
     if (!view || !board || !cross) return;
     if (bare) return view.inset({});
-    const side = board.el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect(), clear = !pad.width;
+    const side = (kits?.on ? kits : board).el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect(), clear = !pad.width;
     const wide = host.root.clientWidth, tall = host.root.clientHeight, upright = tall > wide;
     const hidden = upright ? { left: 0, right: 0, top: TOP, bottom: side.height } : { left: side.width, right: clear ? 0 : wide - pad.left, top: TOP, bottom: 0 };
     // (the words go between the panel and the buttons of the top right)
@@ -410,6 +413,7 @@ export const mountRempart: Mount = (host) => {
   function touch(x: number, y: number): void {
     if (!playing || held || bare || !siege || !view || !acts) return;
     const { p } = siege;
+    if (kits?.on) return kits.tap(x, y);
     // (menu away: a touch on a building or a track brings it back, that one chosen)
     if (tucked) {
       if (!view.pieceUnder(p, x, y) && view.buildingUnder(p, x, y) === undefined) return;
@@ -462,7 +466,9 @@ export const mountRempart: Mount = (host) => {
   }
   /** A game on the town that stands there, from what was kept of it. */
   function enter(): void {
-    for (const el of [cross?.el, ...(board?.parts ?? [])]) el?.remove();
+    for (const el of [cross?.el, ...(board?.parts ?? []), kits?.el]) el?.remove();
+    if (siege) view?.kits.show(siege.p, undefined);
+    kits = undefined, host.root.classList.remove("kitting");
     const s = siege = new Siege(fieldOf(town!, sector.cards, sector.seed, COSTS.start), sector.seed, Math.max(1, Math.min(2, sector.cards.length)), age);
     s.ever = Math.max(0, Number(readLocal(KEY).won) || 0), s.load(readLocal(KEY)[kept] as Kept | undefined);
     count = 0, counter.hidden = true;
@@ -504,8 +510,15 @@ export const mountRempart: Mount = (host) => {
         tool = looked = undefined, acts!.clear(), call(COUNT);
       },
     });
-    view!.onAlert = (c) => (looked = tool = undefined, acts!.goTo(c.order, c.line));
-    game.append(cross.el, ...board.parts);
+    view!.onAlert = (c) => (kits?.close(), looked = tool = undefined, acts!.goTo(c.order, c.line));
+    const d_ = drive;
+    kits = new Bench({
+      p: s.p, drive: d_, price: true, lock: (m) => { if (track.isStation(m)) return "machine de La Fonderie"; const n = m === "belt" ? 0 : unlockedBy(s.p, m as Special); return n ? `vague ${n}` : ""; },
+      pick: (x, y) => view!.pick(s.p, x, y), middle: () => view!.middle(s.p), screenOf: (c, at) => view!.screenOf(s.p, c, at), show: (g) => view!.kits.show(s.p, g),
+      say, fit, turned: (on) => (host.root.classList.toggle("kitting", on), changed("world"), fit()), laid: () => changed("built"),
+    });
+    acts.kits = () => (tool = looked = undefined, acts!.armed = undefined, kits!.open());
+    game.append(cross.el, ...board.parts, kits.el);
     cross.place(view!.angles()), cross.refresh();
     // the trial script (?trial only) reads the game from here
     if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).rempart = { siege: s, view, drive, acts, track, rated };
@@ -546,6 +559,7 @@ export const mountRempart: Mount = (host) => {
   }
 
   function key(e: KeyboardEvent): void {
+    if (playing && !held && !bare && kits?.on && kits.key(e)) return;
     if (e.key === "Escape") {
       if (bare) return strip(false);
       if (!playing || siege?.over && held) return host.leave();
@@ -586,7 +600,7 @@ export const mountRempart: Mount = (host) => {
     if (!view) {
       view = new View(book.items);
       host.root.prepend(view.canvas, view.signs);
-      listen(view.canvas, { tap, pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
+      listen(view.canvas, { tap, drag: (from, to) => !!kits?.on && kits.drag(from, to), pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
       frame = requestAnimationFrame(loop);
     }
     heard = finish, early.splice(0).forEach(finish);

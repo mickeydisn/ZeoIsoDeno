@@ -7,10 +7,11 @@ import type { Make } from "../foundry/types.ts";
 import type { Stars } from "../linked/core.ts";
 import { type Errand, litOf, riddenBy, shareOf, thrillOf, type Trip, tripOf, type Verdict } from "./loop.ts";
 import type { Town } from "./town.ts";
+import { gladOf, metBy, type Met, wantedOf, type Wish } from "./wishes.ts";
 
 /** A tour as it stands: what it is worth, what it does for each order, the share of the roofs it covers. */
-export interface Check { v: Verdict; trips: readonly Trip[]; errands: readonly Errand[]; roofs: number; /** Attractions it goes through, of how many. */ rides: number; of: number }
-export interface Need { says: string; ok(c: Check): boolean; now(c: Check): string }
+export interface Check { v: Verdict; trips: readonly Trip[]; errands: readonly Errand[]; roofs: number; /** Attractions it goes through, of how many. */ rides: number; of: number; /** What each building asked for, and got. */ met?: readonly Met[] }
+export interface Need { says: string; ok(c: Check): boolean; now(c: Check): string; /** A second thing the same star asks for. */ also?: Omit<Need, "also"> }
 export interface Goal { title: string; teaches: string; unlocks: Make[]; /** Hundredths of the roofs, and thrill, for the two other stars. */ roofs: number; thrill: number; needs: [Need, Need, Need] }
 
 /** Hundredths of the roofs each order asks for its second star. */
@@ -20,9 +21,11 @@ const dec = (n: number) => n.toFixed(1).replace(".", ",");
 export const RIDES: readonly number[] = [0, 1, 2, 3, 9];
 function goal(day: number, title: string, teaches: string, unlocks: Make[], roofs: number, thrill: number): Goal {
   const asked = (c: Check) => c.errands.filter((e) => e.day <= day).length, done = (c: Check) => c.trips[day].done.size;
+  const glad = (c: Check) => gladOf(c.met ?? [], day), wanted = (c: Check) => wantedOf((c.met ?? []).map((m) => m.wish), day);
   return { title, teaches, unlocks, roofs, thrill, needs: [
     { says: RIDES[day] ? "Livraisons et attractions" : "Tout livrer", ok: (c) => done(c) >= asked(c) && c.rides >= Math.min(c.of, RIDES[day]), now: (c) => `${done(c)}/${asked(c)}${c.of && RIDES[day] ? ` 🎢${c.rides}/${Math.min(c.of, RIDES[day])}` : ""}` },
-    { says: `${roofs} % des toits`, ok: (c) => c.roofs >= roofs, now: (c) => `${c.roofs} %` },
+    { says: `${roofs} % des toits`, ok: (c) => c.roofs >= roofs, now: (c) => `${c.roofs} %`,
+      also: { says: "Exigences", ok: (c) => glad(c) >= wanted(c), now: (c) => `${glad(c)}/${wanted(c)}` } },
     { says: `Frisson mini ${dec(thrill)}`, ok: (c) => thrillOf(c.v, c.rides) >= thrill, now: (c) => c.v.ride ? dec(thrillOf(c.v, c.rides)) : "—" },
   ] };
 }
@@ -35,7 +38,7 @@ export const GOALS: readonly Goal[] = [
 ];
 /** Platforms one may have: one more with each order served. */
 export const quaysFor = (stars: readonly number[]): number => 2 + stars.filter(Boolean).length;
-export const checkOf = (t: Town, errands: readonly Errand[], v: Verdict, quays: number): Check => ({ v, errands, trips: GOALS.map((_, day) => tripOf(t, errands, day, quays)), roofs: shareOf(litOf(t, quays)), rides: riddenBy(t).size, of: t.plant.sections?.length ?? 0 });
+export const checkOf = (t: Town, errands: readonly Errand[], v: Verdict, quays: number, wishes: readonly Wish[] = []): Check => ({ v, errands, met: metBy(t, wishes), trips: GOALS.map((_, day) => tripOf(t, errands, day, quays)), roofs: shareOf(litOf(t, quays)), rides: riddenBy(t).size, of: t.plant.sections?.length ?? 0 });
 export const fresh = (): number[] => GOALS.map(() => 0);
 /** The order to serve now, by its place; -1: all served. */
 export const openGoal = (stars: readonly number[]): number => stars.findIndex((n) => !n);
@@ -43,7 +46,7 @@ export const openGoal = (stars: readonly number[]): number => stars.findIndex((n
 export function earned(goal: Goal, c: Check): number {
   // (too strong, it still gets there: only the thrill is less)
   if ((c.v.word !== "bon" && c.v.word !== "fort") || !goal.needs[0].ok(c)) return 0;
-  return 1 + goal.needs.slice(1).filter((n) => n.ok(c)).length;
+  return 1 + goal.needs.slice(1).filter((n) => n.ok(c) && (n.also?.ok(c) ?? true)).length;
 }
 /** The stars after a tour: never less than had; the orders open one after the other. */
 export function serve(had: readonly number[], c: Check): number[] {

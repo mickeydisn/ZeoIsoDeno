@@ -10,6 +10,7 @@ import { type Demand, demandsOf } from "./needs.ts";
 import { rated } from "./ride.ts";
 import { css, type End, type Link, linksOf } from "./chain.ts";
 import { makeGlyph, parcelGlyph, supplyGlyph } from "./glyphs.ts";
+import { kitsButton } from "./kitBench.ts";
 import { COST } from "./money.ts";
 import type { Sheet } from "./panel.ts";
 import { lineGlyph, SPECIALS, unlockedBy } from "./picks.ts";
@@ -127,7 +128,7 @@ export function orderSheet(acts: Acts, see: () => void): Sheet {
   return {
     live,
     head: [h("div", { class: "fpicks" }, ...picks.map(({ el }) => el)), ...alerts, h("div", { class: "fprize" }, h("b", {}, o.title), pep)],
-    nodes,
+    nodes, foot: [kitsButton(acts.kits)],
   };
 }
 

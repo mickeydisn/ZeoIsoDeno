@@ -30,6 +30,8 @@ export class Hand {
     }
     this.page.changed(had ? "moved" : "built");
   }
+  /** Opens the ready-made bits of track (foundry/kitBench.ts). */
+  kits: () => void = () => {};
   /** What is in hand, to be set on the map: a platform, or a bit of line. */
   placing: Make | undefined;
   /** It is taken in hand, or put back. */

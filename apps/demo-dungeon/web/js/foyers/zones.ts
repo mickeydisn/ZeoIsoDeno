@@ -5,11 +5,12 @@
 import { inYard } from "../foundry/ground.ts";
 import { REACHES } from "./loop.ts";
 import { near, type Town } from "./town.ts";
+import type { Met } from "./wishes.ts";
 
 /** A building: a stop, a roof to light, or both. */
 export interface Place { stop?: number; roof?: number }
-/** stop, roof: where a plain track serves it; quay, quayRoof: the same from a platform; lit: a building the platform gets to. */
-export type ZoneKind = "stop" | "roof" | "quay" | "quayRoof" | "lit";
+/** stop, roof: where a plain track serves it; quay, quayRoof: the same from a platform; lit: a building the platform gets to; wish: where a building asks something of the train (got: Ok, missed: No). */
+export type ZoneKind = "stop" | "roof" | "quay" | "quayRoof" | "lit" | "wish" | "wishOk" | "wishNo";
 export interface Zone { kind: ZoneKind; cells: number[] }
 
 export function placeAt(t: Town, cell: number): Place | undefined {
@@ -26,9 +27,9 @@ function around(t: Town, cells: readonly number[], r: number): number[] {
   }
   return [...out].filter((c) => grid.level[c] >= 0 && inYard(t.plant, c));
 }
-/** `at`: the building looked at; `quays`: the tiles of the platforms looked at; `open`: whether a stop is asked for already. */
-export function zonesOf(t: Town, at: Place | undefined, quays: readonly number[], open: (stop: number) => boolean): Zone[] {
-  const list: Zone[] = [], stops = new Set<number>(), { grid } = t.plant;
+/** `asked`: what the buildings one builds toward ask for; `at`: the building looked at; `quays`: the tiles of the platforms looked at; `open`: whether a stop is asked for already. */
+export function zonesOf(t: Town, at: Place | undefined, quays: readonly number[], open: (stop: number) => boolean, asked: readonly Met[] = []): Zone[] {
+  const list: Zone[] = asked.map(({ wish, ok }) => ({ kind: ok === undefined ? "wish" : ok ? "wishOk" : "wishNo", cells: around(t, t.stops[wish.stop].cells, wish.reach) })), stops = new Set<number>(), { grid } = t.plant;
   const reached = (cells: readonly number[], far: number) => quays.some((q) => cells.some((c) => near(grid, q, c) <= far));
   if (at?.roof !== undefined && (at.stop === undefined || open(at.stop))) list.push({ kind: "roof", cells: around(t, t.roofs[at.roof].cells, REACHES.roof) });
   if (at?.stop !== undefined && open(at.stop)) stops.add(at.stop);

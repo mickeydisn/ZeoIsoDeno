@@ -20,6 +20,7 @@ import { rated } from "./ride.ts";
 import { shown } from "./track.ts";
 import { shells, type Shells } from "./shells.ts";
 import { railOf, wagonOf } from "./looks.ts";
+import { KitGhosts } from "./kitGhosts.ts";
 import { Marks } from "./marks.ts";
 import { type Items, Parcels } from "./parcels.ts";
 import { build, type Built, centre, sample, STRIDE, UP } from "./shape.ts";
@@ -86,6 +87,8 @@ export class View {
   private strong = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private parcels: Parcels;
   private marks = new Marks();
+  /** The ghost of the kit in hand, or of what is being copied. */
+  readonly kits = new KitGhosts();
   /** The ways in and out shown now, and the pictures in them. */
   private doors: readonly Door[] = [];
   private pictures: DoorMarks;
@@ -104,7 +107,7 @@ export class View {
   constructor(items: Items) {
     this.parcels = new Parcels(items), this.pictures = new DoorMarks(items), this.marks.root.append(this.pictures.root);
     this.renderer.setClearColor(0x201a26);
-    this.scene.add(this.tracks, this.stations.group, this.parcels.group, this.cursor.group, this.booms.group);
+    this.scene.add(this.tracks, this.stations.group, this.parcels.group, this.cursor.group, this.booms.group, this.kits.group);
   }
   /** The marks of the ways in and out, and the signs, in the window, over the picture. */
   get signs(): HTMLElement { return this.marks.root; }
@@ -372,6 +375,12 @@ export class View {
     }
     return best;
   }
+  /** The tile in the middle of the free part of the picture; -1: none. */
+  middle(p: Plant): number {
+    this.size(), this.rig.aim(this.w, this.hh);
+    const { x, y } = this.free();
+    return this.pickAt(p, x, y);
+  }
   /** Where a tile is in the window. */
   screenOf(p: Plant, cell: number, h: number): [number, number] {
     const r = this.canvas.getBoundingClientRect(), [sx, sy] = this.project(...centre(p, cell, h));
@@ -401,7 +410,7 @@ export class View {
   close(): void {
     this.town?.geometry.dispose(), this.grid?.geometry.dispose();
     for (const m of [...this.tracks.children]) (m as THREE.Mesh).geometry.dispose();
-    this.stations.close(), this.booms.close(), this.parcels.close(), this.cursor.close();
+    this.stations.close(), this.booms.close(), this.parcels.close(), this.cursor.close(), this.kits.close();
     for (const m of [this.built, this.deck, this.painted, this.glass, this.rest, this.over, this.soft, this.strong, this.lines]) m.dispose();
     this.skin.dispose();
     this.renderer.dispose(), this.renderer.forceContextLoss();

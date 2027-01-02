@@ -16,8 +16,10 @@ import { Acts, type Change } from "./acts.ts";
 import { Cross } from "./cross.ts";
 import { Drive } from "./drive.ts";
 import { listen } from "./fingers.ts";
+import { Bench } from "./kitBench.ts";
 import { Cheer } from "./orders.ts";
 import { Panel } from "./panel.ts";
+import { type Special, unlockedBy } from "./picks.ts";
 import { plantOf, shown } from "./plant.ts";
 import { sectorAsked, sectorItems, sectorSaid, sectorStars } from "./sector.ts";
 import { rated } from "./ride.ts";
@@ -65,7 +67,7 @@ export const mountFoundry: Mount = (host) => {
   const kept = sector ? `sector|${sector.id}|${sector.seed}|${sector.cards.join("+")}${WALLED}` : `${arena.id}|${arena.site ?? ""}|${arena.seed}${WALLED}`;
   let stars = sector?.stars ?? 0;
   let book: Book | undefined, view: View | undefined, plant: Plant | null = null, worker: Worker | null = null;
-  let drive: Drive | undefined, acts: Acts | undefined, cross: Cross | undefined, panel: Panel | undefined;
+  let drive: Drive | undefined, acts: Acts | undefined, cross: Cross | undefined, panel: Panel | undefined, kits: Bench | undefined;
   let around: Parameters<View["frame"]>[0] | undefined;
   let playing = false, held = false, bare = false, tucked = false, onTrack = false, fast = false, frame = 0, then = 0, owed = 0, away = false, closed = false, said: ReturnType<typeof setTimeout> | undefined;
   /** The served orders that were cut, at the last look. */
@@ -185,12 +187,13 @@ export const mountFoundry: Mount = (host) => {
     const pays = drive?.track ? PRICES.filter((n) => n <= Number(has)).length : -1;
     if (pays !== paid) { const was = paid; paid = pays; if (was >= 0 && pays >= 0) return changed("world"); }
     if (panel.show(version)) fit();
+    kits?.step();
   }
   /** What the panel and the cross hide, told to the view. */
   function fit(): void {
     if (!view || !panel || !cross) return;
     if (bare) return view.inset({});
-    const side = panel.el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect(), clear = !pad.width;
+    const side = (kits?.on ? kits : panel).el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect(), clear = !pad.width;
     const wide = host.root.clientWidth, tall = host.root.clientHeight, upright = tall > wide;
     const hidden = upright
       ? { left: 0, right: 0, top: 0, bottom: side.height }
@@ -247,6 +250,7 @@ export const mountFoundry: Mount = (host) => {
 
   function tap(x: number, y: number): void {
     if (!playing || held || bare || !plant || !view || !acts) return;
+    if (kits?.on) return kits.tap(x, y);
     // (menu away: a touch on a building or a track brings it back, that one chosen)
     if (tucked) {
       if (!view.pieceUnder(plant, x, y) && view.buildingUnder(plant, x, y) === undefined) return;
@@ -288,8 +292,15 @@ export const mountFoundry: Mount = (host) => {
     acts = new Acts(plant, drive, () => book!.items, { say, changed });
     cross = new Cross(acts);
     panel = new Panel(acts, showOrder, () => (keep(), changed("world")));
-    view.onAlert = (c) => (acts!.goTo(c.order, c.line), showOrder());
-    game.append(cross.el, panel.el);
+    const p_ = plant, d_ = drive;
+    kits = new Bench({
+      p: p_, drive: d_, price: true, lock: (m) => { const n = m === "belt" ? 0 : unlockedBy(p_, m as Special); return n ? `${p_.called ?? "commande"} ${n}` : ""; },
+      pick: (x, y) => view!.pick(p_, x, y), middle: () => view!.middle(p_), screenOf: (c, at) => view!.screenOf(p_, c, at), show: (s) => view!.kits.show(p_, s),
+      say, fit, turned: (on) => (host.root.classList.toggle("kitting", on), changed("world"), fit()), laid: () => changed("built"),
+    });
+    acts.kits = () => kits!.open();
+    view.onAlert = (c) => (kits?.close(), acts!.goTo(c.order, c.line), showOrder());
+    game.append(cross.el, panel.el, kits.el);
     cross.place(view.angles()), cross.refresh();
     // the trial script (?trial only) reads the game from here
     if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).foundry = { plant, view, drive, track, rated, acts };
@@ -321,6 +332,7 @@ export const mountFoundry: Mount = (host) => {
   }
 
   function key(e: KeyboardEvent): void {
+    if (playing && !held && !bare && kits?.on && kits.key(e)) return;
     if (e.key === "Escape") return void (bare ? strip(false) : acts?.placing ? acts.hold(acts.placing) : held ? pause(false) : !playing ? host.leave() : drive?.track ? acts!.leave() : pause(true));
     if (!playing || held || bare || !view || !acts || !drive) return;
     if (e.ctrlKey || e.metaKey) {
@@ -355,7 +367,7 @@ export const mountFoundry: Mount = (host) => {
     if (!view) {
       view = new View(book.items);
       host.root.prepend(view.canvas, view.signs);
-      listen(view.canvas, { tap, pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
+      listen(view.canvas, { tap, drag: (from, to) => !!kits?.on && kits.drag(from, to), pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
       frame = requestAnimationFrame(loop);
     }
     heard = finish, early.splice(0).forEach(finish);

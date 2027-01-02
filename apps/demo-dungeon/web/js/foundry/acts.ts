@@ -136,6 +136,8 @@ export class Acts {
   nodeOf(_port: number, _links: readonly Link[]): Node | undefined {
     return undefined;
   }
+  /** Opens the ready-made bits of track (kitBench.ts). */
+  kits: () => void = () => {};
   /** What is in hand, to be set on the map: a machine, or a bit of line. */
   placing: Make | undefined;
   /** It is taken in hand, or put back. */

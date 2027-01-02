@@ -2,7 +2,7 @@
  * The village of « Les Foyers », from the arena of its sector: the buildings the ride must pass (homes, canteen, study, fields)
  * and the ground it may run on. It is shaped as the « plant » of « La Fonderie », so that its tracks and its test ride work on it. Pure.
  */
-import type { ArenaGround, ArenaHouse } from "../decks/types.ts";
+import type { ArenaGround, ArenaHouse, DeckId } from "../decks/types.ts";
 import { addMachine, addPort, gatePost, hosts, mainGround as openGround } from "../foundry/place.ts";
 import type { Plant, Want, Parcel } from "../foundry/types.ts";
 import { inYard } from "../foundry/ground.ts";
@@ -14,7 +14,7 @@ export type Kind = "maison" | "cantine" | "etude" | "champ";
 export const KINDS: Record<Kind, { name: string; sign: string }> = {
   maison: { name: "Maison", sign: "🏠" }, cantine: { name: "Cantine", sign: "🍲" }, etude: { name: "Salle d’étude", sign: "📚" }, champ: { name: "Champ", sign: "🌾" },
 };
-export interface Stop { kind: Kind; cells: number[]; top: number }
+export interface Stop { kind: Kind; cells: number[]; top: number; /** The deck its building is of; a field is of none. */ deck?: DeckId }
 /** A building of the town the ride may light: it only has to pass near. */
 export interface Roof { cells: number[]; top: number }
 export interface Town { plant: Plant; stops: Stop[]; /** All the buildings one can get near to: what the ride covers of the town. */ roofs: Roof[]; /** The tile of the station; -1: no room at all. */ station: number; /** Where the train comes in again: the other gate of the fence, or the station itself. */ last: number; /** Its way out, where the track begins, and its way in, where it ends: ports of the plant. */ out: number; in: number }
@@ -87,7 +87,7 @@ export function townOf(grid: Grid, houses: readonly ArenaHouse[], seed: number, 
   const pick = (kind: Kind, likes: (h: ArenaHouse) => number) => {
     // (the ones it likes, and away from those taken: 5 to 9 tiles is best)
     const best = pool.filter((h) => !taken.some((s) => s.cells[0] === h.cells[0])).map((h) => ({ h, s: likes(h) + (wide ? apart(h.cells) * 1.2 : -Math.abs(far(h.cells) - 5) * 0.6 - off(h.cells) * 0.5) + R() })).sort((a, b) => b.s - a.s)[0];
-    if (best) taken.push({ kind, cells: best.h.cells, top: best.h.top });
+    if (best) taken.push({ kind, cells: best.h.cells, top: best.h.top, ...(best.h.deck && { deck: best.h.deck }) });
   };
   pick("maison", (h) => h.roles.includes("home") ? 10 : 0);
   pick("cantine", (h) => h.roles.includes("store") ? 6 : 0);

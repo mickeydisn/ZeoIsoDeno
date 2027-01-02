@@ -16,6 +16,7 @@ import { cubes, type Door, DoorMarks, doorsOf } from "../foundry/doors.ts";
 import { asTrack } from "../foundry/sections.ts";
 import { freeSections, stepOf } from "../foundry/ground.ts";
 import { fixtures, waiting } from "../foundry/ghosts.ts";
+import { KitGhosts } from "../foundry/kitGhosts.ts";
 import { build, type Built, centre, sample, STRIDE } from "../foundry/shape.ts";
 import { Solid } from "../foundry/solid.ts";
 import { moved, type Line, speedAt } from "../foundry/speed.ts";
@@ -38,6 +39,7 @@ void main() {
 const SKY = 0xbfe6fb;
 /** The reaches on the ground: their colour, how clear, which lies over which. */
 const ZONES: Record<ZoneKind, { hex: number; clear: number; order: number }> = {
+  wish: { hex: 0x2fa8f5, clear: 0.5, order: 2 }, wishOk: { hex: 0x2fc45a, clear: 0.5, order: 2 }, wishNo: { hex: 0xff4a3a, clear: 0.5, order: 2 },
   quayRoof: { hex: 0xd9c2ff, clear: 0.16, order: 0 }, roof: { hex: 0xfff3c0, clear: 0.3, order: 1 }, quay: { hex: 0xa050ff, clear: 0.34, order: 2 }, stop: { hex: 0xffd21a, clear: 0.5, order: 3 }, lit: { hex: 0xffd21a, clear: 0.45, order: 4 },
 };
 const TOPS = [0xc0563b, 0x3f7cc0, 0xe0a63a, 0x5a9a56, 0x8a62b0, 0xd97f9c], HAIR = [0x5a3a24, 0xd9b05a, 0x2b2320];
@@ -64,6 +66,8 @@ function wagon(first: number, up: boolean, tail: boolean): THREE.BufferGeometry 
   }
   return s.geometry();
 }
+
+const inside = (el: HTMLElement, x: number, y: number): boolean => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
 
 export interface Pop { el: HTMLElement; at: THREE.Vector3; left: number }
 
@@ -98,11 +102,13 @@ export class View {
   private crates: THREE.Mesh[] = [];
   private paths: Float32Array[] = [];
   private town: Town | null = null;
-  private labels: { spot: Spot; el: HTMLElement; asks: HTMLElement; at: THREE.Vector3 }[] = [];
+  private labels: { spot: Spot; el: HTMLElement; asks: HTMLElement; wish: HTMLElement; at: THREE.Vector3 }[] = [];
   /** The names of the attractions. */
   private shows: { id: number; el: HTMLElement; at: THREE.Vector3 }[] = [];
   private pops: Pop[] = [];
   private cursor = new Cursor();
+  /** The ghost of the kit in hand, or of what is being copied. */
+  readonly kits = new KitGhosts();
   /** The ways in and out shown while one builds: their cubes, and the pictures in them. */
   private doors: readonly Door[] = [];
   private pictures = new DoorMarks({});
@@ -119,7 +125,7 @@ export class View {
     this.renderer.setClearColor(SKY);
     const sun = new THREE.DirectionalLight(0xfff2d0, 0.55);
     sun.position.set(-3, -2, 5);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.areas, this.rails, this.cars, this.marks, this.roofs, this.cursor.group);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.areas, this.rails, this.cars, this.marks, this.roofs, this.cursor.group, this.kits.group);
     for (let i = 0; i < WAGONS; i++) {
       this.carGeo.push([wagon(i * 2, false, i === WAGONS - 1), wagon(i * 2, true, i === WAGONS - 1)]);
       const m = new THREE.Mesh(this.carGeo[i][0], this.painted);
@@ -159,9 +165,9 @@ export class View {
     const label = (spot: Spot, cells: number[], top: number, cls: string) => {
       const mid = cells.map((c) => centre(town.plant, c, grid.level[c]));
       const x = mid.reduce((a, b) => a + b[0], 0) / mid.length, y = mid.reduce((a, b) => a + b[1], 0) / mid.length;
-      const asks = h("span", {}), el = h("div", { class: `fy-sign ${cls}` }, `${signOf(town, spot)} ${nameOf(town, spot)}`, asks);
+      const asks = h("span", {}), wish = h("small", { hidden: true }), el = h("div", { class: `fy-sign ${cls}` }, h("span", {}, `${signOf(town, spot)} ${nameOf(town, spot)}`, asks), wish);
       this.signs.append(el);
-      this.labels.push({ spot, el, asks, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
+      this.labels.push({ spot, el, asks, wish, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
     };
     this.signs.replaceChildren(this.pictures.root), this.labels = [], this.pops = [], this.shows = [];
     for (const s of town.plant.sections ?? []) {
@@ -193,9 +199,10 @@ export class View {
     for (const l of this.shows) l.el.classList.toggle("on", on.has(l.id)), l.el.hidden = !this.rideShown(l.id);
   }
   /** What is to be taken and set down at each stop, and whether all of it is done there. */
-  tasks(of: (spot: Spot) => { says: string; done: boolean; /** It is asked for by now. */ open: boolean }): void {
+  tasks(of: (spot: Spot) => { says: string; done: boolean; /** It is asked for by now. */ open: boolean; /** What the building asks of the train, and whether it gets it. */ wish?: { says: string; ok?: boolean } }): void {
     for (const l of this.labels) {
-      const { says, done, open } = of(l.spot);
+      const { says, done, open, wish } = of(l.spot);
+      l.wish.hidden = !wish, l.wish.textContent = wish ? `${wish.says}${wish.ok === undefined ? "" : wish.ok ? " ✓" : " ✗"}` : "", l.wish.className = wish?.ok === undefined ? "" : wish.ok ? "ok" : "no";
       if (l.asks.textContent !== says) l.asks.textContent = says;
       l.el.classList.toggle("on", done);
       l.el.hidden = this.only ? !this.only.spots.includes(l.spot) : !open, l.el.classList.toggle("aim", !!this.only && this.only.at === l.spot);
@@ -221,13 +228,17 @@ export class View {
       for (const [s, skin] of [[fill, this.skins[kind]], [edge, this.edges]] as const) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), skin); m.frustumCulled = false, m.renderOrder = order, this.areas.add(m); }
     }
   }
+  /** The attraction whose name is under a point of the window. */
+  ride(cx: number, cy: number): Section | undefined {
+    const named = this.shows.find(({ el }) => !el.hidden && inside(el, cx, cy));
+    return named && this.town?.plant.sections?.find((s) => s.id === named.id);
+  }
   /** The building under a point of the window: its name, or itself. */
   building(cx: number, cy: number): Place | undefined {
     const town = this.town;
     if (!town) return;
     for (const { el, spot } of this.labels) {
-      const r = el.getBoundingClientRect();
-      if (!el.hidden && typeof spot === "number" && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return { ...placeAt(town, town.stops[spot].cells[0]), stop: spot };
+      if (!el.hidden && typeof spot === "number" && inside(el, cx, cy)) return { ...placeAt(town, town.stops[spot].cells[0]), stop: spot };
     }
     const r = this.canvas.getBoundingClientRect(), at = this.ray(cx - r.left, cy - r.top), { x, y, w, h: deep, level } = town.plant.grid;
     for (let z = 12; z >= -3; z -= 0.08) {
@@ -311,18 +322,30 @@ export class View {
     const w = this.w - left - right, tall = this.hh - top - bottom, [ax, ay] = this.project(at(from)), [bx, by] = this.project(at(to));
     const inside = (x: number, y: number) => x > left + w * 0.1 && x < left + w * 0.9 && y > top + tall * 0.15 && y < top + tall * 0.9;
     if (inside(ax, ay) && inside(bx, by)) return;
-    this.middle(Math.abs(ax - bx) < w * 0.8 && Math.abs(ay - by) < tall * 0.7 ? at(from).add(at(to)).multiplyScalar(0.5) : at(to));
+    this.glideTo(Math.abs(ax - bx) < w * 0.8 && Math.abs(ay - by) < tall * 0.7 ? at(from).add(at(to)).multiplyScalar(0.5) : at(to));
   }
   /** The camera glides until a tile is in the middle of what is free. */
   see(cell: number): void {
     const p = this.town?.plant;
-    if (p) this.middle(new THREE.Vector3(...centre(p, cell, p.grid.level[cell])));
+    if (p) this.glideTo(new THREE.Vector3(...centre(p, cell, p.grid.level[cell])));
   }
-  private middle(at: THREE.Vector3): void {
+  private glideTo(at: THREE.Vector3): void {
     this.rig.aim(this.w, this.hh);
     const { top, bottom, left, right } = this.hidden;
     const a = this.ray(this.w / 2, this.hh / 2)(at.z), b = this.ray(left + (this.w - left - right) / 2, top + (this.hh - top - bottom) / 2)(at.z);
     this.rig.goal = new THREE.Vector3(at.x + a[0] - b[0], at.y + a[1] - b[1], at.z);
+  }
+  /** The tile in the middle of the free part of the picture; -1: none. */
+  middle(): number {
+    if (!this.town) return -1;
+    this.size(), this.rig.aim(this.w, this.hh);
+    const r = this.canvas.getBoundingClientRect(), { top, bottom, left, right } = this.hidden;
+    return this.pick(r.left + left + (this.w - left - right) / 2, r.top + top + (this.hh - top - bottom) / 2);
+  }
+  /** Where a tile is in the window. */
+  screenOf(cell: number, h: number): [number, number] {
+    const r = this.canvas.getBoundingClientRect(), [x, y] = this.project(new THREE.Vector3(...centre(this.town!.plant, cell, h)));
+    return [r.left + x, r.top + y];
   }
   /** The piece of a track under a point of the window, so many px around; not of an attraction that is not shown. */
   pieceUnder(cx: number, cy: number, most = 24): { track: Track; piece: number } | undefined {
@@ -374,12 +397,12 @@ export class View {
     return tail;
   }
   /** A word that rises from a building. */
-  pop(spot: Spot, says: string, bad = false): void {
+  pop(spot: Spot, says: string, bad = false, up = 0): void {
     const at = this.labels.find((l) => l.spot === spot)?.at;
     if (!at) return;
     const el = h("div", { class: `fy-pop${bad ? " bad" : ""}` });
     el.textContent = says, this.signs.append(el);
-    this.pops.push({ el, at: at.clone(), left: 1.6 });
+    this.pops.push({ el, at: at.clone().setZ(at.z + up), left: 1.6 });
   }
   /** The party-goers: at their doors, in the fields; `glad`: a fine ride runs. */
   private people(glad: boolean): void {
@@ -484,7 +507,7 @@ export class View {
     for (const pair of this.carGeo) pair.forEach((g) => g.dispose());
     for (const c of this.crates) c.geometry.dispose(), (c.material as THREE.Material).dispose();
     for (const m of Object.values(this.skins)) m.dispose();
-    this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.clear.dispose(), this.edges.dispose(), this.cursor.close();
+    this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.clear.dispose(), this.edges.dispose(), this.cursor.close(), this.kits.close();
     this.renderer.dispose(), this.renderer.forceContextLoss();
   }
 }

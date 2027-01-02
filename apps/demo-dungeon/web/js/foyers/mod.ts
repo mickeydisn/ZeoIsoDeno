@@ -12,21 +12,24 @@ import { Cross } from "../foundry/cross.ts";
 import { Drive } from "../foundry/drive.ts";
 import { listen } from "../foundry/fingers.ts";
 import { Flip, FLIP_SAYS } from "../foundry/flip.ts";
+import { Bench } from "../foundry/kitBench.ts";
 import { load, save } from "../foundry/save.ts";
 import { lineOf, moved, rolled, speedAt, type Line } from "../foundry/speed.ts";
 import { frontOf } from "../foundry/sections.ts";
 import { Start } from "../foundry/start.ts";
+import { isStation } from "../foundry/track.ts";
 import type { Dir } from "../foundry/types.ts";
 import { winSite } from "../meta/won.ts";
 import { playedIn } from "../others/sector.ts";
 import type { Mount } from "../others/types.ts";
 import { FOYERS } from "./about.ts";
-import { checkOf, fresh, GOALS, openGoal, quaysFor, RIDES, scoreOf, sectorStars, serve } from "./goals.ts";
+import { checkOf, fresh, GOALS, lockedBy, openGoal, quaysFor, RIDES, scoreOf, sectorStars, serve } from "./goals.ts";
 import { Hand } from "./hand.ts";
-import { type Aim, cellsOf, type Errand, errandsOf, isRide, judge, litOf, nameOf, quaysOf, REACHES, riddenBy, signOf, type Spot, towardOf, trainOf, type Trip, tripOf, wantsOf } from "./loop.ts";
+import { type Aim, cellsOf, type Errand, errandAt, errandsOf, isRide, judge, litOf, nameOf, quaysOf, REACHES, riddenBy, signOf, type Spot, towardOf, trainOf, type Trip, tripOf, wantsOf } from "./loop.ts";
 import { Panel } from "./panel.ts";
 import { type Town, townOf } from "./town.ts";
-import { type Place, zonesOf } from "./zones.ts";
+import { type Place, placeAt, zonesOf } from "./zones.ts";
+import { type Met, metBy, type Wish, wishesOf } from "./wishes.ts";
 import { View, WAGONS } from "./view.ts";
 
 const KEY = "demo-dungeon:foyers";
@@ -42,17 +45,19 @@ export const mountFoyers: Mount = (host) => {
   // (the looks and places of « La Fonderie » are those of the game: styles/foundry.css)
   host.root.classList.add("foundry");
   let view: View | undefined, town: Town | undefined, worker: Worker | null = null;
-  let drive: Drive | undefined, hand: Hand | undefined, cross: Cross | undefined, panel: Panel | undefined;
+  let drive: Drive | undefined, hand: Hand | undefined, cross: Cross | undefined, panel: Panel | undefined, kits: Bench | undefined;
   let stars = fresh(), told: number = sector.stars;
   let frame = 0, then = 0, playing = false, held = false, away = false, closed = false, fast = 1, tucked = false;
   /** What one builds toward: chosen in the panel, until one leaves the track. */
   let aim: Aim | undefined;
-  /** The building touched: how far it reaches is shown. */
+  /** A building touched that waits for no delivery: how far its roof reaches is shown. */
   let looked: Place | undefined;
   /** The train: its line, where its head is, its speed when it rolls back; the laps done, the seconds it swings. */
   let line: Line | null = null, laid = "", at = 0, v = 0, laps = 0, swung = 0;
   /** What is asked of this town; what the train does on a lap, how far of it is done, and what it has aboard. */
   let errands: readonly Errand[] = [], trip: Trip | undefined, next = 0;
+  /** What the buildings ask of the train, and how each stands; how many of these the train went by on this lap. */
+  let wishes: readonly Wish[] = [], met: readonly Met[] = [], passed = 0;
   const aboard = new Set<Errand>();
   let said: ReturnType<typeof setTimeout> | undefined, cheered: ReturnType<typeof setTimeout> | undefined;
 
@@ -83,7 +88,7 @@ export const mountFoyers: Mount = (host) => {
   /** What the panel and the cross hide, told to the view. */
   function fit(): void {
     if (!view || !panel || !cross) return;
-    const side = panel.el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect();
+    const side = (kits?.on ? kits : panel).el.getBoundingClientRect(), pad = cross.el.getBoundingClientRect();
     const wide = host.root.clientWidth, tall = host.root.clientHeight, upright = tall > wide;
     const hidden = upright ? { left: 0, right: 0, top: 0, bottom: side.height } : { left: side.width, right: pad.width ? wide - pad.left : 0, top: 0, bottom: 0 };
     const end = upright ? wide : hud.getBoundingClientRect().left;
@@ -99,6 +104,7 @@ export const mountFoyers: Mount = (host) => {
   function train(): void {
     const k = town && trainOf(town);
     trip = town && tripOf(town, errands, day(), quaysFor(stars));
+    met = town ? metBy(town, wishes) : [];
     const key = k?.to ? JSON.stringify(k.path) : "";
     if (key === laid) return;
     laid = key, line = null, laps = 0, swung = 0;
@@ -110,8 +116,7 @@ export const mountFoyers: Mount = (host) => {
     if (!town || !view || !drive || !cross || !panel) return;
     train();
     if (!drive.track) aim = undefined;
-    const seen = looked?.stop === undefined ? [] : [looked.stop];
-    view.only = aim && (isRide(aim) ? { spots: seen, ride: aim } : { spots: [aim.from, aim.to, ...seen], at: towardOf(aim, trip!) });
+    view.only = aim && (isRide(aim) ? { spots: [], ride: aim } : { spots: [aim.from, aim.to], at: towardOf(aim, trip!) });
     view.rides = RIDES[day()] > 0;
     const plan = drive.track ? drive.plan() : "";
     view.laid(trainOf(town) ?? null, trainOf(town)?.to ? judge(town).ride?.hot : undefined, typeof plan === "string" ? [] : plan.link ? [plan.link.at] : plan.pieces, drive);
@@ -120,7 +125,7 @@ export const mountFoyers: Mount = (host) => {
     // (the cross and its two buttons only while one builds the track)
     cross.el.hidden = !drive.track;
     if (drive.track) panel.looking = false;
-    panel.show(), cross.refresh(), fit();
+    panel.show(), cross.refresh(), fit(), kits?.step();
     if (kind === "built") keep(), navigator.vibrate?.(8);
     // (the zoom is the player's own: the picture only slides, when what one is on is out of sight)
     if (drive.track) view.follow(drive.cell, drive.h);
@@ -133,53 +138,65 @@ export const mountFoyers: Mount = (host) => {
     if (!drive.track) return;
     aim = to, looked = undefined, changed("moved");
     view.toward(drive.cell, typeof goal === "object" ? frontOf(town.plant, goal) : cellsOf(town, goal)[0]);
+    if (typeof goal === "number") say(nearness(placeOf(goal)), 7000);
   }
   function cargo(): void {
-    next = 0, aboard.clear();
+    next = 0, passed = 0, aboard.clear();
   }
   /** Whether a stop is asked for by the order of now, or one before. */
+  /** The deliveries of the order shown in the panel: only these are named on the map, and may be chosen. */
+  const current = () => errands.filter((e) => e.day === panel!.goal());
   const opened = (spot: Spot) => errands.some((e) => e.day <= day() && (e.from === spot || e.to === spot));
-  /** On the ground: how far the building touched reaches, or where one goes; and the platform one is on, or about to lay. */
+  const placeOf = (stop: number): Place => ({ ...placeAt(town!, cellsOf(town!, stop)[0]), stop });
+  /** On the ground, only of what is chosen: how far the building one goes to reaches; and the platform one is on, or about to lay. */
   function reaches(): void {
     const q = drive!.piece, k = drive!.track, plan = k ? drive!.plan() : "", goal = aim && !isRide(aim) ? towardOf(aim, trip!) : undefined;
     // (one platform too many on the track of the train serves no further than a rail)
     const counts = !k || k !== trainOf(town!) || q?.make !== "brake" || quaysOf(k, quaysFor(stars)).includes(drive!.at);
     const quays = q?.make === "brake" && q.fixed === undefined ? counts ? [q.cell] : [] : typeof plan === "string" ? [] : plan.pieces.filter((o) => o.make === "brake" && o.fixed === undefined).map((o) => o.cell);
-    view!.zones(zonesOf(town!, looked ?? (typeof goal === "number" ? { stop: goal } : undefined), quays, opened));
+    view!.zones(zonesOf(town!, typeof goal === "number" ? placeOf(goal) : looked, quays, opened, aim && !isRide(aim) ? met.filter((m) => m.wish.stop === (aim as Errand).from || m.wish.stop === (aim as Errand).to) : []));
   }
-  /** A building is touched: what it wants, and from where; touched again, no more. */
+  /** How near one must come to a building. */
+  const nearness = ({ stop, roof }: Place): string => [
+    ...(stop === undefined ? [] : [`${signOf(town!, stop)} ${nameOf(town!, stop)} : passe à ${REACHES.stop} case (jaune), ou à ${REACHES.quayStop} depuis un quai`]),
+    ...(roof === undefined ? [] : [`Toit : allumé à ${REACHES.roof} cases (clair), ou à ${REACHES.quayRoof} depuis un quai`]),
+  ].join(". ");
+  /** A building is touched, while nothing is chosen: it is chosen, as by its line in the panel; one without a delivery only shows its reach. */
   function look(place: Place): void {
-    const same = looked && looked.stop === place.stop && looked.roof === place.roof, { stop, roof } = place;
+    if (aim) return;
+    const { stop, roof } = place, same = looked?.roof === roof;
     looked = undefined;
-    if (same) say("");
-    else if (stop !== undefined && !opened(stop)) {
-      const days = errands.filter((e) => e.from === stop || e.to === stop).map((e) => e.day + 1);
-      say(`🔒 ${nameOf(town!, stop)} : ${days.length ? `vient avec la commande ${Math.min(...days)}` : "rien à y livrer"}`);
-    } else {
-      looked = place;
-      say([...(stop === undefined ? [] : [`${signOf(town!, stop)} ${nameOf(town!, stop)} : passe à ${REACHES.stop} case (jaune), ou à ${REACHES.quayStop} depuis un quai`]), ...(roof === undefined ? [] : [`Toit : allumé à ${REACHES.roof} cases (clair), ou à ${REACHES.quayRoof} depuis un quai`])].join(". "), 7000);
-    }
+    if (stop !== undefined) {
+      const e = errandAt(current(), trip!, stop);
+      if (e) return toward(e);
+      const days = errands.filter((o) => o.from === stop || o.to === stop).map((o) => o.day + 1);
+      // (of an order one may look at: its number is above)
+      const name = nameOf(town!, stop);
+      say(opened(stop) ? `${name} : commande ${Math.min(...days)}. Touche ce numéro en haut du menu` : `🔒 ${name} : ${days.length ? `vient avec la commande ${Math.min(...days)}` : "rien à y livrer"}`, 5000);
+    } else if (same) say("");
+    else looked = place, say(nearness(place), 7000);
     changed("moved");
   }
   /** On the map: what each stop waits for, and the roofs the ride lights. */
   function marks(): void {
-    const asked = errands.filter((e) => e.day <= day());
+    const asked = current();
     view!.ridden(riddenBy(town!));
     view!.lights(litOf(town!, quaysFor(stars)));
     view!.tasks((spot) => {
       const all = asked.filter((e) => e.from === spot || e.to === spot);
-      return { open: typeof spot !== "number" || opened(spot), says: all.map((e) => ` ${e.from === spot ? "⬆" : "⬇"}${e.sign}`).join(""), done: all.length > 0 && all.every((e) => trip?.done.has(e.id) || (e.from === spot && trip?.acts.some((a) => a.errand === e))) };
+      const m = met.find((o) => o.wish.stop === spot && o.wish.day <= panel!.goal());
+      return { open: typeof spot !== "number" || all.length > 0, wish: m && { says: `${m.wish.sign} ${m.wish.says}`, ok: m.ok }, says: all.map((e) => ` ${e.from === spot ? "⬆" : "⬇"}${e.sign}`).join(""), done: all.length > 0 && all.every((e) => trip?.done.has(e.id) || (e.from === spot && trip?.acts.some((a) => a.errand === e))) };
     });
   }
   /** A tour is over: the orders it serves, and the news. */
   function toured(): void {
     if (!town || !panel) return;
     const got = judge(town), before = stars;
-    stars = serve(stars, checkOf(town, errands, got, quaysFor(stars)));
+    stars = serve(stars, checkOf(town, errands, got, quaysFor(stars), wishes));
     const won = stars.reduce((a, b) => a + b, 0) - before.reduce((a, b) => a + b, 0);
     if (got.word !== "bon" && got.word !== "fort") return say(got.says, 5000);
     const left = trip ? errands.find((e) => trip!.why.has(e.id)) : undefined;
-    if (!won) return say(left ? `${left.sign} ${left.what} : ${trip!.why.get(left.id)}` : "Beau tour ! Plus de toits ou de frissons pour d’autres étoiles", 5000);
+    if (!won) return say(left ? `${left.sign} ${left.what} : ${trip!.why.get(left.id)}` : "Beau tour ! Plus de toits, d’exigences ou de frissons pour d’autres étoiles", 5000);
     const done = stars.filter(Boolean).length, next = openGoal(stars);
     if (done > before.filter(Boolean).length) cheer("Commande servie !", next < 0 ? "Toutes les commandes sont servies." : GOALS[next].teaches);
     else cheer("Une étoile de plus !", "Le quartier est encore plus content.");
@@ -204,8 +221,13 @@ export const mountFoyers: Mount = (host) => {
       host.root.querySelector(".over .sheet p + p")!.textContent = total < GOALS.length * 3 ? "Plus de frissons : plus d’étoiles." : "Tout est au mieux.";
     } else start.finished(total * 100, total * 100, said_, back);
   }
-  /** What the train sets down, and takes, as its last wagon passes. */
+  /** What the train sets down, and takes, as its last wagon passes; and what each building thinks of how it went by. */
   function deliver(tail: number): void {
+    const went = met.filter((m) => m.ok !== undefined && m.wish.day <= day()).sort((a, b) => a.k - b.k);
+    for (; passed < went.length && went[passed].k <= tail; passed++) {
+      const { wish, ok, now } = went[passed];
+      view!.pop(wish.stop, `${ok ? "✓" : "✗"} ${wish.sign} ${now}`, !ok, 1);
+    }
     for (; trip && next < trip.acts.length && trip.acts[next].k <= tail; next++) {
       const { errand, spot, what } = trip.acts[next];
       if (what === "load") aboard.add(errand), view!.pop(spot, `⬆ ${errand.sign} ${errand.what}`), host.tell("take");
@@ -237,7 +259,7 @@ export const mountFoyers: Mount = (host) => {
     if (playing && !held) run(dt), cross?.place(view.angles());
     const tail = view.train(line, at, [...aboard].map((e) => e.color));
     if (line && playing && !held && !line.stops && at > WAGONS * 0.9) deliver(tail);
-    view.draw(dt, !!line && !line.stops, drive);
+    view.draw(dt, !!line && !line.stops, kits?.on ? undefined : drive);
   }
 
   function hurry(): void {
@@ -269,14 +291,18 @@ export const mountFoyers: Mount = (host) => {
 
   function tap(x: number, y: number): void {
     if (!playing || held || !view || !hand || !drive) return;
+    if (kits?.on) return kits.tap(x, y);
     // (right on a rail, the rail; else the building under the finger; else the rail near it)
-    const on = hand.placing ? undefined : view.pieceUnder(x, y, 9), place = hand.placing || on ? undefined : view.building(x, y), hit = on ?? (place ? undefined : view.pieceUnder(x, y));
+    const on = hand.placing ? undefined : view.pieceUnder(x, y, 9), ride = hand.placing ? undefined : view.ride(x, y), place = hand.placing || on || ride ? undefined : view.building(x, y), hit = on ?? (place ? undefined : view.pieceUnder(x, y));
     if (tucked) {
-      if (!hit && !place) return;
+      if (!hit && !place && !ride) return;
       fold();
     }
     const cell = view.pick(x, y);
     if (hand.placing) return looked = undefined, hand.set(cell);
+    // (an attraction is chosen first; touched again, one builds from it)
+    const section = ride ?? (hit && hit.track.id < 0 ? town!.plant.sections?.find((s) => s.id === hit.track.path[0].fixed) : undefined);
+    if (section && aim !== section) return toward(section);
     if (place) return look(place);
     looked = undefined;
     if (hit) return hand.take(hit.track, hit.piece);
@@ -286,6 +312,7 @@ export const mountFoyers: Mount = (host) => {
     else changed("moved");
   }
   function key(e: KeyboardEvent): void {
+    if (playing && !held && kits?.on && kits.key(e)) return;
     if (e.key === "Escape") return void (held ? pause(false) : !playing ? host.leave() : drive?.track ? hand!.leave() : pause(true));
     if (!playing || held || !view || !hand || !drive) return;
     if (e.ctrlKey || e.metaKey) {
@@ -318,7 +345,7 @@ export const mountFoyers: Mount = (host) => {
     worker = null;
     const got = townOf(p.grid, p.arena!.houses, sector.seed, p.arena);
     if (got.station < 0 || got.stops.length < 3) return start.failed("ce quartier est trop serré pour un manège.");
-    town = got, errands = errandsOf(got);
+    town = got, errands = errandsOf(got), wishes = wishesOf(got, errands, p.arena!.decks, sector.seed), met = [];
     // (there is no money here: every piece may be paid)
     town.plant.earned = 1e9;
     const old = readLocal(KEY)[kept] as { v?: number; tracks?: unknown; stars?: number[] } | undefined, had = old?.v === KEPT ? old : undefined;
@@ -328,12 +355,22 @@ export const mountFoyers: Mount = (host) => {
     hand = new Hand(town, drive, { say, changed });
     // (the cross of « La Fonderie » asks of it only what `Hand` has)
     cross = new Cross(hand as unknown as Acts);
-    panel = new Panel({ hand, wants, errands, stars: () => stars, aim: () => aim, toward }, () => changed("moved"));
+    panel = new Panel({ hand, wants, errands, wishes, stars: () => stars, aim: () => aim, toward }, () => changed("moved"));
+    const t_ = town, p_ = town.plant;
+    // (what one built toward is taken up again with the line)
+    let sought: Aim | undefined;
+    kits = new Bench({
+      p: p_, drive, price: false, lock: (m) => { if (isStation(m)) return "machine de La Fonderie"; const n = lockedBy(m, stars); return n ? `commande ${n}` : ""; },
+      pick: (x, y) => view!.pick(x, y), middle: () => view!.middle(), screenOf: (c, at) => view!.screenOf(c, at), show: (s) => view!.kits.show(p_, s),
+      say, fit, turned: (on) => { host.root.classList.toggle("kitting", on); if (!on && drive!.track) aim = sought; changed("moved"); },
+      laid: () => { if (drive!.track) aim = sought; changed("built"); if (trainOf(t_)?.to) say("La voie est finie : le train part !", 3500); },
+    });
+    hand.kits = () => (sought = aim, looked = undefined, hand!.placing = undefined, kits!.open());
     view.settle(town);
-    game.append(cross.el, panel.el);
+    game.append(cross.el, panel.el, kits.el);
     cross.place(view.angles()), cross.el.hidden = true;
     // the trial script (?trial only) reads the game from here
-    if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).foyers = { town, view, drive, hand, errands, changed, stars: () => stars };
+    if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).foyers = { town, view, drive, hand, errands, wishes, changed, met: () => met, stars: () => stars };
     trip = tripOf(town, errands, day(), quaysFor(stars)), marks(), view.laid(trainOf(town) ?? null, undefined, [], drive), panel.show(), fit(), view.frame();
     start.loaded();
   }
@@ -343,7 +380,7 @@ export const mountFoyers: Mount = (host) => {
       if (!view) {
         view = new View();
         host.root.prepend(view.canvas, view.signs);
-        listen(view.canvas, { tap, pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
+        listen(view.canvas, { tap, drag: (from, to) => !!kits?.on && kits.drag(from, to), pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
         frame = requestAnimationFrame(tick);
       }
       worker?.terminate();
@@ -371,6 +408,6 @@ export const mountFoyers: Mount = (host) => {
       if (away) pause(true), cross?.stop(), keep(), cancelAnimationFrame(frame);
       else if (view) then = performance.now(), frame = requestAnimationFrame(tick);
     },
-    close: () => { closed = true, keep(), abort.abort(), cancelAnimationFrame(frame), clearTimeout(said), clearTimeout(cheered), cross?.stop(), worker?.terminate(), view?.close(), host.root.classList.remove("foundry", "tucked", "rests", "starts"), host.root.replaceChildren(); },
+    close: () => { closed = true, keep(), abort.abort(), cancelAnimationFrame(frame), clearTimeout(said), clearTimeout(cheered), cross?.stop(), worker?.terminate(), view?.close(), host.root.classList.remove("foundry", "tucked", "rests", "starts", "kitting"), host.root.replaceChildren(); },
   };
 };

@@ -9,6 +9,7 @@ import { glyph } from "../ending.ts";
 import { makeGlyph } from "./glyphs.ts";
 import { demandChips, demandsFor, type Drawn, linePath, orderSheet } from "./orders.ts";
 import type { Pick } from "./drive.ts";
+import { kitsButton } from "./kitBench.ts";
 import { COST } from "./money.ts";
 import { saysOf, SPECIALS, TRICKY, unlockedBy } from "./picks.ts";
 import { arrows, climbing } from "./arrows.ts";
@@ -98,6 +99,7 @@ function onTrack(acts: Acts, again: () => void): Sheet {
     nodes: [stuck, ...(drive.tail ? [h("p", { class: "fhint" }, "La suite attend en orange")] : []), arrows(acts, looks),
       h("div", { class: "ftabs" }, ...(supply ? [] : [tab("Figures", true), tab("Machines", false)]), pull),
       ...(acts.clip.length && drive.canPaste ? [button(`Coller ${acts.clip.length} pièce${acts.clip.length > 1 ? "s" : ""}`, () => acts.paste(), "fcopy")] : []), owned ?? list],
+    foot: [kitsButton(acts.kits)],
   };
 }
 

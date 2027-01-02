@@ -150,6 +150,7 @@ La Fonderie actuelle, avec ses entrées et ses sorties.
 - **Ses pièces de voie aussi** : rails, chutes, loopings, lanceur, frein.
 - **Ça consomme** des ressources, et aussi les produits d'autres Fonderies ; **ça produit** armes, vivres et objets.
 - **Neuf** : l'entrée et la sortie reliées au stock commun, et « copier ce bout de ligne ».
+- **Les modèles de voie** : des morceaux de voie tout faits (montée et chute, demi-tour, nœud, nœud croisé, croisement), et ceux que le joueur copie sur la carte ; les mêmes dans les Remparts et les Foyers.
 
 ## 4. Les Foyers (le manège, ambiance claire)
 
@@ -161,6 +162,7 @@ La voie est ici un **grand manège qui fait le tour du quartier**. Les habitants
 
 - **Tu fais** : dessiner **une boucle fermée** qui passe devant les bâtiments, avec ses figures (bosses, vrilles, loopings).
 - **Le casse-tête** : trop sage, on s'ennuie ; trop fort, on a mal au cœur ; un bâtiment oublié ne sert à rien.
+- **Les exigences** : chaque bâtiment demande quelque chose au train qui passe dans sa zone (vitesse, force, hauteur, ou une figure), selon son deck. Presque toutes remplies, avec assez de toits : la deuxième étoile.
 - **Les champs** : les habitants sèment et récoltent eux-mêmes ; c'est une autre production, à côté des Remparts.
 - **L'aller-retour** : la récolte part à la Fonderie et revient en nourriture plus élaborée.
 - **Les deux apports** : le wagon de queue dépose les produits à chaque arrêt, et un beau tour ajoute de la science.

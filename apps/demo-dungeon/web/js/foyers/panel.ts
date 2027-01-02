@@ -7,6 +7,7 @@ import { h } from "../../../../../libs/web/dom.ts";
 import type { Acts } from "../foundry/acts.ts";
 import { arrows, climbing } from "../foundry/arrows.ts";
 import type { Pick } from "../foundry/drive.ts";
+import { kitsButton } from "../foundry/kitBench.ts";
 import { openSays } from "../foundry/chain.ts";
 import { makeGlyph } from "../foundry/glyphs.ts";
 import { setsOf } from "../foundry/orders.ts";
@@ -19,12 +20,14 @@ import { type Good, GOOD_NAMES } from "../linked/core.ts";
 import { type Check, checkOf, GOALS, lockedBy, openGoal, quaysFor, RIDES } from "./goals.ts";
 import { riddenOf, shortOf } from "./rides.ts";
 import type { Hand } from "./hand.ts";
-import { type Aim, type Errand, isRide, judge, nameOf, quaysOf, REACHES, ruleOf, signOf, type Spot, towardOf, trainOf, type Wants } from "./loop.ts";
+import { type Aim, type Errand, errandAt, isRide, judge, nameOf, quaysOf, REACHES, ruleOf, signOf, type Spot, towardOf, trainOf, type Wants } from "./loop.ts";
+import { gladOf, type Met, wantedOf, type Wish } from "./wishes.ts";
 
 export interface Game {
   hand: Hand;
   wants: Wants;
   errands: readonly Errand[];
+  wishes: readonly Wish[];
   stars(): readonly number[];
   /** What one builds toward; only this is then named on the map. */
   aim(): Aim | undefined;
@@ -41,6 +44,8 @@ const sign = (name: string, word: string, press: () => void, cls = "") => {
   return b;
 };
 const chip = (name: string, now: string, ok?: boolean) => h("span", { class: `fneed${ok === undefined ? "" : ok ? " ok" : " no"}` }, h("span", {}, name), h("b", {}, now));
+/** How a building is served: what was measured, or how to get there. */
+const stateOf = ({ wish, ok, now }: Met): string => ok === undefined ? wish.tip : ok ? `Mesuré : ${now}` : `Mesuré : ${now}. ${wish.tip}`;
 /** A brake is a platform here. */
 const called = (make: Make) => make === "brake" ? "Quai" : MAKE_NAMES[make];
 const goods = (list: [Good, number][]) => list.map(([g, n]) => `${n} ${GOOD_NAMES[g] ?? g}`).join(", ");
@@ -62,16 +67,16 @@ export class Panel {
   }
   private check(): Check {
     const { t } = this.game.hand;
-    return checkOf(t, this.game.errands, judge(t), quaysFor(this.game.stars()));
+    return checkOf(t, this.game.errands, judge(t), quaysFor(this.game.stars()), this.game.wishes);
   }
   /** The three stars of an order, against the track as it stands. */
   private needs(i: number, c: Check): HTMLElement[] {
     const won = this.game.stars()[i];
-    return GOALS[i].needs.map((n, k) => {
+    return GOALS[i].needs.flatMap(({ also, ...own }, k) => [own, ...(also && this.game.wishes.length ? [also] : [])].map((n) => {
       // (the errands and the roofs are counted while one builds; the thrill, once it is finished)
       const ok = c.v.ride || (k < 2 && trainOf(this.game.hand.t)) ? n.ok(c) : undefined;
       return chip(`${"★".repeat(k + 1)} ${n.says}`, won > k && !ok ? "✓" : n.now(c), ok === undefined ? (won > k ? true : undefined) : ok);
-    });
+    }));
   }
 
   private order(): { head: HTMLElement[]; nodes: HTMLElement[]; foot: HTMLElement[] } {
@@ -89,8 +94,11 @@ export class Panel {
       const box = (s: Spot) => h("span", { class: "fbox", title: nameOf(t, s) }, signOf(t, s));
       const path = h("span", { class: `fpath${done ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(e.color) } }, e.sign), h("span", { class: "fway" }, box(e.from), box(e.to)));
       path.style.setProperty("--line", hex(e.color));
-      return button([path, h("span", { class: "fnote" }, h("small", {}, `${e.what} : ${nameOf(t, e.from)} → ${nameOf(t, e.to)}${rule ? ` · ${rule}` : ""}`, ...(done || !train ? [] : [h("br", {}), why])), h("i", {}, done ? "✓" : bad ? "✗" : "›"))],
-        () => game.toward(e), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
+      const row = button([path, h("span", { class: "fnote" }, h("small", {}, `${e.day < i ? `Commande ${e.day + 1} · ` : ""}${e.what} : ${nameOf(t, e.from)} → ${nameOf(t, e.to)}${rule ? ` · ${rule}` : ""}`, ...(done || !train ? [] : [h("br", {}), why])), h("i", {}, done ? "✓" : bad ? "✗" : e.day < i ? "" : "›"))],
+        () => game.toward(e), `fline ${done ? "ok" : bad ? "error" : "todo"}${e.day < i ? " past" : ""}`);
+      // (those of an order before are only told of: they are chosen on their own order)
+      row.disabled = e.day < i;
+      return row;
     });
     const next = GOALS.find((g, k) => k > 0 && g.unlocks.length && open >= 0 && k > open);
     const head = [h("div", { class: "fpicks" }, ...picks), h("div", { class: "fprize" }, h("b", {}, GOALS[i].title), h("span", {}, starred(stars[i])))];
@@ -98,13 +106,27 @@ export class Panel {
       ? [h("div", { class: "fbar2" }, sign("star", "Le tour", () => (this.looking = true, this.again()), "ok"), sign("hammer", "Modifier", () => hand.open()))]
       : [button(train ? "Continuer la voie ›" : "Créer la voie ›", () => hand.open(), "go")];
     return {
-      head, foot,
+      head, foot: [kitsButton(hand.kits), ...foot],
       nodes: [h("div", { class: "fstars" }, ...this.needs(i, c)), h("p", {}, GOALS[i].teaches),
         ...(c.v.word === "arret" || c.v.word === "fort" ? [h("p", { class: "fwhy" }, c.v.says)] : []),
-        h("h4", { class: "fgoal" }, "Les livraisons"), ...rows, ...this.bits(), ...this.rides(i),
+        h("h4", { class: "fgoal" }, "Les livraisons"), ...rows, ...this.wishes(i, c), ...this.bits(), ...this.rides(i),
         ...(next ? [h("p", { class: "fnext" }, `🔒 ${next.unlocks.map((m) => MAKE_NAMES[m]).join(", ")} : sers la commande ${GOALS.indexOf(next)}`)] : []),
         h("p", { class: "fdecks" }, `Le quartier prend ${goods(wants.takes) || "rien"}${wants.gives.length ? ` et rend ${goods(wants.gives)}` : ""}. Science +${wants.science}.`)],
     };
+  }
+
+  /** What the buildings ask of the train as it goes by, those of this order first. */
+  private wishes(i: number, c: Check): HTMLElement[] {
+    const { game } = this, { t } = game.hand, met = (c.met ?? []).filter((m) => m.wish.day <= i).sort((a, b) => b.wish.day - a.wish.day);
+    if (!met.length) return [];
+    return [h("h4", { class: "fgoal" }, `Les exigences : ${gladOf(met, i)}/${wantedOf(game.wishes, i)}`), ...met.map((m) => {
+      // (chosen by the delivery of this order that goes there; else only told of)
+      const { wish, ok } = m, e = errandAt(game.errands.filter((o) => o.day === i), c.trips[i], wish.stop);
+      const row = button([h("span", { class: "fask" }, h("span", { class: "fbox", title: nameOf(t, wish.stop) }, signOf(t, wish.stop)), h("b", {}, `${wish.sign} ${wish.says}`), h("i", {}, ok ? "✓" : ok === undefined ? "" : "✗")),
+        h("span", { class: "fnote" }, h("small", {}, `${nameOf(t, wish.stop)}, à ${wish.reach} cases`, h("br", {}), stateOf(m)))], () => e && game.toward(e), `fline ${ok ? "ok" : ok === undefined ? "todo" : "error"}${e ? "" : " past"}`);
+      row.disabled = !e;
+      return row;
+    })];
   }
 
   /** The bits of line the train does not ride yet, and what may be set on the map to make more. */
@@ -138,10 +160,12 @@ export class Panel {
     const el = h("div", { class: `faim${done ? " ok" : ""}` }, h("span", { class: "fbox" }, ride ? aim.sign : signOf(t, to!)),
       h("span", {}, h("b", {}, ride ? shortOf(aim) : nameOf(t, to!)), h("small", {}, ride ? "Attraction : entre par le vert" : `${aim.sign} ${aim.what} : ${nameOf(t, aim.from)} → ${nameOf(t, aim.to)}`)), h("i", {}, done ? "✓" : "")) as HTMLElement;
     el.style.setProperty("--line", hex(aim.color));
-    return [el];
+    // (what the buildings of this delivery ask for, measured on the track as it lies)
+    return [el, ...(ride ? [] : (c.met ?? []).filter((m) => m.wish.stop === aim.from || m.wish.stop === aim.to).map((m) =>
+      h("div", { class: `fask wish${m.ok === undefined ? "" : m.ok ? " ok" : " no"}` }, h("span", {}, h("b", {}, `${m.wish.sign} ${m.wish.says}`), h("small", {}, `${nameOf(t, m.wish.stop)}, à ${m.wish.reach} cases · ${stateOf(m)}`)), h("i", {}, m.ok ? "✓" : m.ok === undefined ? "" : "✗"))))];
   }
 
-  private track(): { head: HTMLElement[]; nodes: HTMLElement[] } {
+  private track(): { head: HTMLElement[]; nodes: HTMLElement[]; foot: HTMLElement[] } {
     const { hand } = this.game, { drive, t } = hand, k = drive.track!, stars = this.game.stars(), i = this.goal();
     const ride = rated(t.plant, k), c = this.check(), quays = quaysFor(stars), laid = quaysOf(k, 99).length;
     const head = [
@@ -169,6 +193,7 @@ export class Panel {
       head,
       nodes: [...(drive.tail ? [h("p", { class: "fhint" }, "La suite attend en violet")] : []),
         arrows(hand as unknown as Acts, looks), h("div", { class: "ftabs" }, pull), list],
+      foot: [kitsButton(hand.kits)],
     };
   }
 

@@ -59,6 +59,11 @@ export type Aim = Errand | Section;
 export const isRide = (a: Aim): a is Section => "path" in a;
 /** Where a delivery sends the track now: to what it takes; once that is aboard, to where it goes. */
 export const towardOf = (e: Errand, trip: Trip): Spot => trip.acts.some((a) => a.errand === e && a.what === "load") ? e.to : e.from;
+/** Of these deliveries, the one a stop is touched for: that goes there now, else still to do, else done. */
+export function errandAt(errands: readonly Errand[], trip: Trip, stop: Spot): Errand | undefined {
+  const here = errands.filter((e) => e.from === stop || e.to === stop), left = here.filter((e) => !trip.done.has(e.id));
+  return left.find((e) => towardOf(e, trip) === stop) ?? left[0] ?? here[0];
+}
 /** What a stop is called: numbered when there are two of its kind. */
 export function nameOf(t: Town, s: Spot): string {
   if (typeof s !== "number") return s === "in" ? "Entrée" : "Sortie";

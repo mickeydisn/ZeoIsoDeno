@@ -244,3 +244,51 @@
 /* (the count of the great work stands clear of the pins of its doors) */
 .foundry .state.goal { margin-top: -34px; }
 .foundry > .over .fscore { font-size: 44px; line-height: 1; color: var(--gold); }
+
+/* « Modèles de voie » (kitBench.ts): the button of the three menus, and the panel of the ready-made bits of track */
+.foundry .kpanel[hidden] { display: none; }
+.foundry.kitting .fpanel:not(.kpanel) { display: none; }
+.foundry .fgame button.kopen { flex: none; width: 100%; min-height: 46px; }
+.foundry .kpanel .fhead h3 { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foundry .fgame .kpanel .fhead .fshut { width: 44px; min-height: 44px; }
+.foundry .fgame .kpanel button.kwide { width: 100%; min-height: 48px; }
+.foundry .krows { display: flex; flex-direction: column; gap: 4px; }
+.foundry .fgame button.krow { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 56px; padding: 4px; border-radius: 10px; text-align: left; touch-action: pan-y; }
+.foundry .kpic { display: grid; flex: none; place-items: center; width: 64px; height: 48px; border-radius: 8px; background: #17141a; overflow: hidden; }
+.foundry .kwords { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.foundry .kwords b { max-width: 100%; overflow: hidden; font-size: 12.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.foundry .kwords small { font-size: 11px; font-weight: 600; opacity: 1; }
+.foundry .kwords em { color: #ffd08a; font-size: 11px; font-style: normal; line-height: 1.15; }
+/* (greyed, its reason must still be read) */
+.foundry .fgame button.krow.off { opacity: 0.75; }
+.foundry .krow.off .kpic, .foundry .krow.off .kwords > small { opacity: 0.45; }
+/* the kit in hand: its picture as turned, then turn and height */
+.foundry .kbig { display: grid; place-items: center; height: 90px; border-radius: 10px; background: #2a2533; overflow: hidden; }
+.foundry .kfound .kbig { height: 64px; }
+.foundry .kbig { grid-template: 100% / 100%; }
+.foundry .kbig .kglyph, .foundry .kbig svg { width: 100%; height: 100%; }
+.foundry .fgame .kturns button { min-height: 46px; font-size: 22px; }
+.foundry .kheight { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; gap: 5px; text-align: center; font-size: 12.5px; }
+.foundry .fgame .kheight button { min-height: 44px; font-size: 20px; }
+.foundry .fgame .kown button { font-size: 12.5px; }
+/* (two lines kept for the reason, so that « Poser » does not move) */
+.foundry .kpanel .ffoot p.fstate { display: grid; align-content: center; min-height: 40px; text-align: center; }
+.foundry .fgame .kpanel .ffoot .fpair button.fbig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.foundry .kpanel .fbig small { opacity: 1; font-size: 12px; }
+/* the copy */
+.foundry .kfound { display: flex; flex-direction: column; gap: 6px; }
+.foundry .kfound[hidden] { display: none; }
+.foundry .kends { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.foundry .fgame .kends button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 2px; font-size: 12px; white-space: nowrap; }
+.foundry .kdot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #35d873; box-shadow: 0 0 0 1.5px #17141a; }
+.foundry .kdot.out { background: #ff4b3e; }
+.foundry .kname { box-sizing: border-box; flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 2px solid #8d879c; border-radius: 10px; background: #fffaf0; color: #2a2038; font: 700 16px/1.2 system-ui, sans-serif; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+@media (orientation: portrait) {
+  .foundry .krows { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .foundry .fgame button.kopen { min-height: 44px; }
+  .foundry .kbig { height: 68px; }
+  .foundry .kpanel .ffoot p.fstate { min-height: 34px; font-size: 11.5px; }
+  .foundry .fgame .kpanel .ffoot .fpair button { min-height: 46px; }
+}

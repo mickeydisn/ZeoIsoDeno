@@ -6,6 +6,7 @@
  */
 import { type Gesture, paste } from "./copy.ts";
 import { back, clash, dirOf, freeSections, groundOf, inSection, spread, stepOf, turned, why as blocked } from "./ground.ts";
+import { layPut, type Put } from "./kits.ts";
 import { cash, COST, costOf } from "./money.ts";
 import { load, save } from "./save.ts";
 import { type Meet, lineAt, meet, unite, uniteAll } from "./meet.ts";
@@ -132,6 +133,20 @@ export class Drive {
     uniteAll(p);
     const on = lineAt(p, { cell, h: groundOf(p, cell) })!;
     return this.enter(on.t, on.at), "";
+  }
+  /** A kit that fits is laid, as one change to take back; the cursor goes to the far end of the anchor's line. "": laid. */
+  stamp(put: Put): string {
+    const { p } = this, short = put.gold - cash(p);
+    if (put.why) return put.why;
+    if (short > 0) return `Il te manque ${short} pièces d’or`;
+    this.leave(), this.note();
+    // (what waited to be joined again may stand there now)
+    if (put.lines.some((l) => l.path.some((q) => clash(p, q.cell, q.h, q.h)))) return this.history.pop(), "Une voie est déjà là : monte ou descends";
+    const on = lineAt(p, layPut(p, put).far);
+    if (!on) return this.cell = put.cell, "";
+    this.enter(on.t, on.at);
+    if (on.t.to) this.leave();
+    return "";
   }
   /** A new track from a way out or from the side of an unwrap machine; "": begun, the cursor is on it. */
   start(from: From, side?: -1 | 1): string {
