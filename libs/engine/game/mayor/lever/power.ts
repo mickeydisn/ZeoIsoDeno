@@ -139,9 +139,19 @@ const UNDER = new WeakMap<Hands, number>();
 /** Tiles of street at most to bring a road against a quarter that has none (only a corner of it may touch one). */
 const REACH = 12;
 
-/** The shortest free tiles from a side of this quarter to a road of the city. */
-function toRoad(p: Hands, q: Placed): Point[] | null {
-  const road = (k: string) => !!p.s.paths[k] && !isBelt(p.s.paths[k]);
+/** Tiles of street at most to go round what was built on a road that carried a line. */
+const ROUND = 40;
+
+const isRoad = (p: Hands, k: string) =>
+  !!p.s.paths[k] && !isBelt(p.s.paths[k]);
+
+/** The shortest free tiles from these ones to a road of the city (`road`), `reach` at most. */
+function toRoad(
+  p: Hands,
+  cells: readonly Point[],
+  road = (k: string) => isRoad(p, k),
+  reach = REACH,
+): Point[] | null {
   const taken = new Set(
     p.s.placed.flatMap((x) => x.cells.map((c) => tileKey(c.x, c.y))),
   );
@@ -149,13 +159,13 @@ function toRoad(p: Hands, q: Placed): Point[] | null {
   let front: (string | null)[] = [null];
   const round = (k: string) =>
     ([0, 1, 2, 3] as Side[]).map((side) => nextKey(k, side));
-  for (let i = 0; i < REACH && front.length; i++) {
+  for (let i = 0; i < reach && front.length; i++) {
     const next: string[] = [];
     for (const from of front) {
       for (
         const k of from
           ? round(from)
-          : q.cells.flatMap((c) => round(tileKey(c.x, c.y)))
+          : cells.flatMap((c) => round(tileKey(c.x, c.y)))
       ) {
         const [x, y] = xyOf(k);
         if (back.has(k) || taken.has(k) || p.world.view.blocked!([{ x, y }])) {
@@ -177,9 +187,42 @@ function toRoad(p: Hands, q: Placed): Point[] | null {
   return null;
 }
 
+/** The roads joined to these tiles, them too. */
+function joined(p: Hands, from: Iterable<string>): Set<string> {
+  const out = new Set([...from].filter((k) => isRoad(p, k)));
+  for (const k of out) {
+    for (const side of [0, 1, 2, 3] as Side[]) {
+      const n = nextKey(k, side);
+      if (isRoad(p, n)) out.add(n);
+    }
+  }
+  return out;
+}
+
+/**
+ * The street that joins again the quarters whose road was cut from the one of the network (a quarter grew on it): no
+ * line can reach them before.
+ */
+function* mend(
+  p: Hands,
+  net: CurrentNet,
+  off: Placed[],
+): Generator<Act | null> {
+  const live = joined(p, [
+    ...net.wires,
+    ...net.track,
+    ...net.quarters.flatMap((id) => keyOf(p.at(id)!) ?? []),
+  ]);
+  for (const q of off) {
+    const at = keyOf(q);
+    if (!at || live.has(at)) continue;
+    const cut = [...joined(p, [at])].map((k) => ({ x: xyOf(k)[0], y: xyOf(k)[1] }));
+    yield street(p, q, toRoad(p, cut, (k) => live.has(k), ROUND));
+  }
+}
+
 /** The street a quarter lacks for its line. */
-function street(p: Hands, q: Placed): Act | null {
-  const tiles = toRoad(p, q);
+function street(p: Hands, q: Placed, tiles = toRoad(p, q.cells)): Act | null {
   return tiles && {
     do: "pay",
     sort: "street",
@@ -317,6 +360,7 @@ function* join(p: Hands): Generator<Act | null> {
     if (givers.has(id) && !keyOf(p.at(id)!)) yield street(p, p.at(id)!);
   }
   yield line(p, net, off);
+  yield* mend(p, net, off);
   for (const q of off) if (!keyOf(q)) yield street(p, q);
 }
 

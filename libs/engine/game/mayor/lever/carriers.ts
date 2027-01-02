@@ -1,5 +1,9 @@
 /** Those who carry: relays in reach of the workshops, carters at the mines and the harvests. */
-import type { Placed, Point } from "../../types.ts";
+import type { BuildDef, Placed, Point } from "../../types.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { depotsOf, hubOf, relayPlaces, relayWays, storeFor } from "../know/bands.ts";
+import { outs } from "../../rules/lookup.ts";
+import { BY_AGE } from "../know/habits.ts";
 import { placesOf } from "../../conf.ts";
 import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
@@ -44,6 +48,11 @@ export function serve(k: Knowledge, trade: string, fresh: (act: Act | null) => A
   const away = (q: Placed) => Math.min(Infinity, ...p.role("relay").map((r) => dist(r, q)));
   const shop = p.s.placed.filter((q) => q.build === trade && q.built && !p.land.isOutpost(q)).sort((a, b) => away(b) - away(a))[0];
   // carriers in reach that find nothing to carry: more of them would wait too
+  if (shop && ageWorkOf(p.rules)) {
+    // by the storage of the age of what it makes
+    const item = p.rules.items.find((i) => outs(p.def(shop.build), i.id) > 0)?.id, def = item ? storeFor(k, item) : undefined;
+    if (def) return fresh(relayIn(k, def, shop));
+  }
   if (shop && k.unladen() && away(shop) < 2 * HABITS.lever.relayReach) return { do: "wait", what: "carriers free" };
   return shop ? fresh(relay(k, shop)) : null;
 }
@@ -59,4 +68,53 @@ export function carter(k: Knowledge, id: number, fresh: (act: Act | null) => Act
   const { p } = k, q = p.at(id), kinds = q && p.def(q.build).grows?.kinds.filter((x) => x.gives?.work && p.def(x.gives.work.build).carry) || [];
   if (!q || !kinds.length || kinds.every((x) => p.def(x.gives!.work!.build).age > p.s.age) || p.quarters.count(q, kinds[0].id) || idleCarters(k) || served(p.s).has(id)) return null;
   return fresh(p.quarters.within(q, kinds.map((x) => x.id))) ?? "aucune place pour un transporteur dans ce quartier";
+}
+
+/** Carriers in a storage quarter of this sort: in one that stands without any first, else more, else a new quarter. */
+export function relayIn(k: Knowledge, def: BuildDef, at?: Placed): Act | null {
+  const { p } = k, ways = relayWays(k).filter((w) => w.grow.id === def.id), kinds = ways.map((w) => w.kind.id);
+  // as many places as it needs, built or on order: its people are what lacks, no more relays
+  k.posts.look();
+  const have = relayPlaces(k, def.id);
+  if (have.built + have.coming >= (k.posts.bands.get(def.id)?.need ?? 1)) return { do: "wait", what: "carriers free" };
+  const bare = p.quarters.of(def.id).find((q) => q.built && kinds.every((id) => !p.quarters.count(q, id)));
+  return (bare ? p.quarters.within(bare, kinds) : null) ?? p.quarters.more(ways, 1, at);
+}
+
+export interface BandWish {
+  id: string;
+  /** No carrier at all for things that are about to move. */
+  none: boolean;
+  /** Share of the carriers it needs and has no place for. */
+  lack: number;
+  act: () => Act | null;
+}
+
+/** What each sort of storage lacks: carriers, their places, or one storage more nearer to its users. */
+export function* bandCarriers(k: Knowledge): Generator<BandWish> {
+  const { p } = k;
+  k.posts.look();
+  for (const [id, band] of k.posts.bands) {
+    const def = p.def(id), have = relayPlaces(k, id), places = have.built + have.coming, depots = depotsOf(k, id);
+    const hub = hubOf(k, band, depots);
+    const kinds = relayWays(k).filter((w) => w.grow.id === id).map((w) => w.kind.id);
+    // places that stay empty want people first
+    const lack = band.need - places, wanted = !places || (lack >= 1 && have.built - have.crew < HABITS.lever.emptyPlaces);
+    const bare = p.quarters.of(id).some((q) => q.built && kinds.every((x) => !p.quarters.count(q, x)));
+    if (wanted && (!places || !k.memory.rests(`carriers ${id}`, HABITS.wish.jamAgain))) {
+      yield { id, none: !places, lack: Math.max(0, lack) / band.need, act: () => {
+        const act = relayIn(k, def, hub?.at);
+        // no carrier at all: it is paid before what is kept for the rest
+        return act?.do === "pay" ? { ...act, ...(!places && { first: true as const }), run: () => (k.memory.mark(`carriers ${id}`), act.run()) } : act;
+      } };
+    } else if (bare && lack >= 1) yield { id, none: false, lack: lack / band.need, act: () => relayIn(k, def, hub?.at) };
+    // one storage more by those who are far: the carriers it spares pay for it
+    const mine = p.quarters.of(id);
+    if (hub && depots.length && hub.spared >= BY_AGE.spares && mine.length < HABITS.lever.carriersMost && mine.every((q) => q.grow!.grown.length) && !k.memory.rests(`store more ${id}`, HABITS.every.storeByPost)) {
+      yield { id, none: false, lack: Math.min(1, hub.spared / band.need), act: () => {
+        const act = p.quarters.place(def, undefined, hub.at);
+        return act.do === "pay" ? { ...act, run: () => (k.memory.mark(`store more ${id}`), act.run()) } : act;
+      } };
+    }
+  }
 }

@@ -946,7 +946,7 @@
             "cost": [{ "id": "wood", "n": 9 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 30 }]
+            "bonus": [{ "on": "carry", "n": 25 }]
           },
           {
             "id": "bench",
@@ -1745,7 +1745,7 @@
             "unlock": "outils_acier",
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "carry", "n": 60 }]
+            "bonus": [{ "on": "carry", "n": 40 }]
           },
           {
             "id": "seed4",
@@ -2244,7 +2244,7 @@
     {
       "id": "essieux_acier",
       "name": "Les essieux d'acier",
-      "text": "Les porteurs prennent 60 pièces par trajet.",
+      "text": "Les porteurs prennent 24 pièces par trajet.",
       "cost": [
         { "id": "book", "n": 25 },
         { "id": "scroll", "n": 3 },
@@ -2255,7 +2255,7 @@
       "needs": ["acier"],
       "age": 4,
       "seconds": 3,
-      "effects": { "carry": 60 },
+      "effects": { "carry": 24 },
       "stage": { "build": "observatory", "n": 2 }
     },
     {

@@ -28,6 +28,7 @@ import { extractorOf } from "../sites/levels.ts";
 import { applyConf, crewOf, isOff, placesOf, usualOf, wantedOf } from "../conf.ts";
 import { takesHands } from "../work/handHelp.ts";
 import { bestDepotAny, callCrew, takeJob } from "../people/jobs.ts";
+import { homeWhy } from "../people/ageJobs.ts";
 import { bedsOf } from "../research/effects.ts";
 import { release } from "../people/leaving.ts";
 import { dist, finite, give, placedOf, Refusal } from "../common.ts";
@@ -267,6 +268,8 @@ export function assign(c: Ctx, id: number, postId: number) {
   const crew = crewOf(s, post).filter((z) => z !== cit);
   if (crew.length >= placesOf(def, post)) throw new Refusal("post_full", { build: def.name, n: placesOf(def, post) });
   if (!route(s, cit.home, post.id, rules, c.view)) throw new Refusal("no_path_home", { build: def.name });
+  const home = homeWhy(s, rules, cit, post);
+  if (home) throw new Refusal(home.code, home.vars);
   if (cit.job !== null && cit.job !== post.id) release(c, cit);
   if (cit.job !== post.id) {
     const ex = extractorOf(def, post);

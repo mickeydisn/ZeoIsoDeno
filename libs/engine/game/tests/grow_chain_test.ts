@@ -139,7 +139,8 @@ Deno.test("grow_craft1: a worker runs the flat stone of the camp; the player pic
   // the table is taken while the worker makes a batch
   assertThrows(() => v.act({ type: "craft", recipe: "peg" }), Error, "Un travailleur fabrique");
   for (let i = 0; i < 4 * 120; i++) v.act({ type: "tick", dt: 0.25 });
-  assertEquals(amount(part().store, "tablet"), 2);
+  // (the carriers of the village may have taken them to the pile already)
+  assertEquals(v.s().placed.reduce((n, p) => n + amount(p.store, "tablet"), 0) + v.s().citizens.reduce((n, z) => n + (z.carry?.id === "tablet" ? z.carry.n : 0), 0), 2);
   v.act({ type: "configure", id: part().id, set: { recipes: ["peg"] } });
   assertEquals(def().workshop!.out[0].id, "peg");
 });

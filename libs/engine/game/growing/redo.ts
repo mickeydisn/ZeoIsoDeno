@@ -18,6 +18,7 @@ import type { GrowAnswer, GrowCell, GrowsDef, GrowState } from "./types.ts";
 import { clearPlants, fits, setCells, takeTiles, tuneParts } from "./parts.ts";
 import { growSequence } from "./remove.ts";
 import { capacityOf, itemAge } from "../sites/levels.ts";
+import { kindAllowed } from "../rules/ageBands.ts";
 import type { GameState, Placed, Rules } from "../types.ts";
 import { release } from "../people/leaving.ts";
 import { stockTotal } from "../goods/piles.ts";
@@ -65,7 +66,7 @@ function unitsToday(rules: Rules, p: Placed, g: GrowsDef, kinds: Record<string, 
     const lack = (age = 0) => p.store.reduce((n, x) => n + (itemAge(rules, x.id) === age ? x.n : 0), 0) - places(age);
     const court = g.kinds.find((k) => isCourtTarget(k.target));
     const yards = court ? count(court.id) : 0, held = g.kinds.filter((k) => k.perYard).reduce((n, k) => n + count(k.id), 0);
-    const best = g.kinds.filter((k) => k.gives?.capacity && open(k.id)).sort((a, b) => lack(b.gives!.storeAge) - lack(a.gives!.storeAge) || b.gives!.capacity! - a.gives!.capacity!)[0];
+    const best = g.kinds.filter((k) => k.gives?.capacity && open(k.id) && kindAllowed(rules, def!, k)).sort((a, b) => lack(b.gives!.storeAge) - lack(a.gives!.storeAge) || b.gives!.capacity! - a.gives!.capacity!)[0];
     if (!best) break;
     if (court && best.perYard && held >= best.perYard * (1 + yards) && open(court.id)) units.push(court.id);
     else units.push(best.id);

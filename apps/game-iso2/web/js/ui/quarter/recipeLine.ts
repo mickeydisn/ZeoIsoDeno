@@ -10,6 +10,7 @@ import { buildOf, nameOf } from "@iso-engine/game/rules/lookup.ts";
 import { tickedBuilds } from "@iso-engine/game/work/tableWork.ts";
 import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/types.ts";
 import { missingInput, outputRoom } from "@iso-engine/game/work/workshops.ts";
+import { outCapOf } from "@iso-engine/game/goods/workshopStock.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { levelOf } from "../../../../../../libs/web/gameUi/messages/alerts.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
@@ -72,7 +73,7 @@ export function partModel(v: Win, q: Placed): PartModel {
     if (tone === "run" && w && !(now && q.cycle !== undefined)) {
       const lack = missingInput(q, w);
       if (lack) tone = "miss", words = `Il manque : ${nameOf(rules, lack).toLowerCase()}`;
-      else if (!outputRoom(q, w)) tone = "miss", words = "Plus de place pour ranger";
+      else if (!outputRoom(q, w, outCapOf(s, rules, q, w))) tone = "miss", words = "Plus de place pour ranger";
     }
     return { ...l, out: w?.out[0] ?? { id: item, n: 1 }, in: w?.in ?? [], by: w && w.byCap !== undefined ? w.out.slice(1) : [], w, tone, words, fix: null };
   });

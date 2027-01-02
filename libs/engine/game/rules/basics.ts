@@ -15,7 +15,7 @@ import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { quarterSettings } from "./quarters.ts";
 import type { TradeSettings } from "../trade/types.ts";
 import type { MonoSettings } from "../mono/types.ts";
-import type { CurrentSettings } from "../types/rulesGoals.ts";
+import type { AgeWorkSettings, CurrentSettings, HaulChoice, HaulSettings } from "../types/rulesGoals.ts";
 
 /** The kinds of path as listed (PATH_ORDER), whatever the order of the age files. */
 const inOrder = (given: PathKinds): PathKinds => ({ ...Object.fromEntries(PATH_ORDER.flatMap((k) => given[k] ? [[k, given[k]]] : [])), ...given }) as PathKinds;
@@ -73,6 +73,8 @@ export function checkSettings(ctx: RulesCtx): void {
     if (s.quarters !== undefined) rules.settings.quarters = quarterSettings(r, s.quarters, "settings.quarters");
     if (s.trade !== undefined) rules.settings.trade = tradeSettings(r, s.trade, new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : "")));
     if (s.workshopStock !== undefined) rules.settings.workshopStock = stockSettings(r, s.workshopStock);
+    if (s.ageWork !== undefined) rules.settings.ageWork = ageWorkSettings(r, s.ageWork);
+    if (s.haul !== undefined) rules.settings.haul = haulSettings(r, s.haul);
     if (s.carriers !== undefined) rules.settings.carriers = carrierSettings(r, s.carriers);
     if (s.mayor !== undefined) {
       for (const p of habitProblems(s.mayor)) r.bad(`settings.mayor.${p.split(":")[0]}`, p.slice(p.indexOf(":") + 2));
@@ -117,6 +119,30 @@ function historySettings(r: RulesCtx["r"], raw: unknown): HistorySettings {
 function stockSettings(r: RulesCtx["r"], raw: unknown): { perWorkshop: number; most: number } {
   const s = isObject(raw) ? raw : {};
   return { perWorkshop: r.num(s.perWorkshop, "settings.workshopStock.perWorkshop", 1, 0, 100), most: Math.floor(r.num(s.most, "settings.workshopStock.most", 60, 1, 10000)) };
+}
+
+function ageWorkSettings(r: RulesCtx["r"], raw: unknown): AgeWorkSettings {
+  const w = "settings.ageWork", s = isObject(raw) ? raw : {}, speed = isObject(s.speed) ? s.speed : {};
+  if (!isObject(raw)) r.bad(w, "expected { below, above, speed }");
+  const share = (v: unknown, key: string) => r.num(v, `${w}.speed.${key}`, 0, -0.9, 2);
+  return {
+    below: Math.floor(r.num(s.below, `${w}.below`, 2, 0, 10)),
+    above: Math.floor(r.num(s.above, `${w}.above`, 1, 0, 10)),
+    speed: { same: share(speed.same, "same"), above: share(speed.above, "above"), below: r.list(speed.below, `${w}.speed.below`).map((v, i) => share(v, `below[${i}]`)) },
+  };
+}
+
+function haulSettings(r: RulesCtx["r"], raw: unknown): HaulSettings {
+  const w = "settings.haul", s = isObject(raw) ? raw : {};
+  if (!isObject(raw)) r.bad(w, "expected { most, bonusMost, half, outStock }");
+  for (const key of ["half", "outStock"]) if (typeof s[key] !== "boolean") r.bad(`${w}.${key}`, "expected true or false");
+  return { most: Math.floor(r.num(s.most, `${w}.most`, 60, 1, 10000)), bonusMost: r.num(s.bonusMost, `${w}.bonusMost`, 0.4, 0, 10), half: s.half === true, outStock: s.outStock === true, ...(s.choice !== undefined ? { choice: haulChoice(r, s.choice) } : {}) };
+}
+
+function haulChoice(r: RulesCtx["r"], raw: unknown): HaulChoice {
+  const w = "settings.haul.choice", s = isObject(raw) ? raw : {};
+  if (!isObject(raw)) r.bad(w, "expected { distance, fill, wait }");
+  return { distance: r.num(s.distance, `${w}.distance`, 1, 0.01, 1000), fill: r.num(s.fill, `${w}.fill`, 40, 0, 10000), wait: r.num(s.wait, `${w}.wait`, 0.1, 0, 1000) };
 }
 
 function carrierSettings(r: RulesCtx["r"], raw: unknown): { name: string; load: number; cost: Stack[] }[] {

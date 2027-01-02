@@ -22,7 +22,7 @@ export interface Lodging {
 const ctxs = new WeakMap<Hands, Ctx>(), counts = new WeakMap<Hands, Lodging & { at: number }>();
 
 /** What the searches of the paths share, kept for the mayor. */
-function ctxOf(p: Hands): Ctx {
+export function ctxOf(p: Hands): Ctx {
   let c = ctxs.get(p);
   if (!c || c.s !== p.s) ctxs.set(p, c = { s: p.s, rules: p.rules, view: p.world.view, events: [] });
   return c;

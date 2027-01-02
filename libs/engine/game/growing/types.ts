@@ -41,6 +41,8 @@ export interface GrowKind extends KindRule {
   seconds: number;
   /** People sit there: how many for one unit (dailyLife.ts). Not said when `gives.work` is a build that has its own. */
   seats?: Seats;
+  /** Its age, when what it gives does not say it (rules/ageBands.ts, `kindAge`). */
+  age?: number;
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
   /** What one unit gives. `hands`: places at any workshop of the building. */

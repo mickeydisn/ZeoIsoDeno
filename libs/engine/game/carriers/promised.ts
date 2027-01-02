@@ -30,7 +30,7 @@ export interface Promised {
   /** The one who asks: its own part is taken out until its step ends (`settle`). */
   asking: Citizen | null;
 }
-const ANY = "";
+const ANY = "", HEAP = "heap";
 type Part = [tally: Tally, id: number, item: string, n: number];
 
 function add([tally, id, item, n]: Part, sign: 1 | -1) {
@@ -41,11 +41,16 @@ function add([tally, id, item, n]: Part, sign: 1 | -1) {
   else items.delete(item);
 }
 
+/** The phases of a trip, of a carrier or of a builder; a trip left by one who does something else brings nothing. */
+const ON_TRIP: ReadonlySet<Citizen["phase"]> = new Set(["wait", "toSource", "toWork", "toStore", "handle", "fetch", "haul"]);
+
 /** What this carrier counts for now. */
 function partsOf(p: Promised, z: Citizen, load: number): Part[] {
-  const { trip, carry } = z, out: Part[] = [];
+  const { carry } = z, trip = ON_TRIP.has(z.phase) ? z.trip : undefined, out: Part[] = [];
   if (trip && trip.item !== null && !trip.store) out.push([p.works, trip.work, trip.item, carry?.id === trip.item ? carry.n : load]);
   if (trip && trip.source === null && trip.item === null && !carry) out.push([p.picked, trip.work, ANY, load]);
+  // on the way to a heap (`ageWork`): its source says its workshop
+  if (trip && trip.source === trip.work && trip.item === null && !carry) out.push([p.picked, trip.work, HEAP, load]);
   if (carry) {
     const to = z.phase === "toStore" ? z.depot : z.phase === "handle" ? z.at : null;
     if (to === null || to === undefined) return out;
@@ -87,6 +92,9 @@ export function promisedBy(c: Ctx, self: Citizen): Promised {
 
 /** The pieces the others already go and pick up at the output of `work`. */
 export const pickedAt = (c: Ctx, self: Citizen, work: number): number => promisedBy(c, self).picked.get(work)?.get(ANY) ?? 0;
+
+/** The pieces the others already go and pick up at the heap of `work`. */
+export const heapPickedAt = (c: Ctx, self: Citizen, work: number): number => promisedBy(c, self).picked.get(work)?.get(HEAP) ?? 0;
 
 /** This carrier has changed what it holds or where it goes (or its step ends): it is counted again. */
 export function settle(c: Ctx, z: Citizen) {

@@ -1345,7 +1345,7 @@
       "cost": [{ "id": "brick", "n": 24 }, { "id": "steel", "n": 5 }, { "id": "glass", "n": 6 }],
       "grows": {
         "config": "grow_home6",
-        "first": "ring6",
+        "first": "wave6",
         "max": 18,
         "sizes": [8, 12, 18],
         "reach": 27,
@@ -2207,7 +2207,7 @@
             "unlock": "piece_rack6",
             "gives": { "capacity": 1800, "storeAge": 6 },
             "branch": "pieces",
-            "accepts": ["wire", "magnet", "dynamo", "bulb", "ink", "drill"]
+            "accepts": ["wire", "magnet", "dynamo", "bulb", "ink", "drill", "sleeper"]
           },
           {
             "id": "cold6",
@@ -2262,7 +2262,7 @@
             "seconds": 50,
             "unlock": "piece_robot6",
             "gives": { "work": { "build": "relay", "porters": 4 } },
-            "bonus": [{ "on": "carry", "n": 60 }]
+            "bonus": [{ "on": "carry", "n": 40 }]
           },
           {
             "id": "gadget6",
@@ -3063,8 +3063,7 @@
       "name": "Les jardins suspendus",
       "text": "De hautes tours plantées autour d’un lagon de lumière.",
       "cost": [
-        { "id": "dispatch", "n": 3 },
-        { "id": "chart", "n": 1 },
+        { "id": "chart", "n": 8 },
         { "id": "book", "n": 1 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },

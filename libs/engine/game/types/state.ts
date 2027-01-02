@@ -104,6 +104,10 @@ export interface Placed extends LifePlaced {
   /** Depot: what it holds. Workshop: the output. */
   store: Stack[];
   input: Stack[];
+  /** Workshop (`settings.haul`): the inputs the carriers are filling until full. */
+  filling?: string[];
+  /** `settings.haul.choice`: the game time since which it waits for a carrier. */
+  waiting?: number;
   /** The by-product heaps of a workshop with `byCap`. */
   by?: Stack[];
   worker: number | null;

@@ -6,7 +6,7 @@ import { isFree, WAY_MOST } from "./free.ts";
 import { kindOf } from "./lookup.ts";
 
 /** Why a block may not be added. `ratio`: the tiers; `people`: a monument waits for the town to grow. */
-export type GrowWhy = "locked" | "full" | "ratio" | "places" | "most" | "branch" | "branch_key" | "trades" | "asks" | "near" | "people";
+export type GrowWhy = "locked" | "full" | "ratio" | "places" | "most" | "branch" | "branch_key" | "trades" | "asks" | "near" | "people" | "age";
 
 /** What a building may still take: after what is grown (`done`) and the order `units`. */
 export interface GrowRoom {

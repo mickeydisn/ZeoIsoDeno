@@ -259,6 +259,8 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(e.shore === true ? { shore: true as const } : {}),
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
+      ...(isNum(e.waiting) && e.waiting >= 0 ? { waiting: e.waiting } : {}),
+      ...(Array.isArray(e.filling) && e.filling.length ? { filling: e.filling.filter((x): x is string => typeof x === "string") } : {}),
       ...(Array.isArray(e.stopped) ? { stopped: e.stopped.filter((x): x is string => typeof x === "string") } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.helped) ? { helped: e.helped } : {}),

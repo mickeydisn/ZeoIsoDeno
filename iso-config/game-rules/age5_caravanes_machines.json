@@ -337,9 +337,9 @@
         {
           "id": "porteurs",
           "name": "Le feu des porteurs",
-          "text": "+20 % d’objets par porteur",
+          "text": "+15 % d’objets par porteur",
           "on": "carry",
-          "n": 20
+          "n": 15
         }
       ]
     },
@@ -847,8 +847,7 @@
             "seconds": 45,
             "unlock": "caisses",
             "gives": { "work": { "build": "crateworks" } },
-            "branch": "wood",
-            "asks": ["carpenter2", "saw5"]
+            "branch": "wood"
           },
           {
             "id": "pot5",
@@ -2409,7 +2408,7 @@
             ],
             "seconds": 25,
             "gives": { "work": { "build": "relay", "porters": 3 } },
-            "bonus": [{ "on": "carry", "n": 40 }]
+            "bonus": [{ "on": "carry", "n": 30 }]
           },
           {
             "id": "scale5",
@@ -3472,8 +3471,7 @@
       "name": "Le quartier de fer et de brique",
       "text": "Des immeubles de brique en rangées, autour de cours, pour les citadins.",
       "cost": [
-        { "id": "chart", "n": 10 },
-        { "id": "book", "n": 1 },
+        { "id": "book", "n": 9 },
         { "id": "scroll", "n": 1 },
         { "id": "bark", "n": 1 },
         { "id": "tablet", "n": 1 },

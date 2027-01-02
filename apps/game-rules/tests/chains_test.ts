@@ -13,6 +13,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const raw = JSON.parse(await readGameText());
 Object.assign(raw.settings, { arrivalFirst: 1, arrivalEvery: 1 });
+delete raw.settings.ageWork; // huts beside a machine of age 5: who may work where has its own tests (age_jobs_test.ts)
 const R: Rules = checkRules(raw).rules;
 
 /** A camp where the buildings are already there, along one path on the row 1. */

@@ -13,6 +13,10 @@ import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } fro
 import { outs } from "../../rules/lookup.ts";
 import { growCost, kindOf } from "../../growing/lookup.ts";
 import { HABITS, byAge } from "./habits.ts";
+import { bedsByAge } from "./ageBeds.ts";
+import { ageWorkOf, kindAge, mayWork } from "../../rules/ageBands.ts";
+import { familyOf } from "../../rules/family.ts";
+import { dwellerOf } from "../../people/dwellers.ts";
 import { costOf } from "./ways.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
@@ -130,6 +134,7 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
     if (maker) {
       const { def, gates, way } = maker, w = def.workshop;
       for (const u of gates) study(u);
+      lodge(way, depth);
       worked(def, n, outs(def, id) * (def.extractor ? postsFactor(s, rules) : 1));
       const wild = def.extractor && !gates.length && !WILD.includes(id) && p.land.source(id);
       if (!maker.stands && !missing.has(tradeOf(def)) && !(wild && p.land.isOutpost(wild) && n < 60)) {
@@ -153,6 +158,23 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
       worked(side, batches, 60 / w.seconds);
       if (!trades.has(side.id)) missing.set(side.id, side);
       for (const c of w.in) add(c.id, Math.ceil(batches * c.n), depth + 1);
+    }
+  };
+  // by age: the ages that have a bed, here or on its way
+  const lodged = ageWorkOf(rules) ? new Set([...bedsByAge(s, rules)].filter(([, n]) => n > 0).map(([age]) => age)) : null;
+  /** A trade that nobody who lives here may hold waits for a home first: its researches and its price, sooner than the trade itself. */
+  const lodge = (way: Way | undefined, depth: number) => {
+    if (!lodged || !way) return;
+    const age = kindAge(rules, way.grow, way.kind), research = familyOf(way.grow, rules.builds) === "research", may = (home: number) => mayWork(rules, home, age, research);
+    if ([...lodged].some(may)) return;
+    const from = (b: BuildDef) => Math.abs(dwellerOf(b)!.age - age);
+    const home = rules.builds.filter((b) => b.grows && b.houses && !b.planet && b.age <= s.age && may(dwellerOf(b)!.age) && gatesOfBuild(p, b)).sort((a, b) => from(a) - from(b))[0];
+    if (!home) return;
+    lodged.add(dwellerOf(home)!.age);
+    for (const u of gatesOfBuild(p, home)!) study(u);
+    for (const c of times(home.cost)) {
+      asks.push({ ...c, step, early: HABITS.know.setupMinutes });
+      add(c.id, c.n, depth + 1);
     }
   };
   /** A build that must stand: its researches and its price. */

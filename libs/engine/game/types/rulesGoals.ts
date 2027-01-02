@@ -143,9 +143,42 @@ export interface IsoGameSettings {
   quests: IsoQuest[];
 }
 
+/** `settings.ageWork`: how far below and above the age of their home people may work, and the share of speed it gives. */
+export interface AgeWorkSettings {
+  below: number;
+  above: number;
+  /** `below`: one share for each age under the home. */
+  speed: { same: number; above: number; below: number[] };
+}
+
+/** `settings.haul`: the cap of a load, and when carriers go (goods/workshopStock.ts, carriers/haul.ts). */
+export interface HaulSettings {
+  /** No load of a person or a robot is over this. */
+  most: number;
+  /** The chosen bonus and the bonus of the quarter on the load, together. */
+  bonusMost: number;
+  /** Outputs wait for half a load; inputs are filled from half empty until full. */
+  half: boolean;
+  /** Outputs hold as much as inputs. */
+  outStock: boolean;
+  /** One score for all the trips of a carrier (carriers/scoreChoice.ts). Absent: the fixed order. */
+  choice?: HaulChoice;
+}
+
+/** The weights of the score of a trip: `fill` for a full (or empty) stock and `wait` a second waited, less `distance` a tile walked. */
+export interface HaulChoice {
+  distance: number;
+  fill: number;
+  wait: number;
+}
+
 export interface Settings extends WorldSettings, LifeSettings {
+  /** Loads and stocks. Absent: as before. */
+  haul?: HaulSettings;
   /** The rules of the quarters: places, branches, bonuses and lacks (quarters/types.ts). Absent: none of them. */
   quarters?: QuarterSettings;
+  /** Who may work where by age, and what each storage carries (rules/ageBands.ts). Absent: anybody, anything. */
+  ageWork?: AgeWorkSettings;
   /** Trade with the villages (trade/types.ts). Absent: they send gifts. */
   trade?: TradeSettings;
   /** Second towns, links between towns (off when absent: what a save holds of them stays frozen, see towns/townTransport.ts). */

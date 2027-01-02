@@ -14,10 +14,16 @@ import { distanceBetween, reachable } from "../roads/links.ts";
 import { promisedBy } from "../carriers/promised.ts";
 import { fullWhy, why } from "../people/walking.ts";
 import { feedOf, isDepot, isFeed, stocked } from "./carried.ts";
+import { groupOf, storesFor } from "../carriers/homeStore.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
 import type { Citizen, Placed, Stack } from "../types.ts";
 
-/** The output the carriers take next: of a table part, the first product that has somewhere to go. */
+/**
+ * The output the carriers take next: of a table part, the first product that has somewhere to go. With `ageWork`, only
+ * one his storages take (none: undefined).
+ */
 export function nextOutput(c: Ctx, self: Citizen, p: Placed): Stack | undefined {
+  if (ageWorkOf(c.rules) && groupOf(c, self)) return p.store.find((st) => bestStoreDepot(c, self, p.id, st.id));
   return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, self, p.id, st.id)) : undefined) ?? p.store[0];
 }
 
@@ -26,13 +32,16 @@ export function nextOutput(c: Ctx, self: Citizen, p: Placed): Stack | undefined 
  * reserve and what the other carriers going to collect a workshop's output will bring.
  */
 export function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
-  const near = reachable(c, from);
+  const group = groupOf(c, self);
   let room = 0;
-  for (const d of kindAmong(c.s, c.rules, near, "depot")) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
+  for (const d of storesFor(c, self, from, item)) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item))) room += freeRoom(c, self, d, item);
   for (const z of carriers(c.s)) {
-    if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
+    if (z === self || !z.trip || z.carry) continue;
+    // with `ageWork`: only those of his storages, and those going to a heap too
+    const heap = !!group && z.trip.source === z.trip.work && z.trip.item === null;
+    if ((z.trip.source !== null && !heap) || (group && groupOf(c, z) !== group)) continue;
     const w = placedOf(c.s, z.trip.work);
-    const next = w && nextOutput(c, self, w);
+    const next = w && (heap ? w.by?.[0] : nextOutput(c, self, w));
     if (next && next.id === item) room -= Math.min(next.n, takesOf(c.s, c.rules, z, z.job === null ? undefined : placedOf(c.s, z.job)));
   }
   return room;
@@ -55,8 +64,7 @@ export function freeRoom(c: Ctx, self: Citizen, d: Placed, item?: string): numbe
 export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: string, any = false): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
-  const near = reachable(c, from);
-  for (const d of kindAmong(c.s, c.rules, near, "depot")) {
+  for (const d of storesFor(c, self, from, item)) {
     if (!isDepot(c, d)) continue;
     const len = distanceBetween(c, from, d.id);
     // its room is long to count: only when it would be taken
@@ -69,8 +77,8 @@ export function bestStoreDepot(c: Ctx, self: Citizen, from: number, item?: strin
 }
 
 /** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
-export function noStoreWhy(c: Ctx, from: number, item: string) {
-  const linked = kindAmong(c.s, c.rules, reachable(c, from), "depot").filter((d) => isDepot(c, d));
+export function noStoreWhy(c: Ctx, from: number, item: string, self?: Citizen) {
+  const linked = (self ? storesFor(c, self, from, item) : kindAmong(c.s, c.rules, reachable(c, from), "depot")).filter((d) => isDepot(c, d));
   if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return ageWhy(c.rules, linked, item) ?? why("nowhere_to_store");
   // the reserves that take it are linked but have no room left: say so (it is not a path problem)
   const taking = linked.find((d) => takes(c.rules, d, item));

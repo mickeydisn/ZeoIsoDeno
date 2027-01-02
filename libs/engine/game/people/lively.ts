@@ -13,8 +13,10 @@ import type { Ctx, HelpPlace } from "../ctx.ts";
 import { DAY, onBreak } from "../day/rules.ts";
 import { phaseOf } from "../day/clock.ts";
 import { centerOf } from "../roads/graph.ts";
-import { cannotTake, jobsOf, placesOpen, takeJob } from "./jobs.ts";
+import { cannotTake, cannotUse, jobsOf, placesOpen, takeJob } from "./jobs.ts";
 import { buildOf } from "../rules/lookup.ts";
+import { homeBars } from "./ageJobs.ts";
+import { bedFits } from "./homes.ts";
 import { suits } from "../research/skills.ts";
 import type { Citizen, Placed, Rules } from "../types.ts";
 import { bedsOf } from "../research/effects.ts";
@@ -53,17 +55,18 @@ function helpFrom(c: Ctx, cit: Citizen): HelpPlace[] {
   let list = c.helps.of.get(linked);
   if (!list) {
     list = spare.flatMap((p) => {
-      const can = cannotTake(c, cit, p);
+      const can = cannotUse(c, cit, p);
       return "why" in can ? [] : [{ p, depot: can.depot }];
     });
     c.helps.of.set(linked, list);
   }
-  return list;
+  // (kept for all those of the same paths: the age of the home is each one's own)
+  return list.filter(({ p }) => !homeBars(c.s, c.rules, cit, p));
 }
 
 /** Takes a free place beside somebody at work: of the age of its home first, then the nearest. True: it went. */
 export function helpAtWork(c: Ctx, cit: Citizen): boolean {
-  const places = helpFrom(c, cit), fits = places.map(({ p }) => suits(c.rules, cit, p)), top = Math.max(...fits);
+  const places = helpFrom(c, cit), fits = places.map(({ p }) => suits(c.s, c.rules, cit, p)), top = Math.max(...fits);
   let best: HelpPlace | null = null, bestSpan = Infinity;
   for (const [i, place] of places.entries()) {
     const span = fits[i] === top ? spanBetween(c, cit.home, place.p.id) ?? Infinity : Infinity;
@@ -87,7 +90,7 @@ export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => unknown):
   if (!helpers.length) return;
   for (const p of placesOpen(c)) {
     if (manned.has(p.id) || isOff(p)) continue;
-    for (const z of [...helpers].sort((a, b) => suits(c.rules, b, p) - suits(c.rules, a, p))) {
+    for (const z of [...helpers].sort((a, b) => suits(c.s, c.rules, b, p) - suits(c.s, c.rules, a, p))) {
       const can = cannotTake(c, z, p);
       if ("why" in can) continue;
       release(c, z);
@@ -116,7 +119,7 @@ export function moveNear(c: Ctx): void {
   if (!beds.length) return;
   for (const post of jobsOf(c)) {
     if (manned.has(post.id)) continue;
-    const home = beds.find((p) => spanBetween(c, p.id, post.id) !== null);
+    const home = beds.find((p) => spanBetween(c, p.id, post.id) !== null && bedFits(c, p, post));
     if (!home || s.citizens.some((z) => z.home === home.id && z.job === null)) continue; // its people are there, or on the way
     const z = s.citizens.find((z) => (z.job === null ? z.phase === "idle" || z.phase === "home" : z.helps && !onBreak(z)) && !z.pinned && !z.quit && !z.carry?.n && z.homeless === undefined && spanBetween(c, z.home, post.id) === null);
     if (!z) continue;

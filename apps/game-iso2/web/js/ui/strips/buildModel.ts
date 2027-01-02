@@ -1,4 +1,5 @@
 /** "Bâtir", sorted: the composed buildings by family, the special ones, the decor, and those a composed one already holds. Pure. */
+import { familyOf } from "@iso-engine/game/rules/family.ts";
 import { type BuildDef, DECO_KINDS, type DecoKind, type GameState, type Rules } from "@iso-engine/game/types.ts";
 import type { ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
 import { groupPieces } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
@@ -22,6 +23,7 @@ export const FAMILIES = [
   { id: "research", label: "Chercher", purpose: "Découvre des savoirs" },
 ] as const;
 export type FamilyId = typeof FAMILIES[number]["id"];
+export { familyOf };
 
 const GROUPS = {
   monument: "Monuments",
@@ -63,18 +65,6 @@ export interface BuildMenu {
   special: Group[];
   decor: Group[];
   unit: Group[];
-}
-
-/** What a composed building is for, by what it gives. */
-export function familyOf(b: BuildDef, builds: readonly BuildDef[]): FamilyId {
-  if (b.grows?.family) return b.grows.family;
-  if (b.houses || b.role === "home" || b.role === "house") return "home";
-  if (b.archive) return "research";
-  if (b.role === "depot") return "store";
-  const works = (b.grows?.kinds ?? []).map((k) => builds.find((x) => x.id === k.gives?.work?.build)).filter((x): x is BuildDef => !!x);
-  // the harvest camp and the farm are one family: what the land gives
-  if (works.filter((w) => w.role === "post").length * 2 > works.length) return "harvest";
-  return works.some((w) => w.role === "nursery") ? "harvest" : "craft";
 }
 
 /** How a lamp lights, in two words: how far, and how warm. */

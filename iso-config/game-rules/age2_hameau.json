@@ -912,7 +912,7 @@
         "buy": [{ "id": "fiber", "n": 20 }],
         "radius": 30
       },
-      "haul": { "radius": 12, "load": 0.75, "speed": 0.5 }
+      "haul": { "radius": 12, "load": 0.25, "speed": 0.5 }
     },
     {
       "id": "quarry",
@@ -1517,7 +1517,7 @@
             "gives": { "work": { "build": "stable", "radius": 3 } },
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "carry", "n": 20 }]
+            "bonus": [{ "on": "carry", "n": 15 }]
           },
           {
             "id": "fish_smoker",
@@ -1824,7 +1824,7 @@
             "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 30 }]
+            "bonus": [{ "on": "carry", "n": 25 }]
           },
           {
             "id": "bench",
@@ -1941,7 +1941,7 @@
       "archive": ["tablet", "bark", "soot"],
       "grows": {
         "config": "grow_research2",
-        "first": "elder",
+        "first": "long",
         "max": 26,
         "sizes": [9, 17, 26],
         "reach": 15,
@@ -2518,10 +2518,29 @@
       "cost": [{ "id": "plank", "n": 3 }],
       "appeal": 1,
       "deco": "thing"
+    },
+    {
+      "id": "grow_store1",
+      "grows": {
+        "kinds": [
+          {
+            "id": "relay",
+            "name": "Relais de porteurs",
+            "text": "Deux porteurs de plus qui partent d’ici.",
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "relay", "porters": 2 } },
+            "bonus": [{ "on": "carry", "n": 25 }],
+            "target": "reserve",
+            "steps": 2,
+            "unlock": "maison_savoir"
+          }
+        ]
+      }
     }
   ],
   "objectives": [
-    { "id": "m_bridge", "next": "m_savoir2" },
+    { "id": "m_bridge", "next": "g_cour" },
     { "id": "l_rope", "next": "l_iron" },
     { "id": "p_totem", "next": "p_hall" },
     {
@@ -2691,7 +2710,7 @@
     {
       "id": "g_cour",
       "line": "minute",
-      "text": "Recherche « La cour des artisans » (avec tes fioles d’ocre), puis pose ta Cour des artisans.",
+      "text": "Recherche « La maison du savoir », puis « La cour des artisans » (avec tes fioles d’ocre), et pose ta Cour des artisans.",
       "when": { "type": "built", "build": "grow_craft2", "n": 1 },
       "next": "m_pierre"
     },
@@ -2733,14 +2752,14 @@
       "line": "minute",
       "text": "Ajoute un tailleur de pierre à ta Cour des artisans : il faut des blocs taillés pour bâtir.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "stonecutter" },
-      "next": "g_store2"
+      "next": "m_savoir2"
     },
     {
       "id": "m_savoir2",
       "line": "minute",
-      "text": "Le savoir passe en premier : recherche « La maison du savoir » avec tes fioles d’ocre, puis pose-la.",
+      "text": "Pose ta Maison du savoir : tes planches et tes blocs taillés bâtissent sa première maison longue.",
       "when": { "type": "built", "build": "grow_research2", "n": 1 },
-      "next": "g_cour"
+      "next": "g_store2"
     },
     {
       "id": "m_savoir2_long",
@@ -2913,7 +2932,7 @@
     {
       "id": "brouette",
       "name": "La brouette",
-      "text": "Les porteurs prennent 15 pièces par trajet.",
+      "text": "Les porteurs prennent 12 pièces par trajet.",
       "cost": [
         { "id": "bark", "n": 10 },
         { "id": "soot", "n": 3 },
@@ -2923,7 +2942,7 @@
       "needs": ["hotte", "mortier"],
       "age": 2,
       "seconds": 3,
-      "effects": { "carry": 15 },
+      "effects": { "carry": 12 },
       "stage": { "build": "hall", "n": 2 }
     },
     {
@@ -3120,7 +3139,7 @@
       "id": "charpente",
       "name": "Le village de rondins",
       "text": "Un village de rondins autour de son puits. Les grandes maisons s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 10 }, { "id": "tablet", "n": 2 }, { "id": "peg", "n": 3 }],
+      "cost": [{ "id": "tablet", "n": 8 }, { "id": "peg", "n": 3 }],
       "needs": ["maison_savoir"],
       "group": ["grande_cabane", "halle"],
       "age": 2,

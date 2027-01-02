@@ -29,8 +29,8 @@ export function trade(k: Knowledge, def: BuildDef, most = 1): Act | null {
 }
 
 /** One more unit among the kinds that pass, the best for its price first. */
-export function kinds(k: Knowledge, test: (kind: GrowKind) => boolean, worth: (w: Way) => number, most: number, study = false, near?: Placed): Act | null {
-  const { p } = k, ways = allWays(p.rules).filter((w) => w.grow.age <= p.s.age && test(w.kind)).sort((a, b) => worth(b) - worth(a));
+export function kinds(k: Knowledge, test: (kind: GrowKind, grow: BuildDef) => boolean, worth: (w: Way) => number, most: number, study = false, near?: Placed): Act | null {
+  const { p } = k, ways = allWays(p.rules).filter((w) => w.grow.age <= p.s.age && test(w.kind, w.grow)).sort((a, b) => worth(b) - worth(a));
   const act = p.quarters.more(ways, most, near);
   return act?.do === "study" && !study ? null : act;
 }

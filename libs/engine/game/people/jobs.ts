@@ -6,7 +6,7 @@ import { ageWhy, roomFor as storeRoom, takes } from "../goods/stacks.ts";
 import { extractorOf } from "../sites/levels.ts";
 import type { Ctx, OpenPlaces } from "../ctx.ts";
 import { builtOf } from "../kinds.ts";
-import { buildOf, goneCode, goneWhy, tradeAge } from "../rules/lookup.ts";
+import { buildOf, goneCode, goneWhy } from "../rules/lookup.ts";
 import { crewOf, isOff, priorityOf, wantedOf } from "../conf.ts";
 import { depotRoom } from "../goods/piles.ts";
 import { fullWhy, goTo, why } from "./walking.ts";
@@ -15,11 +15,14 @@ import { putDown, release } from "./leaving.ts";
 import { centerOf } from "../roads/graph.ts";
 import { beltDrains } from "../machines/belts.ts";
 import { seedComing } from "../day/nourriture.ts";
-import { homeSpan } from "./needs.ts";
+import { farFromWork, homeSpan } from "./needs.ts";
 import { plantInReach } from "../work/harvestPlants.ts";
 import { hasSeed } from "../work/planting.ts";
 import { gradeOf, GRADE_SPEED, suits } from "../research/skills.ts";
 import { homeGift } from "./dwellers.ts";
+import { homeBars, homeWhy, placeAge } from "./ageJobs.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
+import { onBreak } from "../day/rules.ts";
 import type { Citizen, ExtractorDef, GameState, Placed, Rules, Why } from "../types.ts";
 
 /** The linked depot that takes `item`, the shortest way from the post, even a full one (a full depot only makes the citizen wait). */
@@ -61,6 +64,12 @@ const backAgain = (c: Ctx, post: Placed, ex: ExtractorDef) => c.s.time % 10 < 2 
 
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
+  const home = homeWhy(c.s, c.rules, cit, post);
+  return home ? { why: home } : cannotUse(c, cit, post);
+}
+
+/** The same without the age of the home: it depends on the paths of the home only. */
+export function cannotUse(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
   if (!reachable(c, cit.home).has(post.id)) return { why: why("no_path_home", { build: def.name }) };
   if (def.planter && !hasSeed(c, def.planter.item)) return { why: why("no_seed", { item: c.rules.items.find((i) => i.id === def.planter!.item)!.name }) };
@@ -136,7 +145,21 @@ export function findJob(c: Ctx, cit: Citizen) {
  */
 function rank(c: Ctx, z: Citizen, post: Placed): [number, number, number] {
   const span = homeSpan(c, z.home, post.id);
-  return [Number(span > (c.rules.settings.sleepReach ?? 40)), -suits(c.rules, z, post), span];
+  const far = Number(span > (c.rules.settings.sleepReach ?? 40));
+  // by age, a carrier place goes first to those the open trades suit least
+  if (ageWorkOf(c.rules) && isCarrier(c, post)) return [far, 100 * bestOpenTrade(c, z) - gradeOf(z, post.build), span];
+  return [far, -suits(c.s, c.rules, z, post), span];
+}
+
+/** The best share of speed the home of `z` gives at an open trade it may hold; -1: it suits none. */
+function bestOpenTrade(c: Ctx, z: Citizen): number {
+  let best = -1;
+  for (const p of openNow(c).places) {
+    const age = placeAge(c.s, c.rules, p);
+    if (age === null || isCarrier(c, p) || homeGift(c.rules, z, age) <= best) continue;
+    if (!homeBars(c.s, c.rules, z, p) && reachable(c, z.home).has(p.id)) best = homeGift(c.rules, z, age);
+  }
+  return best;
 }
 const byRank = (a: number[], b: number[]) => a[0] - b[0] || (Math.abs(a[1] - b[1]) > 1e-6 ? a[1] - b[1] : 0) || a[2] - b[2];
 
@@ -164,6 +187,7 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
   if (c.spare) c.spare = null;
   cit.since = c.s.time;
   delete cit.helps;
+  delete cit.trip; // on its way to fetch for a site: nobody would bring that piece any more
   putDown(c, cit); // what was left in the hands of a former job is not this job's
   cit.why = null;
   goTo(c, cit, "toPost", routeBetween(c, cit.home, post.id)!);
@@ -218,6 +242,8 @@ export interface Swap {
   out: Citizen;
   in: Citizen;
   from: Placed | null;
+  /** The speed the two places win together (1: one person at the usual speed). */
+  gain: number;
 }
 
 /**
@@ -226,7 +252,7 @@ export interface Swap {
  */
 export function betterCrew(s: GameState, rules: Rules, p: Placed, can: (z: Citizen, at: Placed) => boolean = () => true): Swap[] {
   const placed = new Map(s.placed.map((q) => [q.id, q]));
-  const gift = (z: Citizen, q: Placed) => homeGift(rules, z, tradeAge(rules, q.build));
+  const gift = (z: Citizen, q: Placed) => homeGift(rules, z, placeAge(s, rules, q));
   const speed = (z: Citizen, q: Placed) => GRADE_SPEED[gradeOf(z, q.build)] * (1 + gift(z, q));
   const crew = s.citizens.filter((z) => z.job === p.id && movable(z)), used = new Set<number>(), out: Swap[] = [];
   for (const w of crew.sort((a, b) => speed(a, p) - speed(b, p))) {
@@ -236,8 +262,8 @@ export function betterCrew(s: GameState, rules: Rules, p: Placed, can: (z: Citiz
       if (z.job === null && z.phase !== "idle" && z.phase !== "home") continue;
       const from = z.job === null ? null : placed.get(z.job) ?? null;
       const gain = speed(z, p) - speed(w, p) + (from ? speed(w, from) - speed(z, from) : 0);
-      if (gain <= most || !can(z, p) || (from && !can(w, from))) continue;
-      best = { out: w, in: z, from }, most = gain;
+      if (gain <= most || homeBars(s, rules, z, p) || (from && homeBars(s, rules, w, from)) || !can(z, p) || (from && !can(w, from))) continue;
+      best = { out: w, in: z, from, gain }, most = gain;
     }
     if (!best) continue;
     used.add(best.in.id);
@@ -246,19 +272,65 @@ export function betterCrew(s: GameState, rules: Rules, p: Placed, can: (z: Citiz
   return out;
 }
 
-/** The action `bestCrew`: the exchanges of `betterCrew` that the paths allow. */
-export function bestCrew(c: Ctx, post: Placed): number {
-  const can = (z: Citizen, at: Placed) => !("why" in cannotTake(c, z, at));
-  const list = betterCrew(c.s, c.rules, post, can);
-  for (const { out, in: z, from } of list) {
-    release(c, out);
-    if (z.job !== null) release(c, z);
-    const go = (cit: Citizen, at: Placed) => {
-      const ok = cannotTake(c, cit, at);
-      takeJob(c, cit, at, "why" in ok ? null : ok.depot);
-    };
-    go(z, post);
-    if (from) go(out, from);
+/** `leaving` let go of their places, then each of `takes` goes to its new one. */
+function exchange(c: Ctx, leaving: Citizen[], takes: [Citizen, Placed][]) {
+  for (const z of leaving) release(c, z);
+  for (const [z, at] of takes) {
+    const ok = cannotTake(c, z, at);
+    takeJob(c, z, at, "why" in ok ? null : ok.depot);
   }
+}
+
+/** The exchanges of `betterCrew` that the paths allow; by age, nobody is sent to work far from home. */
+export function crewSwaps(c: Ctx, post: Placed): Swap[] {
+  const near = (z: Citizen, at: Placed) => !ageWorkOf(c.rules) || !farFromWork(c, z.home, at.id);
+  return betterCrew(c.s, c.rules, post, (z, at) => !("why" in cannotTake(c, z, at)) && near(z, at));
+}
+
+/** The action `bestCrew`. */
+export function bestCrew(c: Ctx, post: Placed): number {
+  const list = crewSwaps(c, post);
+  for (const { out, in: z, from } of list) exchange(c, z.job === null ? [out] : [out, z], from ? [[z, post], [out, from]] : [[z, post]]);
   return list.length;
+}
+
+// ---------- by the age of the home (`settings.ageWork`) ----------
+
+const isCarrier = (c: Ctx, p: Placed) => buildOf(c.rules, p.build)?.role === "relay";
+
+/**
+ * The relay of places: an open place that nobody without work may take goes to somebody at work who may, and one
+ * without work takes the place left. One exchange at most, and each fills one more place, so nothing goes back and
+ * forth. A carrier is taken first (anyone may replace it); never the player's own choice, never a robot.
+ */
+export function relayPlaces(c: Ctx): boolean {
+  const idle = c.s.citizens.filter((z) => z.job === null && !z.robot && z.homeless === undefined && (z.phase === "idle" || z.phase === "home") && !z.carry?.n);
+  if (!idle.length) return false;
+  const jobs = new Map(jobsOf(c).map((p) => [p.id, p])), can = (z: Citizen, at: Placed) => !("why" in cannotTake(c, z, at));
+  let workers: Citizen[] | undefined;
+  for (const p of placesOpen(c)) {
+    if (idle.some((z) => can(z, p))) continue;
+    workers ??= c.s.citizens.filter((z) => z.job !== null && jobs.has(z.job) && movable(z) && !z.stuck && !z.carry?.n && !onBreak(z))
+      .sort((a, b) => Number(!isCarrier(c, jobs.get(a.job!)!)) - Number(!isCarrier(c, jobs.get(b.job!)!)));
+    for (const w of workers) {
+      if (w.job === p.id || !can(w, p)) continue;
+      const from = jobs.get(w.job!)!, next = idle.find((z) => can(z, from));
+      if (!next) continue;
+      exchange(c, [w], [[w, p], [next, from]]);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Once a second with the setting: those whose home forbids their place leave it, then one relay of places. */
+export function stepAgeWork(c: Ctx) {
+  if (!ageWorkOf(c.rules)) return;
+  const placed = new Map(c.s.placed.map((p) => [p.id, p]));
+  for (const z of c.s.citizens) {
+    const p = z.job === null ? undefined : placed.get(z.job);
+    // one that eats or sleeps leaves when it is back
+    if (p && !onBreak(z) && homeBars(c.s, c.rules, z, p)) release(c, z);
+  }
+  relayPlaces(c);
 }

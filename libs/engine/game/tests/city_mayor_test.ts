@@ -90,7 +90,8 @@ Deno.test("alone: he goes on to the size of the city, or until no plot is left, 
     assertEquals(s, copy);
     g.pass(1);
   }
-  g.pass(3000, () => !!g.s.mayor!.rest && g.s.mayor!.phase === "idle");
+  // (he walks the whole way now: a city takes him about 3400 s)
+  g.pass(6000, () => !!g.s.mayor!.rest && g.s.mayor!.phase === "idle");
   const count = quarters(g.s).length, { rest } = g.s.mayor!;
   assert(count === CITY ? rest === "size" : count < CITY && rest === "room", `${count} quarters, ${rest}`);
   assertEquals(mayorView(g.s, rules)!.line, rest === "size" ? "La ville a atteint sa taille." : "Il ne trouve plus de place pour agrandir la ville.");

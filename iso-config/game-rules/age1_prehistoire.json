@@ -82,17 +82,17 @@
     "carriers": [
       {
         "name": "Sangles et paniers",
-        "load": 0.4,
+        "load": 0.15,
         "cost": [{ "n": 8, "id": "plank" }, { "n": 4, "id": "cutstone" }]
       },
       {
         "name": "Brouettes solides",
-        "load": 0.4,
+        "load": 0.15,
         "cost": [{ "n": 10, "id": "brick" }, { "n": 10, "id": "plank" }]
       },
       {
         "name": "Charrettes légères",
-        "load": 0.4,
+        "load": 0.15,
         "cost": [{ "n": 8, "id": "beam" }, { "n": 12, "id": "brick" }]
       }
     ],
@@ -155,7 +155,15 @@
       },
       "lots": [1, 2, 3, 3, 3, 3, 3],
       "regrow": [1, 1, 1, 1, 1.5, 2, 2]
-    }
+    },
+    "haul": {
+      "most": 60,
+      "bonusMost": 0.4,
+      "half": true,
+      "outStock": true,
+      "choice": { "distance": 1, "fill": 150, "wait": 1 }
+    },
+    "ageWork": { "below": 2, "above": 1, "speed": { "same": 0.15, "above": -0.15, "below": [-0.1, -0.2] } }
   },
   "items": [
     { "id": "wood", "name": "Bois", "stack": 20, "color": "#C9772B" },

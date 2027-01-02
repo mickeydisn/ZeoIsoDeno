@@ -114,3 +114,17 @@ Deno.test("mayor: a pylon on the live track has its current, the next quarter ge
   const lines = acts().flatMap((a) => a.do === "pay" && a.what.startsWith("ligne") ? [a.what] : []);
   assertEquals(lines, ["ligne q3"]);
 });
+
+Deno.test("mayor: a road cut by a new quarter is joined again round it, so the line can pass", () => {
+  const { s, p, acts, sent } = town(12, 999, [["dynamo4"], []]);
+  Object.assign(p.world.view, { blocked: () => false });
+  // a quarter grew on the road between them
+  const wall = Array.from({ length: 5 }, (_, y) => ({ x: 6, y: y - 1 }));
+  for (const c of wall) delete s.paths[`${c.x},${c.y}`];
+  s.placed.push({ id: 9, build: "grow_home1", x: 6, y: 0, r: 0, cells: wall, built: true, input: [], store: [] } as never);
+  const act = acts().find((a) => a.do === "pay" && a.sort === "street" && a.what.endsWith("q2"));
+  assert(act?.do === "pay", JSON.stringify(acts()));
+  act.run().next();
+  for (const t of (sent.at(-1) as unknown as { tiles: { x: number; y: number }[] }).tiles) s.paths[`${t.x},${t.y}`] = "earth";
+  assert(acts().some((a) => a.do === "pay" && a.what === "ligne q2"));
+});

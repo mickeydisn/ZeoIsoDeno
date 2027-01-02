@@ -29,14 +29,22 @@ function gearOf(s: GameState, rules: Rules, relay: Placed): number {
  * Pieces a carrier takes in one trip: the starting load or the best research, then the choice and the quarter of `from`
  * (its post or relay), then the equipment of the carriers of its storage.
  */
-export const carryOf = (s: GameState, rules: Rules, from?: Placed): number => {
-  const load = baseCarry(s, rules), more = rules.settings.quarters ? chosen(s, rules, "carry") + (from ? partBonus(s, rules, from, "carry") : 0) : 0;
+export const carryOf = (s: GameState, rules: Rules, from?: Placed, extra = 0): number => {
+  const load = baseCarry(s, rules), all = rules.settings.quarters ? chosen(s, rules, "carry") + (from ? partBonus(s, rules, from, "carry") : 0) + extra : 0;
+  const more = rules.settings.haul ? Math.min(all, rules.settings.haul.bonusMost) : all;
   const gear = from ? gearOf(s, rules, from) : 0;
-  return more || gear ? Math.round(load * (1 + more) * (1 + gear)) : load;
+  return capLoad(rules, more || gear ? Math.round(load * (1 + more) * (1 + gear)) : load);
 };
 
-/** What `z` takes in one trip: `carryOf`, less when hungry or tired, more when rested and fed. At least one piece. */
-export const takesOf = (s: GameState, rules: Rules, z: Citizen, from?: Placed): number => Math.max(1, Math.round(carryOf(s, rules, from) * vigourOf(rules, z)));
+/** No load of a walker is over `settings.haul.most`. */
+export const capLoad = (rules: Rules, n: number): number => rules.settings.haul ? Math.min(n, rules.settings.haul.most) : n;
+
+/**
+ * The load of a walker, cap included: `carryOf`, less when hungry or tired, more when rested and fed, at least one
+ * piece; `times`: what a stable beside him adds.
+ */
+export const takesOf = (s: GameState, rules: Rules, z: Citizen, from?: Placed, times = 1): number =>
+  capLoad(rules, Math.floor(Math.max(1, Math.round(carryOf(s, rules, from) * vigourOf(rules, z))) * times));
 
 const baseCarry = (s: GameState, rules: Rules): number => overUnlocks(s, rules, "carry", () => {
   let n = rules.settings.carry;

@@ -10,6 +10,7 @@ import type { GrowKind, GrowsDef } from "../growing/types.ts";
 import type { BonusOn, KindBonus, QuarterSettings } from "./types.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
 import { currentFactor } from "../current/current.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
 
 const LAND = new Set(["harvest", "mine", "farm"]);
 
@@ -197,7 +198,8 @@ export function lacksOf(s: GameState, rules: Rules, z: Citizen): Lack[] {
   const home = placedOf(s, z.home), job = z.job === null ? undefined : placedOf(s, z.job);
   const hq = quarterOfPlaced(s, home), wq = quarterOfPlaced(s, job);
   if (home && currentFactor(s, rules, home) <= 0) out.push({ id: "no_current", much: 1 });
-  if (home && job) {
+  // with `settings.ageWork` the speed of the home says it already (people/dwellers.ts): never counted twice
+  if (home && job && !ageWorkOf(rules)) {
     const age = tradeAge(rules, job.build), homeAge = hq ? quarterFacts(town, rules, hq)?.age : buildOf(rules, home.build)?.age ?? 1;
     const late = age === null || homeAge === undefined ? 0 : Math.min(3, age - homeAge);
     if (late > 0) out.push({ id: "old_home", much: late });

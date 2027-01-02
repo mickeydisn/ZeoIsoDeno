@@ -3,6 +3,7 @@ export const GROW_TEXTS: Record<string, string> = {
   not_a_home: "Ce n'est pas un logement.",
   nobody_here: "Personne de ce genre n'habite ici.",
   grow_places: "Plus de place pour un bâtiment utile ({used} sur {max}) : ajoute d'abord une cour.",
+  grow_age: "« {name} » n'est pas de l'âge de ce quartier.",
   grow_most: "« {name} » : pas un de plus.",
   grow_branch: "« {name} » est d'une autre branche ({branch}) : ce quartier ne peut pas la prendre.",
   grow_branch_key: "Une deuxième branche ({branch}) demande d'abord {keys}.",

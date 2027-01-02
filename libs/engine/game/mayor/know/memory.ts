@@ -50,6 +50,15 @@ export interface MemoryNote {
   savings: Record<string, Saving>;
   line?: Works;
   left?: string[];
+  stocks?: StockNote;
+}
+
+/** Places in the storages (act/places.ts): what he gave each one, when, the stacks wanted, and since when an age lacks places. */
+export interface StockNote {
+  at: number;
+  given: Record<string, Record<string, number>>;
+  want: Record<string, number>;
+  short: Record<string, number>;
 }
 
 type Named = { what: string; item?: string; at?: number };
@@ -70,6 +79,7 @@ export class Memory {
   line?: Works;
   /** The track of lines taken back that is still to be erased. */
   left: string[] = [];
+  stocks: StockNote = { at: NEVER, given: {}, want: {}, short: {} };
   /** What was done for each thing that lacked. */
   tries: Record<string, Try[]> = {};
   readonly failed = new Failures();
@@ -155,6 +165,7 @@ export class Memory {
       savings: Object.fromEntries(this.savings),
       ...(this.line ? { line: this.line } : {}),
       ...(this.left.length ? { left: this.left } : {}),
+      ...(this.stocks.at > NEVER ? { stocks: this.stocks } : {}),
     };
   }
   set note(n: MemoryNote) {
@@ -165,6 +176,7 @@ export class Memory {
     this.waits = new Map(Object.entries(n.waits));
     this.line = n.line;
     this.left = n.left ?? [];
+    this.stocks = n.stocks ?? { at: NEVER, given: {}, want: {}, short: {} };
     this.savings.clear();
     for (const [k, s] of Object.entries(n.savings)) this.savings.set(k, s);
   }

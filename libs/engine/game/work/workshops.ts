@@ -15,6 +15,7 @@ import { newGraphIndex, route } from "../roads/graph.ts";
 import { builtOf, ofKind } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { made, used } from "../goods/stats.ts";
+import { outCapOf } from "../goods/workshopStock.ts";
 import { carriers, crewFactor, isOff, keptOf } from "../conf.ts";
 import { growMissing } from "../growing/pay.ts";
 import { nextTurn, turnOrder } from "./tableWork.ts";
@@ -39,10 +40,10 @@ function hasOutlet(s: GameState, rules: Rules, item: string): boolean {
 }
 
 /** Is there room for one more batch? The by-products are apart: a full heap never stops a chain, what is over is lost (see `heap`). */
-export function outputRoom(p: Placed, w: WorkshopDef): boolean {
-  if (w.each) return w.out.every((o) => amountOf(p.store, o.id) + o.n <= w.outCap);
+export function outputRoom(p: Placed, w: WorkshopDef, cap = w.outCap): boolean {
+  if (w.each) return w.out.every((o) => amountOf(p.store, o.id) + o.n <= cap);
   const main = w.byCap === undefined ? w.out : w.out.slice(0, 1);
-  return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
+  return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= cap;
 }
 
 /** The inputs one batch takes now: with enough of the extra input (`aux`), it replaces one piece of another. */
@@ -88,7 +89,7 @@ function paceAt(c: Ctx, p: Placed, people: readonly Citizen[], crew: number, han
 /** Starts a batch: everything must be there, and room for the result. Null: it cannot start. */
 function startBatch(c: Ctx, p: Placed, w: WorkshopDef): WorkshopDef | null {
   if (p.enough) return null; // enough in the reserves: no new batch (the one that runs is finished)
-  const canRun = (w: WorkshopDef) => missingInput(p, w) === null && outputRoom(p, w);
+  const canRun = (w: WorkshopDef) => missingInput(p, w) === null && outputRoom(p, w, outCapOf(c.s, c.rules, p, w));
   if (w.each) {
     // a table part takes the first ticked recipe, from the one whose turn it is, that can run
     const next = turnOrder(c.rules, p).find((b) => !p.stopped?.includes(b.workshop!.out[0].id) && canRun(b.workshop!));
@@ -178,7 +179,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   let def: BuildDef | undefined = buildOf(rules, p.build);
   // a table part is judged on the ticked recipe it could make next
   if (def?.tableOf && p.cycle === undefined) {
-    const open = turnOrder(rules, p).filter((b) => !p.stopped?.includes(b.workshop!.out[0].id)), room = open.filter((b) => outputRoom(p, b.workshop!));
+    const open = turnOrder(rules, p).filter((b) => !p.stopped?.includes(b.workshop!.out[0].id)), room = open.filter((b) => outputRoom(p, b.workshop!, outCapOf(s, rules, p, b.workshop!)));
     def = room.find((b) => missingInput(p, b.workshop!) === null) ?? room[0] ?? open[0] ?? def;
   }
   const w = def?.workshop;
@@ -196,7 +197,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return limitWhy(rules, p, s);
   if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
-  if (!outputRoom(p, w)) return outputWhy(s, rules, p, routeOf);
+  if (!outputRoom(p, w, outCapOf(s, rules, p, w))) return outputWhy(s, rules, p, routeOf);
   const lacking = missingInput(p, w);
   return lacking === null ? null : inputWhy(s, rules, p, def, lacking, routeOf);
 }

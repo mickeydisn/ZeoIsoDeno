@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** What the pointer says of the thing under it: a plant, a building, and on the ground what a building reaches. */
 import { tilesWithin, zoneAt } from "@iso-engine/game/work/zones.ts";
+import { outCapOf } from "@iso-engine/game/goods/workshopStock.ts";
 import { bedsOf } from "@iso-engine/game/research/effects.ts";
 import { flowsNow } from "../../messages/flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/goods/flows.ts";
@@ -129,7 +130,7 @@ export class Tips {
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
       // nothing to do for it while it lacks its materials or its output is full; with nobody at work the hands alone make it go
-      if (takesHands(rules, def, p) && p.store.reduce((n, x) => n + x.n, 0) < def.workshop!.outCap && (p.cycle !== undefined || !missingInput(p, def.workshop!))) hint = cause ? `${cause} Garde appuyé : tu le fais tourner.` : `Garde appuyé : tu aides, ${rules.settings.handHelp!.times} fois plus vite · ${hint}`;
+      if (takesHands(rules, def, p) && p.store.reduce((n, x) => n + x.n, 0) < outCapOf(s.state, rules, p, def.workshop!) && (p.cycle !== undefined || !missingInput(p, def.workshop!))) hint = cause ? `${cause} Garde appuyé : tu le fais tourner.` : `Garde appuyé : tu aides, ${rules.settings.handHelp!.times} fois plus vite · ${hint}`;
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;

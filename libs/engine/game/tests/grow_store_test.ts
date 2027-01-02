@@ -17,6 +17,7 @@ import { oldHut } from "./helpers.ts";
 import { roomOf, wayTo } from "./growGame.ts";
 import { roomContext } from "../quarters/room.ts";
 import { growRoom } from "../growing/room.ts";
+import { kindAllowed } from "../rules/ageBands.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 const def = (id: string) => rules.builds.find((b) => b.id === id)!;
@@ -100,7 +101,7 @@ Deno.test("the storage places are those of the start, and more for each yard; de
 
 for (const [id, unit] of [["grow_store1", "reserve"], ["grow_store2", "granary"]] as const) {
   Deno.test(`${id}: every kind grows and does its job`, () => {
-    const t = game(id, 5), kinds = t.g.kinds.filter((k) => !k.free).map((k) => k.id);
+    const t = game(id, 5), kinds = t.g.kinds.filter((k) => !k.free && kindAllowed(rules, def(id), k)).map((k) => k.id);
     for (const k of ["yard", ...kinds, unit]) t.bring(k);
     for (const k of kinds) assert(t.placed().grow!.done.some((d) => d.kind === k), k);
     // the places of the start and those of each unit
@@ -159,13 +160,13 @@ Deno.test("age 1 has no carriers; in age 2 the relay of a store brings two, and 
   assert(carried, `the relay's people carry: ${JSON.stringify(at().map((z) => [z.phase, z.why]))}`);
 });
 
-Deno.test("a relay of the first depot, in a save of before, stands with nobody", () => {
+Deno.test("the first depot has carriers of its own: they bring the things of age 1", () => {
   const t = game("grow_store1", 3);
   t.order("yard");
   const s = t.state(), of = t.placed();
   s.placed.push({ ...of, id: s.nextId++, build: "relay", part: { of: of.id, kind: "relay", n: 1 }, grow: undefined, conf: undefined });
   t.step();
-  assertEquals(placesOf(def("relay"), t.part("relay")), 0);
+  assertEquals(placesOf(def("relay"), t.part("relay")), 2);
 });
 
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];

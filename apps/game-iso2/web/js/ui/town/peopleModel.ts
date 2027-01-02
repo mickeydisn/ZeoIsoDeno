@@ -21,7 +21,7 @@ import { DWELLER_NAMES, giftText, peopleText } from "../../../../../../libs/web/
 import { flowsNow } from "../../../../../../libs/web/gameUi/messages/flowsNow.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/messages/growthText.ts";
 import type { Say } from "./model.ts";
-import { tradeAge } from "@iso-engine/game/rules/lookup.ts";
+import { placeAge } from "@iso-engine/game/people/ageJobs.ts";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const comma = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -165,7 +165,7 @@ export function workOf(s: GameState, rules: Rules, say: Say): { groups: WorkGrou
     const why = off ? "À l'arrêt" : p.conf?.crew === 0 && !crew.length ? "Personne demandé" : f ? sayWhy(say, f) : "";
     const g = groups.get(root.id) ?? { id: root.id, def: top, rows: [], now: 0, places: 0, short: 0 };
     groups.set(root.id, g);
-    g.rows.push({ id: p.id, name: p.part ? top.grows?.kinds.find((k) => k.id === p.part!.kind)?.name ?? def!.name : def!.name, now: crew.length, away: crew.filter(onBreak).length, wanted, places, off, why, age: tradeAge(rules, def!.id), fit: crew.filter((z) => homeGift(rules, z, tradeAge(rules, def!.id)) === HOME_SPEED[0]).length, better: betterCrew(s, rules, p).length });
+    g.rows.push({ id: p.id, name: p.part ? top.grows?.kinds.find((k) => k.id === p.part!.kind)?.name ?? def!.name : def!.name, now: crew.length, away: crew.filter(onBreak).length, wanted, places, off, why, age: placeAge(s, rules, p), fit: crew.filter((z) => homeGift(rules, z, placeAge(s, rules, p)) === HOME_SPEED[0]).length, better: betterCrew(s, rules, p).length });
     g.now += crew.length;
     g.places += places;
     g.short += Math.max(0, wanted - crew.length);
@@ -282,7 +282,7 @@ function openPlaces(s: GameState, rules: Rules): { name: string; age: number }[]
   for (const z of s.citizens) if (z.job !== null && !z.stuck) crews.set(z.job, (crews.get(z.job) ?? 0) + 1);
   return s.placed.flatMap((p) => {
     const def = rules.builds.find((b) => b.id === p.build), now = crews.get(p.id) ?? 0;
-    const age = tradeAge(rules, p.build);
+    const age = placeAge(s, rules, p);
     if (!p.built || !def || age === null || isOff(p) || p.empty) return [];
     return now < placesOf(def, p) && now < askedOf(rules, def, p, now) ? [{ name: def.name, age }] : [];
   });
@@ -299,9 +299,9 @@ export function peopleOf(s: GameState, rules: Rules, say: Say): Person[] {
   };
   return s.citizens.map((z) => {
     const job = z.job === null ? undefined : placed.get(z.job), far = farHome(s, z);
-    const grade = job ? gradeOf(z, job.build) : 0, age = job ? tradeAge(rules, job.build) : null;
+    const grade = job ? gradeOf(z, job.build) : 0, age = job ? placeAge(s, rules, job) : null;
     const parts = job ? [[GRADE_NAMES[grade], GRADE_SPEED[grade] - 1], ["logement du même âge", homeSpeed(s, rules, z, age)], ["repos et repas", paceOf(rules, z) - 1]] as [string, number][] : [];
-    if (parts[1]?.[1] && parts[1][1] < HOME_SPEED[0]) parts[1][0] = "logement d'un âge voisin";
+    if (parts[1]?.[1] && parts[1][1] < (rules.settings.ageWork?.speed.same ?? HOME_SPEED[0])) parts[1][0] = parts[1][1] < 0 ? "logement d'un autre âge" : "logement d'un âge voisin";
     const total = parts.reduce((k, [, n]) => k * (1 + n), 1) - 1, now = job ? homeGift(rules, z, age) : 0;
     // the best place still free for the age of their home
     const best = open.reduce<{ name: string; gift: number } | null>((b, o) => {
@@ -314,8 +314,8 @@ export function peopleOf(s: GameState, rules: Rules, say: Say): Person[] {
       trade: job ? `${name(job)} · ${GRADE_NAMES[grade]}` : "Sans travail",
       home: z.homeless !== undefined ? "Sans maison" : name(placed.get(z.home)) + piece(z) || "Sans maison",
       kind: DWELLER_NAMES[z.lives?.kind ?? "villager"][0],
-      bonus: total > 0.004 ? `+${pc(total)}` : "",
-      bonusWhy: parts.filter(([, n]) => n > 0.004).map(([word, n]) => `${word} +${pc(n)}`).join(", "),
+      bonus: total > 0.004 ? `+${pc(total)}` : rules.settings.ageWork && total < -0.004 ? `−${pc(-total)}` : "",
+      bonusWhy: parts.filter(([, n], i) => n > 0.004 || i === 1 && n < -0.004).map(([word, n]) => `${word} ${n < 0 ? "−" : "+"}${pc(Math.abs(n))}`).join(", "),
       better: best?.name ?? "",
       doing: doingText(s, rules, z, say),
       stop: z.why ? sayWhy(say, z.why) : "",

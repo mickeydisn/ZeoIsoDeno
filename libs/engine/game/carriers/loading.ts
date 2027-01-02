@@ -12,10 +12,11 @@ import { amountOf, takeFrom } from "../goods/piles.ts";
 import { routeBetween } from "../roads/links.ts";
 import { leftByTrain } from "../mono/pickup.ts";
 import { goTo } from "../people/walking.ts";
-import { returnRoom } from "../people/leaving.ts";
-import { inCapOf } from "../goods/workshopStock.ts";
+import { capLoad } from "../research/effects.ts";
+import { backRoom, inCapOf } from "../goods/workshopStock.ts";
 import { feedOf, isDepot, isHeap, isSchool, isWorkshop, loadOf, stocked } from "../goods/carried.ts";
 import { freeRoom } from "../goods/destinations.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
 import type { Citizen, Placed } from "../types.ts";
 
 /** Walks from the building the carrier stands at to another one. False: no path. */
@@ -52,6 +53,8 @@ export function load(c: Ctx, cit: Citizen, depot: Placed) {
   const work = placedOf(c.s, trip.work);
   const w = work && feedOf(c, work);
   if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
+  // with `ageWork` a trip starts at a reserve (a save may hold an older one)
+  if (ageWorkOf(c.rules) && !isDepot(c, depot)) return waitHere(cit, depot.id);
   const room = inCapOf(c.s, c.rules, work, trip.item, w) - stocked(c, work, trip.item, cit);
   // a school gives only half of what it has more than the other one: they end up level
   const list = isSchool(c, depot) ? depot.input : isHeap(c, depot, trip.item) ? depot.by! : depot.store;
@@ -61,7 +64,7 @@ export function load(c: Ctx, cit: Citizen, depot: Placed) {
     ? amountOf(list, trip.item) - keptOf(depot, trip.item)
     : leftByTrain(c, depot, work.id, trip.item, amountOf(list, trip.item) - keptOf(depot, trip.item));
   const way = routeBetween(c, depot.id, work.id);
-  const n = Math.min(loadOf(c, cit) * loadFactor(c.s, c.rules, way), room, have);
+  const n = Math.min(capLoad(c.rules, loadOf(c, cit) * loadFactor(c.s, c.rules, way)), room, have);
   if (n <= 0 || !way) return waitHere(cit, depot.id);
   takeFrom(list, trip.item, n);
   cit.carry = { id: trip.item, n };
@@ -80,7 +83,7 @@ export function goBack(c: Ctx, cit: Citizen, at: number): boolean {
     delete cit.stuck;
     return true;
   }
-  if (isWorkshop(c, from) && (returnRoom(c, from, carry.id) ?? 0) > 0 && go(c, cit, "toWork", at, from.id)) {
+  if (isWorkshop(c, from) && (backRoom(c.s, c.rules, from, carry.id) ?? 0) > 0 && go(c, cit, "toWork", at, from.id)) {
     cit.trip = { work: from.id, source: null, item: null };
     cit.why = null;
     delete cit.stuck;

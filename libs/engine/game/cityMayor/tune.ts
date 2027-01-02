@@ -120,6 +120,21 @@ export const TUNE = {
 };
 export type Tune = typeof TUNE;
 
+/** His walk (day/way.ts): a fixed look, no rule. Costs in times a tile of path or of open ground. */
+export const WALK = {
+  /** His speed, in times the one of a walker: his ways go round by the paths. */
+  pace: 1.15,
+  /** A tile off the paths, in tiles of path. */
+  off: 4,
+  /** A tree or a rock, and a tile of his own building, in tiles of open ground. */
+  plant: 3,
+  own: 8,
+  /** A building or water, only when there is no other way at all. */
+  forced: 30,
+  /** Tiles from which a straight piece over open ground is bowed. */
+  bow: 5,
+};
+
 /** Takes the values an ask brought: the thread that plans has no rules. */
 export function useTune(values: Tune): void {
   for (const floor of Object.keys(TUNE) as (keyof Tune)[]) Object.assign(TUNE[floor], values[floor]);

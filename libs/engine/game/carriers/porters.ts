@@ -19,14 +19,17 @@ import { beltDrains } from "../machines/belts.ts";
 import { currentFactor } from "../current/current.ts";
 import { addTo, amountOf, takeFrom } from "../goods/piles.ts";
 import { fullWhy, RETRY, walk } from "../people/walking.ts";
-import { release, returnRoom } from "../people/leaving.ts";
-import { inCapOf } from "../goods/workshopStock.ts";
+import { release } from "../people/leaving.ts";
+import { backRoom, inCapOf } from "../goods/workshopStock.ts";
+import { filled } from "./haul.ts";
 import { feedOf, isDepot, isFeed, isShop, loadOf } from "../goods/carried.ts";
-import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy } from "../goods/destinations.ts";
+import { bestStoreDepot, consumerOf, nextOutput, noStoreWhy, roomLeft } from "../goods/destinations.ts";
 import { go, goBack, loadStore, waitHere } from "./loading.ts";
 import { settle } from "./promised.ts";
 import { plan } from "./tripChoice.ts";
 import { carterSpeed, planCarter, takeAtPost } from "./transport.ts";
+import { groupOf } from "./homeStore.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
 import type { Citizen, Placed } from "../types.ts";
 
 /** One step of a carrier. */
@@ -155,7 +158,8 @@ function cannotStore(c: Ctx, cit: Citizen, here: Placed) {
     delete cit.stuck;
     return;
   }
-  const next = isDepot(c, here) ? consumerOf(c, cit, here, carry.id, carry.n) : null; // a workshop (or school) that lacks it
+  // (with `ageWork` every trip goes by his storage: no such way out)
+  const next = !ageWorkOf(c.rules) && isDepot(c, here) ? consumerOf(c, cit, here, carry.id, carry.n) : null; // a workshop (or school) that lacks it
   if (next && go(c, cit, "toWork", here.id, next.id)) {
     cit.trip = { work: next.id, source: here.id, item: carry.id };
     cit.why = null;
@@ -173,12 +177,15 @@ function cannotStore(c: Ctx, cit: Citizen, here: Placed) {
 /** At a workshop (or school): gives what it brought, takes what was made, and carries it on. */
 function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   const carry = cit.carry;
-  const back = carry && cit.from === work.id ? returnRoom(c, work, carry.id) : null;
+  const back = carry && cit.from === work.id ? backRoom(c.s, c.rules, work, carry.id) : null;
   if (back !== null) return putBack(c, cit, work, back);
   if (carry) unload(c, cit, work);
   // a reserve keeps the rest of the load, and its own store stays where it is
   if (isDepot(c, work)) return atDepot(c, cit, work);
+  // a trip to a heap (`ageWork`) says its workshop as its source
+  if (cit.trip?.source === work.id && cit.trip.item === null) takeHeap(c, cit, work);
   takeMade(c, cit, work);
+  takeHeap(c, cit, work);
   delete cit.trip;
   if (cit.carry) return carryOn(c, cit, work);
   cit.why = null;
@@ -213,6 +220,8 @@ function unload(c: Ctx, cit: Citizen, work: Placed) {
   const put = isInput ? Math.min(carry.n, Math.max(0, inCapOf(c.s, c.rules, work, carry.id, w) - amountOf(work.input, carry.id))) : 0;
   if (put > 0) {
     addTo(work.input, carry.id, put);
+    const batch = w.in.find((x) => x.id === carry.id)?.n ?? w.aux?.n ?? 1;
+    if (inCapOf(c.s, c.rules, work, carry.id, w) - amountOf(work.input, carry.id) < batch) filled(work, carry.id);
     recordTrip(c.s, cit.job!, put);
     c.events.push({ type: "fed", id: cit.id, workshop: work.id, item: carry.id, n: put });
     carry.n -= put;
@@ -224,9 +233,23 @@ function unload(c: Ctx, cit: Citizen, work: Placed) {
 function takeMade(c: Ctx, cit: Citizen, work: Placed) {
   // what a line or an arm takes is left to it
   if (cit.carry || !work.store.length || beltDrains(c.s, c.rules, work)) return;
-  const st = nextOutput(c, cit, work)!;
-  const n = Math.min(st.n, loadOf(c, cit));
+  const st = nextOutput(c, cit, work);
+  if (!st) return; // none his storage takes (`ageWork`)
+  // what is there now, up to his load; with `haul.half`, no more than his storages can take (when they take any)
+  const room = c.rules.settings.haul?.half ? roomLeft(c, cit, st.id, work.id) : 0;
+  const n = Math.min(st.n, loadOf(c, cit), room > 0 ? room : Infinity);
   takeFrom(work.store, st.id, n);
+  cit.carry = { id: st.id, n };
+  cit.from = work.id;
+}
+
+/** With `ageWork`, a heap is emptied into his storage before anybody uses it. */
+function takeHeap(c: Ctx, cit: Citizen, work: Placed) {
+  if (cit.carry || !work.by?.length || !groupOf(c, cit)) return;
+  const st = work.by!.find((x) => x.n > 0 && bestStoreDepot(c, cit, work.id, x.id));
+  if (!st) return;
+  const n = Math.min(st.n, loadOf(c, cit));
+  takeFrom(work.by!, st.id, n);
   cit.carry = { id: st.id, n };
   cit.from = work.id;
 }
@@ -235,7 +258,7 @@ function takeMade(c: Ctx, cit: Citizen, work: Placed) {
 function carryOn(c: Ctx, cit: Citizen, work: Placed) {
   const { id, n } = cit.carry!;
   // the direct chain: what a workshop made goes straight to a linked workshop (or school) that lacks it, before any reserve
-  const user = consumerOf(c, cit, work, id, n);
+  const user = ageWorkOf(c.rules) ? null : consumerOf(c, cit, work, id, n);
   if (user && go(c, cit, "toWork", work.id, user.id)) {
     cit.trip = { work: user.id, source: work.id, item: cit.carry!.id };
     cit.why = null;
@@ -250,8 +273,8 @@ function carryOn(c: Ctx, cit: Citizen, work: Placed) {
 
 /** Nothing takes the load now: what came from this very output goes back to it (no waiting with it in the hands). */
 function keepLoad(c: Ctx, cit: Citizen, work: Placed) {
-  if (cit.from === work.id) returnToOutput(cit, work, returnRoom(c, work, cit.carry!.id) ?? 0);
-  cit.why = noStoreWhy(c, work.id, (cit.carry ?? { id: work.store[0]?.id ?? "" }).id);
+  if (cit.from === work.id) returnToOutput(cit, work, backRoom(c.s, c.rules, work, cit.carry!.id) ?? 0);
+  cit.why = noStoreWhy(c, work.id, (cit.carry ?? { id: work.store[0]?.id ?? "" }).id, cit);
   if (!cit.carry) {
     delete cit.from;
     return waitHere(cit, work.id);

@@ -14,7 +14,9 @@
  */
 import { placedOf, Refusal } from "../common.ts";
 import type { Ctx } from "../ctx.ts";
-import { settleBeds } from "./dwellers.ts";
+import { bedAllows, bedGroups, settleBeds } from "./dwellers.ts";
+import { ageWorkOf } from "../rules/ageBands.ts";
+import { ageAllows } from "./ageJobs.ts";
 import { centerOf } from "../roads/graph.ts";
 import type { Citizen, Dweller, GameState, Placed, Rules } from "../types.ts";
 import { bedsOf } from "../research/effects.ts";
@@ -84,11 +86,21 @@ function leave(c: Ctx, z: Citizen, why: string) {
   c.events.push({ type: "citizenLeft", id: z.id, why });
 }
 
-/** The free bed `z` takes: joined by a path to its work, the shortest way; else the nearest one. */
+/** Has `home` a bed nobody has that lets somebody work at `work`? Always without `settings.ageWork`. */
+export function bedFits(c: Ctx, home: Placed, work: Placed): boolean {
+  if (!ageWorkOf(c.rules)) return true;
+  return bedGroups(c.s, c.rules, home).some((g) =>
+    ageAllows(c.s, c.rules, g.age, work) && g.beds > c.s.citizens.filter((z) => z.home === home.id && z.homeless === undefined && z.lives?.home === home.id && z.lives.piece === g.piece).length
+  );
+}
+
+/** The free bed `z` takes: joined by a path to its work, the shortest way; else the nearest one. One that lets it keep its job comes first. */
 function bedFor(c: Ctx, z: Citizen, free: Map<number, number>): Placed | null {
   const work = z.job === null ? undefined : placedOf(c.s, z.job), near = work ? centerOf(work) : z;
+  const fit = work && ageWorkOf(c.rules) ? [...free.keys()].filter((id) => bedFits(c, placedOf(c.s, id)!, work)) : [];
   let best: Placed | null = null, cost = Infinity;
-  for (const id of free.keys()) {
+  // with no such bed anywhere, a roof is still better than leaving the village: the job is given up
+  for (const id of fit.length ? fit : free.keys()) {
     const p = placedOf(c.s, id)!, m = centerOf(p), far = Math.hypot(m.x - near.x, m.y - near.y);
     const way = work ? spanBetween(c, id, work.id) ?? 10000 + far : far;
     if (way < cost) best = p, cost = way;
@@ -135,7 +147,8 @@ export function swapHomes(c: Ctx): boolean {
     if (!reach.size) continue;
     const fits = (b: Citizen) =>
       reach.has(b.home) && b.home !== a.home && canSwap(b) &&
-      (b.job === null || !farFromWork(c, a.home, b.job) || farFromWork(c, b.home, b.job));
+      (b.job === null || !farFromWork(c, a.home, b.job) || farFromWork(c, b.home, b.job)) &&
+      (!b.lives || bedAllows(s, c.rules, a, b.lives.age)) && (!a.lives || bedAllows(s, c.rules, b, a.lives.age));
     let b: Citizen | undefined;
     for (const z of s.citizens) {
       if (z === a || !fits(z)) continue;

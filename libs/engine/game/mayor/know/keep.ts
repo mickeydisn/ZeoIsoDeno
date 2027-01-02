@@ -33,5 +33,11 @@ export function keeps(k: Knowledge, flow: ReadonlyMap<string, number>, use: Read
 
 export const keepOf = (k: Knowledge, item: string): number => k.outlook?.keep.get(item) ?? floorOf(k);
 
-/** Where every producer stops: the figure in whole piles, and one more. */
-export const capOf = (k: Knowledge, item: string): number => STORE_STACK * (Math.ceil(keepOf(k, item) / STORE_STACK) + 1);
+/** The stacks wanted of a thing: the figure in whole piles, and one more. */
+export const pilesOf = (k: Knowledge, item: string): number => Math.ceil(keepOf(k, item) / STORE_STACK) + 1;
+
+/**
+ * Where every producer stops: its wanted piles, cut to the places given to it (act/places.ts) but never under the need:
+ * where the places lack for that, a storage is built (`short`), nothing is made less.
+ */
+export const capOf = (k: Knowledge, item: string): number => STORE_STACK * Math.min(pilesOf(k, item), Math.max(pilesOf(k, item) - 1, k.given?.get(item) ?? Infinity));

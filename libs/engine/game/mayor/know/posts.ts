@@ -6,8 +6,11 @@
  * reviews (daily.ts). act/crews.ts applies it, and nobody else writes these settings.
  */
 import { placesOf, wantedOf } from "../../conf.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { type Band, bandsNeeded } from "./bands.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import { carryOf, speedOf } from "../../research/effects.ts";
+import { outCapOf } from "../../goods/workshopStock.ts";
 import { outs } from "../../rules/lookup.ts";
 import { tableBuilds } from "../../work/tableWork.ts";
 import type { BuildDef, Placed } from "../../types.ts";
@@ -54,6 +57,8 @@ export class Posts {
   /** People of all the useful posts if each were filled, carriers included. */
   people = 0;
   carriers = 0;
+  /** Carrying by age: each sort of storage quarter and what it needs (bands.ts). */
+  bands = new Map<string, Band>();
   /** Goods the ladder names (act/scarce.ts), with the review they were named at. */
   private awaited = new Map<string, number>();
   private unsown = new Set<string>();
@@ -83,8 +88,9 @@ export class Posts {
       this.unsown.clear();
       for (const [item, at] of this.awaited) if (turn - at > 1) this.awaited.delete(item);
     }
+    // (what is planted, not what it grows into: a tree comes from its seed, and no wood is kept for it)
     for (const z of p.s.citizens) {
-      const sows = z.why?.code === "no_seed" && z.job !== null ? p.at(z.job) : undefined, seed = sows && k.grown(p.def(sows.build));
+      const sows = z.why?.code === "no_seed" && z.job !== null ? p.at(z.job) : undefined, seed = sows && p.def(sows.build).planter?.item;
       if (seed) this.unsown.add(seed);
     }
     let posts = 0, places = 0, stages = 0;
@@ -102,7 +108,14 @@ export class Posts {
   /** What the goal waits for this moment. */
   private wanted(): string[] {
     const { k } = this;
-    return [...this.awaited.keys(), ...k.outlook?.path ?? [], ...k.lacking?.item ? [k.lacking.item] : []];
+    return [...this.awaited.keys(), ...k.outlook?.path ?? [], ...k.lacking?.item ? [k.lacking.item] : [], ...this.studied()];
+  }
+
+  /** By age: what the running research still waits for and the reserves do not hold. */
+  private studied(): string[] {
+    const { p } = this.k, run = p.s.research;
+    if (!run || !ageWorkOf(p.rules)) return [];
+    return p.rules.unlocks.find((u) => u.id === run.unlock)?.cost.filter((c) => p.have(c.id) < c.n - (run.fed[c.id] ?? 0)).map((c) => c.id) ?? [];
   }
 
   /** Is all that makes something awaited shut by the plan? */
@@ -189,7 +202,9 @@ export class Posts {
       people += useful ? most + away : 0;
     }
     trades.sort((a, b) => a.rank - b.rank);
-    const hold = stageHold(k), relays = k.demand.relays(), carried = this.haul([...was], relays);
+    const hold = stageHold(k), relays = k.demand.relays(), byAge = !!ageWorkOf(p.rules);
+    if (byAge) this.bands = bandsNeeded(k, (q) => was.get(q.id)?.crew ?? wantedOf(p.def(q.build), q), (d, item) => this.yield(d, item));
+    const carried = byAge ? Math.max(relays.length ? 2 : 0, [...this.bands.values()].reduce((n, b) => n + b.need, 0)) : this.haul([...was], relays);
     this.carriers = carried;
     let others = 0, fixed = 0;
     for (const q of p.s.placed) {
@@ -236,13 +251,23 @@ export class Posts {
       table.set(q.id, { crew: works ? 1 : 0, shuts: true, why: "porteurs" });
     }
 
-    const places = relays.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
-    let seen = 0, given = 0;
+    // the carriers by sort of storage: each one its own need (all as one without the setting)
+    const groups = new Map<string, Placed[]>();
     for (const q of relays) {
-      seen += placesOf(p.def(q.build), q);
-      const share = Math.round(seen * Math.min(1, carried / Math.max(1, places))) - given;
-      given += share;
-      table.set(q.id, { crew: Math.max(share, review ? 0 : was.get(q.id)?.crew ?? 0), why: "porteurs" });
+      const of = byAge ? (q.part ? p.at(q.part.of)?.build : undefined) ?? "" : "";
+      (groups.get(of) ?? groups.set(of, []).get(of)!).push(q);
+    }
+    for (const [of, list] of groups) {
+      // (a relay on its own carries anything: it keeps one)
+      const need = !byAge ? carried : this.bands.get(of)?.need ?? (of ? 0 : 1);
+      const places = list.reduce((n, q) => n + placesOf(p.def(q.build), q), 0);
+      let seen = 0, given = 0;
+      for (const q of list) {
+        seen += placesOf(p.def(q.build), q);
+        const share = Math.round(seen * Math.min(1, need / Math.max(1, places))) - given;
+        given += share;
+        table.set(q.id, { crew: Math.max(share, review ? 0 : was.get(q.id)?.crew ?? 0), why: "porteurs" });
+      }
     }
     this.people = people + carried;
     this.table = table;
@@ -281,7 +306,7 @@ export class Posts {
       const crew = planned.find(([id]) => id === q.id)?.[1].crew ?? wantedOf(def, q), taken = w.in.reduce((a, c) => a + c.n, 0) / w.out[0].n;
       const pieces = crew * this.yield(def, w.out[0].id) * (1 + taken), tiles = Math.max(10, Math.min(...reserves.map((d) => dist(d, q))));
       // (a load is never more than what the workshop holds of its piece)
-      const load = Math.max(1, Math.min(HABITS.know.loaded * carryOf(p.s, p.rules), w.outCap ?? Infinity));
+      const load = Math.max(1, Math.min(HABITS.know.loaded * carryOf(p.s, p.rules), outCapOf(p.s, p.rules, q, w) || Infinity));
       n += pieces / load * (HABITS.know.ways * tiles / speedOf(p.s, p.rules) + HABITS.know.handle) / 60 / HABITS.know.awake;
     }
     return Math.ceil(Math.max(2, Math.min(n * HABITS.act.porterRoom, p.s.citizens.length * HABITS.act.porterShare)));

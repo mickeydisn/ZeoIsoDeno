@@ -197,7 +197,9 @@ Deno.test("every piece of every quarter is told once: its own tile, or the resea
         // here or in an earlier quarter, as a piece or as the research of the thing
         const tile = [...own, ...pieces.filter((p) => sameKind(p.kind) === sameKind(k))].some((p) => ageOf(rules, p.quarter) <= ageOf(rules, u));
         const research = rules.unlocks.some((x) => homeOf(rules, x.id)?.alone && isThing(k, homeOf(rules, x.id)!.alone!));
-        assert(tile || research, `${u.id}: ${k.id} is nowhere`);
+        // (or under the research that opens the same piece in an earlier quarter)
+        const before = rules.unlocks.some((x) => ageOf(rules, x) <= ageOf(rules, u) && quarterBuild(rules, x)?.grows!.kinds.some((o) => o.unlock && sameKind(o) === sameKind(k) && rules.unlocks.some((r) => r.id === o.unlock && piecesOf(rules, r).some((t) => t.includes(o.name)))));
+        assert(tile || research || before, `${u.id}: ${k.id} is nowhere`);
       }
     }
   }

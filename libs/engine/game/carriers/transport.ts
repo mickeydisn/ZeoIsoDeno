@@ -8,7 +8,7 @@ import type { Ctx } from "../ctx.ts";
 import { isOff } from "../conf.ts";
 import { beltDrains } from "../machines/belts.ts";
 import { bestStoreDepot, noStoreWhy } from "../goods/destinations.ts";
-import { carryOf } from "../research/effects.ts";
+import { capLoad, carryOf } from "../research/effects.ts";
 import { haulOf } from "../work/herds.ts";
 import { builtOf, ofKind, placedOf } from "../kinds.ts";
 import { release } from "../people/leaving.ts";
@@ -47,12 +47,14 @@ export function carterSpeed(s: GameState, rules: Rules, relay: Placed, depot?: P
 function depotLoad(s: GameState, rules: Rules, relay: Placed, depot?: Placed): number {
   const mate = depot ? mateOf(s, rules, depot) : relay;
   const own = rules.settings.quarters ? partBonus(s, rules, relay, "carry") : 0;
-  return carryOf(s, rules, mate) * (1 + own) * (depot ? haulOf(s, rules, mate.id).load : 1);
+  // with `settings.haul` his own bonus counts inside the cap of the bonuses
+  const load = rules.settings.haul ? carryOf(s, rules, mate, own) : carryOf(s, rules, mate) * (1 + own);
+  return load * (depot ? haulOf(s, rules, mate.id).load : 1);
 }
 
 /** The pieces the transporter takes at once on a trip to `depot`. `z`: him, hungry or rested. */
 export function carterLoad(s: GameState, rules: Rules, relay: Placed, depot?: Placed, z?: Citizen): number {
-  return Math.max(1, Math.round(depotLoad(s, rules, relay, depot) * carryDef(rules, relay).load * (z ? vigourOf(rules, z) : 1)));
+  return capLoad(rules, Math.max(1, Math.round(depotLoad(s, rules, relay, depot) * carryDef(rules, relay).load * (z ? vigourOf(rules, z) : 1))));
 }
 
 /** The pieces that may wait at `post` for a train and for its transporter; null: neither serves it. */

@@ -16,5 +16,8 @@ export function agesText(rules: Rules, homeAge: number): string {
   const [from, to] = agesOf(rules, homeAge);
   return to === from ? `de l'âge ${from}` : to === Infinity ? `de l'âge ${from} et après` : `des âges ${from} ${to - from > 1 ? "à" : "et"} ${to}`;
 }
-/** "+15 % aux métiers de l'âge 3" */
-export const giftText = (rules: Rules, homeAge: number): string => `+${pc(HOME_SPEED[0])} aux métiers ${agesText(rules, homeAge)}`;
+/** "+15 % aux métiers de l'âge 3" (with `settings.ageWork`, only its own age gains) */
+export const giftText = (rules: Rules, homeAge: number): string => {
+  const own = rules.settings.ageWork?.speed.same;
+  return `+${pc(own ?? HOME_SPEED[0])} aux métiers ${own === undefined ? agesText(rules, homeAge) : `de l'âge ${homeAge}`}`;
+};

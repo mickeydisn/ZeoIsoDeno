@@ -2,6 +2,8 @@
 import { placesOf } from "../../conf.ts";
 import type { GrowKind } from "../../growing/types.ts";
 import { itemAge } from "../../sites/levels.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { bandStuck, depotsOf, hubOf, relayWays, storeFor } from "../know/bands.ts";
 import { STORE_STACK } from "../../goods/stacks.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
 import type { Act } from "../act/option.ts";
@@ -10,7 +12,7 @@ import { makersOf } from "../know/forecast.ts";
 import { type Knowledge } from "../know/knowledge.ts";
 import { allWays, gatesOf } from "../place/gates.ts";
 import { kinds, single } from "./posts.ts";
-import { HABITS } from "../know/habits.ts";
+import { HABITS, STOCKS } from "../know/habits.ts";
 import { dist } from "../../common.ts";
 import { bedsNear, walkSpan } from "../know/lodging.ts";
 
@@ -21,8 +23,10 @@ const takesIt = (item: string, age: number) => (k: GrowKind): boolean => !!k.giv
 export function store(k: Knowledge, item: string): Act | null {
   const { p } = k, age = itemAge(p.rules, item);
   // only the places that take this item count, and no more than what is kept of it (know/keep.ts)
-  if (k.roomShort(item) <= 0) return null;
-  const act = kinds(k, takesIt(item, age), (w) => (w.grow.archive ? -5000 : 0) + (w.kind.cost.every((c) => p.have(c.id) >= c.n) ? 1000 : 0) + w.kind.gives!.capacity! / 10, 2);
+  if (k.roomShort(item) <= 0 && !bandStuck(k, item)) return null;
+  // no block that stands takes it, and the one that does is not known yet: its research first
+  const learn = !!STOCKS.on && !!ageWorkOf(p.rules) && k.unplaced(item);
+  const act = kinds(k, takesIt(item, age), (w) => (w.grow.archive ? -5000 : 0) + (w.kind.cost.every((c) => p.have(c.id) >= c.n) ? 1000 : 0) + w.kind.gives!.capacity! / 10, 2, learn);
   // a few piles of its own, no more: full ones are emptied by what is made next. Not one place left and nothing
   // to pay a store with: more piles, or nothing more can be put away
   const stuck = p.roomOf(item) < STORE_STACK && !!act && act.do === "pay" && !!p.lacks(act.cost);
@@ -69,6 +73,12 @@ export function halls(k: Knowledge): Act | null {
 export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
   const { p } = k;
   const holds = (id?: string) => !!id && ["depot", "relay"].includes(p.def(id).role);
+  // a storage of one age: by those who make and take its things
+  if (ageWorkOf(p.rules) && relayWays(k).some((w) => w.grow.id === def.id)) {
+    k.posts.look();
+    const band = k.posts.bands.get(def.id), hub = band && hubOf(k, band, depotsOf(k, def.id));
+    if (hub) return hub.at;
+  }
   if (!def.grows?.kinds.some((k) => k.gives?.capacity || holds(k.gives?.work?.build))) return;
   const id = k.daily.worst(), worst = p.s.placed.find((q) => q.id === id && !p.land.isOutpost(q));
   if (p.s.age >= HABITS.from.young || (worst && dist(worst, p.land.camp) <= HABITS.from.youngReach)) return worst;
@@ -92,10 +102,19 @@ export function chain(k: Knowledge, kind: GrowKind): ((at: Placed) => number) | 
       else if (deep) look(p.rules.builds.find((b) => b.workshop?.out.some((o) => o.id === id))?.workshop?.in ?? [], deep - 1);
     }
   };
-  look(shop.in, 2);
-  for (const { id } of shop.out) {
-    const users = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).workshop?.in.some((i) => i.id === id));
-    if (users.length) from.push(users);
+  // by age, everything goes through the storage of its age: the way is to there, not to the other workshop
+  if (ageWorkOf(p.rules)) {
+    for (const { id } of [...shop.in, ...shop.out]) {
+      const def = storeFor(k, id), at = def ? depotsOf(k, def.id) : [];
+      if (at.length) from.push(at);
+    }
+  }
+  if (!from.length) {
+    look(shop.in, 2);
+    for (const { id } of shop.out) {
+      const users = p.s.placed.filter((q) => q.built && !p.land.isOutpost(q) && p.def(q.build).workshop?.in.some((i) => i.id === id));
+      if (users.length) from.push(users);
+    }
   }
   if (!from.length) return;
   const known = new Map<Placed, number>();

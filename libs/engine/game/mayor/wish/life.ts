@@ -1,6 +1,8 @@
 /** What its people live on: a fire, beds just in time, food looked ahead, comfort, light, a feast. */
 import { lampKind } from "../../quarters/lamps.ts";
 import { feteAsked } from "../../roads/street.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { ageBeds, lackedAges } from "../know/ageBeds.ts";
 import { SHOP_BUILDS } from "../act/idle.ts";
 import { HABITS } from "../know/habits.ts";
 import { homes } from "../lever/homes.ts";
@@ -15,7 +17,10 @@ export const fire: Wisher = function* ({ k }) {
 };
 
 export const beds: Wisher = function* ({ k, x, beds }) {
-  if (beds < k.demand.wanted()) yield { topic: "beds", why: "beds", worth: WORTH.beds(x), act: () => homes(k, k.farthest()) };
+  const wanted = k.demand.wanted(), aged = ageWorkOf(k.p.rules) ? ageBeds(k) : null, lack = aged ? lackedAges(aged) : [];
+  // an age whose places nobody may hold weighs as if no bed were there at all
+  const share = lack.some((a) => aged!.nobody.has(a)) ? 1 : lack.reduce((n, a) => n + aged!.lack.get(a)!, 0) / Math.max(1, wanted);
+  if (beds < wanted || lack.length) yield { topic: "beds", why: "beds", worth: WORTH.beds(share > x.beds ? { ...x, beds: share } : x), act: () => homes(k, k.farthest()) };
 };
 
 /** Looked ahead, weighed by the hunger to come or by the one of today. */

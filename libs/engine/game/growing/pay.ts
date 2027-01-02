@@ -109,8 +109,11 @@ export function dropUnits(c: Ctx, p: Placed, n: number): { kind: string; n: numb
   o.paid = o.paid?.slice(n);
   o.units = merged(all.slice(n));
   o.since = Math.max(0, (o.since ?? 0) - growSeconds(g, merged(gone)));
+  // what was ordered already stays ordered, whatever its age
+  const at = roomContext(c.s, c.rules, p);
+  if (at) delete at.barred;
   for (;;) {
-    const no = growRoom(g, grow.done, o.units, openFor(g, c.s.unlocks, all, unitsOf(o.units)), sizeOf(defOf(c.rules, p.build), p), roomContext(c.s, c.rules, p)).refused;
+    const no = growRoom(g, grow.done, o.units, openFor(g, c.s.unlocks, all, unitsOf(o.units)), sizeOf(defOf(c.rules, p.build), p), at).refused;
     if (!no) break;
     const left = unitsOf(o.units);
     gone.push(...left.splice(no.at, 1));

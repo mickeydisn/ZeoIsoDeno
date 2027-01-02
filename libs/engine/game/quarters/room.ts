@@ -9,6 +9,7 @@ import type { GrowRoom, GrowWhy } from "../growing/room.ts";
 import type { GrowKind, GrowsDef } from "../growing/types.ts";
 import type { QuarterSettings } from "./types.ts";
 import { buildOf, postRule } from "../rules/lookup.ts";
+import { asksOf, kindAllowed } from "../rules/ageBands.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, WorldView } from "../types.ts";
 
 /** What the game says to the rules of the quarters. Without it (or without `settings.quarters`) they sleep. */
@@ -17,6 +18,10 @@ export interface RoomContext {
   settings: QuarterSettings;
   /** Is what the block works on in reach? Absent: not judged. */
   near?: (k: GrowKind) => boolean;
+  /** Is the block of an age this quarter does not take (rules/ageBands.ts)? Absent: not judged. */
+  barred?: (k: GrowKind) => boolean;
+  /** What the block asks for in this quarter (rules/ageBands.ts). Absent: its `asks`. */
+  asks?: (k: GrowKind) => string[];
   /** The monument of this block stands or is ordered somewhere else. */
   standing?: (k: GrowKind) => boolean;
   /** The people the first stage of this monument block still waits for. */
@@ -27,7 +32,7 @@ export interface RoomContext {
 export function roomContext(s: GameState, rules: Rules, p?: Placed, view?: WorldView): RoomContext | undefined {
   const settings = rules.settings.quarters;
   if (!settings) return undefined;
-  const g = p && buildOf(rules, p.build)?.grows;
+  const quarter = p && buildOf(rules, p.build), g = quarter?.grows;
   const monument = (k: GrowKind) => {
     const def = k.role === "monument" && k.gives?.work ? buildOf(rules, k.gives.work.build) : undefined;
     return def?.stages?.length ? def : undefined;
@@ -35,6 +40,7 @@ export function roomContext(s: GameState, rules: Rules, p?: Placed, view?: World
   return {
     age: s.age,
     settings,
+    ...(quarter && g ? { barred: (k: GrowKind) => !kindAllowed(rules, quarter, k), asks: (k: GrowKind) => asksOf(rules, quarter, k) } : {}),
     ...(p && g && view ? { near: (k: GrowKind) => nearSpots(s, rules, view, p, g.reach, k)?.length !== 0 } : {}),
     standing: (k) => {
       const def = monument(k);
@@ -57,6 +63,7 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   const set = at.settings, sized = g.sizes?.findIndex((n) => n >= max) ?? 0, level = g.levels![sized < 0 || sized >= g.levels!.length ? g.levels!.length - 1 : sized];
   const count = new Map<string, number>(), by = new Map(g.kinds.map((k) => [k.id, k]));
   let total = 0, i = 0, refused: GrowRoom["refused"];
+  const asks = (k: GrowKind) => at.asks?.(k) ?? k.asks ?? [];
   const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += isFree(by.get(kind)) ? 0 : n);
   for (const d of done) add(d.kind, d.n);
 
@@ -90,25 +97,27 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
   /** The reason why one more block of `k` may not come, the first that holds. */
   const judge = (k: GrowKind, t: Tally): GrowWhy | undefined => {
     const n = count.get(k.id) ?? 0;
+    if (at.barred?.(k)) return "age";
     if (k.unlock && !unlocks.includes(k.unlock)) return "locked";
     // (the lamps are put by the quarter itself, never ordered: lamps.ts)
     if (isFree(k)) return k.free || n >= (k.most ?? WAY_MOST) ? "most" : undefined;
     if (total + 1 > max) return "full";
     if (n >= (k.most ?? Infinity) || at.standing?.(k)) return "most";
     if (!k.role && t.used >= t.places) return "places";
-    if (k.asks?.length && !k.asks.some((id) => count.get(id))) return "asks";
+    const asked = asks(k);
+    if (asked.length && !asked.some((id) => count.get(id))) return "asks";
     const branch = k.branch ? shut(k.branch, t) : undefined;
     if (branch) return branch;
     const build = !k.role ? k.gives?.work?.build : undefined;
     if (build && branches && level.trades !== undefined && !t.trades.has(build) && t.trades.size >= level.trades) return "trades";
     return k.near && at.near && !at.near(k) ? "near" : undefined;
   };
-  const asksOf = (k: GrowKind) => (k.asks ?? []).map((id) => by.get(id)?.name ?? id);
+  const names = (k: GrowKind) => asks(k).map((id) => by.get(id)?.name ?? id);
 
   for (const u of units) {
     for (let n = 0; n < u.n; n++, i++) {
       const k = by.get(u.kind), why = refused ? undefined : k ? judge(k, tally()) : "unknown" as const;
-      if (why) refused = { at: i, kind: u.kind, why, ...(why === "asks" ? { asks: asksOf(k!) } : {}) };
+      if (why) refused = { at: i, kind: u.kind, why, ...(why === "asks" ? { asks: names(k!) } : {}) };
       add(u.kind, 1);
     }
   }
@@ -117,7 +126,7 @@ export function quarterRoom(g: GrowsDef, done: { kind: string; n: number }[], un
     const short = at.short?.(k), why = judge(k, t) ?? (short ? "people" as const : undefined);
     return {
       id: k.id, count: count.get(k.id) ?? 0, limit: k.most ?? (isFree(k) ? WAY_MOST : g.max), locked: why === "locked", can: !why,
-      ...(why ? { why } : {}), ...(why === "asks" ? { asks: asksOf(k) } : {}), ...(why === "people" ? { people: short! } : {}),
+      ...(why ? { why } : {}), ...(why === "asks" ? { asks: names(k) } : {}), ...(why === "people" ? { people: short! } : {}),
     };
   });
   const offered = g.family ? Object.keys(set.branches[g.family] ?? {}) : [];

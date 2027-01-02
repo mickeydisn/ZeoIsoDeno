@@ -28,7 +28,7 @@ import { stepRises } from "../sites/rise.ts";
 import { stepFar } from "./far.ts";
 import { isOff } from "../conf.ts";
 import { speedOf } from "../research/effects.ts";
-import { findJob } from "./jobs.ts";
+import { findJob, stepAgeWork } from "./jobs.ts";
 import { stepPorter } from "../carriers/porters.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { MAX_STEP, RETRY, walk } from "./walking.ts";
@@ -76,6 +76,7 @@ export function stepCitizens(c: Ctx, dt: number) {
   c.promised = null;
   c.speed = speedOf(c.s, c.rules);
   c.sites = c.s.placed.filter((p) => !p.built || p.due || p.rise);
+  if (Math.floor(c.s.time) !== Math.floor(before)) stepAgeWork(c);
   const away = c.rules.settings.trade ? onTrip(c.s) : null; // the merchants on the road
   for (const cit of c.s.citizens) {
     const was = { job: cit.job, stuck: cit.stuck, phase: cit.phase, why: cit.why }, all = c.s.citizens;

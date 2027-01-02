@@ -65,7 +65,8 @@ Deno.test("never less room than what is stored, and an order on its way gives it
   const { s } = redo(first), p = s.placed[0];
   assertEquals(p.store, goods);
   assert(capacityOf(def, p) >= stockTotal(p), `${capacityOf(def, p)}`);
-  assert(units(p).granary > 0, "places of age 2 for the planks");
+  // no block of age 2 is added in a quarter of age 3: the places for the planks are of its own age
+  assertEquals([units(p).granary, units(p).barn > 0], [undefined, true]);
   assertEquals(p.grow!.order, undefined);
   assertEquals([...s.inventory.slots, ...p.input].filter((x) => x.id === "cutstone").reduce((n, x) => n + x.n, 0), 8);
 });

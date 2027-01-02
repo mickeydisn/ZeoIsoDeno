@@ -57,3 +57,28 @@ Deno.test("mayor: a quarter known to have no ground is passed over, then one mor
   out.add(1).add(2);
   assert(next().sort === "quarter", JSON.stringify(next()));
 });
+
+Deno.test("mayor: no quarter is founded whose first block waits for a thing nobody makes, but for homes: some live there at once", () => {
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), home = (n: number) => rules.builds.find((b) => b.id === `grow_home${n}`)!;
+  s.age = 6;
+  s.unlocks = rules.unlocks.map((u) => u.id);
+  const first = home(6).grows!.kinds.find((k) => k.id === home(6).grows!.first)!, rare = first.cost!.find((c) => c.id === "steel")!;
+  let held = 0;
+  const p = {
+    s, rules, world: { view: {} }, have: (id: string) => id === rare.id ? held : 999, lacks: () => null, parts: () => [], cost: () => [],
+    def: (id: string) => rules.builds.find((b) => b.id === id)!, at: () => undefined, all: () => [], land: { isOutpost: () => false, beyond: () => false, hidden: () => null },
+  };
+  const quarters = new Quarters(p as never);
+  Object.assign(p, { quarters });
+  const ways = [6, 5].map((n) => ({ grow: home(n), kind: home(n).grows!.kinds.find((k) => k.id === home(n).grows!.first)! }));
+  const houses = home(6).houses;
+  const found = (list = ways) => quarters.more(list) as { build: string; cost: { id: string }[] };
+  assert(found().build === "grow_home6", JSON.stringify(found()));
+  home(6).houses = undefined;
+  assert(found().build === "grow_home5", JSON.stringify(found()));
+  // no other sort: the price says what lacks
+  assert(found(ways.slice(0, 1)).cost.some((c) => c.id === rare.id));
+  held = 99;
+  assert(found().build === "grow_home6");
+  home(6).houses = houses;
+});

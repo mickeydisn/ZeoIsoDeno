@@ -623,7 +623,7 @@
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "gives": { "work": { "build": "relay", "porters": 2 } },
-            "bonus": [{ "on": "carry", "n": 30 }]
+            "bonus": [{ "on": "carry", "n": 25 }]
           },
           {
             "id": "bench",
@@ -1398,12 +1398,12 @@
           {
             "id": "carter3",
             "name": "Quai de chargement",
-            "text": "Un charretier emporte le minerai à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge.",
+            "text": "Un charretier emporte le minerai à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge (60 pièces au plus).",
             "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
             "seconds": 20,
             "unlock": "charrette",
             "gives": { "work": { "build": "carter3", "porters": 1 } },
-            "bonus": [{ "on": "carry", "n": 25 }],
+            "bonus": [{ "on": "carry", "n": 20 }],
             "role": "bonus",
             "most": 1
           },
@@ -1444,12 +1444,12 @@
           {
             "id": "carter3",
             "name": "Remise à charrette",
-            "text": "Un charretier emporte les récoltes à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge.",
+            "text": "Un charretier emporte les récoltes à la réserve la plus proche : deux fois et demie plus vite qu’un porteur, avec le double de charge (60 pièces au plus).",
             "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }, { "id": "wheel", "n": 2 }],
             "seconds": 20,
             "unlock": "charrette",
             "gives": { "work": { "build": "carter3", "porters": 1 } },
-            "bonus": [{ "on": "carry", "n": 25 }],
+            "bonus": [{ "on": "carry", "n": 20 }],
             "role": "bonus",
             "most": 1
           },
@@ -1791,7 +1791,7 @@
       "id": "forge_clous",
       "name": "La forge",
       "text": "Des clous pour tenir le bois.",
-      "cost": [{ "id": "scroll", "n": 7 }, { "id": "soot", "n": 7 }, { "id": "tablet", "n": 2 }],
+      "cost": [{ "id": "bark", "n": 11 }, { "id": "soot", "n": 7 }, { "id": "tablet", "n": 2 }],
       "needs": ["ecritoire"],
       "seconds": 3,
       "effects": { "builds": ["forge"] }
@@ -1800,7 +1800,7 @@
       "id": "poutres",
       "name": "Les poutres",
       "text": "Planches et clous : des poutres solides.",
-      "cost": [{ "id": "scroll", "n": 6 }, { "id": "soot", "n": 6 }, { "id": "tablet", "n": 2 }],
+      "cost": [{ "id": "bark", "n": 9 }, { "id": "soot", "n": 6 }, { "id": "tablet", "n": 2 }],
       "needs": ["forge_clous"],
       "age": 3,
       "seconds": 3,
@@ -1882,7 +1882,7 @@
     {
       "id": "charrette",
       "name": "La charrette",
-      "text": "Les porteurs prennent 40 pièces par trajet. Ouvre le charretier des mines et des récoltes.",
+      "text": "Les porteurs prennent 18 pièces par trajet. Ouvre le charretier des mines et des récoltes.",
       "cost": [
         { "id": "scroll", "n": 24 },
         { "id": "soot", "n": 24 },
@@ -1891,7 +1891,7 @@
       ],
       "needs": ["route_pavee"],
       "seconds": 3,
-      "effects": { "carry": 40 },
+      "effects": { "carry": 18 },
       "stage": { "build": "belfry", "n": 1 }
     },
     {
@@ -1986,7 +1986,7 @@
       "id": "pan_de_bois",
       "name": "Le pan de bois",
       "text": "Des maisons de poutres autour d’une cour. Les maisons à colombages s’y ajoutent avec leur recherche.",
-      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 2 }, { "id": "tablet", "n": 1 }],
+      "cost": [{ "id": "bark", "n": 17 }, { "id": "tablet", "n": 1 }],
       "needs": ["charpente", "poutres"],
       "group": ["colombages"],
       "age": 3,

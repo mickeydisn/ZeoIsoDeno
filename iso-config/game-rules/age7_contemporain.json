@@ -453,7 +453,7 @@
       "age": 7,
       "name": "Le quartier de la fusée",
       "text": "le centre du savoir devient la base de la fusée",
-      "role": "other",
+      "role": "depot",
       "seconds": 25,
       "cost": [{ "n": 40, "id": "brick" }, { "n": 20, "id": "steel" }, { "n": 20, "id": "glass" }],
       "grows": {
@@ -489,7 +489,8 @@
             "text": "Deux places pour chercher.",
             "cost": [{ "n": 16, "id": "brick" }, { "n": 8, "id": "steel" }, { "n": 8, "id": "glass" }],
             "seconds": 20,
-            "gives": { "work": { "build": "study6" } }
+            "gives": { "work": { "build": "study6" } },
+            "age": 7
           },
           {
             "id": "chiplab",
@@ -642,7 +643,9 @@
         "dispatch",
         "tape",
         "chip"
-      ]
+      ],
+      "capacity": 600,
+      "storeAge": 7
     },
     {
       "id": "grow_craft7",
@@ -858,7 +861,7 @@
       "age": 7,
       "name": "Les magasins du ciel",
       "text": "l’âge n’avait pas de réserve pour ses pièces",
-      "role": "other",
+      "role": "depot",
       "seconds": 25,
       "cost": [{ "n": 40, "id": "brick" }, { "n": 20, "id": "steel" }],
       "grows": {
@@ -921,7 +924,17 @@
             "gives": { "work": { "build": "robothub" } },
             "role": "bonus",
             "most": 1,
-            "bonus": [{ "on": "carry", "n": 50 }]
+            "bonus": [{ "on": "carry", "n": 35 }]
+          },
+          {
+            "id": "relay7",
+            "name": "Relais de porteurs",
+            "target": "robothub",
+            "text": "Trois porteurs de plus qui partent d’ici.",
+            "cost": [{ "id": "brick", "n": 4 }, { "id": "steel", "n": 2 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "relay", "porters": 3 } },
+            "bonus": [{ "on": "carry", "n": 30 }]
           },
           {
             "id": "lounge7",
@@ -956,7 +969,9 @@
         ],
         "family": "store",
         "levels": [{ "start": 3, "branches": 1, "trades": 3 }]
-      }
+      },
+      "capacity": 1500,
+      "storeAge": 7
     },
     {
       "id": "grow_home7",
@@ -1002,7 +1017,7 @@
             "cost": [{ "n": 16, "id": "cutstone" }, { "n": 10, "id": "glass" }, { "n": 6, "id": "plastic" }],
             "seconds": 20,
             "unlock": "immeubles",
-            "gives": { "beds": 9, "dweller": "townsman", "dwellerAge": 6 }
+            "gives": { "beds": 9, "dweller": "townsman", "dwellerAge": 7 }
           },
           {
             "id": "garden_tower7",
@@ -1010,7 +1025,7 @@
             "text": "Un arbre à chaque étage : 8 lits.",
             "cost": [{ "n": 16, "id": "cutstone" }, { "n": 8, "id": "glass" }, { "n": 4, "id": "steel" }],
             "seconds": 20,
-            "gives": { "beds": 8, "dweller": "townsman", "dwellerAge": 6 }
+            "gives": { "beds": 8, "dweller": "townsman", "dwellerAge": 7 }
           },
           {
             "id": "greens7",
@@ -1068,7 +1083,7 @@
       },
       "houses": 4,
       "dweller": "townsman",
-      "dwellerAge": 6
+      "dwellerAge": 7
     },
     {
       "id": "grow_mine2",
@@ -1155,7 +1170,8 @@
               "drill",
               "chainsaw",
               "jackhammer",
-              "brushcutter"
+              "brushcutter",
+              "sleeper"
             ]
           },
           { "id": "cold6", "accepts": ["can", "canned_food", "ration"] },
@@ -1731,7 +1747,7 @@
       "name": "Les jardins du ciel",
       "text": "Des tours claires, avec des arbres à chaque étage.",
       "cost": [
-        { "id": "chip", "n": 8 },
+        { "id": "dispatch", "n": 6 },
         { "id": "tape", "n": 1 },
         { "id": "chart", "n": 1 },
         { "id": "book", "n": 1 },

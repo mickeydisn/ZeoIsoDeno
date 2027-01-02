@@ -2,14 +2,16 @@
  * All that the mayor knows: the city as it stands (see/city.ts), what it saw lately, what the age still asks for, what
  * it foresees, and what it remembers of its own acts. Everybody reads it; nothing here says what to do.
  */
+import { itemAge } from "../../sites/levels.ts";
 import { groupSize } from "../../towns/settlers.ts";
-import { STORE_STACK } from "../../goods/stacks.ts";
+import { holdsAge, STORE_STACK } from "../../goods/stacks.ts";
 import type { ObjectiveDef, Placed, Point, Stack, UnlockDef } from "../../types.ts";
 import { Hands } from "../act/hands.ts";
 import { City } from "../see/city.ts";
 import { Daily, type DailyNote } from "./daily.ts";
 import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
-import { HABITS } from "./habits.ts";
+import { HABITS, STOCKS } from "./habits.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
 import { Demand } from "./demand.ts";
 import { Posts } from "./posts.ts";
 import { Trades } from "./trades.ts";
@@ -75,6 +77,22 @@ export class Knowledge extends City {
   lacking: Lack | null = null;
   /** The price of the line of trains last planned, until it is built (know/reserve.ts). */
   planned?: Stack[];
+  /** The stacks the storages by age give each thing (act/places.ts); empty without the setting. */
+  given = new Map<string, number>();
+
+  /** Does no storage of the quarters have a place for this thing (an open pile takes anything, but it is soon full)? */
+  unplaced = (item: string): boolean => !this.p.depots().some((d) => this.p.def(d.build).grows && holdsAge(this.p.rules, d, item));
+
+  /**
+   * May a storage be built for this thing? With the places shared out, only when its age has lacked them for a while, or
+   * when none of its blocks stands: the other blocks of its age do not take it.
+   */
+  placesShort = (item: string): boolean => {
+    if (!STOCKS.on || !ageWorkOf(this.p.rules) || this.unplaced(item)) return true;
+    const since = this.memory.stocks.short[itemAge(this.p.rules, item)];
+    return since !== undefined && this.p.s.time - since >= STOCKS.lasting;
+  };
+
   /** The last quarter that found no place, and what it is for. */
   homeless: { trade: string; item?: string } | null = null;
   /** The quest in hand, and since when. */
@@ -91,6 +109,7 @@ export class Knowledge extends City {
     super(p);
     this.hauls = new Hauls(p);
     this.daily = new Daily(p, () => this.bill ? this.raws() : []);
+    if (ageWorkOf(p.rules)) p.enough = (item) => !!this.bill && this.full(item);
     p.seen = (s, events) => (this.gauge.look(s), this.hauls.look(s, events), this.daily.look(s));
   }
 

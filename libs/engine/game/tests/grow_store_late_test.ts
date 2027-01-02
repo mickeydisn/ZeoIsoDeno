@@ -10,6 +10,7 @@ import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed } from "../types.ts";
 import { growCost, merged, unitsOf } from "../growing/lookup.ts";
+import { kindAllowed } from "../rules/ageBands.ts";
 
 const real = checkRules(JSON.parse(await readGameText())).rules;
 // every kind in one storage, to grow and take back each: the places and branches of a quarter have their own tests
@@ -17,7 +18,7 @@ const rules = { ...real, builds: real.builds.map((b) => b.grows ? { ...b, levels
 
 for (const [id, age] of [["grow_stone", 3], ["grow_store4", 4]] as const) {
   Deno.test(`${id}: every kind grows, its places are all told, and one of each is taken back with no goods lost`, () => {
-    const g = rules.builds.find((b) => b.id === id)!.grows!;
+    const own = rules.builds.find((b) => b.id === id)!, g = { ...own.grows!, kinds: own.grows!.kinds.filter((k) => kindAllowed(rules, own, k)) }; // (a block of another age is refused)
     let s: GameState = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
     Object.assign(s, { player: null, placed: [], paths: {}, citizens: [], age, unlocks: g.kinds.flatMap((k) => k.unlock ?? []) });
     s.inventory = { ...s.inventory, size: 400 };

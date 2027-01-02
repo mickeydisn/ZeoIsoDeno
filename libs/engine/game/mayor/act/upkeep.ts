@@ -3,6 +3,8 @@ import { busiestUpgrade, KEEP, spareOf } from "../../streets/busiest.ts";
 import { roadKinds } from "../../streets/stretch.ts";
 import type { Stack } from "../../types.ts";
 import { bedsOf } from "../../research/effects.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { welcomeByAge } from "./welcome.ts";
 import { joinQuarter } from "./crossing.ts";
 import type { Steps } from "./steps.ts";
 import type { Knowledge } from "../know/knowledge.ts";
@@ -45,6 +47,8 @@ export class Upkeep {
   /** Beds are open for the people the city wants (know/demand.ts), the others are closed: nobody is put out. */
   welcome(): void {
     const { p } = this.b, note = this.b.daily.note;
+    // with work by age, the beds are opened age by age (know/ageBeds.ts)
+    if (ageWorkOf(p.rules)) return welcomeByAge(this.b);
     let wanted = Math.max(0, this.b.demand.wanted() - this.b.people());
     for (const q of p.s.placed) {
       const all = bedsOf(p.s, p.rules, q, true), shut = note.shut[q.id];

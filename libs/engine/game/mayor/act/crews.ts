@@ -1,17 +1,26 @@
 /** Applies the plan of the posts (know/posts.ts): the only writer of who works where, and only what changes is sent. */
 import { stacksTotal } from "../../goods/stacks.ts";
 import { placesOf, usualOf } from "../../conf.ts";
+import { onBreak } from "../../day/rules.ts";
+import { homeGift } from "../../people/dwellers.ts";
+import { placeAge } from "../../people/ageJobs.ts";
+import { crewSwaps } from "../../people/jobs.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
 import type { BuildConfSet } from "../../types.ts";
 import { gone } from "../know/chain.ts";
 import { isLarder } from "../know/keep.ts";
-import { HABITS } from "../know/habits.ts";
+import { CREWS, HABITS } from "../know/habits.ts";
+import { ctxOf } from "../know/lodging.ts";
 import { capOf } from "../know/keep.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { dist } from "../../common.ts";
+import { shareOut } from "./places.ts";
 import { inTurn } from "./stacks.ts";
 
 export class Crews {
   staffed = -1e9;
+  /** The last place looked at for a better crew. */
+  private looked = 0;
   constructor(private b: Knowledge) {}
 
   /** The piles beside those who dig or pick keep their places for what is taken there: the goods of the city go home. */
@@ -36,11 +45,34 @@ export class Crews {
     }
   }
 
+  /** By age: one place with somebody at a penalty, each in its turn, and "the best ones" there when it is worth it. */
+  best() {
+    const { p, memory } = this.b;
+    if (!CREWS.on || !ageWorkOf(p.rules)) return;
+    const placed = new Map(p.s.placed.map((q) => [q.id, q])), costly = new Set<number>();
+    for (const z of p.s.citizens) {
+      const q = z.job === null || z.pinned ? undefined : placed.get(z.job);
+      if (q && homeGift(p.rules, z, placeAge(p.s, p.rules, q)) < 0) costly.add(q.id);
+    }
+    const ids = [...costly].sort((a, b) => a - b), id = ids.find((i) => i > this.looked) ?? ids[0];
+    if (id === undefined) return;
+    this.looked = id;
+    const swaps = crewSwaps(ctxOf(p), placed.get(id)!), moved = swaps.flatMap((x) => [x.out, x.in]);
+    if (swaps.reduce((n, x) => n + x.gain, 0) < CREWS.gain) return;
+    // nobody is taken from a meal or a bed, nor twice in a short time (full hands are put down first, people/leaving.ts)
+    if (moved.some((z) => z.stuck || onBreak(z) || memory.rests(`crew ${z.id}`, CREWS.rest))) return;
+    const who = moved.map((z) => z.id);
+    if (p.send({ type: "bestCrew", id }).some((e) => e.type === "refused")) return;
+    for (const z of who) memory.mark(`crew ${z}`);
+  }
+
   staff() {
     const { p, posts, demand } = this.b;
     this.staffed = p.s.time;
     this.piles();
+    this.best();
     posts.look();
+    shareOut(this.b);
     for (const [id, x] of posts.table) {
       const q = p.at(id);
       if (!q) continue;

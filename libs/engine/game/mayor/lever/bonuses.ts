@@ -3,6 +3,7 @@
  * people do (tools by the cutters, a pump at the mine, a turret or a lift at home), the level that lets a reserve
  * equip its carriers better. Weighed by how many people it helps, and first where the city lacks what is made there.
  */
+import { kindAllowed } from "../../rules/ageBands.ts";
 import { carrierOffer } from "../../carriers/carrierGear.ts";
 import { carryOf, postsFactor, speedOf } from "../../research/effects.ts";
 import { comfortOf } from "../../quarters/bonus.ts";
@@ -86,7 +87,7 @@ function* blocks(brain: Knowledge, dry: ReadonlySet<string>): Generator<Better> 
     if (owned.filter((k) => !k.gives?.work || !p.def(k.gives.work.build).carry).length >= (g.family === "home" ? HABITS.lever.homeBonuses : HABITS.lever.bonuses)) continue;
     let best: Better | null = null;
     for (const k of g.kinds) {
-      if (k.role !== "bonus" || !k.bonus || owned.includes(k)) continue;
+      if (k.role !== "bonus" || !k.bonus || owned.includes(k) || !kindAllowed(p.rules, p.def(q.build), k)) continue;
       // one garden is enough at home: the places left are for the turret, the lift, the cab
       if (g.family === "home" && feeds(k) && owned.some(feeds)) continue;
       const { share, lacks } = gain(k);

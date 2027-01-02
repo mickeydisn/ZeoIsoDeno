@@ -1,5 +1,9 @@
 # Rules, balance, seven ages
 
+- Work by age (`settings.ageWork`, `settings.haul`) is on in the real rules since 2027-01-02: contract in
+  `documents/refonte-ages/metiers-par-age.md`. `longGame.ts` stops a game 18 minutes after a `BLOCAGE`, even one that ended:
+  go on from `dernier.json` before calling it a dead end.
+
 - Prices: the game reads only `iso-config/game-rules/age*.json` (`builds[].cost`; tiles of a growing building:
   `builds[].grows.kinds[].cost`). Change the JSON, then `deno task configs:check` and `deno task rules:analyze`,
   and reload the game.

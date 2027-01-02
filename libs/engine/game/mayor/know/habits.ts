@@ -195,12 +195,41 @@ export const HABITS = {
   ...TUNE,
 };
 
+/**
+ * Beds by age (ageBeds.ts, only with `settings.ageWork`). Their values are here: the rules do not give them yet.
+ * `kept`: game seconds a count is good for; `study`: places foreseen in the knowledge of a new age before its quarter
+ * is there; `between`: game seconds between two people sent away to make room for a bed of another age.
+ */
+export const AGE_BEDS = { kept: 5, study: 2, between: 60 };
+
+/**
+ * Exchanges of people by age (act/crews.ts, only with `settings.ageWork`). Their values are here, as `AGE_BEDS`.
+ * `on`: 0 switches the order off; `gain`: the speed the exchanges of a place must win together (1: one person);
+ * `rest`: game seconds before the same person is exchanged again.
+ */
+export const CREWS = { on: 1, gain: 0.1, rest: 300 };
+
+/**
+ * Places in the storages by age (act/places.ts, only with `settings.ageWork`). Their values are here, as `AGE_BEDS`.
+ * `on`: 0 switches the order off; `rest`: game seconds between two changes of the lists; `lasting`: seconds an age must
+ * lack places before a storage is built for it.
+ */
+export const STOCKS = { on: 1, rest: 300, lasting: 600 };
+
 export type MayorSettings = Record<string, Record<string, number | number[]>>;
 type Floors = Record<string, Record<string, unknown>>;
 const floors = HABITS as unknown as Floors;
 const names = () => Object.entries(floors).flatMap(([f, x]) => Object.keys(x).map((k) => `${f}.${k}`));
 /** The habits tried: they win over the rules. */
 const tried = new Map<string, number>();
+
+/** Carrying by age (bands.ts): numbers of its own, not in the game rules. */
+export const BY_AGE = {
+  /** Pieces waiting in the workshops that are worth one more carrier. */
+  backlog: 40,
+  /** Carriers one more storage of an age must spare to be worth founding. */
+  spares: 1.5,
+};
 
 /** A stock that grows with the age (floor `stock`). */
 export const byAge = ([start, each]: number[], age: number): number => start + each * age;

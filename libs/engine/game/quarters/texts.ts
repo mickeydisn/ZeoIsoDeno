@@ -8,6 +8,7 @@ export const QUARTER_TEXTS: Record<string, string> = {
   plan_age: "Les plans de quartier viennent à l'âge {n}.",
   plan_empty: "Ce quartier n'a encore aucun bloc à retenir.",
   plan_kind: "Ce plan est fait pour une autre sorte de quartier.",
+  home_age: "Il faut habiter un logement {ages} pour travailler ici.",
 };
 
 /** What a bonus of a quarter is about, in the player's words: alone, and after a share ("+ 5 % de vitesse"). */

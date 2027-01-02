@@ -159,9 +159,13 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
   if (held && rest[0] === held) rest.shift();
   const next = merged(rest), had = merged(settledOf(p)), max = sizeOf(defOf(c.rules, p.build), p);
   const was = unitsOf(o?.units ?? []).slice(held ? 1 : 0), open = openFor(g, c.s.unlocks, was, rest);
-  const at = roomContext(c.s, c.rules, p, c.view), near = at?.near;
+  const at = roomContext(c.s, c.rules, p, c.view), near = at?.near, barred = at?.barred;
   // what was ordered already is not judged again on the land round it
   if (at && near) at.near = (k) => was.includes(k.id) || near(k);
+  // nor is what was ordered already refused for its age: only one more of it is
+  if (at && barred) at.barred = (k) => !was.includes(k.id) && barred(k);
+  const more = g.kinds.find((k) => barred?.(k) && rest.filter((u) => u === k.id).length > was.filter((u) => u === k.id).length);
+  if (more) throw new Refusal("grow_age", { name: more.name });
   const no = growRoom(g, had, next, open, max, at).refused;
   if (no) refuse(c, g, no, had, rest, max, open, at);
   // a monument starts only in a town large enough

@@ -7,11 +7,16 @@
  *   -> everything else reads `lives`: counts, needs, ranks, `homeSpeed`.
  *
  * Closed beds (`conf.beds`): those of the oldest age are closed first, so the villagers before the townsmen.
- * An inhabitant works faster at a trade of the age of their home when their kind is content. Never slower. Pure.
+ * An inhabitant works faster at a trade of the age of their home when their kind is content. Never slower, but with
+ * `settings.ageWork`: the shares are then its own (`workGift`), given whether content or not, a far age costs, and no
+ * bed forbids the job held. Pure.
  */
 import type { Ctx } from "../ctx.ts";
 import { growsOf } from "../growing/lookup.ts";
-import { buildOf, tradeAge } from "../rules/lookup.ts";
+import { buildOf } from "../rules/lookup.ts";
+import { ageWorkOf, workGift } from "../rules/ageBands.ts";
+import { placedOf } from "../kinds.ts";
+import { ageAllows, placeAge } from "./ageJobs.ts";
 import type { BuildDef, Citizen, Dweller, GameState, Lives, Placed, Rules } from "../types.ts";
 import { bedsOf } from "../research/effects.ts";
 
@@ -80,6 +85,12 @@ export function bedsByKind(list: BedGroup[], open = true): { kind: Dweller; n: n
 /** Where `z` lives, when it is still true. */
 const livesNow = (z: Citizen): Lives | null => z.lives && z.lives.home === z.home ? z.lives : null;
 
+/** May `z` sleep in a bed of an age `homeAge` and keep its job? */
+export function bedAllows(s: GameState, rules: Rules, z: Citizen, homeAge: number): boolean {
+  const p = z.job === null || !ageWorkOf(rules) ? undefined : placedOf(s, z.job);
+  return !p || ageAllows(s, rules, homeAge, p);
+}
+
 /**
  * Gives each inhabitant a bed of their home. Who has one keeps it; a new one, or one whose piece is gone or closed,
  * takes the best free bed. Returns, by home, those who have none (they go out first, homes.ts); they keep their kind.
@@ -105,7 +116,8 @@ export function settleBeds(s: GameState, rules: Rules): Map<number, Citizen[]> {
     }
     const best = closing(groups).reverse();
     for (const z of rest) {
-      const g = best.find((q) => free.get(q.piece)! > 0);
+      // one that keeps its job first; with no such bed left in its home, it takes another and gives up the job
+      const g = best.find((q) => free.get(q.piece)! > 0 && bedAllows(s, rules, z, q.age)) ?? best.find((q) => free.get(q.piece)! > 0);
       if (g) take(z, g);
       else out.get(p.id)?.push(z) ?? out.set(p.id, [z]);
     }
@@ -137,24 +149,30 @@ export function ageGap(rules: Rules, homeAge: number, tradeAge: number): number 
 }
 
 /** What the home of `z` gives at a trade of this age, once its kind is content (0.15: 15 % faster). */
-export const homeGift = (rules: Rules, z: Citizen, tradeAge: number | null): number => z.lives && tradeAge !== null ? HOME_SPEED[ageGap(rules, z.lives.age, tradeAge)] ?? 0 : 0;
+export function homeGift(rules: Rules, z: Citizen, tradeAge: number | null): number {
+  if (!z.lives || tradeAge === null) return 0;
+  return ageWorkOf(rules) ? workGift(rules, z.lives.age, tradeAge) : HOME_SPEED[ageGap(rules, z.lives.age, tradeAge)] ?? 0;
+}
 
-/** The same as things stand: 0 while the kind lacks something. */
-export const homeSpeed = (s: GameState, rules: Rules, z: Citizen, tradeAge: number | null): number =>
-  z.lives && s.city?.content?.includes(z.lives.kind) ? homeGift(rules, z, tradeAge) : 0;
+/** The same as things stand: a gain counts only while the kind lacks nothing; with `ageWork`, gain and cost always. */
+export function homeSpeed(s: GameState, rules: Rules, z: Citizen, tradeAge: number | null): number {
+  const gift = homeGift(rules, z, tradeAge);
+  return ageWorkOf(rules) || z.lives && s.city?.content?.includes(z.lives.kind) ? gift : 0;
+}
 
 /** The mean of `homeSpeed` of the people of `p`: for a work that counts no grade (a school). */
 export function crewHome(s: GameState, rules: Rules, p: Placed): number {
-  const age = tradeAge(rules, p.build);
+  const age = placeAge(s, rules, p);
   let sum = 0, n = 0;
   for (const z of s.citizens) if (z.job === p.id) sum += homeSpeed(s, rules, z, age), n++;
   return 1 + (n ? sum / n : 0);
 }
 
-/** Homes rise: one inhabitant a second takes a free bed of a better kind (hut, then half-timbered house, then block). Nobody takes one that would suit their work less. */
+/** Homes rise: one inhabitant a second takes a free bed of a better kind (hut, then half-timbered house, then block). Nobody takes one that would suit their work less, or forbid it. */
 export function rise(c: Ctx, smoky: (p: Placed) => boolean, reach: (z: Citizen, home: Placed) => boolean): void {
   const { s, rules } = c, used = new Map<string, number>();
-  const movers: { z: Citizen; l: Lives; job?: number }[] = [], jobAge = new Map(s.placed.map((p) => [p.id, tradeAge(rules, p.build) ?? undefined]));
+  const movers: { z: Citizen; l: Lives; job?: number }[] = [], jobAge = new Map(s.placed.map((p) => [p.id, placeAge(s, rules, p) ?? undefined]));
+  const set = ageWorkOf(rules);
   let low = Infinity;
   for (const z of s.citizens) {
     const l = livesNow(z);
@@ -173,8 +191,8 @@ export function rise(c: Ctx, smoky: (p: Placed) => boolean, reach: (z: Citizen, 
     for (const { z, l, job } of movers) {
       // nobody comes from elsewhere to live in the smoke
       if (LEVEL[l.kind] >= LEVEL[g.kind] || (smoke && z.home !== p.id)) continue;
-      const gain = job === undefined ? 0 : ageGap(rules, l.age, job) - ageGap(rules, g.age, job);
-      if (gain < 0 || gain <= most || !reach(z, p)) continue;
+      const gain = job === undefined ? 0 : set ? workGift(rules, g.age, job) - workGift(rules, l.age, job) : ageGap(rules, l.age, job) - ageGap(rules, g.age, job);
+      if (gain < 0 || gain <= most || !bedAllows(s, rules, z, g.age) || !reach(z, p)) continue;
       best = z, most = gain;
     }
     if (!best) continue;

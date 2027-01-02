@@ -2,6 +2,7 @@
 
 import type { GrowKind } from "../../growing/types.ts";
 import { ageOf } from "../../research/research.ts";
+import { kindAllowed } from "../../rules/ageBands.ts";
 import type { BuildDef, Rules, UnlockDef } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
 
@@ -16,10 +17,10 @@ export const tradeOf = (def: BuildDef): string => def.tableOf ? def.id.slice(0, 
 
 const waysKept = new WeakMap<Rules, Way[]>();
 
-/** Every piece of every quarter that can be placed. */
+/** Every piece of every quarter that can be placed, of an age the quarter takes. */
 export function allWays(rules: Rules): Way[] {
   let list = waysKept.get(rules);
-  if (!list) waysKept.set(rules, list = rules.builds.filter((b) => b.grows && !b.hidden).flatMap((grow) => grow.grows!.kinds.map((kind) => ({ grow, kind }))));
+  if (!list) waysKept.set(rules, list = rules.builds.filter((b) => b.grows && !b.hidden).flatMap((grow) => grow.grows!.kinds.filter((kind) => kindAllowed(rules, grow, kind)).map((kind) => ({ grow, kind }))));
   return list;
 }
 
@@ -65,7 +66,8 @@ export function never(grow: BuildDef, kind?: GrowKind): boolean {
 }
 
 export function gatesOf(p: Hands, w: Way): UnlockDef[] | null {
-  if (never(w.grow, w.kind)) return null;
+  // (a block its quarter does not take is no way, whoever made the list)
+  if (never(w.grow, w.kind) || !kindAllowed(p.rules, w.grow, w.kind)) return null;
   const out = gatesOfBuild(p, w.grow);
   return out && (w.kind.unlock ? chain(p, w.kind.unlock, out) : out);
 }

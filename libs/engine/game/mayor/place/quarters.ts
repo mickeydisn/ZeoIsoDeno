@@ -16,6 +16,7 @@ import { type Steps } from "../act/steps.ts";
 import { growCost, kindOf, unitsOf } from "../../growing/lookup.ts";
 import { addStacks } from "../act/stacks.ts";
 import { type Way, chain, gatesOfBuild, gatesOf } from "./gates.ts";
+import { asksOf } from "../../rules/ageBands.ts";
 import { growMissing } from "../../growing/pay.ts";
 import { bedsNear, homesWanted, homesWithoutWork, walkSpan } from "../know/lodging.ts";
 
@@ -101,6 +102,7 @@ export class Quarters extends Ahead {
     // (a research whose price nobody makes yet may wait for what this very piece starts: one more quarter before it)
     if (study && this.ready(study.gates) && !later && this.priced(study.gates)) return study;
     // another quarter, the newest sort first
+    let unborn: Act | null = null;
     for (const w of [...live].sort((a, b) => b.grow.age - a.grow.age)) {
       // those that stand have no way to this piece (their size, their branches, their trades): then one more
       const mine = this.of(w.grow.id);
@@ -121,8 +123,21 @@ export class Quarters extends Ahead {
       // homes: beside the posts where most live too far
       const beside = w.kind.gives?.beds ? near : undefined;
       const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow) ?? (w.kind.gives?.work ? homesWithoutWork(p) : undefined));
+      // its first block waits for a thing nobody makes: it would stand empty, and all that is ordered in it behind that
+      // (not homes: some live there from the start, and may hold what nobody else of the town can)
+      const first = w.grow.grows!.first, opens = first ? kindOf(w.grow.grows!, first) : undefined;
+      if (act.do === "pay" && opens && !w.grow.houses && this.unmade(opens)) {
+        if (!unborn) {
+          const cost = [...act.cost];
+          addStacks(cost, growCost(w.grow.grows!, [{ kind: opens.id, n: 1 }]));
+          unborn = { ...act, cost };
+        }
+        continue;
+      }
       return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
     }
+    // (no other sort: what its first block lacks is asked for)
+    if (unborn && !later && !unsure) return unborn;
     if (later ?? unsure) return later ?? unsure;
     // a research opens another way: the shortest one
     const gated = ways.flatMap((w) => gatesOf(p, w) ?? []).length ? ways.map((w) => gatesOf(p, w)).filter((g): g is UnlockDef[] => !!g?.length) : [];
@@ -207,7 +222,7 @@ export class Quarters extends Ahead {
       const k = kindOf(def.grows!, kind)!;
       if (k.unlock && !p.s.unlocks.includes(k.unlock)) return { do: "study", gates: chain(p, k.unlock) ?? [] };
       // a piece that asks for another only stands beside it: its place is made there, no quarter is founded for it
-      const host = k.asks?.length ? list.find((x) => k.asks!.some((id) => this.count(x, id))) : undefined, beside = host && this.within(host, [kind]);
+      const asked = asksOf(p.rules, def, k), host = asked.length ? list.find((x) => asked.some((id) => this.count(x, id))) : undefined, beside = host && this.within(host, [kind]);
       if (beside) return beside;
       const item = this.takes(k)?.item, act = this.more([{ grow: def, kind: k }], item ? 5 : list.length + 1);
       if (!item || act?.do !== "pay" || act.sort !== "quarter" || !this.missed?.({ what: def.id, item })) return act;

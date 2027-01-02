@@ -1,6 +1,7 @@
 /** The bag: filled, emptied, made by hand or picked from the land. */
 import { State, WALK } from "./state.ts";
 import { outputRoom } from "../../../work/workshops.ts";
+import { outCapOf } from "../../../goods/workshopStock.ts";
 import type { Placed, Point, Stack } from "../../../types.ts";
 import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../../day/nourriture.ts";
 import type { Plant } from "../../see/sight.ts";
@@ -16,6 +17,8 @@ const SPARE = 4, ABOUT = 25;
 const PICKS = 2;
 /** A plant the player does not see is taken last: as if it were so many tiles farther. */
 const HIDDEN = 60;
+/** And so does one whose second thing the city holds enough of. */
+const SURPLUS = 60;
 
 export abstract class Gather extends State {
   // ---------- the bag ----------
@@ -64,7 +67,7 @@ export abstract class Gather extends State {
       if (!left(c.id)) continue;
       // (what a full workshop holds is not at hand: others wait for it too)
       if (this.held(c.id) + this.stored(c.id) >= c.n || !this.bagRoom(c.id)) continue;
-      const full = this.made(c.id).filter((q) => !outputRoom(q, this.def(q.build).workshop!)); // (no room for one more batch: 7 of 8 stop it too)
+      const full = this.made(c.id).filter((q) => !outputRoom(q, this.def(q.build).workshop!, outCapOf(this.s, this.rules, q))); // (no room for one more batch: 7 of 8 stop it too)
       const before = this.held(c.id);
       if (full.length) yield* this.take(c.id, c.n, full);
       if (this.held(c.id) > before) return true;
@@ -174,6 +177,9 @@ export abstract class Gather extends State {
 
   // ---------- plants and ores ----------
 
+  /** The city holds all it keeps of this (set by the knowledge, by age only). */
+  enough: (item: string) => boolean = () => false;
+
   private stands = (p: Point) => {
     const t = this.s.harvested[`${p.x},${p.y}`];
     return t === undefined || (t !== null && t <= this.s.time);
@@ -222,7 +228,8 @@ export abstract class Gather extends State {
       let best: Plant | null = null, far = Infinity;
       const nearest = (list: readonly Plant[]) => {
         for (const p of list) {
-          const k = `${p.x},${p.y}`, d = dist(p, this.pos) + (hidden.has(k) ? HIDDEN : 0);
+          const k = `${p.x},${p.y}`, // (a plant that also gives a thing there is enough of stands farther: nothing would ever clear that pile)
+          d = dist(p, this.pos) + (hidden.has(k) ? HIDDEN : 0) + (p.also && p.also !== item && this.enough(p.also) ? SURPLUS : 0);
           if (d < far && this.stands(p) && !bad.has(k)) [best, far] = [p, d];
         }
       };

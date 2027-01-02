@@ -9,6 +9,7 @@ import { bringsLine, groupPieces, studyText } from "../../../libs/web/gameUi/bui
 import { GrowDialog } from "../web/js/ui/quarter/growDialog.ts";
 import { BuildStrip } from "../web/js/ui/strips/buildStrip.ts";
 import { El, page } from "./stand_in_page.ts";
+import { kindAllowed } from "@iso-engine/game/rules/ageBands.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 const FAMILIES = { storage: "grow_store2", home: "grow_home2", workshop: "grow_craft2", works: "grow_craft4", research: "grow_research4", farm: "grow_farm2", camp: "grow_harvest1" };
@@ -36,8 +37,8 @@ function setup(build: string, blocked: string[] = []) {
 const title = (e: El) => (e as unknown as { title: string }).title;
 
 for (const [family, build] of Object.entries(FAMILIES)) {
-  // a monument is ordered in its own tab
-  const shutOf = (def: ReturnType<typeof defOf>) => groupPieces(def, []).shut.filter((k) => k.role !== "monument");
+  // a monument is ordered in its own tab; a block of another age is closed by its age, whatever is researched
+  const shutOf = (def: ReturnType<typeof defOf>) => groupPieces(def, []).shut.filter((k) => k.role !== "monument" && kindAllowed(rules, def, k));
 
   Deno.test(`${family}: a closed piece says its research and leads to it; one done closes it no more`, () => {
     const t = setup(build), shut = shutOf(t.def);

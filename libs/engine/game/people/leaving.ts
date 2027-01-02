@@ -6,6 +6,7 @@ import { centerOf } from "../roads/graph.ts";
 import { placedOf } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { addTo, amountOf, stockTotal } from "../goods/piles.ts";
+import { outCapOf } from "../goods/workshopStock.ts";
 import { settle } from "../carriers/promised.ts";
 import type { Ctx } from "../ctx.ts";
 import type { Citizen, Placed } from "../types.ts";
@@ -29,7 +30,7 @@ export function returnRoom(c: Ctx, p: Placed, item: string): number | null {
   const def = buildOf(c.rules, p.build), w = def?.workshop;
   if (!w) return null;
   const made = def.tableOf ? tableBuilds(c.rules, p).some((b) => b.workshop!.out.some((o) => o.id === item)) : w.out.some((o) => o.id === item);
-  return made ? Math.max(0, w.outCap - (def.tableOf ? amountOf(p.store, item) : stockTotal(p))) : null;
+  return made ? Math.max(0, outCapOf(c.s, c.rules, p, w) - (def.tableOf ? amountOf(p.store, item) : stockTotal(p))) : null;
 }
 
 /**

@@ -5,7 +5,9 @@ import type { Act } from "../act/option.ts";
 import { HABITS } from "../know/habits.ts";
 import type { Link } from "../know/outlook.ts";
 import { outs } from "../../rules/lookup.ts";
-import { relay } from "../lever/carriers.ts";
+import { ageWorkOf } from "../../rules/ageBands.ts";
+import { bandStuck } from "../know/bands.ts";
+import { bandCarriers, relay } from "../lever/carriers.ts";
 import { Means } from "../lever/means.ts";
 import { camped, nursery } from "../lever/nurseries.ts";
 import { trade } from "../lever/posts.ts";
@@ -21,8 +23,8 @@ import { THINGS } from "../know/daily.ts";
 /** Room for what the city keeps of each thing: some blocks hold only what they list. */
 export const room: Wisher = function* ({ k }) {
   const { p } = k, items = new Set([...k.bill.need.keys(), ...k.outlook?.keep.keys() ?? []]);
-  const full = [...items].filter((item) => itemAge(p.rules, item) <= k.age && k.roomShort(item) > 0);
-  for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, HABITS.wish.rooms)) yield { topic: "room", why: `room for ${item}`, worth: WORTH.room(k.roomShort(item) / k.keep(item)), act: () => store(k, item) };
+  const full = [...items].filter((item) => itemAge(p.rules, item) <= k.age && k.placesShort(item) && (k.roomShort(item) > 0 || bandStuck(k, item)));
+  for (const item of full.sort((a, b) => p.roomOf(a) - p.roomOf(b)).slice(0, HABITS.wish.rooms)) yield { topic: "room", why: `room for ${item}`, worth: WORTH.room(bandStuck(k, item) ? 1 : k.roomShort(item) / k.keep(item)), act: () => store(k, item) };
 };
 
 /** What comes too slowly for the age, the slowest first, with whatever can be done for it. */
@@ -49,6 +51,14 @@ export const late: Wisher = function* ({ k, needs }) {
 export const carriers: Wisher = function* ({ k, x, people }) {
   const { p } = k, shops = p.s.placed.filter((q) => (p.def(q.build).workshop || p.def(q.build).extractor) && !q.conf?.off && !p.land.isOutpost(q)).length;
   if (k.age < 2 || !shops) return;
+  // carrying by age: each sort of storage on its own
+  if (ageWorkOf(p.rules)) {
+    for (const b of bandCarriers(k)) {
+      x.carriers = b.lack;
+      yield { topic: "carriers", why: `carriers ${b.id}`, worth: b.none ? Math.max(WORTH.quest(x), WORTH.still()) : WORTH.carriers(x), act: b.act };
+    }
+    return;
+  }
   const porters = p.s.placed.reduce((n, q) => n + (p.def(q.build).role === "relay" && !p.def(q.build).carry && !p.land.isOutpost(q) ? placesOf(p.def(q.build), q) : 0), 0) + p.quarters.coming((kind) => kind.gives?.work && p.def(kind.gives.work.build).role === "relay" ? 1 : 0);
   // the places that stand want people first: one more would stay empty too
   const empty = p.role("relay").filter((q) => q.built && !p.def(q.build).carry && !p.land.isOutpost(q)).reduce((n, q) => n + Math.max(0, wantedOf(p.def(q.build), q) - k.crew(q)), 0);

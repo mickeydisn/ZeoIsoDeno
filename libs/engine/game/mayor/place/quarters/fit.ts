@@ -1,5 +1,6 @@
 /** May this quarter take this block: its trades, its ground, what it lies on. */
 import type { Act } from "../../act/option.ts";
+import { asksOf } from "../../../rules/ageBands.ts";
 import { harvestRuleFor } from "../../../rules/lookup.ts";
 import { centerOf } from "../../../roads/graph.ts";
 import type { Ctx } from "../../../ctx.ts";
@@ -40,13 +41,13 @@ export abstract class Fit {
   constructor(protected p: Hands) {}
 
   /** The trades and the branches of `kind` with all that it asks for, one block after the other, beside what stands (`held`). */
-  protected line(g: GrowsDef, kind: string, held: Set<string>, seen: string[] = []): { trades: Set<string>; branches: Set<string> } {
-    const k = kindOf(g, kind)!, trades = new Set<string>(), branches = new Set<string>();
+  protected line(def: BuildDef, kind: string, held: Set<string>, seen: string[] = []): { trades: Set<string>; branches: Set<string> } {
+    const g = def.grows!, k = kindOf(g, kind)!, trades = new Set<string>(), branches = new Set<string>();
     if (held.has(kind) || seen.includes(kind)) return { trades, branches };
     if (!k.role && k.gives?.work) trades.add(k.gives.work.build);
     if (k.branch) branches.add(k.branch);
     // of what it may stand beside, what asks for the least itself
-    const ways = k.asks?.some((a) => held.has(a)) ? [] : (k.asks ?? []).filter((a) => kindOf(g, a)).map((a) => this.line(g, a, held, [...seen, kind]));
+    const asked = asksOf(this.p.rules, def, k), ways = asked.some((a) => held.has(a)) ? [] : asked.filter((a) => kindOf(g, a)).map((a) => this.line(def, a, held, [...seen, kind]));
     const least = ways.sort((a, b) => a.trades.size - b.trades.size)[0];
     for (const x of least?.trades ?? []) trades.add(x);
     for (const x of least?.branches ?? []) branches.add(x);
@@ -57,7 +58,7 @@ export abstract class Fit {
   protected hosts(q: Placed, kind: string, plus?: string): boolean {
     const g = this.p.def(q.build).grows!, room = this.room(q).quarter, held = new Set(g.kinds.filter((k) => k.id === plus || this.count(q, k.id)).map((k) => k.id));
     if (held.has(kind) || !room?.trades) return true;
-    const { trades, branches } = this.line(g, kind, held);
+    const { trades, branches } = this.line(this.p.def(q.build), kind, held);
     for (const id of held) {
       const k = kindOf(g, id)!;
       if (!k.role && k.gives?.work) trades.add(k.gives.work.build);
