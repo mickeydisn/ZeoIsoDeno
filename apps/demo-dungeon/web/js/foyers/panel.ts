@@ -7,7 +7,9 @@ import { h } from "../../../../../libs/web/dom.ts";
 import type { Acts } from "../foundry/acts.ts";
 import { arrows, climbing } from "../foundry/arrows.ts";
 import type { Pick } from "../foundry/drive.ts";
+import { openSays } from "../foundry/chain.ts";
 import { makeGlyph } from "../foundry/glyphs.ts";
+import { setsOf } from "../foundry/orders.ts";
 import { saysOf, TRICKY } from "../foundry/picks.ts";
 import { gauge, report } from "../foundry/report.ts";
 import { rated } from "../foundry/ride.ts";
@@ -55,7 +57,8 @@ export class Panel {
 
   constructor(private game: Game, private again: () => void) {}
 
-  private goal(): number {
+  /** The order shown, by its place. */
+  goal(): number {
     const open = openGoal(this.game.stars());
     return this.chosen >= 0 ? this.chosen : open < 0 ? GOALS.length - 1 : open;
   }
@@ -90,21 +93,31 @@ export class Panel {
       path.style.setProperty("--line", hex(e.color));
       const aims = trip.acts.some((a) => a.errand === e && a.what === "load") ? e.to : e.from;
       return button([path, h("span", { class: "fnote" }, h("small", {}, `${e.what} : ${nameOf(t, e.from)} → ${nameOf(t, e.to)}${rule ? ` · ${rule}` : ""}`, ...(done || !train ? [] : [h("br", {}), why])), h("i", {}, done ? "✓" : bad ? "✗" : "›"))],
-        () => (hand.toward = aims, hand.open(hand.nearest(aims)), game.see(aims)), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
+        () => (hand.open(hand.nearest(aims)), game.see(aims)), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
     });
     const next = GOALS.find((g, k) => k > 0 && g.unlocks.length && open >= 0 && k > open);
     const head = [h("div", { class: "fpicks" }, ...picks), h("div", { class: "fprize" }, h("b", {}, GOALS[i].title), h("span", {}, starred(stars[i])))];
     const foot = train?.to
       ? [h("div", { class: "fbar2" }, sign("star", "Le tour", () => (this.looking = true, this.again()), "ok"), sign("hammer", "Modifier", () => hand.open()))]
-      : [button(train ? "Reprendre la voie ›" : "Créer la voie ›", () => hand.open(), "go")];
+      : [button(train ? "Continuer la voie ›" : "Créer la voie ›", () => hand.open(), "go")];
     return {
       head, foot,
       nodes: [h("div", { class: "fstars" }, ...this.needs(i, c)), h("p", {}, GOALS[i].teaches),
         ...(c.v.word === "arret" || c.v.word === "fort" ? [h("p", { class: "fwhy" }, c.v.says)] : []),
-        h("h4", { class: "fgoal" }, "Les livraisons"), ...rows, ...this.rides(i),
+        h("h4", { class: "fgoal" }, "Les livraisons"), ...rows, ...this.bits(), ...this.rides(i),
         ...(next ? [h("p", { class: "fnext" }, `🔒 ${next.unlocks.map((m) => MAKE_NAMES[m]).join(", ")} : sers la commande ${GOALS.indexOf(next)}`)] : []),
         h("p", { class: "fdecks" }, `Le quartier prend ${goods(wants.takes) || "rien"}${wants.gives.length ? ` et rend ${goods(wants.gives)}` : ""}. Science +${wants.science}.`)],
     };
+  }
+
+  /** The bits of line the train does not ride yet, and what may be set on the map to make more. */
+  private bits(): HTMLElement[] {
+    const { hand } = this.game, { bits } = hand;
+    return [...(bits.length ? [h("h4", { class: "fgoal" }, `Morceaux de voie · ${bits.length}`)] : []), ...bits.map((k) => {
+      const path = h("span", { class: "fpath" }, h("span", { class: "fway" }, h("span", { class: "fopen" }, "○"), k.to ? h("span", { class: "fbox" }, "🏁") : h("span", { class: "fopen" }, "…")));
+      path.style.setProperty("--line", hex(0xb9a6d9));
+      return button([path, h("span", { class: "fnote" }, h("small", {}, `${k.path.length} pièce${k.path.length > 1 ? "s" : ""} · ${openSays(k)}`), h("i", {}, "›"))], () => hand.enter(k), "fline todo");
+    }), h("h4", { class: "fgoal" }, "À poser sur la carte"), setsOf(hand, ["brake"], called, false)];
   }
 
   /** The attractions of the town, and whether the ride goes through them. */
@@ -114,7 +127,7 @@ export class Panel {
     return [h("h4", { class: "fgoal" }, most ? `Les attractions : ${most} à traverser` : "Les attractions : +0,5 de frisson"), ...all.map((s) => {
       const path = h("span", { class: `fpath${on.has(s.id) ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(s.color) } }, "🎢"), h("span", { class: "fway" }, h("span", { class: "fbox" }, s.sign), h("span", { class: "fbox" }, "🏁")));
       path.style.setProperty("--line", hex(s.color));
-      return button([path, h("span", { class: "fnote" }, h("small", {}, s.name), h("i", {}, on.has(s.id) ? "✓" : "›"))], () => (hand.toward = s, hand.open(hand.nearest(s)), this.game.look(frontOf(plant, s))), `fline ${on.has(s.id) ? "ok" : "todo"}`);
+      return button([path, h("span", { class: "fnote" }, h("small", {}, s.name), h("i", {}, on.has(s.id) ? "✓" : "›"))], () => (hand.open(hand.nearest(s)), this.game.look(frontOf(plant, s))), `fline ${on.has(s.id) ? "ok" : "todo"}`);
     })];
   }
 

@@ -4,22 +4,23 @@
  * in for ever by the gate and ride to the turrets, that shoot as long as their own comes; walls bar the way as long as their stones do (walls.ts). One takes
  * the waves one by one; each that is held brings new things. Tiles of the world, seconds. Pure.
  */
-import { LINE_HEX, type Link, type LinkState } from "../foundry/chain.ts";
-import { back, clash, dirOf, farOf, groundOf, stepOf, turned } from "../foundry/ground.ts";
+import { type End, LINE_HEX, type Link, type LinkState, openSays } from "../foundry/chain.ts";
+import { back, clash, farOf, groundOf, stepOf, turned } from "../foundry/ground.ts";
 import { cash } from "../foundry/money.ts";
 import { addMachine } from "../foundry/place.ts";
 import { rated } from "../foundry/ride.ts";
 import { step as roll } from "../foundry/run.ts";
 import { load, save } from "../foundry/save.ts";
 import { trackState } from "../foundry/status.ts";
-import { CLEAR, type Dir, type Make, type Parcel, type Piece, type Plant, type Track } from "../foundry/types.ts";
+import { dirAt, settleAll, takeOut } from "../foundry/track.ts";
+import { CLEAR, type Dir, isLoose, type Make, type Parcel, type Piece, type Plant, type Track } from "../foundry/types.ts";
 import type { Stars } from "../linked/core.ts";
 import { type Feed, feedOf, type Field, ORE, parcelOf, type Patch, square } from "./field.ts";
 import { BARRED, BUILT, FAR, flow, NEAR, stepTo, trace } from "./paths.ts";
 import { ARM, AXES, type Axis, BLOW, FIRST_ARM, LONG, MID, needOf, OUTWARD, planOf, STOP, WALL } from "./walls.ts";
 
 export type WeaponId = "arrow" | "hammer" | "fire" | "lance" | "chain";
-/** The machines of the belts: one ends the belt it is laid in, and others begin at its ways out; of `join`, one comes in by the side. */
+/** The machines of the belts, set down as the turrets are: one belt ends on them, others begin at their ways out; of `join`, one comes in by the side. */
 export type BoxId = "split" | "trio" | "sort" | "join";
 export type Kind = WeaponId | "wall" | "mine" | BoxId;
 export interface Weapon {
@@ -57,8 +58,19 @@ export const BOXES: Record<BoxId, { name: string; says: string; color: string; c
   split: { name: "Partage", says: "2 sorties, chacune son tour", color: "#43c7ff", cost: 15, wave: 0, outs: 2 },
   trio: { name: "Grand partage", says: "3 sorties, chacune son tour", color: "#6ee08a", cost: 30, wave: 2, outs: 3 },
   sort: { name: "Tri", says: "2 sorties, une par ressource", color: "#ff7ab6", cost: 25, wave: 1, outs: 2 },
-  join: { name: "Réunion", says: "Le minerai de 2 voies part sur une seule", color: "#ffc94a", cost: 15, wave: 0, outs: 2 },
+  join: { name: "Réunion", says: "2 voies arrivent, une seule repart", color: "#ffc94a", cost: 15, wave: 0, outs: 2 },
 };
+/** The sides of a machine by their number, from the way it looks: ahead, right, left. */
+export const TURNS = [0, 1, -1] as const;
+/** The sides of a machine that may be open, in the order of TURNS: one ahead and one beside, or both beside. */
+export const SHAPES: Partial<Record<BoxId, readonly (readonly boolean[])[]>> = {
+  split: [[true, true, false], [true, false, true], [false, true, true]],
+  sort: [[true, true, false], [true, false, true], [false, true, true]],
+  // (of a join, the side ahead is its way out; with both others open, nothing comes from behind)
+  join: [[true, true, false], [true, false, true], [true, true, true]],
+};
+/** Whether a machine has its way in behind. */
+export const behind = (kind: Kind, open: readonly boolean[]): boolean => !(kind === "join" && open[1] && open[2]);
 export const BOX_IDS = Object.keys(BOXES) as BoxId[];
 /** What digs: it stands on a patch, and sends a parcel of its ore every so many seconds. The monsters go for it; down, it is built again at half its cost. */
 export const MINE = { name: "Mine", says: "Se pose sur un gisement. Mène son minerai à la Sortie, et protège-la : c’est elle que visent les monstres", color: "#ffc94a", cost: 40, again: 20, wave: 0, life: 700, every: 4 } as const;
@@ -128,8 +140,6 @@ export interface Box {
 /** What is seen for a moment: a shot from a to b, a blast. */
 export type Spark = { kind: "shot"; ax: number; ay: number; bx: number; by: number; color: string; left: number } | { kind: "blast"; x: number; y: number; r: number; left: number };
 export type Event = "wave" | "held" | "kill" | "hurt" | "blast" | "shot" | "won" | "lost" | "place" | "dry" | "bump" | "fall" | "ruin";
-/** Where a machine would stand in a belt: its tile, its way, its ways out, and the one the rest of the belt leaves by. */
-export interface CutAt { cell: number; toward: Dir; open: boolean[]; rest: number }
 /** A game put away. */
 export interface Kept { v: 7; plant: { earned: number }; held: number; fallen: number; /** Kind, tile, side, good picked, taken away, what it holds, its ways out, the way of a wall, its tiles, its arm. */ boxes: [Kind, number, Dir, 0 | 1, 0 | 1, number, boolean[], Axis, number[], number][] }
 
@@ -178,12 +188,13 @@ export class Siege {
     this.p.orders = this.waves.map((_, i) => ({ n: i + 1, title: `Vague ${i + 1}`, teaches: "", shop: field.gate, ports, goal: -1, wanted: 1e9, got: 0, pep: 0, star: 1e9, state: i ? "shut" : "open", wild: false }));
     this.opens();
   }
-  /** What the waves held opened. */
-  private opens(): void {
+  /** What the waves held opened; the lines that wait beside a way in or out are joined to it. */
+  opens(): void {
     this.p.orders.forEach((o, i) => o.state = i < this.held ? "done" : i === this.held ? "open" : "shut");
     this.p.locks = Object.fromEntries(Object.entries(LOCKS).filter(([, n]) => n > this.ever + 1));
     const ports = this.p.orders[0].ports;
-    ports.splice(0, Infinity, ...this.doors, ...(this.level >= WALL.wave ? [this.field.stones] : []), this.field.ship, ...this.boxes.filter((b) => !b.gone).flatMap((b) => [b.ports[0], ...b.ports.slice(1).filter((_, i) => b.open[i])]));
+    ports.splice(0, Infinity, ...this.doors, ...(this.level >= WALL.wave ? [this.field.stones] : []), this.field.ship, ...this.boxes.filter((b) => !b.gone).flatMap((b) => this.portsOn(b)));
+    settleAll(this.p);
     // (what leaves by each way out of a sorter is seen on it)
     for (const b of this.boxes) if (b.kind === "sort" && !b.gone) this.outs(b).forEach((k, i) => { const g = i ? 1 - b.picks : b.picks; this.p.ports[k].gives = parcelOf(this.field.goods[g].good, g); });
     // (and a machine on the stones gives stones, one on the ore gives ore)
@@ -193,15 +204,22 @@ export class Siege {
   /** Each line has the style of what it carries: a monorail for the arms, wood for the ore, plain track for the stones of the walls. */
   dress(): void {
     for (const t of this.p.tracks) {
-      const good = "port" in t.from ? this.passes(t.from.port) : [], style = good.some((g) => g >= ORE) ? "wood" : good.includes(2) ? undefined : "mono";
+      const good = "port" in t.from ? this.passes(t.from.port) : [];
+      // (nothing comes yet: it stays as it is)
+      if (!good.length) continue;
+      const style = good.some((g) => g >= ORE) ? "wood" : good.includes(2) ? undefined : "mono";
       const { style: _was, ...look } = t.look ?? {};
       t.look = style ? { ...look, style } : Object.keys(look).length ? look : undefined;
     }
   }
+  /** The ways in and out of a thing that are open. */
+  portsOn(box: Box): number[] { return box.ports.filter((_, n) => n ? box.open[n - 1] : behind(box.kind, box.open)); }
+  /** Its first way in; of a mine, its way out. */
+  doorOf(box: Box): number { return this.ins(box)[0] ?? box.ports[0]; }
   /** The ways out a machine has, in the order ahead, right, left. */
   outs(box: Box): number[] { return box.kind === "mine" ? [box.ports[0]] : box.ports.slice(1).filter((_, i) => box.open[i] && !(box.kind === "join" && i)); }
   /** Its ways in. */
-  ins(box: Box): number[] { return box.kind === "mine" ? [] : [box.ports[0], ...(box.kind === "join" ? box.ports.slice(2).filter((_, i) => box.open[i + 1]) : [])]; }
+  ins(box: Box): number[] { return box.kind === "mine" ? [] : this.portsOn(box).filter((k) => !this.p.ports[k].out); }
   private get doors(): number[] { return this.held >= 3 ? this.field.doors : this.field.doors.slice(0, 1); }
   middle(cell: number): { x: number; y: number } {
     const { x, y, w } = this.p.grid;
@@ -241,18 +259,15 @@ export class Siege {
   oreOf(b: Box): Feed { return ORE + (this.field.patches.find((o) => o.core[0] === b.cell)?.ore ?? 0) as Feed; }
   /** Mines that stand and whose ore gets out. */
   get shipping(): number { return this.standingMines.filter((b) => this.leads(b.ports[0])).length; }
-  /** Whether what leaves here gets to the way out, from belt to belt. */
-  private leads(k: number): boolean {
-    for (const seen = new Set<number>(); !seen.has(k);) {
-      seen.add(k);
-      const t = this.outOf(k), to = t?.to && "port" in t.to ? t.to.port : -1;
-      if (!t || to < 0 || rated(this.p, t).stops) return false;
-      if (to === this.field.ship) return true;
-      const box = this.boxes.find((b) => !b.gone && b.kind === "join" && this.ins(b).includes(to));
-      if (!box) return false;
-      k = box.ports[1];
-    }
-    return false;
+  /** Whether ore that leaves here gets to the way out, from belt to belt. */
+  private leads(k: number, seen = new Set<number>()): boolean {
+    if (seen.has(k)) return false;
+    seen.add(k);
+    const t = this.outOf(k), to = t?.to && "port" in t.to ? t.to.port : -1;
+    if (!t || to < 0 || rated(this.p, t).stops) return false;
+    if (to === this.field.ship) return true;
+    const box = this.boxes.find((b) => !b.gone && isBox(b.kind) && this.ins(b).includes(to));
+    return !!box && this.outs(box).some((o) => this.passes(o).some((g) => g >= ORE) && this.leads(o, seen));
   }
   /** Parcels of ore that go out in a minute, by what the last half did. */
   get rate(): number { return this.out.length * 2; }
@@ -401,35 +416,98 @@ export class Siege {
     return ground >= 0 && !p.house.has(c) && !p.grid.solid[c] && !p.portAt.has(c) && Math.abs(ground - p.grid.level[cell]) <= 1 && !clash(p, c, ground, ground + CLEAR - 1)
       && [0, 1, 2, 3].some((e) => { const n = stepOf(p.grid, c, e as Dir); return n >= 0 && n !== cell && p.grid.level[n] >= 0 && !p.house.has(n) && Math.abs(p.grid.level[n] - ground) <= 1; });
   }
-  /** The ways a turret could be turned on a tile, the one that looks at the gate first; of a wall, its line comes from beside it if it can. */
-  turns(cell: number, axis?: Axis): Dir[] {
-    const { p } = this, from = p.ports[axis === undefined ? this.field.doors[0] : this.field.stones].cell, far = (d: Dir) => farOf(p.grid, stepOf(p.grid, cell, back(d)), from) + (d % 2 === axis ? 1000 : 0);
-    return ([0, 1, 2, 3] as Dir[]).filter((d) => this.side(cell, back(d))).sort((a, b) => far(a) - far(b) || a - b);
+  /** The open end of a line, or the beginning of a loose one, that waits on a tile for something to be set beside it. */
+  private waits(cell: number, end: "in" | "out"): boolean {
+    const { p } = this, plain = (q: Piece) => q.cell === cell && q.make === "belt" && q.fixed === undefined && q.h === groundOf(p, cell);
+    return cell >= 0 && p.tracks.some((t) => end === "in" ? !t.to && (t.path.length > 1 || isLoose(t)) && plain(t.path.at(-1)!) : isLoose(t) && plain(t.path[0]));
+  }
+  /** Whether a way in, or out, may be on this side of a tile: free, or a line waits there. */
+  private sided(cell: number, d: Dir, end: "in" | "out"): boolean {
+    const c = stepOf(this.p.grid, cell, d);
+    return this.side(cell, d) || (c >= 0 && !this.p.portAt.has(c) && this.waits(c, end));
+  }
+  /** Whether a machine turned this way has room on all the sides it opens; `has`: those it has already. */
+  private fits(kind: BoxId, cell: number, toward: Dir, open: readonly boolean[], has?: readonly boolean[]): boolean {
+    return (!behind(kind, open) || (!!has && behind(kind, has)) || this.sided(cell, back(toward), "in")) && TURNS.every((t, i) => !open[i] || has?.[i] || this.sided(cell, turned(toward, t), kind === "join" && i ? "in" : "out"));
+  }
+  /** The sides a machine turned this way would open, those where a line waits first; undefined: too few are free. */
+  private opening(kind: BoxId, cell: number, toward: Dir): boolean[] | undefined {
+    const { p } = this, join = kind === "join", many = BOXES[kind].outs, lined = (d: Dir) => this.waits(stepOf(p.grid, cell, d), "in");
+    // (two lines that come from both sides, and none from behind)
+    if (join && !lined(back(toward)) && lined(turned(toward, 1)) && lined(turned(toward, -1)) && this.fits(kind, cell, toward, [true, true, true])) return [true, true, true];
+    const n = [0, 1, 2].filter((i) => this.sided(cell, turned(toward, TURNS[i]), join && i ? "in" : "out"))
+      .map((i) => ({ i, w: join && !i ? 2 : Number(this.waits(stepOf(p.grid, cell, turned(toward, TURNS[i])), join && i ? "in" : "out")) })).sort((a, b) => b.w - a.w || a.i - b.i).slice(0, many).map((o) => o.i);
+    return n.length < many || (join && !n.includes(0)) ? undefined : [0, 1, 2].map((i) => n.includes(i));
+  }
+  /** The ways a thing could be turned on a tile: first where lines wait for it, then as it looks at the gate; of a wall, its line comes from beside it if it can. */
+  turns(cell: number, kind: Kind, axis?: Axis): Dir[] {
+    const { p, field } = this, box = isBox(kind) ? kind : undefined, from = p.ports[kind === "wall" ? field.stones : field.doors[0]].cell, far = (d: Dir) => farOf(p.grid, stepOf(p.grid, cell, back(d)), from) + (kind === "wall" && d % 2 === axis ? 1000 : 0);
+    const n = (d: Dir) => 4 * Number(this.waits(stepOf(p.grid, cell, back(d)), "in")) + (box ? TURNS.filter((t, i) => this.waits(stepOf(p.grid, cell, turned(d, t)), box === "join" && i ? "in" : "out")).length : 0);
+    return ([0, 1, 2, 3] as Dir[]).filter((d) => this.sided(cell, back(d), "in") && (!box || this.opening(box, cell, d))).map((d) => ({ d, n: n(d), far: far(d) })).sort((a, b) => b.n - a.n || a.far - b.far || a.d - b.d).map((o) => o.d);
   }
   private short(kind: Kind): string {
     return (this.boxes.filter((b) => !b.gone).length >= MOST.boxes ? "Plus de place dans la ville" : "") || (this.gold < thing(kind).cost ? `Il te manque ${thing(kind).cost - this.gold} pièces d’or` : "");
   }
-  /** Why a turret may not be set here; "": it may. */
-  why(kind: WeaponId, cell: number): string {
-    return this.free(cell) || (this.turns(cell).length ? "" : "Aucune voie ne pourrait y arriver") || this.short(kind);
+  /** Why a thing may not be set here; "": it may. `toward`: turned that way. */
+  why(kind: Exclude<Kind, "mine">, cell: number, axis: Axis = 0, toward?: Dir): string {
+    const of = thing(kind);
+    if (of.wave > this.level) return `Gagne d’abord la vague ${of.wave}`;
+    const no = this.free(cell, kind === "wall");
+    if (no) return no;
+    const ways = this.turns(cell, kind, axis);
+    return (!ways.length || (toward !== undefined && !ways.includes(toward)) ? isBox(kind) ? `Il lui faut ${BOXES[kind].outs + 1} côtés libres` : "Aucune voie ne pourrait y arriver" : "") || this.short(kind);
   }
-  /** The same of a wall. */
-  whyWall(cell: number, axis: Axis): string {
-    return this.free(cell, true) || (this.turns(cell, axis).length ? "" : "Aucune voie ne pourrait y arriver") || this.short("wall");
-  }
-  placeWall(cell: number, axis: Axis): string {
-    const why = this.whyWall(cell, axis);
+  /** "": it stands. A machine set on a plain piece of a line takes its place: what came goes into it, what followed leaves it. */
+  place(kind: Exclude<Kind, "mine">, cell: number, axis: Axis = 0, toward?: Dir): string {
+    const { p } = this, on = isBox(kind) ? this.pieceAt(cell) : undefined;
+    if (on) {
+      const had = { all: [...p.tracks], next: p.nextId, each: p.tracks.map((t) => ({ t, was: { ...t, path: [...t.path] } })) }, d = dirAt(p, on.t, on.k);
+      takeOut(p, on.t, on.k);
+      const why = this.why(kind, cell, 0, d) || (this.place(kind, cell, 0, d), on.t.to ? "" : "Pas la place ici");
+      if (!why) return "";
+      // (all as it was)
+      if (this.boxAt(cell)) this.remove(this.boxAt(cell)!);
+      for (const { t, was } of had.each) { for (const k of Object.keys(t) as (keyof Track)[]) if (!(k in was)) delete t[k]; Object.assign(t, was); }
+      return p.tracks = had.all, p.nextId = had.next, why;
+    }
+    const why = this.why(kind, cell, axis, toward);
     if (why) return why;
-    this.p.earned -= WALL.cost, this.stand("wall", cell, this.turns(cell, axis)[0], 0, [], axis), this.opens(), this.events.push("place");
+    const d = toward ?? this.turns(cell, kind, axis)[0];
+    p.earned -= thing(kind).cost;
+    const box = this.stand(kind, cell, d, 0, isBox(kind) ? this.opening(kind, cell, d)! : [], axis);
+    this.opens(), this.events.push("place");
+    // (a sorter gives each line that was there what it goes to)
+    if (kind === "sort") {
+      const [a, b] = this.outs(box).map((k) => this.needs(k)), g = a === 0 || a === 1 ? a : b === 0 || b === 1 ? 1 - b : 0;
+      if (g !== box.picks) box.picks = g as 0 | 1, this.opens();
+    }
     return "";
   }
-  /** "": it stands. */
-  place(kind: WeaponId, cell: number, turn = 0): string {
-    const why = this.why(kind, cell);
-    if (why) return why;
-    const ways = this.turns(cell);
-    this.p.earned -= thing(kind).cost, this.stand(kind, cell, ways[turn % ways.length], 0, []), this.opens(), this.events.push("place");
-    return "";
+  /** The plain piece of a line on the ground of a tile, one a machine may take the place of. */
+  pieceAt(cell: number): { t: Track; k: number } | undefined {
+    const { p } = this, plain = (q?: Piece) => !q || (q.make === "belt" && q.fixed === undefined && q.h === groundOf(p, q.cell));
+    for (const t of p.tracks) {
+      const k = t.path.findIndex((q) => q.cell === cell && plain(q));
+      if (k > 0 && (k > 1 || isLoose(t)) && plain(t.path[k - 1]) && plain(t.path[k + 1]) && !(t.to && k >= t.path.length - 2)) return { t, k };
+    }
+  }
+  /** Where a thing would go at piece `at` of a line, led on the way `d`: its tile, turned so that the line comes into it; or why not. */
+  atEnd(kind: Exclude<Kind, "mine">, t: Track, at: number, d: Dir): { cell: number; axis: Axis } | string {
+    const { p } = this, q = t.path[at], cell = stepOf(p.grid, q.cell, d), axis = (1 - d % 2) as Axis;
+    if (at < t.path.length - 1) {
+      const on = isBox(kind) && t.path[at + 1].cell === cell ? this.pieceAt(cell) : undefined;
+      return !on || on.t !== t ? "Va au bout de la voie, ou sur un bout droit au sol" : thing(kind).wave > this.level ? `Gagne d’abord la vague ${thing(kind).wave}` : this.short(kind) || { cell, axis };
+    }
+    if (t.to) return "Cette voie est finie";
+    if (at < 1 && !isLoose(t)) return "Avance d’abord d’une case";
+    if (q.make !== "belt" || q.fixed !== undefined || q.h !== groundOf(p, q.cell)) return "Finis par un rail simple, au sol";
+    return this.why(kind, cell, axis, d) || { cell, axis };
+  }
+  /** It is set there, and the line is its way in. */
+  ends(kind: Exclude<Kind, "mine">, t: Track, at: number, d: Dir): Box | string {
+    const got = this.atEnd(kind, t, at, d);
+    if (typeof got === "string") return got;
+    return this.place(kind, got.cell, got.axis, at < t.path.length - 1 ? undefined : d) || this.boxes.at(-1)!;
   }
   private stand(kind: Kind, cell: number, toward: Dir, picks: 0 | 1, open: readonly boolean[], axis: Axis = 0): Box {
     const { p } = this, mine = kind === "mine", m = addMachine(p, "box", "box", mine ? square(p.grid.w, cell) : [cell], (p.grid.level[cell] + 4) * 0.32), { goods } = this.field, gun = !isBox(kind);
@@ -445,20 +523,26 @@ export class Siege {
     const box: Box = { kind, m, cell, toward, ports: [], open: gun ? [] : [0, 1, 2].map((i) => !!open[i]), ...this.middle(cell), picks, last: 0, ammo: 0, cool: 0, aim: 0, shot: 9, wrong: 9, axis, arm: FIRST_ARM, parts: kind === "wall" ? Array(LONG).fill(0) : mine ? [MINE.life] : [], took: [], next: 1 };
     const ore = this.oreOf(box);
     box.ports = mine ? [port(toward, true, true, this.rim(cell, toward, picks), goods[ore].good, ore)]
-      : [port(back(toward), false, true), ...(gun ? [] : [0, 1, -1].map((turn, i) => port(turned(toward, turn), kind !== "join" || !i, !!open[i])))];
+      : [port(back(toward), false, behind(kind, open)), ...(gun ? [] : TURNS.map((turn, i) => port(turned(toward, turn), kind !== "join" || !i, !!open[i])))];
     return this.boxes.push(box), box;
   }
+  /** It goes; its lines stay, open. */
   private clears(box: Box): void {
-    const { p } = this, mine = (e: Track["from"] | Track["to"]) => !!e && "port" in e && box.ports.includes(e.port);
-    p.tracks = p.tracks.filter((t) => !mine(t.from));
-    for (const t of p.tracks) if (mine(t.to)) t.to = undefined, t.riders = [], t.stuck = "";
-    for (const k of box.ports) if (p.ports[k].order < 0) p.portAt.delete(p.ports[k].cell), p.ports[k].order = 0;
+    const { p } = this;
+    this.shuts(box.ports);
     for (const c of p.machines[box.m].cells) p.house.delete(c);
     p.machines[box.m].target = "gone", box.gone = true;
   }
-  /** A turret turned to its next way, if no belt comes to it yet. */
+  /** These ways in and out are shut; their lines stay, open. */
+  private shuts(ports: readonly number[]): void {
+    const { p } = this, mine = (e: Track["from"] | Track["to"]) => !!e && "port" in e && ports.includes(e.port);
+    p.tracks = p.tracks.filter((t) => !mine(t.from) || t.path.length > 1);
+    for (const t of p.tracks) if (mine(t.from)) t.first = dirAt(p, t, 0), t.from = { port: -1 }, t.riders = [], t.stuck = "";
+    for (const t of p.tracks) if (mine(t.to)) t.to = undefined, t.riders = [], t.stuck = "";
+    for (const k of ports) if (p.ports[k].order < 0) p.portAt.delete(p.ports[k].cell), p.ports[k].order = 0;
+  }
+  /** Turned to its next way; its lines stay where they are, and are joined again where they meet it. */
   rotate(box: Box): string {
-    if (this.lineOf(box)) return "Enlève d’abord sa voie";
     if (box.kind === "mine") {
       const { cell, parts } = box;
       this.clears(box);
@@ -467,23 +551,21 @@ export class Siege {
       return ways.length > 1 ? "" : "Il n’y a qu’une sortie possible ici";
     }
     this.clears(box);
-    const ways = this.turns(box.cell), i = ways.indexOf(box.toward), next = this.stand(box.kind, box.cell, ways[(i + 1) % ways.length], box.picks, []);
+    if (isBox(box.kind)) {
+      // (the next side where it has room as it is; else, where it has room with other sides open)
+      const { kind, cell } = box, round = [1, 2, 3].map((n) => turned(box.toward, n)), same = round.find((d) => this.fits(kind, cell, d, box.open)), other = round.find((d) => this.sided(cell, back(d), "in") && this.opening(kind, cell, d)), d = same ?? other;
+      this.stand(kind, cell, d ?? box.toward, box.picks, same !== undefined || d === undefined ? box.open : this.opening(kind, cell, d)!), this.opens();
+      return d === undefined ? "Il n’y a qu’un sens possible ici" : "";
+    }
+    const ways = this.turns(box.cell, box.kind), i = ways.indexOf(box.toward), d = ways[(i + 1) % ways.length] ?? box.toward;
+    const next = this.stand(box.kind, box.cell, d, box.picks, []);
     next.ammo = box.ammo, this.opens();
     return ways.length > 1 ? "" : "Il n’y a qu’un sens possible ici";
   }
-  /** Taken away and paid back whole; "": done. The belt that came to a turret is open again; a machine gives its belt back, whole. */
+  /** Taken away and paid back whole; "": done. Its lines stay. */
   remove(box: Box): string {
-    const { p } = this, on = this.into(box.ports[0]), lines = this.outs(box).flatMap((k) => this.outOf(k) ?? []).filter((t) => t.to || t.path.length > 1);
-    if (this.ins(box).slice(1).some((k) => this.into(k)) && (on || lines.length)) return "Enlève d’abord la voie qui arrive de côté";
-    if (box.kind === "mine") return this.p.earned += box.parts[0] > 0 ? MINE.cost : MINE.cost - MINE.again, this.clears(box), this.opens(), this.events.push("place"), "";
-    if (lines.length > 1) return "Garde une seule des voies qui en sortent, puis enlève-le";
-    this.p.earned += thing(box.kind).cost, this.clears(box);
-    const [off] = lines;
-    if (on && off) {
-      delete on.path[on.path.length - 1].face;
-      on.path.push({ cell: box.cell, h: groundOf(p, box.cell), make: "belt" }, ...off.path), on.to = off.to;
-    }
-    return this.opens(), this.events.push("place"), "";
+    this.p.earned += box.kind === "mine" && box.parts[0] <= 0 ? MINE.cost - MINE.again : thing(box.kind).cost;
+    return this.clears(box), this.opens(), this.events.push("place"), "";
   }
   /** Of a sorter: its two ways out change places. */
   swap(box: Box): string {
@@ -493,109 +575,38 @@ export class Siege {
   get spent(): number { return this.boxes.reduce((n, b) => n + (b.gone ? 0 : thing(b.kind).cost), 0); }
 
   // ---- the machines of the belts
-  /** What a machine laid after piece `at` of a belt, on the way `d`, would be; or why not. `near`: what waits for its line, a way out looks there. */
-  cutAt(kind: BoxId, t: Track, at: number, d: Dir, near?: number): CutAt | string {
-    const { p } = this, of = BOXES[kind], [q, next, after] = t.path.slice(at, at + 3), plain = (x: Piece) => x.make === "belt" && x.fixed === undefined && x.h === groundOf(p, x.cell);
-    const good = "port" in t.from ? this.passes(t.from.port) : [], ore = good.some((g) => g >= ORE);
-    if (ore !== (kind === "join")) return ore ? "Ici passe du minerai : prends une Réunion" : "Elle réunit le minerai des mines : va sur une de leurs voies";
-    if (kind === "sort" && good.includes(2)) return "Ici, il ne passe que des pierres : prends un Partage";
-    if (of.wave > this.level) return `Gagne d’abord la vague ${of.wave}`;
-    if (!next && t.to) return "La voie est finie ici : recule pour la couper";
-    if (at < 1) return "Avance d’abord d’une case";
-    if (!plain(q)) return "Il se pose au sol, après des rails simples";
-    const cell = stepOf(p.grid, q.cell, d), had = p.tracks;
-    if (next) {
-      if (next.cell !== cell) return "Ici, il coupe la voie droit devant";
-      if (t.path.length < at + 4) return "Trop près du bout : recule";
-      if (!plain(next) || !plain(after) || next.arc) return "Il se pose au sol, sur des rails simples";
-    }
-    // (the piece it takes the place of, and those at its ways in and out, are not in the way)
-    p.tracks = had.flatMap((o) => o !== t ? [o] : [{ ...t, path: t.path.slice(0, at) }, ...(next ? [{ ...t, path: t.path.slice(at + 3) }] : [])]);
-    try {
-      const no = this.free(cell);
-      if (no) return no;
-      const ways = [d, turned(d, 1), turned(d, -1)], free = ways.map((e) => this.side(cell, e)), rest = next ? ways.indexOf(dirOf(p.grid, cell, after.cell)) : -1;
-      if (!this.side(cell, back(d)) || (rest >= 0 && !free[rest])) return "Pas la place ici";
-      if (ore && (rest > 0 || !free[0])) return "Elle se pose là où la voie va tout droit";
-      const far = (i: number) => near === undefined ? i : farOf(p.grid, stepOf(p.grid, cell, ways[i]), near);
-      const list = [0, 1, 2].filter((i) => free[i]).sort((a, b) => Number(b === rest) - Number(a === rest) || (ore ? Number(!b) - Number(!a) : 0) || (rest < 0 ? Number(!b) - Number(!a) : 0) || far(a) - far(b)).slice(0, of.outs);
-      if (list.length < of.outs) return ore ? "Il faut un côté libre pour l’autre voie" : `Il faut ${of.outs} sorties libres autour`;
-      return this.short(kind) || { cell, toward: d, open: [0, 1, 2].map((i) => list.includes(i)), rest };
-    } finally {
-      p.tracks = had;
-    }
+  /** Whether a machine has room to open these sides in place of its own. */
+  mayShape(box: Box, open: readonly boolean[]): boolean { return isBox(box.kind) && this.fits(box.kind, box.cell, box.toward, open, box.open); }
+  /** A machine opens these sides in place of its own; the lines of those it shuts stay, open. "": done. */
+  shape(box: Box, open: readonly boolean[]): string {
+    if (!this.mayShape(box, open)) return "Pas la place de ce côté";
+    const { p } = this, had = this.portsOn(box), outs = this.outs(box), goes = (k: number) => outs.indexOf(k) ? 1 - box.picks : box.picks;
+    box.open = [...open];
+    const now = this.portsOn(box);
+    this.shuts(had.filter((k) => !now.includes(k)));
+    for (const k of now) p.ports[k].order = -1, p.portAt.set(p.ports[k].cell, k);
+    // (the side a sorter keeps still gives the same)
+    const kept = this.outs(box).findIndex((k) => outs.includes(k));
+    if (box.kind === "sort" && kept >= 0) { const g = goes(this.outs(box)[kept]); box.picks = (kept ? 1 - g : g) as 0 | 1; }
+    return this.opens(), this.events.push("place"), "";
   }
-  /** The machine laid: the belt ends on it, and what followed leaves it by a way out. */
-  cut(kind: BoxId, t: Track, at: number, d: Dir, near?: number): Box | string {
-    const got = this.cutAt(kind, t, at, d, near);
-    if (typeof got === "string") return got;
-    const { p } = this, path = t.path.slice(at + 2), { to, riders } = t;
-    p.earned -= BOXES[kind].cost;
-    t.path.length = at + 1, t.path[at].face = d, t.riders = riders.filter((r) => r.at < at), t.stuck = "";
-    const box = this.stand(kind, got.cell, d, 0, got.open);
-    t.to = { port: box.ports[0] };
-    if (path.length) {
-      const from = box.ports[got.rest + 1], eater = this.turrets.find((b) => to && "port" in to && b.ports[0] === to.port), eats = eater ? WEAPONS[eater.kind].eats : 0;
-      p.tracks.push({ id: p.nextId++, from: { port: from }, to, path, look: t.look, riders: riders.filter((r) => r.at >= at + 2).map((r) => ({ ...r, at: r.at - at - 2, on: undefined, trick: undefined })), stuck: "", stuckAt: 0 });
-      // (the line that was there keeps its resource)
-      if (kind === "join") box.picks = 0;
-      else if (this.outs(box)[0] !== from) box.picks = eats ? 0 : 1;
-      else box.picks = eats;
-    }
-    return this.opens(), this.events.push("place"), box;
-  }
-  /** Another side for a way out of a machine: this one opens, one with no belt shuts. */
-  turnOut(box: Box, i: number): string {
-    const { p } = this, outs = isBox(box.kind) ? BOXES[box.kind].outs : 0, idle = [0, 1, 2].find((n) => box.open[n] && !(box.kind === "join" && !n) && !this.outOf(box.ports[n + 1]) && !this.into(box.ports[n + 1])), full = box.open.filter(Boolean).length >= outs;
-    if (box.open[i] || !outs) return "";
-    if (!this.side(box.cell, turned(box.toward, [0, 1, -1][i]))) return "Pas la place de ce côté";
-    if (full && idle === undefined) return "Tous ses côtés ont leur voie : enlèves-en une";
-    const set = (n: number, on: boolean) => {
-      const k = box.ports[n + 1];
-      box.open[n] = on, p.ports[k].order = on ? -1 : 0, on ? p.portAt.set(p.ports[k].cell, k) : p.portAt.delete(p.ports[k].cell);
-    };
-    if (full) set(idle!, false);
-    return set(i, true), this.opens(), "";
-  }
-  /** A machine is part of its belts: with none left, it goes, paid back. `but`: a way in whose belt is being built again. True: one went. */
-  tidy(but?: number): boolean {
-    const idle = this.boxes.filter((b) => !b.gone && isBox(b.kind) && b.ports[0] !== but && !this.ins(b).some((k) => this.into(k)) && !this.outs(b).some((k) => this.outOf(k)));
-    for (const b of idle) this.remove(b);
-    return idle.length > 0;
-  }
-  /** The best place in the belts for a machine that would feed a turret left without a way out. */
-  offer(box: Box): { kind: BoxId; track: Track; at: number } | undefined {
-    const { p } = this, door = p.ports[box.ports[0]].cell, eats = eatsOf(box.kind) ?? 0, mine = box.kind === "mine";
-    let best: { kind: BoxId; track: Track; at: number } | undefined, least = Infinity;
-    for (const track of p.tracks) {
-      if (!track.to || !("port" in track.from) || !("port" in track.to)) continue;
-      const good = this.passes(track.from.port), { port } = track.to, end = this.turrets.find((b) => b.ports[0] === port);
-      if (mine ? !good.some((g) => g >= ORE) || this.before(track.from.port).has(box.m) : !good.includes(eats)) continue;
-      const kind: BoxId = mine ? "join" : good.length > 1 && end && WEAPONS[end.kind].eats !== eats ? "sort" : "split";
-      for (let at = 1; at < track.path.length - 3; at++) {
-        const got = this.cutAt(kind, track, at, dirOf(p.grid, track.path[at].cell, track.path[at + 1].cell), door);
-        if (typeof got === "string") continue;
-        const far = farOf(p.grid, got.cell, door);
-        if (far < least) least = far, best = { kind, track, at };
-      }
-    }
-    return best;
-  }
-
   // ---- the lines: what comes in by each way in, from where
   /** The line that ends at a way in. */
   private into = (k: number): Track | undefined => this.p.tracks.find((t) => t.to && "port" in t.to && t.to.port === k);
   /** The line that leaves a way out. */
   outOf = (k: number): Track | undefined => this.p.tracks.find((t) => "port" in t.from && t.from.port === k);
   /** The line of a thing: that which comes to it, or of a mine, that which leaves it. */
-  lineOf(box: Box): Track | undefined { return box.kind === "mine" ? this.outOf(box.ports[0]) : this.into(box.ports[0]); }
-  /** Whose line it is: of the ore, what it leaves; else what it feeds. */
+  lineOf(box: Box): Track | undefined { return box.kind === "mine" ? this.outOf(box.ports[0]) : this.into(this.doorOf(box)); }
+  /** The thing a line comes to, else the one it leaves. */
   ownerOf(l: Link): Box | undefined {
-    const from = l.from.kind === "building" ? l.from.port : -1;
-    return this.boxes.find((b) => !b.gone && (b.kind === "mine" ? b.ports[0] === from : b.kind === "join" && b.ports[1] === from)) ?? this.boxes.find((b) => !b.gone && b.kind !== "mine" && b.ports[0] === l.door);
+    const of = (e: End) => e.kind === "building" ? this.boxes.find((b) => !b.gone && b.ports.includes(e.port)) : undefined;
+    return of(l.to) ?? of(l.from);
   }
-  /** The line of this thing in the list: of a join, the one that leaves it. */
-  linkOf(box: Box, links: readonly Link[] = this.links()): Link | undefined { return links.find((l) => this.ownerOf(l) === box); }
+  /** The line of this thing in the list: that which comes to it; of a mine, that which leaves it. */
+  linkOf(box: Box, links: readonly Link[] = this.links()): Link | undefined {
+    const k = this.doorOf(box);
+    return links.find((l) => { const e = box.kind === "mine" ? l.from : l.to; return e.kind === "building" && e.port === k; });
+  }
   /** Which resources leave by a way out. */
   passes(k: number, seen: readonly number[] = []): Feed[] {
     if (k === this.field.stones) return [2];
@@ -606,92 +617,55 @@ export class Siege {
     const all = [...new Set(this.ins(box).flatMap((i) => { const t = this.into(i); return t && "port" in t.from ? this.passes(t.from.port, [...seen, box.m]) : []; }))];
     return box.kind !== "sort" ? all : all.filter((g) => (g === box.picks) === (k === this.outs(box)[0]));
   }
-  /** The boxes a way out may not feed: those it comes from. */
-  private before(k: number, found = new Set<number>()): Set<number> {
-    const box = this.boxes.find((b) => b.ports.includes(k));
-    if (!box || found.has(box.m)) return found;
-    found.add(box.m);
-    for (const i of this.ins(box)) { const t = this.into(i); if (t && "port" in t.from) this.before(t.from.port, found); }
-    return found;
-  }
-  /** What a thing needs, or, of a machine, what waits at its ways out. */
-  private needs(box: Box, seen: readonly Box[] = []): Feed | undefined {
-    const own = eatsOf(box.kind);
-    if (own !== undefined || seen.includes(box)) return own;
-    for (const k of this.outs(box)) {
-      const to = this.outOf(k)?.to, next = to && "port" in to ? this.boxes.find((b) => !b.gone && b.ports[0] === to.port) : undefined, got = next && this.needs(next, [...seen, box]);
-      if (got !== undefined) return got;
+  /** What passes at a way in or out: what a thing eats; else what comes there now. */
+  carries(k: number): Feed[] {
+    const box = this.boxes.find((b) => !b.gone && b.ports.includes(k)), eats = box && !this.p.ports[k].out ? eatsOf(box.kind) : undefined, t = this.into(k);
+    if (this.p.ports[k].out) {
+      const good = this.passes(k);
+      // (a sorter says what it sorts before anything comes to it)
+      return good.length || box?.kind !== "sort" ? good : [k === this.outs(box)[0] ? box.picks : 1 - box.picks as Feed];
     }
+    return k === this.field.ship ? [ORE] : eats !== undefined ? [eats] : t && "port" in t.from && t.from.port >= 0 ? this.passes(t.from.port) : [];
   }
-  /** For each turret and box with no line yet, the way out it could come from: the boxes first, they feed the others. */
-  private sources(): Map<Box, number> {
-    const { p } = this, found = new Map<Box, number>(), here = this.boxes.filter((b) => !b.gone && b.kind !== "mine" && b.kind !== "join"), fed = new Set(here.filter((b) => this.into(b.ports[0])));
-    const taken = new Set(p.tracks.flatMap((t) => t.to && "port" in t.from ? [t.from.port] : []));
-    for (const box of here.filter((b) => !fed.has(b)).sort((a, b) => Number(isBox(b.kind)) - Number(isBox(a.kind)))) {
-      const eats = eatsOf(box.kind), walled = this.needs(box) === 2, cell = p.ports[box.ports[0]].cell;
-      // (the stones and the arms are two streams: neither is offered what the other brings)
-      const outs = [...(walled ? [this.field.stones] : this.doors), ...[...fed].flatMap((b) => this.outs(b).filter((k) => !this.before(k).has(box.m)))].filter((k) => { const good = this.passes(k); return !taken.has(k) && (!good.length || good.includes(2) === walled); });
-      // (a line already begun is the one meant)
-      const bad = (k: number) => { const good = this.passes(k); return (this.outOf(k) ? -1000 : 0) + farOf(p.grid, p.ports[k].cell, cell) + (!good.length ? 20 : eats === undefined || good.includes(eats) ? 0 : 60); };
-      fed.add(box);
-      if (!outs.length) continue;
-      const from = outs.reduce((a, b) => bad(b) < bad(a) ? b : a);
-      taken.add(from), found.set(box, from);
-    }
-    return found;
+  /** What a way out of a machine leads to, from belt to belt. */
+  private needs(k: number, seen: readonly number[] = []): Feed | undefined {
+    const to = this.outOf(k)?.to, next = to && "port" in to && !seen.includes(to.port) ? this.boxes.find((b) => !b.gone && this.ins(b).includes(to.port)) : undefined;
+    if (!next || !isBox(next.kind)) return next && eatsOf(next.kind);
+    for (const o of this.outs(next)) { const got = this.needs(o, [...seen, (to as { port: number }).port]); if (got !== undefined) return got; }
   }
-  /** The lines of the ore: one for each mine and each join, to the way out or to the side of a join. */
-  private ores(add: (from: number, door: number, track: Track | undefined, state: LinkState, why: string) => void): void {
-    const { p, field } = this, here = this.boxes.filter((b) => !b.gone), joins = here.filter((b) => b.kind === "join"), doors = [field.ship, ...joins.flatMap((b) => this.ins(b))];
-    const free = new Set(doors.filter((k) => !this.into(k))), sources = [...this.mines, ...joins].map((b) => ({ b, k: b.kind === "mine" ? b.ports[0] : b.ports[1], t: this.outOf(b.kind === "mine" ? b.ports[0] : b.ports[1]) }));
-    for (const { b, k, t } of sources) {
-      const to = t?.to && "port" in t.to ? t.to.port : -1;
-      if (t && to >= 0) {
-        // (gone to a turret: the line of that turret says so)
-        if (!doors.includes(to)) continue;
-        const state = t.stuck.startsWith("Ça attend") ? "ok" : trackState(p, t);
-        if (b.kind === "mine" && b.parts[0] <= 0) add(k, to, t, "error", "Mine détruite : reconstruis-la");
-        else if (!this.passes(k).length) add(k, to, t, "error", "Rien ne vient : relie une mine");
-        else if (!this.leads(k) && state === "ok") add(k, to, t, "error", "La suite de la voie est coupée");
-        else add(k, to, t, state, t.stuck && state !== "ok" ? t.stuck : state === "error" ? "Le wagon n’arrive pas au bout" : "Marche");
-        continue;
-      }
-      // (the side of a join waits for a mine; never for what comes out of it)
-      const fit = [...free].filter((d) => { const j = joins.find((o) => o.ports.includes(d)); return !j || !this.before(d).has(b.m) && !this.after(k, j); });
-      const door = fit.sort((c, d) => farOf(p.grid, p.ports[c].cell, p.ports[k].cell) - farOf(p.grid, p.ports[d].cell, p.ports[k].cell))[0];
-      if (door === undefined) { add(k, field.ship, t, t ? "todo" : "locked", "Ajoute une Réunion sur la voie d’une autre mine"); continue; }
-      free.delete(door), add(k, door, t, "todo", t ? "Voie à finir" : "Voie à créer");
-    }
+  /** The nearest way out with no line that could feed this way in: one that gives what it asks, if there is one. */
+  nearest(door: number): number | undefined {
+    const { p, field } = this, box = this.boxes.find((b) => !b.gone && b.ports.includes(door)), eats = box && eatsOf(box.kind), cell = p.ports[door].cell;
+    const outs = [...this.doors, ...(this.level >= WALL.wave ? [field.stones] : []), ...this.boxes.filter((b) => !b.gone && b !== box).flatMap((b) => this.outs(b))].filter((k) => !this.outOf(k));
+    const fit = (k: number) => { const good = this.passes(k); return !good.length ? 1 : door === field.ship ? Number(good.some((g) => g >= ORE)) * 2 : eats === undefined || good.includes(eats) ? 2 : 0; };
+    return outs.map((k) => ({ k, fit: fit(k), far: farOf(p.grid, p.ports[k].cell, cell) })).filter((o) => o.fit).sort((a, b) => b.fit - a.fit || a.far - b.far)[0]?.k;
   }
-  /** Whether this way out is one of what comes out of that join. */
-  private after(k: number, join: Box): boolean { return this.before(k).has(join.m); }
-  /** One line for each turret and each machine, each after the one that feeds it: laid, or from where it could come. A thing keeps the colour of its line. */
+  /** How a line goes. */
+  private stateOf(t: Track): [LinkState, string] {
+    const { p, field } = this, to = t.to && "port" in t.to ? t.to.port : -1;
+    if (to < 0 || isLoose(t) || !("port" in t.from)) return ["todo", openSays(t)];
+    const { port } = t.from, good = this.passes(port), from = this.boxes.find((b) => b.ports.includes(port)), box = this.boxes.find((b) => b.ports.includes(to)), eats = box && eatsOf(box.kind);
+    if (from?.kind === "mine" && from.parts[0] <= 0) return ["error", "Mine détruite : reconstruis-la"];
+    if (!good.length) return ["todo", "Rien n’arrive avant elle"];
+    if (to === field.ship && !good.some((g) => g >= ORE)) return ["error", "La Sortie ne prend que du minerai"];
+    if (eats !== undefined && !good.includes(eats)) return ["error", `Il lui faut : ${this.nameOf(eats)}`];
+    if (t.stuck.startsWith("Ça attend")) return box && isBox(box.kind) && !this.outs(box).some((k) => this.outOf(k)?.to) ? ["todo", "Rien ne repart encore"] : ["ok", "Plein : ça attend"];
+    const state = trackState(p, t);
+    return [state, t.stuck || (state === "error" ? "Le wagon n’arrive pas au bout" : eats !== undefined && good.length > 1 ? "Marche à moitié : un Tri donne plus" : "Marche")];
+  }
+  /** Every line there is, open or not, those of the ore first; then what has none yet: what waits for something, what gives to nobody. A line keeps its colour. */
   links(): Link[] {
-    const { p } = this, used = new Set<Track>(), found: Link[] = [], sources = this.sources();
-    const add = (from: number, door: number, track: Track | undefined, state: LinkState, why: string) => {
-      const n = found.length + 1, g = this.passes(from)[0] ?? 0, ours = g >= ORE, own = this.boxes.findIndex((b) => ours ? b.ports[b.kind === "join" ? 1 : 0] === from : b.ports[0] === door);
-      if (track) used.add(track);
-      found.push({ n, hex: LINE_HEX[(own < 0 ? n - 1 : own) % LINE_HEX.length], gives: parcelOf(this.field.goods[g].good, g), from: { kind: "building", port: from }, to: { kind: "building", port: door }, steps: [], door, track, state, why, cut: !track?.to });
+    const { p, field } = this, found: Link[] = [], open: End = { kind: "open" }, at = (port: number): End => ({ kind: "building", port });
+    const add = (from: End, to: End, hue: number, state: LinkState, why: string, track?: Track) => {
+      const g = from.kind === "building" ? this.passes(from.port)[0] : undefined, door = to.kind === "building" ? to.port : from.kind === "building" ? from.port : -1;
+      found.push({ n: found.length + 1, hex: LINE_HEX[hue % LINE_HEX.length], ...(g === undefined ? {} : { gives: parcelOf(field.goods[g].good, g) }), from, to, steps: [], door, track, state, why, cut: !track?.to });
     };
-    this.ores(add);
-    const here = this.boxes.filter((b) => !b.gone && b.kind !== "mine" && b.kind !== "join"), order: Box[] = [], feeds = (b: Box) => { const t = this.into(b.ports[0]); return t && "port" in t.from ? t.from.port : sources.get(b); };
-    const down = (outs: readonly number[]) => { for (const k of outs) for (const b of here) if (!order.includes(b) && feeds(b) === k) order.push(b), down(this.outs(b)); };
-    down([...this.field.doors, this.field.stones]), order.push(...here.filter((b) => !order.includes(b)));
-    for (const box of order) {
-      const k = box.ports[0], laid = this.into(k), eats = eatsOf(box.kind), walled = this.needs(box) === 2, from = sources.get(box);
-      if (laid && "port" in laid.from) {
-        const good = this.passes(laid.from.port), waits = laid.stuck.startsWith("Ça attend"), state = waits ? "ok" : trackState(p, laid);
-        if (!good.length) add(laid.from.port, k, laid, "error", "Rien ne vient : relie la machine d’avant");
-        else if (eats !== undefined && !good.includes(eats)) add(laid.from.port, k, laid, "error", `Il lui faut : ${this.nameOf(eats)}`);
-        else add(laid.from.port, k, laid, state, waits ? "Plein : ça attend" : laid.stuck || (state === "error" ? "Le wagon n’arrive pas au bout" : eats !== undefined && good.length > 1 ? "Marche à moitié : un Tri donne plus" : "Marche"));
-      } else if (from === undefined) add(walled ? this.field.stones : this.field.doors[0], k, undefined, "locked", eats === undefined ? "La sortie de la Porte est prise : démolis sa voie" : "Ajoute une machine de partage sur une voie");
-      else {
-        const begun = this.outOf(from);
-        add(from, k, begun, "todo", begun ? "Voie à finir" : "Voie à créer");
-      }
-    }
-    // (begun from a way out nothing waits for: it must not be lost from sight)
-    for (const t of p.tracks) if (!used.has(t) && "port" in t.from) t.to && "port" in t.to ? add(t.from.port, t.to.port, t, "error", "La Sortie ne prend que du minerai") : add(t.from.port, t.from.port, t, "todo", this.passes(t.from.port).includes(2) ? "À finir : pose un mur au bout" : "À finir : pose une tourelle au bout");
+    const rank = (t: Track) => { const g = "port" in t.from ? this.passes(t.from.port)[0] : undefined; return g === undefined ? 3 : g >= ORE ? 0 : g === 2 ? 2 : 1; };
+    for (const { t } of p.tracks.map((t) => ({ t, r: rank(t) })).sort((a, b) => a.r - b.r)) add("port" in t.from && !isLoose(t) ? at(t.from.port) : open, t.to && "port" in t.to ? at(t.to.port) : open, t.id, ...this.stateOf(t), t);
+    const here = this.boxes.filter((b) => !b.gone);
+    for (const b of here) if (b.kind === "mine" && !this.outOf(b.ports[0])) add(at(b.ports[0]), open, b.ports[0], "todo", "Son minerai n’a pas de voie");
+    for (const b of here) if (b.kind !== "mine" && !isBox(b.kind) && !this.into(b.ports[0])) add(open, at(b.ports[0]), b.ports[0], "todo", "Rien n’arrive");
+    for (const k of [...this.doors, ...(this.level >= WALL.wave ? [field.stones] : [])]) if (!this.outOf(k)) add(at(k), open, k, "todo", "Aucune voie n’en part");
     return found;
   }
 

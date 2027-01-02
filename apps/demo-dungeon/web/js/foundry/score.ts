@@ -4,7 +4,7 @@
  */
 import { readLocal, writeLocal } from "../../../../../libs/web/dom.ts";
 import { rated } from "./ride.ts";
-import type { Plant } from "./types.ts";
+import { isLoose, type Plant } from "./types.ts";
 
 /** Where « La Fonderie » keeps its games; here under `scores`, by map. */
 export const KEY = "demo-dungeon:foundry:5";
@@ -20,7 +20,7 @@ export interface Score {
 export interface Kept extends Score { arena: string; site: string; name: string }
 
 export function scoreOf(p: Plant): Score {
-  const lines = p.tracks.filter((t) => t.to && !rated(p, t).stops), done = p.orders.filter((o) => o.state === "done");
+  const lines = p.tracks.filter((t) => t.to && !isLoose(t) && !rated(p, t).stops), done = p.orders.filter((o) => o.state === "done");
   const thrill = Math.round(lines.reduce((n, t) => n + rated(p, t).thrill, 0) * 10) / 10;
   const stars = done.length + done.filter((o) => o.wild).length;
   const pep = done.reduce((n, o) => n + o.pep, 0);

@@ -3,7 +3,7 @@
  * Used by track.ts (which hands on its helpers), route.ts and plant.ts.
  */
 import type { Grid } from "../walk.ts";
-import { CLEAR, type Dir, fallFor, HIGH, type Piece, type Plant, REACH, type Section, spanOf } from "./types.ts";
+import { ANY, CLEAR, type Dir, fallFor, HIGH, type Piece, type Plant, REACH, type Section, spanOf } from "./types.ts";
 
 export const DIRS: readonly Dir[] = [0, 1, 2, 3];
 export const stepOf = (grid: Grid, cell: number, d: Dir): number => {
@@ -31,6 +31,7 @@ export const shown = (p: Plant, port: number): boolean => {
 /** Whether a way in takes a thing of this name. "@" alone: emptied wraps, of any kind. */
 export const takes = (p: Plant, port: number, item: string): boolean => {
   const { wants: w, open } = p.ports[port];
+  if (item === ANY) return open || !!w;
   if (open) return !item.startsWith("@");
   return !!w && (w === "any" ? item.startsWith("@") : w.item === item);
 };
@@ -63,14 +64,14 @@ export function entered(p: Plant, cell: number, d: Dir): Piece[] | undefined {
 /** Within a section: what comes next is of it too. */
 export const inSection = (path: readonly Piece[], k: number): boolean => path[k]?.fixed !== undefined && path[k + 1]?.fixed === path[k].fixed;
 /** Every path that stands on the ground. */
-const standing = (p: Plant): readonly { path: readonly Piece[] }[] => p.sections?.length ? [...p.tracks, ...freeSections(p)] : p.tracks;
-/** The way piece `k` of a path goes; one that is long is never the first. */
-const wayOf = (grid: Grid, path: readonly Piece[], k: number): Dir => k ? dirOf(grid, path[k - 1].cell, path[k].cell) : 0;
+const standing = (p: Plant): readonly { path: readonly Piece[]; first?: Dir }[] => p.sections?.length ? [...p.tracks, ...freeSections(p)] : p.tracks;
+/** The way piece `k` of a path goes; one that is long is the first of a loose track only. */
+const wayOf = (grid: Grid, { path, first }: { path: readonly Piece[]; first?: Dir }, k: number): Dir => k ? dirOf(grid, path[k - 1].cell, path[k].cell) : first ?? 0;
 export function takenBy(p: Plant): Taken {
   const taken: Taken = new Map();
   for (const t of standing(p)) {
     t.path.forEach((q, k) => {
-      for (const [cell, low, high] of spread(p.grid, q, wayOf(p.grid, t.path, k))) for (let h = low; h <= high; h++) (taken.get(cell) ?? taken.set(cell, []).get(cell)!).push(h);
+      for (const [cell, low, high] of spread(p.grid, q, wayOf(p.grid, t, k))) for (let h = low; h <= high; h++) (taken.get(cell) ?? taken.set(cell, []).get(cell)!).push(h);
     });
   }
   return taken;
@@ -80,7 +81,7 @@ export function clash(p: Plant, cell: number, low: number, high: number): boolea
   return standing(p).some((t) => t.path.some((q, k) => {
     const n = spanOf(q.make);
     if (n === 1) { if (q.cell !== cell) return false; } else if (farOf(p.grid, q.cell, cell) >= n) return false;
-    return spread(p.grid, q, wayOf(p.grid, t.path, k)).some(([c, l, h]) => c === cell && l - high < CLEAR && low - h < CLEAR);
+    return spread(p.grid, q, wayOf(p.grid, t, k)).some(([c, l, h]) => c === cell && l - high < CLEAR && low - h < CLEAR);
   }));
 }
 /** "": a track carrying `item` may have a piece on this tile at this height; else why not. `self`: its id. */

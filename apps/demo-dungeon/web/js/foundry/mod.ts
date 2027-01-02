@@ -24,7 +24,7 @@ import { rated } from "./ride.ts";
 import { step } from "./run.ts";
 import { winSite } from "../meta/won.ts";
 import { KEY, keepScore, kept as scores, said as scoreSaid, scoreOf } from "./score.ts";
-import { type Filters, FILTERS, type State, STATE_NAMES } from "./status.ts";
+import { Flip, FLIP_SAYS } from "./flip.ts";
 import { Start } from "./start.ts";
 import { cash, COST } from "./money.ts";
 import * as track from "./track.ts";
@@ -53,7 +53,6 @@ const ICONS = {
   whole: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
   hide: '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM4 3l16 18"/>',
   undo: '<path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-2"/>',
-  map: '<path d="M12 21s-6-5.500-6-11a6 6 0 0112 0c0 5.500-6 11-6 11zM12 8a2 2 0 100 4 2 2 0 000-4z"/>',
   bare: '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 100 6 3 3 0 000-6z"/>',
 };
 
@@ -82,35 +81,13 @@ export const mountFoundry: Mount = (host) => {
   // (only there while the game runs fast: a touch brings it back)
   const quick = round("×4", "Vitesse normale", () => hurry(), "on");
   quick.hidden = true;
-  // (what the map shows, kept from one game to the next)
-  const filters: Filters = { ...FILTERS, ...readLocal(KEY).marks as Partial<Filters> | undefined };
-  const legend = h("div", { class: "fmap", hidden: true, attrs: { role: "group", "aria-label": "Icônes et chemins de la carte" } });
-  const eye = round(ico(ICONS.map), "Icônes et chemins de la carte", () => (legend.hidden = !legend.hidden, drawLegend()));
-  const hud = h("div", { class: "fhud" }, gold, quick, eye, round(ico(ICONS.undo), "Annuler", () => acts?.takeBack()), round(ico(ICONS.menu), "Menu et pause", () => pause(true)));
+  const flip = new Flip(() => view);
+  const hud = h("div", { class: "fhud" }, gold, quick, flip.el, round(ico(ICONS.undo), "Annuler", () => acts?.takeBack()), round(ico(ICONS.menu), "Menu et pause", () => pause(true)));
   const tuck = round("‹", "Cacher le menu des pièces", () => fold(), "ftuck");
   const back = h("button", { type: "button", class: "fback", hidden: true, onclick: () => strip(false), attrs: { "aria-label": "Revenir aux commandes" } }, ico(ICONS.bare));
-  const game = h("div", { class: "fgame" }, hud, legend, tuck, says, cheer.el, back);
+  const game = h("div", { class: "fgame" }, hud, tuck, says, cheer.el, back);
   const start = new Start(host.root, sector ? sectorSaid(sector.cards) : arena.name, { play, retry: () => build(), menu: () => host.leave() });
 
-  /** The little card of the map: one line a state, with how many; and the ways proposed. */
-  function drawLegend(): void {
-    if (legend.hidden || !plant) return;
-    const count: Record<State, number> = { ok: 0, error: 0, todo: 0 };
-    for (const l of acts!.links()) count[l.state === "locked" ? "todo" : l.state]++;
-    // (written anew only when it changes: a finger may be on it)
-    const key = JSON.stringify([count, filters]);
-    if (key === legend.dataset.key) return;
-    legend.dataset.key = key;
-    const line = (key: "ok" | "error" | "todo" | "paths", label: string, n: number | undefined) => {
-      const b = h("button", { type: "button", class: `fchip ${key}`, attrs: { "aria-pressed": String(filters[key]) }, onclick: () => {
-        filters[key] = !filters[key];
-        writeLocal(KEY, { ...readLocal(KEY), marks: { ...filters } });
-        changed("world"), drawLegend();
-      } }, h("i", { class: "fdot" }), h("span", {}, label), h("b", {}, n === undefined ? "" : String(n)));
-      return b;
-    };
-    legend.replaceChildren(line("ok", STATE_NAMES.ok, count.ok), line("error", STATE_NAMES.error, count.error), line("todo", STATE_NAMES.todo, count.todo), line("paths", "Chemins proposés", undefined));
-  }
   /** Another order was chosen: its marks alone, and the camera on it. */
   function showOrder(): void {
     changed("world");
@@ -153,10 +130,9 @@ export const mountFoundry: Mount = (host) => {
   }
   function menu(): void {
     const then = (act: () => void) => () => (pause(false), act());
-    const slant = view!.mode === "iso";
     const s = scoreOf(plant!);
     start.rest(sector ? `${"★".repeat(stars)}${"☆".repeat(3 - stars)} · ${sectorSaid(sector.cards)}` : `Score ${s.score} · ${scoreSaid(s)}`, () => pause(false), [
-      [ico(slant ? ICONS.top : ICONS.iso), slant ? "Vue de dessus" : "Vue en biais", then(() => view!.swap())],
+      [ico(ICONS[flip.next]), FLIP_SAYS[flip.next], then(() => flip.press())],
       [ico(ICONS.speed), fast ? "Vitesse normale" : "Vitesse ×4", then(hurry)],
       [ico(ICONS.whole), "Toute la carte", then(() => around && view!.frame(around))],
       [ico(ICONS.hide), "Plein écran", then(() => strip(true))],
@@ -177,7 +153,7 @@ export const mountFoundry: Mount = (host) => {
   function fold(): void {
     tucked = !tucked, cross?.stop(), host.root.classList.toggle("tucked", tucked);
     tuck.setAttribute("aria-label", tucked ? "Montrer le menu des pièces" : "Cacher le menu des pièces");
-    if (tucked) legend.hidden = true, onTrack = false, acts?.clear();
+    if (tucked) onTrack = false, acts?.clear();
     changed("world"), fit();
   }
   /** All the controls and marks away, to look at the works; the browser's own bars too where it lets them. */
@@ -189,7 +165,7 @@ export const mountFoundry: Mount = (host) => {
     fit();
     if (plant && view) view.laid(plant, aim());
   }
-  const aim = (): Aim => playing && drive && !bare && !tucked ? { drive, machine: acts!.chosen(), order: acts!.order, links: acts!.links(), focus: acts!.focus, cuts: acts!.cuts() } : {};
+  const aim = (): Aim => playing && drive && !bare && !tucked ? { drive, machine: acts!.chosen(), order: acts!.order, links: acts!.links(), focus: acts!.focus, cuts: acts!.cuts(), ports: () => acts!.ports(), goods: (k) => acts!.goods(k) } : {};
 
   /** A served order just got cut: said once, and the panel shows it. */
   function watch(): void {
@@ -261,7 +237,7 @@ export const mountFoundry: Mount = (host) => {
     playing = true;
     const o = plant.orders.find((x) => x.state === "open");
     changed("world");
-    if (o) view.frameOrder(plant, o), o.got || say("Touche une voie pour la voir, touche-la encore pour l’ouvrir", 5000);
+    if (o) view.frameOrder(plant, o), o.got || say("Touche une voie pour la voir, touche-la encore pour la créer ou la continuer", 5000);
     else say("Cette arène n’a aucun atelier : prends-en une autre", 0);
     if (host.root.clientHeight > host.root.clientWidth && !readLocal(KEY).tip) {
       writeLocal(KEY, { ...readLocal(KEY), tip: true });
@@ -271,23 +247,22 @@ export const mountFoundry: Mount = (host) => {
 
   function tap(x: number, y: number): void {
     if (!playing || held || bare || !plant || !view || !acts) return;
-    // (a touch on the picture shuts the card of the map)
-    legend.hidden = true;
     // (menu away: a touch on a building or a track brings it back, that one chosen)
     if (tucked) {
       if (!view.pieceUnder(plant, x, y) && view.buildingUnder(plant, x, y) === undefined) return;
       fold();
     }
+    if (acts.placing) return acts.set(view.pick(plant, x, y));
     const pin = drive!.track ? undefined : view.portUnder(x, y);
     if (pin !== undefined) return acts.point(pin);
-    const hit = view.pieceUnder(plant, x, y), m = view.buildingUnder(plant, x, y);
+    const hit = view.pieceUnder(plant, x, y), over = view.buildingUnder(plant, x, y), m = over !== undefined && acts.useful(over) ? over : undefined;
     if (hit) {
       const q = hit.track.path[hit.piece], [sx, sy] = view.screenOf(plant, q.cell, q.h);
       if (m === undefined || Math.hypot(x - sx, y - sy) < ON_PIECE) {
         // (off a track, a first touch points at its line and a second one opens it)
         const line = drive!.track ? undefined : acts.lineOf(hit.track);
         if (line && line.n !== acts.focus) return acts.choice(line);
-        return !drive!.track && hit.track.to ? acts.info(hit.track, hit.piece) : acts.enter(hit.track, hit.piece);
+        return !drive!.track && hit.track.to ? acts.info(hit.track, hit.piece) : acts.take(hit.track, hit.piece);
       }
     }
     if (m !== undefined) return acts.put(plant.machines[m].cells[0]);
@@ -313,7 +288,6 @@ export const mountFoundry: Mount = (host) => {
     acts = new Acts(plant, drive, () => book!.items, { say, changed });
     cross = new Cross(acts);
     panel = new Panel(acts, showOrder, () => (keep(), changed("world")));
-    view.filters = filters;
     view.onAlert = (c) => (acts!.goTo(c.order, c.line), showOrder());
     game.append(cross.el, panel.el);
     cross.place(view.angles()), cross.refresh();
@@ -338,7 +312,7 @@ export const mountFoundry: Mount = (host) => {
       // (a new order: its doors and its makes appear at once)
       if (open !== states) states = open, acts!.choose(), keep(), changed("world");
       else {
-        watch(), update(), drawLegend();
+        watch(), update();
         if (plant.delivered !== saved && now - savedAt > 3000) keep();
       }
       cross?.place(view.angles());
@@ -347,7 +321,7 @@ export const mountFoundry: Mount = (host) => {
   }
 
   function key(e: KeyboardEvent): void {
-    if (e.key === "Escape") return void (bare ? strip(false) : held ? pause(false) : !playing ? host.leave() : drive?.track ? acts!.leave() : pause(true));
+    if (e.key === "Escape") return void (bare ? strip(false) : acts?.placing ? acts.hold(acts.placing) : held ? pause(false) : !playing ? host.leave() : drive?.track ? acts!.leave() : pause(true));
     if (!playing || held || bare || !view || !acts || !drive) return;
     if (e.ctrlKey || e.metaKey) {
       if (e.key === "z") e.preventDefault(), acts.takeBack();
@@ -358,7 +332,7 @@ export const mountFoundry: Mount = (host) => {
       acts.go(([0, 1, 2, 3] as const).reduce<Dir>((a, b) => near(b) > near(a) ? b : a, 0));
     } else if (e.key === "Enter") acts.main().press();
     else if (e.key === "Backspace") acts.erase();
-    else if (e.key === "v" || e.key === "V") view.swap();
+    else if (e.key === "v" || e.key === "V") flip.press();
     else return;
     e.preventDefault();
   }

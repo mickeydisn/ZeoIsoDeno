@@ -3,27 +3,20 @@
 
 /* the marks over the picture (view.ts): signs only */
 .foundry .signs { position: absolute; inset: 0; z-index: 0; clip-path: inset(var(--fhead, 0) 0 var(--flow, 0) var(--fleft, 0)); pointer-events: none; }
-.foundry .port { position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 9px; border: 3px solid; background: #17141ae6; display: grid; place-items: center; font: 700 9px/1 system-ui, sans-serif; }
-.foundry .port img, .foundry .port svg { max-width: 30px; max-height: 30px; display: block; }
-.foundry .port.out { border-color: #ff9d2e; color: #ff9d2e; }
-.foundry .port.in { border-color: #43c7ff; color: #43c7ff; border-radius: 50%; }
-.foundry .port .fglyph, .foundry .badges .fglyph { display: grid; place-items: center; }
-.foundry .port > span { color: #fff; }
-/* the arrow turns about the middle of the mark: out of it, or into it */
-.foundry .port > i:empty { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-.foundry .port > i:empty::after { content: ""; position: absolute; top: -7px; left: 21px; border: 7px solid transparent; border-right-width: 0; border-left: 10px solid; filter: drop-shadow(0 0 2px #000); }
-.foundry .port.in > i:empty::after { left: -31px; }
-/* (out of the picture: the arrow goes out of the mark, to where the door is) */
-.foundry .port.in.far > i:empty::after { left: 21px; }.foundry .badges { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); display: flex; gap: 1px; padding: 1px 3px; border-radius: 7px; background: #17141ae6; color: #fff; font: 700 9px/12px system-ui, sans-serif; white-space: nowrap; }
+.foundry .badges { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); display: flex; gap: 1px; padding: 1px 3px; border-radius: 7px; background: #17141ae6; color: #fff; font: 700 9px/12px system-ui, sans-serif; white-space: nowrap; }
 .foundry .badges:empty { display: none; }
 .foundry .badges img, .foundry .badges svg { width: 12px; height: 12px; display: block; }
-.foundry .port.used { opacity: 0.75; transform-origin: center; }
-.foundry .port.used, .foundry .port.small { width: 26px; height: 26px; border-width: 2px; }
-.foundry .port.used img, .foundry .port.used svg, .foundry .port.small img, .foundry .port.small svg { max-width: 20px; max-height: 20px; }
-.foundry .port.used > i:empty, .foundry .port.small > i:empty, .foundry .port.small .badges { display: none; }
-.foundry .port.dim { opacity: 0.2; }
-.foundry .port.wanted { border-color: #7dff9a; color: #7dff9a; animation: foundry-call 0.8s ease-in-out infinite alternate; z-index: 2; }
-@keyframes foundry-call { from { box-shadow: 0 0 0 0 #7dff9a88; } to { box-shadow: 0 0 0 9px #7dff9a22; } }
+/* the pictures in the cubes of the ways in (green) and out (red): doors.ts */
+.fdoors { position: absolute; inset: 0; pointer-events: none; }
+.fdoor { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; min-width: var(--w); height: var(--w); font: 700 calc(var(--w) * .8)/1 system-ui, sans-serif; filter: drop-shadow(0 0 2px #000a); }
+.fdoor .fglyph { display: grid; place-items: center; }
+.fdoor > i { display: none; }
+.fdoor.goal > :not(i) { animation: fdoor-call .8s ease-in-out infinite alternate; }
+@keyframes fdoor-call { from { scale: 1; } to { scale: 1.2; } }
+/* (a way in out of the picture waits at its edge) */
+.fdoor.far { padding: 4px; border: 3px solid #35d873; border-radius: 9px; background: #17141ae6; }
+.fdoor.far > i { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fdoor.far > i::after { content: ""; position: absolute; top: -7px; left: 24px; border: 7px solid transparent; border-right-width: 0; border-left: 10px solid #35d873; }
 .foundry .state { position: absolute; left: 0; top: 0; padding: 2px 6px; border-radius: 8px; background: #17141ad9; color: #b9f5c8; font: 700 10px/1.2 system-ui, sans-serif; white-space: nowrap; }
 .foundry .state.full { color: #ff8a80; }
 .foundry .state.high { padding: 1px 4px; background: #17141ab0; color: #ffe27a; }
@@ -174,35 +167,15 @@
 .foundry .fgame .flist button.off { opacity: 0.75; }
 .foundry .flist button.off .fglyph, .foundry .flist button.off small { opacity: 0.45; }
 
-/* a mark is a pin standing over its tile: the colour of its rim says how it goes */
-.foundry .port, .foundry .port.in { --s: #ffb020; width: 34px; height: 34px; border: 3px solid var(--s); border-radius: 7px; background: #fffaf0; color: #2a2038; box-shadow: 0 3px 8px #0008; transform-origin: 50% 100%; }
-.foundry .port::before { content: ""; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border: 6px solid transparent; border-bottom-width: 0; border-top: 8px solid var(--s); }
-.foundry .port img, .foundry .port svg { max-width: 24px; max-height: 24px; }
-.foundry .port > span { color: #2a2038; }
-.foundry .port.ok { --s: #38b568; }
-.foundry .port.error { --s: #e2483d; animation: foundry-alert 0.7s ease-in-out infinite alternate; z-index: 2; }
-.foundry .port.spare { --s: #8d879c; opacity: 0.65; }
-.foundry .port.used, .foundry .port.small { width: 26px; height: 26px; border-width: 2px; }
-.foundry .port.small img, .foundry .port.small svg { max-width: 19px; max-height: 19px; }
-.foundry .port.small .badges { display: none; }
-.foundry .port.wanted { --s: #17c964; border-color: var(--s); color: #2a2038; animation: foundry-call 0.8s ease-in-out infinite alternate; z-index: 2; }
-.foundry .port > i:empty, .foundry .port > i:empty::after { display: none; }
-.foundry .port.far > i:empty { display: block; }
-.foundry .port.far > i:empty::after, .foundry .port.in.far > i:empty::after { display: block; left: 21px; color: var(--s); }
-.foundry .port.far::before { display: none; }
-@keyframes foundry-alert { from { box-shadow: 0 0 0 0 #e2483d99; } to { box-shadow: 0 0 0 7px #e2483d22; } }
 
-/* the card of the map, under the buttons of the top right */
-.foundry .fmap { position: absolute; top: calc(env(safe-area-inset-top) + 56px); right: var(--right); display: flex; flex-direction: column; gap: 4px; width: 176px; padding: 6px; border-radius: 14px; background: #17141af2; box-shadow: 0 3px 10px #0009; pointer-events: auto; z-index: 6; }
-.foundry .fmap[hidden] { display: none; }
-.foundry .fgame .fmap .fchip { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: #2a2533; color: #8d879c; font-size: 12.5px; }
-.foundry .fgame .fmap .fchip[aria-pressed="true"] { background: #453d55; color: #fff; }
-.foundry .fchip span { flex: 1; text-align: left; }
-.foundry .fdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #ffb020; }
-.foundry .ok .fdot { background: #38b568; }
-.foundry .error .fdot { background: #e2483d; }
-.foundry .paths .fdot { border-radius: 2px; background: repeating-linear-gradient(90deg, #ff9d2e 0 3px, transparent 3px 5px); }
-.foundry .fchip[aria-pressed="false"] .fdot { opacity: 0.25; }
+@keyframes foundry-alert { from { box-shadow: 0 0 0 0 #e2483d99; } to { box-shadow: 0 0 0 7px #e2483d22; } }
+/* what one may set anywhere on the map: machines, a bit of line */
+.foundry .fsets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.foundry .fgame .fsets button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 3px 1px; border-radius: 10px; touch-action: pan-y; }
+.foundry .fsets button > span:nth-child(2) { max-width: 100%; overflow: hidden; font-size: 10px; line-height: 1.1; text-overflow: ellipsis; }
+.foundry .fsets small { font-size: 11px; opacity: 1; }
+/* the end of a line that leads nowhere, or comes from nowhere */
+.foundry .fopen { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px dashed #8d879c; border-radius: 50%; background: #2a2533; color: #cfc9da; font: 900 12px/1 system-ui, sans-serif; }
 
 /* the orders: all of them, their stars; a red spot where a line is in trouble */
 .foundry .fpicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding-bottom: 4px; }
@@ -254,13 +227,6 @@
 .foundry .fnote i { flex: none; min-width: 12px; font-style: normal; font-weight: 900; font-size: 13px; line-height: 1; text-align: center; color: #ffc94a; }
 .foundry .fline.ok .fnote i { color: #6ee08a; }
 .foundry .fline.error .fnote i, .foundry .fline.error .fnote small { color: #ffb0a8; }
-/* the same rings on the map */
-.foundry .port.ring { border-radius: 50%; }
-.foundry .port.locked { --s: #8d879c; opacity: 0.75; }
-/* the arrow into a way in, above it */
-.foundry .port > .fin { position: absolute; left: 50%; bottom: calc(100% - 1px); transform: translateX(-50%); display: flex; gap: 1px; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000); }
-.foundry .fin em { width: 13px; height: 15px; clip-path: polygon(30% 0, 70% 0, 70% 45%, 100% 45%, 50% 100%, 0 45%, 30% 45%); }
-.foundry .port.small > .fin em { width: 10px; height: 12px; }
 .foundry .badges { top: 50%; left: calc(100% + 4px); transform: translateY(-50%); }
 /* the card of a line */
 .foundry .fhead { display: flex; align-items: center; gap: 6px; padding-top: 5px; }

@@ -10,8 +10,11 @@ import { type Demand, demandsOf } from "./needs.ts";
 import { rated } from "./ride.ts";
 import { css, type End, type Link, linksOf } from "./chain.ts";
 import { makeGlyph, parcelGlyph, supplyGlyph } from "./glyphs.ts";
+import { COST } from "./money.ts";
 import type { Sheet } from "./panel.ts";
-import { MAKE_NAMES, type Parcel, type Plant, type Supply, SUPPLY_NAMES, type Want } from "./types.ts";
+import { lineGlyph, SPECIALS, unlockedBy } from "./picks.ts";
+import { isStation } from "./track.ts";
+import { type Make, MAKE_NAMES, type Parcel, type Plant, type Supply, SUPPLY_NAMES, type Want } from "./types.ts";
 
 /** A piece of a panel; `live` writes anew what changes as the game runs. */
 export interface Drawn { nodes: HTMLElement[]; live?: () => void }
@@ -22,7 +25,7 @@ const drawn = (acts: Acts, parcel: Parcel, size: number) => parcelGlyph(parcel, 
 /** What a line carries, in words. */
 export function cargo(acts: Acts, l: Link): string {
   const item = l.gives?.item;
-  return !item ? "Emballages vides" : item.startsWith("@") ? SUPPLY_NAMES[item.slice(1) as Supply] : `${acts.name(item)}${l.maker ? ` (commande ${l.maker})` : ""}`;
+  return l.from.kind === "open" ? "Voie libre" : !item ? "Emballages vides" : item.startsWith("@") ? SUPPLY_NAMES[item.slice(1) as Supply] : `${acts.name(item)}${l.maker ? ` (commande ${l.maker})` : ""}`;
 }
 /** What the door of a line asks, each beside what the line gives now: green, red, or grey while there is nothing to measure. */
 export function demandsFor(acts: Acts, l: Link | undefined): Demand[] {
@@ -38,6 +41,7 @@ export const chip = (l: Link | undefined, cls = ""): HTMLElement => h("b", { cla
 export function linePath(acts: Acts, l: Link, links: readonly Link[]): HTMLElement {
   const { p } = acts, of = (n: number) => links[n - 1];
   const end = (e: End, last: boolean): HTMLElement => {
+    if (e.kind === "open") return h("span", { class: "fopen", title: last ? "Finit dans le vide" : "Rien n’arrive" }, last ? "…" : "○");
     if (e.kind === "machine") return h("span", { class: `fring${e.piece === undefined ? " none" : ""}`, title: `${MAKE_NAMES[e.make]}, voie ${e.host}` }, makeGlyph(e.make, 20), chip(of(e.host)));
     const node = acts.nodeOf(e.port, links);
     if (node) return h("span", { class: `fring${node.open ? " opens" : ""}`, title: node.name, onclick: (e: Event) => { if (node.open) e.stopPropagation(), node.open(); } }, node.sign, chip(node.line === undefined ? undefined : of(node.line)));
@@ -53,9 +57,9 @@ export function linePath(acts: Acts, l: Link, links: readonly Link[]): HTMLEleme
   return el;
 }
 const SIGNS: Record<string, string> = { ok: "✓", error: "!", locked: "🔒" };
-const signOf = (l: Link) => SIGNS[l.state] ?? (l.track ? (l.track.to ? "…" : "▶") : "+");
+const signOf = (l: Link) => SIGNS[l.state] ?? (l.track ? "…" : "+");
 /** Of the line pointed at: what a second touch does. */
-const againOf = (l: Link) => l.state === "locked" ? SIGNS.locked : l.track ? "Ouvrir ›" : "Créer ›";
+export const againOf = (l: Link): string => l.state === "locked" ? SIGNS.locked : !l.track ? "Créer ›" : l.track.to ? "Voir ›" : "Continuer ›";
 
 /** The orders, then the lines of the one chosen. `see`: the camera goes to them. */
 export function orderSheet(acts: Acts, see: () => void): Sheet {
@@ -100,6 +104,7 @@ export function orderSheet(acts: Acts, see: () => void): Sheet {
   const two = h("span", { class: "fneed" }, h("span", {}, `★★ Pep moyen ${o.star} mini`), h("b"));
   const three = o.top ? h("span", { class: "fneed" }, h("span", {}, `★★★ Partout : Pep ${o.top} mini`), h("b")) : undefined;
   nodes.unshift(h("div", { class: "fstars" }, one, two, ...(three ? [three] : [])));
+  nodes.push(h("h4", { class: "fgoal" }, "À poser sur la carte"), setsOf(acts, SPECIALS.filter((m) => isStation(m) && !unlockedBy(p, m))));
   nodes.push(h("p", { class: "fdecks" }, o.top ? "Porte d’entrée : le stock commun. Sortie : vers le stock commun." : "Tes decks donnent les bâtiments et les produits. Les machines viennent avec les commandes."));
   const pep = h("span"), live = () => {
     acts.links().forEach((l, i) => {
@@ -124,6 +129,14 @@ export function orderSheet(acts: Acts, see: () => void): Sheet {
     head: [h("div", { class: "fpicks" }, ...picks.map(({ el }) => el)), ...alerts, h("div", { class: "fprize" }, h("b", {}, o.title), pep)],
     nodes,
   };
+}
+
+/** What may be set anywhere on the map, to be joined later: the machines there are, and a bit of line. */
+export function setsOf(acts: Pick<Acts, "placing" | "hold">, makes: readonly Make[], name = (m: Make) => MAKE_NAMES[m], price = true): HTMLElement {
+  return h("div", { class: "fsets" }, ...[...makes, "belt" as const].map((m) => {
+    const says = m === "belt" ? "Bout de voie" : name(m), on = acts.placing === m;
+    return h("button", { type: "button", class: on ? "on" : "", onclick: () => acts.hold(m), title: says, attrs: { "aria-label": says, "aria-pressed": String(on) } }, m === "belt" ? lineGlyph("ahead", 24) : makeGlyph(m, 24), h("span", {}, says), price ? h("small", { class: "fcoin" }, String(COST[m])) : null);
+  }));
 }
 
 /** The banner of an order served, four seconds. */

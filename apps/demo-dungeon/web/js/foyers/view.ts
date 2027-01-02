@@ -12,8 +12,10 @@ import { bySlices } from "../shared/slices.ts";
 import { Rig, ZOOM } from "../foundry/camera.ts";
 import { Cursor } from "../foundry/cursor.ts";
 import type { Drive } from "../foundry/drive.ts";
-import type { Way } from "../foundry/trace.ts";
-import { fixtures, shownWay, waiting } from "../foundry/ghosts.ts";
+import { cubes, type Door, DoorMarks, doorsOf } from "../foundry/doors.ts";
+import { asTrack } from "../foundry/sections.ts";
+import { freeSections } from "../foundry/ground.ts";
+import { fixtures, waiting } from "../foundry/ghosts.ts";
 import { build, type Built, centre, sample, STRIDE } from "../foundry/shape.ts";
 import { Solid } from "../foundry/solid.ts";
 import { moved, type Line, speedAt } from "../foundry/speed.ts";
@@ -94,6 +96,11 @@ export class View {
   private shows: { id: number; el: HTMLElement; at: THREE.Vector3 }[] = [];
   private pops: Pop[] = [];
   private cursor = new Cursor();
+  /** The ways in and out shown while one builds: their cubes, and the pictures in them. */
+  private doors: readonly Door[] = [];
+  private pictures = new DoorMarks({});
+  private clear = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+  private edges = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private w = 1;
   private hh = 1;
   private clock = 0;
@@ -148,7 +155,7 @@ export class View {
       this.signs.append(el);
       this.labels.push({ spot, el, asks, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
     };
-    this.signs.replaceChildren(), this.labels = [], this.pops = [], this.shows = [];
+    this.signs.replaceChildren(this.pictures.root), this.labels = [], this.pops = [], this.shows = [];
     for (const s of town.plant.sections ?? []) {
       const q = s.path[s.path.length >> 1], [x, y, z] = centre(town.plant, q.cell, q.h), el = h("div", { class: "fy-sign ride" }, `${s.sign} ${shortOf(s)}`);
       this.signs.append(el), this.shows.push({ id: s.id, el, at: new THREE.Vector3(x, y, z + 1.4) });
@@ -163,10 +170,6 @@ export class View {
         gate.box(0xfff1d6, x - 0.45, y - 0.45, z, x + 0.45, y + 0.45, z + 0.08);
         for (const d of [-0.36, 0.28]) gate.box(0xe8533f, x + d, y + d, z, x + d + 0.09, y + d + 0.09, z + 0.72);
         for (const d of [-0.36, -0.2, -0.04, 0.12, 0.28]) gate.box(0xffc94a, x + d, y + d, z + 0.72, x + d + 0.16, y + d + 0.16, z + 0.86);
-      }
-      for (const [port, hex] of [[town.out, 0x22c55e], [town.in, 0xf5a62c]]) {
-        const [px, py] = flat(town.plant.ports[port].cell), pz = grid.level[town.plant.ports[port].cell] * LEVEL_Z;
-        for (const [a, b, c, d] of [[-0.46, -0.46, 0.46, -0.38], [-0.46, 0.38, 0.46, 0.46], [-0.46, -0.46, -0.38, 0.46], [0.38, -0.46, 0.46, 0.46]]) gate.box(hex, px + a, py + b, pz, px + c, py + d, pz + 0.05);
       }
       this.fields.add(new THREE.Mesh(gate.geometry(), this.painted));
     }
@@ -196,27 +199,27 @@ export class View {
     });
     if (!s.empty) this.roofs.add(new THREE.Mesh(s.geometry(), this.painted));
   }
-  /** The track anew; `plan`: the pieces « Construire » would lay; `way`: what the arrow on the ground follows; `drive`: what it keeps of a track cut midway is shown. */
-  laid(track: Track | null, hot: ReadonlySet<number> | undefined, plan: readonly Piece[], drive?: Drive, way?: Way): void {
+  /** The track anew; `plan`: the pieces « Construire » would lay, and the bits of line it does not ride yet; `drive`: what it keeps of a track cut midway is shown. */
+  laid(track: Track | null, hot: ReadonlySet<number> | undefined, plan: readonly Piece[], drive?: Drive): void {
     for (const m of [...this.rails.children, ...this.marks.children]) (m as THREE.Mesh).geometry.dispose();
     this.rails.clear(), this.marks.clear(), this.paths = [];
     const town = this.town;
     if (!town) return;
     const p = town.plant, out: Built = { deck: new Solid(), frame: new Solid() };
     fixtures(p, out);
-    for (const s of [out.deck, out.frame]) if (!track && !s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
+    for (const t of p.tracks) if (t !== track) build(p, t, out, { rail: 0xb9a6d9, side: 0x8f7fb0, deck: 0xe9dff5, fixed: new Map((p.sections ?? []).map((s) => [s.id, s.color])) });
     if (track) {
       build(p, track, out, { rail: 0xff8a3d, side: 0x3fa4d8, deck: 0xffe7b0, hot: hot as Set<number> | undefined, fixed: new Map((p.sections ?? []).map((s) => [s.id, s.color])) });
       this.paths = track.path.map((_, k) => sample(p, track, k));
-      for (const s of [out.deck, out.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
     }
+    for (const s of [out.deck, out.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
     const rest: Built = { deck: new Solid(), frame: new Solid() };
     waiting(p, drive, rest, 0xa03cff, 0x6a2fb0);
     for (const s of [rest.deck, rest.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.glass); m.frustumCulled = false, m.renderOrder = 1, this.marks.add(m); }
-    // (the short way to what comes next, seen through the houses)
-    const arrow = new Solid();
-    if (way) shownWay(p, way, 0x2fd0ff, arrow);
-    if (!arrow.empty) { const m = new THREE.Mesh(arrow.geometry(), this.glass); m.frustumCulled = false, this.marks.add(m); }
+    this.doors = doorsOf(p, { drive, ports: () => [town.out, town.in], signs: (k) => signOf(town, k === town.out ? "in" : "out") });
+    const faces = new Solid(), lines = new Solid();
+    cubes(p, this.doors, faces, faces, lines);
+    for (const [s, skin, order] of [[faces, this.clear, 2], [lines, this.edges, 3]] as const) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), skin); m.frustumCulled = false, m.renderOrder = order, this.marks.add(m); }
     const mark = new Solid();
     for (const q of plan) {
       const [x, y, z] = centre(p, q.cell, q.h);
@@ -252,7 +255,7 @@ export class View {
     const p = this.town?.plant, r = this.canvas.getBoundingClientRect();
     if (!p) return;
     let best: { track: Track; piece: number } | undefined, far = 24;
-    for (const track of p.tracks) {
+    for (const track of [...p.tracks, ...freeSections(p).map(asTrack)]) {
       track.path.forEach((q, piece) => {
         const [x, y] = this.project(new THREE.Vector3(...centre(p, q.cell, q.h))), d = Math.hypot(r.left + x - cx, r.top + y - cy);
         if (d < far) far = d, best = { track, piece };
@@ -390,6 +393,8 @@ export class View {
     if (this.stands && this.time.value > this.stands.at) this.stands.index !== undefined && this.townMesh?.geometry.setDrawRange(0, this.stands.index), this.stands = null;
     this.people(glad);
     this.renderer.render(this.scene, this.rig.camera);
+    const { left, right, top, bottom } = this.hidden, w = Math.max(80, this.w - left - right), tall = Math.max(80, this.hh - top - bottom);
+    if (this.town) this.pictures.draw(this.town.plant, this.doors, (x, y, z) => this.project(new THREE.Vector3(x, y, z)), this.rig.zoom, { x: left + w / 2, y: top + tall / 2, w, h: tall });
     for (const { el, at } of [...this.labels, ...this.shows]) { const [x, y] = this.project(at); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
     for (const p of [...this.pops]) {
       p.left -= dt, p.at.z += dt * 0.8;
@@ -404,7 +409,7 @@ export class View {
     for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children, ...this.roofs.children]) (g as THREE.Mesh).geometry.dispose();
     for (const pair of this.carGeo) pair.forEach((g) => g.dispose());
     for (const c of this.crates) c.geometry.dispose(), (c.material as THREE.Material).dispose();
-    this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.cursor.close();
+    this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.clear.dispose(), this.edges.dispose(), this.cursor.close();
     this.renderer.dispose(), this.renderer.forceContextLoss();
   }
 }

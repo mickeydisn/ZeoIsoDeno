@@ -12,18 +12,20 @@ import { Booms } from "./boom.ts";
 import { type Mode, Rig, ZOOM } from "./camera.ts";
 import { portsOf } from "./chain.ts";
 import { Cursor } from "./cursor.ts";
-import { type Aim, ghosts, waiting, fixtures, shownWay } from "./ghosts.ts";
+import { type Door, DoorMarks, doorsOf } from "./doors.ts";
+import { asTrack } from "./sections.ts";
+import { freeSections } from "./ground.ts";
+import { type Aim, ghosts, waiting, fixtures } from "./ghosts.ts";
 import { rated } from "./ride.ts";
 import { shown } from "./track.ts";
 import { shells, type Shells } from "./shells.ts";
 import { railOf, wagonOf } from "./looks.ts";
 import { Marks } from "./marks.ts";
-import { type Filters, FILTERS, guides } from "./status.ts";
 import { type Items, Parcels } from "./parcels.ts";
 import { build, type Built, centre, sample, STRIDE, UP } from "./shape.ts";
 import { Solid } from "./solid.ts";
 import { Stations } from "./stations.ts";
-import { type Event3, type Order, type Piece, type Plant, spanOf, type Track } from "./types.ts";
+import { type Event3, isLoose, type Order, type Piece, type Plant, spanOf, type Track } from "./types.ts";
 
 const FRAGMENT = `
 precision highp float;
@@ -83,7 +85,10 @@ export class View {
   private soft = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.07, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private strong = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private parcels: Parcels;
-  private marks: Marks;
+  private marks = new Marks();
+  /** The ways in and out shown now, and the pictures in them. */
+  private doors: readonly Door[] = [];
+  private pictures: DoorMarks;
   /** Of each track, the samples of its pieces. */
   private paths = new Map<number, Float32Array[]>();
   private plant: Plant | null = null;
@@ -97,7 +102,7 @@ export class View {
   private u = new THREE.Vector3();
 
   constructor(items: Items) {
-    this.parcels = new Parcels(items), this.marks = new Marks(items);
+    this.parcels = new Parcels(items), this.pictures = new DoorMarks(items), this.marks.root.append(this.pictures.root);
     this.renderer.setClearColor(0x201a26);
     this.scene.add(this.tracks, this.stations.group, this.parcels.group, this.cursor.group, this.booms.group);
   }
@@ -201,7 +206,7 @@ export class View {
     for (const track of p.tracks) {
       const bright = !aim.links || lit.has(track.id) || track.id === aim.drive?.track?.id;
       for (const s of [all.deck, all.frame]) s.tone = bright ? 1 : 0.4, s.light = bright && aim.links ? 0.28 : 0;
-      const chosen = track.id === aim.drive?.track?.id, open = !track.to;
+      const chosen = track.id === aim.drive?.track?.id, open = !track.to || isLoose(track);
       build(p, track, all, { rail: chosen ? 0xffffff : track.look?.rail ?? (open ? 0x7dff9a : railOf(track.look)), side: 0x4a3f66, deck: chosen || open ? 0x49a877 : "port" in track.from ? 0x6a5c8c : 0x5c6f86, hot: chosen ? rated(p, track).hot : undefined });
       this.paths.set(track.id, track.path.map((_, k) => sample(p, track, k)));
     }
@@ -209,12 +214,9 @@ export class View {
     fixtures(p, all);
     this.asked = aim.links && new Set(aim.links.flatMap(portsOf).map((k) => p.ports[k].m));
     this.stations.laid(p, all.frame, this.asked);
-    // (the ways proposed: an arrow seen through everything, in the colour of its line; while one builds, that of the track alone)
-    const on = aim.drive?.track, asked = (aim.links ?? []).filter((l) => on ? l.track === on : this.filters.paths || l.n === aim.focus);
-    if (!aim.drive?.tail && asked.length) for (const g of guides(p, asked)) shownWay(p, g.path, g.hex, over.frame);
     ghosts(p, aim, ghost, over), waiting(p, aim.drive, rest);
     const about: Shells = { soft: new Solid(), strong: new Solid(), lines: over.frame };
-    shells(p, aim, about);
+    shells(p, aim, this.doors = doorsOf(p, aim), about);
     const mesh = (solid: Solid, material: THREE.Material, order = 0) => {
       if (solid.empty) return;
       const m = new THREE.Mesh(solid.geometry(), material);
@@ -222,8 +224,6 @@ export class View {
     };
     mesh(all.deck, this.deck), mesh(all.frame, this.painted), mesh(ghost.deck, this.glass, 1), mesh(ghost.frame, this.glass, 1), mesh(rest.deck, this.rest, 1), mesh(rest.frame, this.rest, 1), mesh(about.soft, this.soft, 2), mesh(about.strong, this.strong, 3), mesh(over.frame, this.over, 4);
   }
-  /** What the map shows. */
-  filters: Filters = { ...FILTERS };
   /** A thing broke or ran off its track: where it was, that is shown. */
   private lost(p: Plant, e: Event3): void {
     if (e.what !== "boom" && e.what !== "fall") return;
@@ -304,7 +304,7 @@ export class View {
       this.booms.draw(dt);
       this.carried(p);
       this.cursor.draw(p, aim.drive?.track ? aim.drive : undefined, dt, this.clock);
-      this.marks.draw(p, this.filters, { order: aim.order, links: aim.links ?? [], focus: aim.focus, track: aim.drive?.track, machine: aim.machine, cuts: aim.cuts, knots: aim.knots }, this.project, this.w, this.hh, this.zoom, this.rig.turned > 0.5, this.free());
+      this.marks.draw(p, { order: aim.order, links: aim.links ?? [], focus: aim.focus, track: aim.drive?.track, cuts: aim.cuts }, this.project, this.w, this.hh, this.zoom, this.rig.turned > 0.5, this.free()), this.pictures.draw(p, this.doors, this.project, this.zoom, this.free());
     }
     this.renderer.render(this.scene, this.rig.camera);
   }
@@ -349,15 +349,15 @@ export class View {
       if (m !== undefined && !r) return m;
     }
   }
-  /** The way in or out whose mark is there. */
+  /** The way in or out whose cube is there. */
   portUnder(cx: number, cy: number): number | undefined {
-    return this.marks.under(...this.local(cx, cy));
+    return this.pictures.under(...this.local(cx, cy));
   }
-  /** The piece of a track drawn the nearest to the pointer. */
+  /** The piece of a track drawn the nearest to the pointer; of a free bit of the ground too (its id is under 0). */
   pieceUnder(p: Plant, cx: number, cy: number): { track: Track; piece: number } | undefined {
     const [x, y] = this.local(cx, cy);
     let best: { track: Track; piece: number } | undefined, near = Math.max(18, this.zoom * 0.5);
-    for (const track of p.tracks) {
+    for (const track of [...p.tracks, ...freeSections(p).map(asTrack)]) {
       track.path.forEach((q, k) => {
         let d = Infinity;
         // (a long one is under the finger all along)

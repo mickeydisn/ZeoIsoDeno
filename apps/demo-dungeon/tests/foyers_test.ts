@@ -128,19 +128,37 @@ Deno.test("every age: its cards give a village that takes goods", () => {
   }
 });
 
-Deno.test("the arrow on the ground: followed all along, every errand is done, and it ends at the way out", () => {
+Deno.test("the line on the ground: followed all along, every errand is done, and it ends at the way out", () => {
   const { t, drive, hand, errands } = toured(() => [], false), seen: unknown[] = [];
   hand.open();
   for (let n = 0; n < 20; n++) {
-    const got = arrowOf(t, drive, errands, tripOf(t, errands, 1, 2), 1, 0);
+    const got = arrowOf(t, drive, errands, tripOf(t, errands, 1, 2, true), 1, 0);
     assert(got?.to !== undefined, seen.join(" "));
-    const end = got.way.at(-1)!.cell, path = trainOf(t)!.path;
-    assertEquals(got.way[0].cell, path.at(-1)!.cell);
+    const end = got.way.at(-1)!, path = trainOf(t)!.path;
+    assertEquals(got.way[0], path.at(-1)!.cell);
     seen.push(got.to);
+    // (it ends on the stop asked for)
+    if (typeof got.to === "number") assert(t.stops[got.to].cells.includes(end));
     assertEquals(pull(hand, got.to), "");
     if (got.to === "out") { assertEquals(end, t.plant.ports[t.in].cell); break; }
   }
   assertEquals([seen.at(-1), tripOf(t, errands, 1, 2).done.size], ["out", 2]);
-  // (finished, and nothing left to do: no arrow)
-  assertEquals(arrowOf(t, drive, errands, tripOf(t, errands, 1, 2), 1, 0), undefined);
+  // (finished, and nothing left to do: no line)
+  assertEquals(arrowOf(t, drive, errands, tripOf(t, errands, 1, 2, true), 1, 0), undefined);
+});
+
+Deno.test("the line on the ground: gone once its aim is reached, even where the train stops for now; from a finished track, it starts beside the next aim", () => {
+  const { t, drive, hand, errands } = toured((e) => [e.colis.to, e.recolte.from, e.recolte.to], false), k = trainOf(t)!;
+  const line = (day: number) => arrowOf(t, drive, errands, tripOf(t, errands, day, 2, true), day, 0);
+  // (a climb the train does not make, on the way)
+  const flat = k.path.map((q) => ({ ...q }));
+  k.path.slice(3, 9).forEach((q, i) => (q.h += 2 + i, q.free = true));
+  assert(tripOf(t, errands, 1, 2).done.size < 2);
+  assertEquals(line(1)?.to, "out");
+  k.path = flat;
+  assertEquals(pull(hand, "out"), "");
+  hand.open();
+  assertEquals(line(1), undefined);
+  const next = line(2)!, home = errands.find((e) => e.id === "repas")!.to;
+  assertEquals([next.to, next.way[0]], [home, k.path[hand.nearest(home)!].cell]);
 });

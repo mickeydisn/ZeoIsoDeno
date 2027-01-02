@@ -16,7 +16,7 @@ import { demandsOf } from "./needs.ts";
 import { gauge } from "./report.ts";
 import { rated } from "./ride.ts";
 import { trackCard } from "./tracks.ts";
-import { isStation } from "./track.ts";
+import { isStation, itemOf } from "./track.ts";
 import { KMH, NEED } from "./speed.ts";
 import { type Make, MAKE_NAMES } from "./types.ts";
 
@@ -38,7 +38,6 @@ const sign = (name: string, label: string, word: string, press: () => void, cls 
 };
 function onTrack(acts: Acts, again: () => void): Sheet {
   const { p, drive } = acts, t = drive.track!;
-  const port = "port" in t.from ? p.ports[t.from.port] : undefined;
   const stuck = h("p", { class: "fwhy" });
   const live = () => {
     // (a wagon that stops before the end is said by the line above)
@@ -52,7 +51,7 @@ function onTrack(acts: Acts, again: () => void): Sheet {
 
   // (what the door asks of this track, against what it gives as it stands)
   const asks = demandsFor(acts, line).length ? line!.wants! : undefined;
-  const ride = rated(p, t), supplied = !port || !!port.gives?.item.startsWith("@");
+  const ride = rated(p, t), supplied = itemOf(p, t).startsWith("@");
   if (asks) head.push(h("div", { class: "fneeds" }, ...demandChips(demandsOf(asks, ride, t.lastPep))));
   head.push(gauge(ride, drive.at));
 

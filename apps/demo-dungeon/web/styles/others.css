@@ -1,5 +1,8 @@
 /* The games played in an arena or apart: the picture of their tiles, the sheet of a game apart, and the window it is played in. */
-.game.city { --own: #a8334b; --under: #2a1e2e; --place: url("../img/arena.png"); --at: 30% 70%; }
+.game.city { --own: #a8334b; --under: #2a1e2e; --place: url("../img/city.png"); --at: 58% 20%; }
+.game.bigmap { --own: #7a5a14; --under: #1c1a22; --place: url("../img/bigmap.png"); --at: 50% 25%; }
+.game.rempart { --own: #7a2d28; --under: #26222a; --place: url("../img/rempart.png"); --at: 50% 12%; }
+.game.foyers { --own: #2f7a52; --under: #24382c; --place: url("../img/foyers.png"); --at: 55% 45%; }
 .game.foundry { --own: #b8862a; --under: #2b2230; --place: url("../img/factory.png"); --at: 50% 40%; }
 .game.horde { --own: #b8472a; --under: #2b1c22; --place: url("../img/horde.png"); --at: 50% 40%; }
 .app[data-game="horde"] { background: radial-gradient(120% 60% at 50% 0, #6a3020, var(--ground) 70%); }

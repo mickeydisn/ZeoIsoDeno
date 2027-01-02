@@ -9,6 +9,7 @@ import { route } from "../web/js/foundry/route.ts";
 import { DECK_IDS, DECKS } from "../web/js/decks/decks.ts";
 import { rated } from "../web/js/foundry/ride.ts";
 import { ridesOf } from "../web/js/foyers/rides.ts";
+import { grasp } from "../web/js/foundry/meet.ts";
 import { asTrack, frontOf, layRides, layViaduct } from "../web/js/foundry/sections.ts";
 import type { Dir, Parcel, Plant, Want } from "../web/js/foundry/types.ts";
 
@@ -71,7 +72,7 @@ Deno.test("one way in, or both", () => {
   }
 });
 
-Deno.test("a track cut before a section gets it back with its tail", () => {
+Deno.test("a track cut before a section gets it back with what followed", () => {
   const p = ground();
   flat(p, false);
   const d = before(p, at(9, 8)), t = d.track!;
@@ -79,9 +80,24 @@ Deno.test("a track cut before a section gets it back with its tail", () => {
   d.build();
   const n = t.path.length, k = n - 8;
   d.step(k - d.at), d.erase();
-  assert(d.tail && freeSections(p).length === 1);
-  for (let i = 0; i < 2 && d.tail; i++) { if (typeof d.plan() === "string") break; d.build(); }
-  assertEquals([d.tail, t.path.length, freeSections(p).length], [undefined, n, 0]);
+  // (what was cut off, the bit of the ground in it, waits as a line of its own)
+  assertEquals([p.tracks.length, freeSections(p).length], [2, 0]);
+  for (let i = 0; i < 2 && p.tracks.length > 1; i++) assertEquals(d.build().why, "");
+  assertEquals([p.tracks.length, t.path.length, freeSections(p).length], [1, n, 0]);
+});
+
+Deno.test("a bit of the ground taken in hand: built on from, either way if it goes both ways; left as it was, the ground has it back", () => {
+  for (const both of [false, true]) {
+    const p = ground();
+    flat(p, both);
+    const [s] = p.sections!, d = new Drive(p, 0), last = s.path.length - 1, hold = (k: number) => { const got = grasp(p, asTrack(s), k); d.enter(got.t, got.at); };
+    hold(last), assertEquals([d.cell, d.at, freeSections(p).length], [s.path[last].cell, last, 0]);
+    d.leave(), assertEquals([p.tracks.length, freeSections(p).length], [0, 1]);
+    hold(0), assertEquals(d.cell, s.path[both ? 0 : last].cell);
+    const had = cash(p);
+    assertEquals(d.build().why, ""), d.leave();
+    assertEquals([p.tracks[0].path.length, freeSections(p).length, had - cash(p) < 6], [last + 2, 0, true]);
+  }
 });
 
 Deno.test("laid on a ground: figures with room before and after, a viaduct one may pass under", () => {

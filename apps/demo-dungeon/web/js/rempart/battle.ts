@@ -15,7 +15,7 @@ import { Solid } from "../foundry/solid.ts";
 import type { View } from "../foundry/view.ts";
 import { type Baked, bakes } from "../horde/bake.ts";
 import { PAINT_HEX } from "../foundry/types.ts";
-import { BOXES, type FoeRole, FOES, isBox, isWeapon, type Kind, MINE, MOST, type Siege, WEAPONS } from "./rules.ts";
+import { behind, BOXES, type FoeRole, FOES, isBox, isWeapon, type Kind, MINE, MOST, type Siege, WEAPONS } from "./rules.ts";
 import { GOOD_ITEMS } from "../linked/core.ts";
 import { ORE, ORES } from "./field.ts";
 import { AXES, LONG, MID, WALL } from "./walls.ts";
@@ -33,7 +33,8 @@ function shapeOf(weapon: Kind, open: readonly boolean[] = [], picks = 0): { foot
     foot.box(DARK, -0.46, -0.46, 0, 0.46, 0.46, 0.5), head.box(c, -0.42, -0.42, 0.5, 0.42, 0.42, 0.68);
     // (of a join, those of the sides look in)
     const arrow = (hue: number, x: number, y: number) => weapon === "join" && y ? head.quad(hue, [0, y * 0.12, 0.7], [0.15, y * 0.36, 0.7], [0, y * 0.36, 0.7], [-0.15, y * 0.36, 0.7]) : head.quad(hue, [x * 0.38, y * 0.38, 0.7], [x * 0.14 - y * 0.15, y * 0.14 + x * 0.15, 0.7], [x * 0.14, y * 0.14, 0.7], [x * 0.14 + y * 0.15, y * 0.14 - x * 0.15, 0.7]);
-    head.box(0xffffff, -0.4, -0.05, 0.68, 0, 0.05, 0.7);
+    if (behind(weapon, open)) head.box(0xffffff, -0.4, -0.05, 0.68, 0, 0.05, 0.7);
+    else head.box(0xffffff, -0.05, -0.4, 0.68, 0.05, 0.4, 0.7);
     for (const [i, x, y] of [[0, 1, 0], [1, 0, 1], [2, 0, -1]]) if (open[i]) arrow(weapon === "sort" ? parseInt(PAINT_HEX[(open.indexOf(true) === i) === !picks ? 1 : 2].slice(1), 16) : 0xffffff, x, y);
     return { foot: foot.geometry(), head: head.geometry() };
   }
@@ -111,7 +112,7 @@ export function* foesAhead(folks: readonly DungeonId[]): Generator<void, void> {
 interface Bar { group: THREE.Group; ammo: THREE.Mesh; warn: THREE.Mesh }
 interface Turreted extends Bar { foot: THREE.Mesh; head: THREE.Mesh; ring: THREE.Mesh; kind?: string }
 /** What is shown for the player's hand: the tiles where the thing in hand may stand, the turret whose reach stands out, the ways of the wave shown. */
-export interface Hand { spots: readonly number[]; ring?: number; rings: boolean }
+export interface Hand { spots: readonly number[]; ring?: number; rings: boolean; /** The ways of the monsters, even without the rings. */ ways?: boolean }
 
 export class Battle {
   private group = new THREE.Group();
@@ -244,7 +245,7 @@ export class Battle {
     for (const m of all) m.visible = m.count > 0, m.instanceMatrix.needsUpdate = true;
 
     let n = 0;
-    if (hand.rings) {
+    if (hand.rings || hand.ways) {
       for (const lane of r.ways) {
         for (let k = 0; k < lane.length - 1 && n < 400; k++) {
           const a = at(lane[k]), b = at(lane[k + 1]), wave = Math.sin(now * 5 - k * 0.9);

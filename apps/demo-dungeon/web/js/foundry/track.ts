@@ -3,7 +3,7 @@
  * the side tracks that feed them or take the emptied wraps away. Pure; every refusal is a short French reason.
  */
 import { back, dirOf, entered, freeSections, groundOf, clash, openCell, shown, spread, stepOf, takes, turned, why } from "./ground.ts";
-import { CLEAR, type Dir, FALL, fallFor, type From, HIGH, JUMP, MAKE_NAMES, type Make, type Piece, type Plant, spanOf, type Station, STEP, STATIONS, type To, type Track, type Turn } from "./types.ts";
+import { ANY, CLEAR, type Dir, FALL, fallFor, type From, HIGH, isLoose, JUMP, MAKE_NAMES, type Make, type Piece, type Plant, spanOf, type Station, STEP, STATIONS, type To, type Track, type Turn } from "./types.ts";
 
 export { back, dirOf, groundOf, shown, stepOf };
 export { lay, route } from "./route.ts";
@@ -13,11 +13,12 @@ export const portCellOpen = openCell;
 
 type Rise = -1 | 0 | 1;
 export const trackOf = (p: Plant, id: number): Track | undefined => p.tracks.find((t) => t.id === id);
-/** What a track carries; "@": the emptied wraps. */
-export const itemOf = (p: Plant, t: Track): string => "port" in t.from ? p.ports[t.from.port]?.gives?.item ?? "?" : "@";
+/** What a track carries; "@": the emptied wraps; of a loose one, anything. */
+export const itemOf = (p: Plant, t: Track): string => isLoose(t) ? ANY : "port" in t.from ? p.ports[t.from.port]?.gives?.item ?? "?" : "@";
 export const isStation = (m: Make): m is Station => (STATIONS as readonly Make[]).includes(m);
 /** Whether a station of this make uses up what a track of this `item` brings. */
 export function uses(make: Make, item: string): boolean {
+  if (item === ANY) return false;
   if (!item.startsWith("@")) return make === "join";
   const s = item.slice(1);
   if (make === "wash") return s === "water";
@@ -41,7 +42,7 @@ export const heading = (p: Plant, t: Track): Dir => t.path[t.path.length - 1].fa
 /** Whether a door of an open order wants what `s` carries with `item` tied to it. */
 const tied = (p: Plant, s: Track, item: string): boolean => {
   const main = itemOf(p, s);
-  return main !== item && p.ports.some((q, k) => !q.out && q.wants && q.wants !== "any" && q.wants.item === main && q.wants.with === item && shown(p, k));
+  return main !== item && p.ports.some((q, k) => !q.out && q.wants && q.wants !== "any" && (main === ANY || q.wants.item === main) && q.wants.with === item && shown(p, k));
 };
 
 /** The station a supply track would feed from this tile at this height. */
@@ -49,7 +50,7 @@ export function stationBeside(p: Plant, t: Track, cell: number, h: number): { tr
   const item = itemOf(p, t);
   for (const s of p.tracks) {
     if (s === t) continue;
-    for (let k = 1; k < s.path.length; k++) {
+    for (let k = isLoose(s) ? 0 : 1; k < s.path.length; k++) {
       const q = s.path[k];
       if (q.h !== h || !uses(q.make, item) || (q.make === "join" && !tied(p, s, item))) continue;
       const d = dirAt(p, s, k);
@@ -70,15 +71,113 @@ export function settle(p: Plant, t: Track): void {
     if (s) t.path.push(...(s.path[0].cell === into.cell ? s.path : [...s.path].reverse()).slice(1).map((q) => ({ ...q })));
     return;
   }
-  const end = t.path.at(-1)!, port = p.portAt.get(end.cell);
+  const end = t.path.at(-1)!, port = p.portAt.get(end.cell), more = t.path.length > 1 || isLoose(t);
   // (an elevator is left at its top: what it reaches there is the business of the next piece)
   if (spanOf(end.make) > 1 || end.make === "elevator") return;
-  if (port !== undefined && t.path.length > 1 && !p.ports[port].out && shown(p, port) && takes(p, port, itemOf(p, t)) && end.h === groundOf(p, end.cell)) t.to = { port };
-  else if (t.path.length > 1) t.to = stationBeside(p, t, end.cell, end.h);
+  if (port !== undefined && more && !p.ports[port].out && shown(p, port) && takes(p, port, itemOf(p, t)) && end.h === groundOf(p, end.cell)) t.to = { port };
+  else if (more) t.to = stationBeside(p, t, end.cell, end.h);
 }
-/** A station may have been laid beside the end of a supply track that waits. */
+/** What was laid beside them ties the tracks that wait: a loose one may begin there now, an open one end there. */
 export function settleAll(p: Plant): void {
+  for (const t of p.tracks) if (isLoose(t)) adopt(p, t);
   for (const t of p.tracks) if (!t.to) settle(p, t);
+}
+
+/** A loose track that begins on a free way out, or at the free side of an unwrap station, comes from there. */
+function adopt(p: Plant, t: Track): void {
+  const [q] = t.path, port = p.portAt.get(q.cell), supply = (item: string) => item.startsWith("@") && t.path.some((o) => isStation(o.make));
+  const from = (e: From) => { t.from = e, delete t.first, t.riders = []; };
+  if (q.fixed !== undefined || q.make !== "belt") return;
+  if (port !== undefined) {
+    const { out, gives } = p.ports[port];
+    if (out && gives && shown(p, port) && q.h === groundOf(p, q.cell) && !supply(gives.item) && !p.tracks.some((o) => "port" in o.from && o.from.port === port)) from({ port });
+    return;
+  }
+  for (const s of supply("@") ? [] : p.tracks) {
+    s.path.forEach((o, piece) => {
+      if (s === t || !isLoose(t) || o.make !== "unwrap" || o.h !== q.h || (!piece && !isLoose(s))) return;
+      const d = dirAt(p, s, piece);
+      if ([1, -1].some((side) => turned(d, side) === t.first && stepOf(p.grid, o.cell, t.first!) === q.cell) && !p.tracks.some((x) => "track" in x.from && x.from.track === s.id && x.from.piece === piece)) from({ track: s.id, piece });
+    });
+  }
+}
+/** What was fastened to track `a` from its piece `least` on is now to `b`, `by` pieces further. */
+function moved(p: Plant, a: number, b: number, by: number, least = 0): void {
+  const on = <E extends From | To | undefined>(e: E): E => e && "track" in e && e.track === a && e.piece >= least ? { track: b, piece: e.piece + by } as E : e;
+  for (const o of p.tracks) o.from = on(o.from), o.to = on(o.to);
+}
+/** A track of its own that comes from nowhere. */
+export function loose(p: Plant, path: Piece[], first: Dir, more: Partial<Track> = {}): Track {
+  const t: Track = { ...more, id: p.nextId++, from: { port: -1 }, first, path, riders: [], stuck: "", stuckAt: 0 };
+  return p.tracks.push(t), t;
+}
+/** A loose bit of line begun on a tile, on the way `d`, with this piece; or why not. */
+export function beginAt(p: Plant, cell: number, d: Dir, make: Make = "belt"): Track | string {
+  const no = cell < 0 ? "C’est le vide" : why(p, ANY, cell, groundOf(p, cell));
+  if (no) return no;
+  if (make !== "belt" && p.portAt.has(cell)) return "Pas sur une entrée";
+  const t = loose(p, [{ cell, h: groundOf(p, cell), make }], d);
+  return settleAll(p), t;
+}
+/** The ways a loose bit could go on a tile, the best first: after the end of a line that looks there, then with room before and behind. */
+export function waysAt(p: Plant, cell: number): Dir[] {
+  const room = (d: Dir) => { const c = stepOf(p.grid, cell, d); return Number(openCell(p, c) && !p.grid.solid[c] && Math.abs(groundOf(p, c) - groundOf(p, cell)) <= 1); };
+  const waits = (d: Dir) => Number(p.tracks.some((t) => !t.to && t.path.at(-1)!.cell === stepOf(p.grid, cell, back(d)) && heading(p, t) === d));
+  return ([0, 1, 2, 3] as Dir[]).map((d) => ({ d, n: waits(d) * 4 + room(d) * 2 + room(back(d)) })).sort((a, b) => b.n - a.n || a.d - b.d).map((o) => o.d);
+}
+/** A loose bit of one piece is turned on its tile; what was fastened to it lets go, or takes again. */
+export function turnBit(p: Plant, t: Track, d: Dir): void {
+  loosen(p, t, 0), delete t.path[0].face, t.first = d, t.to = undefined, settleAll(p);
+}
+/** One piece alone, that comes from nowhere and may be turned. */
+export const isBit = (t: Track): boolean => isLoose(t) && t.path.length === 1 && t.path[0].fixed === undefined;
+/** The first `n` pieces of a track are taken away: what is left comes from nowhere. */
+export function behead(p: Plant, t: Track, n = 1): void {
+  if (n >= t.path.length) return remove(p, t);
+  const d = dirAt(p, t, n);
+  for (let k = 0; k < n; k++) loosen(p, t, k, true);
+  moved(p, t.id, t.id, -n, n);
+  t.path = t.path.slice(n), t.from = { port: -1 }, t.first = d, t.riders = [], t.stuck = "";
+}
+/** Piece `k` is taken out of a track: what was before it ends there, what was after is a loose line. */
+export function takeOut(p: Plant, t: Track, k: number): void {
+  if (!k) return behead(p, t);
+  if (k < t.path.length - 1) {
+    const rest = loose(p, t.path.slice(k + 1), dirAt(p, t, k + 1), { look: t.look, to: t.to });
+    moved(p, t.id, rest.id, -k - 1, k + 1);
+  }
+  const d = dirAt(p, t, k);
+  cut(p, t, k - 1), t.path[k - 1] = { ...t.path[k - 1], face: d };
+}
+/** The tile right after the end of `t`, going the way `d`. */
+export function afterEnd(p: Plant, t: Track, d: Dir): number {
+  const end = t.path.at(-1)!;
+  let cell = stepOf(p.grid, end.cell, d);
+  for (let n = 1; n < spanOf(end.make) && cell >= 0; n++) cell = stepOf(p.grid, cell, d);
+  return cell;
+}
+/** Whether the line `o`, that comes from nowhere, could go on from the end of `t`, led on the way `d`. */
+export function follows(p: Plant, t: Track, o: Track, d: Dir): boolean {
+  const end = t.path.at(-1)!, straight = end.make !== "belt" && (t.path.length > 1 || isLoose(t)), [q, next] = o.path;
+  if (t.to || q.cell !== afterEnd(p, t, d) || (straight && d !== dirAt(p, t, t.path.length - 1))) return false;
+  if (itemOf(p, t).startsWith("@") && o.path.some((x) => isStation(x.make))) return false;
+  const plain = q.make === "belt" && q.fixed === undefined, off = Math.abs(q.h - (end.h - fallFor(end)));
+  if (end.make === "jump" && !(plain && off <= JUMP)) return false;
+  if (off > (end.make === "jump" ? JUMP : plain || q.fixed !== undefined || q.make in FALL ? 1 : 0)) return false;
+  return plain ? !next || dirOf(p.grid, q.cell, next.cell) !== back(d) : o.first === d;
+}
+/** The loose line whose first piece lies right in front of the end of `t`, going the way `d`, if the two can be one. */
+export const aheadOf = (p: Plant, t: Track, d = heading(p, t)): Track | undefined => p.tracks.find((o) => o !== t && isLoose(o) && follows(p, t, o, d));
+/** The end of `t` goes on with that loose line: the two are one. */
+export function link(p: Plant, t: Track, o: Track, d = heading(p, t)): void {
+  const n = t.path.length, end = t.path[n - 1];
+  if (d === dirAt(p, t, n - 1)) delete end.face;
+  else end.face = d;
+  moved(p, o.id, t.id, n);
+  p.tracks = p.tracks.filter((x) => x !== o);
+  t.path.push(...o.path), t.to = o.to, t.riders = [], t.stuck = "";
+  if (t.to && "track" in t.to && !uses(trackOf(p, t.to.track)?.path[t.to.piece]?.make ?? "belt", itemOf(p, t))) t.to = undefined;
+  settleAll(p);
 }
 
 /** A new track: from a way out, or, for the emptied wraps, from a side of an unwrap station (`side` -1 left, 1 right). */
@@ -117,7 +216,7 @@ const flat = (m: Make) => m !== "belt" && !(m in FALL);
 /** What would be laid: `turn` -1 left, 0 ahead, 1 right; `rise` -1, 0, 1. A level belt on the ground follows the ground. */
 export function nextPiece(p: Plant, t: Track, turn: Turn, rise: Rise, make: Make, free = false): Piece | string {
   if (t.to) return "Cette voie est finie";
-  const end = t.path.at(-1)!, last = t.path.length > 1 ? end.make : "belt", item = itemOf(p, t);
+  const end = t.path.at(-1)!, last = t.path.length > 1 || isLoose(t) ? end.make : "belt", item = itemOf(p, t);
   const straight = last !== "belt";
   if (straight && (turn || heading(p, t) !== dirAt(p, t, t.path.length - 1))) return `Tout droit après : ${MAKE_NAMES[last]}`;
   if (flat(make) && rise) return "Ça se pose à plat";
@@ -187,28 +286,29 @@ export function add(p: Plant, t: Track, turn: Turn, rise: Rise, make: Make, free
   return "";
 }
 
-/** What was fastened to the pieces of `t` from `k` on (only `k` if `only`): suppliers reopen, waste tracks go. */
+/** What was fastened to the pieces of `t` from `k` on (only `k` if `only`), while they are still there: suppliers reopen, waste tracks come from nowhere. */
 function loosen(p: Plant, t: Track, k: number, only = false): void {
   const on = (e: From | To | undefined) => !!e && "track" in e && e.track === t.id && (only ? e.piece === k : e.piece >= k);
-  for (const o of [...p.tracks]) {
+  for (const o of p.tracks) {
     if (on(o.to)) o.to = undefined, o.riders = [];
-    if (on(o.from)) remove(p, o);
+    if (on(o.from)) o.first = dirAt(p, o, 0), o.from = { port: -1 }, o.riders = [], o.stuck = "";
   }
 }
 export function remove(p: Plant, t: Track): void {
   if (!p.tracks.includes(t)) return;
-  p.tracks = p.tracks.filter((o) => o !== t);
   loosen(p, t, 0);
+  p.tracks = p.tracks.filter((o) => o !== t);
 }
 export function undo(p: Plant, t: Track): void {
+  if (t.path.length < 2) return remove(p, t);
+  loosen(p, t, t.path.length - 1);
   t.to = undefined, t.riders = [], t.stuck = "", t.path.pop();
-  if (!t.path.length) remove(p, t);
-  else loosen(p, t, t.path.length);
 }
 /** The track is cut after its piece `k`, and is built on from there. */
 export function cut(p: Plant, t: Track, k: number): void {
-  t.path.length = Math.max(1, Math.min(t.path.length, k + 1)), t.to = undefined, t.riders = [], t.stuck = "";
-  loosen(p, t, t.path.length);
+  const n = Math.max(1, Math.min(t.path.length, k + 1));
+  loosen(p, t, n);
+  t.path.length = n, t.to = undefined, t.riders = [], t.stuck = "";
 }
 
 /** "" = piece `k` may become `make`; `k` undefined: `make` may be laid at the end. */
@@ -238,8 +338,8 @@ export function swap(p: Plant, t: Track, k: number, make: Make): string {
   const no = canMake(p, t, k, make);
   if (no || t.path[k].make === make) return no;
   const { cell, h } = t.path[k];
-  t.path[k] = { cell, h, make }, t.riders = [], t.stuck = "";
   loosen(p, t, k, true);
+  t.path[k] = { cell, h, make }, t.riders = [], t.stuck = "";
   if (isStation(make)) settleAll(p);
   return "";
 }

@@ -16,8 +16,8 @@ import { listen } from "../foundry/fingers.ts";
 import { COST } from "../foundry/money.ts";
 import { rated } from "../foundry/ride.ts";
 import { sectorItems } from "../foundry/sector.ts";
-import { type Filters, FILTERS, type State, STATE_NAMES } from "../foundry/status.ts";
-import { inYard, stepOf, turned } from "../foundry/ground.ts";
+import { Flip, FLIP_SAYS } from "../foundry/flip.ts";
+import { inYard, takenBy } from "../foundry/ground.ts";
 import * as track from "../foundry/track.ts";
 import type { Dir } from "../foundry/types.ts";
 import { type Aim, View } from "../foundry/view.ts";
@@ -30,9 +30,9 @@ import type { Mount } from "../others/types.ts";
 import type { Packed } from "../pack.ts";
 import { Battle, foesAhead, type Hand } from "./battle.ts";
 import { bySlices, type Sliced } from "../shared/slices.ts";
-import { Board, brings, Lines } from "./board.ts";
+import { Board, brings, Lines, type Tool } from "./board.ts";
 import { ageFor, type Feed, fieldOf, ORE } from "./field.ts";
-import { type Box, COSTS, type Event, FINE, isBox, type Kept, MINE, Siege, thing, WAVES, type WeaponId, WEAPONS } from "./rules.ts";
+import { type Box, type BoxId, COSTS, type Event, FINE, isBox, isWeapon, type Kept, MINE, Siege, thing, WAVES, type WeaponId, WEAPONS } from "./rules.ts";
 import { type Axis, AXES, FIRST_ARM, WALL } from "./walls.ts";
 import { type Ask, Start } from "./start.ts";
 
@@ -67,7 +67,6 @@ const ICONS = {
   whole: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
   hide: '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM4 3l16 18"/>',
   undo: '<path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-2"/>',
-  map: '<path d="M12 21s-6-5.500-6-11a6 6 0 0112 0c0 5.500-6 11-6 11zM12 8a2 2 0 100 4 2 2 0 000-4z"/>',
   bare: '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 100 6 3 3 0 000-6z"/>',
 };
 
@@ -94,7 +93,7 @@ export const mountRempart: Mount = (host) => {
   let count = 0;
   let version = 0, paid = -1, states = "", best = 0;
   /** The thing in hand; the tile of the one whose card is open. */
-  let tool: WeaponId | "wall" | "mine" | undefined, axis: Axis = 0, looked: number | undefined;
+  let tool: Tool | undefined, axis: Axis = 0, looked: number | undefined;
   /** How all stood before each change, for « undo », and how it stands now: what was built, and where the cursor was. */
   interface Step { key: string; was: Kept; spent: number; at: [id: number, piece: number, cell: number] }
   let steps: Step[] = [], stands: Step | undefined;
@@ -109,34 +108,15 @@ export const mountRempart: Mount = (host) => {
   // (only there while the game runs fast: a touch brings it back)
   const quick = round("×2", "Vitesse normale", () => hurry(), "on");
   quick.hidden = true;
-  const filters: Filters = { ...FILTERS, ...readLocal(KEY).marks as Partial<Filters> | undefined };
-  const legend = h("div", { class: "fmap", hidden: true, attrs: { role: "group", "aria-label": "Icônes et chemins de la carte" } });
-  const eye = round(ico(ICONS.map), "Icônes et chemins de la carte", () => (legend.hidden = !legend.hidden, drawLegend()));
-  const hud = h("div", { class: "fhud" }, wave, ship, heart, gold, quick, eye, round(ico(ICONS.undo), "Annuler", () => undo()), round(ico(ICONS.menu), "Menu et pause", () => pause(true)));
+  const flip = new Flip(() => view);
+  const hud = h("div", { class: "fhud" }, wave, ship, heart, gold, quick, flip.el, round(ico(ICONS.undo), "Annuler", () => undo()), round(ico(ICONS.menu), "Menu et pause", () => pause(true)));
   const tuck = round("‹", "Cacher le menu des pièces", () => fold(), "ftuck");
   const back = h("button", { type: "button", class: "fback", hidden: true, onclick: () => strip(false), attrs: { "aria-label": "Revenir aux commandes" } }, ico(ICONS.bare));
   const digit = h("b", { attrs: { role: "timer", "aria-live": "assertive" } }), which = h("span"), counter = h("div", { class: "rcount", hidden: true }, which, h("div", { class: "rdial" }, digit), h("button", { type: "button", onclick: () => call(0) }, "Annuler"));
-  const game = h("div", { class: "fgame" }, hud, legend, counter, tuck, says, banner, back);
+  const game = h("div", { class: "fgame" }, hud, counter, tuck, says, banner, back);
   const named = host.sector ? sector.cards.map((c) => CARD_NAMES[c]?.short ?? c).join(" + ") : arena.name;
   const start = new Start(host.root, named, { play, retry: () => build(), menu: () => host.leave() });
 
-  /** The little card of the map: one line a state, with how many; and the ways proposed. */
-  function drawLegend(): void {
-    if (legend.hidden || !acts) return;
-    const count: Record<State, number> = { ok: 0, error: 0, todo: 0 };
-    for (const l of acts.links()) count[l.state === "locked" ? "todo" : l.state]++;
-    // (written anew only when it changes: a finger may be on it)
-    const key = JSON.stringify([count, filters]);
-    if (key === legend.dataset.key) return;
-    legend.dataset.key = key;
-    const line = (key: "ok" | "error" | "todo" | "paths", label: string, n?: number) =>
-      h("button", { type: "button", class: `fchip ${key}`, attrs: { "aria-pressed": String(filters[key]) }, onclick: () => {
-        filters[key] = !filters[key];
-        writeLocal(KEY, { ...readLocal(KEY), marks: { ...filters } });
-        changed("world"), drawLegend();
-      } }, h("i", { class: "fdot" }), h("span", {}, label), h("b", {}, n === undefined ? "" : String(n)));
-    legend.replaceChildren(line("ok", STATE_NAMES.ok, count.ok), line("error", STATE_NAMES.error, count.error), line("todo", STATE_NAMES.todo, count.todo), line("paths", "Chemins proposés"));
-  }
   function say(text: string, ms = 3000): void {
     says.textContent = text, says.hidden = !text;
     clearTimeout(said), (said = text && ms ? setTimeout(() => say(""), ms) : undefined);
@@ -180,9 +160,9 @@ export const mountRempart: Mount = (host) => {
     else start.shut();
   }
   function menu(): void {
-    const then = (act: () => void) => () => (pause(false), act()), slant = view!.mode === "iso";
+    const then = (act: () => void) => () => (pause(false), act());
     start.rest(asks(), () => pause(false), [
-      [ico(slant ? ICONS.top : ICONS.iso), slant ? "Vue de dessus" : "Vue en biais", then(() => view!.swap())],
+      [ico(ICONS[flip.next]), FLIP_SAYS[flip.next], then(() => flip.press())],
       [ico(ICONS.speed), fast ? "Vitesse normale" : "Vitesse ×2", then(hurry)],
       [ico(ICONS.whole), "Toute la carte", then(() => view!.frame(town!.arena!.frame))],
       [ico(ICONS.hide), "Plein écran", then(() => strip(true))],
@@ -218,7 +198,7 @@ export const mountRempart: Mount = (host) => {
   function fold(): void {
     tucked = !tucked, cross?.stop(), host.root.classList.toggle("tucked", tucked);
     tuck.setAttribute("aria-label", tucked ? "Montrer le menu des pièces" : "Cacher le menu des pièces");
-    if (tucked) legend.hidden = true, onTrack = false, tool = looked = undefined, acts?.clear();
+    if (tucked) onTrack = false, tool = looked = undefined, acts?.clear();
     changed("world"), fit();
   }
   /** All the controls and marks away, to look at the town; the browser's own bars too where it lets them. */
@@ -233,7 +213,7 @@ export const mountRempart: Mount = (host) => {
     if (!playing || !drive || bare || tucked) return {};
     // (while they come one looks at the fight: the marks of the lines are away until one touches something)
     if (siege!.running && !drive.track && !tool && looked === undefined && acts!.focus === undefined) return { drive };
-    return { drive, machine: acts!.chosen(), order: acts!.order, links: acts!.links(), focus: acts!.focus, cuts: acts!.cuts(), knots: acts!.knots() };
+    return { drive, machine: looked === undefined ? acts!.chosen() : siege!.boxAt(looked)?.m, order: acts!.order, links: acts!.links(), focus: acts!.focus, cuts: acts!.cuts(), ports: () => acts!.ports(), goods: (k) => acts!.goods(k) };
   };
 
   /** The facts at the top, and the panel. */
@@ -273,9 +253,7 @@ export const mountRempart: Mount = (host) => {
     // (on a track, nothing else is in hand)
     if (drive.track) tool = looked = undefined;
     if (!drive.track) acts!.armed = undefined;
-    // (a machine left with no line goes with them)
-    const { to } = drive.tail ?? {};
-    siege.tidy(to && "port" in to ? to.port : undefined), siege.shrinks(), siege.dress(), notes();
+    siege.opens(), siege.dress(), notes();
     cross.el.hidden = !drive.track;
     hand = handed();
     view.laid(siege.p, aim()), cross.refresh(), update();
@@ -292,12 +270,13 @@ export const mountRempart: Mount = (host) => {
     const s = siege!;
     const { w } = s.p.grid;
     if (!tool) {
-      // (a machine in hand: the tile it would take, and its ways out)
-      const wall = looked === undefined ? undefined : s.boxAt(looked);
       // (all the tiles the wall looked at may have)
+      const wall = looked === undefined ? undefined : s.boxAt(looked);
       if (wall?.kind === "wall") return { spots: s.plan(wall.cell, wall.axis, wall).filter((c) => c >= 0), ring: looked, rings: true };
-      const cut = acts?.armed ? acts.cutHere() : "";
-      return { spots: typeof cut === "string" ? [] : [cut.cell, ...[0, 1, -1].filter((_, i) => cut.open[i]).map((turn) => stepOf(s.p.grid, cut.cell, turned(cut.toward, turn)))], ring: looked, rings: true };
+      // (at the end of a line: the tile the thing in hand would take)
+      const end = acts?.armed ? acts.endHere() : "";
+      // (while one builds a line, its ends are to be seen, not how far the turrets reach)
+      return { spots: typeof end === "string" ? [] : [end.cell], ring: looked, rings: !drive!.track, ways: true };
     }
     const far = (a: number, b: number) => Math.hypot(a % w - b % w, Math.floor(a / w) - Math.floor(b / w));
     const road = s.ways.flat(), spots: number[] = [];
@@ -309,12 +288,18 @@ export const mountRempart: Mount = (host) => {
     if (tool === "wall") {
       // (where it would bar a way: from each tile of the ways, back to where its middle would be)
       const on = new Set(road), [dx, dy] = AXES[axis], all = new Set(road.flatMap((c) => Array.from({ length: 2 * FIRST_ARM + 1 }, (_, i) => c + (i - FIRST_ARM) * (dx + dy * w))));
-      for (const c of all) if (inYard(s.p, c) && !s.free(c, true) && s.turns(c, axis).length && s.plan(c, axis).some((o) => on.has(o))) spots.push(c);
+      for (const c of all) if (inYard(s.p, c) && !s.free(c, true) && s.turns(c, "wall", axis).length && s.plan(c, axis).some((o) => on.has(o))) spots.push(c);
+      return { spots, rings: true };
+    }
+    // (a machine, a bit of line: anywhere there is room; what is free near the lines is looked at once the finger is there)
+    if (tool === "line" || !isWeapon(tool)) {
+      const taken = takenBy(s.p);
+      for (const c of s.p.grid.level.keys()) if (inYard(s.p, c) && !taken.has(c) && !s.trodden.has(c) && !s.p.house.has(c) && !s.p.grid.solid[c] && !s.p.portAt.has(c) && s.p.grid.level[c] >= 0) spots.push(c);
       return { spots, rings: true };
     }
     const { reach } = WEAPONS[tool];
     // (a turret that reaches no way would be of no use)
-    for (const c of s.p.grid.level.keys()) if (inYard(s.p, c) && road.some((r) => far(c, r) <= reach - 0.5) && !s.free(c) && s.turns(c).length) spots.push(c);
+    for (const c of s.p.grid.level.keys()) if (inYard(s.p, c) && road.some((r) => far(c, r) <= reach - 0.5) && !s.free(c) && s.turns(c, tool).length) spots.push(c);
     return { spots, rings: true };
   }
 
@@ -339,11 +324,11 @@ export const mountRempart: Mount = (host) => {
   }
 
   // ---- the turrets and the boxes
-  function pick(k: WeaponId): void {
-    const on = tool !== k;
+  function pick(k: WeaponId | BoxId | "line"): void {
+    const on = tool !== k, { name, says, cost } = k === "line" ? { name: "Bout de voie", says: "Une voie qui part d’ici, sans rien au départ", cost: COST.belt } : thing(k);
     acts!.clear(), looked = undefined, tool = on ? k : undefined;
     changed("world");
-    if (on) say(siege!.gold < thing(k).cost ? `${thing(k).name} : il te manque ${thing(k).cost - siege!.gold} or` : `${thing(k).says}. Touche une case verte`, 6000);
+    if (on) say(siege!.gold < cost ? `${name} : il te manque ${cost - siege!.gold} or` : `${says}. Touche une case verte${k !== "line" && isBox(k) ? ", ou une voie" : ""}`, 6000);
   }
   function pickWall(way: Axis): void {
     const on = tool !== "wall" || axis !== way;
@@ -381,15 +366,17 @@ export const mountRempart: Mount = (host) => {
   function setDown(touched: number): void {
     const s = siege!, { w } = s.p.grid, kind = tool!;
     // (a finger is larger than a tile: the green one beside will do)
-    const near = [0, 1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w].map((d) => touched + d), cell = near.find((c) => hand.spots.includes(c)) ?? touched;
+    const near = [0, 1, -1, w, -w, w + 1, w - 1, 1 - w, -1 - w].map((d) => touched + d), on = kind !== "line" && isBox(kind) && s.pieceAt(touched), cell = on ? touched : near.find((c) => hand.spots.includes(c)) ?? touched;
+    if (kind === "line") return tool = undefined, acts!.placing = "belt", acts!.set(cell);
     const ore = s.patchAt(cell);
-    if (!change(() => cell < 0 ? "Pas ici" : kind === "mine" ? ore ? s.placeMine(ore) : "Une mine se pose sur un gisement" : kind === "wall" ? s.placeWall(cell, axis) : s.place(kind, cell))) return;
+    if (!change(() => cell < 0 ? "Pas ici" : kind === "mine" ? ore ? s.placeMine(ore) : "Une mine se pose sur un gisement" : s.place(kind, cell, axis))) return;
     look(kind === "mine" ? ore!.core[0] : cell);
-    say(kind === "mine" ? "Mine posée ! Mène maintenant son minerai à la Sortie" : kind === "wall" ? "Posé ! Mène-lui les pierres de la Carrière. Le chemin rouge montre où les monstres passeront" : "Posée ! Crée maintenant la voie qui l’alimente", 5000);
+    say(kind === "mine" ? "Mine posée ! Mène son minerai à la Sortie" : kind === "wall" ? "Posé ! Mène-lui les pierres de la Carrière. Le chemin rouge montre où les monstres passeront" : isBox(kind) ? "Posé ! Mène une voie à son entrée, et fais partir les autres" : "Posée ! Mène-lui une voie quand tu veux", 5000);
   }
   /** The line that feeds a thing: begun, gone on with, or shown. */
   function feed(box: Box): void {
     const l = siege!.linkOf(box, acts!.links());
+    if (!l?.track && box.kind !== "mine") return looked = tool = undefined, acts!.reach(siege!.doorOf(box));
     if (!l) return;
     looked = tool = undefined, acts!.focus = l.n, acts!.choice(l);
   }
@@ -423,8 +410,6 @@ export const mountRempart: Mount = (host) => {
   function touch(x: number, y: number): void {
     if (!playing || held || bare || !siege || !view || !acts) return;
     const { p } = siege;
-    // (a touch on the picture shuts the card of the map)
-    legend.hidden = true;
     // (menu away: a touch on a building or a track brings it back, that one chosen)
     if (tucked) {
       if (!view.pieceUnder(p, x, y) && view.buildingUnder(p, x, y) === undefined) return;
@@ -433,10 +418,8 @@ export const mountRempart: Mount = (host) => {
     const cell = view.pick(p, x, y);
     if (tool) return setDown(cell);
     const pin = drive!.track ? undefined : view.portUnder(x, y);
-    const knot = siege.boxes.find((b) => !b.gone && isBox(b.kind) && siege!.ins(b).includes(pin!) && (b.kind !== "join" || b.ports[0] === pin));
-    if (knot) return look(knot.cell);
     if (pin !== undefined) return looked = undefined, acts.point(pin);
-    const hit = view.pieceUnder(p, x, y), m = view.buildingUnder(p, x, y), mine = drive!.track ? undefined : [m === undefined ? -1 : p.machines[m].cells[0], cell].find((c) => siege!.boxAt(c));
+    const hit = view.pieceUnder(p, x, y), over = view.buildingUnder(p, x, y), m = over !== undefined && acts.useful(over) ? over : undefined, mine = drive!.track ? undefined : [m === undefined ? -1 : p.machines[m].cells[0], cell].find((c) => siege!.boxAt(c));
     if (mine !== undefined) return look(mine);
     const wall = drive!.track || hit ? undefined : siege.wallAt(cell);
     if (wall) return look(wall.cell);
@@ -444,10 +427,10 @@ export const mountRempart: Mount = (host) => {
     // (the ore itself: a mine may stand there)
     const ore = drive!.track || hit || m !== undefined ? undefined : siege.patchAt(cell);
     if (ore) return acts.clear(), changed("world"), say(`Gisement : ${siege.nameOf(ORE + ore.ore as Feed)}. Choisis « Mine » pour en poser une dessus`, 4000);
-    if (m === siege.field.exit && !drive!.track) return acts.clear(), changed("world"), say(`La Sortie : le minerai de tes mines part par là. ${siege.rate} sacs par minute`, 4000);
+    if (m === siege.field.exit && !drive!.track) return acts.clear(), acts.put(p.machines[m].cells[0]), say(`La Sortie : le minerai de tes mines part par là. ${siege.rate} sacs par minute`, 4000);
     if ((m === siege.field.gate || m === siege.field.quarry) && !drive!.track) {
-      const l = acts.links().find((l) => l.state === "todo" && "port" in l.from && p.ports[l.from.port].m === m);
-      return l ? acts.choice(l) : (acts.clear(), changed("world"), say(m === siege.field.quarry ? "La Carrière : ses pierres bâtissent tes murs. Pose d’abord un mur" : "La Porte : ses ressources sortent sans fin. Pose d’abord ce qu’elles doivent nourrir", 5000));
+      const l = acts.links().find((l) => l.state === "todo" && l.from.kind === "building" && p.ports[l.from.port].m === m);
+      return l ? acts.choice(l) : (acts.clear(), acts.put(p.machines[m].cells[0]), say(m === siege.field.quarry ? "La Carrière : ses pierres bâtissent tes murs" : "La Porte : ses ressources sortent sans fin, pour tes tourelles", 5000));
     }
     if (hit) {
       const q = hit.track.path[hit.piece], [sx, sy] = view.screenOf(p, q.cell, q.h);
@@ -455,7 +438,7 @@ export const mountRempart: Mount = (host) => {
         // (off a track, a first touch points at its line and a second one opens it)
         const line = drive!.track ? undefined : acts.lineOf(hit.track);
         if (line && line.n !== acts.focus) return acts.choice(line);
-        return !drive!.track && hit.track.to ? acts.info(hit.track, hit.piece) : acts.enter(hit.track, hit.piece);
+        return !drive!.track && hit.track.to ? acts.info(hit.track, hit.piece) : acts.take(hit.track, hit.piece);
       }
     }
     if (m !== undefined) return acts.put(p.machines[m].cells[0]);
@@ -494,24 +477,23 @@ export const mountRempart: Mount = (host) => {
       // (a slant lies between the two sides it goes along)
       slant: (way) => { const a = view!.angles(), on = way < 2 ? [a[way]] : way === 2 ? [a[0], a[1]] : [a[0], a[3]]; return Math.atan2(on.reduce((n, r) => n + Math.sin(r), 0), on.reduce((n, r) => n + Math.cos(r), 0)); }, get looked() { return looked; },
       pick, shut: () => look(undefined), see: () => changed("world"), dressed: () => (keep(), changed("world")), feed,
+      into: (box, n) => {
+        const port = box.ports[n], t = s.p.tracks.find((t) => t.to && "port" in t.to && t.to.port === port);
+        looked = tool = undefined;
+        t ? acts!.info(t) : acts!.reach(port);
+      },
       out: (box, i) => {
-        if (!box.open[i]) return void change(() => s.turnOut(box, i));
         const port = box.ports[i + 1], t = s.outOf(port);
-        if (box.kind === "join" && i) {
-          // (a way in: the line that comes, or the mine that could)
-          const l = acts!.links().find((l) => l.door === port);
-          if (!l) return say("Pose une autre mine, puis mène sa voie ici", 4000);
-          return looked = tool = undefined, acts!.focus = l.n, acts!.choice(l);
-        }
         looked = tool = undefined;
         if (t) return t.to ? acts!.info(t) : acts!.enter(t);
         acts!.clear();
         const why = drive!.start({ port });
         if (why) return say(why);
-        changed("built"), say("Mène cette voie à une entrée verte", 4000);
+        changed("built"), say("Mène cette voie où tu veux", 4000);
       },
       angle: (side) => view!.angles()[side],
       rotate: (box) => void change(() => box.kind === "wall" ? s.turnWall(box) : s.rotate(box)),
+      shape: (box, open) => void change(() => s.shape(box, open)),
       swap: (box) => void change(() => s.swap(box)),
       remove: (box) => { change(() => s.remove(box)) && look(undefined); },
       get counting() { return count > 0; },
@@ -522,7 +504,7 @@ export const mountRempart: Mount = (host) => {
         tool = looked = undefined, acts!.clear(), call(COUNT);
       },
     });
-    view!.filters = filters, view!.onAlert = (c) => (looked = tool = undefined, acts!.goTo(c.order, c.line));
+    view!.onAlert = (c) => (looked = tool = undefined, acts!.goTo(c.order, c.line));
     game.append(cross.el, ...board.parts);
     cross.place(view!.angles()), cross.refresh();
     // the trial script (?trial only) reads the game from here
@@ -556,7 +538,7 @@ export const mountRempart: Mount = (host) => {
       if (siege.over && !told) return update(), ended();
       const now = siege.p.orders.map((o) => `${o.state}${o.wild}`).join();
       if (now !== states) states = now, keep(), changed("world");
-      else update(), drawLegend();
+      else update();
       cross?.place(view.angles());
     }
     if (siege && battle) battle.draw(siege, playing && !bare ? hand : { spots: [], rings: false }, held ? 0 : dt);
@@ -581,7 +563,7 @@ export const mountRempart: Mount = (host) => {
       acts.go(([0, 1, 2, 3] as const).reduce<Dir>((a, b) => near(b) > near(a) ? b : a, 0));
     } else if (e.key === "Enter") acts.main().press();
     else if (e.key === "Backspace") acts.erase();
-    else if (e.key === "v" || e.key === "V") view.swap();
+    else if (e.key === "v" || e.key === "V") flip.press();
     else return;
     e.preventDefault();
   }

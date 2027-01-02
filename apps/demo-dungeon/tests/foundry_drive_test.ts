@@ -5,12 +5,13 @@ import { Drive, type Pick } from "../web/js/foundry/drive.ts";
 import { cash, COST } from "../web/js/foundry/money.ts";
 import { type Ride, rideOf } from "../web/js/foundry/ride.ts";
 import { step } from "../web/js/foundry/run.ts";
+import { grasp } from "../web/js/foundry/meet.ts";
 import { lookFrom } from "../web/js/foundry/looks.ts";
 import { load, save } from "../web/js/foundry/save.ts";
-import { guides, trackState } from "../web/js/foundry/status.ts";
+import { trackState } from "../web/js/foundry/status.ts";
 import { G } from "../web/js/foundry/speed.ts";
 import { across, along, sample, STRIDE } from "../web/js/foundry/shape.ts";
-import type { Dir, Machine, Order, Plant } from "../web/js/foundry/types.ts";
+import { type Dir, isLoose, type Machine, type Order, type Plant } from "../web/js/foundry/types.ts";
 
 /** The ground, a square; the tests that drive far take a larger one. */
 let W = 20;
@@ -94,8 +95,9 @@ Deno.test("midway: a piece is changed in place, a detour comes back to the rest 
 Deno.test("a piece is taken away and laid again; the emptied wraps leave by the side", () => {
   const { p, d } = linked();
   d.enter(p.tracks[0], 5), d.erase();
-  assertEquals([d.at, p.tracks[0].path.length, d.tail?.path.length], [4, 5, 5]);
-  lay(d, "E"), assertEquals(lay(d, "E"), "tail");
+  // (what was after it is a line of its own at once; the piece laid again makes them one)
+  assertEquals([d.at, p.tracks.map((t) => t.path.length)], [4, [5, 5]]);
+  assertEquals(lay(d, "E"), "end"), assertEquals(p.tracks.map((t) => t.path.length), [11]);
   d.enter(p.tracks[0], 4), lay(d, "E", "unwrap"), go(d, "S");
   assertEquals(d.build().why, ""), assertEquals([d.track?.from, d.cell], [{ track: 1, piece: 5 }, at(8, 6)]);
   d.destroy(), d.enter(p.tracks[0]), d.destroy(), assertEquals(p.tracks, []);
@@ -220,13 +222,72 @@ Deno.test("an elevator is stacked storey by storey, and its top leads on; too fa
   assert(seen.has("boom") && u.stuck.startsWith("Trop vite à l’élévateur"), u.stuck);
 });
 
-Deno.test("foundry: the ways proposed change nothing, and a look is kept", () => {
-  const p = plant(), was = JSON.stringify(save(p));
-  const order: Order = { n: 1, title: "", teaches: "", shop: 9, ports: [0, 1], goal: 1, wanted: 1, got: 0, pep: 0, star: 1, state: "open", wild: false };
-  const way = guides(p, linksOf(p, order));
-  assert(way.length === 1 && way[0].path.at(-1)!.cell === p.ports[1].cell);
-  assertEquals(JSON.stringify(save(p)), was);
-  const t = linked().p.tracks[0];
+Deno.test("foundry: a look is kept, and a line that arrives is no longer to do", () => {
+  const p = plant(), t = linked().p.tracks[0];
   assertEquals(lookFrom({ rail: 0xd8433a, style: "mono", post: -1 }), { rail: 0xd8433a, style: "mono" });
   assert(trackState(p, t) !== "todo");
+});
+const order = (ports = [0, 1]): Order => ({ n: 1, title: "", teaches: "", shop: 0, ports, goal: 1, wanted: 1, got: 0, pep: 0, star: 1, state: "open", wild: false });
+Deno.test("open lines: one goes anywhere and stays; what is cut off stays too, comes from nowhere, and is joined again", () => {
+  const { p, d } = linked(), t = p.tracks[0], had = cash(p);
+  // (a piece away in the middle, and one leaves: the rest is a loose line that still arrives)
+  d.enter(t, 5), d.erase(), d.leave();
+  assertEquals([p.tracks.length, t.path.length, t.to], [2, 5, undefined]);
+  const rest = p.tracks[1];
+  assertEquals([isLoose(rest), rest.first, rest.path.length, rest.to, cash(p) - had], [true, 0, 5, { port: 1 }, COST.belt]);
+  p.orders = [order()];
+  assertEquals(linksOf(p, p.orders[0]).map((l) => [l.state, l.why]), [["todo", "Finit dans le vide"], ["todo", "Rien n’arrive"]]);
+  for (let n = 0; n < 100; n++) step(p, 0.1);
+  assertEquals([p.delivered, rest.riders.length], [0, 0]);
+  // (kept as it is)
+  const kept = JSON.parse(JSON.stringify(save(p)));
+  load(p, kept), assertEquals(JSON.parse(JSON.stringify(save(p))).tracks, kept.tracks);
+  // (built up to it, the two are one; taken back, they are two)
+  d.enter(p.tracks[0]), assertEquals(lay(d, "E"), "end");
+  assertEquals([p.tracks.length, p.tracks[0].path.length, p.tracks[0].to], [1, 11, { port: 1 }]);
+  assert(d.takeBack()), assertEquals(p.tracks.length, 2);
+  // (without its first piece a line stays; one begun there again takes it back)
+  d.enter(p.tracks[0], 0), d.erase(), assertEquals([p.tracks.length, isLoose(p.tracks[0])], [2, true]);
+  assertEquals(d.start({ port: 0 }), ""), assertEquals(typeof d.plan() !== "string" && !!(d.plan() as { link?: unknown }).link, true);
+  assertEquals(d.build().joined, "tail"), assertEquals([d.at, p.tracks.length], [4, 2]);
+});
+Deno.test("a machine is set anywhere, turned, joined from both sides; taken out, the lines stay", () => {
+  const p = plant(), d = new Drive(p, 0);
+  assertEquals(d.set(at(7, 9), "paint"), ""), assertEquals([d.cell, d.facing, p.tracks[0].path.length], [at(7, 9), 0, 1]);
+  go(d, "N"), assertEquals([d.facing, p.tracks[0].first], [3, 3]), go(d, "S"), assertEquals(d.facing, 1);
+  // (a supply line comes to its side while it is still alone)
+  p.machines.push({ ...p.machines[0], cells: [at(2, 9)] }), p.house.set(at(2, 9), 2), p.portAt.set(at(3, 9), 2);
+  p.ports.push({ ...p.ports[0], m: 2, cell: at(3, 9), gives: { ...p.ports[0].gives!, item: "@red" } });
+  d.start({ port: 2 }), assertEquals(lay(d, "EEE"), "end"), assertEquals(p.tracks[1].to, { track: 1, piece: 0 });
+  // (built on from it, then a line comes into it)
+  d.enter(p.tracks[0]), lay(d, "SEEEEEEN"), d.leave();
+  d.start({ port: 0 }), assertEquals(lay(d, "EEEESSS"), "tail");
+  const line = d.track!;
+  assertEquals([p.tracks.length, line.path[8].make, p.tracks.find((t) => t.to)!.to], [2, "paint", { track: line.id, piece: 8 }]);
+  // (straight on a rail, it takes the place of the piece)
+  assertEquals(d.set(at(9, 10), "stamp"), ""), assertEquals([d.at, line.path[d.at].make], [11, "stamp"]);
+  d.enter(line, 8), d.erase(), d.leave();
+  assertEquals(p.tracks.map((t) => [isLoose(t), t.path.length, !!t.to]), [[false, 4, false], [false, 8, false], [true, 8, false]]);
+});
+Deno.test("lines that touch are one, whichever way they were laid: end to end, to a way out, with a bit set between them", () => {
+  const p = plant(), d = new Drive(p, 0);
+  const bit = (x: number, y: number, ways: string) => { assertEquals(d.set(at(x, y), "belt"), ""), lay(d, ways), d.leave(); };
+  // (two that go toward each other: the last piece makes one of them)
+  bit(5, 10, "EE"), bit(11, 10, "WW");
+  assertEquals(p.tracks.map((t) => t.path.length), [3, 3]);
+  d.enter(p.tracks[0]), assertEquals(lay(d, "E"), "tail");
+  assertEquals([p.tracks.length, p.tracks[0].path.map((q) => q.cell % W)], [1, [5, 6, 7, 8, 9, 10, 11]]);
+  // (a piece away in the middle makes two; they are one again once it is back, set from the map)
+  d.enter(p.tracks[0], 3), d.erase(), d.leave(), assertEquals(p.tracks.map((t) => t.path.length), [3, 3]);
+  assertEquals(d.set(at(8, 10), "belt"), ""), d.leave(), assertEquals(p.tracks.map((t) => t.path.length), [7]);
+  // (taken by its first piece, one goes on from there; brought back to the way out, it begins there)
+  const got = grasp(p, p.tracks[0], 0);
+  d.enter(got.t, got.at), assertEquals(d.cell, at(5, 10)), lay(d, "WNNNN"), assertEquals(d.cell, at(4, 6));
+  lay(d, "N"), go(d, "W"), assertEquals(d.build(), { why: "", joined: "tail" });
+  assertEquals([p.tracks.length, isLoose(p.tracks[0]), p.tracks[0].from, p.tracks[0].path[0].cell, p.tracks[0].path.length], [1, false, { port: 0 }, at(3, 5), 14]);
+  // (an open line of a way out, and a loose one led to its end)
+  d.enter(p.tracks[0], 6), d.erase(), d.leave(), assertEquals(p.tracks.length, 2);
+  const loose = grasp(p, p.tracks.find(isLoose)!, 0);
+  d.enter(loose.t, loose.at), lay(d, "W"), d.leave();
+  assertEquals([p.tracks.length, p.tracks[0].path.length, p.tracks[0].from], [1, 14, { port: 0 }]);
 });

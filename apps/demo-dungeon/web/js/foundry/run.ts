@@ -10,7 +10,7 @@ import { rated } from "./ride.ts";
 import { BASE, dropOf, KMH, moved, rolled, SAFE, speedAt } from "./speed.ts";
 import { dirAt, isStation, trackOf, uses } from "./track.ts";
 import {
-  CALM, DROP, FALL, MAKE_NAMES, type Parcel, PAINT_NAMES, type Plant, type Rider, STOCK, type Supply, SUPPLY_NAMES, THRILL,
+  CALM, DROP, FALL, isLoose, MAKE_NAMES, type Parcel, PAINT_NAMES, type Plant, type Rider, STOCK, type Supply, SUPPLY_NAMES, THRILL,
   type Track, type Trick, type Want, type Wrap,
 } from "./types.ts";
 
@@ -349,7 +349,7 @@ function able(p: Plant, t: Track): boolean {
 }
 /** Two lines out of one shop take turns: the one that has waited the longest is served first. */
 const mayTake = (p: Plant, t: Track, port: number): boolean => !p.tracks.some((o) =>
-  o !== t && "port" in o.from && p.ports[o.from.port].m === p.ports[port].m && p.ports[o.from.port].wait < p.ports[port].wait && able(p, o));
+  o !== t && "port" in o.from && o.from.port >= 0 && p.ports[o.from.port].m === p.ports[port].m && p.ports[o.from.port].wait < p.ports[port].wait && able(p, o));
 /** The ways out, and the emptied wraps, hand out the next parcel when there is room. */
 function hand(p: Plant, t: Track, dt: number): void {
   const n = t.path.length, back = t.riders.at(-1), [most, apart] = load(p, t), room = t.riders.length < most && (!back || back.at >= apart);
@@ -385,7 +385,8 @@ export function step(p: Plant, dt: number): void {
     const one = Math.min(TURN, left);
     p.time += one;
     work(p, one);
-    for (const t of p.tracks) hand(p, t, one), ride(p, t, one);
+    // (nothing ever comes on a loose line)
+    for (const t of p.tracks) isLoose(t) ? (t.riders.length = 0, t.stuck = "") : (hand(p, t, one), ride(p, t, one));
   }
   while (p.last.length && p.time - p.last[0] > 60) p.last.shift();
   // (a view that does not look must not make them pile up)

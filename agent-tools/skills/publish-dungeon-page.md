@@ -17,7 +17,7 @@ set -e
 ROOT=$(git rev-parse --show-toplevel); REMOTE=$(git remote get-url origin); SHA=$(git rev-parse HEAD)
 TMP=$(mktemp -d); mkdir "$TMP/src"
 # 1. the committed code alone, without the work of the other sessions
-git archive HEAD deno.json libs iso-game apps/demo-dungeon iso-config/asset-voxel-building-kit iso-config/game-rules | tar x -C "$TMP/src"
+git archive HEAD deno.json libs iso-game apps/demo-dungeon iso-config/asset-voxel-building-kit iso-config/game-rules iso-config/game-sounds | tar x -C "$TMP/src"
 # 2. the page (a few seconds); the folder must be new
 (cd "$TMP/src" && deno run -A --no-lock apps/demo-dungeon/pages.ts "$TMP/site")
 test -s "$TMP/site/demo-dungeon/index.html" && test -s "$TMP/site/demo-dungeon/js/main.js"

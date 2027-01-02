@@ -9,10 +9,10 @@ import { rated } from "./ride.ts";
 import { unmet } from "./needs.ts";
 import { type State, trackState } from "./status.ts";
 import { itemOf } from "./track.ts";
-import { type From, MAKE_NAMES, type Order, type Parcel, type Plant, type Track, type Want } from "./types.ts";
+import { type From, isLoose, MAKE_NAMES, type Order, type Parcel, type Plant, type Track, type Want } from "./types.ts";
 
 /** An end of a line. machine: on line number `host`; `track` and `piece` are there once it stands. */
-export type End = { kind: "building"; port: number } | { kind: "machine"; make: Special; host: number; track?: number; piece?: number };
+export type End = { kind: "building"; port: number } | /** Nothing: the line begins, or ends, in the open. */ { kind: "open" } | { kind: "machine"; make: Special; host: number; track?: number; piece?: number };
 /** A machine a line passes; `feeds`: the numbers of the lines plugged into it. */
 export interface Step { make: Special; /** Which of the machines of this make on the line: 0 the first. */ nth: number; placed: boolean; feeds: number[] }
 /** The piece of a track the machine of a step stands on; -1: not there. */
@@ -47,15 +47,14 @@ export interface Cut { order: number; line: number; /** The way in it worked for
 export const LINE_HEX: readonly number[] = [0xff9d2e, 0x43c7ff, 0x6ee08a, 0xff7ab6, 0xffe14a, 0xb794ff, 0x4de0d0, 0xd9b98a, 0x9fb4ff, 0xc5e063];
 export const css = (hex: number): string => `#${hex.toString(16).padStart(6, "0")}`;
 
-/** What is plugged into a track (into its piece `k`): what feeds it, what takes its empties away. */
-export const plugged = (p: Plant, t: Track, k?: number): Track[] =>
-  p.tracks.filter((o) => o !== t && [o.from, o.to].some((e) => e && "track" in e && e.track === t.id && (k === undefined || e.piece === k)));
 /** Where a new track of this line begins; undefined: that place does not stand yet. */
 export const startOf = ({ from }: Link): From | undefined =>
-  from.kind === "building" ? { port: from.port } : from.track !== undefined && from.piece !== undefined ? { track: from.track, piece: from.piece } : undefined;
+  from.kind === "building" ? { port: from.port } : from.kind === "machine" && from.track !== undefined && from.piece !== undefined ? { track: from.track, piece: from.piece } : undefined;
+/** What a line with an open end says of itself. */
+export const openSays = (t: Track): string => isLoose(t) ? t.to ? "Rien n’arrive" : "Ouvert des 2 côtés" : "Finit dans le vide";
 /** The tile of an end. */
 export function cellOf(p: Plant, end: End): number | undefined {
-  return end.kind === "building" ? p.ports[end.port]?.cell : p.tracks.find((t) => t.id === end.track)?.path[end.piece ?? -1]?.cell;
+  return end.kind === "open" ? undefined : end.kind === "building" ? p.ports[end.port]?.cell : p.tracks.find((t) => t.id === end.track)?.path[end.piece ?? -1]?.cell;
 }
 export const portsOf = (l: Link): number[] => [l.from, l.to].flatMap((e) => e.kind === "building" ? [e.port] : []);
 
@@ -101,7 +100,7 @@ export function linksOf(p: Plant, o: Order): Link[] {
     const all = outs(want.item), made = (k: number) => p.machines[p.ports[k].m].kind === "shop";
     const source = all.find((k) => made(k) === (m !== o.shop)) ?? all[0];
     if (source === undefined) continue;
-    const track = leaving(source) ?? p.tracks.find((t) => t.to && "port" in t.to && t.to.port === door);
+    const track = leaving(source) ?? p.tracks.find((t) => !isLoose(t) && t.to && "port" in t.to && t.to.port === door);
     const port = track && "port" in track.from ? track.from.port : source, gives = p.ports[port].gives!;
     const steps: Step[] = neededFor(want, gives.wrap).map((make, i, all) => {
       const nth = all.slice(0, i).filter((m) => m === make).length;
@@ -136,16 +135,16 @@ export function linksOf(p: Plant, o: Order): Link[] {
   // (what was laid besides: it must not be lost from sight)
   for (const t of p.tracks) {
     const { from, to } = t;
-    if (used.has(t) || !("port" in from ? o.ports.includes(from.port) : [...used].some((u) => u.id === from.track))) continue;
-    const end = (e: From | undefined, make: Special): End => !e ? { kind: "machine", make, host: 0 } : "port" in e ? { kind: "building", port: e.port } : { kind: "machine", make: (p.tracks.find((x) => x.id === e.track)?.path[e.piece]?.make ?? make) as Special, host: 0, ...e };
+    if (used.has(t) || !(isLoose(t) || ("port" in from ? o.ports.includes(from.port) : [...used].some((u) => u.id === from.track)))) continue;
+    const end = (e: From | undefined, make: Special): End => !e || "port" in e && e.port < 0 ? { kind: "open" } : "port" in e ? { kind: "building", port: e.port } : { kind: "machine", make: (p.tracks.find((x) => x.id === e.track)?.path[e.piece]?.make ?? make) as Special, host: 0, ...e };
     const wants = to && "port" in to ? p.ports[to.port].wants : undefined;
-    add({ gives: "port" in from ? p.ports[from.port].gives : undefined, wants: wants === "any" ? undefined : wants, from: end(from, "unwrap"), to: end(to, "pack"), steps: [], door: -1, track: t });
+    add({ gives: "port" in from ? p.ports[from.port]?.gives : undefined, wants: wants === "any" ? undefined : wants, from: end(from, "unwrap"), to: end(to, "pack"), steps: [], door: -1, track: t });
   }
   for (const l of links) if (l.after) l.state = l.state === "locked" ? "locked" : "error", l.why = `La commande ${l.after} est coupée`;
   for (const l of links) {
     for (const e of [l.from, l.to]) if (e.kind === "machine" && !e.host) e.host = links.find((x) => x.track && x.track.id === e.track)?.n ?? 0;
     if (l.why) continue;
-    l.why = !l.track ? "À créer" : !l.track.to ? "À finir" : l.state === "ok" ? l.track.stuck || "Marche" : l.track.stuck || "Le wagon n’arrive pas au bout";
+    l.why = !l.track ? "À créer" : isLoose(l.track) || !l.track.to ? openSays(l.track) : l.state === "ok" ? l.track.stuck || "Marche" : l.track.stuck || "Le wagon n’arrive pas au bout";
   }
   return links;
 }

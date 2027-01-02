@@ -9,16 +9,16 @@ import { glyph } from "../ending.ts";
 import { Acts, type Deed, type Node, type Own } from "../foundry/acts.ts";
 import type { Cut, Link } from "../foundry/chain.ts";
 import { parcelGlyph, sketch, TRACK } from "../foundry/glyphs.ts";
-import type { Knot } from "../foundry/marks.ts";
-import { cargo, linePath } from "../foundry/orders.ts";
+import { againOf, cargo, linePath } from "../foundry/orders.ts";
 import { button, Panel, type Sheet, toMachines } from "../foundry/panel.ts";
 import type { Pick } from "../foundry/drive.ts";
-import { begin } from "../foundry/track.ts";
+import { COST } from "../foundry/money.ts";
+import { lineGlyph } from "../foundry/picks.ts";
 import { trackCard } from "../foundry/tracks.ts";
-import { type Make, MAKE_NAMES, PAINT_HEX } from "../foundry/types.ts";
+import { type Make, MAKE_NAMES, PAINT_HEX, type Parcel } from "../foundry/types.ts";
 import { GOOD_NAMES } from "../linked/core.ts";
-import { type Feed, feedOf, ORE, parcelOf } from "./field.ts";
-import { type Box, BOX_IDS, type BoxId, BOXES, type CutAt, eatsOf, isBox, isWeapon, type Kind, KINDS, LOCKS, MINE, type Siege, thing, WEAPON_IDS, type WeaponId, WEAPONS } from "./rules.ts";
+import { type Feed, ORE, parcelOf } from "./field.ts";
+import { behind, type Box, BOX_IDS, type BoxId, BOXES, eatsOf, isBox, isWeapon, type Kind, KINDS, LOCKS, MINE, SHAPES, type Siege, thing, TURNS, WEAPON_IDS, type WeaponId, WEAPONS } from "./rules.ts";
 import { ARM, type Axis, WALL } from "./walls.ts";
 
 export const SIGN_OF: Record<Kind, string> = { wall: "shield", mine: "pick", join: "join", split: "split", trio: "trio", sort: "sort", arrow: "bow", hammer: "hammer", fire: "flame", lance: "sword", chain: "bolt" };
@@ -37,6 +37,11 @@ export function brings(n: number): string {
   return FIRST(list.join(", "));
 }
 
+/** What may be set at the end of a line. */
+export type Placed = Exclude<Kind, "mine">;
+/** What may be in hand, to be set on the map; `line`: a bit of line. */
+export type Tool = Kind | "line";
+
 /** The acts of « La Fonderie », on the lines of this game. */
 export class Lines extends Acts {
   siege!: Siege;
@@ -52,29 +57,23 @@ export class Lines extends Acts {
     return "Relié ! Les ressources arrivent";
   }
 
-  // ---- the machines, laid in the line one is on
-  declare armed: BoxId | undefined;
-  /** Of the line one is on: the way in of what it goes to, or of what still waits for a way out. */
-  private get wanted(): number | undefined {
-    const { siege } = this, links = this.links(), l = links.find((l) => l.state === "locked") ?? links.find((l) => l.n === this.focus && !l.track?.to);
-    const box = l?.state === "locked" ? siege.ownerOf(l) : undefined;
-    return l && siege.p.ports[box?.ports[0] ?? l.door].cell;
-  }
-  /** Where the machine in hand, or another, would stand. */
-  cutHere(kind = this.armed): CutAt | string {
+  // ---- the things set down at the end of the line one is on: it is their way in
+  declare armed: Placed | undefined;
+  /** Where the thing in hand, or another, would stand. */
+  endHere(kind = this.armed): { cell: number; axis: Axis } | string {
     const { drive } = this;
-    return kind && drive.track ? this.siege.cutAt(kind, drive.track, drive.at, drive.facing!, this.wanted) : "Va d’abord sur une voie";
+    return kind && drive.track ? this.siege.atEnd(kind, drive.track, drive.at, drive.facing!) : "Va d’abord sur une voie";
   }
   override machines(): Own[] {
-    return BOX_IDS.map((id) => {
-      const of = BOXES[id], got = this.cutHere(id);
-      return { id, name: id === "join" ? `${of.name} · 2 voies en 1` : `${of.name} · ${of.outs} sorties`, sign: signOf(id), cost: of.cost, no: typeof got === "string" ? got : "", ...(of.wave > this.siege.level ? { shut: `vague ${of.wave}` } : {}), press: () => this.arm(id) };
+    return [...BOX_IDS, ...WEAPON_IDS, "wall" as const].map((id) => {
+      const of = thing(id), got = this.endHere(id), ways = isBox(id) ? id === "join" ? " · 2 voies en 1" : ` · ${BOXES[id].outs} sorties` : "";
+      return { id, name: of.name + ways, sign: isBox(id) ? signOf(id) : h("span", { class: "fglyph", style: { color: of.color } }, glyph(SIGN_OF[id])), cost: of.cost, no: typeof got === "string" ? got : "", ...(of.wave > this.siege.level ? { shut: `vague ${of.wave}` } : {}), press: () => this.arm(id) };
     });
   }
-  arm(id: BoxId): void {
+  arm(id: Placed): void {
     this.armed = id, toMachines();
-    const got = this.cutHere();
-    this.page.say(typeof got === "string" ? got : `${BOXES[id].name} : ${BOXES[id].says}. « Construire » le pose`, 5000);
+    const got = this.endHere(), { name, says } = thing(id);
+    this.page.say(typeof got === "string" ? got : `${name} : ${says}. « Construire » le pose au bout`, 5000);
     this.page.changed("moved");
   }
   override pick(pick: Pick, says: string): void {
@@ -83,42 +82,46 @@ export class Lines extends Acts {
   override main(): Deed {
     const { armed, drive } = this;
     if (!armed || !drive.track) return super.main();
-    return { label: "Construire", off: typeof this.cutHere() === "string", gold: BOXES[armed].cost, press: () => (this.lays(armed), false) };
+    return { label: "Poser", off: typeof this.endHere() === "string", gold: thing(armed).cost, press: () => (this.ends(armed), false) };
   }
-  /** The machine laid; one goes on at once with the line of a turret that waits at one of its ways out. */
-  private lays(kind: BoxId): void {
-    const { siege, drive } = this, box = siege.cut(kind, drive.track!, drive.at, drive.facing!, this.wanted);
+  /** It stands, the line goes into it; of a machine, one goes on from its first free way out. */
+  private ends(kind: Placed): void {
+    const { siege, drive } = this, box = siege.ends(kind, drive.track!, drive.at, drive.facing!);
     if (typeof box === "string") return this.page.say(box);
     this.armed = undefined, drive.leave();
-    const join = kind === "join", outs = join ? siege.ins(box) : siege.outs(box), next = this.links().find((l) => l.state === "todo" && !l.track && l.from.kind === "building" && outs.includes(join ? l.door : l.from.port));
-    const from = next?.from.kind === "building" ? next.from.port : undefined, t = from === undefined ? undefined : begin(this.p, { port: from });
-    if (t && typeof t !== "string") drive.enter(t), this.turnTo(t);
-    else this.focus = siege.linkOf(box)?.n;
-    this.page.say(join ? drive.track ? "Réunion posée ! Mène-lui la voie de l’autre mine" : "Réunion posée ! Son côté libre attend une autre mine" : drive.track ? `${BOXES[kind].name} posé ! Mène cette sortie à ce qui l’attend` : `${BOXES[kind].name} posé ! Il lui reste une sortie libre`, 5000);
+    const out = isBox(kind) ? siege.outs(box).find((k) => !siege.outOf(k)) : undefined;
+    if (out === undefined || drive.start({ port: out })) this.look(box.cell);
+    else this.turnTo(drive.track!);
+    this.page.say(out === undefined ? `${thing(kind).name} : posé au bout de la voie` : `${thing(kind).name} posé ! Continue par cette sortie, ou laisse-la`, 5000);
     this.page.changed("built");
   }
-  /** A turret with no way out left: one goes to the best place for a machine, that machine in hand. */
-  offer(l: Link): void {
-    const box = this.siege.ownerOf(l), best = box && this.siege.offer(box);
-    if (!best) return this.page.say(`Aucune de tes voies n’a la place : refais-en un bout au sol, puis Machines → ${box?.kind === "mine" ? "Réunion" : "Partage"}`, 6000);
-    this.enter(best.track, best.at), this.arm(best.kind);
+  /** A line is brought to a way in: begun at the nearest way out that is free. */
+  reach(door: number): void {
+    const from = this.siege.nearest(door);
+    if (from === undefined) return this.page.say("Aucune sortie libre. Pose un Partage sur une voie, ou une Mine", 5000);
+    this.clear(), this.drive.start({ port: from }), this.turnTo(this.drive.track!);
+    this.page.say("Mène cette voie jusqu’à l’entrée, ou ailleurs", 4000), this.page.changed("built");
   }
-  override choice(l: Link): void {
-    if (l.state === "locked" && l.n === this.focus) return this.offer(l);
-    super.choice(l);
+  protected override open(l: Link): void {
+    if (!l.track && l.from.kind === "open") return this.reach(l.door);
+    super.open(l);
   }
-  /** Each machine is one mark on the map: its way in, and those that are open. */
-  knots(): Knot[] {
-    return this.siege.boxes.filter((b) => !b.gone && isBox(b.kind)).map((b) => ({ cell: b.cell, ports: [...this.siege.ins(b), ...this.siege.outs(b)], sign: () => signOf(b.kind as BoxId, 24) }));
+  override ports(): readonly number[] {
+    return this.p.ports.flatMap((q, k) => this.p.portAt.get(q.cell) === k ? [k] : []);
+  }
+  override goods(port: number): readonly Parcel[] {
+    return this.siege.carries(port).map((g) => parcelOf(this.siege.field.goods[g].good, g));
   }
   override nodeOf(port: number, links: readonly Link[]): Node | undefined {
-    const box = this.siege.boxes.find((b) => !b.gone && isBox(b.kind) && b.ports.includes(port));
-    return box && { sign: signOf(box.kind as BoxId, 20), name: thing(box.kind).name, line: links.find((l) => l.door === box.ports[0])?.n, open: () => (this.leave(), this.look(box.cell)) };
+    const box = this.siege.boxes.find((b) => !b.gone && b.ports.includes(port));
+    if (!box || box.kind === "mine") return undefined;
+    const sign = isBox(box.kind) ? signOf(box.kind, 20) : h("span", { class: "fglyph rnode" }, glyph(SIGN_OF[box.kind]));
+    return { sign, name: thing(box.kind).name, line: links.find((l) => l.to.kind === "building" && l.to.port === this.siege.doorOf(box))?.n, open: () => (this.leave(), this.look(box.cell)) };
   }
 }
 
 export interface Hands {
-  tool: WeaponId | "wall" | "mine" | undefined;
+  tool: Tool | undefined;
   pickMine(): void;
   /** A wall longer or shorter. */
   resize(box: Box, by: 1 | -1): void;
@@ -131,17 +134,21 @@ export interface Hands {
   slant(axis: Axis): number;
   /** The tile of the thing whose card is open. */
   looked: number | undefined;
-  pick(k: WeaponId): void;
+  pick(k: WeaponId | BoxId | "line"): void;
   /** The card shut. */
   shut(): void;
+  /** Lays, or shows, the line of a way in of it. */
+  into(box: Box, i: number): void;
   /** Lays, or shows, the line that feeds it. */
   feed(box: Box): void;
-  /** Begins, or shows, the line of a way out of a machine; a side with none gets one. */
+  /** Begins, or shows, the line of a way out of a machine. */
   out(box: Box, i: number): void;
   /** Which way a side of the ground goes on the screen, radians. */
   angle(side: number): number;
   rotate(box: Box): void;
   remove(box: Box): void;
+  /** A machine: which of its sides are open. */
+  shape(box: Box, open: readonly boolean[]): void;
   /** A sorter: the other resource goes straight on. */
   swap(box: Box): void;
   /** The wave is called: the count begins; called again, it stops. */
@@ -152,7 +159,7 @@ export interface Hands {
   see(): void;
   dressed(): void;
 }
-const sign = (l: Link, here: boolean) => here ? l.state === "locked" ? feedOf(l.gives!) >= ORE ? "Réunir ›" : "Partager ›" : l.track ? "Ouvrir ›" : "Créer ›" : l.state === "ok" ? "✓" : l.state === "error" ? "!" : l.state === "locked" ? "⑂" : l.track ? l.track.to ? "…" : "▶" : "+";
+const sign = (l: Link, here: boolean) => here ? againOf(l) : l.state === "ok" ? "✓" : l.state === "error" ? "!" : l.track ? "…" : "+";
 const write = (el: Element, says: string) => el.textContent !== says && (el.textContent = says);
 
 export class Board {
@@ -204,6 +211,13 @@ export class Board {
         h("span", { class: "fglyph", style: shut ? {} : { color: of.color } }, glyph(shut ? "lock" : SIGN_OF[k])), h("span", {}, of.name), shut ? h("small", {}, `vague ${of.wave}`) : h("small", { class: "fcoin" }, String(of.cost)));
       return { b, live: () => { b.className = `${on.tool === k ? "on" : ""}${shut || s.gold < of.cost ? " off" : ""}`; } };
     });
+    // (the machines of the belts, and a bit of line: set anywhere, joined when one likes)
+    const sets = [...BOX_IDS, "line" as const].map((k) => {
+      const of = k === "line" ? { name: "Bout de voie", cost: COST.belt, wave: 0 } : BOXES[k], shut = of.wave > s.level;
+      const b = h("button", { type: "button", onclick: () => shut ? acts.say(`${of.name} : gagne la vague ${of.wave}`, 3000) : on.pick(k), title: of.name, attrs: { "aria-label": shut ? `${of.name}, avec la vague ${of.wave}` : `${of.name}, ${of.cost} or`, "aria-pressed": String(on.tool === k) } },
+        shut ? h("span", { class: "fglyph" }, glyph("lock")) : k === "line" ? lineGlyph("ahead", 24) : signOf(k, 24), h("span", {}, of.name), shut ? h("small", {}, `vague ${of.wave}`) : h("small", { class: "fcoin" }, String(of.cost)));
+      return { b, live: () => { b.className = `${on.tool === k ? "on" : ""}${shut || s.gold < of.cost ? " off" : ""}`; } };
+    });
     // (the walls are no weapons: a row of their own, each drawn the way it will stand)
     const shutWall = WALL.wave > s.level, walls = ([0, 1, 2, 3] as Axis[]).map((axis) => {
       const mark = h("span", { class: "rwall" }, wallSign(38));
@@ -212,7 +226,7 @@ export class Board {
     });
     const dig = h("button", { type: "button", onclick: () => on.pickMine(), title: MINE.name, attrs: { "aria-label": `Mine, ${MINE.cost} or`, "aria-pressed": String(on.tool === "mine") } }, h("span", { class: "fglyph", style: { color: MINE.color } }, glyph(SIGN_OF.mine)), h("span", {}, MINE.name), h("small", { class: "fcoin" }, String(MINE.cost)));
     const goal = h("p", { class: "fstate" }), ores = s.field.goods.slice(ORE).map((_, i) => ORE + i as Feed);
-    const links = acts.links(), feeds = links.map((l) => feedOf(l.gives!)), stone = feeds.map((g) => g === 2), ore = feeds.map((g) => g >= ORE), rows = links.map((l) => {
+    const links = acts.links(), laid = links.filter((l) => l.track).length, rows = links.map((l) => {
       const says = h("small"), mark = h("i"), box = s.ownerOf(l);
       const el = h("button", { type: "button", class: "fline", onclick: () => { const now = acts.links()[l.n - 1]; if (now) acts.choice(now); } }, linePath(acts, l, links), h("span", { class: "fnote" }, says, mark));
       return { el, says, mark, name: box ? thing(box.kind).name : cargo(acts, l) };
@@ -226,7 +240,7 @@ export class Board {
         write(r.says, `${r.name} · ${l.why}`), write(r.mark, sign(l, here));
         if (r.el.className !== look) r.el.className = look;
       });
-      for (const t of [...tools, ...walls]) t.live();
+      for (const t of [...tools, ...sets, ...walls]) t.live();
       dig.className = `${on.tool === "mine" ? "on" : ""}${s.gold < MINE.cost || s.mines.length >= s.field.patches.length ? " off" : ""}`;
       const next = s.wave, short = !!next && s.shipping < next.mines;
       write(goal, !next ? `${s.rate} sacs par minute` : s.running && s.owed ? `Encore ${s.owed} sacs à sortir · ${s.rate} par minute` : `${s.shipping}/${next.mines} mine${next.mines > 1 ? "s" : ""} reliée${next.mines > 1 ? "s" : ""} à la Sortie · ${s.rate} sacs par minute`);
@@ -239,31 +253,46 @@ export class Board {
       live,
       head: [h("div", { class: "fpicks" }, ...picks)],
       nodes: [h("h4", { class: "fgoal" }, "Mines : sors leur minerai"), h("div", { class: "rtools" }, dig, h("div", { class: "rores" }, ...ores.map((i) => h("p", { class: "rgood" }, this.good(i, 24), h("span", {}, this.nameOf(i)))))), goal,
-        ...rows.filter((_, i) => ore[i]).map((r) => r.el), ...(ore.includes(true) ? [] : [h("p", {}, "Pose une mine sur un gisement, puis mène son minerai à la Sortie. C’est elle que les monstres visent.")]),
         h("h4", { class: "fgoal" }, "Tourelles : elles tirent"), h("div", { class: "rtools" }, ...tools.map((t) => t.b)),
         h("h4", { class: "fgoal rstone" }, "Murs : ils bloquent", shutWall ? null : h("small", { class: "fcoin" }, String(WALL.cost))),
         shutWall ? h("p", { class: "rshut" }, glyph("lock"), `Gagne la vague ${WALL.wave}`) : h("div", { class: "rwalls" }, ...walls.map((w) => w.b)),
-        h("h4", { class: "fgoal" }, "Porte → tes tourelles"), ...rows.filter((_, i) => !stone[i] && !ore[i]).map((r) => r.el), ...(feeds.some((g) => g < 2) ? [] : [h("p", {}, "Pose une tourelle près du chemin rouge, puis crée sa voie depuis la Porte.")]),
-        ...(shutWall ? [] : [h("h4", { class: "fgoal rstone" }, "Carrière → tes murs"), ...rows.filter((_, i) => stone[i]).map((r) => r.el), ...(stone.includes(true) ? [] : [h("p", {}, "Pose un mur en travers du chemin rouge, puis mène-lui les pierres de la Carrière.")])]),
+        h("h4", { class: "fgoal" }, "Machines et voies"), h("div", { class: "rtools" }, ...sets.map((t) => t.b)),
+        ...(laid ? [h("h4", { class: "fgoal" }, `Tes voies · ${laid}`), ...rows.slice(0, laid).map((r) => r.el)] : []),
+        ...(rows.length > laid ? [h("h4", { class: "fgoal" }, `Sans voie · ${rows.length - laid}`), ...rows.slice(laid).map((r) => r.el)] : []),
         h("h4", { class: "fgoal" }, "La Porte donne, sans fin"), ...two.map((i) => h("p", { class: "rgood" }, this.good(i, 24), h("span", {}, this.nameOf(i)))),
         ...(shutWall ? [] : [h("h4", { class: "fgoal rstone" }, "La Carrière donne, sans fin"), h("p", { class: "rgood" }, this.good(2, 24), h("span", {}, this.nameOf(2)))])],
       foot: [call],
     };
   }
 
+  /** The sides a machine may have open, one button each, drawn as it lies on the screen: green what comes, red what leaves. */
+  private shapes(box: Box): HTMLElement[] {
+    const { s, on } = this, all = SHAPES[box.kind as BoxId], join = box.kind === "join", side = ["tout droit", "droite", "gauche"];
+    if (!all) return [];
+    return [h("h4", {}, join ? "Ses entrées" : "Ses sorties"), h("div", { class: "fsets rshapes" }, ...all.map((open) => {
+      const now = open.every((o, i) => o === box.open[i]), back = behind(box.kind, open);
+      const way = (turn: number, enters: boolean) => { const a = on.angle((box.toward + turn + 4) % 4), x = 12 + 10 * Math.cos(a), y = 12 + 10 * Math.sin(a); return `<path d="M12 12L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${enters ? "#35d873" : "#ff4b3e"}" stroke-width="3.600" stroke-linecap="round"/>`; };
+      const ways = (back ? way(2, true) : "") + TURNS.map((t, i) => open[i] ? way(t, join && i > 0) : "").join("");
+      const name = join ? back ? `derrière et ${side[open[1] ? 1 : 2]}` : "gauche et droite" : side.filter((_, i) => open[i]).reverse().sort((a, b) => Number(b === side[0]) - Number(a === side[0])).join(" et ");
+      const sign = sketch(`${ways}<circle cx="12" cy="12" r="4" fill="${BOXES[box.kind as BoxId].color}" stroke="#17141a" stroke-width="1.200"/>`, 34, FIRST(name));
+      const el = button([sign], () => now || on.shape(box, open), `${now ? "on" : ""}${now || s.mayShape(box, open) ? "" : " off"}`);
+      el.title = FIRST(name), el.setAttribute("aria-label", FIRST(name)), el.setAttribute("aria-pressed", String(now));
+      return el;
+    }))];
+  }
   /** The card of a turret or of a machine, made as the card of a line in « La Fonderie ». */
   private thing(box: Box): Sheet {
     const { s, acts, on } = this, of = thing(box.kind), gun = isWeapon(box.kind) ? WEAPONS[box.kind] : undefined, note = h("p", { class: "fstate" });
-    const links = acts.links(), line = s.linkOf(box, links), now = () => s.linkOf(box, acts.links()), mine = box.kind === "mine", join = box.kind === "join";
-    // (its ways out are lines, and look so; the arrow says on which side of it each leaves)
-    const wall = box.kind === "wall", eats = eatsOf(box.kind), body = h("p"), outs = !isBox(box.kind) ? [] : [2, 0, 1].map((i) => {
-      const k = box.ports[i + 1], open = box.open[i], side = join && i > 0, leads = (l: Link) => side ? l.door === k : l.from.kind === "building" && l.from.port === k, l = links.find(leads);
-      const arrow = h("b", { class: "rside", style: { transform: `rotate(${on.angle((box.toward + [0, 1, 3][i] + (side ? 2 : 0)) % 4).toFixed(2)}rad)` } }, "➜"), says = h("small"), mark = h("i");
-      const good = open && box.kind === "sort" ? [this.good(s.outs(box)[0] === k ? box.picks : box.picks ? 0 : 1, 20)] : [];
-      const el = button([...(l ? [linePath(acts, l, links)] : []), h("span", { class: "fnote" }, arrow, ...good, says, mark)], () => on.out(box, i), `fline${open ? "" : " locked"}`);
-      return { el, live: () => {
-        const l = acts.links().find(leads), to = l && (side ? s.ownerOf(l) : s.boxes.find((b) => !b.gone && s.ins(b).includes(l.door)));
-        write(says, !open ? "Côté fermé" : l ? `${to ? thing(to.kind).name : join ? "Sortie" : "Voie"} · ${l.why}` : side ? "Attend la voie d’une mine" : "Sortie libre"), write(mark, !open ? "Choisir ›" : l?.track ? "Ouvrir ›" : "Créer ›");
+    const links = acts.links(), line = s.linkOf(box, links), now = () => s.linkOf(box, acts.links()), mine = box.kind === "mine", machine = isBox(box.kind);
+    // (its ways are lines, and look so; the arrow says on which side of it each is, and which way it goes)
+    const wall = box.kind === "wall", eats = eatsOf(box.kind), body = h("p"), ways = !machine ? [] : s.portsOn(box).map((k) => {
+      const n = box.ports.indexOf(k), i = n - 1, enters = !s.p.ports[k].out, leads = (l: Link) => { const e = enters ? l.to : l.from; return e.kind === "building" && e.port === k; }, l = links.find(leads);
+      const turn = n ? TURNS[i] : 2, arrow = h("b", { class: "rside", style: { transform: `rotate(${on.angle((box.toward + turn + 4 + (enters ? 2 : 0)) % 4).toFixed(2)}rad)` } }, "➜"), says = h("small"), mark = h("i");
+      const good = !enters && box.kind === "sort" ? [this.good(s.outs(box)[0] === k ? box.picks : box.picks ? 0 : 1, 20)] : [];
+      const el = button([...(l ? [linePath(acts, l, links)] : []), h("span", { class: "fnote" }, arrow, ...good, says, mark)], () => enters ? on.into(box, n) : on.out(box, i), "fline");
+      return { el, enters, live: () => {
+        const l = acts.links().find(leads);
+        write(says, l ? l.why : "Aucune voie"), write(mark, l ? againOf(l) : "Créer ›");
       } };
     });
     const down = () => mine && box.parts[0] <= 0, go = button([h("span")], () => down() ? on.rebuild(box) : on.feed(box), "fbig go");
@@ -271,8 +300,8 @@ export class Board {
     const size = h("b"), less = button("−", () => on.resize(box, -1), "fcopy"), more = button("+", () => on.resize(box, 1), "fcopy");
     const live = () => {
       const l = now();
-      for (const o of outs) o.live();
-      write(note, !l?.track?.to ? l?.why ?? "" : !mine && !isBox(box.kind) && l.state !== "error" ? `${gun ? "Munitions" : "Pierres"} ${box.ammo}/${gun?.holds ?? WALL.holds} · ${l.why}` : l.why);
+      for (const o of ways) o.live();
+      write(note, !l?.track?.to ? l?.why ?? "Rien n’arrive" : !mine && !isBox(box.kind) && l.state !== "error" ? `${gun ? "Munitions" : "Pierres"} ${box.ammo}/${gun?.holds ?? WALL.holds} · ${l.why}` : l.why);
       if (wall) {
         const up = box.parts.filter((n) => n > 0), { tiles, needs, gets } = s.flux(box), asked = 2 * box.arm + 1, life = up.length ? Math.round(up.reduce((a, b) => a + b, 0) / (up.length * WALL.life) * 100) : 0;
         write(size, `${asked} blocs`), less.disabled = box.arm <= 1, more.disabled = box.arm >= ARM;
@@ -280,8 +309,8 @@ export class Board {
       } else if (mine) {
         write(body, down() ? "Détruite : elle ne donne plus rien" : `Vie ${Math.ceil(box.parts[0])}/${MINE.life} · ${60 / MINE.every} sacs par minute`);
       }
-      note.className = `fstate ${l?.state === "locked" ? "error" : l?.state ?? ""}`;
-      write(go.firstElementChild!, down() ? `Reconstruire · ${MINE.again} or` : l?.track ? l.track.to ? "Sa voie" : "Finir la voie" : l?.state === "locked" ? mine ? "Réunir" : "Partager" : "Créer la voie");
+      note.className = `fstate ${l?.state ?? "todo"}`;
+      write(go.firstElementChild!, down() ? `Reconstruire · ${MINE.again} or` : l?.track ? l.track.to ? "Sa voie" : "Continuer la voie" : "Créer la voie");
     };
     live();
     return {
@@ -291,7 +320,7 @@ export class Board {
         ...(gun ? [h("p", { class: "rgood" }, h("span", {}, "Tire : "), this.good(gun.eats, 24), h("span", {}, this.nameOf(gun.eats))), h("p", {}, `Portée ${gun.reach.toFixed(1).replace(".", ",")} cases · dégâts ${gun.harm}`), button("Tourner", () => on.rotate(box), "fcopy")] : []),
         ...(wall ? [h("p", { class: "rgood" }, h("span", {}, "Bâti avec : "), this.good(eats!, 24), h("span", {}, this.nameOf(eats!))), h("h4", {}, "Longueur"), h("div", { class: "rsize" }, less, size, more), body, button("Tourner", () => on.rotate(box), "fcopy")] : []),
         ...(mine ? [h("p", { class: "rgood" }, h("span", {}, "Donne : "), this.good(s.oreOf(box), 24), h("span", {}, this.nameOf(s.oreOf(box)))), body, button("Changer sa sortie de côté", () => on.rotate(box), "fcopy")] : []),
-        ...(!isBox(box.kind) ? [] : [h("h4", {}, join ? "Ses voies" : "Ses sorties"), ...outs.map((o) => o.el)]),
+        ...(!machine ? [] : [...this.shapes(box), button("Tourner", () => on.rotate(box), "fcopy"), h("h4", {}, "Arrive"), ...ways.filter((o) => o.enters).map((o) => o.el), h("h4", {}, "Repart"), ...ways.filter((o) => !o.enters).map((o) => o.el)]),
         ...(box.kind === "sort" ? [button("Échanger les 2 ressources", () => on.swap(box), "fcopy")] : [])],
       foot: [h("div", { class: "fpair" }, button([h("span", {}, "Retirer"), h("small", { class: "fcoin" }, `+${down() ? MINE.cost - MINE.again : of.cost}`)], () => on.remove(box), "fbig bad"), go)],
     };

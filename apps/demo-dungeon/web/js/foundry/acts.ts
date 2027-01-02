@@ -6,11 +6,12 @@ import { copyFrom, type Gesture } from "./copy.ts";
 import type { Drive, Pick } from "./drive.ts";
 import type { Items } from "./parcels.ts";
 import { COST, costOf } from "./money.ts";
-import { type Cut, cutsOf, type Link, linksOf, plugged, portsOf, startOf } from "./chain.ts";
+import { type Cut, cutsOf, type Link, linksOf, portsOf, startOf } from "./chain.ts";
 import { rated } from "./ride.ts";
 import { unmet } from "./needs.ts";
-import { remove } from "./track.ts";
-import type { Dir, Order, Plant, Track } from "./types.ts";
+import { grasp, lineAt } from "./meet.ts";
+import { remove, shown } from "./track.ts";
+import { type Dir, isLoose, type Make, MAKE_NAMES, type Order, type Parcel, type Plant, type Track } from "./types.ts";
 
 /** `moved`: only the cursor; `built`: the tracks changed (kept, felt). */
 /** `world`: what is shown changed, not where one is (the camera stays). */
@@ -76,7 +77,21 @@ export class Acts {
   }
   /** The building the cursor is on; none while on a track. */
   chosen(): number | undefined {
-    return this.drive.track ? undefined : this.p.house.get(this.drive.cell);
+    const m = this.drive.track ? undefined : this.p.house.get(this.drive.cell);
+    return m !== undefined && this.useful(m) ? m : undefined;
+  }
+  /** Whether a building has a way in or out now; the others are only there to be seen. */
+  useful(m: number): boolean {
+    return this.p.ports.some((q, k) => q.m === m && this.p.portAt.get(q.cell) === k && shown(this.p, k));
+  }
+  /** The ways in and out to show while one builds. */
+  ports(): readonly number[] {
+    return this.links().flatMap(portsOf);
+  }
+  /** What passes at a way in or out. */
+  goods(port: number): readonly Parcel[] {
+    const { gives, wants } = this.p.ports[port];
+    return gives ? [gives] : wants && wants !== "any" ? [{ item: wants.item, wrap: wants.wrap ?? undefined, paint: wants.paint ?? 0, stamp: false, ribbon: false, pep: 0 }] : [];
   }
   /** The track on the tile of the cursor, the highest, and its piece. */
   under(): { track: Track; at: number } | undefined {
@@ -95,16 +110,19 @@ export class Acts {
     const track = looked && !drive.track && drive.cell === looked.cell ? this.p.tracks.find((t) => t.id === looked.id) : undefined;
     return track && { track, at: looked!.at };
   }
-  /** One goes off the track one is on; one with nothing laid is not kept. */
+  /** One goes off the track one is on; one begun with nothing laid is not kept. */
   private quit(but?: Track): void {
     const t = this.drive.track;
-    if (!t || t === but || t.to || t.path.length > 1 || this.drive.tail) return;
-    this.drive.leave(), remove(this.p, t);
+    if (!t || t === but || t.to || t.path.length > 1 || isLoose(t)) return;
+    remove(this.p, t), this.drive.leave();
   }
   info(track: Track, at?: number): void {
     this.quit(track);
-    const { cell } = track.path[at ?? track.path.length - 1];
+    const q = track.path[at ?? track.path.length - 1], { cell } = q;
     this.drive.put(cell);
+    // (lines that touched are one since)
+    const now = lineAt(this.p, q);
+    if (now) track = now.t, at = at === undefined ? undefined : now.at;
     this.looked = { id: track.id, at, cell }, this.turnTo(track);
     this.page.say("");
     this.page.changed("moved");
@@ -118,10 +136,27 @@ export class Acts {
   nodeOf(_port: number, _links: readonly Link[]): Node | undefined {
     return undefined;
   }
+  /** What is in hand, to be set on the map: a machine, or a bit of line. */
+  placing: Make | undefined;
+  /** It is taken in hand, or put back. */
+  hold(make: Make): void {
+    const on = this.placing !== make;
+    this.clear(), this.placing = on ? make : undefined;
+    this.page.say(!on ? "" : make === "belt" ? "Bout de voie : touche une case libre" : `${MAKE_NAMES[make]} : touche une case libre, ou un rail droit`, 6000);
+    this.page.changed("world");
+  }
+  /** What is in hand is set on a tile; one is on it, to turn it or build on from it. */
+  set(cell: number): void {
+    const make = this.placing!, why = this.drive.set(cell, make);
+    if (why) return this.page.say(why, 3000);
+    this.placing = undefined, this.looked = undefined, this.turnTo(this.drive.track!);
+    this.page.say("Posé ! La croix le tourne, « Construire » continue la voie", 5000);
+    this.page.changed("built");
+  }
   /** Nothing chosen any more: no track, no card, no line pointed at. */
   clear(): void {
     this.quit(), this.drive.leave();
-    this.looked = undefined, this.picked = undefined, this.focus = undefined;
+    this.looked = undefined, this.picked = undefined, this.focus = undefined, this.placing = undefined;
     this.page.say("");
   }
   /** The served orders a line is cut in. */
@@ -150,6 +185,12 @@ export class Acts {
     this.page.say("");
     this.page.changed("moved");
   }
+  /** A line touched on the map: one goes on from the end that was touched, if it can be ridden both ways. */
+  take(track: Track, at?: number): void {
+    const got = grasp(this.p, track, at);
+    this.enter(got.t, got.at);
+    if (track.id < 0) this.page.say("Une voie du décor : en vert son entrée, en rouge sa sortie", 4000);
+  }
   put(cell: number): void {
     this.looked = undefined, this.focus = undefined, this.quit();
     this.drive.put(cell);
@@ -177,7 +218,7 @@ export class Acts {
     this.page.changed("world");
   }
   /** The card of a line if it is laid, else one lays it; or why one cannot yet. */
-  private open(l: Link): void {
+  protected open(l: Link): void {
     if (l.track) return l.track.to ? this.info(l.track) : this.enter(l.track);
     this.focus = l.n;
     const from = startOf(l);
@@ -185,23 +226,15 @@ export class Acts {
     this.looked = undefined, this.quit();
     const why = this.drive.start(from);
     if (why) return this.page.changed("moved"), this.page.say(why, 3500);
-    this.page.say(this.drive.track ? "Choisis une pièce à gauche, puis « Construire »" : "Relié !", 2500);
+    this.page.say(this.drive.track ? "Construis où tu veux : la voie peut rester ouverte" : "Relié !", 2500);
     this.page.changed("built");
-  }
-  /** Whether something is plugged into a track, or into its piece `k`: it is said, and that goes first. */
-  private held(t: Track, k?: number): boolean {
-    const on = plugged(this.p, t, k);
-    if (!on.length) return false;
-    const names = on.map((o) => this.lineOf(o)?.n).filter((n) => n !== undefined);
-    this.page.say(names.length ? `La voie ${names.join(", ")} est branchée dessus : enlève-la d’abord` : "Une autre voie est branchée dessus : enlève-la d’abord", 4000);
-    return true;
   }
   /** What « build » does now. */
   main(): Deed {
     const { drive } = this;
     if (drive.track) {
       const plan = drive.plan();
-      return { label: "Construire", off: typeof plan === "string", gold: typeof plan === "string" ? undefined : plan.raise ? COST.elevator : costOf(this.p, plan.pieces), press: () => this.lay() };
+      return { label: typeof plan !== "string" && plan.link ? "Raccorder" : "Construire", off: typeof plan === "string", gold: typeof plan === "string" || plan.link ? undefined : plan.raise ? COST.elevator : costOf(this.p, plan.pieces), press: () => this.lay() };
     }
     const { p } = this, here = this.under(), port = p.portAt.get(drive.cell), m = this.chosen() ?? (port === undefined ? undefined : p.ports[port].m);
     const line = m === undefined ? undefined : this.links().find((l) => l.state === "todo" && !l.track?.to && l.from.kind === "building" && p.ports[l.from.port].m === m);
@@ -215,12 +248,7 @@ export class Acts {
   }
   /** Lays the picked piece. True: pressing on may lay another. */
   private lay(): boolean {
-    const { drive } = this, track = drive.track, at = drive.at + 1, next = track?.path[at];
-    // (a machine something is plugged into is not changed for another piece)
-    if (track && next && drive.facing === drive.ahead && drive.pick !== next.make && plugged(this.p, track, at).length) {
-      const plan = drive.plan();
-      if (typeof plan !== "string" && plan.pieces[0]?.make !== next.make && this.held(track, at)) return false;
-    }
+    const { drive } = this, { track } = drive;
     const got = drive.build();
     if (got.why) return this.page.say(got.why), false;
     if (got.joined === "end" && track) {
@@ -238,12 +266,8 @@ export class Acts {
     const here = this.under();
     if (!this.drive.track) {
       if (!here) return this.page.say("Rien à démolir ici", 1500), false;
-      if (this.held(here.track, here.at)) return false;
       this.drive.enter(here.track, here.at), this.turnTo(here.track);
     }
-    const { track, at } = this.drive;
-    // (taking its first piece away takes all of it)
-    if (this.held(track!, at || undefined)) return false;
     this.drive.erase();
     this.page.say("");
     this.page.changed("built");
@@ -259,7 +283,7 @@ export class Acts {
     return { move, again: move === "walk" || move === "back" || move === "forward" };
   }
   destroy(t = this.drive.track): void {
-    if (!t || this.held(t)) return;
+    if (!t) return;
     this.looked = undefined;
     if (this.drive.track !== t) this.drive.enter(t);
     this.drive.destroy();

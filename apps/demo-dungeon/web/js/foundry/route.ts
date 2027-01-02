@@ -1,7 +1,7 @@
 /** The shortest way of plain belt from the end of a track to a tile (A*), for « La Fonderie ». Pure. */
 import { DIRS, dirOf, farOf, groundOf, openCell, stepOf, takenBy, turned, why } from "./ground.ts";
 import { dirAt, isStation, itemOf, nextPiece, settle, stationBeside, uses } from "./track.ts";
-import { CLEAR, type Dir, type Piece, type Plant, spanOf, type Track, type Turn } from "./types.ts";
+import { CLEAR, type Dir, isLoose, type Piece, type Plant, spanOf, type Track, type Turn } from "./types.ts";
 
 /** Pieces of one route, at most. */
 const MOST = 100;
@@ -110,7 +110,7 @@ export function route(p: Plant, t: Track, cell: number): Piece[] | string {
       }
     }
   }
-  const last = t.path.length > 1 ? end.make : "belt";
+  const last = t.path.length > 1 || isLoose(t) ? end.make : "belt";
   return isStation(last) && reason ? reason : "Pas de chemin jusque-là (100 cases au plus)";
 }
 /** Lays such a route; "" = laid. */

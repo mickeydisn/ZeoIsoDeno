@@ -4,8 +4,9 @@
  */
 import { AGE_OF, AGES, fluxOf, type Good, goodOf, type Key, type Sector } from "../linked/core.ts";
 import { farOf } from "../foundry/ground.ts";
+import { frontOf } from "../foundry/sections.ts";
 import { rated, type Ride, STRONG } from "../foundry/ride.ts";
-import { type Make, type Piece, type Track, TRICKS } from "../foundry/types.ts";
+import { type Make, type Piece, type Section, type Track, TRICKS } from "../foundry/types.ts";
 import { FUN, riddenOf } from "./rides.ts";
 import { type Kind, KINDS, near, type Stop, type Town } from "./town.ts";
 
@@ -45,6 +46,14 @@ export function errandsOf(t: Town): Errand[] {
 }
 export const cellsOf = (t: Town, s: Spot): number[] => s === "in" ? [t.plant.ports[t.out].cell] : s === "out" ? [t.plant.ports[t.in].cell] : t.stops[s].cells;
 const apart = (t: Town, a: Spot, b: Spot) => Math.min(...cellsOf(t, a).flatMap((c) => cellsOf(t, b).map((d) => farOf(t.plant.grid, c, d))));
+/** The piece of the track nearest to a stop or to an attraction: where a detour to it would best begin. */
+export const nearestOf = (t: Town, to: Spot | Section): number | undefined => nearOf(t, to)[0];
+/** All its pieces, the nearest first. */
+export function nearOf(t: Town, to: Spot | Section): number[] {
+  const aims = typeof to === "object" ? [frontOf(t.plant, to)] : cellsOf(t, to);
+  // (not from within a section)
+  return (trainOf(t)?.path ?? []).map((q, i) => ({ i, d: q.fixed !== undefined ? 999 : Math.min(...aims.map((c) => farOf(t.plant.grid, c, q.cell))) })).sort((a, b) => a.d - b.d).map((o) => o.i);
+}
 /** What a stop is called: numbered when there are two of its kind. */
 export function nameOf(t: Town, s: Spot): string {
   if (typeof s !== "number") return s === "in" ? "Entrée" : "Sortie";
@@ -60,8 +69,8 @@ export const quaysOf = (k: Track, most: number): number[] => k.path.flatMap((q, 
 /** Something that happens on the way, at a piece of the track. */
 export interface Act { k: number; spot: Spot; errand: Errand; what: "load" | "drop" | "spoilt" }
 export interface Trip { acts: Act[]; done: Set<string>; /** Of those not delivered: why, short. */ why: Map<string, string> }
-/** The train goes over the track once: what it takes and sets down, of the orders up to `day`. */
-export function tripOf(t: Town, errands: readonly Errand[], day: number, quays: number): Trip {
+/** The train goes over the track once: what it takes and sets down, of the orders up to `day`. `laid`: of the track as it lies, even past where the train stops for now. */
+export function tripOf(t: Town, errands: readonly Errand[], day: number, quays: number, laid = false): Trip {
   const trip: Trip = { acts: [], done: new Set(), why: new Map() }, asked = errands.filter((e) => e.day <= day), k = trainOf(t);
   for (const e of asked) trip.why.set(e.id, e.after ? `D’abord : ${errands.find((o) => o.id === e.after)!.what.toLowerCase()}` : `Passe à : ${nameOf(t, e.from)}`);
   if (!k) return trip;
@@ -69,13 +78,14 @@ export function tripOf(t: Town, errands: readonly Errand[], day: number, quays: 
   const aboard = new Map<Errand, { k: number; at: number }>();
   k.path.forEach((q, i) => {
     // (where the train stops, nothing goes on)
-    if (line.stops && i >= line.stops.k) return;
+    const past = !!line.stops && i >= line.stops.k;
+    if (past && !laid) return;
     const far = platform.has(i) ? REACHES.quayStop : REACHES.stop, now = times[line.first[i]] ?? 0;
     const here: Spot[] = [...(i ? [] : ["in" as const]), ...t.stops.flatMap((s, n) => touches(t, q, s, far) ? [n] : []), ...(k.to && i === k.path.length - 1 ? ["out" as const] : [])];
     for (const spot of here) {
       for (const [e, got] of aboard) {
         if (e.to !== spot) continue;
-        const bad = spoilt(e, k.path.slice(got.k, i + 1), now - got.at);
+        const bad = spoilt(e, k.path.slice(got.k, i + 1), past ? 0 : now - got.at);
         aboard.delete(e), trip.acts.push({ k: i, spot, errand: e, what: bad ? "spoilt" : "drop" });
         if (bad) trip.why.set(e.id, bad);
         else trip.done.add(e.id), trip.why.delete(e.id);

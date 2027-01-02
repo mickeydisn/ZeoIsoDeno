@@ -118,18 +118,22 @@ export interface Piece {
 }
 /** On a track, `at`: 0 to path.length, the piece is floor(at). `v`: tiles a second. */
 export interface Rider { parcel: Parcel; at: number; v: number; /** The last trick made and the piece it was on. */ trick?: Trick; on?: number; /** Sent over a track no wagon gets to the end of: how long it has been rolling since it stopped, seconds. */ trial?: number; /** Of its piece: the station or the trick is done. */ done?: number }
-/** Where a track starts: a way out, or the side of an `unwrap` station of another track (the emptied wraps). */
+/** Where a track starts: a way out, or the side of an `unwrap` station of another track (the emptied wraps). Port -1: nowhere (`first` says which way it begins). */
 export type From = { port: number } | { track: number; piece: number };
 /** Where it ends: a way in, or the side of a station of another track, which it supplies. */
 export type To = { port: number } | { track: number; piece: number };
 /** A bit of track laid with the ground, that a track may go through: sections.ts. `both`: from either end. */
 export interface Section { id: number; name: string; sign: string; color: number; /** The way one goes in. */ first: Dir; path: Piece[]; both: boolean }
+/** Whether a track comes from nowhere. */
+export const isLoose = (t: Pick<Track, "from">): boolean => "port" in t.from && t.from.port < 0;
+/** What a loose track carries: nothing yet, so anything. */
+export const ANY = "*";
 export interface Track {
   id: number;
-  /** Of a track that comes from nowhere (a section drawn on its own): the way it begins. */
+  /** Of a track that comes from nowhere (a loose bit of line, a section drawn on its own): the way it begins. */
   first?: Dir;
   from: From;
-  /** Undefined: still being built. */
+  /** Undefined: it ends in the open. */
   to?: To;
   path: Piece[];
   /** Its colours and style; undefined: as drawn. */

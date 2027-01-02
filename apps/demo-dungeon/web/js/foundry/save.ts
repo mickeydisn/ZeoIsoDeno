@@ -3,7 +3,7 @@ import { farOf } from "./ground.ts";
 import { lookFrom } from "./looks.ts";
 import { costOf, START } from "./money.ts";
 import { rankedAgain } from "./plant.ts";
-import { type From, HIGH, type Make, MAKE_NAMES, type Piece, type Plant, spanOf, STEP, STOCK, type Supply, SUPPLIES, type To, type Track, type Wrap } from "./types.ts";
+import { type Dir, type From, HIGH, isLoose, type Make, MAKE_NAMES, type Piece, type Plant, spanOf, STEP, STOCK, type Supply, SUPPLIES, type To, type Track, type Wrap } from "./types.ts";
 
 export function save(p: Plant): unknown {
   return {
@@ -16,6 +16,7 @@ export function save(p: Plant): unknown {
       id: t.id,
       from: { ...t.from },
       to: t.to && { ...t.to },
+      first: isLoose(t) ? t.first : undefined,
       look: t.look && { ...t.look },
       path: t.path.map((q) => [q.cell, q.h, q.make, q.stock?.join(",") ?? "", q.waste?.join(",") ?? "", q.extras?.join(",") ?? "", q.arc ?? 0, q.face ?? -1, q.free ? 1 : 0, q.up ?? 0, q.fixed ?? 0]),
     })),
@@ -54,9 +55,10 @@ function trackFrom(p: Plant, v: unknown): Track | undefined {
     if (was && farOf(p.grid, was.cell, cell) !== spanOf(was.make)) return undefined;
     path.push(q);
   }
-  if (!int(t.id) || !from || !path.length || ("port" in from && !p.ports[from.port]?.gives)) return undefined;
+  if (!int(t.id) || !from || !path.length || ("port" in from && from.port >= 0 && !p.ports[from.port]?.gives)) return undefined;
+  const nowhere = isLoose({ from }), first = [0, 1, 2, 3].includes(t.first as number) ? t.first as Dir : 0;
   const to: To | undefined = end(t.to);
-  return { id: t.id, from, to: to && "port" in to && !p.ports[to.port]?.wants ? undefined : to, path, look: lookFrom(t.look), riders: [], stuck: "", stuckAt: 0 };
+  return { id: t.id, from, ...(nowhere && { first }), to: to && "port" in to && !p.ports[to.port]?.wants ? undefined : to, path, look: lookFrom(t.look), riders: [], stuck: "", stuckAt: 0 };
 }
 /** Progress never goes back (so that « undo » keeps what was delivered); the tracks are those kept. */
 export function load(p: Plant, kept: unknown): void {
@@ -77,7 +79,7 @@ export function load(p: Plant, kept: unknown): void {
   p.earned = typeof k.earned === "number" ? Math.max(p.earned, k.earned) : START + p.tracks.reduce((n, t) => n + costOf(p, t.path), 0);
   // (what is fastened to a piece that is gone is let loose)
   const there = (e: From | To) => !("track" in e) || !!p.tracks.find((t) => t.id === e.track)?.path[e.piece];
-  p.tracks = p.tracks.filter((t) => there(t.from));
+  for (const t of p.tracks) if (!there(t.from)) t.from = { port: -1 }, t.first = 0;
   for (const t of p.tracks) if (t.to && !there(t.to)) t.to = undefined;
   p.nextId = Math.max(p.nextId, 1 + Math.max(0, ...p.tracks.map((t) => t.id)), 1 + Math.max(0, ...old.map((t) => t.id)));
 }
