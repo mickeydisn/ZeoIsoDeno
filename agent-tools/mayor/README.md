@@ -78,7 +78,7 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `powerOf.ts <save.json>...` | current: quarters fed or not and why, given and needed of each network, generators and fuel |
 | `villageWeights.ts <land> <save.json>` | how the mayor weighs each exchange in a saved town |
 | `stages.ts <folder>...` | a `council.ts` game against its graph (writes `etapes.md`) |
-| `councilViews.ts <port of shared/server.ts> <game.json> <land code> <folder> [x,y,name ...]` | pictures of a town for the council, in a browser: the town, a home, a work place, a harvest |
+| `councilViews.ts <port of shared/server.ts> <game.json> <land code> <folder> [x,y,name ...] [--night]` | pictures of a town for the council, in a browser: the town, a home, a work place, a harvest |
 
 `diagnose/` is the parts of `diagnose.ts`.
 

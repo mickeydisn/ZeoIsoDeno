@@ -33,7 +33,7 @@ import { mapTurn } from "../../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "../hand/groundHand.ts";
 import { type TileLevel } from "../land/landEdits.ts";
 import { xy } from "../network/geo.ts";
-import { AREA, AREAS, explored, lampLights } from "./sceneAir.ts";
+import { AREA, AREAS, explored, lampLights, quarterPool } from "./sceneAir.ts";
 import { Sparks } from "./sparks.ts";
 import { reducedMotion } from "../../../../../../libs/web/gameUi/launch/endScreen.ts";
 
@@ -214,7 +214,7 @@ export class SceneIso extends SceneBase implements GameScene {
     const lights = lampLights(s, rules);
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;
-    lights.push(...this.landSync.villageLights, ...this.growings.lights());
+    lights.push(...this.landSync.villageLights, ...this.growings.lights((id) => quarterPool(s, rules, id)));
     this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
     this.list.set("smoke", smokeThings(s, rules));
   }

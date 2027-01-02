@@ -1,5 +1,5 @@
 /** What shines, what is explored, and the town totem when it changes its look. */
-import { LAMPS } from "@iso-engine/core/placed/lamps.ts";
+import { LAMPS, poolOf } from "@iso-engine/core/placed/lamps.ts";
 import type { SceneLight, SceneMood } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { isTownTotem, totemLook } from "../../../../../../libs/engine/game/goals/totem.ts";
@@ -18,17 +18,26 @@ export const AREA = 16, AREAS = 14;
 
 export function lampLights(s: GameState, rules: Rules): SceneLight[] {
   // the lit pylons of the quarters
-  const pylons = pylonLamps(s, rules).filter((l) => l.lit).map((l) => ({ x: l.x + 0.5, y: l.y + 0.5, r: pool(PYLON_LIGHT * CRYSTAL_POOL) }));
+  const pylons = pylonLamps(s, rules).filter((l) => l.lit).map((l) => ({ x: l.x + 0.5, y: l.y + 0.5, r: pool(PYLON_LIGHT * CRYSTAL_POOL), ...colored(l.color) }));
   return [...pylons, ...placedLights(s, rules)];
+}
+
+const colored = (color: string | undefined) => color ? { color } : {};
+
+/** The colour of a quarter: all that shines in it throws this one, whatever it is (its lamps, a fire, its pylon). */
+export function quarterPool(s: GameState, rules: Rules, id: number, reach?: number): string | undefined {
+  const build = s.placed.find((p) => p.id === id)?.build;
+  return poolOf(rules.builds.find((b) => b.id === build)?.grows?.family, reach);
 }
 
 function placedLights(s: GameState, rules: Rules): SceneLight[] {
   return s.placed.flatMap((p) => {
     const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
     if (!light) return [];
-    // a crystal of a quarter or alone: the pool is larger and of a richer colour than the light of the rules
-    const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1], color = tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color;
-    const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...(color ? { color } : {}) };
+    // a crystal alone: the pool is larger and of a richer colour than the light of the rules
+    const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1];
+    const color = (p.part && quarterPool(s, rules, p.part.of, light.radius)) ?? (tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color);
+    const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...colored(color) };
     return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
   });
 }

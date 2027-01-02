@@ -3,7 +3,7 @@
  * the worker plays the way alone, so a thing is only sent when its goal changes. Pure.
  */
 import type { Citizen, GameState, Placed, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { LAMPS, tintOf } from "../../../../../../libs/engine/core/placed/lamps.ts";
+import { poolOf } from "../../../../../../libs/engine/core/placed/lamps.ts";
 import { citizenTrade, type Trade } from "../../../../../../libs/engine/game/people/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { turnedDir } from "../../../../../../libs/engine/iso/turn.ts";
@@ -54,8 +54,7 @@ const placeOf = (w: Shown, now: number) => {
 export function quarterDot(s: GameState, rules: Rules, z: Citizen): string | undefined {
   const job = z.job === null ? undefined : s.placed.find((p) => p.id === z.job);
   const quarter = job?.part ? s.placed.find((p) => p.id === job.part!.of) : job;
-  const family = quarter && rules.builds.find((b) => b.id === quarter.build)?.grows?.family;
-  return family ? LAMPS.tints[tintOf(family)].pool : undefined;
+  return quarter && poolOf(rules.builds.find((b) => b.id === quarter.build)?.grows?.family);
 }
 
 export class People {

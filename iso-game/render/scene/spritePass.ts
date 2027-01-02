@@ -257,7 +257,7 @@ export class SpritePass {
       const seen = part.glow ? alpha * night : alpha;
       // not every building has something that shines
       if (seen < 0.02 || (part.glow && !this.sheets.has(part.label))) continue;
-      const top = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
+      const plain = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0), top = plain && part.tint ? this.tints.of(plain, part.tint) : plain;
       if (!top) continue;
       // a part of the whole building (its stock, its lit windows) is cut in strips like it
       const whole = !part.dx && !part.dy, depth = (under ? deep : whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;

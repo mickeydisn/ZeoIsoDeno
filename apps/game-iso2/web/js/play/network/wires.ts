@@ -2,6 +2,7 @@
  * The current as things to draw (libs/engine/game/current/CURRENT.md): the posts beside the roads, the two wires hung
  * from post to post, the pylon-lamp of each quarter, and the paths a spark may run. Pure.
  */
+import { poolOf } from "../../../../../../libs/engine/core/placed/lamps.ts";
 import { hasCurrent, liveWires, quarterLit } from "../../../../../../libs/engine/game/current/current.ts";
 import { postAt } from "../../../../../../libs/engine/game/current/wires.ts";
 import { nextKey, SIDE_STEP, sidesOf, xyOf } from "../../../../../../libs/engine/game/mono/net.ts";
@@ -118,6 +119,8 @@ export interface PylonLamp {
   x: number;
   y: number;
   lit: boolean;
+  /** Of the light of its quarter. */
+  color?: string;
 }
 
 /** The pylon of each quarter: on the edge between its road and itself, lit when its network gives something. */
@@ -125,14 +128,14 @@ export function pylonLamps(s: GameState, rules: Rules): PylonLamp[] {
   if (!hasCurrent(rules)) return [];
   return s.placed.flatMap((p) => {
     const at = p.grow?.pylon;
-    return at ? [{ id: p.id, x: round3(at.x + SIDE_STEP[at.side][0] * PYLON_EDGE), y: round3(at.y + SIDE_STEP[at.side][1] * PYLON_EDGE), lit: quarterLit(s, rules, p) }] : [];
+    return at ? [{ id: p.id, x: round3(at.x + SIDE_STEP[at.side][0] * PYLON_EDGE), y: round3(at.y + SIDE_STEP[at.side][1] * PYLON_EDGE), lit: quarterLit(s, rules, p), color: poolOf(rules.builds.find((b) => b.id === p.build)?.grows?.family) }] : [];
   });
 }
 
 /** Lit, its glass is bright by day too (the first `over`), and shines at night (the second). */
 export const lampThing = (l: PylonLamp, lift = 0): SceneSprite => ({
   kind: "sprite", id: `net:wire:lamp:${l.id}`, label: "bld_lampadaire", x: l.x, y: l.y, w: 1, h: 1, dir: "NE",
-  ...(l.lit ? { over: [{ label: "lit_lampadaire", dx: 0, dy: 0 }, { label: "lit_lampadaire", dx: 0, dy: 0, glow: true }] } : {}), ...(lift ? { lift } : {}),
+  ...(l.lit ? { over: [false, true].map((glow) => ({ label: "lit_lampadaire", dx: 0, dy: 0, ...(glow ? { glow } : {}), ...(l.color ? { tint: l.color } : {}) })) } : {}), ...(lift ? { lift } : {}),
 });
 
 /** The owners of the draw list of the current, each made again only when what it draws changes. */

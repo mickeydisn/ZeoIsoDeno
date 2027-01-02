@@ -1,7 +1,7 @@
 /**
  * Pictures of a town of the robot in the real page, for the council: what an inhabitant sees from its home, its work or
  * a street, then the town from farther. Reads a game of council.ts; nothing is written but the pictures.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/councilViews.ts <port> <game.json> <land code> <folder> [x,y,name ...]
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/councilViews.ts <port> <game.json> <land code> <folder> [x,y,name ...] [--night]
  * (server of shared/server.ts; without places: those of `places`)
  */
 import { launchBrowser } from "../../shared/browser.ts";
@@ -12,7 +12,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ISO2_MAP, ISO2_PREFIX } from "../../../libs/web/saves/browserIso2.ts";
 import { Player, readSave, wait } from "../../shared/player.ts";
 
-const [port, game, code, folder, ...asked] = Deno.args;
+const [port, game, code, folder, ...asked] = Deno.args.filter((a) => a !== "--night"), hour = Deno.args.includes("--night") ? "night" : "day";
 const s = await readSave(game);
 Deno.mkdirSync(folder, { recursive: true });
 
@@ -58,7 +58,7 @@ try {
   // by day and in clear weather, the picture alone
   const { rules } = checkRules(JSON.parse(await readGameText()));
   let time = s.time;
-  while (time < s.time + 2e5 && (phaseOf(time, rules.settings, s.clockStart) !== "day" || weatherAt(s.seed, time, rules, s.clockStart).kind !== "clear")) time += 20;
+  while (time < s.time + 2e5 && (phaseOf(time, rules.settings, s.clockStart) !== hour || weatherAt(s.seed, time, rules, s.clockStart).kind !== "clear")) time += 20;
   await p.ask(`__jeu.session.state.time = ${time}`);
   await page.addStyleTag({ content: "body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }" });
   await wait(5000);

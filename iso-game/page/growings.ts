@@ -347,11 +347,12 @@ export class Growings {
     return out.length ? out : undefined;
   }
 
-  lights(): SceneLight[] {
+  /** `color`: of the light of a quarter, by its id. */
+  lights(color: (id: number) => string | undefined): SceneLight[] {
     return [...this.shown].flatMap(([id, { tiles }]) => {
       if (this.lamped.has(id)) return [];
       const house = tiles.filter((t) => t.solid === "house"), n = house.length;
-      return n ? [{ x: house.reduce((a, t) => a + t.x, 0) / n + 0.5, y: house.reduce((a, t) => a + t.y, 0) / n + 0.5, r: 3 }] : [];
+      return n ? [{ x: house.reduce((a, t) => a + t.x, 0) / n + 0.5, y: house.reduce((a, t) => a + t.y, 0) / n + 0.5, r: 3, color: color(id) }] : [];
     });
   }
 

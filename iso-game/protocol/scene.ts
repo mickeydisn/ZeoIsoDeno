@@ -35,6 +35,8 @@ export interface ScenePart {
   dir?: SceneDir;
   /** Seen at night only (`lit_*`): it comes with the dark. */
   glow?: boolean;
+  /** `#rrggbb` mixed over it (half strength). */
+  tint?: string;
 }
 
 /** A straight move the worker plays alone: from where the sprite is now to (x, y), in `ms`. */
