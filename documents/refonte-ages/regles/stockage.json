@@ -1,0 +1,180 @@
+{
+ "research/niche": [
+  "tablet"
+ ],
+ "research/tablets": [
+  "bark",
+  "soot"
+ ],
+ "research/loft": [
+  "scroll"
+ ],
+ "research/library": [
+  "scroll"
+ ],
+ "research/dome": [
+  "book",
+  "paper"
+ ],
+ "research/plans5": [
+  "chart",
+  "blueprint"
+ ],
+ "research/brain6": [
+  "dispatch",
+  "tape"
+ ],
+ "research/memory7": [
+  "chip"
+ ],
+ "store/stock": [
+  "wood",
+  "stone",
+  "fiber",
+  "flax",
+  "rope",
+  "thatch",
+  "peg",
+  "nail",
+  "hide"
+ ],
+ "store2/reserve": [
+  "plank",
+  "sawdust",
+  "cutstone",
+  "gravel",
+  "clay",
+  "brick",
+  "ash",
+  "coal",
+  "charcoal",
+  "iron_ore",
+  "iron_ingot",
+  "resin",
+  "tar",
+  "seed_tree",
+  "cloth",
+  "wool",
+  "leather",
+  "pot",
+  "lamp",
+  "hinge",
+  "iron_axe",
+  "iron_pickaxe",
+  "iron_sickle",
+  "iron_shovel",
+  "rake",
+  "paintbrush"
+ ],
+ "store/granary": [
+  "fish",
+  "cooked_fish",
+  "smoked_fish",
+  "smoked_meat",
+  "grain",
+  "milk",
+  "egg",
+  "bread"
+ ],
+ "store/timber": [
+  "beam",
+  "wheel"
+ ],
+ "store/strong": [
+  "copper_ore",
+  "copper_ingot",
+  "bronze_ingot"
+ ],
+ "store/barn": [
+  "bronze_axe",
+  "bronze_pickaxe",
+  "bronze_sickle",
+  "bronze_hammer"
+ ],
+ "store/market": [
+  "paper",
+  "steel_axe",
+  "steel_pickaxe",
+  "steel_sickle",
+  "steel_hammer",
+  "steel_shovel"
+ ],
+ "store/salt": [
+  "salt",
+  "sand"
+ ],
+ "store/ware": [
+  "steel",
+  "glass"
+ ],
+ "store/dock5": [
+  "crate",
+  "pulley",
+  "compass"
+ ],
+ "store/cellar5": [
+  "cheese",
+  "fruit"
+ ],
+ "store/jar5": [
+  "preserves"
+ ],
+ "store/iron5": [
+  "rail",
+  "pipe"
+ ],
+ "store/load5": [
+  "gear",
+  "piston",
+  "machine_part",
+  "boiler_part"
+ ],
+ "store/rack6": [
+  "wire",
+  "magnet",
+  "dynamo",
+  "bulb",
+  "ink",
+  "drill",
+  "chainsaw",
+  "jackhammer",
+  "brushcutter"
+ ],
+ "store/cold6": [
+  "can",
+  "canned_food",
+  "ration"
+ ],
+ "store/vault6": [
+  "crystal",
+  "radio",
+  "battery",
+  "circuit"
+ ],
+ "store/silo6": [
+  "crude_oil",
+  "fuel",
+  "concrete"
+ ],
+ "store/freight6": [
+  "sleeper",
+  "wagon",
+  "locomotive"
+ ],
+ "store/hangar7": [
+  "hull",
+  "engine",
+  "alloy"
+ ],
+ "store/sphere7": [
+  "rocket_fuel",
+  "fuel",
+  "crude_oil",
+  "plastic"
+ ],
+ "store/hive7": [
+  "circuit",
+  "ration",
+  "plastic"
+ ]
+}

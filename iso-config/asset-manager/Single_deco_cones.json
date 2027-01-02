@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_deco_cones",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_deco_cones.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_deco_cones","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: turntable",
+  "palette": {},
+  "params": {
+    "kind": "turntable",
+    "from": 0,
+    "count": 12
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing research, ages 5 and 6: volt6, tiles from 6",
+  "palette": {},
+  "params": {
+    "of": "research5",
+    "kind": "volt6",
+    "from": 6,
+    "count": 6
+  }
+}

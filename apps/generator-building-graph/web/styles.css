@@ -1,0 +1,132 @@
+/* =====================================================================
+   Building Graph. Tokens, controls, header, workspace columns and
+   their sections (.insp-sec): lib/css/base.css. Here only the app's own.
+   1. density   2. base   3. layout & scroll   4. sections & cards   5. helpers
+   6. panels (files, phases, check, generate, layer graph, result)
+   ===================================================================== */
+
+/* ---------- 1. density ----------
+   A denser editor than the composer: smaller type and controls. */
+:root {
+  --font-size: 13px;
+  --control-h: 28px;
+  --control-pad: 7px;
+}
+
+/* ---------- 2. base ---------- */
+h4 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+label { color: var(--muted); font-size: 12px; }
+p { margin: 6px 0 0; }
+input[type="number"] { width: 64px; }
+input[type="checkbox"] { vertical-align: middle; }
+
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: 2px 4px; text-align: left; font-size: 12px; }
+th { color: var(--muted); font-weight: 500; }
+
+canvas {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+/* ---------- 3. layout & scroll ----------
+   Two columns under the header: the side menu (.sidebar, lib/css) and the
+   board (layer graph, result), each scrolling on its own. */
+.workspace {
+  --side-w: minmax(340px, 440px);
+  --insp-w: minmax(300px, 360px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.sidebar, .inspector { scrollbar-gutter: stable; }
+.board {
+  --card-bg: var(--surface);
+  gap: var(--gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+
+/* ---------- 4. sections & cards ---------- */
+.inspector-body > h4:first-child { margin-top: 0; }
+.inspector-body.inline-body { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.inspector-body.tight { gap: 2px; }
+.card > summary { padding: 7px 10px; }
+.card-b { padding: 8px 10px 10px; }
+
+/* ---------- 5. helpers ---------- */
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.row .grow { flex: 1; min-width: 0; }
+.small { font-size: 11px; color: var(--muted); }
+.hint.end { margin-left: auto; }
+.warn { color: var(--warn); font-weight: 600; }
+
+/* Label / control grid. */
+.form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 10px;
+  align-items: center;
+}
+.form > .row { margin: 2px 0; }
+
+/* Message boxes (generate, import). */
+.msg-box {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: 11px/1.5 var(--mono);
+}
+.msg-box:empty { display: none; }
+
+/* ---------- 6. panels ---------- */
+
+/* Config files */
+.config-files { min-width: 0; }
+
+/* Config phases */
+.phase { border-left: 3px solid var(--line); padding: 2px 0 4px 8px; margin-bottom: 6px; }
+.phase.grow { border-left-color: var(--ok); }
+.phase.close { border-left-color: var(--warn); }
+/* Graph check */
+.ck-list { margin: 0 0 6px; padding: 0; list-style: none; font-size: 12px; }
+.ck-list li { margin: 3px 0; }
+.ck-icon { display: inline-block; width: 1.1em; }
+.ck-error .ck-icon { color: var(--danger); }
+.ck-warn, .ck-warn .ck-icon { color: var(--warn); }
+.ck-info { color: var(--muted); }
+#ck-seeds { width: 52px; }
+
+/* Generate */
+.seed-input { width: 80px; }
+
+/* Layer graph */
+.lgraph-wrap { overflow-x: auto; }
+.lgraph { display: block; margin: 0 auto; max-width: 100%; height: auto; user-select: none; }
+.lgraph text { font: 11px var(--sans); pointer-events: none; }
+.lgraph .name { font-weight: 700; font-size: 12px; }
+.lgraph .meta { opacity: .8; font-size: 10px; }
+.lgraph .title { text-anchor: middle; }
+.lgraph .lg-port text { text-anchor: middle; font-size: 10px; }
+.lg-node .box { stroke: var(--line); }
+.lg-port.idle { opacity: .55; }
+.lg-port rect { stroke: rgba(0, 0, 0, .35); }
+.lg-port:hover rect { stroke: var(--accent); stroke-width: 2; }
+.lg-edge .hit { fill: none; stroke: transparent; stroke-width: 12; }
+.lg-edge .line { fill: none; stroke: var(--text); stroke-opacity: .55; stroke-width: 2; }
+.lg-edge.inner .hit { stroke-width: 6; }
+.lg-edge.inner .line { stroke: var(--arc); stroke-opacity: .85; }
+.lg-edge.off .line { stroke-dasharray: 5 4; stroke-opacity: .3; }
+.lg-edge:hover .line, .lg-edge.hl .line { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; }
+
+/* Result */
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.toolbar .row { margin: 0 0 4px; }
+.replay-slider { width: 100%; margin: 4px 0 2px; padding: 0; }
+.canvas-wrap { overflow: auto; margin: 6px 0; }
+
+.insp-sec > summary .hint.warn { color: var(--warn); }
+.insp-sec > summary .hint.ck-error { color: var(--danger); }
+.insp-sec > summary .hint.ck-warn { color: var(--warn); }

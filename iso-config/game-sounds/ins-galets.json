@@ -1,0 +1,56 @@
+{
+ "level": "music",
+ "variants": 3,
+ "gain": -3,
+ "recipe": {
+  "format": 1,
+  "id": "ins-galets",
+  "nom": "Galets et os",
+  "cat": "Instruments",
+  "note": "Deux pierres, deux os : un petit bruit sec et doux.",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 620,
+     "resonne": 1,
+     "durete": 0.45,
+     "casse": 0.4
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 980,
+     "resonne": 0.6,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "gain": -5,
+    "debut": 0.004
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3600,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 3,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

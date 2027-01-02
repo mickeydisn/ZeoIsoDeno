@@ -10,6 +10,7 @@
  * Styles: lib/css/mapView.css (.map-wrap around the canvas).
  */
 
+import { sizeCanvas } from "./view/canvas.ts";
 export interface WorldTransform {
   /** CSS pixels per world tile. */
   ppt: number;
@@ -105,12 +106,10 @@ export class WorldView {
 
   private resize(): void {
     const parent = this.canvas.parentElement!;
-    const dpr = devicePixelRatio || 1;
     const w = parent.clientWidth, h = parent.clientHeight;
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
-    this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round(h * dpr);
+    sizeCanvas(this.canvas, w, h);
     this.hooks.onMove?.();
     this.draw();
   }

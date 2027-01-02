@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Branch Hut",
+  "description": "Age 2: a one-tile hut, the camp fire before its door, a workbench and firewood around.",
+  "graph": "cabane",
+  "layers": { "H": { "kit3d": { "kit": "house_cabane", "colors": "cabane-a" } }, "FP": { "kit3d": { "kit": "yard_camp" } } },
+  "tiles": {
+    "CampBench": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampBench_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampBench_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampBench_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampBench_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "workbench", "scale": 1, "spread": 0.06 } }
+    },
+    "CampWood": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampWood_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampWood_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampWood_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampWood_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "woodpile,woodpile,barrel", "scale": 1.1, "spread": 0.06 } }
+    },
+    "CampGrass": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "vb_cabane_a_CampGrass_1_0", "keyR": 0, "h": 0 }] }] } },
+    "CampFire": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.25, "spread": 0.06 } }
+    }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 8, "target": "FP", "bias": "radial", "targetFirst": true },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 8 }]
+  },
+  "seed3d": 1
+}

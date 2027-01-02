@@ -1,0 +1,42 @@
+/* ---------- items ---------- */
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.item-card { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 6px 10px; text-align: left; white-space: normal; }
+.item-card[hidden], section[hidden] { display: none; }
+.item-card .item { width: 40px; height: 40px; margin: 0; }
+.ref-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.flag { color: var(--out); }
+.ref { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-weight: 500; text-align: left; text-decoration: none; white-space: normal; }
+button.ref:hover, a.ref:hover { border-color: var(--accent); }
+.ref .item { width: 32px; height: 32px; margin: 0; }
+.ref span.pic.mini { width: 36px; height: 32px; }
+.ref.small .item { width: 24px; height: 24px; }
+.sign-mini { display: grid; flex: none; place-items: center; width: 32px; height: 32px; }
+.sign-mini .i { width: 28px; height: 28px; color: var(--muted); }
+.refs { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.refs .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.item-chain { position: relative; margin: 0 auto; }
+.item-chain > * { position: absolute; }
+.item-chain .links { left: 0; top: 0; overflow: visible; pointer-events: none; }
+.item-chain .link { fill: none; stroke-width: 2; }
+.item-chain .link[data-way=in], .item-chain .tipin { stroke: var(--in); }
+.item-chain .link[data-way=out], .item-chain .tipout { stroke: var(--out); }
+.item-chain .tipin { fill: var(--in); }
+.item-chain .tipout { fill: var(--out); }
+.node-box { box-sizing: border-box; overflow: hidden; }
+.node-box.in { border-color: var(--in); color: var(--text); font-weight: 500; }
+.node-box.out { border-color: var(--out); color: var(--text); font-weight: 500; }
+.node-box.me { border: 2px solid var(--key); }
+.node-box .ref-text > * { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; }
+.node-box .ref-text > small { -webkit-line-clamp: 1; font-size: 11px; }
+.col-head { top: 0; color: var(--muted); font-size: 12px; text-align: center; }
+.more-note { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.more-note.none { border: 1px dashed var(--out); border-radius: 8px; color: var(--out); }
+.item-card .sprite, .ref .sprite { flex: none; }
+.sprites { display: flex; flex-wrap: wrap; gap: 8px; }
+.refs.wrap { flex-direction: row; flex-wrap: wrap; }
+button.play { align-self: flex-start; min-width: 140px; }
+/* a card with its own button, laid over the sign */
+.item-acted { position: relative; display: grid; }
+.item-acted[hidden] { display: none; }
+.item-acted > .play.small { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.see-in a { white-space: nowrap; }

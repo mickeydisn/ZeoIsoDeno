@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { crc32, zipStore } from "../web/zip.ts";
+import { crc32 } from "../engine/core/crc32.ts";
 import { clampNum, typedNum } from "@iso-engine/core/num.ts";
 import { cleanRel, filesIn, safeFileName } from "../web/fsAccess.ts";
 import { isPng, pngHeaderSize } from "@iso-engine/raster/png.ts";
@@ -7,20 +7,6 @@ import { readPngSize } from "../server/files.ts";
 
 Deno.test("crc32 matches the reference value", () => {
   assertEquals(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
-});
-
-Deno.test("zipStore writes local headers, central directory and end record", async () => {
-  const data = new TextEncoder().encode("hello");
-  const bytes = new Uint8Array(
-    await zipStore([{ name: "a.txt", data }]).arrayBuffer(),
-  );
-  const view = new DataView(bytes.buffer);
-  assertEquals(view.getUint32(0, true), 0x04034b50);
-  assertEquals(bytes.length, 30 + 5 + 5 + 46 + 5 + 22);
-  const end = bytes.length - 22;
-  assertEquals(view.getUint32(end, true), 0x06054b50);
-  assertEquals(view.getUint16(end + 10, true), 1);
-  assertEquals(view.getUint32(end + 16, true), 40, "central directory offset");
 });
 
 Deno.test("clampNum / typedNum", () => {

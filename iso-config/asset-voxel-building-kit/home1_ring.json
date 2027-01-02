@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes1Slim",
+  "style": "lowpoly",
+  "description": "Growing homes, age 1: Hutte d'écorce (bark hut)",
+  "palette": {},
+  "params": {
+    "kind": "ringShelter",
+    "album": true
+  }
+}

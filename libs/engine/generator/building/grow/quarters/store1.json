@@ -1,0 +1,31 @@
+{
+  "about": "The storage of age 1. Its yard is two by two: three by three, the last ones found no room within the reach of the first depot. `around`: many units for their reach.",
+  "id": "grow_store",
+  "kit": "store",
+  "ages": {
+    "1": { "court": "storeyard1", "name": "Growing Depot", "text": "Age 1: a depot the player grows: log floors on stilts, straight, in L or in U, yards, benches, a flowered well and winding paths.", "does": "reserve" }
+  },
+  "manners": { "trees": 0.4, "winding": true, "everyDoor": true, "apart": 1.2, "around": true },
+  "kinds": {
+    "reserve": { "age": 1, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "cache1", "gives": "room" },
+    "bench": { "age": 1, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
+    "well": { "age": 1, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
+    "patio1": { "age": 1, "w": 2, "d": 2, "tall": 1, "gives": "seats" }
+  },
+  "hues": { "room": "#c9a06a", "porters": "#6f9fc9", "trade": "#d9b03a", "seats": "#d8b97f", "thing": "#8a6a50" },
+  "borrow": {
+    "ground1": { "kit": "home1_ground" },
+    "plants1": { "kit": "home1_plants" },
+    "core1": { "kit": "store1_base", "at": [3], "flat": true },
+    "patio1": { "kit": "store1_yard", "at": [12, 14, 14, 13], "flat": true },
+    "storeyard1": { "kit": "store1_yard", "at": [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], "flat": true },
+    "sign": { "kit": "store1_base", "at": [0], "flat": true },
+    "reserve": { "kit": "storehouse1_reserve" },
+    "bench": { "kit": "store1_bench", "at": [15, 16, 17], "flat": true },
+    "well": { "kit": "store1_well", "at": [15, 16, 17], "flat": true }
+  },
+  "pass": {
+    "bench": true,
+    "storeyard1": true
+  }
+}

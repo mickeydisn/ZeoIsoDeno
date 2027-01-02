@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 1: sign1",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_sign_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "research1_sign" }
+}

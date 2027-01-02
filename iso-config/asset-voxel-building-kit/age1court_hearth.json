@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "age1court",
+  "style": "lowpoly",
+  "description": "Open-air pieces of age 1: hearth1",
+  "palette": {},
+  "params": {
+    "kind": "hearth1"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: pool",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "pool7",
+    "from": 0,
+    "count": 6
+  }
+}

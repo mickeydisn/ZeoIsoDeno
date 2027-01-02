@@ -1,0 +1,41 @@
+{
+  "about": "The works of age 5 (voxelBuilding/kits/crafts/age5/crafts5.ts): most trades end a wing of the halls; the offices of plans and the saw, too wide for a wing, stand apart.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "5": { "court": "turntable", "name": "Les ateliers de la vapeur", "text": "Age 5: brick halls under saw-tooth glass about a turntable, the foundry, the rail mill, the boiler shop and the steam engine against them, the quiet trades and the saw apart, beside the workshops of ages 1 to 4.", "does": "hall5" }
+  },
+  "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
+  "takes": { "from": "craft4", "without": ["dynamo4"] },
+  "kinds": {
+    "hall5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "gives": "hall" },
+    "gate5": { "age": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall5", "between": true, "gives": "hall" },
+    "foundry5": { "age": 5, "w": 3, "d": 5, "tall": 4, "how": "hall", "roof": "hall5", "head": 5, "gives": "work", "work": "steamfoundry" },
+    "boiler5": { "age": 5, "w": 3, "d": 4, "tall": 3, "how": "hall", "roof": "hall5", "head": 4, "gives": "work", "work": "boilershop" },
+    "tool5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "toolroom" },
+    "gear5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "gearworks" },
+    "pipe5": { "age": 5, "w": 3, "d": 4, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 4, "gives": "work", "work": "pipeworks" },
+    "engine5": { "age": 5, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "hall5", "head": 4, "gives": "boost", "work": "steamengine" },
+    "compass5": { "age": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "compassmaker" },
+    "pulley5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "pulleyworks" },
+    "crate5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "crateworks" },
+    "pot5": { "age": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall5", "head": 3, "gives": "work", "work": "stoneware" },
+    "draw5": { "age": 5, "w": 3, "d": 3, "tall": 3, "gives": "work", "work": "drawingoffice" },
+    "map5": { "age": 5, "w": 3, "d": 3, "tall": 3, "gives": "work", "work": "cartographer" },
+    "saw5": { "age": 5, "w": 4, "d": 3, "tall": 2.5, "gives": "work", "work": "steamsaw" },
+    "greatforge": { "age": 5, "w": 4, "d": 4, "tall": 4, "gives": "boost" },
+    "arm5": { "age": 5, "w": 2, "d": 2, "tall": 1.5, "gives": "thing", "work": "beltarm" },
+    "canteen5": { "age": 5, "w": 2, "d": 2, "tall": 1, "gives": "seats" },
+    "crane5": { "age": 5, "w": 2, "d": 2, "tall": 2, "gives": "thing" },
+    "thing5": { "age": 5, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "hues": { "work": "#a8422e", "boost": "#d9b05a", "hall": "#7c93a6", "seats": "#8a7fd0", "thing": "#8a6a50" },
+  "album": 12,
+  "ground": 5,
+  "pavedRim": true,
+  "pass": {
+    "canteen5": [0, 1],
+    "thing5": true,
+    "turntable": [6, 8, 16]
+  }
+}

@@ -14,17 +14,14 @@ import { appHref } from "../../../../libs/web/appNav.ts";
 import { type NumRange, typedNum } from "@iso-engine/core/num.ts";
 import { fixedName } from "@iso-engine/asset/fixedSheet.ts";
 import { sheetFileName } from "@iso-engine/asset/sheet/rename.ts";
+import { cellKey, sheetGrid } from "@iso-engine/asset/sheet/cells.ts";
 import {
-  cellKey,
   effectiveMods,
-  isDefaultMods,
-  MIRRORS,
   modCounts,
-  RANGE,
   scopeMods,
-  sheetGrid,
   sheetModsEmpty,
 } from "@iso-engine/asset/sheet/model.ts";
+import { isDefaultMods, MIRRORS, RANGE } from "@iso-engine/asset/sheet/mods.ts";
 import type { Mirror, Mods, Scope } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

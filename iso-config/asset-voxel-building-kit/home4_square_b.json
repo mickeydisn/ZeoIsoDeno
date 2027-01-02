@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 4: square, tiles from 24",
+  "palette": {},
+  "params": {
+    "kind": "square",
+    "from": 24
+  }
+}

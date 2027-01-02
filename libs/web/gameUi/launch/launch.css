@@ -1,0 +1,12 @@
+/* The countdown and the end screen. */
+.launch-count { padding: 12px; text-align: center; }
+.end-screen { pointer-events: auto; position: fixed; inset: 0; z-index: 90; display: flex; overflow: auto; background: var(--veil); }
+.end-box { margin: auto; padding: 16px; width: min(var(--win-l), 100% - 24px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.end-box > :is(.ui-cols, .ui-table) { align-self: stretch; }
+.end-box canvas { position: static; width: min(100%, calc(360 * var(--u)), 46vh); height: auto; box-shadow: 0 0 0 2px var(--line); }
+.end-film { display: flex; flex-direction: column; align-items: center; }
+/* comfort: less movement when the system or the player asks for it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
+}
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }

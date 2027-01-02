@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Lune rousse : terre sèche et rouge, sans arbre, très peu d'eau.",
+  "seed": "lunerousse7",
+  "frequencyScale": 0.07,
+  "noiseBase": 0.015625,
+  "zoom": 1,
+  "grain": 0,
+  "waterLvl": 40,
+  "mountLvl": 190,
+  "chunkSize": 32,
+  "chunkBorder": 2,
+  "smoothPasses": 2
+}

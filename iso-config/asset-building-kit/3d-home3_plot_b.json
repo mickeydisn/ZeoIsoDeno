@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 3: plot, tiles from 24",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_plot_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home3_plot_b_wall_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "home3_plot_b" }
+}

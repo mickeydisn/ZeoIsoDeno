@@ -20,7 +20,7 @@ import {
   layoutGeometry,
 } from "@iso-engine/asset/composer/layout.ts";
 import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
-import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
+import { drawTileIsoGuide } from "../../../../libs/web/asset/tileIso/tileIsoDraw.ts";
 
 export interface Guides {
   /** The game's tile (blue). */

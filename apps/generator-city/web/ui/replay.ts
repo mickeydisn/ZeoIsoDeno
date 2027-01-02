@@ -3,7 +3,7 @@
  * Replay bar: buttons, slider, a timeline of the steps (one tick per step,
  * coloured by kind) and a line about the current step.
  */
-import { CITY_SECTIONS } from "@iso-engine/generator/city/conf.ts";
+import { CITY_SECTIONS } from "@iso-engine/generator/city/fields.ts";
 import { byId, esc } from "../../../../libs/web/dom.ts";
 import type { CityStep } from "@iso-engine/generator/city/sim/city.ts";
 import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";

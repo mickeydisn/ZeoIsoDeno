@@ -5,13 +5,7 @@
  */
 
 import { bresenham, iterShape, Point, Shape } from "./geometry.ts";
-import {
-  ActionContext,
-  ActionMeta,
-  BaseTileActionConfig,
-  defineAction,
-  TileAction,
-} from "./types.ts";
+import { ActionMeta, BaseTileActionConfig, defineAction, TileAction } from "./types.ts";
 
 // ─── Shared config fields ─────────────────────────────────────────────────────
 

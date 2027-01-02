@@ -1,0 +1,67 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 62,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-souffle",
+  "nom": "Souffle",
+  "cat": "Instruments",
+  "note": "L'air dans une grotte ou dans les arbres, accordé.",
+  "duree": 10,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 480,
+     "force": 0.5,
+     "rafales": 0.22,
+     "siffle": 0.05
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2800,
+     "q": 0.6,
+     "largeur": 1
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 587.32,
+     "q": 14,
+     "largeur": 1
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "vague",
+    "p": {
+     "cible": "volume",
+     "periode": 6,
+     "force": 0.45
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

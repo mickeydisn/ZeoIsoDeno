@@ -1,0 +1,88 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Archive d'images de ZeoIsoDeno</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#1f2226;--card:#282c31;--line:#3c4249;--ink:#e9e7e1;--mut:#a5a9ad;--mark:#e0b25c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header b{font-size:17px}header small,.mut{color:var(--mut)}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:5px 10px}
+input{flex:1;min-width:180px;max-width:360px}button{cursor:pointer}:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+main{max-width:1500px;margin:auto;padding:8px 20px 60px}
+details.group{border-bottom:1px solid var(--line)}
+details.group>summary{font-size:21px;font-weight:600;padding:16px 0;cursor:pointer}summary .n{font-size:14px;font-weight:400;color:var(--mut);margin-left:8px}
+.board{background:var(--card);border-radius:7px;margin:0 0 12px}.board>summary{list-style:none;cursor:pointer;padding:12px 14px}
+.board>summary::-webkit-details-marker{display:none}
+.board h3{margin:0;font-size:16px;font-weight:600}.board h3::before{content:"▸ ";color:var(--mark)}.board[open] h3::before{content:"▾ "}
+.strip{display:flex;gap:6px;margin-top:10px;overflow:hidden}.strip img{height:96px;max-width:190px;object-fit:contain;background:#171a1d;border-radius:4px}
+.board[open]>summary .strip{display:none}
+.body{padding:0 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 24px;align-items:start}.body>small{grid-column:1/-1}.texts{font-size:14px}
+.texts details,.part{border-top:1px solid var(--line);padding:8px 0}.texts summary,.part>summary{cursor:pointer;font-weight:600}
+.md{overflow-wrap:anywhere}.md p,.md ul{margin:.5em 0}.md h4{margin:1em 0 .3em}.md pre{overflow-x:auto;background:#171a1d;padding:8px;border-radius:4px;font-size:13px;line-height:1.4}.md code{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0}
+figure{margin:0;min-width:0}figure button{display:block;width:100%;padding:0;border:0;background:#171a1d;border-radius:4px}
+figure img{display:block;width:100%;height:170px;object-fit:contain}img.px{image-rendering:pixelated}
+figcaption{font-size:12.5px;line-height:1.35;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}.more{font-size:12px;padding:1px 7px;margin-top:3px}
+a{color:var(--mark)}dialog{width:100vw;height:100vh;max-width:none;max-height:none;border:0;padding:0;background:#121416;color:var(--ink)}
+dialog img{width:100%;height:calc(100vh - 64px);object-fit:contain;display:block}dialog div{height:64px;display:flex;gap:10px;align-items:center;padding:0 16px}dialog p{flex:1;margin:0;font-size:14px;max-height:48px;overflow:auto}
+@media(max-width:1000px){.body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header{position:static}main{padding:4px 10px 40px}.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}figure img{height:120px}}
+</style>
+<header><b>Archive d'images</b><small id="total"></small>
+<input id="find" type="search" placeholder="Chercher dans les titres, demandes et notes" aria-label="Chercher">
+<select id="order" aria-label="Ranger"><option value="day">Dans l'ordre, jour par jour</option><option value="theme">Par thème</option><option value="session">Par session</option></select>
+<select id="kind" aria-label="Montrer"><option value="">Toutes les planches</option><option value="page">Pages web</option><option value="notes">Avec des notes</option><option value="bank">Banques d'images (12 et plus)</option></select>
+</header><main></main>
+<dialog aria-label="Image en grand"><img alt=""><div><button data-go="-1" aria-label="Image précédente">←</button><button data-go="1" aria-label="Image suivante">→</button><p></p><a target="_blank">Fichier</a><button data-close>Fermer</button></div></dialog>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),box=$('dialog'),P=DATA.pictures,themes=Object.fromEntries(DATA.themes);
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
+const url=p=>p.split('/').map(encodeURIComponent).join('/');
+const when=(t,o={dateStyle:'medium'})=>new Date(t*1000).toLocaleString('fr-FR',o);
+const plural=(n,w)=>n+' '+w+(n>1?'s':'');
+function image(k){const p=P[k],i=el('img');i.loading='lazy';i.decoding='async';i.alt=p[2]||'';i.src=p[3]?'thumbs/'+k+'.webp':url(p[0]);if(!p[3])i.className='px';return i}
+let run=[],at=0;
+function big(keys,k){run=keys;at=keys.indexOf(k);show();if(!box.open)box.showModal()}
+function show(){const p=P[run[at]],i=box.querySelector('img');i.src=url(p[0]);i.className=p[3]?'':'px';box.querySelector('p').textContent=`${at+1}/${run.length} · ${when(p[1],{dateStyle:'medium',timeStyle:'short'})} · ${p[2]||''} · ${p[4]||'?'}×${p[5]||'?'}`;box.querySelector('a').href=url(p[0])}
+const go=n=>{at=(at+n+run.length)%run.length;show()};
+box.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.go)go(+b.dataset.go);else if(b)box.close()};
+box.onkeydown=e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)};
+function figure(k,keys,caption,twins=[]){const b=el('button','',image(k)),f=el('figure','',b,el('figcaption','',caption||P[k][2]||when(P[k][1],{dateStyle:'short',timeStyle:'short'})));
+b.onclick=()=>big(keys,k);if(twins.length){const m=el('button','more','+ '+plural(twins.length,'version')+' presque '+(twins.length>1?'identiques':'identique'));m.onclick=()=>big([...twins,k],twins[0]);f.append(m)}return f}
+// Small Markdown reader: titles, lists, bold, code; tables and code stay as they are.
+function inline(t){const out=[];t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(s=>{if(/^\*\*.+\*\*$/.test(s))out.push(el('strong','',s.slice(2,-2)));else if(/^`.+`$/.test(s))out.push(el('code','',s.slice(1,-1)));else out.push(s)});return out}
+function markdown(text){const root=el('div','md');let list=null,para=null,pre=null;
+for(const line of text.split('\n')){
+if(/^\s*```/.test(line)){pre=pre?null:root.appendChild(el('pre'));list=para=null;if(pre)pre.fence=true;continue}
+if(pre?.fence){pre.append(line+'\n');continue}
+if(/^\s*\|/.test(line)){if(!pre)pre=root.appendChild(el('pre'));pre.append(line+'\n');list=para=null;continue}pre=null;
+let m;if(!line.trim()){list=para=null}
+else if(m=line.match(/^#{1,6}\s+(.*)/)){root.append(el('h4','',...inline(m[1])));list=para=null}
+else if(m=line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/)){list??=root.appendChild(el('ul'));list.append(el('li','',...inline(m[1])));para=null}
+else{list=null;if(para)para.append(el('br'),...inline(line));else para=root.appendChild(el('p','',...inline(line)))}}
+return root}
+function fold(title,text,open,cls=''){const d=el('details',cls,el('summary','',title));d.open=open;let done=false;const fill=()=>{if(d.open&&!done){done=true;d.append(markdown(text))}};d.ontoggle=fill;fill();return d}
+function body(b){const o=el('div','body'),t=el('div','texts'),g=el('div');
+if(b.page){const a=el('a','','Ouvrir la page web d\'origine');a.href=url(b.page).replaceAll('%2E%2E','..');a.target='_blank';t.append(el('p','',a))}
+if(b.asked)t.append(fold('La demande',b.asked,!b.report));if(b.report)t.append(fold('Ce qui a été fait',b.report,true));
+if(b.brief)t.append(fold('La consigne donnée à l\'agent',b.brief,false));
+for(const n of b.notes)t.append(fold('Note : '+n.name,n.text,false));o.append(g,t);
+if(b.parts.length)for(const p of b.parts){const d=el('details','part',el('summary','',p.title||'Début de la page',el('span','n',p.pictures.length?plural(p.pictures.length,'image'):'')));let done=false;
+const fill=()=>{if(!d.open||done)return;done=true;if(p.text)d.append(markdown(p.text));const keys=p.pictures.map(x=>x[0]);d.append(el('div','grid',...p.pictures.map(([k,c])=>figure(k,keys,c))))};d.ontoggle=fill;d.open=b.parts.length<=40&&p.pictures.length>0;fill();g.append(d)}
+else{const keep=b.pictures.filter(k=>!b.near[k]);g.append(el('div','grid',...keep.map(k=>figure(k,keep,'',b.pictures.filter(q=>b.near[q]===k)))))}
+o.append(el('small','mut','Dossier : '+b.home));return o}
+function board(b){const strip=el('div','strip',...b.pictures.filter(k=>!b.near[k]).slice(0,9).map(image));
+const info=[when(b.when),plural(b.pictures.length,'image'),order.value!=='theme'&&themes[b.theme],b.kind==='page'&&'page web',b.notes.length&&plural(b.notes.length,'note'),order.value!=='session'&&b.label].filter(Boolean).join(' · ');
+const d=el('details','board',el('summary','',el('h3','',b.title),el('small','mut',info),strip));d.ontoggle=()=>{if(d.open&&d.children.length===1)d.append(body(b))};return d}
+const find=$('#find'),order=$('#order'),kind=$('#kind'),plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+for(const b of DATA.boards)b.words=plain([b.title,b.label,b.asked,b.report,themes[b.theme],...b.notes.map(n=>n.name+' '+n.text),...b.parts.map(p=>p.title+' '+p.text),...b.pictures.map(k=>P[k][2])].join(' '));
+function draw(){const q=plain(find.value.trim()).split(/\s+/).filter(Boolean),k=kind.value;
+const list=DATA.boards.filter(b=>q.every(w=>b.words.includes(w))&&(!k||(k==='notes'?b.notes.length:k==='bank'?b.pictures.length>=12:b.kind===k)));
+const key={theme:b=>themes[b.theme],day:b=>when(b.when,{dateStyle:'full'}),session:b=>b.label||'Sans session'}[order.value],groups=new Map(order.value==='theme'?DATA.themes.map(t=>[t[1],[]]):[]);
+for(const b of list){const g=key(b);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(b)}
+main.replaceChildren();for(const[g,bs]of groups){if(!bs.length)continue;const d=el('details','group',el('summary','',g,el('span','n',plural(bs.length,'planche')+', '+plural(new Set(bs.flatMap(b=>b.pictures)).size,'image'))));
+const fill=()=>{if(d.open&&d.children.length===1)d.append(...bs.map(board))};d.ontoggle=fill;d.open=(q.length>0&&list.length<60)||(order.value==='day'&&!main.children.length);fill();main.append(d)}
+if(!list.length)main.append(el('p','mut','Aucune planche ne correspond. Essayez un mot plus court.'))}
+let wait;find.oninput=()=>{clearTimeout(wait);wait=setTimeout(draw,200)};order.onchange=kind.onchange=draw;
+$('#total').textContent=`${Object.keys(P).length} images, ${DATA.boards.length} planches, mise à jour le ${when(DATA.updated)}`;draw();
+</script></html>

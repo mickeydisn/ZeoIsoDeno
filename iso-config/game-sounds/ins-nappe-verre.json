@@ -1,0 +1,44 @@
+{
+ "level": "music",
+ "note": 69,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-nappe-verre",
+  "nom": "Nappe de verre",
+  "cat": "Instruments",
+  "note": "Des reflets clairs au-dessus des nappes.",
+  "duree": 9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "nappe-verre",
+    "p": {
+     "freq": 440,
+     "accord": "unisson",
+     "eclat": 0.75,
+     "lenteur": 5,
+     "frotte": 6,
+     "air": 0.4
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ensemble",
+    "p": {
+     "dose": 0.3
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 8,
+     "sombre": 0.6,
+     "dose": 0.5
+    }
+   }
+  ]
+ }
+}

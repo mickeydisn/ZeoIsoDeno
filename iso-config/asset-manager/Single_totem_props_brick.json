@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_totem_props_brick",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_totem_props_brick.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":1,"label":"seat_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":2,"label":"fire_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":3,"label":"lit_fire_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":4,"label":"thing_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":5,"label":"banner_red_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":6,"label":"banner_ochre_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":7,"label":"banner_blue_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":8,"label":"banner_green_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":9,"label":"banner_violet_totem_props_brick","footprint":[1,1],"anchor":[96,184]},
+    {"row":10,"label":"banner_brown_totem_props_brick","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

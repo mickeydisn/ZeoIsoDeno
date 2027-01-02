@@ -1,0 +1,51 @@
+{
+  "about": "The storage of ages 5 and 6: crates, food and iron, then cans, cold, current and rail (`opens`). No order asks for `bay6`: the rows of racking the freight platform is drawn against.",
+  "id": "grow_store",
+  "kit": "store",
+  "ages": {
+    "5": { "court": "depot", "name": "Les grands entrepôts", "text": "Ages 5 and 6: goods halls with their quays about a revolving crane, the sorting hall, the cellar and the iron store, then the racks that serve themselves, the cold store, the vault, the silos and the freight platform.", "does": "dock5" }
+  },
+  "manners": { "trees": 0.3, "winding": true, "everyDoor": true, "network": 4 },
+  "kinds": {
+    "dock5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 2.4, "how": "hall", "gives": "room", "from": "sortinghouse" },
+    "gate5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 4, "how": "hall", "gives": "room", "roof": "dock5", "between": true },
+    "sort5": { "age": 5, "opens": 5, "w": 3, "d": 5, "tall": 3, "how": "hall", "roof": "dock5", "head": 5, "gives": "room", "from": "sortinghouse" },
+    "cellar5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 2, "how": "hall", "roof": "dock5", "head": 3, "gives": "room", "from": "dairy, orchard", "side": true },
+    "iron5": { "age": 5, "opens": 5, "w": 3, "d": 4, "tall": 2.5, "how": "hall", "roof": "dock5", "head": 4, "gives": "room", "from": "railmill, pipeworks" },
+    "jar5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 2, "how": "hall", "roof": "dock5", "head": 3, "gives": "room", "from": "stoneware", "side": true },
+    "load5": { "age": 5, "opens": 5, "w": 3, "d": 4, "tall": 3, "how": "hall", "roof": "dock5", "head": 4, "gives": "room", "from": "port" },
+    "relay5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "dock5", "head": 3, "gives": "porters", "from": "caravanserai", "side": true },
+    "scale5": { "age": 5, "opens": 5, "w": 2, "d": 2, "tall": 1.5, "gives": "thing" },
+    "trade": { "age": 5, "opens": 5, "w": 4, "d": 3, "tall": 4, "gives": "trade" },
+    "thing5": { "age": 5, "opens": 5, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
+    "rack6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "deck6", "gives": "room", "from": "canworks" },
+    "cold6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "deck6", "gives": "room", "from": "coldroom" },
+    "vault6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 3.5, "how": "hall", "gives": "room", "from": "batteryworks, crystalgrower", "roof": "dock5", "tower": { "dock5": { "at": 3 } }, "only": "Turn" },
+    "silo6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "drum6", "gives": "room", "from": "steammill" },
+    "bay6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 6.5, "how": "hall", "plain": 1, "gives": "room" },
+    "robot6": { "age": 5, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "porters", "from": "beltarm" },
+    "gadget6": { "age": 5, "opens": 6, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
+    "caravanserai": { "age": 5, "opens": 5, "w": 4, "d": 4, "tall": 2, "gives": "porters" },
+    "crane5": { "age": 5, "opens": 5, "w": 2, "d": 2, "tall": 2, "gives": "thing" },
+    "silos6": { "age": 5, "opens": 6, "w": 4, "d": 3, "tall": 5.5, "gives": "room" },
+    "cool6": { "age": 5, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "thing" }
+  },
+  "album": 6,
+  "ground": 5,
+  "pavedRim": true,
+  "art": { "bay6": "rack" },
+  "borrow": {
+    "rack6": { "kit": "storehouse6_rack6" },
+    "cold6": { "kit": "storehouse6_cold6" },
+    "silo6": { "kit": "storehouse6_silo6" },
+    "trade": { "kit": "tradepost5_trade" },
+    "crane5": { "kit": "craft5_crane" },
+    "silos6": { "kit": "craft6_silos", "album": 6 },
+    "cool6": { "kit": "craft6_cool", "album": 6 }
+  },
+  "pass": {
+    "thing5": true,
+    "gadget6": [2],
+    "depot": [6, 8, 13]
+  }
+}

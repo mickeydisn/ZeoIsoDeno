@@ -1,0 +1,61 @@
+{
+ "level": "music",
+ "note": 45,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-sequence",
+  "nom": "Séquence filtrée",
+  "cat": "Instruments",
+  "note": "Les petites notes liquides qui tournent.",
+  "duree": 6.9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "sequence",
+    "p": {
+     "freq": 110,
+     "tempo": 70,
+     "division": "4",
+     "pas": 16,
+     "motif": 12,
+     "mode": "mineur",
+     "trous": 0.35,
+     "coupe": 520,
+     "resonne": 0.55,
+     "balaye": 1.9,
+     "chute": 0.16,
+     "glisse": 0.3
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ensemble",
+    "p": {
+     "dose": 0.3,
+     "largeur": 0.6
+    }
+   },
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "0.75",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.3
+    }
+   }
+  ]
+ }
+}

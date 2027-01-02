@@ -24,9 +24,7 @@ function setup() {
   const ctx = {
     services: {
       ...model,
-      sync: {
-        autoSync: false,
-        pendingCount: () => dirty.size + reset.size,
+      saver: {
         markChunkReset: (c: Chunk) => reset.add(c),
       },
     },
@@ -69,7 +67,6 @@ Deno.test("editTile changes the tile through the actions, saves it and re-sends 
   assertEquals(c.tile.isBlock, true);
   const r = last("regionTiles").region;
   assertEquals(r.flags[2 * r.w + 2] & 8, 8); // changed flag
-  assert(last("syncStatus").pending > 0);
 });
 
 Deno.test("resetTiles brings the tiles back to the generated ones and marks the chunk as reset", () => {

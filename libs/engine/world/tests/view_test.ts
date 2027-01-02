@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { MapStore } from "../../map/store.ts";
-import { GeneratorSource } from "../../map/source.ts";
+import { GeneratorSource } from "../../generator/map/source.ts";
 import {
   clampRegion,
   isTileChanged,

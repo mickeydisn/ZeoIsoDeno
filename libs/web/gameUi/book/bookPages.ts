@@ -1,0 +1,43 @@
+/** What the journal shows of the world: parts, relics, neighbours, monuments, ages and district stars. Pure. */
+import { biomeLevel, biomesLinked } from "@iso-engine/game/land/biomeTiers.ts";
+import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/goals/book.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+
+const KINDS: [BookEntry["kind"], string, string][] = [["part", "Pièces de la capsule", "■"], ["relic", "Reliques", "▲"], ["village", "Voisins", "●"], ["monument", "Monuments", "⬟"]];
+
+export interface BookPage {
+  title: string;
+  cards: { sign: string; name: string; text: string; known: boolean }[];
+}
+
+export function bookPages(s: GameState, rules: Rules): BookPage[] {
+  const all = bookOf(s, rules);
+  const pages: BookPage[] = KINDS.map(([kind, title, sign]) => ({
+    title,
+    cards: all.filter((e) => e.kind === kind).map((e) => ({ sign, known: e.known, name: e.known ? e.name : "???", text: e.known ? e.text : "Pas encore trouvé." })),
+  }));
+  pages.push({
+    title: "Les âges",
+    cards: rules.ages.map((a) => {
+      const n = a.id;
+      return { sign: String(n), known: n <= s.age, name: n <= s.age ? a.name : "???", text: n <= s.age ? "Âge atteint." : "Pas encore atteint." };
+    }),
+  });
+  pages.push({
+    title: "Étoiles des quartiers",
+    cards: districtStars(s, rules).map((d) => ({ sign: "★".repeat(d.stars) || "☆", known: d.stars > 0, name: `Quartier ${d.area}`, text: `${d.stars} étoile${d.stars > 1 ? "s" : ""}.` })),
+  });
+  if (rules.biomes?.length) pages.push({ title: "Niveaux de fabrication", cards: levelCards(s, rules) });
+  return pages.filter((p) => p.cards.length);
+}
+
+/** One card per craft level: a level N asks for materials of N lands; it is reached with N lands linked. */
+function levelCards(s: GameState, rules: Rules): BookPage["cards"] {
+  const linked = biomesLinked(s, rules);
+  const levels = rules.recipes.map((r) => biomeLevel(rules, r.out.id));
+  return [...new Set(levels)].sort((a, b) => a - b).map((n) => {
+    const count = levels.filter((l) => l === n).length;
+    const lands = n === 1 ? "Les terres du village suffisent." : `Demande ${n} terres reliées (tu en as ${linked}).`;
+    return { sign: String(n), known: n <= linked, name: `Niveau ${n}`, text: `${count} recette${count > 1 ? "s" : ""}. ${lands}` };
+  });
+}

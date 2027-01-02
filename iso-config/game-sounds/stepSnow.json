@@ -1,0 +1,137 @@
+{
+ "level": "step",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "stepSnow",
+  "nom": "Pas dans la neige",
+  "cat": "Jeu 3",
+  "duree": 0.36,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 190,
+     "freq": 850,
+     "taille": 9,
+     "ecart": 0.9,
+     "finir": 0
+    },
+    "att": 0.02,
+    "dec": 0.09
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.02,
+    "dec": 0.08,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 150,
+     "freq": 1100,
+     "taille": 7,
+     "ecart": 0.9,
+     "finir": 0
+    },
+    "att": 0.015,
+    "dec": 0.06,
+    "debut": 0.085,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepSnow",
+  "nom": "Pas dans la neige",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.25,
+     "claque": 0.05,
+     "corps": 350,
+     "chute": 1
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1900,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -10,
+    "dec": 0.08,
+    "att": 0.02
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 260,
+     "freq": 1700,
+     "taille": 4,
+     "ecart": 0.8,
+     "finir": 0
+    },
+    "gain": -10,
+    "debut": 0.02,
+    "dec": 0.12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -0.5
+}

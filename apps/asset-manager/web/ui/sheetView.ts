@@ -4,21 +4,23 @@
  * for anim), or of the selected animation folder (one file each). Each slot: use it or not, its label (empty: the default one),
  * 8 directions, and its cells cut as the game cuts them, tagged with their
  * direction (and frame). With the anim layout and Play on (inspector), a slot
- * shows its animation instead: one canvas per direction of the axis.
+ * shows its animation instead: one canvas per direction of the axis. An asset
+ * with its own `frames` shows and plays those only; so does a one-row asset of
+ * several frames (one direction).
  *
  * Slots are rebuilt when the sheet, layout or zoom change; otherwise they are
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
+import { lineIcon } from "../../../../libs/web/icons.ts";
 import {
-  assetCellName,
   assetCellSize,
   assetRowSpan,
   isAnimImgType,
 } from "@iso-engine/asset/sheetConfig.ts";
-import { animStrip } from "../../../../libs/web/animPreview.ts";
+import { drawCells, paintTags, shotNode, slotAnim, tagNodes } from "../../../../libs/web/asset/sheetRows.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
-import { describeUses, useHash } from "@iso-engine/generator/building/assets/usage.ts";
+import { describeUses, useLink } from "@iso-engine/generator/building/assets/usage.ts";
 import {
   duplicateLabels,
   imageAtRow,
@@ -32,6 +34,7 @@ import {
   sheetCols,
   slotCells,
   slotFileIndex,
+  slotFrames,
   slotLabel,
   slotRows,
   slotSource,
@@ -48,6 +51,12 @@ interface SlotRefs {
   note: HTMLElement;
   /** The buildings that draw the label (link to the Building Asset Editor). */
   used: HTMLAnchorElement;
+  /** Times the chosen save uses the asset. */
+  times: HTMLElement;
+  /** The map's biomes can place the asset. */
+  nature: HTMLElement;
+  /** The game rules can show the asset. */
+  rules: HTMLElement;
   tags: HTMLElement[];
 }
 
@@ -153,6 +162,13 @@ export class SheetView {
     });
   }
 
+  /** Scrolls to the slot of `row` and marks it (a deep link to one label). */
+  reveal(row: number): void {
+    const node = this.slots.get(row)?.node;
+    node?.classList.add("is-asked");
+    node?.scrollIntoView({ block: "center" });
+  }
+
   render(force = false): void {
     const item = this.ctx.selectedItem();
     const entry = this.ctx.currentEntry();
@@ -170,7 +186,12 @@ export class SheetView {
     title.textContent = item.path;
     hint.textContent = this.hintText(item, config, !!entry);
 
-    const rows = slotRows(item.sheet, config);
+    // With a save chosen: only the rows of the assets it uses.
+    const save = this.ctx.state.save;
+    const rows = slotRows(item.sheet, config).filter((r) => {
+      const label = config.images[imageAtRow(config, r)]?.label;
+      return !save || save.counts.has(label) || !!save.nature?.has(label) || !!save.rules?.has(label);
+    });
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
     const { anim } = this.ctx.state;
@@ -183,7 +204,9 @@ export class SheetView {
       cols,
       this.ctx.state.scale,
       rows.join(","),
-      this.playing(config) ? `anim:${anim.axis}` : "",
+      `${save?.key ?? ""}${save?.nature ? "+nature" : ""}${save?.rules ? "+rules" : ""}`,
+      rows.map((r) => `${slotFrames(config, r) ?? ""}${this.playing(config, r) ? "p" : ""}`).join(","),
+      anim.play ? `anim:${anim.axis}` : "",
     ].join("|");
     if (force || key !== this.key) this.build(item, config, rows, cols);
     this.key = key;
@@ -228,9 +251,9 @@ export class SheetView {
     return Math.max(sheetCols(item.sheet, config), ...used, 1);
   }
 
-  /** True when the slots show their animation (anim layout, Play on). */
-  private playing(config: TypeAssetGroupConfig): boolean {
-    return isAnimImgType(config.imgType) && this.ctx.state.anim.play;
+  /** True when the slot at `row` shows its animation (Play on: the anim layout, or a one-row asset of several frames). */
+  private playing(config: TypeAssetGroupConfig, row: number): boolean {
+    return this.ctx.state.anim.play && (isAnimImgType(config.imgType) || (slotFrames(config, row) ?? 1) > 1);
   }
 
   private clear(): void {
@@ -255,17 +278,19 @@ export class SheetView {
       for (const s of seen) {
         if (!s.isIntersecting) continue;
         this.observer?.unobserve(s.target);
-        void this.draw(s.target as HTMLCanvasElement, item, config, cols, span);
+        const canvas = s.target as HTMLCanvasElement;
+        void this.draw(canvas, item, config, Number(canvas.dataset.cols), span);
       }
     }, { root: this.root, rootMargin: "400px 0px" });
 
-    const playing = this.playing(config);
     for (const row of rows) {
+      const playing = this.playing(config, row);
+      // An asset with its own frames: its columns only, not the sheet's (those of its longest neighbour).
+      const slotCols = slotFrames(config, row) ?? cols;
       const tags = playing
         ? []
-        : Array.from({ length: cols * span }, () =>
-          h("span", { class: "tag" }, h("b")));
-      const canvas = h("canvas", { dataset: { row: String(row) } });
+        : tagNodes(slotCols * span);
+      const canvas = h("canvas", { dataset: { row: String(row), cols: String(slotCols) } });
       const refs: SlotRefs = {
         node: h("div", { class: "slot", dataset: { row: String(row) } }),
         use: h("input", { type: "checkbox", dataset: { use: "" } }),
@@ -284,6 +309,9 @@ export class SheetView {
         }),
         note: h("span"),
         used: h("a", { class: "used-by", hidden: true }),
+        times: h("span", { class: "times" }),
+        nature: h("span", { class: "nature", hidden: true }, lineIcon("leaf", 14)),
+        rules: h("span", { class: "nature", hidden: true }, lineIcon("rules", 14)),
         tags,
       };
       refs.axesBox.append(refs.axes, " 8 dir");
@@ -311,21 +339,11 @@ export class SheetView {
           refs.axesBox,
           refs.note,
           refs.used,
+          refs.times,
+          refs.nature,
+          refs.rules,
         ),
-        playing ? this.animNode(item, config, row) : h(
-          "div",
-          {
-            class: "shot checker",
-            style: {
-              "--pxw": `${cols * w}px`,
-              "--pxh": `${span * ch}px`,
-              "--cols": String(cols),
-              "--span": String(span),
-            },
-          },
-          canvas,
-          h("div", { class: "tags" }, ...tags),
-        ),
+        playing ? this.animNode(item, config, row) : shotNode(canvas, tags, slotCols, span, w, ch),
       );
       this.slots.set(row, refs);
       this.root.append(refs.node);
@@ -336,14 +354,14 @@ export class SheetView {
         h(
           "p",
           { class: "empty" },
-          item.sheet ? "The sheet is smaller than one cell." : "No asset.",
+          this.ctx.state.save ? `${this.ctx.state.save.name} uses nothing of this sheet.` : item.sheet ? "The sheet is smaller than one cell." : "No asset.",
         ),
       );
     }
     this.root.scrollTop = scrollTop;
   }
 
-  /** The animation of the slot at `row`: direction d is row row + d of its PNG, frame f column f. */
+  /** The animation of the slot at `row`: direction d is row row + d of its PNG (one row: that row), frame f column f. */
   private animNode(
     item: SheetItem,
     config: TypeAssetGroupConfig,
@@ -363,22 +381,7 @@ export class SheetView {
         )
       );
     }
-    return animStrip(
-      this.ctx.ticker,
-      this.ctx.state.anim,
-      w,
-      ch,
-      (dir, frame) =>
-        bitmap
-          ? {
-            image: bitmap,
-            sx: frame * w,
-            sy: (src.row + dir) * ch,
-            sw: w,
-            sh: ch,
-          }
-          : null,
-    );
+    return slotAnim(this.ctx.ticker, this.ctx.state.anim, config, row, src.row, () => bitmap);
   }
 
   /** Draws the slot's cells from the sheet, at the view zoom. */
@@ -392,28 +395,13 @@ export class SheetView {
     if (!item.sheet) return;
     const row = Number(canvas.dataset.row);
     const { w, h: ch } = assetCellSize(config);
-    const zoom = this.ctx.state.scale * (globalThis.devicePixelRatio || 1);
-    canvas.width = Math.max(1, Math.round(cols * w * zoom));
-    canvas.height = Math.max(1, Math.round(span * ch * zoom));
+    const size = { cols, span, w, high: ch, scale: this.ctx.state.scale };
+    drawCells(canvas, null, { ...size, row: 0 });
     // A folder slot whose file is missing stays empty.
     if (item.sheet.files && rowOutside(item.sheet, config, row)) return;
     const src = slotSource(item.path, config, row);
     try {
-      const bitmap = await this.ctx.sheets.get(src.path);
-      const g = canvas.getContext("2d");
-      if (!g) return;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(
-        bitmap,
-        0,
-        src.row * ch,
-        cols * w,
-        span * ch,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      );
+      drawCells(canvas, await this.ctx.sheets.get(src.path), { ...size, row: src.row });
     } catch (error) {
       this.ctx.setStatus(
         `Could not draw ${src.path}: ${(error as Error).message}`,
@@ -463,32 +451,29 @@ export class SheetView {
           : "label twice in this group")
         : "";
 
+      const times = image && this.ctx.state.save?.counts.get(image.label);
+      s.times.textContent = times ? `×${times}` : "";
+      s.times.title = times ? `Used ${times} time${times > 1 ? "s" : ""} in ${this.ctx.state.save!.name}` : "";
+
+      const biomes = image && this.ctx.state.save?.nature?.get(image.label);
+      s.nature.hidden = !biomes;
+      s.nature.title = biomes ? `Nature of the map: ${[...biomes].sort().join(", ")}` : "";
+
+      const asks = image && this.ctx.state.save?.rules?.get(image.label);
+      s.rules.hidden = !asks;
+      s.rules.title = asks ? `In the game rules:\n${[...asks].slice(0, 12).join("\n")}${asks.size > 12 ? `\n+ ${asks.size - 12} more` : ""}` : "";
+
       // Drawn by buildings: a mark, its tiles in the title, a link to the first one.
       const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];
       s.used.hidden = !uses.length;
       if (uses.length) {
-        const buildings = new Set(uses.map((u) => u.building));
+        const buildings = new Set(uses.map((u) => u.name));
         s.used.textContent = `▦ ${buildings.size} building${buildings.size > 1 ? "s" : ""}`;
-        s.used.title = `Drawn by ${describeUses(uses)}. Open in the Building Asset Editor.`;
-        s.used.href = appHref(`/generator-building-asset/${useHash(uses[0])}`);
+        s.used.title = `Drawn by ${describeUses(uses)}. Open it there.`;
+        s.used.href = appHref(useLink(uses[0]));
       }
 
-      const cols = s.tags.length / assetRowSpan(config.imgType);
-      const cells = slotCells(config, row);
-      s.tags.forEach((tag, t) => {
-        const cell = cells.find((c) =>
-          c.col === t % cols && c.row === row + Math.floor(t / cols)
-        );
-        tag.classList.toggle("off", !cell || !image);
-        tag.firstElementChild!.textContent = !cell
-          ? "–"
-          : cell.frame === undefined
-          ? cell.dir
-          : `${cell.dir} ${cell.frame}`;
-        tag.title = cell
-          ? assetCellName(image?.label || slotLabel(config, row), cell)
-          : "not cut";
-      });
+      paintTags(s.tags, config, row, image?.label || slotLabel(config, row), !!image);
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 3: turret3, tiles from 126",
+  "palette": {},
+  "params": {
+    "kind": "turret3",
+    "from": 126,
+    "count": 18
+  }
+}

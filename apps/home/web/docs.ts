@@ -121,6 +121,7 @@ function fillFiles(index: ModuleIndex): number {
     const details = document.querySelector<HTMLDetailsElement>(`#${anchor(m.path)} .module-files`)!;
     const folders = byModule.get(m) ?? [];
     const count = folders.reduce((n, f) => n + f.files.filter((x) => !x.test).length, 0);
+    details.hidden = !folders.length; // apps and data folders have no file index
     details.replaceChildren(h("summary", {}, `Files (${count})`), fileList(folders));
   }
   if (uncovered.length) {

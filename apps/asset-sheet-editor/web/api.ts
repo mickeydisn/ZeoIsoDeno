@@ -1,24 +1,21 @@
 /// <reference lib="dom" />
 /** Client of the Sheet Editor API (configFiles.ts) and the decoded source sheets. */
 import { BitmapCache, fetchJson, jsonBody } from "../../../libs/web/http.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
+import { configApi, configClient } from "../../../libs/web/configClient.ts";
 import type { DirConfig, ServerState } from "./types.ts";
 
 const API = "/asset-sheet-editor/api";
+const api = configApi<ServerState>(API, {});
 
-
-export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`);
+export const fetchState = api.state;
 
 /**
  * Saves the config of a folder. The server's config pipeline then renders
  * (or removes) the _fixed files and rebuilds what reads them: its "build"
  * events tell how it went.
  */
-export const putConfig = (config: DirConfig): Promise<{ saved: string; changed: boolean }> => {
-  const init = jsonBody("PUT", config);
-  init.headers = { ...init.headers as Record<string, string>, ...configClient.headers };
-  return fetchJson(`${API}/configs/${encodeURIComponent(config.dir)}`, init);
-};
+export const putConfig = (config: DirConfig): Promise<{ saved: string; changed: boolean }> =>
+  api.save("configs", config.dir, config);
 
 /** Renames sheet `from` of `dir` (its PNG, its _fixed.png and the configs that name it). */
 export const renameSheet = (dir: string, from: string, to: string): Promise<{ to: string; files: string[]; configs: string[] }> =>

@@ -15,12 +15,17 @@ import { configStore } from "../../libs/server/config/index.ts";
 import type { TypeAssetGroupConfig } from "../../libs/engine/asset/manager/types.ts";
 import { animFileIndex } from "../../libs/engine/asset/animFolder.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
+import { addGameUseRoute } from "../../libs/server/asset/gameUse.ts";
+import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const VOXEL_RIGGER_MOUNT = "/asset-voxel-rigger";
 const RENDER_DIR = `${Deno.cwd()}/${ASSET_DIRECTORY_PATH}/perso-render`;
 
 /** Folder (under ASSET_DIRECTORY_PATH) and Asset Manager group (mgroup) of the renders. */
 const RENDER_FOLDER = "perso-render";
+/** The look of the rigger (palette, light, effects): a 3D config. */
+export const RIG_CONF_FILE = `${Deno.cwd()}/iso-config/3d-rig/appearance.json`;
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, "_");
 
 /**
@@ -77,7 +82,7 @@ const saveRender = async (context: Context) => {
     const images = (config.images ?? []).filter((i) => i.file !== file);
     images.push({ file, label: `${RENDER_FOLDER}_${safe(animation)}` });
     images.sort((a, b) => animFileIndex(a.file!) - animFileIndex(b.file!));
-    await configStore.write("asset-manager", name, { ...config, images });
+    await writeAssetConfig("asset-manager", name, { ...config, images });
 
     context.response.status = 200;
     context.response.body = { saved: `${dir}/${file}`, config: name };
@@ -91,8 +96,17 @@ const saveRender = async (context: Context) => {
 const app = defineWebApp(import.meta.url, {
   mount: VOXEL_RIGGER_MOUNT,
   port: 8788,
-  routes: (router) =>
-    router.post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender),
+  routes: (router) => {
+    // The characters of the game.
+    addGameUseRoute(router, `${VOXEL_RIGGER_MOUNT}/api`);
+    addIsoExportRoutes(router, `${VOXEL_RIGGER_MOUNT}/api`);
+    router
+      .get(`${VOXEL_RIGGER_MOUNT}/config/appearance.json`, async (ctx) => {
+        ctx.response.type = "application/json";
+        ctx.response.body = await Deno.readTextFile(RIG_CONF_FILE);
+      })
+      .post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender);
+  },
 });
 export const voxelRiggerRouter = app.router;
 

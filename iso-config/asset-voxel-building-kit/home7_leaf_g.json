@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: leaf",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "leaf7",
+    "from": 36,
+    "count": 6
+  }
+}

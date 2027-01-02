@@ -1,0 +1,2967 @@
+{
+ "description": "Mécanique proposée des quartiers. Écrit par agent-tools/refonte-ages/generer.ts depuis agent-tools/refonte-ages/mecaniques.ts ; le moteur du jeu ne le lit pas encore.",
+ "decor": {
+  "un_pour_blocs": 6
+ },
+ "repos": {
+  "une_place_pour": 8
+ },
+ "plafond": {
+  "bonus": 30,
+  "malus": -50,
+  "repas": -25,
+  "recolte_mines_ferme": 100
+ },
+ "malus": [
+  {
+   "quoi": "Sa maison a un âge de retard sur son métier",
+   "travail": -10,
+   "marche": 0,
+   "repas": 5,
+   "compte": "par âge de retard, 3 au plus"
+  },
+  {
+   "quoi": "Il manque du décor là où il habite",
+   "travail": -10,
+   "marche": 0,
+   "repas": 0,
+   "compte": "tout est absent ; la moitié compte pour moitié"
+  },
+  {
+   "quoi": "Il manque du décor là où il travaille",
+   "travail": -5,
+   "marche": 0,
+   "repas": 0,
+   "compte": "même calcul"
+  },
+  {
+   "quoi": "Il manque des places de repos chez lui",
+   "travail": 0,
+   "marche": -15,
+   "repas": 10,
+   "compte": "même calcul"
+  },
+  {
+   "quoi": "Il manque des places de repos à son travail",
+   "travail": -5,
+   "marche": -5,
+   "repas": 0,
+   "compte": "même calcul"
+  }
+ ],
+ "niveaux": {
+  "grow_home1": [
+   {
+    "blocs": 6,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   }
+  ],
+  "grow_research1": [
+   {
+    "blocs": 6,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 11,
+    "depart": 3,
+    "cours": 1,
+    "utiles": 5,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   }
+  ],
+  "grow_harvest1": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 4,
+    "deco": 2,
+    "branches": 2,
+    "types": 4
+   },
+   {
+    "blocs": 36,
+    "depart": 8,
+    "cours": 5,
+    "utiles": 18,
+    "bonus": 7,
+    "deco": 3,
+    "branches": 2,
+    "types": 5
+   }
+  ],
+  "grow_craft1": [
+   {
+    "blocs": 4,
+    "depart": 1,
+    "cours": 1,
+    "utiles": 3,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 6,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   }
+  ],
+  "grow_store1": [
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 4
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   }
+  ],
+  "grow_home2": [
+   {
+    "blocs": 7,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 9,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 11,
+    "depart": 3,
+    "cours": 1,
+    "utiles": 5,
+    "bonus": 1,
+    "deco": 1
+   }
+  ],
+  "grow_craft2": [
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 32,
+    "depart": 7,
+    "cours": 4,
+    "utiles": 15,
+    "bonus": 4,
+    "deco": 3,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_farm2": [
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 4,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 36,
+    "depart": 8,
+    "cours": 5,
+    "utiles": 18,
+    "bonus": 7,
+    "deco": 3,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 48,
+    "depart": 10,
+    "cours": 6,
+    "utiles": 22,
+    "bonus": 9,
+    "deco": 4,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_store2": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 4
+   },
+   {
+    "blocs": 36,
+    "depart": 8,
+    "cours": 5,
+    "utiles": 18,
+    "bonus": 4,
+    "deco": 3,
+    "branches": 2,
+    "types": 5
+   }
+  ],
+  "grow_research2": [
+   {
+    "blocs": 9,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 17,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   },
+   {
+    "blocs": 26,
+    "depart": 6,
+    "cours": 3,
+    "utiles": 12,
+    "bonus": 3,
+    "deco": 2
+   }
+  ],
+  "grow_mine2": [
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 2,
+    "deco": 1
+   },
+   {
+    "blocs": 20,
+    "depart": 4,
+    "cours": 3,
+    "utiles": 10,
+    "bonus": 4,
+    "deco": 2
+   },
+   {
+    "blocs": 30,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 6,
+    "deco": 3
+   }
+  ],
+  "grow_stone": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 4
+   },
+   {
+    "blocs": 40,
+    "depart": 8,
+    "cours": 5,
+    "utiles": 18,
+    "bonus": 5,
+    "deco": 3,
+    "branches": 2,
+    "types": 5
+   }
+  ],
+  "grow_home3": [
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   }
+  ],
+  "grow_craft3": [
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 32,
+    "depart": 7,
+    "cours": 4,
+    "utiles": 15,
+    "bonus": 4,
+    "deco": 3,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_research3": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   },
+   {
+    "blocs": 23,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 2,
+    "deco": 2
+   },
+   {
+    "blocs": 34,
+    "depart": 7,
+    "cours": 4,
+    "utiles": 15,
+    "bonus": 4,
+    "deco": 3
+   }
+  ],
+  "grow_home4": [
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   },
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   }
+  ],
+  "grow_store4": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2,
+    "branches": 1,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 1,
+    "types": 4
+   },
+   {
+    "blocs": 44,
+    "depart": 9,
+    "cours": 6,
+    "utiles": 21,
+    "bonus": 5,
+    "deco": 4,
+    "branches": 1,
+    "types": 5
+   }
+  ],
+  "grow_research4": [
+   {
+    "blocs": 14,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   },
+   {
+    "blocs": 28,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 3,
+    "deco": 3
+   },
+   {
+    "blocs": 42,
+    "depart": 9,
+    "cours": 5,
+    "utiles": 19,
+    "bonus": 5,
+    "deco": 4
+   }
+  ],
+  "grow_craft4": [
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 36,
+    "depart": 8,
+    "cours": 5,
+    "utiles": 18,
+    "bonus": 4,
+    "deco": 3,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_craft5": [
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 23,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 30,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 3,
+    "deco": 3,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_home5": [
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   },
+   {
+    "blocs": 18,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   }
+  ],
+  "grow_research5": [
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 18,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   },
+   {
+    "blocs": 30,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 3,
+    "deco": 3
+   }
+  ],
+  "grow_store5": [
+   {
+    "blocs": 10,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1,
+    "branches": 1,
+    "types": 3
+   },
+   {
+    "blocs": 18,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 1,
+    "types": 4
+   },
+   {
+    "blocs": 30,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 3,
+    "deco": 3,
+    "branches": 1,
+    "types": 5
+   }
+  ],
+  "grow_craft6": [
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   },
+   {
+    "blocs": 23,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 2,
+    "deco": 2,
+    "branches": 2,
+    "types": 5
+   },
+   {
+    "blocs": 30,
+    "depart": 6,
+    "cours": 4,
+    "utiles": 14,
+    "bonus": 3,
+    "deco": 3,
+    "branches": 2,
+    "types": 7
+   }
+  ],
+  "grow_home6": [
+   {
+    "blocs": 8,
+    "depart": 2,
+    "cours": 1,
+    "utiles": 4,
+    "bonus": 1,
+    "deco": 1
+   },
+   {
+    "blocs": 12,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2
+   },
+   {
+    "blocs": 18,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   }
+  ],
+  "grow_research7": [
+   {
+    "blocs": 20,
+    "depart": 4,
+    "cours": 3,
+    "utiles": 10,
+    "bonus": 2,
+    "deco": 2
+   }
+  ],
+  "grow_craft7": [
+   {
+    "blocs": 24,
+    "depart": 5,
+    "cours": 3,
+    "utiles": 11,
+    "bonus": 3,
+    "deco": 2,
+    "branches": 2,
+    "types": 3
+   }
+  ],
+  "grow_store7": [
+   {
+    "blocs": 14,
+    "depart": 3,
+    "cours": 2,
+    "utiles": 7,
+    "bonus": 1,
+    "deco": 2,
+    "branches": 1,
+    "types": 3
+   }
+  ],
+  "grow_home7": [
+   {
+    "blocs": 16,
+    "depart": 4,
+    "cours": 2,
+    "utiles": 8,
+    "bonus": 2,
+    "deco": 2
+   }
+  ]
+ },
+ "branches": {
+  "craft": {
+   "bois": {
+    "nom": "Bois",
+    "metiers": [
+     "carpenter",
+     "framer",
+     "steamsaw",
+     "crateworks",
+     "sleeperyard"
+    ]
+   },
+   "textile": {
+    "nom": "Fibre et papier",
+    "metiers": [
+     "ropewalk",
+     "loom",
+     "papermill",
+     "bindery"
+    ]
+   },
+   "terre": {
+    "nom": "Pierre et verre",
+    "metiers": [
+     "stonecutter",
+     "kiln",
+     "sandwasher",
+     "glassworks"
+    ]
+   },
+   "metal": {
+    "nom": "Métal",
+    "metiers": [
+     "smelter_iron",
+     "smelter_copper",
+     "forge",
+     "steelworks",
+     "steamfoundry",
+     "railmill",
+     "pipeworks"
+    ]
+   },
+   "chimie": {
+    "nom": "Chimie",
+    "metiers": [
+     "grinder",
+     "tarpit",
+     "saltworks",
+     "inkmaker",
+     "refinery",
+     "plasticworks",
+     "fuelplant"
+    ]
+   },
+   "vivres": {
+    "nom": "Vivres",
+    "metiers": [
+     "bakery",
+     "stoneware",
+     "steammill",
+     "canworks",
+     "cannery",
+     "rationplant"
+    ]
+   },
+   "machines": {
+    "nom": "Machines",
+    "metiers": [
+     "gearworks",
+     "toolroom",
+     "boilershop",
+     "pulleyworks",
+     "compassmaker",
+     "wagonworks",
+     "locoworks",
+     "engineworks",
+     "hullworks",
+     "alloyfurnace"
+    ]
+   },
+   "electricite": {
+    "nom": "Électricité",
+    "metiers": [
+     "wiremill",
+     "magnetworks",
+     "dynamoworks",
+     "crystalgrower",
+     "bulbworks",
+     "batteryworks",
+     "circuitfab"
+    ]
+   }
+  },
+  "harvest": {
+   "foret": {
+    "nom": "Forêt",
+    "metiers": [
+     "gatherer",
+     "nursery_tree",
+     "grove",
+     "resintap",
+     "pine_nursery"
+    ]
+   },
+   "plantes": {
+    "nom": "Plantes",
+    "metiers": [
+     "fibrepicker",
+     "rootpicker",
+     "flaxpicker",
+     "fiber_field",
+     "root_field",
+     "flax_field",
+     "grainpicker"
+    ]
+   },
+   "chasse": {
+    "nom": "Chasse et pêche",
+    "metiers": [
+     "hunter",
+     "trapper",
+     "fisher",
+     "fishing_quay"
+    ]
+   },
+   "pierre": {
+    "nom": "Pierre",
+    "metiers": [
+     "stonepicker"
+    ]
+   }
+  },
+  "farm": {
+   "cultures": {
+    "nom": "Cultures",
+    "metiers": [
+     "field",
+     "reaper",
+     "orchard"
+    ]
+   },
+   "elevage": {
+    "nom": "Élevage",
+    "metiers": [
+     "pen_goat",
+     "pen_sheep",
+     "henhouse"
+    ]
+   },
+   "cuisine": {
+    "nom": "Cuisine",
+    "metiers": [
+     "hearth",
+     "smokehouse",
+     "fish_smoker",
+     "dairy"
+    ]
+   }
+  }
+ },
+ "voisines": {
+  "craft": [
+   [
+    "bois",
+    "terre"
+   ],
+   [
+    "bois",
+    "textile"
+   ],
+   [
+    "bois",
+    "metal"
+   ],
+   [
+    "bois",
+    "machines"
+   ],
+   [
+    "bois",
+    "vivres"
+   ],
+   [
+    "terre",
+    "metal"
+   ],
+   [
+    "terre",
+    "chimie"
+   ],
+   [
+    "terre",
+    "vivres"
+   ],
+   [
+    "metal",
+    "machines"
+   ],
+   [
+    "metal",
+    "electricite"
+   ],
+   [
+    "textile",
+    "chimie"
+   ],
+   [
+    "chimie",
+    "electricite"
+   ],
+   [
+    "machines",
+    "electricite"
+   ],
+   [
+    "metal",
+    "vivres"
+   ]
+  ],
+  "harvest": [
+   [
+    "foret",
+    "chasse"
+   ],
+   [
+    "plantes",
+    "chasse"
+   ]
+  ],
+  "farm": [
+   [
+    "cultures",
+    "elevage"
+   ],
+   [
+    "elevage",
+    "cuisine"
+   ],
+   [
+    "cultures",
+    "cuisine"
+   ]
+  ]
+ },
+ "demande": {
+  "metiers": {
+   "nursery_tree": [
+    "gatherer"
+   ],
+   "grove": [
+    "nursery_tree"
+   ],
+   "flax_field": [
+    "flaxpicker"
+   ],
+   "fiber_field": [
+    "fibrepicker"
+   ],
+   "root_field": [
+    "rootpicker"
+   ],
+   "smokehouse": [
+    "hearth"
+   ],
+   "fish_smoker": [
+    "hearth"
+   ],
+   "dairy": [
+    "pen_goat"
+   ],
+   "fishing_quay": [
+    "fisher"
+   ],
+   "pine_nursery": [
+    "resintap"
+   ],
+   "henhouse": [
+    "yard"
+   ],
+   "reaper": [
+    "yard"
+   ],
+   "pen_sheep": [
+    "pen_goat"
+   ],
+   "loom": [
+    "ropewalk"
+   ],
+   "kiln": [
+    "stonecutter"
+   ],
+   "tarpit": [
+    "grinder"
+   ],
+   "forge": [
+    "smelter_iron",
+    "smelter_copper"
+   ],
+   "framer": [
+    "carpenter"
+   ],
+   "bindery": [
+    "papermill"
+   ],
+   "glassworks": [
+    "sandwasher"
+   ],
+   "steelworks": [
+    "forge"
+   ],
+   "steamfoundry": [
+    "steamengine"
+   ],
+   "steamsaw": [
+    "steamengine"
+   ],
+   "railmill": [
+    "steamengine"
+   ],
+   "pipeworks": [
+    "smelter_copper"
+   ],
+   "toolroom": [
+    "map5"
+   ],
+   "boilershop": [
+    "map5"
+   ],
+   "crateworks": [
+    "carpenter",
+    "steamsaw"
+   ],
+   "stoneware": [
+    "canteen5"
+   ],
+   "beltarm": [
+    "steamengine"
+   ],
+   "inkmaker": [
+    "grinder"
+   ],
+   "sleeperyard": [
+    "framer"
+   ],
+   "cannery": [
+    "canworks"
+   ],
+   "steammill": [
+    "steamengine"
+   ],
+   "wagonworks": [
+    "hangar6"
+   ],
+   "locoworks": [
+    "hangar6"
+   ],
+   "dynamoworks": [
+    "wiremill"
+   ],
+   "crystalgrower": [
+    "power6"
+   ],
+   "bulbworks": [
+    "power6"
+   ],
+   "batteryworks": [
+    "power6"
+   ],
+   "study2": [
+    "study1"
+   ],
+   "study3": [
+    "study2"
+   ],
+   "study4": [
+    "study3"
+   ],
+   "study6": [
+    "study5"
+   ],
+   "drawingoffice": [
+    "gate5"
+   ],
+   "tapeworks": [
+    "radiolab"
+   ],
+   "engineworks": [
+    "alloyfurnace"
+   ],
+   "hullworks": [
+    "alloyfurnace"
+   ],
+   "fuelplant": [
+    "refinery"
+   ]
+  },
+  "blocs": {
+   "home/work3": [
+    "gate3"
+   ],
+   "home/tall4": [
+    "gate4"
+   ],
+   "home/corner5": [
+    "gate5"
+   ],
+   "home/prow6": [
+    "gate6"
+   ],
+   "home/twin6": [
+    "gate6"
+   ],
+   "store/ware": [
+    "crane4"
+   ],
+   "store/iron5": [
+    "crane5"
+   ],
+   "store/load5": [
+    "crane5"
+   ],
+   "store/cold6": [
+    "cool6"
+   ],
+   "store/silo6": [
+    "silos6"
+   ],
+   "store/freight6": [
+    "signal6"
+   ],
+   "research/rocket_engines": [
+    "control7"
+   ],
+   "research/rocket_hull": [
+    "rocket_engines"
+   ],
+   "research/rocket_tanks": [
+    "rocket_cabin"
+   ],
+   "research/rocket_cabin": [
+    "rocket_hull"
+   ]
+  }
+ },
+ "reserves": {
+  "store/stock": {
+   "groupe": "Matériaux",
+   "objets": [
+    "wood",
+    "stone",
+    "fiber",
+    "flax",
+    "rope",
+    "thatch",
+    "peg",
+    "nail",
+    "hide"
+   ]
+  },
+  "store2/reserve": {
+   "groupe": "Matériaux",
+   "objets": [
+    "plank",
+    "sawdust",
+    "cutstone",
+    "gravel",
+    "clay",
+    "brick",
+    "ash",
+    "coal",
+    "charcoal",
+    "iron_ore",
+    "iron_ingot",
+    "resin",
+    "tar",
+    "seed_tree",
+    "cloth",
+    "wool",
+    "leather",
+    "pot",
+    "lamp",
+    "hinge",
+    "iron_axe",
+    "iron_pickaxe",
+    "iron_sickle",
+    "iron_shovel",
+    "rake",
+    "paintbrush"
+   ]
+  },
+  "store/granary": {
+   "groupe": "Vivres",
+   "objets": [
+    "fish",
+    "cooked_fish",
+    "smoked_fish",
+    "smoked_meat",
+    "grain",
+    "milk",
+    "egg",
+    "bread"
+   ]
+  },
+  "store/timber": {
+   "groupe": "Matériaux",
+   "objets": [
+    "beam",
+    "wheel"
+   ]
+  },
+  "store/strong": {
+   "groupe": "Métaux",
+   "objets": [
+    "copper_ore",
+    "copper_ingot",
+    "bronze_ingot"
+   ]
+  },
+  "store/barn": {
+   "groupe": "Toiles et outils",
+   "objets": [
+    "bronze_axe",
+    "bronze_pickaxe",
+    "bronze_sickle",
+    "bronze_hammer"
+   ]
+  },
+  "store/market": {
+   "groupe": "Toiles et outils",
+   "objets": [
+    "paper",
+    "steel_axe",
+    "steel_pickaxe",
+    "steel_sickle",
+    "steel_hammer",
+    "steel_shovel"
+   ]
+  },
+  "store/salt": {
+   "groupe": "Vivres",
+   "objets": [
+    "salt",
+    "sand"
+   ]
+  },
+  "store/ware": {
+   "groupe": "Métaux",
+   "objets": [
+    "steel",
+    "glass"
+   ]
+  },
+  "store/dock5": {
+   "groupe": "Toiles et outils",
+   "objets": [
+    "crate",
+    "pulley",
+    "compass"
+   ]
+  },
+  "store/cellar5": {
+   "groupe": "Vivres",
+   "objets": [
+    "cheese",
+    "fruit"
+   ]
+  },
+  "store/jar5": {
+   "groupe": "Vivres",
+   "objets": [
+    "preserves"
+   ]
+  },
+  "store/iron5": {
+   "groupe": "Métaux",
+   "objets": [
+    "rail",
+    "pipe"
+   ]
+  },
+  "store/load5": {
+   "groupe": "Pièces",
+   "objets": [
+    "gear",
+    "piston",
+    "machine_part",
+    "boiler_part"
+   ]
+  },
+  "store/rack6": {
+   "groupe": "Pièces",
+   "objets": [
+    "wire",
+    "magnet",
+    "dynamo",
+    "bulb",
+    "ink",
+    "drill",
+    "chainsaw",
+    "jackhammer",
+    "brushcutter"
+   ]
+  },
+  "store/cold6": {
+   "groupe": "Vivres",
+   "objets": [
+    "can",
+    "canned_food",
+    "ration"
+   ]
+  },
+  "store/vault6": {
+   "groupe": "Fragile",
+   "objets": [
+    "crystal",
+    "radio",
+    "battery",
+    "circuit"
+   ]
+  },
+  "store/silo6": {
+   "groupe": "Liquides",
+   "objets": [
+    "crude_oil",
+    "fuel",
+    "concrete"
+   ]
+  },
+  "store/freight6": {
+   "groupe": "Métaux",
+   "objets": [
+    "sleeper",
+    "wagon",
+    "locomotive"
+   ]
+  },
+  "store/hangar7": {
+   "groupe": "Métaux",
+   "objets": [
+    "hull",
+    "engine",
+    "alloy"
+   ]
+  },
+  "store/sphere7": {
+   "groupe": "Liquides",
+   "objets": [
+    "rocket_fuel",
+    "fuel",
+    "crude_oil",
+    "plastic"
+   ]
+  },
+  "store/hive7": {
+   "groupe": "Petits objets",
+   "objets": [
+    "circuit",
+    "ration",
+    "plastic"
+   ]
+  }
+ },
+ "blocs": {
+  "craft/yard": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/worker": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "craft/school1": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 15,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Abri à outils",
+   "avant": "dessin libre (ancienne école)"
+  },
+  "craft/engraver": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Loge du compagnon",
+   "avant": "dessin libre (ancien préparateur)"
+  },
+  "craft/alchemist": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Atelier d’essai",
+   "avant": "dessin libre (ancien alchimiste)"
+  },
+  "craft/hall4": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "1 place d’atelier"
+  },
+  "craft/works": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/canteen4": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "craft/mill4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 30,
+     "pour": [
+      "bois",
+      "textile",
+      "vivres"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "tous les ateliers, +50 %"
+  },
+  "craft/thing4": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "craft/hall5": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "1 place d’atelier"
+  },
+  "craft/gate5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "branche2",
+   "demande": [],
+   "avant": "1 place d’atelier"
+  },
+  "craft/turntable": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/canteen5": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "craft/thing5": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "craft/draw5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Bureau des méthodes",
+   "avant": "dessin libre (ancien bureau de dessin)"
+  },
+  "craft/map5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "l’Atelier des machines et la Chaudronnerie",
+   "demande": [],
+   "nom": "Bureau d’études",
+   "avant": "dessin libre (ancien cartographe)"
+  },
+  "craft/hall6": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "1 place d’atelier"
+  },
+  "craft/hangar6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Wagonnerie et l’Atelier des locomotives",
+   "demande": [],
+   "avant": "2 places d’atelier"
+  },
+  "craft/gate6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "branche2",
+   "demande": [],
+   "avant": "1 place d’atelier"
+  },
+  "craft/loop": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/power6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Lamperie, les Cristaux et les Batteries",
+   "demande": []
+  },
+  "craft/canteen6": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "craft/thing6": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "harvest/yard": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "harvest/worker": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "harvest/school1": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 15,
+     "pour": [
+      "foret"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Abri à outils",
+   "avant": "dessin libre de l’atelier (ancienne école)"
+  },
+  "farm/yard": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "farm/worker": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "farm/posy": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "dessin libre"
+  },
+  "farm/garden": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "farm/sower": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "cultures"
+     ]
+    }
+   ],
+   "demande": [],
+   "nom": "Remise du semeur",
+   "avant": "dessin libre"
+  },
+  "farm/stable": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "store/yard": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "store/depot": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "store/gate5": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "600 places de stock"
+  },
+  "store/flower": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "store/bench": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "store/well": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "store/lamp": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "store/relay": {
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "store/relay5": {
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 25
+    }
+   ],
+   "demande": []
+  },
+  "store/robot6": {
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 40
+    }
+   ],
+   "demande": []
+  },
+  "store/scale5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "capacite",
+     "n": 20,
+     "pour": [
+      "Métaux",
+      "Pièces"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "store/sort5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "groupe2",
+   "demande": [],
+   "avant": "3 000 places pour tout objet"
+  },
+  "store/thing5": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "store/gadget6": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "home/hearth": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/patch": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "décor"
+  },
+  "home/shade": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/thing1": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "home/well": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/garden2": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/orchard2": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/porch2": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/thing2": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/plot": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/orchard3": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/thing3": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "home/work3": {
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 10
+    }
+   ],
+   "demande": []
+  },
+  "home/turret3": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "1 lit"
+  },
+  "home/gate3": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Maison d’artisan",
+   "demande": []
+  },
+  "home/square": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/garden4": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/cafe4": {
+   "classe": "repos",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": []
+  },
+  "home/thing4": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/terrace4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "2 lits"
+  },
+  "home/turret4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "1 lit"
+  },
+  "home/gate4": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Grande maison",
+   "demande": []
+  },
+  "home/plaza": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/garden5": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/cafe5": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/thing5": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/cab5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 15
+    }
+   ],
+   "demande": [],
+   "avant": "décor"
+  },
+  "home/lift5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "1 lit"
+  },
+  "home/winter5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "2 lits"
+  },
+  "home/gate5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "l’Immeuble d’angle",
+   "demande": []
+  },
+  "home/lagoon": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/garden6": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/bistro6": {
+   "classe": "repos",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "à coller à un métier"
+  },
+  "home/play6": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/thing6": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/tram6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 20
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/cinema6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 15
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "home/lift6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "2 lits"
+  },
+  "home/winter6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": [],
+   "avant": "3 lits"
+  },
+  "home/gate6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Tour à la piscine et les Tours jumelles",
+   "demande": []
+  },
+  "research/circle": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/hides": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "research/thing1": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/stars": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "recherche",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "research/garden": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/gallery2": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "liaison"
+  },
+  "research/tower": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "recolte",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "research/thing2": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/garth": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/gallery3": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "liaison"
+  },
+  "research/desks": {
+   "classe": "repos",
+   "bonus": [
+    {
+     "sur": "recherche",
+     "n": 5
+    }
+   ],
+   "demande": []
+  },
+  "research/herbs": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "research/thing3": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/court": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/gallery4": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": [],
+   "avant": "liaison"
+  },
+  "research/theatre": {
+   "classe": "repos",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 5
+    }
+   ],
+   "demande": []
+  },
+  "research/scope": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "research/glass": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "recolte",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "research/thing4": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/orrery": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/read5": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "research/basin5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "atelier",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "couronnement d’une aile"
+  },
+  "research/palm5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos"
+  },
+  "research/gate5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Machine à calculer",
+   "demande": [],
+   "avant": "2 places pour chercher"
+  },
+  "research/thing5": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "mineral/yard": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "mineral/miners": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "harvest/sharp3": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 15
+    }
+   ],
+   "demande": []
+  },
+  "harvest/cart4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 30
+    }
+   ],
+   "demande": []
+  },
+  "harvest/seed4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "foret",
+      "plantes"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "harvest/saw5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "foret",
+      "pierre"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "harvest/power6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "harvest/drone7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 25
+    }
+   ],
+   "demande": []
+  },
+  "mineral/winch3": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15
+    }
+   ],
+   "demande": []
+  },
+  "mineral/smith4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 15
+    }
+   ],
+   "demande": []
+  },
+  "mineral/pump5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "mineral/track5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 30
+    }
+   ],
+   "demande": []
+  },
+  "mineral/crusher6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 25
+    }
+   ],
+   "demande": []
+  },
+  "mineral/belt6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "mineral/drill7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 30
+    }
+   ],
+   "demande": []
+  },
+  "farm/well3": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "cultures"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/barn4": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "elevage"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/thresher5": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 25,
+     "pour": [
+      "cultures"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/glass6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 20,
+     "pour": [
+      "cultures"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/milk6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "elevage"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/robot7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 25
+    }
+   ],
+   "demande": []
+  },
+  "mineral/wagons": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "harvest/shipyard": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "chasse"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "farm/pen_fence": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "elevage"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "craft/waterwheel": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20,
+     "pour": [
+      "bois",
+      "terre",
+      "metal"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "craft/greatforge": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "craft/powerplant": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "le courant dans le quartier",
+   "demande": []
+  },
+  "craft/loop7": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/hall7": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "craft/gate7": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "branche2",
+   "demande": []
+  },
+  "craft/arms7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 20,
+     "pour": [
+      "principale"
+     ]
+    }
+   ],
+   "demande": []
+  },
+  "craft/solarfarm": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "vitesse",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "craft/canteen7": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "craft/thing7": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "store/port": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les liaisons en bateau",
+   "demande": []
+  },
+  "store/caravanserai": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la visite des marchands",
+   "demande": []
+  },
+  "store/station": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les liaisons en train",
+   "demande": []
+  },
+  "store/viaduct": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les trains par-dessus la vallée",
+   "demande": []
+  },
+  "store/apron7": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "store/robothub": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "porteurs",
+     "n": 50
+    }
+   ],
+   "demande": []
+  },
+  "store/airport": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les liaisons en avion",
+   "demande": []
+  },
+  "store/lounge7": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "store/thing7": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "home/kiosk": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/postercolumn": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "home/cafetables": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/lawn7": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "home/court7": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "home/greens7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "nourriture",
+     "n": 10
+    }
+   ],
+   "demande": []
+  },
+  "home/shuttle7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "marche",
+     "n": 20
+    }
+   ],
+   "demande": []
+  },
+  "home/pool7": {
+   "classe": "repos",
+   "bonus": [],
+   "demande": []
+  },
+  "home/thing7": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/watchtower": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la carte autour de la ville",
+   "demande": []
+  },
+  "research/esplanade7": {
+   "classe": "cour",
+   "places": 4,
+   "bonus": [],
+   "demande": []
+  },
+  "research/garden7": {
+   "classe": "cour",
+   "places": 2,
+   "bonus": [],
+   "demande": []
+  },
+  "research/control7": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les morceaux de la fusée",
+   "demande": []
+  },
+  "research/radar7": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "recherche",
+     "n": 10
+    }
+   ],
+   "demande": []
+  },
+  "research/gym7": {
+   "classe": "repos",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 5
+    }
+   ],
+   "demande": []
+  },
+  "research/thing7": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": []
+  },
+  "research/sky6": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "travail",
+     "n": 5
+    }
+   ],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "research/gadget6": {
+   "classe": "deco",
+   "bonus": [],
+   "demande": [],
+   "avant": "points de trajectoire"
+  },
+  "store/crane4": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "le Grand entrepôt",
+   "demande": [],
+   "avant": "place de repos des ateliers"
+  },
+  "store/crane5": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "le Parc à fers et le Quai de chargement",
+   "demande": [],
+   "avant": "place de repos des ateliers"
+  },
+  "store/silos6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "les Silos numérotés",
+   "demande": [],
+   "avant": "une machine des ateliers"
+  },
+  "store/cool6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "la Chambre froide",
+   "demande": [],
+   "avant": "décor des ateliers"
+  },
+  "store/signal6": {
+   "classe": "cle",
+   "bonus": [],
+   "ouvre": "le Quai de fret",
+   "demande": [],
+   "avant": "place de repos des ateliers"
+  },
+  "harvest/racks": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "plantes",
+      "chasse"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "décor des maisons"
+  },
+  "farm/hives": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "production",
+     "n": 15,
+     "pour": [
+      "cultures",
+      "elevage"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "place de repos du centre du savoir"
+  },
+  "store/pit": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "capacite",
+     "n": 20,
+     "pour": [
+      "Vivres"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "décor des maisons"
+  },
+  "store/shed2": {
+   "classe": "bonus",
+   "bonus": [
+    {
+     "sur": "capacite",
+     "n": 20,
+     "pour": [
+      "Matériaux"
+     ]
+    }
+   ],
+   "demande": [],
+   "avant": "décor des maisons"
+  }
+ }
+}

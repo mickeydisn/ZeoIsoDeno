@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "group": "life_bridge_viaduct",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_bridge_viaduct.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 320,
+  "anchor": [
+    96,
+    312
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "bridge_viaduct_rail"
+    },
+    {
+      "row": 1,
+      "label": "bridge_viaduct_rail_up1"
+    },
+    {
+      "row": 2,
+      "label": "bridge_viaduct_rail_up2"
+    },
+    {
+      "row": 3,
+      "label": "bridge_viaduct_rail_up3"
+    },
+    {
+      "row": 4,
+      "label": "bridge_viaduct_rail_up4"
+    },
+    {
+      "row": 5,
+      "label": "bridge_viaduct_rail_up5"
+    },
+    {
+      "row": 6,
+      "label": "bridge_viaduct_mid"
+    },
+    {
+      "row": 7,
+      "label": "bridge_viaduct_mid_up1"
+    },
+    {
+      "row": 8,
+      "label": "bridge_viaduct_mid_up2"
+    },
+    {
+      "row": 9,
+      "label": "bridge_viaduct_mid_up3"
+    },
+    {
+      "row": 10,
+      "label": "bridge_viaduct_mid_up4"
+    },
+    {
+      "row": 11,
+      "label": "bridge_viaduct_mid_up5"
+    }
+  ]
+}

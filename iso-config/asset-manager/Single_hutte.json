@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "Single_hutte",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_hutte.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_hutte","footprint":[2,2],"anchor":[192,248]},
+    {"row":1,"label":"lit_hutte","footprint":[2,2],"anchor":[192,248]},
+    {"row":2,"label":"lvl_hutte_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":3,"label":"lvl_hutte_3","footprint":[2,2],"anchor":[192,248]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by townhouse",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "tree_pineRoundA", "keyR": 0, "h": 0 }], "name": "pine" },
+        { "weight": 1, "assets": [{ "key": "tree_pineTallA", "keyR": 0, "h": 0 }], "name": "pine tall" },
+        { "weight": 1, "assets": [{ "key": "bench", "keyR": 0, "h": 0 }], "name": "bench" },
+        { "weight": 1, "assets": [], "name": "empty" }
+      ]
+    }
+  }
+}

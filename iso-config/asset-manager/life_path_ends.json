@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "group": "life_path_ends",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_path_ends.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 80,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_earth_spill"
+    },
+    {
+      "row": 1,
+      "label": "path_earth_edge"
+    },
+    {
+      "row": 2,
+      "label": "path_earth_corner"
+    },
+    {
+      "row": 3,
+      "label": "path_planks_spill"
+    },
+    {
+      "row": 4,
+      "label": "path_planks_edge"
+    },
+    {
+      "row": 5,
+      "label": "path_planks_corner"
+    },
+    {
+      "row": 6,
+      "label": "path_gravel_spill"
+    },
+    {
+      "row": 7,
+      "label": "path_gravel_edge"
+    },
+    {
+      "row": 8,
+      "label": "path_gravel_corner"
+    },
+    {
+      "row": 9,
+      "label": "path_stone_spill"
+    },
+    {
+      "row": 10,
+      "label": "path_stone_edge"
+    },
+    {
+      "row": 11,
+      "label": "path_stone_corner"
+    },
+    {
+      "row": 12,
+      "label": "path_flagstone_spill"
+    },
+    {
+      "row": 13,
+      "label": "path_flagstone_edge"
+    },
+    {
+      "row": 14,
+      "label": "path_flagstone_corner"
+    },
+    {
+      "row": 15,
+      "label": "path_asphalt_spill"
+    },
+    {
+      "row": 16,
+      "label": "path_asphalt_edge"
+    },
+    {
+      "row": 17,
+      "label": "path_asphalt_corner"
+    }
+  ]
+}

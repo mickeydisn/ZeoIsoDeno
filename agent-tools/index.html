@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outils des agents : le mode d'emploi</title>
+<style>
+  :root { --fg:#1d1f24; --muted:#5b616e; --bg:#fbfbf8; --card:#ffffff; --line:#d9dce3; --accent:#2f6f5e; --code:#eef2f6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8eaee; --muted:#a4abb8; --bg:#171a1f; --card:#20242b; --line:#383e49; --accent:#7fc4ad; --code:#2a303a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 1.9rem; margin: .2em 0 .1em; }
+  h2 { font-size: 1.3rem; margin: 2.2em 0 .5em; padding-top: .3em; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--accent); margin-right: .4em; }
+  h3 { font-size: 1.05rem; margin: 1.4em 0 .3em; }
+  p, li { max-width: 78ch; }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  nav ol { columns: 2; padding-left: 1.2em; }
+  nav a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; background: var(--card); font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+  .wrap { overflow-x: auto; }
+  code, kbd { font: .88em ui-monospace, Menlo, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 6px; overflow-x: auto; margin: .4em 0; }
+  pre code { background: none; padding: 0; }
+  .cmd { display: flex; gap: 8px; align-items: flex-start; }
+  .cmd pre { flex: 1; margin: 0; }
+  button.copy { font: inherit; font-size: .8rem; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
+  button.copy:hover { border-color: var(--accent); }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 1em 0; }
+  .warn { border-left: 4px solid #b8860b; }
+  input#filter { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); margin: .4em 0 .2em; }
+  .hidden { display: none; }
+  .kw { color: var(--muted); font-size: .9rem; }
+  .tag { display:inline-block; font-size:.75rem; border:1px solid var(--line); border-radius: 999px; padding: 0 7px; color: var(--muted); margin-left: 4px; white-space: nowrap; }
+  footer { margin-top: 3em; color: var(--muted); font-size: .85rem; }
+  @media (max-width: 700px) { nav ol { columns: 1; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Les outils des agents</h1>
+<p class="lead">Mode d'emploi du dossier <code>agent-tools/</code> : les fiches (ce qu'il faut faire pour un travail),
+les commandes (ce qu'elles font), les notes (ce que vous voulez, par sujet), et comment en parler avec Claude.</p>
+<p class="meta">Vérifié le 31 décembre 2026. Les commandes se lancent depuis la racine du dépôt.</p>
+
+<nav class="box">
+<strong>Sommaire</strong>
+<ol>
+  <li><a href="#parler">Parler avec Claude</a></li>
+  <li><a href="#fiches">Les fiches (skills)</a></li>
+  <li><a href="#commandes">Les commandes : « je veux… »</a></li>
+  <li><a href="#pourquoi">Pourquoi c'est rangé comme ça</a></li>
+  <li><a href="#hors-git">Ce qui n'est pas dans Git</a></li>
+  <li><a href="#notes">Les notes de mémoire</a></li>
+  <li><a href="#ajouter">Ajouter un outil</a></li>
+</ol>
+</nav>
+
+<h2 id="parler"><span class="n">1</span>Parler avec Claude</h2>
+<p>Dites le <strong>travail</strong>, pas le nom du script. Claude lit la fiche qui correspond, suit ses étapes, puis dit
+laquelle il a prise. Vous pouvez aussi nommer la fiche : « suis la fiche update-mayor ».</p>
+<div class="wrap"><table>
+<thead><tr><th>Vous dites à peu près…</th><th>Fiche suivie</th></tr></thead>
+<tbody>
+<tr><td>« Fais jouer le maire sur les 12 cartes neuves et dis-moi ce qui cloche. »</td><td><a href="skills/update-mayor.md">update-mayor</a></td></tr>
+<tr><td>« Le donjon ne s'affiche plus sur mon téléphone. »</td><td><a href="skills/demo-dungeon.md">demo-dungeon</a></td></tr>
+<tr><td>« Vérifie que les prix de l'âge 3 tiennent la route. »</td><td><a href="skills/check-balance.md">check-balance</a></td></tr>
+<tr><td>« Ça saccade quand le personnage marche. »</td><td><a href="skills/measure-speed.md">measure-speed</a></td></tr>
+<tr><td>« Fais-moi une image de ce bâtiment pour que je la juge. »</td><td><a href="skills/make-pictures.md">make-pictures</a></td></tr>
+<tr><td>« Regarde tous les panneaux et dis ce qui est moche ou cassé. »</td><td><a href="skills/check-panels.md">check-panels</a></td></tr>
+<tr><td>« Refais l'audit des jeux du donjon. »</td><td><a href="skills/audit.md">audit</a></td></tr>
+<tr><td>« Voilà le rapport de partie, explique-moi la cause. »</td><td><a href="skills/read-game-report.md">read-game-report</a></td></tr>
+<tr><td>« Ouvre la page dans le navigateur, je veux la voir. »</td><td><a href="skills/try-interface.md">try-interface</a></td></tr>
+<tr><td>« Avant que je valide, vérifie le code que tu as changé. »</td><td><a href="skills/check-code.md">check-code</a></td></tr>
+<tr><td>« Mets la page du donjon en ligne. »</td><td><a href="skills/publish-dungeon-page.md">publish-dungeon-page</a> (seulement sur votre demande explicite)</td></tr>
+</tbody></table></div>
+<div class="box warn">
+<strong>Une chose à savoir :</strong> une fiche ne se lance pas toute seule. C'est Claude qui la lit quand le travail correspond.
+Si Claude choisit la mauvaise, dites-le : « non, fais plutôt la fiche X ».
+</div>
+
+<h2 id="fiches"><span class="n">2</span>Les fiches (skills)</h2>
+<p>Une fiche dit comment faire un travail : quelles commandes, dans quel ordre, quels pièges, et ce qu'il ne faut pas toucher.
+Elles sont en Markdown dans <code>skills/</code>. La liste pour les agents est dans <a href="skills/main.md">skills/main.md</a>.</p>
+<p><label for="filter" class="meta">Filtrer par mot-clé ou par nom :</label></p>
+<input id="filter" type="search" placeholder="ex. maire, donjon, saccade, image, rapport…" autocomplete="off">
+<div class="wrap"><table id="fiches-table">
+<thead><tr><th>Fiche</th><th>À quoi elle sert</th><th>Mots-clés</th><th>Première commande</th></tr></thead>
+<tbody>
+<tr data-kw="maire tournée douze cartes terres règles ville change débloque rapport"><td><a href="skills/update-mayor.md">update-mayor</a><span class="tag">lire avant de coder</span></td>
+<td>Toute modification du maire (<code>libs/engine/game/mayor</code>), et tout rapport d'une tournée complète de 12 cartes. Sépare le code des parties de test.</td>
+<td class="kw">maire, tournée, 12 cartes, débloquer, rapport</td>
+<td><code>D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02</code></td></tr>
+<tr data-kw="robot jouer partie âge référence finir simuler"><td><a href="skills/simulate-game.md">simulate-game</a></td>
+<td>Laisser le robot jouer sans page : prouver qu'un âge se finit, jouer une partie entière, refaire les parties de référence.</td>
+<td class="kw">robot, jouer, âge, partie entière, référence</td>
+<td><code>D agent-tools/mayor/play/wholeGame.ts</code></td></tr>
+<tr data-kw="règles prix équilibre attente chaîne trop peu trop utilisé objectif"><td><a href="skills/check-balance.md">check-balance</a></td>
+<td>Juger les règles : erreurs dans les chaînes, ce que demande chaque objectif, attentes longues, moments vides. Écrit les rapports.</td>
+<td class="kw">règles, prix, équilibre, attente, chaîne, objectif</td>
+<td><code>deno task rules:analyze</code></td></tr>
+<tr data-kw="rapport partie maire lire cause proposer pour lire ce rapport"><td><a href="skills/read-game-report.md">read-game-report</a></td>
+<td>Comprendre un rapport de l'appli « Parties et maire », refaire ses tests, trouver la cause dans le code, proposer des solutions.</td>
+<td class="kw">rapport, cause, parties et maire</td>
+<td><code>D apps/game-mayor/tools/report.ts &lt;fichier de partie&gt; --observe</code></td></tr>
+<tr data-kw="ville conseil habitants avis barrière regarder comparer"><td><a href="skills/town-council.md">town-council</a></td>
+<td>Juger l'allure des villes du maire : jouer jusqu'à une barrière, faire tenir un conseil d'habitants sur images et rapports, comparer.</td>
+<td class="kw">ville, habitants, conseil, avis, barrière</td>
+<td><code>D agent-tools/mayor/check/moments.ts</code></td></tr>
+<tr data-kw="fluidité saccade images par seconde scintille pixel ombre vitesse tick shader marche"><td><a href="skills/measure-speed.md">measure-speed</a></td>
+<td>Tout ce qui touche à la fluidité : images par seconde, saccades, scintillement, blocs qui bougent d'un pixel en marchant, temps d'un tick, shaders.</td>
+<td class="kw">fluidité, saccade, scintille, pixel, vitesse, ombre</td>
+<td><code>D agent-tools/display/lag.ts &lt;dossier&gt; &lt;partie.json&gt; light walk</code></td></tr>
+<tr data-kw="panneau fenêtre menu interface hud barre onglet création audit"><td><a href="skills/check-panels.md">check-panels</a></td>
+<td>Voir chaque panneau du jeu : code, ce qui cloche. À lancer après un changement d'interface.</td>
+<td class="kw">panneau, fenêtre, menu, HUD, onglet, interface</td>
+<td><code>D agent-tools/panels/run.ts</code> (5 min)</td></tr>
+<tr data-kw="donjon jeux mécaniques boucle effet audit liens panneaux mini-jeux"><td><a href="skills/audit.md">audit</a></td>
+<td>Étudier les jeux du donjon : mécaniques, liens, boucles, effets à l'écran, panneaux.</td>
+<td class="kw">donjon, mécanique, boucle, effet, audit</td>
+<td><code>D agent-tools/dungeon/audit/run.ts</code></td></tr>
+<tr data-kw="image dessin planche bâtiment voir juger look sans navigateur"><td><a href="skills/make-pictures.md">make-pictures</a></td>
+<td>Dessiner une planche ou une image depuis le code, sans navigateur, pour que vous jugiez le rendu.</td>
+<td class="kw">image, dessin, planche, bâtiment, aspect</td>
+<td><code>D agent-tools/pictures/building.ts &lt;id&gt; &lt;sortie.png&gt;</code></td></tr>
+<tr data-kw="carnet notebook rapports sommaire index pages html"><td><a href="notebook/skill.md">notebook</a></td>
+  <td>Met à jour le <a href="notebook/index.html">carnet des rapports</a> ; dit où ranger une nouvelle page.</td></tr>
+<tr data-kw="archiver ranger nettoyer ménage mémoire restes temporaire finir travail"><td><a href="skills/archive.md">archive</a></td>
+<td>Ranger un travail fini : mémoire et fiche remises à jour, rapport au carnet, restes archivés. Ou lancer l'archive des images.</td>
+<td class="kw">archive, ranger, nettoyer, ménage, mémoire</td>
+<td>« archive le maire », « archive les images », « fais le ménage »</td></tr>
+<tr data-kw="archive images essai ranger trier manifest artbook planche notes sessions"><td><a href="skills/update-picture-archive.md">update-picture-archive</a></td>
+<td>Mettre à jour l'archive des images, avec la demande, le compte rendu, les notes et les pages web de chaque travail. Sert de base à un artbook.</td>
+<td class="kw">archive, artbook, images d'essai, ranger, trier</td>
+<td><code>python3 agent-tools/pictures/archivePictures.py</code></td></tr>
+<tr data-kw="donjon démo wi-fi téléphone 8098 push page jeu"><td><a href="skills/demo-dungeon.md">demo-dungeon</a></td>
+<td>Tout travail sur la démo donjon (<code>apps/demo-dungeon</code>) : la montrer sur le téléphone par le Wi-Fi, la pousser, mettre la page à jour.</td>
+<td class="kw">donjon, démo, Wi-Fi, 8098, téléphone</td>
+<td><code>bash agent-tools/dungeon/dungeonWifi.sh</code></td></tr>
+<tr data-kw="donjon documentation chose deck arène lien famille arme bonus"><td><a href="skills/dungeon-docs.md">dungeon-docs</a></td>
+<td>La « Documentation » des jeux du donjon : ajouter ou changer une chose, un deck, un lien entre jeux, la page ; où vit chaque texte.</td>
+<td class="kw">documentation, deck, arène, objet</td>
+<td>lire la fiche d'abord</td></tr>
+<tr data-kw="publier page en ligne gh-pages mettre donjon web"><td><a href="skills/publish-dungeon-page.md">publish-dungeon-page</a><span class="tag">sur demande seulement</span></td>
+<td>Mettre la page du donjon en ligne : construit la page et la pousse sur <code>gh-pages</code>. Ne rien publier sans votre demande.</td>
+<td class="kw">en ligne, publier, gh-pages</td>
+<td>lire la fiche d'abord</td></tr>
+<tr data-kw="navigateur voir page ouvrir dessin browser"><td><a href="skills/try-interface.md">try-interface</a><span class="tag">sur demande seulement</span></td>
+<td>Ouvrir la page 2D dans un navigateur pour la voir. Seulement si la tâche le demande.</td>
+<td class="kw">navigateur, voir la page, ouvrir</td>
+<td><code>D agent-tools/shared/server.ts .</code></td></tr>
+<tr data-kw="entrée commencer choisir fiche point de départ"><td><a href="skills/main.md">main</a></td>
+<td>Le point d'entrée pour les agents : le travail → sa fiche → sa première commande, et les règles communes.</td>
+<td class="kw">départ, choisir, index</td>
+<td>lire la fiche</td></tr>
+<tr data-kw="contrôle code tests types avant rendre configs"><td><a href="skills/check-code.md">check-code</a></td>
+<td>À lancer avant de rendre une modification de code : types, imports entre modules, tests du domaine, configs.</td>
+<td class="kw">vérifier, tests, types, configs, avant rendre</td>
+<td><code>D</code> + fichiers de test du domaine (<code>deno test -A --no-check --reporter=dot …</code>)</td></tr>
+</tbody></table></div>
+<p class="meta">Les fiches sont en anglais pour les agents, sauf quand un nom de fichier ou une phrase du propriétaire est cité.</p>
+
+<h2 id="commandes"><span class="n">3</span>Les commandes : « je veux… »</h2>
+<p><code>D</code> veut dire <code>deno run -A --no-lock --no-check --config deno.json</code>. Lancez-la à la racine du dépôt.
+Le bouton « copier » met la commande dans le presse-papiers.</p>
+<div id="commandes-list"></div>
+<p>Liste complète, dossier par dossier : <a href="README.md">README.md</a>.</p>
+
+<h2 id="pourquoi"><span class="n">4</span>Pourquoi c'est rangé comme ça</h2>
+<ul>
+  <li><strong>Par sujet, pas par auteur ni par date.</strong> On cherche « je veux un rapport de tournée », pas « le script de
+    la session Tournée ». Chaque dossier porte le nom de son sujet : <code>display</code>, <code>mayor</code>, <code>panels</code>,
+    <code>dungeon</code>, <code>pictures</code>.</li>
+  <li><strong>Quatre sortes de choses, quatre endroits.</strong>
+    <code>skills/</code> dit comment faire un travail ; les dossiers de sujet contiennent les scripts ; <code>memory/</code> dit ce
+    que vous voulez et où en est chaque sujet ; <code>archive/</code> garde ce qui est fini, pour ne pas le relancer par erreur.</li>
+  <li><strong>Un seul code pour les outils partagés.</strong> <code>shared/</code> contient le navigateur, le serveur d'essai et
+    le joueur à la souris. Tous les autres dossiers s'en servent ; rien n'est écrit deux fois.</li>
+  <li><strong>Deux points d'entrée, pas plus.</strong> Pour Claude : <a href="skills/main.md">skills/main.md</a> (et
+    <code>CLAUDE.md</code>, qui y renvoie). Pour vous : cette page et le <a href="README.md">README</a>.</li>
+  <li><strong>Le jeu n'importe rien d'ici.</strong> Ce dossier est à part : rien dans <code>apps/</code>, <code>libs/</code> ni
+    <code>iso-game/</code> ne dépend de lui. Un script qui sert au jeu n'y reste pas.</li>
+  <li><strong>Le contrôle automatique.</strong> <code>checks/agentTools.ts</code> vérifie en une seconde que chaque script a son
+    en-tête, que chaque chemin cité existe, que chaque fiche et chaque note sont citées dans cette page, et qu'aucun navigateur
+    ne s'ouvre hors de <code>shared/browser.ts</code>.</li>
+</ul>
+
+<h2 id="hors-git"><span class="n">5</span>Ce qui n'est pas dans Git</h2>
+<p>Ces dossiers sont locaux. Ce qui n'est pas dans Git ne se récupère pas : on ne les supprime pas, on les déplace au besoin.</p>
+<div class="wrap"><table>
+<thead><tr><th>Dossier</th><th>Contenu</th><th>Poids (mesuré le 31 décembre 2026)</th></tr></thead>
+<tbody>
+<tr><td><code>notebook/picture-archive/</code></td><td>images des sessions et leurs notes, classées par <a href="skills/update-picture-archive.md">update-picture-archive</a></td><td>environ 0,5 Go</td></tr>
+<tr><td><code>mayor/games/</code></td><td>parties et tournées du maire ; <code>metiers-6cartes-2027-01-02</code> sert de référence</td><td>environ 155 Mo (2 janvier 2027)</td></tr>
+<tr><td><code>notebook/panels/</code></td><td>sorties de l'audit des panneaux</td><td>environ 9 Mo</td></tr>
+<tr><td><code>notebook/dungeons/</code></td><td>sorties de l'audit des jeux du donjon</td><td>environ 18 Mo</td></tr>
+</tbody></table></div>
+
+<h2 id="notes"><span class="n">6</span>Les notes de mémoire</h2>
+<p>Ce que vous voulez, sujet par sujet, et où en est chaque chantier. Elles sont dans <code>memory/</code>, et l'index
+est <a href="memory/README.md">memory/README.md</a>. Une fiche ne répète pas une note : elle dit comment faire, la note dit ce qui
+compte.</p>
+<ul>
+  <li><a href="memory/working-method.md">working-method</a> : règles de travail, portée, délégation, Git, machine, rapports.</li>
+  <li><a href="memory/tests.md">tests</a> : quels tests lancer, et lesquels éviter.</li>
+  <li><a href="memory/saves.md">saves</a> : les parties sauvegardées.</li>
+  <li><a href="memory/rules-and-balance.md">rules-and-balance</a> : règles, équilibre, les sept âges.</li>
+  <li><a href="memory/mayor.md">mayor</a> : le maire automatique.</li>
+  <li><a href="memory/drawings.md">drawings</a> : dessins, kits, quartiers, monuments.</li>
+  <li><a href="memory/interface.md">interface</a> : fenêtres et panneaux.</li>
+  <li><a href="memory/rendering.md">rendering</a> : vitesse d'affichage, nuit, effets.</li>
+  <li><a href="memory/configs.md">configs</a> : configs et applis d'édition.</li>
+  <li><a href="memory/trains.md">trains</a> : le monorail.</li>
+  <li><a href="memory/dungeons.md">dungeons</a> : donjons, avant-postes, parties de démo.</li>
+  <li><a href="memory/sound.md">sound</a> : son et musique.</li>
+</ul>
+
+<h2 id="ajouter"><span class="n">7</span>Ajouter un outil</h2>
+<ol>
+  <li>Mettez-le dans le dossier de son sujet. Noms en anglais : <code>kebab-case/</code> pour un dossier, <code>camelCase.ts</code> pour un script.
+    Les rapports pour vous et leurs données restent en français.</li>
+  <li>Ajoutez un en-tête de 3 lignes : son but, sa commande, sa sortie. Un navigateur s'ouvre toujours par <code>launchBrowser</code> de <code>shared/browser.ts</code>.</li>
+  <li>Ajoutez une ligne dans le <code>README.md</code> de son dossier, puis une ligne dans le tableau « Je veux… » de cette page.</li>
+  <li>Lancez <code>D agent-tools/checks/agentTools.ts</code> : il dit ce qui manque. Pour déplacer des fichiers sans casser les chemins : <code>checks/moveFiles.ts</code>.</li>
+</ol>
+<div class="box">Un brouillon jetable va dans le dossier temporaire de la session, pas ici. Un script qui sert une seule fois n'est pas un outil.</div>
+
+<footer>
+  Page écrite à la main. <code>checks/agentTools.ts</code> vérifie qu'elle cite chaque fiche et chaque note de mémoire.
+</footer>
+
+</main>
+<script>
+// Filtre des fiches par mot-clé
+const filter = document.getElementById("filter");
+filter.addEventListener("input", () => {
+  const q = filter.value.trim().toLowerCase();
+  for (const row of document.querySelectorAll("#fiches-table tbody tr")) {
+    const hay = (row.dataset.kw + " " + row.textContent).toLowerCase();
+    row.classList.toggle("hidden", q !== "" && !hay.includes(q));
+  }
+});
+
+// Liste des commandes « je veux… » avec bouton « copier »
+const commandes = [
+  ["voir tous les panneaux du jeu et ce qui y cloche", "D agent-tools/panels/run.ts", "5 min ; ajouter --code-only pour 1 s"],
+  ["refaire l'audit des jeux du donjon", "D agent-tools/dungeon/audit/run.ts", "seul ce qui a changé ; --code-only sans photos"],
+  ["mettre le donjon sur le téléphone (Wi-Fi)", "bash agent-tools/dungeon/dungeonWifi.sh", "met le port 8098 à jour"],
+  ["savoir si le défilement est régulier", "D agent-tools/display/scroll.ts <partie.json>", "environ 40 s"],
+  ["trouver ce qui ralentit une ville", "D agent-tools/display/lag.ts <dossier> <partie.json> light walk", "environ 100 s"],
+  ["vérifier les règles", "deno task rules:analyze", "1 s"],
+  ["lire le résultat d'une tournée", "D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02", "voir la fiche update-mayor avant"],
+  ["comparer deux tournées", "D agent-tools/mayor/read/compareRounds.ts <tournée> <ancienne>", ""],
+  ["savoir ce qui bloque les villes", "D agent-tools/mayor/read/diagnose.ts <tournée>", ""],
+  ["voir l'image d'un bâtiment", "D agent-tools/pictures/building.ts <id> <sortie.png>", "la sortie va dans le dossier temporaire"],
+  ["ranger les images d'essai", "python3 agent-tools/pictures/archivePictures.py", "puis ouvrir agent-tools/notebook/picture-archive/index.html"],
+  ["prouver qu'un nettoyage ne change aucun dessin", "D agent-tools/checks/fingerprint.ts --save <fichier>", "puis --compare <fichier>"],
+  ["vérifier que agent-tools est en ordre", "D agent-tools/checks/agentTools.ts", "1 s ; « all in order » = bon"]
+];
+const list = document.getElementById("commandes-list");
+for (const [want, cmd, note] of commandes) {
+  const block = document.createElement("div");
+  block.className = "box";
+  block.innerHTML = '<strong></strong><div class="cmd"><pre><code></code></pre><button class="copy" type="button">copier</button></div>' +
+    (note ? '<div class="meta"></div>' : "");
+  block.querySelector("strong").textContent = "Je veux " + want;
+  block.querySelector("code").textContent = cmd.replace(/^D /, "deno run -A --no-lock --no-check --config deno.json ");
+  if (note) block.querySelector(".meta").textContent = note;
+  block.querySelector("button").addEventListener("click", (e) => {
+    navigator.clipboard?.writeText(block.querySelector("code").textContent);
+    e.target.textContent = "copié";
+    setTimeout(() => (e.target.textContent = "copier"), 1200);
+  });
+  list.appendChild(block);
+}
+</script>
+</body>
+</html>

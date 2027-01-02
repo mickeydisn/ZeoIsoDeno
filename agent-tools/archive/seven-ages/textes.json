@@ -1,0 +1,573 @@
+{
+ "chapitres": [
+  {
+   "titre": "Le crash",
+   "texte": "La capsule est en morceaux. Tu cueilles et tailles la pierre à la main, les anciens cherchent dans leur cercle, puis le camp de récolte prend le relais.",
+   "mur": "Sans carriers, la pierre dépend de tes mains."
+  },
+  {
+   "titre": "Le hameau de bois",
+   "texte": "La Maison du savoir ouvre les ateliers. Les carriers, la pépinière et les cultures arrivent, et les premières fioles de sève paient le village de rondins.",
+   "mur": "Le métal orange dort loin d’ici : il faut des routes et du fer."
+  },
+  {
+   "titre": "Le bourg",
+   "texte": "Le scriptorium, le cuivre et l’alchimiste. Le bourg tourne seul et sonne sa cloche.",
+   "mur": "Plus de place pour planter : la cité devra s’installer ailleurs."
+  },
+  {
+   "titre": "La cité de pierre",
+   "texte": "Tu fondes la capitale autour de l’académie. Un second village des âges 1 et 2 la nourrit.",
+   "mur": "La capitale réclame plus de bois et de lin que deux villages n’en donnent."
+  },
+  {
+   "titre": "Les caravanes et les machines",
+   "texte": "Des cartes puis des plans : les routes s’ouvrent, la vapeur entre dans les ateliers.",
+   "mur": "Le charbon et la pierre deviennent les ressources à disputer."
+  },
+  {
+   "titre": "Le rail et le signal",
+   "texte": "Le train relie six villes, le courant arrive, et l’antenne se dresse : elle guidera la fusée.",
+   "mur": "Une ville en retard bloque toute la capitale."
+  },
+  {
+   "titre": "Le décollage",
+   "texte": "Le centre du savoir devient le quartier de la fusée. Moteurs, coque, cabine, réservoirs : elle monte bloc par bloc. Puis tu pars seul ; la ville reste, avec tout ce que vous avez bâti.",
+   "mur": "Rien. On décolle."
+  }
+ ],
+ "manques": [
+  {
+   "age": 1,
+   "quoi": "Récolte de pierre à la main",
+   "detail": "Rien à faire : elle existe. À jouer pour vérifier que l’âge 1 ne devient pas trop lent.",
+   "type": "à tester"
+  },
+  {
+   "age": 1,
+   "quoi": "Mécanique des quartiers",
+   "detail": "Places données par les cours, branches, blocs qui en ouvrent d’autres, bonus et malus : la page Quartiers et bonus les décrit, regles/quartiers.json les donne.",
+   "type": "à coder"
+  },
+  {
+   "age": 1,
+   "quoi": "Dessins qui changent de quartier",
+   "detail": "Séchoir, Fosse à provisions, Bûcher, Ruches, Abri à outils, les deux grues, la Tour de refroidissement, les Silos et le Poste d’aiguillage existent déjà. Il faut les ajouter à la forme de leur nouveau quartier.",
+   "type": "à régler"
+  },
+  {
+   "age": 1,
+   "quoi": "Le bâtiment qui ouvre l’âge suivant, dans un quartier",
+   "detail": "Le jeu ne passe d’âge que pour un bâtiment posé seul. Il doit le faire aussi pour un bloc du centre du savoir, avec ses étapes, ses familles et sa fête.",
+   "type": "à coder"
+  },
+  {
+   "age": 1,
+   "quoi": "Blocs qui exigent un sol",
+   "detail": "Une mine se pose sur un gisement, un quai ou une roue à eau au bord de l’eau. Le jeu le vérifie pour un bâtiment seul, à revoir pour un bloc de quartier.",
+   "type": "à coder"
+  },
+  {
+   "age": 1,
+   "quoi": "Dessins des anciens bâtiments seuls",
+   "detail": "Totem, beffroi, observatoire, phare, antenne, grande forge, gare et viaduc existent. Il faut leur donner une place dans la forme de leur quartier.",
+   "type": "à régler"
+  },
+  {
+   "age": 1,
+   "quoi": "Le choix de chaque monument",
+   "detail": "Un panneau à la dernière étape : deux bonus, on en garde un pour toute la partie. regles/choix_monuments.json les donne.",
+   "type": "à coder et à dessiner"
+  },
+  {
+   "age": 1,
+   "quoi": "Pièces de la capsule",
+   "detail": "Retirées des règles. Il reste à les enlever de la carte, de l’écran du pas de tir et du bilan de fin.",
+   "type": "à coder"
+  },
+  {
+   "age": 2,
+   "quoi": "Rythme des âges",
+   "detail": "Habitants demandés et familles à chaque étape du monument, recherches qui attendent une étape, pose par lots, plans de quartier qui se remplissent seuls, repousse plus rapide des arbres : regles/rythme.json donne les nombres.",
+   "type": "à coder"
+  },
+  {
+   "age": 2,
+   "quoi": "Champs de lin, de fibres et de racines",
+   "detail": "Ils reprennent le dessin de la Plantation. Il faut vérifier en jeu que trois cultures peuvent partager ce dessin.",
+   "type": "à tester, puis à dessiner"
+  },
+  {
+   "age": 2,
+   "quoi": "Le camp de mineurs",
+   "detail": "Un cœur, une cour, le boisage, l’abri et les wagonnets. Les mines elles-mêmes existent déjà.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 2,
+   "quoi": "Les voisins",
+   "detail": "L’histoire dit seulement qu’ils existent. Leur rôle se décide plus tard.",
+   "type": "à décider"
+  },
+  {
+   "age": 3,
+   "quoi": "Blocs qui font produire plus",
+   "detail": "Affûtoir, treuil et seaux. Les autres reprennent le dessin d’un bâtiment retiré.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 3,
+   "quoi": "Bonus de la récolte, des mines et de la ferme",
+   "detail": "Aujourd’hui le jeu n’accélère que les ateliers voisins. Il faut que ces blocs agissent sur les métiers de récolte du même quartier.",
+   "type": "à coder"
+  },
+  {
+   "age": 4,
+   "quoi": "Liste d’objets par réserve",
+   "detail": "Le jeu filtre une réserve par âge, ou tout un centre du savoir par sa liste. Il faut une liste par bloc : regles/stockage.json la donne.",
+   "type": "à coder"
+  },
+  {
+   "age": 4,
+   "quoi": "Livre et suie au centre du savoir",
+   "detail": "Le livre se fait encore chez le relieur et la fiole de suie au mortier, dans les ateliers : il manque un bloc pour eux au centre du savoir.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 4,
+   "quoi": "Transport entre les villes",
+   "detail": "Le réglage townTransport est à faux. Sans lui, la seconde ville ne nourrit pas la capitale.",
+   "type": "à activer et à tester"
+  },
+  {
+   "age": 4,
+   "quoi": "Blocs qui font produire plus",
+   "detail": "Serre à semis, forge de mine. Les autres reprennent le dessin d’un bâtiment retiré.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 5,
+   "quoi": "Blocs qui font produire plus",
+   "detail": "Scie à vapeur mobile, batteuse, voie de mine. Les autres reprennent le dessin d’un bâtiment retiré.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 6,
+   "quoi": "Blocs qui font produire plus",
+   "detail": "Atelier des outils électriques, concasseur, serre chauffée, traite électrique. Les autres reprennent le dessin d’un bâtiment retiré.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 7,
+   "quoi": "Tous les bâtiments de l’âge 7",
+   "detail": "Cinq quartiers à dessiner ensemble, dans un même style : fusée, usines, port, jardins et tours.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 7,
+   "quoi": "La fusée en quatre blocs",
+   "detail": "Moteurs, coque, cabine, réservoirs : chacun se pose sur le pas de tir, dans l’ordre. Aujourd’hui on remplit seulement le pas de tir.",
+   "type": "à coder et à dessiner"
+  },
+  {
+   "age": 7,
+   "quoi": "Blocs qui font produire plus",
+   "detail": "Drones de semis, foreuse automatique, robots des champs.",
+   "type": "à dessiner"
+  },
+  {
+   "age": 7,
+   "quoi": "La fin",
+   "detail": "Le joueur part seul, la ville reste. L’écran de fin dit encore « La capsule est partie ! ».",
+   "type": "à coder"
+  }
+ ],
+ "histoire": [
+  [
+   {
+    "quete": "m_capsule",
+    "titre": "La pierre et le feu",
+    "texte": "De quoi tailler, de quoi se chauffer."
+   },
+   {
+    "quete": "m_hut",
+    "titre": "Un toit et une réserve",
+    "texte": "Les premiers habitants s’installent."
+   },
+   {
+    "quete": "m_tablet",
+    "titre": "Le cercle des anciens",
+    "texte": "Le savoir commence autour d’un cercle."
+   },
+   {
+    "quete": "m_camp",
+    "titre": "Le camp de récolte",
+    "texte": "Le bois et les fibres rentrent sans toi."
+   },
+   {
+    "quete": "m_ochre",
+    "titre": "La première fiole",
+    "texte": "L’ocre sèche : on peut chercher plus loin."
+   },
+   {
+    "quete": "g_craft",
+    "titre": "Le camp d’artisans",
+    "texte": "On taille et on tresse à plusieurs."
+   },
+   {
+    "quete": "g_store1",
+    "titre": "Le dépôt et la hotte",
+    "texte": "On range, et on porte plus."
+   },
+   {
+    "quete": "m_bridge",
+    "titre": "Passer la rivière",
+    "texte": "Le pont, puis le totem : l’âge 2 s’ouvre."
+   }
+  ],
+  [
+   {
+    "quete": "m_savoir2",
+    "titre": "La maison du savoir",
+    "texte": "Le savoir passe d’abord."
+   },
+   {
+    "quete": "g_cour",
+    "titre": "La cour des artisans et la pierre",
+    "texte": "La pierre arrive, les métiers se rassemblent."
+   },
+   {
+    "quete": "g_store2",
+    "titre": "Les greniers",
+    "texte": "De la place pour tout ce qui vient."
+   },
+   {
+    "quete": "m_nursery",
+    "titre": "Les premières cultures",
+    "texte": "Ce qu’on coupe peut repousser."
+   },
+   {
+    "quete": "m_engraver",
+    "titre": "La fiole de sève",
+    "texte": "Le premier savoir de l’âge."
+   },
+   {
+    "quete": "m_savoir2_long",
+    "titre": "Planter la forêt",
+    "texte": "Le bois ne manquera plus."
+   },
+   {
+    "quete": "g_house",
+    "titre": "Le village de rondins",
+    "texte": "De vraies maisons, de vrais lits."
+   },
+   {
+    "quete": "m_ropemaker",
+    "titre": "La toile et le grenier",
+    "texte": "On tisse, et on remplit les greniers."
+   },
+   {
+    "quete": "g_farm",
+    "titre": "La ferme",
+    "texte": "Nourrir le hameau."
+   },
+   {
+    "quete": "m_ironfind",
+    "titre": "Charbon et argile",
+    "texte": "On part vers la roche."
+   },
+   {
+    "quete": "m_grinder",
+    "titre": "La fiole de suie",
+    "texte": "La seconde fiole ouvre le feu."
+   },
+   {
+    "quete": "m_mine",
+    "titre": "Le fer",
+    "texte": "La mine, le fourneau, les outils."
+   },
+   {
+    "quete": "m_resin",
+    "titre": "Le goudron",
+    "texte": "Des toits qui ne fuient plus."
+   },
+   {
+    "quete": "m_hall",
+    "titre": "La Grande halle",
+    "texte": "Le hameau devient bourg."
+   }
+  ],
+  [
+   {
+    "quete": "m_cuivre",
+    "titre": "Le scriptorium et le cuivre",
+    "texte": "On apprend à lire la roche."
+   },
+   {
+    "quete": "g_stone",
+    "titre": "L’entrepôt de pierre",
+    "texte": "On fait de la place."
+   },
+   {
+    "quete": "g_manu",
+    "titre": "La manufacture",
+    "texte": "Les premiers lingots de cuivre."
+   },
+   {
+    "quete": "m_alchimiste",
+    "titre": "La fiole de métal",
+    "texte": "L’alchimiste ouvre la suite."
+   },
+   {
+    "quete": "m_forge_part",
+    "titre": "Clous et poutres",
+    "texte": "De quoi bâtir plus haut."
+   },
+   {
+    "quete": "g_longere",
+    "titre": "Le quartier à colombages",
+    "texte": "Le bourg se loge."
+   },
+   {
+    "quete": "m_bakery",
+    "titre": "Le blé et le pain",
+    "texte": "Un village nourri travaille mieux."
+   },
+   {
+    "quete": "m_timber",
+    "titre": "Le grand entrepôt",
+    "texte": "Des réserves pour le chantier."
+   },
+   {
+    "quete": "m_cloche",
+    "titre": "Le beffroi",
+    "texte": "Le bourg sonne sa cloche."
+   }
+  ],
+  [
+   {
+    "quete": "m_academie",
+    "titre": "L’académie",
+    "texte": "Les savants d’abord."
+   },
+   {
+    "quete": "g_ateliers",
+    "titre": "Les ateliers de la cité",
+    "texte": "Le papier, puis le livre."
+   },
+   {
+    "quete": "m_magasins",
+    "titre": "Les magasins de la cité",
+    "texte": "Une place pour chaque chose."
+   },
+   {
+    "quete": "m_sand",
+    "titre": "Le sable et le sel",
+    "texte": "Deux métiers avant le verre."
+   },
+   {
+    "quete": "m_glassworks",
+    "titre": "Le verre",
+    "texte": "Fenêtres, lentilles et vitraux."
+   },
+   {
+    "quete": "m_cite",
+    "titre": "La cité de pierre",
+    "texte": "Des logis pour les citadins."
+   },
+   {
+    "quete": "m_magasins_market",
+    "titre": "La halle marchande",
+    "texte": "La cité commerce."
+   },
+   {
+    "quete": "m_mill",
+    "titre": "Le vent et l’acier",
+    "texte": "Le métal durcit."
+   },
+   {
+    "quete": "m_obs",
+    "titre": "L’observatoire",
+    "texte": "Les lentilles pointent le ciel."
+   }
+  ],
+  [
+   {
+    "quete": "m_sciences5",
+    "titre": "Le quartier des sciences",
+    "texte": "Le savoir ouvre la route."
+   },
+   {
+    "quete": "m_ateliers5",
+    "titre": "Les ateliers de la vapeur",
+    "texte": "La boussole d’abord."
+   },
+   {
+    "quete": "m_entrepots5",
+    "titre": "Les grands entrepôts",
+    "texte": "Des halles à quais."
+   },
+   {
+    "quete": "m_cartographer",
+    "titre": "La carte marine",
+    "texte": "Le premier savoir de l’âge."
+   },
+   {
+    "quete": "m_brique",
+    "titre": "Le quartier de brique",
+    "texte": "Des murs pour les citadins, des vergers."
+   },
+   {
+    "quete": "m_crate",
+    "titre": "Caisses et conserves",
+    "texte": "De quoi voyager loin."
+   },
+   {
+    "quete": "m_caravanserai",
+    "titre": "Les caravanes",
+    "texte": "Les marchands viennent à toi."
+   },
+   {
+    "quete": "m_guet_res",
+    "titre": "La tour de guet et le phare",
+    "texte": "Voir loin, et être vu."
+   },
+   {
+    "quete": "m_gearworks",
+    "titre": "Engrenages et plans",
+    "texte": "Les machines ont des dents, puis se dessinent."
+   },
+   {
+    "quete": "m_vapeur_res",
+    "titre": "La vapeur",
+    "texte": "De l’eau, du feu, et ça pousse."
+   },
+   {
+    "quete": "m_tools_res",
+    "titre": "Les machines-outils et le rail",
+    "texte": "Des machines qui font des machines."
+   },
+   {
+    "quete": "m_forge_res",
+    "titre": "La grande forge",
+    "texte": "Le fer coule sans s’arrêter."
+   }
+  ],
+  [
+   {
+    "quete": "m_lab6",
+    "titre": "Le laboratoire et la cité électrique",
+    "texte": "On cherche le courant, et on lui bâtit des halles."
+   },
+   {
+    "quete": "m_telegraph",
+    "titre": "La dépêche",
+    "texte": "Le premier savoir de l’âge."
+   },
+   {
+    "quete": "m_jardins6",
+    "titre": "Les jardins suspendus",
+    "texte": "Une ville qui monte."
+   },
+   {
+    "quete": "m_sleeper",
+    "titre": "Traverses et wagons",
+    "texte": "Le rail s’allonge."
+   },
+   {
+    "quete": "m_food_res",
+    "titre": "Conserves et locomotive",
+    "texte": "De quoi nourrir la ligne."
+   },
+   {
+    "quete": "m_station",
+    "titre": "La gare et le viaduc",
+    "texte": "Les villes se relient."
+   },
+   {
+    "quete": "m_fil_res",
+    "titre": "Le fil et la dynamo",
+    "texte": "Le courant naît."
+   },
+   {
+    "quete": "m_elec_res",
+    "titre": "La centrale",
+    "texte": "La ville s’allume."
+   },
+   {
+    "quete": "m_crystal_res",
+    "titre": "Cristaux, ampoules et radio",
+    "texte": "La lumière, puis une voix sans fil."
+   },
+   {
+    "quete": "m_tape",
+    "titre": "La bande et les batteries",
+    "texte": "Garder un son, garder la force."
+   },
+   {
+    "quete": "m_antenne_res",
+    "titre": "L’antenne",
+    "texte": "Elle guidera la fusée."
+   }
+  ],
+  [
+   {
+    "quete": "m_fusee",
+    "titre": "Le quartier de la fusée",
+    "texte": "Le savoir vise le ciel, les usines et le port suivent."
+   },
+   {
+    "quete": "m_oil_res",
+    "titre": "Le pétrole et le plastique",
+    "texte": "L’huile sort de terre et devient matière."
+   },
+   {
+    "quete": "m_circuit_res",
+    "titre": "Circuits et puces",
+    "texte": "La matière réfléchit."
+   },
+   {
+    "quete": "m_alloy_res",
+    "titre": "Les alliages",
+    "texte": "Plus léger que l’acier."
+   },
+   {
+    "quete": "m_engine_res",
+    "titre": "Les moteurs",
+    "texte": "Le premier étage de la fusée."
+   },
+   {
+    "quete": "m_hull_res",
+    "titre": "La coque et les rations",
+    "texte": "De quoi tenir debout, de quoi tenir longtemps."
+   },
+   {
+    "quete": "m_pad_res",
+    "titre": "Le pas de tir",
+    "texte": "Le socle, puis la fusée, morceau par morceau."
+   }
+  ]
+ ],
+ "boucle": {
+  "verdict": "Avant correction, la boucle est bonne aux âges 1 à 3, puis elle s’épuise. Aux âges 4 à 6, plus de la moitié du temps passe loin de toute nouveauté et on repose les mêmes cours et jardins. Avec une règle nouvelle par âge, un monument bâti pendant l’âge et des plans de quartier, le vide disparaît presque partout. L’âge 4 reste le plus faible.",
+  "reste": [
+   "Durée : les débits et les prix sont calculés pour des âges de 30 à 210 minutes, soit 14 h de jeu. La partie simulée dure environ 5 h. Il faut choisir la durée voulue avant de régler les prix.",
+   "Âge 5, dans le vrai moteur : dans trois parties sur cinq, la grande forge ne se finit pas. Dans deux de ces parties, examinées de près, le quartier d’artisanat n’a jamais reçu un atelier obligatoire (tuyaux ou chaudières), alors que la règle l’autorise. Sans doute n’a-t-il plus de place autour de lui ; ce n’est pas prouvé. Les règles actuelles se bloquent aussi une fois sur deux. À prévoir : garder la place des ateliers obligatoires, ou proposer un second quartier dès que le premier est coincé.",
+   "Ateliers débordés : dès l’âge 5, tout dépend d’un geste, ajouter un second atelier de sel, de verre ou de pain. Un joueur qui ne le voit pas attend très longtemps. Le jeu doit le dire : « cet atelier ne suit plus ».",
+   "Âge 4 : il reste un creux avant le monument. C’est l’âge des plans et de la seconde ville : c’est là qu’il faudra le plus tester.",
+   "Âges 2 et 3 : plus de 80 nouveautés en une demi-heure. C’est peut-être trop à lire pour un nouveau joueur.",
+   "La marche : dans le vrai moteur, les habitants marchent environ la moitié du temps et travaillent moins d’un tiers. Les branches de l’âge 2 et les bonus de marche de l’âge 3 visent ce problème, mais le moteur ne les connaît pas encore.",
+   "La population : dans le vrai moteur, une ville seule a bien moins d’habitants que prévu. Sans les familles et les autres villes, 500 est hors d’atteinte.",
+   "Planche, pierre taillée et poutre freinent presque tous les âges, toujours les mêmes.",
+   "Âge 7 : il est court, environ une demi-heure. Le prix de la fusée pourra monter quand les quartiers seront dessinés."
+  ],
+  "limites": [
+   "Toutes les villes n’en font qu’une : ni transport, ni liaison.",
+   "Les réserves ne sont jamais pleines et le terrain ne manque jamais.",
+   "Le joueur simulé voit tout de suite quel atelier est débordé et en ajoute un.",
+   "Les bonus, les malus et les branches ne changent pas la vitesse.",
+   "Elle compte les nouveautés, pas le plaisir : une note de plaisir demande de jouer.",
+   "Les choix des monuments ne sont pas comptés."
+  ]
+ }
+}

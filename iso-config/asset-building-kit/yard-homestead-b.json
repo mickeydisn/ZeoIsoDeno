@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by homestead",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [198, 168, 116], "rgbT": [176, 148, 100] },
+    "corner": { "variants": [], "rgb": [206, 176, 122], "rgbT": [168, 140, 94] },
+    "inner-corner": { "variants": [], "rgb": [190, 160, 110], "rgbT": [184, 154, 106] }
+  }
+}

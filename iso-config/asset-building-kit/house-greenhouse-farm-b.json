@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by greenhouse_farm",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Wall-B_004", "keyR": 2, "h": 0 }, { "key": "Roof-C_009", "keyR": 0, "h": 1 }], "name": "glass" },
+        { "weight": 2, "assets": [{ "key": "Wall-B_004", "keyR": 2, "h": 0 }, { "key": "Roof-C_006", "keyR": 0, "h": 1 }], "name": "solar" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_000", "keyR": 2, "h": 0 }, { "key": "Roof-C_000", "keyR": 0, "h": 1 }], "name": "plain" }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-C_009", "keyR": 2, "h": 1 }], "name": "glass" },
+        { "weight": 2, "assets": [{ "key": "Walk-Door_002", "keyR": 0, "h": 0 }, { "key": "Roof-C_006", "keyR": 2, "h": 1 }], "name": "solar" },
+        { "weight": 1, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-C_000", "keyR": 2, "h": 1 }], "name": "plain" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_005", "keyR": 1, "h": 0 }, { "key": "Roof-C_011", "keyR": 3, "h": 1 }], "name": "glass" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_005", "keyR": 1, "h": 0 }, { "key": "Roof-C_008", "keyR": 3, "h": 1 }], "name": "solar" }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Roof-C_010", "keyR": 1, "h": 1 }], "name": "glass" },
+        { "weight": 1, "assets": [{ "key": "Roof-C_007", "keyR": 1, "h": 1 }], "name": "solar" }
+      ]
+    },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] }
+  }
+}

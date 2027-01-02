@@ -1,0 +1,56 @@
+{
+ "level": "music",
+ "note": 69,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-gouttes",
+  "nom": "Gouttes",
+  "cat": "Instruments",
+  "note": "De l'eau qui tombe des feuilles.",
+  "duree": 12,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 3.2,
+     "freq": 880,
+     "ecart": 1.6,
+     "taille": 26
+    }
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 1.2,
+     "freq": 420,
+     "ecart": 0.8,
+     "taille": 45
+    },
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 5,
+     "sombre": 0.6,
+     "dose": 0.55
+    }
+   }
+  ]
+ }
+}

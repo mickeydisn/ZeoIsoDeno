@@ -9,6 +9,7 @@
  * Decodes every non-interlaced PNG (grey, RGB, palette, with alpha, 1 to
  * 16 bits) and the Adam7 interlaced ones.
  */
+import { crc32 } from "../core/crc32.ts";
 import { Raster } from "./raster.ts";
 
 // ---------- header (the size of an image without decoding it) ----------
@@ -27,22 +28,6 @@ export function pngHeaderSize(head: Uint8Array): { width: number; height: number
   const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
   if (view.getUint32(12) !== 0x49484452) return null;
   return { width: view.getUint32(16), height: view.getUint32(20) };
-}
-
-const CRC_TABLE = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-function crc32(parts: Uint8Array[]): number {
-  let c = 0xffffffff;
-  for (const data of parts) for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
 }
 
 async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
@@ -193,6 +178,109 @@ export async function decodePng(bytes: Uint8Array): Promise<Raster> {
   return out;
 }
 
+/** Undoes the filter `f` of the row at `o` of `buf`, in place; the row before it is `stride` bytes earlier. Uint8Array wraps the sums. */
+function unfilterRow(buf: Uint8Array, o: number, stride: number, bpp: number, f: number): void {
+  const q = o - stride;
+  if (f === 1) for (let i = bpp; i < stride; i++) buf[o + i] += buf[o + i - bpp];
+  else if (f === 2) for (let i = 0; i < stride; i++) buf[o + i] += buf[q + i];
+  else if (f === 3) {
+    for (let i = 0; i < bpp; i++) buf[o + i] += buf[q + i] >> 1;
+    for (let i = bpp; i < stride; i++) buf[o + i] += (buf[o + i - bpp] + buf[q + i]) >> 1;
+  } else if (f === 4) {
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? buf[o + i - bpp] : 0, b = buf[q + i], c = i >= bpp ? buf[q + i - bpp] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      buf[o + i] += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    }
+  } else if (f !== 0) throw new Error(`PNG filter ${f} not known`);
+}
+
+/** The RGB or palette rows (`n` of them, after the row above) as RGBA. */
+function rowsToRgba(type: number, raw: Uint8Array, n: number, width: number, stride: number, palette: Uint8Array | null, trns: Uint8Array | null): Uint8ClampedArray<ArrayBuffer> {
+  const out = new Uint8ClampedArray(n * width * 4);
+  // the colour key of an RGB picture, two bytes a channel
+  const key = trns && type === 2 ? [0, 1, 2].map((c) => (trns[c * 2] << 8) | trns[c * 2 + 1]) : null;
+  for (let y = 0; y < n; y++) {
+    const src = (y + 1) * stride;
+    for (let x = 0; x < width; x++) {
+      const o = (y * width + x) * 4;
+      if (type === 3) {
+        const i = raw[src + x];
+        out[o] = palette![i * 3], out[o + 1] = palette![i * 3 + 1], out[o + 2] = palette![i * 3 + 2];
+        out[o + 3] = trns && i < trns.length ? trns[i] : 255;
+      } else {
+        const s = src + x * 3, r = raw[s], g = raw[s + 1], b = raw[s + 2];
+        out[o] = r, out[o + 1] = g, out[o + 2] = b;
+        out[o + 3] = key && r === key[0] && g === key[1] && b === key[2] ? 0 : 255;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Decodes a PNG file strip by strip: `strip` gets each `rows` rows (the last one shorter), top to bottom, as RGBA 8
+ * bits, and is awaited before the next one, so the whole picture never sits in memory. 8 bits RGBA, RGB or palette
+ * (with tRNS), not interlaced; any other kind throws.
+ */
+export async function decodePngStrips(
+  file: Blob,
+  rows: number,
+  strip: (top: number, height: number, rgba: Uint8ClampedArray<ArrayBuffer>, width: number) => void | Promise<void>,
+): Promise<void> {
+  const head = new Uint8Array(await file.slice(0, 33).arrayBuffer());
+  const size = pngHeaderSize(head);
+  if (!isPng(head) || !size) throw new Error("not a PNG");
+  const { width, height } = size, depth = head[24], type = head[25];
+  if (head[28]) throw new Error("interlaced PNG not supported");
+  if (depth !== 8 || ![2, 3, 6].includes(type)) throw new Error(`PNG kind not supported: colour type ${type}, ${depth} bits`);
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 1, stride = width * bpp;
+  let palette: Uint8Array | null = null, trns: Uint8Array | null = null;
+  const idat: Blob[] = [];
+  for (let p = 8; p + 8 <= file.size;) {
+    const h = new DataView(await file.slice(p, p + 8).arrayBuffer());
+    const len = h.getUint32(0), name = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+    if (name === "IDAT") idat.push(file.slice(p + 8, p + 8 + len));
+    else if (name === "PLTE") palette = new Uint8Array(await file.slice(p + 8, p + 8 + len).arrayBuffer());
+    else if (name === "tRNS") trns = new Uint8Array(await file.slice(p + 8, p + 8 + len).arrayBuffer());
+    else if (name === "IEND") break;
+    p += 12 + len;
+  }
+  if (type === 3 && !palette) throw new Error("PNG palette missing");
+  const reader = new Blob(idat).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+  let chunk = new Uint8Array(0), at = 0;
+  // copies the next bytes of the inflated picture into dst
+  const take = async (dst: Uint8Array): Promise<void> => {
+    for (let off = 0; off < dst.length;) {
+      if (at === chunk.length) {
+        const next = await reader.read();
+        if (next.done) throw new Error("PNG data cut short");
+        chunk = next.value, at = 0;
+        continue;
+      }
+      const n = Math.min(dst.length - off, chunk.length - at);
+      dst.set(chunk.subarray(at, at + n), off);
+      off += n, at += n;
+    }
+  };
+  const filter = new Uint8Array(1);
+  let above = new Uint8Array(stride); // the last row of the strip before
+  for (let top = 0; top < height; top += rows) {
+    const n = Math.min(rows, height - top);
+    // row 0 is the row above: each row is unfiltered in place, from the one before it
+    const raw = new Uint8Array((n + 1) * stride);
+    raw.set(above, 0);
+    for (let y = 1; y <= n; y++) {
+      await take(filter);
+      await take(raw.subarray(y * stride, (y + 1) * stride));
+      unfilterRow(raw, y * stride, stride, bpp, filter[0]);
+    }
+    above = raw.slice(n * stride);
+    const pixels = type === 6 ? new Uint8ClampedArray(raw.buffer, stride, n * stride) : rowsToRgba(type, raw, n, width, stride, palette, trns);
+    await strip(top, n, pixels, width);
+  }
+}
+
 function chunk(type: string, data: Uint8Array): Uint8Array {
   const out = new Uint8Array(12 + data.length);
   const view = new DataView(out.buffer);
@@ -200,7 +288,7 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   const name = new TextEncoder().encode(type);
   out.set(name, 4);
   out.set(data, 8);
-  view.setUint32(8 + data.length, crc32([name, data]));
+  view.setUint32(8 + data.length, crc32(name, data));
   return out;
 }
 
@@ -244,6 +332,62 @@ export async function encodePng(image: Raster): Promise<Uint8Array> {
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
+    chunk("IDAT", await pipe(raw, new CompressionStream("deflate"))),
+    chunk("IEND", new Uint8Array(0)),
+  ];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+/** The chunk of a reduced sheet that holds the alpha map of the full one. */
+export const SOLID_CHUNK = "soLd";
+
+/** The data of the first chunk of this type, or null. */
+export function readPngChunk(png: Uint8Array, type: string): Uint8Array | null {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  for (let p = PNG_SIGNATURE.length; p + 12 <= png.length; p += 12 + view.getUint32(p)) {
+    if (String.fromCharCode(...png.subarray(p + 4, p + 8)) === type) return png.subarray(p + 8, p + 8 + view.getUint32(p));
+  }
+  return null;
+}
+
+/**
+ * Encodes a raster of 256 colours at most (RGBA, alpha included) as a palette PNG: a third to a fifth of the
+ * RGBA weight for flat drawings. Throws above 256 colours. Deterministic.
+ */
+export async function encodePalettePng(image: Raster): Promise<Uint8Array> {
+  const { width, height, data } = image;
+  const colors = new Map<number, number>(), rgba: number[][] = [];
+  const raw = new Uint8Array(height * (width + 1));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4, a = data[i + 3];
+      const c = a ? [data[i], data[i + 1], data[i + 2], a] : [0, 0, 0, 0];
+      const key = c[0] * 0x1000000 + c[1] * 0x10000 + c[2] * 0x100 + c[3];
+      let at = colors.get(key);
+      if (at === undefined) {
+        if (rgba.length === 256) throw new Error("more than 256 colours");
+        colors.set(key, at = rgba.length), rgba.push(c);
+      }
+      raw[y * (width + 1) + 1 + x] = at;
+    }
+  }
+  const ihdr = new Uint8Array(13);
+  const v = new DataView(ihdr.buffer);
+  v.setUint32(0, width);
+  v.setUint32(4, height);
+  ihdr[8] = 8;
+  ihdr[9] = 3;
+  const parts = [
+    new Uint8Array(PNG_SIGNATURE),
+    chunk("IHDR", ihdr),
+    chunk("PLTE", new Uint8Array(rgba.flatMap((c) => c.slice(0, 3)))),
+    chunk("tRNS", new Uint8Array(rgba.map((c) => c[3]))),
     chunk("IDAT", await pipe(raw, new CompressionStream("deflate"))),
     chunk("IEND", new Uint8Array(0)),
   ];

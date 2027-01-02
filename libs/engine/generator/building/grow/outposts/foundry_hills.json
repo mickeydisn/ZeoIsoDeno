@@ -1,0 +1,38 @@
+{
+  "age": 5,
+  "work": { "thing": "fdyPour", "size": [3, 3] },
+  "halls": {
+    "fdryhall": { "row": "fdhall", "head": "fdcast", "bend": "fdfurnace", "fork": "fdstack" },
+    "fdrymill": { "row": "fdmill", "head": "fdroll", "bend": "fdboiler", "fork": "fdtank" },
+    "fdrypit": { "row": "fdpit", "head": "fdhopper", "bend": "fdshaft", "fork": "fdcoke" }
+  },
+  "pieces": [
+    { "thing": "fdyFire", "size": [2, 2], "walked": true },
+    { "thing": "fdyOre", "size": [2, 2] },
+    { "thing": "fdyCast", "size": [2, 2] },
+    { "thing": "fdyBoiler", "size": [2, 2] },
+    { "thing": "fdyHead", "size": [2, 2] },
+    { "thing": "fdyCool", "size": [2, 2] },
+    { "thing": "fdyRails", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "fdyTurntable", "size": [3, 3] },
+    { "thing": "fdyOvens", "size": [3, 2] },
+    { "thing": "fdySlag", "size": [3, 2] },
+    { "thing": "fdyCanteen", "size": [3, 2] },
+    { "thing": "fdyHammer", "size": [2, 2] },
+    { "thing": "fdyGas", "size": [2, 2] },
+    { "thing": "fdyBell", "size": [2, 2] },
+    { "thing": "fdyConverter", "size": [2, 2] },
+    { "thing": "fdyRolling", "size": [3, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["fdryhall", "work", "fdyFire", "fdrymill", "turret"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "fdryhall.head", "fdrypit", "fdyOre", "fdyBell", "fdyRails", "fdyCanteen"]},
+      {"flag": {"angle": 180, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "fdrymill", "fdrymill.head", "fdyGas", "fdyBoiler", "fdyRolling"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "fdrypit", "fdrypit.head", "fdySlag", "fdyHead", "fdyHammer"]},
+      {"flag": {"angle": 55, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "fdryhall", "fdryhall.bend", "fdrymill", "fdyTurntable", "fdyOvens", "fdyConverter", "fdyCool", "fdyCast"]}
+    ]
+  }
+}

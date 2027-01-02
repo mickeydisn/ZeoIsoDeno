@@ -1,0 +1,632 @@
+{
+  "refreshedAt": "2026-12-28",
+  "gitHead": "4530831e",
+  "summary": "Faire entrer la refonte des sept âges dans le jeu, en six gros lots. D’abord tout mettre en place : règles, quartiers, bonus, dessins, fenêtres. Une seule vérification par lot, et tous les essais de jeu et l’équilibre à la fin. La fin du jeu et le transport entre les villes viennent plus tard.",
+  "sections": [
+    {
+      "id": "lot-regles",
+      "title": "Lot 1. Brancher les nouvelles règles",
+      "area": "libs",
+      "tags": [
+        "content",
+        "gameplay",
+        "infra"
+      ],
+      "dependsOn": [],
+      "score": 100,
+      "scoreWhy": "Tout le reste lit ces règles.",
+      "effort": "M",
+      "why": "Les règles des sept âges sont écrites, mais le jeu ne les lit pas encore.",
+      "state": "Règles écrites et contrôlées. Prix actuels gardés : la partie simulée dure environ 5 h.",
+      "ideas": [],
+      "nextStep": "Faire lire les nouveaux fichiers au jeu. Une seule vérification, à la fin du lot.",
+      "where": [
+        "documents/refonte-ages/regles/age1_prehistoire.json",
+        "documents/refonte-ages/regles/quartiers.json",
+        "documents/refonte-ages/regles/rythme.json",
+        "documents/refonte-ages/regles/stockage.json",
+        "documents/refonte-ages/regles/choix_monuments.json",
+        "libs/server/rules/gameRules.ts",
+        "libs/engine/game/rules/format.ts",
+        "libs/engine/game/rules/checks.ts",
+        "iso-config/game-rules"
+      ],
+      "tasks": [
+        {
+          "id": "ecrire-les-regles",
+          "title": "Écrire les règles des sept âges",
+          "state": "done",
+          "detail": "Fichiers d’âge, quartiers, rythme, stockage, gisements. Mystère et pièces retirés, buts corrigés.",
+          "effort": "L",
+          "where": [
+            "agent-tools/archive/seven-ages/modifier.ts",
+            "agent-tools/archive/seven-ages/generer.ts"
+          ]
+        },
+        {
+          "id": "choisir-la-duree",
+          "title": "Décider la durée d’une partie",
+          "state": "done",
+          "detail": "Environ 5 h, avec les prix actuels. L’équilibre se règle au lot 6.",
+          "effort": "S",
+          "where": [
+            "agent-tools/archive/seven-ages/modele.js",
+            "documents/refonte-ages/boucle.html"
+          ]
+        },
+        {
+          "id": "brancher",
+          "title": "Faire lire les nouvelles règles au jeu",
+          "state": "todo",
+          "detail": "Refaire la copie depuis les règles actuelles, donner une place aux quartiers, au rythme, au stockage et aux choix, puis ajouter un réglage pour lancer une partie avec. Sans lui, le jeu se comporte comme avant.",
+          "effort": "M",
+          "where": [
+            "agent-tools/archive/seven-ages/modifier.ts",
+            "iso-config/game-rules",
+            "libs/engine/game/rules/format.ts",
+            "libs/engine/game/rules/checks.ts",
+            "libs/engine/game/types/rules.ts",
+            "libs/server/rules/gameRules.ts"
+          ]
+        },
+        {
+          "id": "garder-dans-git",
+          "title": "Enregistrer le dossier dans git",
+          "state": "todo",
+          "detail": "Le dossier de la refonte n’est pas encore suivi par git.",
+          "effort": "S",
+          "where": [
+            "documents/refonte-ages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lot-quartiers",
+      "title": "Lot 2. Les quartiers et le monument",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "lot-regles"
+      ],
+      "score": 95,
+      "scoreWhy": "Sans lui, on ne passe pas à l’âge 2.",
+      "effort": "L",
+      "why": "Le monument devient un bloc du quartier du savoir, et les cours, branches et bonus décident de ce qu’on peut bâtir.",
+      "state": "Aujourd’hui, seul un bâtiment posé seul fait changer d’âge. Les étapes de chantier existent déjà pour lui.",
+      "ideas": [],
+      "nextStep": "Faire passer d’âge avec un bloc fini. Une seule vérification, à la fin du lot.",
+      "where": [
+        "libs/engine/game/sites/building.ts",
+        "libs/engine/game/goals/ageGoal.ts",
+        "libs/engine/game/growing/growing.ts",
+        "documents/refonte-ages/regles/accueil.json",
+        "documents/refonte-ages/regles/quartiers.json",
+        "libs/engine/game/growing/types.ts",
+        "libs/engine/game/growing/limits.ts",
+        "documents/refonte-ages/quartiers.html",
+        "documents/refonte-ages/regles/stockage.json",
+        "libs/engine/game/goods/stacks.ts"
+      ],
+      "tasks": [
+        {
+          "id": "monument-bloc",
+          "title": "Le monument est un bloc, bâti par étapes",
+          "state": "todo",
+          "detail": "Chaque étape a son prix. Le bloc fini fait changer d’âge, et le jeu dit ce qu’il manque.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/sites/building.ts",
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/goals/ageGoal.ts"
+          ]
+        },
+        {
+          "id": "ce-qu-on-peut-batir",
+          "title": "Ce qu’un quartier permet de bâtir",
+          "state": "todo",
+          "detail": "Une cour ouvre 2 blocs utiles, une grande place 4. Deux branches voisines par quartier ; dès l’âge 5, un porche ouvre la seconde. Un bloc peut en ouvrir un autre. Une mine se pose sur son gisement, un quai ou une roue au bord de l’eau.",
+          "effort": "L",
+          "where": [
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/growing/limits.ts",
+            "libs/engine/game/quarters/ground.ts"
+          ]
+        },
+        {
+          "id": "vitesses",
+          "title": "Les bonus et les manques",
+          "state": "todo",
+          "detail": "Bonus pour le quartier, ses habitants ou toute la ville, avec un plafond ; récolte, mines et ferme comprises. Maison en retard d’un âge, décor ou repos absents : jusqu’à −50 %.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/research/effects.ts",
+            "libs/engine/game/people/needs.ts",
+            "libs/engine/game/work/harvest.ts"
+          ]
+        },
+        {
+          "id": "stockage",
+          "title": "Qui range quoi",
+          "state": "todo",
+          "detail": "Une liste d’objets par réserve. Quand rien n’accepte un objet, nommer la réserve à bâtir.",
+          "effort": "S",
+          "where": [
+            "libs/engine/game/goods/stacks.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lot-rythme",
+      "title": "Lot 3. Le rythme des âges et les bonus des monuments",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "lot-quartiers"
+      ],
+      "score": 90,
+      "scoreWhy": "Donne leur intérêt aux étapes et aux monuments.",
+      "effort": "M",
+      "why": "Chaque étape du monument fait vivre la ville, et chaque monument offre un choix pour toute la partie.",
+      "state": "Les douze bonus sont écrits dans les règles. Leur force se règle au lot 6.",
+      "ideas": [],
+      "nextStep": "Faire arriver des familles à la fin d’une étape. Une seule vérification, à la fin du lot.",
+      "where": [
+        "documents/refonte-ages/regles/rythme.json",
+        "libs/engine/game/people/arrivals.ts",
+        "libs/engine/game/research/research.ts",
+        "documents/refonte-ages/boucle.html",
+        "documents/refonte-ages/regles/choix_monuments.json",
+        "libs/engine/game/research/effects.ts",
+        "documents/refonte-ages/index.html"
+      ],
+      "tasks": [
+        {
+          "id": "etapes-vivantes",
+          "title": "Ce qu’une étape demande et donne",
+          "state": "todo",
+          "detail": "Elle demande de 12 % à 80 % des nouveaux habitants de l’âge. Elle amène 3 à 40 personnes et ouvre des recherches, jamais celles dont le monument a besoin.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/sites/building.ts",
+            "libs/engine/game/people/arrivals.ts",
+            "libs/engine/game/research/research.ts"
+          ]
+        },
+        {
+          "id": "douze-bonus",
+          "title": "Les douze bonus au choix",
+          "state": "todo",
+          "detail": "Le choix est sauvegardé et ne change plus. Arrivées, récolte, repas, ateliers, travail, marche, recherche, prix, familles, porteurs, courant, fioles.",
+          "effort": "M",
+          "where": [
+            "documents/refonte-ages/regles/choix_monuments.json",
+            "libs/engine/game/saves/save.ts",
+            "libs/engine/game/types/state.ts",
+            "libs/engine/game/research/effects.ts"
+          ]
+        },
+        {
+          "id": "batir-plus-vite",
+          "title": "Lots, plans de quartier et repousse",
+          "state": "todo",
+          "detail": "Deux blocs d’un geste à l’âge 2, trois ensuite. À l’âge 4, un quartier s’enregistre et se recopie ; il se remplit après les commandes du joueur. Les arbres repoussent plus vite dès l’âge 5.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/day/nourriture.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lot-dessins",
+      "title": "Lot 4. Les dessins des âges 1 à 6",
+      "area": "apps",
+      "tags": [
+        "content",
+        "tools"
+      ],
+      "dependsOn": [
+        "lot-regles"
+      ],
+      "score": 88,
+      "scoreWhy": "Peut avancer en même temps que les lots 2 et 3.",
+      "effort": "L",
+      "why": "Chaque bloc des règles doit avoir son dessin, dans le bon quartier.",
+      "state": "La plupart des dessins existent mais sont au mauvais endroit.",
+      "ideas": [],
+      "nextStep": "Montrer deux exemples ensemble : le totem déplacé et le camp de mineurs.",
+      "where": [
+        "documents/refonte-ages/regles/accueil.json",
+        "documents/refonte-ages/regles/references.json",
+        "iso-config/generator-building-graph",
+        "agent-tools/checks/quarters.ts",
+        "documents/refonte-ages/references.html"
+      ],
+      "tasks": [
+        {
+          "id": "deux-exemples",
+          "title": "Deux exemples à valider ensemble",
+          "state": "todo",
+          "detail": "Le totem dans son quartier, et le camp de mineurs : cœur, cour, boisage, abri, wagonnets. Une seule validation pour tout le lot.",
+          "effort": "M",
+          "where": [
+            "iso-config/generator-building-graph/grow_research1.json",
+            "documents/refonte-ages/regles/references.json"
+          ]
+        },
+        {
+          "id": "tout-deplacer",
+          "title": "Déplacer tous les dessins qui existent",
+          "state": "todo",
+          "detail": "Halle, beffroi, observatoire, phare, antenne. Séchoir, fosse à provisions, abri à outils, grues, tour de refroidissement, silos, poste d’aiguillage, ruches, bûcher. Grande forge, gare et viaduc.",
+          "effort": "M",
+          "where": [
+            "iso-config/generator-building-graph",
+            "iso-config/generator-building-graph/grow_craft5.json"
+          ]
+        },
+        {
+          "id": "tout-dessiner",
+          "title": "Faire tous les nouveaux dessins",
+          "state": "todo",
+          "detail": "Champs de lin, de fibres et de racines, sur un même dessin si possible. Âges 3 et 4 : affûtoir, treuil, serre à semis, forge de mine. Âges 5 et 6 : scie mobile, batteuse, voie de mine, outils électriques, concasseur, serre chauffée, traite. Bloc du savoir pour le livre et la suie.",
+          "effort": "L",
+          "where": [
+            "documents/refonte-ages/regles/references.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lot-fenetres",
+      "title": "Lot 5. Les fenêtres",
+      "area": "game-iso2",
+      "tags": [
+        "interface"
+      ],
+      "dependsOn": [
+        "lot-quartiers",
+        "lot-rythme"
+      ],
+      "score": 84,
+      "scoreWhy": "Le joueur doit voir les nouvelles règles.",
+      "effort": "L",
+      "why": "Les fenêtres actuelles ne montrent ni les places, ni les branches, ni les bonus, ni les étapes.",
+      "state": "Onglets, cartes, gains, prix et écran de chantier existent déjà : on les complète.",
+      "ideas": [],
+      "nextStep": "Une seule maquette pour les trois fenêtres.",
+      "where": [
+        "apps/game-iso2/web/js/ui/quarter/growDialog.ts",
+        "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
+        "apps/game-iso2/web/js/ui/quarter/growView.ts",
+        "apps/game-iso2/web/js/ui/quarter/growRows.ts",
+        "apps/game-iso2/web/js/ui/quarter/growFoot.ts",
+        "apps/game-iso2/web/js/ui/building/siteView.ts",
+        "apps/game-iso2/web/js/ui/building/buildingDialog.ts",
+        "libs/web/gameUi/research/ageModel.ts",
+        "libs/web/gameUi/research/ageProgress.ts",
+        "libs/web/gameUi/windows/choiceCard.ts"
+      ],
+      "tasks": [
+        {
+          "id": "une-maquette",
+          "title": "Une seule maquette, à valider d’abord",
+          "state": "todo",
+          "detail": "La fenêtre du quartier, l’onglet Monument et le panneau de choix sur la même page.",
+          "effort": "M",
+          "where": [
+            "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
+            "apps/game-iso2/web/js/ui/building/siteView.ts",
+            "libs/web/gameUi/windows/choiceCard.ts"
+          ]
+        },
+        {
+          "id": "onglet-amelioration",
+          "title": "Quartier : l’onglet Amélioration",
+          "state": "todo",
+          "detail": "Trois compteurs : places, bonus, décor. Les branches prises et possibles. Cartes triées par rôle, avec leurs nouveaux gains et ce qu’on perd en démolissant. La raison exacte d’une carte fermée. Commande par lots.",
+          "effort": "L",
+          "where": [
+            "apps/game-iso2/web/js/ui/quarter/growImprove.ts",
+            "libs/web/gameUi/kit/pieces.ts",
+            "apps/game-iso2/web/js/ui/quarter/growView.ts",
+            "libs/web/gameUi/build/gains.ts",
+            "apps/game-iso2/web/js/ui/quarter/growOrder.ts",
+            "apps/game-iso2/web/js/ui/quarter/growFoot.ts"
+          ]
+        },
+        {
+          "id": "autres-onglets",
+          "title": "Quartier : les autres onglets",
+          "state": "todo",
+          "detail": "Ateliers : la vitesse, sa raison, et « Cet atelier ne suit plus » avec un bouton. Habitants : les manques et la perte en %. Filtres et Inventaire : seulement ce que la réserve accepte.",
+          "effort": "M",
+          "where": [
+            "apps/game-iso2/web/js/ui/quarter/growRows.ts",
+            "apps/game-iso2/web/js/ui/quarter/recipeLine.ts",
+            "apps/game-iso2/web/js/ui/quarter/homeTab.ts",
+            "apps/game-iso2/web/js/ui/quarter/inventoryTab.ts",
+            "libs/web/gameUi/messages/alerts.ts",
+            "apps/game-iso2/web/js/ui/hud/alertsBlock.ts"
+          ]
+        },
+        {
+          "id": "monument-et-age",
+          "title": "Monument et âge suivant",
+          "state": "todo",
+          "detail": "Reprendre l’écran de chantier dans un onglet du quartier du savoir : habitants demandés, familles et recherches données. Le panneau « âge suivant » suit l’étape en cours, « Poser le monument » ouvre le bon quartier, l’arbre dit quelle étape ouvre une recherche, un bandeau annonce chaque étape finie.",
+          "effort": "L",
+          "where": [
+            "apps/game-iso2/web/js/ui/quarter/growDialog.ts",
+            "apps/game-iso2/web/js/ui/building/siteView.ts",
+            "libs/web/gameUi/research/ageModel.ts",
+            "libs/web/gameUi/research/ageProgress.ts",
+            "libs/web/gameUi/research/window/researchWindow.ts",
+            "libs/web/gameUi/messages/moments.ts"
+          ]
+        },
+        {
+          "id": "panneau-choix",
+          "title": "Le panneau de choix du monument",
+          "state": "todo",
+          "detail": "Deux cartes, sans bloquer la partie. Les bonus déjà choisis se revoient dans la fenêtre Ville.",
+          "effort": "S",
+          "where": [
+            "libs/web/gameUi/windows/choiceCard.ts",
+            "apps/game-iso2/web/js/ui/town/townWindow.ts"
+          ]
+        },
+        {
+          "id": "menu-batir",
+          "title": "Le menu Bâtir",
+          "state": "todo",
+          "detail": "Revoir les onglets presque vides et donner une place aux mines. Chercher un bloc mène à son quartier. Enregistrer et recopier un quartier dès l’âge 4.",
+          "effort": "M",
+          "where": [
+            "apps/game-iso2/web/js/ui/strips/buildModel.ts",
+            "apps/game-iso2/web/js/ui/strips/buildStrip.ts",
+            "apps/game-iso2/web/js/ui/quarter/growDialog.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lot-bascule",
+      "title": "Lot 6. Tout essayer une fois, régler, basculer",
+      "area": "project",
+      "tags": [
+        "quality",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "lot-quartiers",
+        "lot-rythme",
+        "lot-dessins",
+        "lot-fenetres"
+      ],
+      "score": 75,
+      "scoreWhy": "Tous les essais de jeu sont regroupés ici.",
+      "effort": "L",
+      "why": "Une seule grande passe d’essais, quand tout est en place, au lieu d’une par morceau.",
+      "state": "La partie simulée dure environ 5 h. À l’âge 5, un atelier obligatoire ne trouve plus sa place.",
+      "ideas": [],
+      "nextStep": "Lancer une partie complète du robot.",
+      "where": [
+        "agent-tools/archive/seven-ages/robot.json",
+        "agent-tools/archive/seven-ages/simuler.ts",
+        "agent-tools/mayor/play/ageRun.ts"
+      ],
+      "tasks": [
+        {
+          "id": "partie-du-robot",
+          "title": "Une partie complète du robot",
+          "state": "todo",
+          "detail": "Lui apprendre branches, étapes, familles et plans, puis le lancer une fois. Comprendre le blocage de l’âge 5. Sans transport, l’âge 4 se teste avec une seule ville : résultat provisoire.",
+          "effort": "L",
+          "where": [
+            "libs/engine/game/mayor",
+            "agent-tools/mayor/play/ageRun.ts",
+            "documents/refonte-ages/boucle.html"
+          ]
+        },
+        {
+          "id": "equilibre",
+          "title": "Équilibrer les âges entre eux",
+          "state": "todo",
+          "detail": "Viser environ 5 h, sans âge trop lent ni trop vide. Âge 1 pas trop lent, âges 2 et 3 pas trop chargés. Reprendre les prix proposés seulement s’ils aident. Aucun des deux bonus d’un monument ne doit être toujours le meilleur.",
+          "effort": "M",
+          "where": [
+            "documents/refonte-ages/regles/age1_prehistoire.json",
+            "agent-tools/archive/seven-ages/generer.ts",
+            "agent-tools/archive/seven-ages/modifier.ts",
+            "agent-tools/archive/seven-ages/simuler.ts"
+          ]
+        },
+        {
+          "id": "basculer",
+          "title": "Remplacer les règles du jeu",
+          "state": "todo",
+          "detail": "Tous les tests du projet, une fois. Dire ce que deviennent l’âge 7 et les villes reliées en attendant. Les anciennes parties ne sont pas converties.",
+          "effort": "S",
+          "where": [
+            "iso-config/game-rules"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fin-du-jeu",
+      "title": "Plus tard. La fin du jeu et l’âge 7",
+      "area": "project",
+      "tags": [
+        "gameplay",
+        "interface",
+        "content"
+      ],
+      "dependsOn": [
+        "lot-bascule"
+      ],
+      "score": 20,
+      "scoreWhy": "Descendue à ta demande.",
+      "effort": "L",
+      "why": "Le joueur part seul dans la fusée, la ville reste avec la technologie.",
+      "state": "Les règles et les textes sont écrits.",
+      "ideas": [],
+      "nextStep": "Un quartier d’exemple de l’âge 7, à valider.",
+      "where": [
+        "libs/engine/game/goals/ending.ts",
+        "libs/engine/game/growing/growing.ts",
+        "documents/refonte-ages/regles/age7_contemporain.json",
+        "libs/web/gameUi/launch/endScreen.ts",
+        "libs/web/gameUi/menus/flow.ts",
+        "documents/refonte-ages/age7.html"
+      ],
+      "tasks": [
+        {
+          "id": "dessins-age-7",
+          "title": "Les dessins de l’âge 7",
+          "state": "todo",
+          "detail": "Un quartier d’exemple à valider, puis le pas de tir, les quatre morceaux de la fusée, usines, port, jardins du ciel, drones, foreuse et robots des champs.",
+          "effort": "L",
+          "where": [
+            "documents/refonte-ages/regles/age7_contemporain.json",
+            "documents/refonte-ages/regles/references.json"
+          ]
+        },
+        {
+          "id": "fusee",
+          "title": "La fusée en quatre blocs et le décollage",
+          "state": "todo",
+          "detail": "Moteurs, coque, cabine, réservoirs : chacun demande le précédent. Elle part quand les réservoirs sont pleins.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/growing/growing.ts",
+            "libs/engine/game/goals/ending.ts"
+          ]
+        },
+        {
+          "id": "ecrans-et-menage",
+          "title": "L’écran de fin et le ménage",
+          "state": "todo",
+          "detail": "Tu pars, la ville continue. Corriger les phrases d’ouverture de secours, retirer le code des pièces et leur dessin sur la carte.",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/goals/parts.ts",
+            "libs/engine/game/goals/ending.ts",
+            "libs/engine/game/goals/book.ts",
+            "libs/web/gameUi/launch/endScreen.ts",
+            "libs/web/gameUi/launch/launchData.ts",
+            "libs/web/gameUi/menus/flow.ts",
+            "libs/web/gameUi/map/mapWindow.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "villes-reliees",
+      "title": "Plus tard. Le transport entre les villes",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "lot-regles"
+      ],
+      "score": 12,
+      "scoreWhy": "Mis de côté : ce sera un autre chantier.",
+      "effort": "L",
+      "why": "La seconde ville doit nourrir la capitale. C’est important, mais c’est un chantier à part, mené plus tard.",
+      "state": "Le code existe, mais les règles l’éteignent.",
+      "ideas": [],
+      "nextStep": "Rien pour l’instant.",
+      "where": [
+        "libs/engine/game/towns/townTransport.ts",
+        "libs/engine/game/roads/links.ts",
+        "libs/engine/game/towns/towns.ts"
+      ],
+      "tasks": [
+        {
+          "id": "allumer",
+          "title": "Allumer et tester le transport",
+          "state": "todo",
+          "detail": "",
+          "effort": "M",
+          "where": [
+            "libs/engine/game/towns/townTransport.ts",
+            "documents/refonte-ages/regles/age5_caravanes_machines.json"
+          ]
+        },
+        {
+          "id": "liaisons-5-6",
+          "title": "Dessiner les règles des liaisons",
+          "state": "todo",
+          "detail": "Caravanes à l’âge 5, rail et courant partagé à l’âge 6. À décider ensemble.",
+          "effort": "M",
+          "where": [
+            "agent-tools/archive/seven-ages/mecaniques.ts"
+          ]
+        },
+        {
+          "id": "piece-par-ville",
+          "title": "Chaque ville prend une pièce de la fusée",
+          "state": "todo",
+          "detail": "Âge 7. À décider ensemble.",
+          "effort": "M",
+          "where": [
+            "agent-tools/archive/seven-ages/mecaniques.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plus-tard",
+      "title": "Plus tard. Voisins et épreuves",
+      "area": "project",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "lot-bascule"
+      ],
+      "score": 5,
+      "scoreWhy": "Mis de côté volontairement.",
+      "effort": "M",
+      "why": "Des idées gardées, sans travail prévu.",
+      "state": "L’histoire dit seulement qu’il y a des voisins.",
+      "ideas": [],
+      "nextStep": "Rien pour l’instant.",
+      "where": [
+        "documents/refonte-ages/index.html"
+      ],
+      "tasks": [
+        {
+          "id": "voisins",
+          "title": "Le rôle des voisins",
+          "state": "todo",
+          "detail": "Cinq peuples existent dans les règles. Reste à dire à quoi ils servent.",
+          "effort": "M",
+          "where": [
+            "documents/refonte-ages/regles/age2_hameau.json"
+          ]
+        },
+        {
+          "id": "epreuves",
+          "title": "Une épreuve par âge",
+          "state": "todo",
+          "detail": "Pas de menace pour l’instant.",
+          "effort": "M",
+          "where": [
+            "agent-tools/archive/seven-ages/mecaniques.ts"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -310,7 +310,7 @@ Suffixes now work in `iso-game/` (`*.action.ts`, `*.structure.ts`,
 `*.handlers.ts`), but the rest is mixed:
 
 - camelCase: `mapModel.ts`, `canvasMapDrawer.ts`
-- kebab: `handlers-init.ts`, `handler-tiles.ts`
+- kebab: `handlers-init.ts`, `handlerTiles.ts`
 - PascalCase: `CitizenTraits.ts`, `CitizenBehavior.ts`
 - snake: `buildConf_HouseA.ts`, `wcAsset_Fence2.ts`
 - tests: `*_test.ts` (Deno standard) — fine.

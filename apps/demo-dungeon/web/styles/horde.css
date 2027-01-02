@@ -1,0 +1,154 @@
+/* « Sept âges, une nuit »: what lies over it while it is played (horde/). */
+.side.horde { --own: #b8472a; --low: #5e1f12; }
+.side.horde > :not(canvas):not(.over) { pointer-events: none; }
+.side.horde .glyph.bow { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 3l-1.500 7-2-2L7 18.500l1 2.500-2 1-1.500-2.500L2 18l1-2 2.500 1L16 6.500l-2-2z'/%3E%3C/svg%3E"); }
+.side.horde .glyph.bolt { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 1L4 14h6l-2 9 12-14h-7z'/%3E%3C/svg%3E"); }
+/* `position`: the menus have a .bolt of their own */
+.side.horde .glyph { position: static; }
+.horde .head { position: absolute; top: var(--top); left: var(--left); right: var(--right); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px; }
+/* two thin lines, and nothing under them: the middle of the screen is the town's */
+.horde .line { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; }
+.horde .line + .line { flex-wrap: wrap; gap: 4px 6px; }
+.horde .back { width: 44px; height: 44px; min-width: 0; min-height: 44px; padding: 0; border-radius: 15px; pointer-events: auto; }
+.horde .back::before { content: ""; position: absolute; inset: -6px; }
+.horde .grade { flex: 1; display: flex; align-items: center; min-width: 90px; max-width: 220px; }
+.horde .heart-of { flex: 1; position: relative; display: flex; align-items: center; gap: 6px; }
+.horde .heart-of .glyph { color: var(--gold); }
+.horde .heart-of .life { flex: 1; height: 18px; }
+.horde .heart-of .life i { background: linear-gradient(#ffd86a, #e0902a); }
+.horde .heart-of .life.low i { background: #ff5a4d; }
+.horde .heart-of small { position: absolute; right: 8px; font-size: 12px; font-weight: 900; line-height: 1; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.horde .rank { z-index: 1; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: -6px; border-radius: 9px; background: linear-gradient(#7be4ff, #2b8fd0); color: #06263c; font-size: 15px; font-weight: 900; box-shadow: 0 2px 0 #0f0e14; }
+.horde .meter { flex: 1; height: 12px; padding: 2px; border-radius: 6px; background: #14131a; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22); }
+.horde .meter i { display: block; width: 0; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #3aa8ff, #7df0ff); transition: width .12s; }
+.horde .when { height: 28px; min-width: 64px; justify-content: center; font-size: 15px; }
+.horde .health { flex: 1; position: relative; display: flex; align-items: center; gap: 6px; max-width: 420px; }
+.horde .health .glyph { color: #ff6a5d; }
+.horde .health .life { flex: 1; }
+.horde .health .life.low i { background: #ff5a4d; }
+.horde .health small { position: absolute; right: 10px; font-size: 12px; font-weight: 900; line-height: 1; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.horde .chips { flex: none; display: flex; gap: 5px; }
+.horde .chip { flex: none; flex-direction: row; display: flex; align-items: center; gap: 3px; height: 26px; min-height: 0; box-shadow: none; padding: 0 7px 0 5px; border-radius: 9px; background: var(--panel); color: var(--hue); font-size: 14px; font-weight: 900; }
+.horde .chip .glyph { width: 16px; height: 16px; }
+.horde .chip.top { background: var(--hue); color: #1d1420; }
+.horde .chip[hidden] { display: none; }
+.horde .chip.struck { box-shadow: inset 0 0 0 2px #ff5a4d; animation: ready .3s ease-in-out infinite alternate; }
+.horde .boss { flex: 1 1 150px; position: static; transform: none; width: auto; max-width: 300px; font-size: 12px; text-align: center; }
+.horde .boss .life { height: 10px; margin-top: 1px; padding: 2px; }
+.horde .row-of { position: absolute; right: calc(var(--right) + 4px); top: calc(var(--top) + 154px); color: var(--gold); font-size: calc(19px * var(--big, 1)); font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #5a1d10, 0 3px 8px #000; }
+/* what is said: one small line under the top, one thing at a time (with what `announce` tells) */
+.horde .shout-of { position: absolute; left: 12px; right: 12px; top: calc(var(--top) + 118px); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 8px; text-align: center; text-shadow: 0 1px 0 #14131a, 0 0 6px #000, 0 0 3px #000; pointer-events: none; }
+.side.horde > .item-spot { top: calc(var(--top) + 118px); }
+.horde .shout-of b { font-size: 16px; line-height: 1.15; font-weight: 900; }
+.horde .shout-of span { font-size: 13px; font-weight: 800; }
+.horde .shout-of.small b { font-size: 14px; }
+.horde .shout-of.bad b { color: #ff8a78; }
+.horde .shout-of.gold b { color: var(--gold); }
+.horde .shout-of.age b { color: #ffe0a0; font-size: 19px; }
+.horde .pops { animation: horde-pops .28s; }
+@keyframes horde-pops { from { transform: scale(1.35); } }
+/* the pause, the end: over the night that waits, without the line at the top */
+.horde:has(> .over:not([hidden])) > :is(.head, .row-of, .shout-of, .item-spot) { visibility: hidden; }
+.horde .over { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--top) + 4px) var(--right) var(--bottom) var(--left); background: rgba(12, 10, 22, .66); overflow-y: auto; touch-action: pan-y; }
+.horde .sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(430px, 100%); max-height: none; overflow: visible; padding: 0; background: none; box-shadow: none; text-align: center; }
+.horde .sheet h1 { font-size: 30px; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 #14131a; }
+.horde .sheet p { color: #e6e2f2; }
+.horde .shot { flex: none; display: grid; grid-template: 100% / 100%; place-items: center; width: 106px; height: 106px; color: var(--hue); }
+.horde .shot img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)); }
+.horde .shot .glyph { width: 52px; height: 52px; }
+.horde .with { display: flex; align-items: center; gap: 6px; font-size: 13px; text-align: left; color: #cbc6da; }
+.horde .with .glyph { width: 15px; height: 15px; }
+.horde .rests .sheet, .horde .end .sheet { padding: 20px 16px; border-radius: 26px; background: var(--panel); }
+.horde .stands { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; width: 100%; }
+.horde .stand b { line-height: 1.15; }
+.horde .warn-gate[hidden] { display: none; }
+.horde .warn-gate { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px; border-radius: 50%; background: #c4261c; color: #fff; box-shadow: 0 0 12px #ff3b30; animation: ready .35s ease-in-out infinite alternate; }
+.horde .warn-gate .glyph { width: 18px; height: 18px; }
+.horde .warn-gate i { position: absolute; inset: 0; transform: rotate(var(--turn, 0rad)); }
+.horde .warn-gate i::after { content: ""; position: absolute; right: -9px; top: 10px; border: 6px solid transparent; border-left: 8px solid #ff5446; border-right: 0; }
+.horde .start .sheet { padding: 20px 16px; border-radius: 26px; background: var(--panel); }
+.horde .start .shot { width: 74px; height: 74px; }
+.horde .acts button:disabled { opacity: .5; }
+.horde .stand { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 8px; border-radius: 16px; background: var(--well); font-size: 13px; }
+.horde .stand .shot { width: 62px; height: 62px; }
+.horde .stand small { color: var(--hue); }
+.horde .acts { position: static; display: flex; gap: 10px; width: 100%; margin: 6px 0 0; padding: 0; background: none; }
+.horde .acts button { flex: 1; min-height: 62px; font-size: 18px; }
+.horde .points { display: flex; flex-direction: column; }
+.horde .points b { font-size: 46px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.horde .points small { margin-top: 4px; color: var(--dim); }
+.horde .points .new { color: var(--gold); font-weight: 900; }
+.horde .sums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.horde .sum-of { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 14px; background: var(--well); }
+.horde .sum-of .glyph { width: 18px; height: 18px; color: var(--gold); }
+.horde .sum-of small { color: var(--dim); font-size: 12px; }
+.horde .end.lost h1 { color: #ff8a78; }
+/* the blow, under the right thumb */
+.side.horde > .blow.blow { pointer-events: auto; }
+.horde:has(> .over:not([hidden])) > :is(.blow, .use, .marks) { visibility: hidden; }
+/* lying: the cards side by side */
+@media (orientation: landscape) {
+  .horde .head { gap: 3px; }
+  .horde .row-of { top: calc(var(--top) + 100px); }
+  /* lying: the top has no room left, what is said goes to the bottom edge, between the thumbs */
+  .horde .shout-of { top: auto; bottom: var(--bottom); left: 130px; right: 130px; }
+  .side.horde > .item-spot { top: auto; bottom: var(--bottom); left: 130px; right: 130px; }
+  .side.horde .effect b { display: none; }
+  .horde:has(> .rest-go:not([hidden])) .line + .line { padding-right: 110px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .horde .shot { width: 84px; height: 74px; }
+  .horde .sheet { gap: 7px; }
+  .horde .sheet h1 { font-size: 23px; }
+  .horde .points b { font-size: 34px; }
+  .horde .stands { grid-template-columns: repeat(6, 1fr); }
+  /* the end: the whole card in the height, its « Menu » included */
+  .horde .end .sheet { gap: 5px; padding-block: 10px; }
+  .horde .end .points small { margin-top: 2px; }
+  .horde .end .sum-of { padding-block: 4px; }
+  .horde .end .acts { margin: 0; }
+  .horde .end .acts button { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .horde .mark > span, .horde .pops, .horde .chip.struck { animation: none; } }
+/* the start, as in the other games: nothing of the night is shown yet */
+.horde.starts > :is(.head, .blow, .warn-gate, .use, .marks) { visibility: hidden; }
+.side.horde > .quit.quit { position: absolute; top: var(--top); left: var(--left); width: 56px; height: 56px; background: var(--panel); pointer-events: auto; }
+.side.horde > .ready.ready button { pointer-events: auto; }
+/* what one walks to: a badge over it; out of sight, an arrow at the edge */
+.horde .marks { position: absolute; inset: 0; overflow: hidden; }
+.horde .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.horde .mark[hidden] { display: none; }
+.horde .mark > span { position: absolute; left: -15px; top: -15px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #17131f; color: var(--hue); box-shadow: 0 0 0 2px var(--hue), 0 0 8px 1px var(--hue); animation: horde-bob .6s ease-in-out infinite alternate; }
+.side.horde .mark .glyph { width: 19px; height: 19px; }
+.horde .mark.turret > span { top: -22px; left: -11px; width: 22px; height: 22px; border-radius: 6px; background: var(--hue); color: #17131f; box-shadow: 0 0 0 2px #17131f, 0 0 6px 1px var(--hue); animation: none; }
+.side.horde .mark.turret .glyph { width: 16px; height: 16px; }
+.horde .mark > u { position: absolute; left: 0; top: 0; transform: rotate(var(--turn, 0rad)); display: none; }
+.horde .mark > u::after { content: ""; position: absolute; left: 16px; top: -7px; border: 7px solid transparent; border-left: 9px solid var(--hue); border-right: 0; }
+.horde .mark.away > u { display: block; }
+.horde .mark.away > span { animation: none; scale: .82; }
+@keyframes horde-bob { from { translate: 0 -5px; } to { translate: 0 5px; } }
+/* the turret: over the blow */
+.side.horde > .use.use { position: absolute; right: var(--right); bottom: calc(var(--bottom) + 124px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 132px; min-height: 74px; padding: 6px 12px; border-radius: 24px; background: var(--hue); color: #1d1420; box-shadow: 0 5px 0 #0f0e14, 0 0 22px var(--hue); pointer-events: auto; }
+@media (orientation: portrait) { .side.horde > .use.use { bottom: calc(var(--bottom) + 114px); } }
+.side.horde > .use[hidden] { display: none; }
+.horde .use b { font-size: 21px; font-weight: 900; }
+.horde .use small { color: inherit; font-size: 12px; font-weight: 800; }
+.side.horde > .use.use.no { background: #55515f; color: #d8d5e0; box-shadow: 0 5px 0 #0f0e14; }
+.horde .effects { flex: 1 1 100%; display: flex; gap: 6px; }
+.horde .effect { position: relative; display: flex; align-items: center; gap: 5px; padding: 5px 9px 9px; border-radius: 11px; background: var(--panel); color: var(--hue); font-size: 14px; overflow: hidden; }
+.horde .effect[hidden] { display: none; }
+.horde .effect .glyph { width: 17px; height: 17px; }
+.horde .effect > i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--hue); }
+.horde .frost { position: absolute; inset: 0; background: rgba(90, 170, 255, .16); box-shadow: inset 0 0 90px 30px rgba(190, 240, 255, .75); }
+.horde .frost[hidden] { display: none; }
+.horde .flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(transparent 30%, var(--hue, transparent)); }
+.horde .flash.on { animation: horde-flash .5s ease-out; }
+@keyframes horde-flash { from { opacity: .85; } to { opacity: 0; } }
+.side.horde .mark > span .glyph { background: var(--hue); }
+.side.horde .mark.turret > span .glyph { background: #17131f; }
+
+/* « Prêt » at the end of a big wave: top right, under the menu corner, away from the ground where one taps */
+.rest-go { position: absolute; top: calc(var(--top) + 52px); right: 10px; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-weight: 800; pointer-events: auto; }
+/* the things of the games, as everywhere (items.css) */
+.horde .effect .item-badge { width: 22px; height: 22px; border-radius: 7px; } .horde .effect .item-badge .sign7, .horde .effect .item-badge .glyph { width: 14px; height: 14px; }
+.horde .stand small.thanks { display: flex; align-items: center; gap: 4px; color: var(--dim); } .horde .stand .thanks .item-badge { width: 22px; height: 22px; border-radius: 7px; } .horde .stand .thanks .item-badge .sign7, .horde .stand .thanks .item-badge .glyph { width: 14px; height: 14px; }

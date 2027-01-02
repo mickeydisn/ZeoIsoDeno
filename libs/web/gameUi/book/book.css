@@ -1,0 +1,4 @@
+/* The journal: its tabs stay at the top; what is not found is a small dim square. */
+[data-dialog=journal] > .win-body > .ui-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
+.book-sign { grid-row: 1 / span 4; align-self: center; color: var(--ink); font-size: calc(24 * var(--u)); }
+.ui .journal-rest > .journal-unknown { display: flex; align-items: center; justify-content: center; width: calc(26 * var(--u)); color: var(--off); }

@@ -1,0 +1,338 @@
+/* The arenas: over the games on the first page, their screens in the menus, and what lies over one while it is built. */
+
+/* the first page: three steps, the decks, « Mes belles arènes », the games played in the arenas */
+.home-step { display: flex; flex-direction: column; gap: 8px; }
+.home-step h2 { display: flex; align-items: center; gap: 8px; margin: 0; text-transform: none; letter-spacing: 0; font-size: 16px; color: #fff; }
+.home-step h2 i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #3a2a00; font-style: normal; font-size: 15px; font-weight: 900; }
+.home-step .games { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.home-step .games .game { grid-column: span 2; aspect-ratio: auto; min-height: 112px; padding: 46px 6px 8px; gap: 4px; border-radius: 20px; }
+.home-step .games .game:nth-child(n+4) { grid-column: span 3; }
+.home-step .games .game b { font-size: 14px; }
+.home-step .games .game .sign { top: 8px; left: 8px; padding: 6px; border-radius: 11px; background: var(--face); color: #1d1a26; }
+.home-step .share { justify-content: center; margin-top: 2px; }
+.games .share .glyph { color: var(--gold); }
+.home-step .plays .game:nth-child(n) { grid-column: span 2; }
+.home-step .plays .game.arena { grid-column: 1 / -1; min-height: 132px; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 3px var(--gold); }
+.home-step .plays .game.arena b { font-size: 24px; }
+.won-in { display: flex; justify-content: center; gap: 10px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.won-in > span { display: flex; align-items: center; gap: 4px; }
+.won-in > .none { opacity: .45; }
+.won-in .glyph { width: 15px; height: 15px; color: var(--gold); }
+.game.mine { aspect-ratio: auto; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 76px; padding: 10px 14px 10px 10px; border-radius: 22px; text-align: left; background: linear-gradient(100deg, var(--arena), rgba(74, 52, 20, .85) 90%), url("../img/arena.png") 72% 62% / cover; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
+.game.mine .sign { position: static; flex: none; padding: 10px; border-radius: 14px; background: rgba(0, 0, 0, .3); }
+.game.mine > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.game.mine .won-in { flex-direction: column; gap: 4px; }
+.game.mine > .glyph { transform: scaleX(-1); }
+/* the trophies: a square before « Mes belles arènes », on its line */
+.mine-line { display: flex; gap: 8px; }
+.mine-line > .game.mine { flex: 1; min-width: 0; }
+.to-prizes { flex: none; width: 64px; border-radius: 22px; color: var(--gold); }
+.to-prizes .glyph { width: 30px; height: 30px; }
+/* under all the games: the bonus */
+.bonus { justify-content: flex-start; gap: 12px; min-height: 60px; padding: 8px 14px 8px 10px; border-radius: 20px; text-align: left; background: linear-gradient(100deg, #2f6f86, #23303d 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .18); }
+.bonus.metro > .glyph { transform: scaleX(-1); }
+.bonus .sign { color: var(--face, inherit); display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px; background: rgba(0, 0, 0, .3); }
+.bonus > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bonus b { font-size: 16px; line-height: 1.2; }
+.bonus small { color: #d8ecf5; }
+.bonus em { flex: none; padding: 3px 9px; border-radius: 10px; background: var(--gold); color: #3a2a00; font-size: 12px; font-style: normal; font-weight: 800; }
+
+.app[data-game="city"] { background: radial-gradient(120% 60% at 50% 0, #6a2432, var(--ground) 70%); }
+
+.surprise { justify-content: flex-start; gap: 13px; min-height: 78px; padding: 10px 18px 10px 12px; border-radius: 24px; text-align: left; background: linear-gradient(100deg, var(--arena), #4a3414 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
+.surprise .sign { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 17px; background: rgba(0, 0, 0, .3); }
+.surprise .sign .glyph { width: 30px; height: 30px; }
+.surprise > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.surprise b { font-size: 18px; line-height: 1.2; }
+.surprise small { color: #fff1d0; }
+.to-build { min-height: 58px; }
+.app[data-game="mine"] { background: radial-gradient(120% 60% at 50% 0, #8a5a12, var(--ground) 70%); }
+.card .view em { padding: 0 8px; }
+.cover-wide { height: 190px; border-radius: 20px; overflow: hidden; background: var(--well); }
+.cover-wide img { width: 100%; height: 100%; object-fit: cover; }
+.cover-wide .views { height: 100%; }
+.about { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.about > span { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
+.about .pic { width: 44px; height: 30px; }
+.sheet > .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.own-acts button { min-width: 0; min-height: 54px; padding: 0 6px; font-size: 15px; }
+.surprise.new > .glyph, .surprise.stock-to > .glyph, .surprise.docs-to > .glyph, .to-win > .glyph:last-child { transform: scaleX(-1); }
+.name-field { width: 100%; min-height: 58px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: var(--ink); font: inherit; font-size: 18px; text-align: center; user-select: text; -webkit-user-select: text; }
+
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.levels button { flex-direction: column; gap: 4px; min-width: 0; min-height: 112px; padding: 8px 4px; border-radius: 22px; font-size: 16px; font-weight: 800; }
+.levels.four { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.levels.single { grid-template-columns: 1fr; }
+.levels.single button { flex-direction: row; gap: 14px; min-height: 76px; font-size: 19px; }
+.levels.single small { text-align: left; }
+.levels .shut { background: var(--well); color: #8c87a0; }
+.levels .shut > .glyph { width: 30px; height: 42px; }
+.to-win { justify-content: flex-start; gap: 10px; min-height: 52px; padding: 0 14px; background: rgba(0, 0, 0, .3); font-size: 15px; text-align: left; }
+.to-win > .glyph { flex: none; width: 24px; height: 24px; color: var(--sign); }
+.to-win > span:not(.stars) { flex: 1; min-width: 0; }
+.levels .pic { width: 60px; height: 42px; }
+.levels small { display: block; color: inherit; opacity: .85; text-align: center; }
+
+/* the decks one takes: their places at the top, one game at a time under them */
+.missing { padding: 10px 14px; border-radius: 16px; background: rgba(255, 201, 74, .14); color: var(--gold); text-align: center; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; height: 84px; padding: 0; border-radius: 20px; background: rgba(0, 0, 0, .28); border: 2px dashed rgba(255, 255, 255, .34); color: var(--dim); }
+.slot.extra { opacity: .55; }
+.slot b { font-size: 24px; line-height: 1; }
+.slot.full { border: 3px solid var(--sign); overflow: hidden; background: var(--card); animation: photo .3s backwards; }
+.slot img { width: 100%; height: 100%; object-fit: cover; }
+.slot i:not(.glyph) { position: absolute; left: 4px; bottom: 4px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; background: var(--sign); color: #1d1a26; }
+.slot .glyph { width: 17px; height: 17px; }
+.five { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.five button { flex-direction: column; gap: 3px; min-width: 0; min-height: 64px; padding: 4px 0; border-radius: 18px; background: rgba(0, 0, 0, .3); color: var(--sign); }
+.five button small { color: inherit; font-size: 11px; }
+.five button.on { background: var(--sign); color: #1d1a26; }
+.five button.has::after { content: ""; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: #7dff9a; box-shadow: 0 0 0 2px #1d1a26; }
+.brings { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--sign); font-size: 15px; }
+.card.deck { padding-bottom: 12px; }
+.card.deck img { height: 104px; aspect-ratio: auto; }
+.card.deck b { min-height: 0; margin-top: 2px; }
+.card.deck.picked { background: #57502f; box-shadow: 0 0 0 4px var(--gold), 0 4px 0 4px #7a5a12; }
+.card.shut .view .bolt .glyph { width: 30px; height: 30px; }
+.tick { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #2b2410; }
+.tick { font-size: 15px; font-weight: 900; white-space: nowrap; }
+.sticky { position: sticky; bottom: -18px; z-index: 2; padding: 22px 0 14px; background: linear-gradient(transparent, var(--ground) 40%); }
+.sticky .go { width: 100%; min-height: 74px; border-radius: 22px; }
+.sticky .go:disabled { opacity: 1; filter: grayscale(.7) brightness(.6); }
+
+/* all the decks, game by game */
+.of-game { margin: 6px 0 -4px; display: flex; align-items: center; gap: 8px; color: var(--sign); font-size: 16px; }
+.of-game .glyph { width: 22px; height: 22px; }
+.of-game small { margin-left: auto; color: inherit; font-size: 14px; font-weight: 800; }
+.stock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* (seven of a game: the last, the greatest, takes the room of two) */
+.stock .card:nth-child(7):last-child { grid-column: span 2; }
+.stock .card { min-width: 0; padding: 4px 4px 9px; border-radius: 18px; gap: 4px; }
+.stock .card img { height: 74px; aspect-ratio: auto; border-radius: 14px; }
+.stock .card b { font-size: 11.5px; line-height: 1.12; min-height: 2.3em; overflow-wrap: anywhere; }
+.stock .stars { gap: 2px; margin-top: auto; }
+.stock .stars i { width: 16px; height: 16px; }
+.stock .card.shut img { filter: grayscale(1) brightness(.4); }
+.stock .card.bronze { box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--bronze); }
+.stock .card.silver { box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--silver); }
+.stock .card.gold { background: linear-gradient(#5b4c1c, var(--card) 70%); box-shadow: 0 4px 0 #7a5a12, inset 0 0 0 2px var(--gold); }
+.ways.sight { position: sticky; top: 0; z-index: 2; padding: 0; }
+.sight .chip { background: #3d3527; }
+
+/* the deck of a place */
+.deck-tier { font-weight: 800; }
+.deck-tier.bronze { color: var(--bronze); } .deck-tier.silver { color: var(--silver); } .deck-tier.gold { color: var(--gold); }
+.deck-line { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(0, 0, 0, .3); color: #fff; }
+.deck-line .glyph { flex: none; width: 24px; height: 24px; color: var(--sign); }
+.deck-line span { display: flex; flex-direction: column; }
+.deck-line.shut { color: var(--dim); }
+.prize.deck { grid-column: 1 / -1; }
+
+/* an arena being built: how large and what is in it at the top, the three ways under the thumbs */
+.build-ui { position: absolute; inset: 0; --own: var(--arena); }
+.build-ui::before, .build-ui::after { content: ""; position: absolute; left: 0; right: 0; height: 250px; pointer-events: none; }
+.build-ui::before { top: 0; background: linear-gradient(rgba(20, 18, 28, .92) 45%, transparent); }
+.build-ui::after { bottom: 0; height: 330px; background: linear-gradient(transparent, rgba(20, 18, 28, .95) 40%); }
+.build-ui header { position: absolute; z-index: 1; top: var(--top); left: var(--left); right: var(--right); display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.build-ui header > * { width: min(560px, 100%); }
+.build-ui .line-one { display: flex; align-items: center; gap: 8px; }
+.named { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.named h1 { max-width: 100%; overflow: hidden; font-size: 19px; text-overflow: ellipsis; white-space: nowrap; }
+.build-ui .sq { background: var(--raised); }
+.build-ui .eye { opacity: .6; }
+.build-ui .eye.on { opacity: 1; background: var(--gold); color: #1d1d1f; }
+.build-ui .size-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; min-height: 0; padding: 2px 0; background: none; border-radius: 8px; }
+.size-bar > span { display: flex; flex-direction: column; gap: 3px; }
+.size-bar .meter { height: 11px; border-radius: 6px; background: rgba(255, 255, 255, .17); }
+.size-bar small { font-size: 12px; font-weight: 800; }
+.size-bar .on small { color: var(--gold); }
+.meets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.meets > div { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: center; column-gap: 6px; row-gap: 2px; min-width: 0; min-height: 68px; padding: 7px 2px 5px; border-radius: 16px; background: rgba(38, 36, 48, .95); box-shadow: inset 0 0 0 2px var(--sign); text-align: center; }
+.meets > .none { opacity: .5; }
+.meets .glyph { width: 21px; height: 21px; color: var(--sign); }
+.meets b { font-size: 22px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.meets span { flex: 0 0 100%; display: flex; flex-direction: column; font-size: 12px; line-height: 1.2; font-weight: 700; }
+.meets small { font-size: 11px; color: var(--sign); }
+.build-ui footer { position: absolute; z-index: 1; left: var(--left); right: var(--right); bottom: var(--bottom); display: flex; flex-direction: column; align-items: center; gap: 11px; }
+.build-ui footer > * { width: min(560px, 100%); }
+.deeds { display: flex; align-items: center; gap: 8px; }
+.deeds > .main { flex: none; border-radius: 19px; }
+.build-ui .says { flex: 1; min-width: 0; min-height: 58px; padding: 0 6px; background: none; color: #ffd98a; font-size: 14px; line-height: 1.25; font-weight: 700; text-align: center; }
+.build-ui .says.all-ok { color: #7dff9a; }
+.zone { min-height: 168px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.zone.busy { opacity: .55; pointer-events: none; }
+.lead { color: #fff; font-size: 13px; text-align: center; }
+.turn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.all { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; pointer-events: auto; touch-action: pan-x; scrollbar-width: none; }
+.all .piece-card { flex: 0 0 112px; }
+.piece-card { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 136px; padding: 7px 4px 8px; border-radius: 20px; background: var(--card); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px var(--sign, rgba(255, 255, 255, .2)); text-align: center; }
+.piece-card.gold { background: linear-gradient(#5b4c1c, var(--card) 70%); box-shadow: 0 4px 0 #7a5a12, inset 0 0 0 3px var(--gold); }
+.piece-card .shot { height: 66px; }
+.piece-card .shot canvas { max-height: 66px; }
+.piece-card strong { display: grid; place-items: center; min-height: 29px; font-size: 12.5px; line-height: 1.12; }
+.piece-card small { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 7px; font-size: 11.5px; line-height: 1.2; font-weight: 800; }
+.piece-card small i { font-style: normal; white-space: nowrap; }
+.shot { display: grid; place-items: center; width: 100%; }
+.shot canvas { max-width: 100%; width: auto; height: auto; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); }
+/* a street, seen as the ground is */
+.road { position: relative; width: 74px; height: 38px; background: #a58d66; clip-path: polygon(22% 0, 100% 78%, 78% 100%, 0 22%); }
+.road.plaza { background: #c4ab80; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ways-at { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+.ways-at .dice { flex-direction: row; gap: 8px; min-width: 0; padding: 0 10px; border-radius: 21px; background: linear-gradient(#e0a531, var(--arena)); box-shadow: 0 4px 0 #7a5212; font-size: 14px; line-height: 1.15; font-weight: 800; text-align: left; }
+.modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 5px; border-radius: 21px; background: rgba(0, 0, 0, .5); }
+.modes button { flex-direction: column; gap: 2px; min-width: 0; min-height: 54px; padding: 4px; background: none; color: var(--dim); font-size: 12.5px; }
+.modes .glyph { width: 21px; height: 21px; }
+.modes button.on { background: var(--own); color: #fff; }
+.marks-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mark-on { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9px; background: var(--sign); color: #1d1a26; box-shadow: 0 2px 5px rgba(0, 0, 0, .55), 0 0 0 1.5px rgba(29, 26, 38, .8); will-change: transform; }
+.many .mark-on { width: 19px; height: 19px; border-radius: 7px; }
+.many .mark-on .glyph { width: 12px; height: 12px; }
+.mark-on .glyph { width: 15px; height: 15px; }
+.build-ui .veil { pointer-events: auto; z-index: 3; }
+@media (max-height: 700px) { .front { min-height: 196px; } .piece-card { min-height: 104px; } .piece-card .shot { height: 40px; } .piece-card .shot canvas { max-height: 40px; } .zone { min-height: 126px; } }
+@media (max-height: 480px) {
+  .piece-card .shot, .lead { display: none; }
+  .piece-card { min-height: 60px; }
+  .zone { min-height: 60px; }
+}
+
+/* the worlds of a place */
+.worlds { display: flex; flex-direction: column; gap: 10px; }
+.worlds h2 { margin: 0; text-align: center; }
+.world-at { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.world-at > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.world-at b { font-size: 20px; }
+.world-at small.won, .world-at small.lost { font-weight: 800; }
+.world-at small.won { color: #6fce72; }
+.world-at small.lost { color: #ff7a6b; }
+.world-at .after > .glyph { transform: scaleX(-1); }
+.world-at button:disabled { opacity: .3; }
+.world-title { background: none; border: 0; padding: 0; min-height: 0; color: inherit; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.world-title small { font-weight: 600; opacity: .7; }
+/* one line that scrolls sideways; the chosen world is centred (the padding lets the first and the last be centred too) */
+.world-grid { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - 28px); overscroll-behavior-x: contain; }
+.world-grid::-webkit-scrollbar { display: none; }
+.world-grid button { flex: 0 0 56px; scroll-snap-align: center; min-width: 0; min-height: 56px; padding: 0; font-size: 17px; }
+.world-grid button.won { background: #2f8f46; }
+.world-grid button.lost { background: #b23a30; }
+.world-grid button.locked { opacity: .4; }
+.world-grid button.locked .glyph { width: 20px; height: 20px; margin: 0 auto; }
+.world-grid button.on { box-shadow: inset 0 0 0 3px #fff; }
+.runs { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.won-at { display: inline-flex; gap: 4px; }
+.won-at i { width: 34px; opacity: .25; filter: grayscale(1); }
+.won-at i.has { opacity: 1; filter: none; }
+.won-at .pic, .won-at .glyph { width: 100%; height: auto; }
+
+/* an arena as a square cell, as a place: one picture per deck, its name, its difficulties, the trophy of the games won */
+.card.arena-cell { aspect-ratio: auto; padding: 8px 8px 10px; }
+.arena-cell .view { display: grid; place-items: center; flex: 1; min-height: 0; border-radius: 17px; background: rgba(0, 0, 0, .28); }
+.decks-of { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; width: 100%; padding: 4px; }
+.deck-of { position: relative; width: 42%; max-width: 56px; aspect-ratio: 1; }
+.decks-of img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; }
+.deck-of > i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 8px; background: var(--sign); color: #1d1420; box-shadow: 0 0 0 2px #14131a; }
+.deck-of > i > .glyph { position: static; width: 15px; height: 15px; }
+.arena-cell b { min-height: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the trophies of an arena, and the choice of the game on its sheet */
+.trophies-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; font-variant-numeric: tabular-nums; }
+.trophies-in > span { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--face); }
+.trophies-in .glyph { width: 16px; height: 16px; } .trophies-in small { font-size: 11px; font-weight: 800; color: #fff; }
+.trophies-in > .none { opacity: .35; }
+.trophies-in > span { padding: 3px 0; }
+/* what an arena imports from « La Grande Carte » and exports to it */
+.flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.flows > span { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px 6px; min-width: 0; min-height: 40px; padding: 5px 3px; border-radius: 12px; font-size: 12px; }
+.flows .out { background: #1f5a37; box-shadow: inset 0 0 0 2px #35d873; }
+.flows .in { background: #7a3f10; box-shadow: inset 0 0 0 2px #ff9a3c; }
+.flows i { display: flex; align-items: center; gap: 1px; color: #fff; font-style: normal; }
+.flows i b, .arena-cell .flows i b { color: #fff; font-size: 12px; font-weight: 800; }
+.card.shut .flows img { filter: none; }
+.flows .pic { display: grid; place-items: center; width: 24px; height: 24px; font-size: 17px; } .flows .pic img { width: 100%; height: 100%; object-fit: contain; }
+.brings-in > .flows { gap: 10px; } .brings-in > .flows > span { gap: 8px 12px; padding: 10px 6px; }
+.brings-in > .flows i { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; }
+.brings-in > .flows i b { font-size: 14px; } .brings-in > .flows .pic { width: 34px; height: 34px; font-size: 24px; } .flows i small { grid-column: 1 / -1; font-size: 11px; text-align: center; }
+.play-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.play-in :is(button, .only) { display: grid; grid-template: auto auto / auto 1fr auto; align-items: center; justify-items: start; column-gap: 7px; row-gap: 3px; min-width: 0; min-height: 64px; padding: 6px 8px; border-radius: 16px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 2px var(--face); text-align: left; }
+.play-in .sign { grid-row: 1 / -1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--face); color: #1d1a26; }
+.play-in b { grid-column: 2 / -1; font-size: 13px; line-height: 1.1; }
+.play-in .sites { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; }
+.play-in .sites .glyph { width: 13px; height: 13px; color: var(--gold); } .play-in .sites.none { opacity: .45; }
+.play-in small { justify-self: end; font-size: 11px; }
+.play-in button.shut { opacity: .5; }
+.play-in .only { grid-column: 1 / -1; background: color-mix(in srgb, var(--face) 24%, #14131a); }
+.play-in button.on { background: color-mix(in srgb, var(--face) 38%, #14131a); box-shadow: inset 0 0 0 3px var(--face), 0 0 0 2px #fff; }
+.views-of, .levels-of { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.views-of button, .levels-of button { flex-direction: column; gap: 3px; min-width: 0; min-height: 56px; padding: 6px 4px; border-radius: 16px; background: rgba(0, 0, 0, .3); font-size: 13px; font-weight: 800; }
+.views-of button > span, .levels-of button > span { display: flex; flex-direction: column; } .views-of small { font-size: 11px; font-weight: 400; }
+.views-of button.on, .levels-of button.on { box-shadow: inset 0 0 0 3px var(--gold); }
+.levels-of .pic { width: 44px; height: 30px; } .levels-of button:disabled { opacity: .35; }
+/* what the decks bring, and a deck seen thing by thing */
+.brings-in { display: flex; flex-direction: column; gap: 8px; }
+.brings-in h2 { margin: 0; font-size: 14px; }
+.things { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.things li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.2; font-weight: 800; }
+.things .more { justify-content: center; color: var(--gold); }
+.deck-things { display: flex; flex-direction: column; gap: 12px; }
+.deck-things section { display: flex; flex-direction: column; gap: 6px; }
+.deck-things h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 14px; }
+.deck-things h3 small { display: flex; align-items: center; gap: 4px; } .deck-things h3 .glyph { width: 14px; height: 14px; }
+.item-card .opens { display: flex; align-items: center; gap: 5px; color: var(--face); } .item-card .opens .glyph { width: 13px; height: 13px; }
+.see-docs { min-height: 52px; gap: 10px; }
+.arena-cell .decks-of { max-width: 116px; padding: 8px 4px; } .arena-cell .deck-of { width: 46px; max-width: none; }
+.arena-cell.shut .decks-of img { filter: grayscale(1) brightness(.5); }
+
+/* the surprise, composed: four slots in a row, the games under them, the decks of the game shown */
+.slot-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 84px; height: 84px; padding: 4px 3px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 3px var(--sign); color: #fff; font-size: 10.5px; line-height: 1.1; font-weight: 800; }
+.slot-in img { flex: none; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+.slot-in span { max-height: 2.2em; overflow: hidden; overflow-wrap: anywhere; }
+.slot-in i:not(.glyph) { position: absolute; left: 3px; bottom: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 7px; background: var(--sign); color: #1d1a26; }
+.slot-in i .glyph { width: 13px; height: 13px; }
+.slot-in em { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; font-style: normal; }
+.slot-in em .glyph { width: 11px; height: 11px; }
+.five button { position: relative; }
+.five .count { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--gold); color: #2b2410; font-size: 12px; line-height: 1; }
+.five button.shut { opacity: .5; }
+.card.deck.in { opacity: .5; }
+
+/* « La Fonderie » where an arena is chosen: the best score of each */
+.best-note { display: block; color: var(--gold); font-weight: 800; }
+.factory { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--panel); }
+.factory > b { min-width: 54px; color: var(--gold); font-size: 20px; }
+.factory span, .factory small { display: block; }
+.factory small { opacity: 0.8; }
+
+/* a phone on its side: the choices of an arena are read whole, the button that plays stays in its place under them */
+@media (orientation: landscape) and (max-height: 480px) { .sheet:has(.play-in, .deck-things) > .go { position: static; } }
+
+/* the door of the first page to « Jeux d'arène »: the four worlds side by side */
+.door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: 230px; padding: 0; overflow: hidden; border-radius: 24px; text-align: left; background: #23202e; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 3px var(--gold); }
+.door:active { transform: translateY(4px); }
+.door-views { position: absolute; inset: 0; display: flex; gap: 3px; margin: 0 -14px; }
+.door-views > i { position: relative; flex: 1; transform: skewX(-8deg); background: var(--view) var(--at, 50% 40%) / auto 130% no-repeat; }
+.door-views > i.foyers { --view: url("../img/foyers.png"); }
+.door-views > i.foundry { --view: url("../img/factory.png"); }
+.door-views > i.rempart { --view: url("../img/rempart.png"); }
+.door-views > i.bigmap { --view: url("../img/bigmap.png"); }
+.door-views > i > span { position: absolute; top: 10px; left: 50%; translate: -50% 0; transform: skewX(8deg); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--face); color: #1d1a26; }
+.door-says { position: relative; display: flex; align-items: center; gap: 10px; padding: 34px 14px 14px; background: linear-gradient(transparent, rgba(18, 16, 26, .94) 45%); }
+.door-says > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.door-says b { font-size: 23px; line-height: 1.15; }
+.door-says small { color: #f1eefa; font-size: 12.5px; line-height: 1.3; }
+.door-says em { flex: none; display: flex; align-items: center; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--gold); color: #3a2a00; font-style: normal; font-weight: 900; font-size: 14px; }
+.door-says em .glyph { width: 16px; height: 16px; transform: scaleX(-1); }
+
+/* « Jeux d'arène »: one wide card for each persistent world, then the other games */
+.home-step .lead { margin: -2px 0 2px; font-size: 12.5px; color: #d9d5ea; }
+.realms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.game.realm { align-items: center; padding: 50px 8px 10px; background: linear-gradient(transparent 18%, var(--own) 62%), var(--place) var(--at) / 190% no-repeat, var(--under); }
+.game.realm .sign { background: var(--face); color: #1d1a26; }
+.realm-says { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.realm-says small { font-size: 11.5px; line-height: 1.25; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.realm-foot { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 5px; }
+.realm-foot em { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 10px; background: rgba(0, 0, 0, .55); font-size: 11.5px; font-style: normal; font-weight: 800; }
+.realm-foot em.ready-deck { background: var(--gold); color: #3a2a00; }
+.realm-foot em.soon { background: #f1eefa; color: #23202e; text-transform: uppercase; letter-spacing: .04em; }
+.realm-foot em .glyph { width: 13px; height: 13px; }
+.realm-foot .sites { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 800; }
+.realm-foot .sites .glyph { width: 14px; height: 14px; color: var(--gold); }
+@media (orientation: landscape) and (max-height: 480px), (min-width: 900px) { .realms { grid-template-columns: repeat(4, minmax(0, 1fr)); } .game.realm { aspect-ratio: auto; min-height: 148px; padding-top: 48px; } }

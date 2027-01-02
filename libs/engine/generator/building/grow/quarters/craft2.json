@@ -1,0 +1,46 @@
+{
+  "about": "The craft yard of age 2: its nine trades as houses two tiles wide, named as the units of the rules, a little apart and out of line. The middle of its court is a garden of game/courts.ts.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "2": { "court": "workyard", "name": "Cour des artisans", "text": "Age 2: the workshops of the nine trades about a well, houses two tiles wide with a trade at each end, paved squares and winding paths.", "does": "carpenter" }
+  },
+  "manners": { "trees": 0.62, "winding": true, "everyDoor": true, "apart": 1.2, "open": 2.5 },
+  "kinds": {
+    "carpenter": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "timber2", "gives": "work", "work": "carpenter", "habit": "L" },
+    "ropewalk": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "timber2", "gives": "work", "work": "ropewalk", "habit": "I" },
+    "stonecutter": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "stone2", "gives": "work", "work": "stonecutter", "habit": "U" },
+    "engraver": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "stone2", "gives": "work", "work": "engraver" },
+    "loom": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "timber2", "gives": "work", "work": "loom" },
+    "kiln": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "fire2", "gives": "work", "work": "kiln", "habit": "L" },
+    "grinder": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "stone2", "gives": "work", "work": "grinder" },
+    "tarpit": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "fire2", "gives": "work", "work": "tarpit" },
+    "smelter": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "fire2", "gives": "work", "work": "smelter_iron" },
+    "patio2": { "age": 2, "w": 3, "d": 3, "tall": 1, "gives": "seats" },
+    "worker": { "age": 2, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "hues": { "work": "#b5623c", "seats": "#6fae5a", "thing": "#8a6a50" },
+  "borrow": {
+    "carpenter": { "kit": "atelier2_carpenter" },
+    "ropewalk": { "kit": "atelier2_ropewalk" },
+    "stonecutter": { "kit": "atelier2_stonecutter" },
+    "engraver": { "kit": "atelier2_engraver" },
+    "loom": { "kit": "atelier2_loom" },
+    "kiln": { "kit": "atelier2_kiln" },
+    "grinder": { "kit": "atelier2_grinder" },
+    "tarpit": { "kit": "atelier2_tarpit" },
+    "smelter": { "kit": "atelier2_smelter" },
+    "ground1": { "kit": "home2_ground" },
+    "ground2": { "kit": "home2_ground" },
+    "plants1": { "kit": "home2_plants" },
+    "plants2": { "kit": "home2_plants" },
+    "core2": { "kit": "craft2_base", "at": [3], "flat": true },
+    "sign": { "kit": "craft2_base", "at": [0], "flat": true },
+    "patio2": { "kit": "research2_garden", "at": [6, 7, 8, 11, 12, 13, 16, 17, 18] },
+    "workyard": { "kit": "research2_garden", "more": "research2_garden_b" }
+  },
+  "pass": {
+    "worker": true,
+    "workyard": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "house3",
+  "style": "lowpoly",
+  "description": "Half-timbered house, two storeys: jettied upper floor, shutters, flower boxes, dormers",
+  "palette": {},
+  "params": {
+    "kind": "mid"
+  }
+}

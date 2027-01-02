@@ -12,13 +12,12 @@
  * Units: tiles (x, y), levels (z). Each part draws from its own seed.
  */
 import { alignZ } from "../primitives.ts";
-import { pick, pickInt, sub, subRng } from "../params.ts";
+import { pick, pickInt, sub, subRng, str } from "../params.ts";
 import type { Archetype } from "../archetypes.ts";
 import type { Primitive, Vec3 } from "../types.ts";
 
 const DEG = Math.PI / 180;
 const GOLDEN = 137.5 * DEG;
-const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
 const SHADE = { faceJitter: 0.05, heightAO: 0.15 };
 
 /**

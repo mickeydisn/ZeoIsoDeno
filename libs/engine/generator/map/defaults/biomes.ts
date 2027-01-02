@@ -80,66 +80,6 @@ export const GAME_BIOMES_MATRIS: string[] = [
 
 */
 
-/*
-| Montagne             | -10°C - 15°C      | 10% - 50%    |
-| Montagne enneigée    | -20°C - 5°C      | 20% - 60%    |
-| Plage                | 15°C - 30°C       | 60% - 100%   |
-| Plage paradisiaque   | 25°C - 35°C      | 50% - 100%   |
-
-
-
--10 | Désert de cendres    | 35°C - 50°C      | 0% - 10%     |
--9 | Désert de glace      | -40°C - -20°C     | 0% - 10%     |
-| Toundra glaciaire    | -40°C - -20°C     | 10% - 30%    |
-| Toundra perpétuelle  | -30°C - -10°C    | 30% - 50%    |
-| Toundra désolée      | -30°C - -10°C    | 0% - 20%     |
-
-| Toundra              | -30°C - 5°C       | 0% - 30%     |
-| Désert froid         | -20°C - 5°C       | 0% - 20%     |
--7 | Désert gelé          | -20°C - -5°C     | 0% - 10%     |
-
--5 | Toundra alpine       | -20°C - 0°C       | 20% - 50%    |
--4 | Forêt de conifères   | -10°C - 20°C      | 40% - 80%    |
--8 | Taïga                | -10°C - 10°C      | 30% - 60%    |
-| Marais               | 0°C - 25°C        | 70% - 100%   |
--6 | Forêt tempérée       | 5°C - 25°C        | 50% - 90%    |
-
-
--2 | Steppe               | 10°C - 30°C       | 10% - 30%    |
--1 | Prairie              | 10°C - 25°C       | 20% - 60%    |
-1  | Plaine herbeuse      | 15°C - 30°C      | 20% - 60%    |
-2  | Forêt de feuillus    | 10°C - 25°C      | 40% - 80%    |
-
-4 | Marécage             | 10°C - 25°C      | 60% - 90%    |
-
-
-| Jungle               | 20°C - 35°C       | 70% - 100%   |
-
-| Oasis                | 20°C - 35°C       | 50% - 100%   |
-3 | Savane               | 20°C - 35°C       | 10% - 40%    |
-| Steppe aride         | 20°C - 40°C       | 0% - 10%     |
-7 | Steppe fertile       | 20°C - 30°C      | 30% - 50%    |
-8 | Jungle tropicale     | 20°C - 35°C      | 80% - 100%   |
-5 | Plateau              | 20°C - 35°C      | 10% - 40%    |
-| Oasis verdoyante     | 20°C - 30°C      | 70% - 100%   |
-
-| Forêt tropicale      | 25°C - 35°C      | 70% - 100%   |
-| Savane aride         | 25°C - 40°C      | 0% - 20%     |
-| Canyon               | 25°C - 40°C      | 10% - 30%    |
-| Désert               | 25°C - 40°C      | 0% - 20%     |
-6 | Forêt pluviale       | 25°C - 35°C       | 80% - 100%   |
-| Désert de sel        | 25°C - 50°C       | 0% - 5%      |
-
-
-| Désert aride         | 30°C - 50°C       | 0% - 10%     |
-| Volcan               | 30°C - 60°C       | 0% - 30%     |
-| Désert chaud         | 30°C - 45°C      | 0% - 10%     |
-10 | Volcanique           | 30°C - 60°C      | 0% - 20%     |
-9 | Désert de sable      | 35°C - 50°C      | 0% - 5%      |
-
-
-*/
-
 /* ==== LvlType
 
 

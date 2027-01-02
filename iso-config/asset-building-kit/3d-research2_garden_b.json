@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 2: garden, tiles from 24",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_garden_b_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "research2_garden_b" }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "La manufacture: sawdustmill",
+  "palette": {},
+  "params": {
+    "kind": "sawdustmill"
+  }
+}

@@ -5,14 +5,12 @@ import { canDerive, cellTurns, DERIVE_A_FIRST, DERIVE_B_FIRST, deriveFamily, der
 import {
   deriveOfRow,
   derivedRows,
-  emptySheetMods,
-  formatConfig,
-  parseConfig,
   setDeriveOfRow,
   setTileOfRow,
   sheetModsEmpty,
-  validateConfig,
 } from "../../sheet/model.ts";
+import { emptySheetMods } from "../../sheet/mods.ts";
+import { formatConfig, parseConfig, validateConfig } from "../../sheet/format.ts";
 import { defaultTileIso } from "../model.ts";
 
 const slope = (more: Partial<TileIsoForm> = {}): TileIsoForm => ({ ...presetById("roof")!.form, ...more });

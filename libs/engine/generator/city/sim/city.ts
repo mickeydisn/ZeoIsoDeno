@@ -1,6 +1,5 @@
 /**
- * Port of City (iso-game/map/generator/city/city.ts) and of the path drawing
- * actions of pathFactory.ts, on the simulator's map. Same steps, same order:
+ * The city grown on the simulator's map, in this order:
  *   1. `count` road steps: a crossing road if a node has the power for one,
  *      else a main road from an open end; then maybe a connecting road;
  *   2. `mainBuilding.count` buildings next to the road nodes.
@@ -11,8 +10,9 @@ import type {
   CityPathParamSection,
   CityPathParamSection_Building,
   CityPathParamSectionGrow,
-} from "../conf.ts";
-import type { CitySectionKey } from "../conf.ts";
+} from "../params.ts";
+import type { CitySectionKey } from "../fields.ts";
+import { buildingPicker } from "./districts.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
 import {
@@ -23,7 +23,7 @@ import {
   type TileAction,
 } from "./world.ts";
 
-// ---------- path drawing (pathFactory.ts) ----------
+// ---------- path drawing ----------
 
 type XY = { x: number; y: number };
 
@@ -140,6 +140,7 @@ export class SimCity {
   gridNodes: CityNode[] = [];
   buildingCount = 0;
   readonly steps: CityStep[] = [];
+  private readonly pickBuilding: (x: number, y: number) => string;
 
   constructor(
     readonly world: CityWorld,
@@ -149,6 +150,7 @@ export class SimCity {
   ) {
     this.centerNode = new CityNode(world, world.getTile(x, y), 0);
     this.centerNode.createdAt = 0;
+    this.pickBuilding = buildingPicker(param.mainBuilding.buildList, param.districts, x, y);
     this.gridNodes.push(this.centerNode);
     this.openNodes.push(this.centerNode);
   }
@@ -355,7 +357,7 @@ export class SimCity {
     startNode.addChild(newNode);
     newNode.addParent(startNode);
 
-    const type = param.buildList[this.buildingCount % param.buildList.length];
+    const type = this.pickBuilding(newNode.x, newNode.y);
     const id = this.buildingCount++;
     const covered = this.world.createBuilding(newNode.x, newNode.y, id, type);
 

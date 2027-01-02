@@ -15,7 +15,7 @@ import {
   type LvlZone,
   lvlZone,
   ruleRows,
-} from "@iso-engine/generator/map/items.ts";
+} from "@iso-engine/generator/map/plants/items.ts";
 import type { WorldConf } from "../types.ts";
 
 export interface GraphItem {

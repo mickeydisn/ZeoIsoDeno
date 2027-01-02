@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Tool Shed",
+  "description": "Simple: one small grey shed (ribbed panels, flat-top roof) in a rail-fenced yard, barrels and crates.",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_crates" } },
+    "F": { "kit3d": { "kit": "fence_panel" } },
+    "FP": { "kit": "yard-shed-a" },
+    "CL": { "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit3d": { "kit": "house_panel" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 12, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 4, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 16 }, { "name": "medium", "grow": 22 }, { "name": "large", "grow": 32 }],
+    "weights": { "T9": 30, "T13": 0, "T14": 0, "T15": 0, "T16": 0 }
+  },
+  "seed3d": 1
+}

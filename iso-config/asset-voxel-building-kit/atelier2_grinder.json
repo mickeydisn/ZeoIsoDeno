@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier2",
+  "style": "lowpoly",
+  "description": "Age 2 workshop house: grinder",
+  "palette": {},
+  "params": {
+    "kind": "grinder",
+    "album": true
+  }
+}

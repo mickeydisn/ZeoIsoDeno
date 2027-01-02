@@ -1,0 +1,165 @@
+/**
+ * The hamlets: what the land round the city lacks is dug far away, past all its streets. A mine on the nearest
+ * deposit, homes for its people joined to it by a path, a pile; then a train (lever/trains.ts) brings it home. All is
+ * loaded before leaving, for the way there takes minutes: one trip founds it, others bring what was missing.
+ */
+import { capacityOf } from "../../sites/levels.ts";
+import { bedsOf } from "../../research/effects.ts";
+import { placesOf } from "../../conf.ts";
+import { growMissing } from "../../growing/pay.ts";
+import type { BuildDef, Placed, Point, Stack } from "../../types.ts";
+import { HABITS } from "../know/habits.ts";
+import type { Knowledge } from "../know/knowledge.ts";
+import { allWays, gatesOf, type Way } from "../place/gates.ts";
+import type { Steps } from "./steps.ts";
+import { growCost } from "../../growing/lookup.ts";
+import { dist } from "../../common.ts";
+import { addStacks } from "./stacks.ts";
+
+/** What a court or a piece on the way may cost more than the pieces themselves. */
+const SPARE: Stack[] = [{ id: "wood", n: 20 }, { id: "stone", n: 20 }, { id: "plank", n: 20 }, { id: "cutstone", n: 10 }];
+
+export class Hamlets {
+  constructor(private k: Knowledge) {}
+
+  private near = (at: Point): Placed[] => this.k.p.s.placed.filter((q) => dist(q, at) < HABITS.act.hamletReach);
+  private beds = (at: Point): number => this.near(at).reduce((n, q) => n + (q.built ? bedsOf(this.k.p.s, this.k.p.rules, q) : 0), 0);
+  private room = (at: Point): number => this.near(at).reduce((n, q) => n + (this.k.p.def(q.build).role === "depot" ? capacityOf(this.k.p.def(q.build), q) : 0), 0);
+
+  /** The home that lodges `beds` people for the least, with what the city holds now. */
+  private home(beds: number): { way: Way; n: number; cost: Stack[] } | null {
+    const { p } = this.k;
+    const list = allWays(p.rules).flatMap((way) => {
+      const { grow, kind } = way, each = kind.gives?.beds ?? 0;
+      if (each < 2 || grow.grows!.family !== "home" || grow.age > p.s.age || kind.asks || kind.branch || gatesOf(p, way)?.length !== 0) return [];
+      const n = Math.ceil(beds / each), cost: Stack[] = [];
+      addStacks(cost, p.cost(grow)), addStacks(cost, growCost(grow.grows!, [{ kind: kind.id, n }]));
+      return p.lacks(cost) ? [] : [{ way, n, cost }];
+    });
+    const price = (x: { cost: Stack[] }) => x.cost.reduce((n, c) => n + c.n, 0);
+    return list.sort((a, b) => price(a) - price(b))[0] ?? null;
+  }
+
+  /** All that founding one takes, counted before it is wished for. */
+  price(def: BuildDef, item: string): Stack[] {
+    const { p } = this.k, kind = p.quarters.digger(def, item), cost: Stack[] = [];
+    addStacks(cost, p.cost(def));
+    if (!kind) return cost;
+    addStacks(cost, growCost(def.grows!, [{ kind: kind.id, n: HABITS.lever.hamletPosts }]));
+    addStacks(cost, this.home(this.hands(kind.gives!.work!.build))?.cost ?? []);
+    addStacks(cost, p.cost(p.def("woodpile")), HABITS.act.hamletPile / 180);
+    return cost;
+  }
+
+  /** Founds one on the nearest deposit of `item`. */
+  *found(def: BuildDef, item: string): Steps<boolean> {
+    const { p } = this.k, at = p.land.source(item, true);
+    return at ? yield* this.go(def, item, at) : false;
+  }
+
+  /** Those that stand and lack posts, beds or a pile. */
+  *tend(): Steps<boolean> {
+    const { p, memory } = this.k;
+    for (const q of p.s.placed) {
+      if (!q.grow || q.part || !p.quarters.digs(q) || !p.land.beyond(q) || memory.rests(`hamlet ${q.id}`, HABITS.every.hamletAgain)) continue;
+      const def = p.def(q.build), [item] = p.quarters.state(q).ores;
+      if (!item) continue;
+      const kind = p.quarters.digger(def, item)!, posts = p.parts(q.id).filter((x) => x.part!.kind === kind.id).reduce((n, x) => n + x.part!.n, 0);
+      // (a deposit that takes no more posts is no reason to go back)
+      const short = posts < HABITS.lever.hamletPosts && !!p.quarters.within(q, [kind.id]);
+      if (q.built && !short && this.beds(q) >= this.hands(kind.gives!.work!.build) && this.room(q) >= HABITS.act.hamletPile / 2 && this.joined(q)) continue;
+      return yield* this.go(def, item, q, q);
+    }
+    return false;
+  }
+
+  private hands = (build: string): number => HABITS.lever.hamletPosts * placesOf(this.k.p.def(build));
+  private joined = (q: Placed): boolean => this.near(q).every((h) => h === q || !h.grow?.grown.length || h.part || this.k.p.land.meets(h, q));
+
+  /** The way there and back, with a bag nobody else may spend. */
+  private *go(def: BuildDef, item: string, at: Point, mine?: Placed): Steps<boolean> {
+    const { p } = this.k;
+    p.travels = true;
+    try {
+      return yield* this.trip(def, item, at, mine);
+    } finally {
+      p.travels = false;
+    }
+  }
+
+  private *trip(def: BuildDef, item: string, at: Point, mine?: Placed): Steps<boolean> {
+    const { k } = this, { p } = k, kind = p.quarters.digger(def, item);
+    if (!kind) return false;
+    const posts = HABITS.lever.hamletPosts - (mine ? p.quarters.count(mine, kind.id) : 0), beds = this.hands(kind.gives!.work!.build) - this.beds(at);
+    const piles = Math.max(0, Math.ceil((HABITS.act.hamletPile - this.room(at)) / 180)), home = beds > 0 ? this.home(beds) : null;
+    const load: Stack[] = [];
+    if (!mine) addStacks(load, p.cost(def));
+    else addStacks(load, growMissing(p.rules, mine, mine.input));
+    if (posts > 0) addStacks(load, growCost(def.grows!, [{ kind: kind.id, n: posts }]));
+    if (home) addStacks(load, home.cost);
+    if (piles) addStacks(load, p.cost(p.def("woodpile")), piles);
+    const must = load.map((c) => ({ ...c }));
+    if (mine) k.memory.mark(`hamlet ${mine.id}`);
+    if (p.lacks(must)) return p.note?.(`hamlet ${item}: waits for ${must.filter((c) => p.have(c.id) < c.n).map((c) => `${c.n} ${c.id}`).join(", ")}`), false;
+    addStacks(load, SPARE.filter((c) => p.have(c.id) > 4 * c.n));
+    yield* p.empty(load);
+    // never so far for half a hamlet
+    const short = yield* p.load(load, must);
+    if (short.length) return p.note?.(`hamlet ${item}: stays, no ${short.map((c) => c.id).join(", ")} left`), k.stale(), false;
+    const from = p.s.time;
+    yield* p.as("trip", () => p.walkTo(at, 10));
+    let q = mine;
+    if (!q) {
+      if (!(yield* p.raise(def.id, undefined, true, item))) return p.note?.(`hamlet ${item}: no place at ${at.x},${at.y}`), yield* this.back(), false;
+      q = p.s.placed.filter((x) => x.build === def.id && !x.part).at(-1)!;
+      k.memory.mark(`hamlet ${q.id}`);
+    }
+    yield* this.grow(q, kind.id, HABITS.lever.hamletPosts);
+    if (home) {
+      const { grow, kind: { id } } = home.way, had = p.all(grow.id).filter((x) => dist(x, q) < HABITS.act.hamletReach)[0];
+      if (!had) yield* p.raise(grow.id, { x: q.x, y: q.y }, true);
+      const h = p.all(grow.id).filter((x) => dist(x, q) < HABITS.act.hamletReach)[0];
+      if (h) yield* this.grow(h, id, p.quarters.count(h, id) + home.n);
+    }
+    for (const h of this.near(q)) {
+      if (h.id === q.id || h.part || !h.grow?.grown.length || p.land.meets(h, p.at(q.id)!)) continue;
+      const way = p.land.between(h, p.at(q.id)!);
+      if (way?.length) p.send({ type: "path", tiles: way, on: true });
+      if (!p.land.meets(p.at(h.id)!, p.at(q.id)!)) p.note?.(`hamlet ${item}: no path from ${h.build} to the mine`);
+    }
+    for (let n = 0; n < piles; n++) if (!(yield* p.raise("woodpile", { x: q.x, y: q.y }, true))) break;
+    p.note?.(`hamlet ${item} at ${q.x},${q.y}: ${p.quarters.count(p.at(q.id)!, kind.id)} posts, ${this.beds(q)} beds, room ${this.room(q)}, ${((p.s.time - from) / 60).toFixed(1)} min`);
+    // home by the passes: the line can only be drawn over land somebody has seen
+    if (!mine) for (const [i, t] of (p.land.pass(at) ?? []).entries()) if (i % 6 === 5) yield* p.as("trip", () => p.walkTo(t, 6));
+    yield* this.back();
+    return true;
+  }
+
+  private *back(): Steps {
+    const { p } = this.k;
+    yield* p.as("trip", () => p.walkTo(p.land.camp, 8));
+    yield* p.empty([]);
+    this.k.stale();
+  }
+
+  /** Orders and feeds a quarter on the spot until it has `n` of `kind`, or the bag has no more for it. */
+  private *grow(q: Placed, kind: string, n: number): Steps {
+    const { p } = this.k, now = () => p.at(q.id)!;
+    for (let guard = 0; guard < 12; guard++) {
+      const end = p.s.time + HABITS.act.pieceSeconds, asks = () => growMissing(p.rules, now(), now().input);
+      while (p.s.time < end && now().grow!.order) {
+        yield* p.deliver(now(), asks());
+        yield* p.wait(1);
+        yield* p.until(() => !now().grow!.order || asks().some((m) => p.held(m.id) > 0), end - p.s.time);
+      }
+      if (now().grow!.order || p.quarters.count(now(), kind) >= n) return;
+      const act = p.quarters.within(now(), [kind]);
+      if (act?.do === "wait") {
+        yield* p.wait(5);
+        continue;
+      }
+      if (act?.do !== "pay" || act.sort !== "piece" || act.cost.some((c) => p.held(c.id) < c.n)) return p.note?.(`hamlet ${q.build}.${kind}: ${act ? `${act.do} ${act.do === "pay" ? `${act.what}, ${act.cost.map((c) => `${p.held(c.id)}/${c.n} ${c.id}`).join(" ")}` : ""}` : "no way"}`);
+      if (!(yield* act.run())) return;
+    }
+  }
+}

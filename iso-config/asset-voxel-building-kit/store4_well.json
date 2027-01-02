@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: well, stone and copper",
+  "palette": {},
+  "params": {
+    "kind": "well4"
+  }
+}

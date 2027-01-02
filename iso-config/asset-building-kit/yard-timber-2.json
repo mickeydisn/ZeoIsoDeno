@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by burrow, compound, cottage, hamlet, manor, terrace",
+  "pieces": {
+    "inner-corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "crops_cornStageC", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crops_leafsStageB", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crops_wheatStageB", "keyR": 2, "h": 0 }] },
+        { "weight": 3, "assets": [] }
+      ]
+    }
+  }
+}

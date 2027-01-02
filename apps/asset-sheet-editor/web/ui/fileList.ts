@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Left column: the source sheets of each folder of img/asset-gen, with what is modified. */
+import { folder } from "../../../../libs/web/ui/folderList.ts";
 import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { fixedName } from "@iso-engine/asset/fixedSheet.ts";
 import { modCounts, sheetModsEmpty } from "@iso-engine/asset/sheet/model.ts";
@@ -53,29 +54,14 @@ export class FileListView {
       const files = entry.files.filter((f) => this.matches(entry, f));
       if (!files.length) continue;
       const live = state.selected?.dir === entry.dir;
-      const details = h(
-        "details",
-        {
-          class: "folder disclose" + (live ? " is-current" : ""),
-          dataset: { folder: entry.dir },
-        },
-        h(
-          "summary",
-          null,
-          entry.dir,
-          this.ctx.isDirDirty(entry) &&
-            h("span", { class: "dirty-dot", title: "Not saved" }),
-          h("span", { class: "count" }, files.length),
-        ),
-        h(
-          "div",
-          { class: "folder-items" },
-          ...files.map((f) => this.itemNode(entry, f)),
-        ),
-      );
-      details.open = !!state.search.trim() ||
-        (this.toggled.get(entry.dir) ?? live);
-      nodes.push(details);
+      nodes.push(folder({
+        key: entry.dir,
+        class: "folder disclose" + (live ? " is-current" : ""),
+        title: [entry.dir, this.ctx.isDirDirty(entry) && h("span", { class: "dirty-dot", title: "Not saved" })],
+        count: files.length,
+        items: files.map((f) => this.itemNode(entry, f)),
+        open: !!state.search.trim() || (this.toggled.get(entry.dir) ?? live),
+      }));
     }
     this.root.replaceChildren(
       ...(nodes.length

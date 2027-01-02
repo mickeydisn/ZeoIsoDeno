@@ -236,8 +236,6 @@ export class IsometricProjector {
     const xx = Math.round(tile.x);
     const yy = Math.round(tile.y);
 
-    const diagConstant = xx - yy;
-
     const maxDx = (mapSize - 1) - xx;
     const minDx = -xx;
     const minDxGy = -yy;

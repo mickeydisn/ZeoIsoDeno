@@ -1,7 +1,7 @@
 /**
  * City generator config files: iso-config/generator-city/<name>.json.
  *
- * A file is a CityPathParam (below) plus `version` and an optional
+ * A file is a CityPathParam (params.ts) plus `version` and an optional
  * `description`. This module is pure and browser-safe: the City Config Editor
  * (apps/generator-city), its server and the game share it, so they read
  * and write the same format.
@@ -11,382 +11,23 @@
  *   formatCityConf(conf) -> stable JSON text: fixed key order, so saving an
  *                           unchanged config rewrites the same bytes.
  */
+import { isObject } from "../../core/json.ts";
 import { CITY_CONF_VERSION } from "../../config/paths.ts";
-
-// ---------- the city parameters (was iso-game/map/generator/city/pathConfig.ts) ----------
-
-export type CityPathParam = {
-  count: number;
-  mainRoad: CityPathParamSection_MainRoad;
-  crossingRoad: CityPathParamSection_Cross;
-  connectRoad: CityPathParamSection_Connect;
-  mainBuilding: CityPathParamSection_Building;
-};
-
-export type CityPathParamSection = {
-  length: number;
-  minDist: number;
-  color: [number, number, number];
-  color2: [number, number, number];
-
-  powerCost: number;
-  powerIter: number;
-};
-
-export type CityPathParamSectionGrow = CityPathParamSection & {
-  alphaStep: number;
-  crossDist: number;
-  extend: boolean;
-  fareKeep: number;
-  fareDepthLimit: number;
-};
-
-export type CityPathParamSection_MainRoad = CityPathParamSectionGrow;
-
-export type CityPathParamSection_Cross = CityPathParamSectionGrow & {
-  powerCondition: number;
-};
-export type CityPathParamSection_Building = CityPathParamSectionGrow & {
-  count: number;
-  powerCondition: number;
-  buildList: string[];
-};
-
-export type CityPathParamSection_Connect = CityPathParamSection;
-
-export const DEFAULT_CITY_PARAM: CityPathParam = {
-  count: 40,
-  mainRoad: {
-    length: 18,
-    crossDist: 20,
-    minDist: 15,
-    color: [64, 64, 64],
-    color2: [46, 46, 46],
-
-    alphaStep: 5,
-    extend: true,
-    fareKeep: 3,
-    fareDepthLimit: 2,
-
-    powerCost: 1,
-    powerIter: 10,
-  },
-  crossingRoad: {
-    length: 18,
-    crossDist: 20,
-    minDist: 14,
-    color: [64, 64, 64],
-    color2: [50, 50, 64],
-
-    alphaStep: 4,
-    extend: false,
-    fareKeep: 1,
-    fareDepthLimit: 3,
-
-    powerCondition: 3,
-    powerCost: -2,
-    powerIter: 5,
-  },
-  connectRoad: {
-    length: 20,
-    minDist: 12,
-
-    color: [64, 64, 64],
-    color2: [50, 64, 50],
-
-    powerCost: 1,
-    powerIter: 10,
-  },
-
-  mainBuilding: {
-    buildList: [
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      //# "WcBuildConf_HouseA",
-      //# "WcBuildConf_GraveA",
-      //# "WcBuildConf_LabPipeA",
-      "WcBuildConf_LabBorderA",
-      "WcBuildConf_RLabA",
-      // "WcBuildConf_ManorA",
-      // "WcBuildConf_ManorA",
-
-      //
-    ],
-
-    count: 60,
-    length: 8,
-    crossDist: 0,
-    minDist: 2,
-    color: [256, 256, 256],
-    color2: [64, 64, 64],
-
-    alphaStep: 4,
-    extend: false,
-    fareKeep: 4,
-    fareDepthLimit: 3,
-
-    powerCondition: 3,
-    powerCost: -1000,
-    powerIter: 0,
-  },
-};
-
-// ---------- the config file ----------
+import { type CityDistrict, type CityPathParam, DEFAULT_CITY_PARAM, DISTRICTS_MAX } from "./params.ts";
+import { CITY_COUNT_FIELD, CITY_SECTIONS, type CityField } from "./fields.ts";
 
 export type CityConf = CityPathParam & {
   version: number;
   description: string;
+  /** A ring of huts round a fire instead of roads and streets (the first age); the city's own steps are not run. */
+  camp?: CampConf;
 };
 
-export type CitySectionKey =
-  | "mainRoad"
-  | "crossingRoad"
-  | "connectRoad"
-  | "mainBuilding";
-export type CityFieldKind = "int" | "num" | "bool" | "color" | "list";
-
-export interface CityField {
-  key: string;
-  label: string;
-  kind: CityFieldKind;
-  min?: number;
-  max?: number;
-  step?: number;
-  hint: string;
-  /** Read by nothing in city.ts: kept for the file format only. */
-  unused?: boolean;
+/** The camp of the first age (no hut: a bare clearing): its huts, and their distance from the fire (tiles). */
+export interface CampConf {
+  huts: number;
+  radius: number;
 }
-
-export interface CitySection {
-  key: CitySectionKey;
-  label: string;
-  hint: string;
-  fields: CityField[];
-}
-
-// ---------- fields ----------
-
-const f = (
-  key: string,
-  label: string,
-  kind: CityFieldKind,
-  hint: string,
-  range: { min?: number; max?: number; step?: number } = {},
-  unused = false,
-): CityField => ({
-  key,
-  label,
-  kind,
-  hint,
-  ...range,
-  ...(unused ? { unused } : {}),
-});
-
-const LENGTH = f(
-  "length",
-  "Length",
-  "int",
-  "Distance in tiles from a node to the points tried around it.",
-  { min: 1, max: 200 },
-);
-const MIN_DIST = f(
-  "minDist",
-  "Min distance",
-  "num",
-  "A point closer than this to any node of the graph is dropped.",
-  { min: 0, max: 200 },
-);
-const CROSS_DIST = f(
-  "crossDist",
-  "Cross distance",
-  "num",
-  "Joins a node 40+ links away when it is this close (closes a loop). 0 = off.",
-  { min: 0, max: 200 },
-);
-const ALPHA_STEP = f(
-  "alphaStep",
-  "Directions",
-  "int",
-  "Points tried around a node, spread over 360°.",
-  { min: 1, max: 64 },
-);
-const EXTEND = f(
-  "extend",
-  "Extend",
-  "bool",
-  "On: prefer points far from the far graph (spread out). Off: stay close (fill in).",
-);
-const FARE_KEEP = f(
-  "fareKeep",
-  "Keep",
-  "int",
-  "Points kept after sorting by distance to the near graph.",
-  { min: 1, max: 64 },
-);
-const FARE_DEPTH = f(
-  "fareDepthLimit",
-  "Near depth",
-  "int",
-  "Links from the node that still count as the near graph.",
-  { min: 0, max: 40 },
-);
-const POWER_COST = f(
-  "powerCost",
-  "Power",
-  "num",
-  "Power added to the new node, then spread along the graph.",
-  { min: -10000, max: 10000 },
-);
-const POWER_ITER = f(
-  "powerIter",
-  "Power links",
-  "int",
-  "How many links the power spreads.",
-  { min: 0, max: 100 },
-);
-const COLOR = f(
-  "color",
-  "Colour",
-  "color",
-  "Road colour, 3×3 tiles along the path.",
-);
-const COLOR2 = f(
-  "color2",
-  "Centre colour",
-  "color",
-  "Centre line colour (1 tile), and the 5×5 end platform of a road.",
-);
-
-export const CITY_SECTIONS: readonly CitySection[] = [
-  {
-    key: "mainRoad",
-    label: "Main road",
-    hint:
-      "Grows the network from its open ends (nodes with fewer than 2 links).",
-    fields: [
-      LENGTH,
-      MIN_DIST,
-      CROSS_DIST,
-      ALPHA_STEP,
-      EXTEND,
-      FARE_KEEP,
-      FARE_DEPTH,
-      POWER_COST,
-      POWER_ITER,
-      COLOR,
-      COLOR2,
-    ],
-  },
-  {
-    key: "crossingRoad",
-    label: "Crossing road",
-    hint: "Branches off a node with enough power. Tried first at each step.",
-    fields: [
-      f(
-        "powerCondition",
-        "Min power",
-        "int",
-        "A node needs this much power to branch.",
-        { min: -10000, max: 10000 },
-      ),
-      LENGTH,
-      MIN_DIST,
-      CROSS_DIST,
-      ALPHA_STEP,
-      EXTEND,
-      FARE_KEEP,
-      FARE_DEPTH,
-      POWER_COST,
-      POWER_ITER,
-      COLOR,
-      COLOR2,
-    ],
-  },
-  {
-    key: "connectRoad",
-    label: "Connecting road",
-    hint:
-      "After each road, links its end to a graph node 5+ links away, when one is close enough.",
-    fields: [
-      f(
-        "length",
-        "Reach",
-        "int",
-        "Max distance in tiles to the node it links to.",
-        { min: 0, max: 200 },
-      ),
-      f("minDist", "Min distance", "num", "Not read by the generator.", {
-        min: 0,
-        max: 200,
-      }, true),
-      POWER_COST,
-      POWER_ITER,
-      COLOR,
-      COLOR2,
-    ],
-  },
-  {
-    key: "mainBuilding",
-    label: "Buildings",
-    hint:
-      "Placed after the roads, next to nodes with 1 to 3 links; a small path joins each one.",
-    fields: [
-      f("count", "Count", "int", "Buildings placed after the roads.", {
-        min: 0,
-        max: 500,
-      }),
-      f(
-        "buildList",
-        "Types",
-        "list",
-        "Used in turn. Ids of the game building configs (iso-config/generator-building, game: true).",
-      ),
-      LENGTH,
-      MIN_DIST,
-      CROSS_DIST,
-      ALPHA_STEP,
-      EXTEND,
-      FARE_KEEP,
-      FARE_DEPTH,
-      f("powerCondition", "Min power", "int", "Not read by the generator.", {
-        min: -10000,
-        max: 10000,
-      }, true),
-      f("powerCost", "Power", "num", "Not read for buildings.", {
-        min: -10000,
-        max: 10000,
-      }, true),
-      f("powerIter", "Power links", "int", "Not read for buildings.", {
-        min: 0,
-        max: 100,
-      }, true),
-      f(
-        "color",
-        "Path colour",
-        "color",
-        "Colour of the path to the building, 3×3 tiles.",
-      ),
-      f(
-        "color2",
-        "Path centre",
-        "color",
-        "Centre line of the path to the building.",
-      ),
-    ],
-  },
-];
-
-export const CITY_COUNT_FIELD: CityField = f(
-  "count",
-  "Road steps",
-  "int",
-  "Each step adds a crossing road or a main road, then maybe a connecting road.",
-  { min: 0, max: 500 },
-);
-
-// ---------- defaults ----------
 
 /** The game's DEFAULT_CITY_PARAM as a config (colours clamped to 0..255). */
 export function defaultCityConf(): CityConf {
@@ -399,14 +40,9 @@ export function defaultCityConf(): CityConf {
 
 /** The CityPathParam the game's City takes (drops version and description). */
 export function cityParamOf(conf: CityConf): CityPathParam {
-  const { version: _v, description: _d, ...param } = structuredClone(conf);
+  const { version: _v, description: _d, camp: _c, ...param } = structuredClone(conf);
   return param;
 }
-
-// ---------- check ----------
-
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 function checkField(
   field: CityField,
@@ -476,7 +112,7 @@ export function checkCityConf(
   raw: unknown,
 ): { conf: CityConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {});
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {});
   const def = DEFAULT_CITY_PARAM as unknown as Record<
     string,
     Record<string, unknown>
@@ -502,8 +138,8 @@ export function checkCityConf(
   const out: Record<string, unknown> = { version, description, count };
   for (const section of CITY_SECTIONS) {
     const rawSec = src[section.key];
-    if (!isObj(rawSec)) problems.push(`${section.key}: missing`);
-    const secIn = isObj(rawSec) ? rawSec : {};
+    if (!isObject(rawSec)) problems.push(`${section.key}: missing`);
+    const secIn = isObject(rawSec) ? rawSec : {};
     const sec: Record<string, unknown> = {};
     for (const field of section.fields) {
       sec[field.key] = checkField(
@@ -521,7 +157,26 @@ export function checkCityConf(
     }
     out[section.key] = sec;
   }
+  if (src.camp !== undefined) {
+    const c = isObject(src.camp) ? src.camp : {};
+    const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+    if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
+    else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");
+  }
+  if (src.districts !== undefined) {
+    const list = Array.isArray(src.districts) ? src.districts.slice(0, DISTRICTS_MAX) : [];
+    const districts = list.filter((d): d is CityDistrict =>
+      isObject(d) && typeof d.name === "string" && Array.isArray(d.buildList) && d.buildList.length > 0 &&
+      d.buildList.every((t) => typeof t === "string" && t !== "")
+    ).map((d) => ({ name: d.name, buildList: [...d.buildList] }));
+    if (!Array.isArray(src.districts) || districts.length !== src.districts.length) {
+      problems.push(`districts: each needs a name and a list of buildings (${DISTRICTS_MAX} at most), bad ones dropped`);
+    }
+    if (districts.length) out.districts = districts;
+  }
   const known = new Set([
+    "districts",
+    "camp",
     "version",
     "description",
     "count",
@@ -533,8 +188,6 @@ export function checkCityConf(
   return { conf: out as CityConf, problems };
 }
 
-// ---------- format ----------
-
 const IND = "  ";
 
 /** Stable JSON: fixed key order, colours on one line, one building type per line. */
@@ -545,6 +198,9 @@ export function formatCityConf(conf: CityConf): string {
     `${IND}"description": ${JSON.stringify(conf.description ?? "")}`,
     `${IND}"count": ${JSON.stringify(conf.count)}`,
   ];
+  if (conf.camp) {
+    top.push(`${IND}"camp": { "huts": ${conf.camp.huts}, "radius": ${conf.camp.radius} }`);
+  }
   for (const section of CITY_SECTIONS) {
     const sec = conf[section.key] as unknown as Record<string, unknown>;
     const body = section.fields.map((field) => {
@@ -560,6 +216,12 @@ export function formatCityConf(conf: CityConf): string {
       return `${IND}${IND}"${field.key}": ${text}`;
     });
     top.push(`${IND}"${section.key}": {\n${body.join(",\n")}\n${IND}}`);
+  }
+  if (conf.districts?.length) {
+    const rows = conf.districts.map((d) =>
+      `${IND}${IND}{ "name": ${JSON.stringify(d.name)}, "buildList": [${d.buildList.map((t) => JSON.stringify(t)).join(", ")}] }`
+    );
+    top.push(`${IND}"districts": [\n${rows.join(",\n")}\n${IND}]`);
   }
   lines.push(top.join(",\n"), "}");
   return lines.join("\n") + "\n";

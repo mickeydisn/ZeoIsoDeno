@@ -1,0 +1,33 @@
+{
+  "age": 3,
+  "name": "La Nécropole engloutie",
+  "text": "Des ruines pâles rendues au désert : mausolées, colonnes brisées, obélisques, une pyramide à degrés et un temple qui s’enfonce dans l’eau.",
+  "size": [90, 90],
+  "masses": 4,
+  "work": { "thing": "court", "stamp": "dtombcourt", "size": [8, 8], "solidBlocks": [[0, 0], [6, 0], [0, 6], [6, 6], [3, 3]] },
+  "greats": [
+    { "thing": "temple", "stamp": "dsunken", "size": [14, 12] },
+    { "thing": "pyramid", "stamp": "dsteps", "size": [11, 11] },
+    { "thing": "colossus", "stamp": "dlegs", "size": [5, 5] }
+  ],
+  "halls": {
+    "colonnade": { "row": "dnperi", "head": "dnmauso", "bend": "dnpylon", "fork": "dngate" },
+    "kingtombs": { "row": "dntomb", "head": "dnking", "bend": "dnpyramid", "fork": "dncolossus" },
+    "tablets": { "row": "dnarch", "head": "dnstele", "bend": "dndome", "fork": "dnstars" }
+  },
+  "pieces": [{ "thing": "shrine", "stamp": "dshrine" }, { "thing": "columns", "stamp": "dcolumns" }, { "thing": "sarcophagi", "stamp": "dopencrypt" }],
+  "city": { "reach": 6, "grow": 1, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "colonnade", "kingtombs", "colonnade", "tablets"]},
+      {"flag": {"angle": 0, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "colonnade", "colonnade.head", "kingtombs", "colonnade", "shrine"]},
+      {"flag": {"angle": -90, "distance": 24, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.head", "tablets", "kingtombs"]},
+      {"flag": {"angle": 120, "distance": 24, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "tablets", "tablets.head", "colonnade", "tablets.bend", "columns"]},
+      {"flag": {"angle": 180, "distance": 30, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.bend", "colonnade", "kingtombs"]},
+      {"flag": {"angle": 55, "distance": 32, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "colonnade", "colonnade.fork", "tablets", "colonnade.bend", "sarcophagi"]},
+      {"flag": {"angle": -45, "distance": 35, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "kingtombs", "kingtombs.fork", "tablets", "kingtombs.head"]},
+      {"flag": {"angle": -135, "distance": 38, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "place", "colonnade", "colonnade.head", "tablets", "tablets.fork", "kingtombs", "shrine"]}
+    ]
+  }
+}

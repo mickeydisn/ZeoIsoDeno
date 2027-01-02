@@ -3,19 +3,27 @@
     "exclude": ["__archive__"]
   },
   "tasks": {
+    "game:play": "deno run -A --no-lock apps/game-rules/tools/playthrough.ts",
+    "linked:rules": "deno run -A --no-lock --no-check agent-tools/dungeon/linkedNumbers.ts",
+    "linked:check": "deno run --no-lock --no-check --allow-read --allow-env agent-tools/dungeon/linkedNumbers.ts --check",
+    "rules:analyze": "deno run --no-lock --allow-read agent-tools/mayor/rules/analyze.ts",
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
-    "ass-conf": "deno run  --allow-read --allow-write --allow-env --allow-sys --allow-run ./apps/assets-manager/build-tools/gen-asset-conf.ts",
-    "building:check": "deno run --allow-read ./apps/generator-building-asset/check.ts",
-    "building:recipes": "deno run --allow-read ./apps/generator-building/tools/recipes.ts",
-    "building:looks": "deno run --allow-read --allow-write=./iso-config/generator-building ./apps/generator-building/tools/recipes.ts --write --seeds 0",
-    "building:matrix": "deno run --allow-read --allow-write=./apps/generator-building/.agent ./apps/generator-building/tools/matrix.ts"
+    "test": "deno test -A --no-check --parallel",
+    "check": "deno run --allow-read --allow-run --allow-env ./apps/home/tools/checkApps.ts",
+    "pages": "deno run -A ./apps/home/essai/pages.ts",
+    "demo-dungeon": "deno run -A ./apps/demo-dungeon/serve.ts",
+    "lights": "deno run -A ./apps/game-iso2/tools/lightMasks.ts && deno run -A ./iso-game/tools/plantVolumes.ts",
+    "configs:check": "deno run --allow-read ./libs/server/config/validateAll.ts",
+    "building:check": "deno run --allow-read ./apps/building-config/check.ts",
+    "building:recipes": "deno run --allow-read ./apps/generator-building-graph/tools/recipes.ts",
+    "building:looks": "deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/recipes.ts --write --seeds 0",
+    "building:matrix": "deno run --allow-read --allow-write=./apps/generator-building-graph/.agent ./apps/generator-building-graph/tools/matrix.ts"
   },
   "imports": {
     "@std/assert": "jsr:@std/assert@1",
     "preact": "https://cdn.skypack.dev/preact",
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
     "@iso-game/": "./iso-game/",
-    "@iso-web/": "./apps/game-iso/web/",
     "@iso-engine/": "./libs/engine/",
     "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: pod",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "pod7",
+    "from": 42,
+    "count": 3
+  }
+}

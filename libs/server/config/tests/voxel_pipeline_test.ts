@@ -4,7 +4,7 @@ import type { ConfigChange } from "@iso-engine/config/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { assetConfigFor, composerConfigFor } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { SheetConf } from "@iso-engine/asset/voxelEnv/types.ts";
-import { CONFIG_HANDLERS } from "../domains.ts";
+import { BUILDERS, CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigPipeline } from "../pipeline.ts";
 import { ConfigStore } from "../store.ts";
 
@@ -24,7 +24,7 @@ async function sandbox() {
   await store.write("asset-composer", "voxel-env", composerConfigFor([sheetA, sheetB]));
   await store.write("asset-manager", "VoxA", assetConfigFor(sheetA));
   await store.write("asset-manager", "VoxB", assetConfigFor(sheetB));
-  const pipeline = new ConfigPipeline(store, undefined, 20);
+  const pipeline = new ConfigPipeline(store, BUILDERS, 20);
   const events: ConfigChange[] = [];
   store.bus.on({}, (c) => events.push(c));
   return {

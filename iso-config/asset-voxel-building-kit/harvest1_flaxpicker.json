@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "harvestHouses",
+  "style": "lowpoly",
+  "description": "Harvest camp, age 1: flaxpicker",
+  "palette": {},
+  "params": {
+    "kind": "flaxpicker",
+    "album": true
+  }
+}

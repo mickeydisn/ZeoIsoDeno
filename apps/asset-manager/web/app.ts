@@ -8,16 +8,17 @@
  * AssetManagerApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { EntryHistories } from "./undo.ts";
 import {
   byId,
-  isTyping,
   readLocal,
   setStatusLine,
-  warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
 import { clampNum } from "@iso-engine/core/num.ts";
-import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
+import { VIEW_SCALE as SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import {
   deleteConfig,
   fetchComposerConfigs,
@@ -44,9 +45,10 @@ import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
 import { SheetView } from "./ui/sheetView.ts";
 import { InspectorView } from "./ui/inspector.ts";
+import { SaveFilterView } from "./ui/saveFilter.ts";
 import type { ConfEntry, SheetFilter, SheetItem } from "./types.ts";
+import { editorPage } from "../../../libs/web/editorPage.ts";
 
-const SCALE = { min: 0.1, max: 2 };
 const STORE_KEY = "asset-manager";
 
 export class AssetManagerApp implements AppContext {
@@ -64,51 +66,39 @@ export class AssetManagerApp implements AppContext {
     composer: [],
     anim: loadAnimSettings(),
     usage: {},
+    save: null,
   };
   /** Labels renamed in an entry, to rename in the buildings too once it is saved (from -> to, chains folded). */
   private readonly renames = new Map<ConfEntry, Map<string, string>>();
+  private readonly histories = new EntryHistories(this.renames);
+  private refreshUndo = () => {};
+  /** The label a deep link asked for, shown once its sheet is loaded. */
+  private asked = "";
   readonly ticker = new AnimTicker(this.state.anim);
 
   private readonly list = new SheetListView(this);
   private readonly view = new SheetView(this);
   private readonly inspector = new InspectorView(this);
   private cachedItems: SheetItem[] | null = null;
+  private readonly saveFilter = new SaveFilterView(this);
 
   start(): void {
     this.restoreUi();
-    // Deep link: /asset-manager/#environement/NatureTree.png selects that sheet.
-    const hash = decodeURIComponent(location.hash.slice(1));
+    // Deep link: /asset-manager/#environement/NatureTree.png selects that sheet; "@<label>" after it, that row.
+    const [hash, label] = decodeURIComponent(location.hash.slice(1)).split("@");
     if (hash) this.state.selected = hash;
+    this.asked = label ?? "";
     this.bindHeader();
-    warnBeforeUnload(() => this.state.entries.some(isDirty));
-    // Config store: the Row Composer's configs and the asset configs changed elsewhere (another app or tab, a hand edit).
-    configClient.onSettled(
-      { affecting: "asset-manager" },
-      (changes) => this.onConfigChanges(changes),
-      { others: true },
-    );
+    this.bindUndo();
     // The buildings that draw the labels ("Used by"): read again when a building changes, here or elsewhere.
-    configClient.onSettled({ domain: "generator-building" }, () => void this.loadUsage());
+    configClient.onSettled({ domain: ["asset-building-kit", "building-config"] }, () => void this.loadUsage());
     void this.load();
   }
 
-  /** Reads everything again, unless a config has unsaved changes: then only says so. */
-  private onConfigChanges(changes: ConfigChange[]): void {
-    const what = [
-      ...new Set(
-        changes.map((
-          c,
-        ) => (c.kind === "resync" ? "server" : `${c.domain}/${c.name}`)),
-      ),
-    ].join(", ");
-    if (this.state.entries.some(isDirty)) {
-      this.setStatus(
-        `Changed elsewhere (${what}): reload to see it (unsaved changes here)`,
-        "error",
-      );
-    } else {void this.load().then(() =>
-        this.setStatus(`Read again: ${what} changed`)
-      );}
+  private async onConfigChanges(changes: ConfigChange[]): Promise<void> {
+    const what = [...new Set(changes.map((c) => (c.kind === "resync" ? "server" : `${c.domain}/${c.name}`)))].join(", ");
+    await this.load();
+    this.setStatus(`Read again: ${what} changed`);
   }
 
   /** Reads the sheets and configs from the server (drops unsaved changes). */
@@ -123,6 +113,7 @@ export class AssetManagerApp implements AppContext {
       this.state.composer = composer;
       this.state.usage = usage;
       this.renames.clear();
+      this.histories.clear();
       this.sheets.clear();
       Object.assign(this.state, {
         imageDir: server.imageDir,
@@ -134,6 +125,10 @@ export class AssetManagerApp implements AppContext {
         `Sheets of ${server.imageDir}/, one config per sheet in ${server.confDir}/.`;
       byId("confDirHint").textContent = `${server.confDir}/`;
       this.render({ rows: true });
+      void this.saveFilter.load();
+      const row = this.currentEntry()?.config.images.find((x) => x.label === this.asked)?.row;
+      if (this.asked && row !== undefined) this.view.reveal(row);
+      this.asked = "";
       this.setStatus(
         `${server.images.length} sheets, ${server.configs.length} configs.`,
       );
@@ -158,8 +153,8 @@ export class AssetManagerApp implements AppContext {
     const users = this.state.usage[first] ?? uses;
     if (!users.length || !to) return true;
     const follow = confirm(
-      `"${first}" is drawn by ${users.length} building tile asset${users.length > 1 ? "s" : ""}: ${describeUses(users)}.\n\n` +
-        `OK: rename it in the buildings too (when you save this config).\nCancel: rename it here only (the buildings will get an issue).`,
+      `"${first}" is drawn ${users.length} time${users.length > 1 ? "s" : ""}: ${describeUses(users)}.\n\n` +
+        `OK: rename it in the building kits too (when you save this config).\nCancel: rename it here only (the kits will get an issue).`,
     );
     const map = pending ?? new Map<string, string>();
     if (follow) {
@@ -175,7 +170,7 @@ export class AssetManagerApp implements AppContext {
     const uses = labels.flatMap((l) => this.state.usage[l] ?? []);
     if (!uses.length) return true;
     return confirm(
-      `${what}: buildings draw ${labels.length > 1 ? "these assets" : `"${labels[0]}"`}: ${describeUses(uses)}.\n` +
+      `${what}: building kits draw ${labels.length > 1 ? "these assets" : `"${labels[0]}"`}: ${describeUses(uses)}.\n` +
         `They will get an issue until the label comes back. Go on?`,
     );
   }
@@ -215,7 +210,11 @@ export class AssetManagerApp implements AppContext {
     options?: RenderOptions,
   ): void {
     const entry = this.currentEntry();
-    if (entry && change(entry)) this.render(options);
+    if (!entry) return;
+    this.histories.of(entry);
+    if (!change(entry)) return;
+    this.histories.commit(entry, typingKey());
+    this.render(options);
   }
 
   render(options?: RenderOptions): void {
@@ -237,6 +236,7 @@ export class AssetManagerApp implements AppContext {
     byId<HTMLButtonElement>("btnSave").disabled = !entry || !isDirty(entry);
     byId<HTMLButtonElement>("btnRevert").disabled = !entry || !isDirty(entry) ||
       entry.file === null;
+    this.refreshUndo();
   }
 
   createConfig(): void {
@@ -266,12 +266,12 @@ export class AssetManagerApp implements AppContext {
       this.renames.delete(entry);
       const changed: string[] = [];
       for (const [from, to] of renames) {
-        const { buildings } = await renameLabelInBuildings(from, to);
-        changed.push(...buildings.map((b) => `${b.name} (${b.count})`));
+        const r = await renameLabelInBuildings(from, to);
+        changed.push(...r.changed.map((b) => `${b.name} (${b.count})`));
       }
       this.setStatus(
         `Saved ${this.state.confDir}/${name}.json` +
-          (changed.length ? `; renamed in the buildings: ${changed.join(", ")}` : ""),
+          (changed.length ? `; renamed in: ${changed.join(", ")}` : ""),
       );
     } catch (error) {
       this.setStatus(`${name}: ${(error as Error).message}`, "error");
@@ -314,6 +314,28 @@ export class AssetManagerApp implements AppContext {
   }
 
   // ---------- header & keys ----------
+
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const entry = this.currentEntry();
+      if (entry && this.histories.step(entry, way)) this.render({ rows: true });
+    };
+    const can = (way: "canUndo" | "canRedo") => {
+      const entry = this.currentEntry();
+      return !!entry && this.histories.of(entry)[way];
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => can("canUndo"),
+      canRedo: () => can("canRedo"),
+      seal: () => {
+        const entry = this.currentEntry();
+        if (entry) this.histories.of(entry).seal();
+      },
+    });
+  }
 
   private bindHeader(): void {
     const scale = byId<HTMLInputElement>("viewScale");
@@ -365,19 +387,23 @@ export class AssetManagerApp implements AppContext {
         }, { rows: true }),
     );
 
-    window.addEventListener("keydown", (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        // Commit the field being typed in first (its change event).
-        (document.activeElement as HTMLElement | null)?.blur();
+    editorPage({
+      dirty: () => this.state.entries.some(isDirty),
+      save: () => {
         const entry = this.currentEntry();
         if (entry && isDirty(entry)) void this.saveEntry(entry);
-      } else if (
-        !isTyping() && (event.key === "ArrowDown" || event.key === "ArrowUp")
-      ) {
+      },
+      key: (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return false;
         this.step(event.key === "ArrowDown" ? 1 : -1);
-        event.preventDefault();
-      }
+        return true;
+      },
+      elsewhere: {
+        // the Row Composer's configs and the asset configs
+        filter: { affecting: "asset-manager" },
+        say: (text, kind) => this.setStatus(text, kind),
+        reload: (changes) => this.onConfigChanges(changes),
+      },
     });
   }
 

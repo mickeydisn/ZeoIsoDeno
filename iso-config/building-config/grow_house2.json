@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Growing House 2",
+  "description": "Kept for saved games, replaced by grow_home2. Age 2: a timber house that grows: log cabins, two-storey big cabins, three-storey great halls under tarred roofs, a carpenter's yard and a rail fence.",
+  "graph": "grow_house",
+  "layers": {
+    "H": {"kit3d": {"kit": "house2_low"}},
+    "H2": {"kit3d": {"kit": "house2_mid"}},
+    "H3": {"kit3d": {"kit": "house2_high"}},
+    "FP": {"kit3d": {"kit": "house2_yard"}},
+    "F": {"kit3d": {"kit": "house2_fence"}},
+    "0": {"kit3d": {"kit": "house2_yard"}}
+  },
+  "growth": {
+    "phases": [
+      {"kind": "grow", "count": 0, "target": "H", "bias": "reach", "targetFirst": true},
+      {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}
+    ],
+    "sizes": [{"name": "small", "grow": 1}]
+  },
+  "seed3d": 1
+}

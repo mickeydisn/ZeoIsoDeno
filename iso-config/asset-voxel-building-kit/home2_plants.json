@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 2: plants2",
+  "palette": {},
+  "params": {
+    "kind": "plants2"
+  }
+}

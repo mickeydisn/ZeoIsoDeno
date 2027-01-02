@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "role": "hut",
+  "description": "Age 1: a dome of sewn hides held by stones, two tusks at the door",
+  "pieces": {
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_corner_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "single": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_single_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_hides-hutte-a_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_hides-hutte-a_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_single_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-hut_hides-hutte-a_single-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-hut_hides-hutte-a_single-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_single-door_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-hut_hides-hutte-a_single-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-hut_hides-hutte-a_single-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-hut_hides-hutte-a_corner-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-hut_hides-hutte-a_corner-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-hut_hides-hutte-a_corner-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-hut_hides-hutte-a_corner-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-hut_hides-hutte-a_corner-door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "hut_hides", "colors": "hutte-a" }
+}

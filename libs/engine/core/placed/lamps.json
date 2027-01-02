@@ -1,0 +1,19 @@
+{
+  "about": "The crystal lamps: which tint lights which family of quarters, the colours of a tint (faces and shade of the crystal, light it throws; pool: the colour of its pool on the ground, the picture only), the pool of each family of quarters (one lightness and one saturation, far hues; the stores white), the reach of the light in tiles, and the ages whose foot is also sold alone.",
+  "radius": 8,
+  "families": { "craft": "bleue", "home": "chaude", "research": "magenta", "harvest": "verte", "farm": "verte", "mine": "verte", "store": "froide" },
+  "quarters": { "home": "#ffa675", "research": "#ff98d7", "craft": "#5794ff", "store": "#fff7ff", "harvest": "#b5ffc4", "farm": "#ffde67", "mine": "#46f4ff" },
+  "tints": {
+    "froide": { "label": "froide", "name": "Cold", "face": "#d6e8f6", "shade": "#a3bfd8", "light": "#dbe8fa", "pool": "#fff7ff" },
+    "chaude": { "label": "chaude", "name": "Warm", "face": "#ffdcb0", "shade": "#e9c092", "light": "#ff9a5c", "pool": "#ffa675" },
+    "magenta": { "label": "magenta", "name": "Magenta", "face": "#f2c8d9", "shade": "#d9a5bd", "light": "#f3c0d3", "pool": "#ff98d7" },
+    "verte": { "label": "verte", "name": "Green", "face": "#c8f2cd", "shade": "#a5d9ab", "light": "#c0f3c6", "pool": "#b5ffc4" },
+    "bleue": { "label": "bleue", "name": "Blue", "face": "#c8dcf2", "shade": "#a5bdd9", "light": "#c0d8f3", "pool": "#5794ff" },
+    "neutre": { "label": "neutre", "name": "Neutral", "face": "#fdf3e0", "shade": "#dccbb0", "light": "#fff0dc", "pool": "#ffd29a" }
+  },
+  "alone": [
+    { "age": 1, "id": "bois", "label": "en bois", "name": "wooden", "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }] },
+    { "age": 4, "id": "fer", "label": "en fer", "name": "iron", "cost": [{ "id": "cutstone", "n": 1 }, { "id": "plank", "n": 2 }] },
+    { "age": 7, "id": "blanche", "label": "blanche", "name": "white", "cost": [{ "id": "steel", "n": 1 }] }
+  ]
+}

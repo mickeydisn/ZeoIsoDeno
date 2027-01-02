@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 2: sign2",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home2_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home2_sign_wall_0_1", "keyR": 0, "h": 1 }] }
+      ]
+    }
+  },
+  "from": { "kit": "home2_sign" }
+}

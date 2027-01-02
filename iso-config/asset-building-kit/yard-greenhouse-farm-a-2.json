@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by greenhouse_farm",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "crops_cornStageC", "keyR": 0, "h": 0 }], "name": "corn" },
+        { "weight": 2, "assets": [{ "key": "crops_cornStageB", "keyR": 0, "h": 0 }], "name": "corn young" },
+        { "weight": 2, "assets": [{ "key": "crops_wheatStageB", "keyR": 0, "h": 0 }], "name": "wheat" },
+        { "weight": 1, "assets": [{ "key": "crops_bambooStageB", "keyR": 0, "h": 0 }], "name": "bamboo" },
+        { "weight": 1, "assets": [{ "key": "crops_leafsStageB", "keyR": 0, "h": 0 }], "name": "leafs" },
+        { "weight": 1, "assets": [{ "key": "plant_bushDetailed", "keyR": 0, "h": 0 }], "name": "bush" },
+        { "weight": 1, "assets": [], "name": "empty" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "3d-corridor_panel-timber",
+  "mgroup": "voxel-kit",
+  "src": "voxel-kit/3d-corridor_panel-timber.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "images": [
+    {"row":0,"label":"3d-corridor_panel-timber_inside_0_0"},
+    {"row":1,"label":"3d-corridor_panel-timber_inside_1_0"},
+    {"row":2,"label":"3d-corridor_panel-timber_inside_2_0"},
+    {"row":3,"label":"3d-corridor_panel-timber_single_0_0"},
+    {"row":4,"label":"3d-corridor_panel-timber_single_1_0"},
+    {"row":5,"label":"3d-corridor_panel-timber_single_2_0"},
+    {"row":6,"label":"3d-corridor_panel-timber_path_0_0"},
+    {"row":7,"label":"3d-corridor_panel-timber_path_1_0"},
+    {"row":8,"label":"3d-corridor_panel-timber_path_2_0"},
+    {"row":9,"label":"3d-corridor_panel-timber_turn_0_0"},
+    {"row":10,"label":"3d-corridor_panel-timber_turn_1_0"},
+    {"row":11,"label":"3d-corridor_panel-timber_turn_2_0"},
+    {"row":12,"label":"3d-corridor_panel-timber_junction_0_0"},
+    {"row":13,"label":"3d-corridor_panel-timber_junction_1_0"},
+    {"row":14,"label":"3d-corridor_panel-timber_junction_2_0"},
+    {"row":15,"label":"3d-corridor_panel-timber_entrance_0_0"},
+    {"row":16,"label":"3d-corridor_panel-timber_entrance_1_0"},
+    {"row":17,"label":"3d-corridor_panel-timber_entrance_2_0"}
+  ]
+}

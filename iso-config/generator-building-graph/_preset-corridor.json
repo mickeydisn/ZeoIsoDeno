@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "name": "preset-corridor",
+  "description": "Corridor layer C: paths, corners and joins (eq). Attached to X by out and outD.",
+  "layerColor": { "X": "#5c6b7a", "C": "#5aa0d6" },
+  "edgeColor": { "out": "#d9534f", "outD": "#421e0a", "eq": "#6fce3b" },
+  "edgeFactor": { "X": 0, "C_out": 1, "C_outD": 1, "C_eq": 1 },
+  "phases": [
+    { "kind": "grow", "count": 10, "target": "C", "bias": "radial", "targetFirst": true },
+    { "kind": "close", "maxSteps": 300, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+  ],
+  "startTileOptions": [],
+  "listFaceKey": [
+    {
+      "name": "X1",
+      "layer": "X",
+      "face": ["X", null, null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2",
+      "layer": "X",
+      "face": ["X", "X", null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2opp",
+      "layer": "X",
+      "face": ["X", null, "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X3",
+      "layer": "X",
+      "face": ["X", "X", "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X4",
+      "layer": "X",
+      "face": ["X", "X", "X", "X"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorSingle",
+      "layer": "C",
+      "face": ["C_out", "C_out", "C_out", "C_out"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorDoor",
+      "layer": "C",
+      "face": ["C_eq", "C_out", "C_outD", "C_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorPath",
+      "layer": "C",
+      "face": ["C_eq", "C_out", "C_eq", "C_out"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorCorner",
+      "layer": "C",
+      "face": ["C_out", "C_out", "C_eq", "C_eq"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorTJoin",
+      "layer": "C",
+      "face": ["C_eq", "C_eq", "C_eq", "C_out"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CorridorCrossJoin",
+      "layer": "C",
+      "face": ["C_eq", "C_eq", "C_eq", "C_eq"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    }
+  ],
+  "faceLinks": [["X", "X"], ["C_eq", "C_eq"], ["X", "C_out"], ["X", "C_outD"]]
+}

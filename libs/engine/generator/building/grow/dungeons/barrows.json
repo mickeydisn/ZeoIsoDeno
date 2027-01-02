@@ -1,0 +1,29 @@
+{
+  "age": 1,
+  "name": "Les Tertres des Premiers",
+  "text": "Un cimetière d’avant la mémoire : tertres herbus, dolmens et totems d’os autour d’un grand cercle de pierres. Au fond, la gueule d’une grotte.",
+  "size": [80, 80],
+  "masses": 4,
+  "work": { "thing": "circle", "stamp": "dcircle", "size": [10, 10], "solidBlocks": [[4, 0], [4, 8], [0, 4], [8, 4], [4, 4]] },
+  "greats": [{ "thing": "cave", "stamp": "dcave", "size": [10, 6] }],
+  "halls": {
+    "mounds": { "row": "dbhowe", "head": "dbbarrow", "bend": "dbcairn", "fork": "dbdolmen" },
+    "elders": { "row": "dblodge", "head": "dbbonehut", "bend": "dbtotem", "fork": "dbsmoke" },
+    "stones": { "row": "dbhenge", "head": "dbmenhirs", "bend": "dbcharnel", "fork": "dbskygate" }
+  },
+  "pieces": [{ "thing": "greatTotem", "stamp": "dgreattotem" }],
+  "city": { "reach": 4, "grow": 1, "ruins": 6 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "mounds", "elders", "mounds", "stones"]},
+      {"flag": {"angle": 90, "distance": 18, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "mounds", "mounds.head", "elders", "mounds", "greatTotem"]},
+      {"flag": {"angle": 0, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "stones", "stones.head", "stones", "elders", "stones.bend"]},
+      {"flag": {"angle": 180, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "elders", "elders.head", "mounds", "elders", "greatTotem"]},
+      {"flag": {"angle": -60, "distance": 28, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "mounds", "mounds.head", "stones", "mounds.bend"]},
+      {"flag": {"angle": 125, "distance": 30, "spread": [14, 3]}, "units": ["way", "way", "square", "great", "stones", "stones.head", "elders", "stones"]},
+      {"flag": {"angle": -140, "distance": 32, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "elders", "elders.head", "mounds", "elders.fork"]},
+      {"flag": {"angle": 45, "distance": 36, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "place", "mounds", "mounds.head", "stones", "elders", "greatTotem"]}
+    ]
+  }
+}

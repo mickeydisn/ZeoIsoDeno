@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 3: core3",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home3_core_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home3_core_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home3_core_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home3_core_wall_0_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "home3_core" }
+}

@@ -25,21 +25,15 @@ export const drawTile = (
   const xx = size - x - 1;
   const yy = size - y - 1;
 
-  // Get the Matrix to display
   const metaTile = _ctx.tilesMatrix.tiles[xx][yy];
 
   // Factor applied to raw level difference to get display level
   const LVL_DISPLAY_SCALE = LVL_Z_SCALE_FACTOR * _ctx.conf.mapGridTileScale /
     _ctx.conf.mapGridMod;
 
-  // Calculate the tile's current display level (Z coordinate)
   const currentlvl = (metaTile.lvl - _ctx.tilesMatrix.avgLvl) *
     LVL_DISPLAY_SCALE;
 
-  // Update Shared GridLvl Matrix Buffer
-  // _ctx.mapLvl[xx * size + yy] = currentlvl;
-
-  // Get Tile Floor color and properties
   const height = 1;
   const color = new Color(
     metaTile.color[0],
@@ -73,15 +67,11 @@ export const drawTile = (
   const player = _ctx.gameState.playerState;
   let offx = (player.xf - player.x) / _ctx.conf.mapGridMod;
   let offy = (player.yf - player.y) / _ctx.conf.mapGridMod;
-  // offx = offx > 0 ? offx : 1 + offx;
-  // offy = offy >= 0 ? offy : 1 + offy ;
   offx = 0.5 + offx / 2;
   offy = 0.5 + offy / 2;
 
   _ctx.canvasCtx.save();
 
-  // ----------------------
-  // Draw Floor
   if (yy == 1) {
     drawFrontTile({ x: xx, y: yy, xoff: 0, yoff: offy });
     _ctx.canvasCtx.globalAlpha = 1 - offy;
@@ -98,8 +88,6 @@ export const drawTile = (
     _drawTileFloor(_ctx, xx, yy, currentlvl, color, diffLvlSE, diffLvlSW);
   }
 
-  // ----------------------
-  // IsFrise
   if (_ctx.conf.showIsFrise && metaTile.isFrise) {
     drawSurfaceFlat(
       _ctx,
@@ -109,8 +97,6 @@ export const drawTile = (
       "rgba(0, 0, 255, 0.2)",
     );
   }
-  // ----------------------
-  // showIsBlock
   if (_ctx.conf.showIsBlock && metaTile.isBlock) {
     drawSurfaceFlat(
       _ctx,
@@ -120,8 +106,6 @@ export const drawTile = (
       "rgba(255, 0, 0, 0.2)",
     );
   }
-  // ----------------------
-  // showIsBuilding
   if (_ctx.conf.showIsBuilding && metaTile.building) {
     drawSurfaceFlat(
       _ctx,
@@ -141,10 +125,6 @@ export const drawTile = (
     );
   }
 
-  // ----------------------
-  // ITEMS
-  // ----------------------
-
   // 3. Collect Items/Entities for Display
   // Flatten entities items into the main list
   const entitiesItems = metaTile.entities.flatMap((e: any) => e.items);
@@ -157,14 +137,10 @@ export const drawTile = (
     ...entitiesItems,
   ];
 
-  // ----------------------
-  // Handle CityNode item
   if (metaTile.cityNode) {
     items.push({ t: "Svg", key: metaTile.cityNode.asset.key });
   }
 
-  // ----------------------
-  // Handle ItemsBox
   if (
     _ctx.conf.showTileBox &&
     _ctx.conf.mapGridSize <= 40 &&
@@ -192,8 +168,6 @@ export const drawTile = (
     });
   }
 
-  // ----------------------
-  // Handle item
   if (_ctx.conf.mapGridSize <= 80) {
     // 4. Queue Each Item (depth + Z sorted at flush time)
     // Keep the edge fade alpha of this tile for its items

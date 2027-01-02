@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by shed",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [98, 134, 72], "rgbT": [86, 118, 62] },
+    "corner": { "variants": [], "rgb": [104, 140, 76], "rgbT": [80, 112, 58] },
+    "inner-corner": { "variants": [], "rgb": [92, 128, 68], "rgbT": [90, 122, 66] }
+  }
+}

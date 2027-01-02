@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 5: brick5, tiles from 12",
+  "palette": {},
+  "params": {
+    "kind": "brick5",
+    "from": 12,
+    "count": 12
+  }
+}

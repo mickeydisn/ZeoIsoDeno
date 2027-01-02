@@ -1,3 +1,4 @@
+/** What the headless world view remembers: watched region, entity timer, placed cities, given ids. */
 import type { Region } from "@iso-engine/world/view.ts";
 import type {
   ViewBuilding,

@@ -1,0 +1,37 @@
+{
+  "age": 2,
+  "work": { "thing": "forestElder", "size": [3, 3] },
+  "halls": {
+    "forestlong": { "row": "flong", "head": "fporch", "bend": "fwatch", "fork": "fbell" },
+    "forestresin": { "row": "fres", "head": "fkettle", "bend": "fpitch", "fork": "fcask" },
+    "forestsaw": { "row": "fsaw", "head": "fbench", "bend": "fdry", "fork": "fcrane" }
+  },
+  "pieces": [
+    { "thing": "forestFire", "size": [2, 2], "walked": true },
+    { "thing": "forestLogs", "size": [2, 2] },
+    { "thing": "forestResin", "size": [2, 2] },
+    { "thing": "forestSaw", "size": [2, 2] },
+    { "thing": "forestCut", "size": [2, 2], "walked": true },
+    { "thing": "forestTaps", "size": [2, 2], "walked": true },
+    { "thing": "forestYard", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "forestGlade", "size": [3, 2] },
+    { "thing": "forestBridge", "size": [3, 1] },
+    { "thing": "forestFallen", "size": [3, 1] },
+    { "thing": "forestBees", "size": [2, 2] },
+    { "thing": "forestCharcoal", "size": [2, 2] },
+    { "thing": "forestTannery", "size": [2, 2] },
+    { "thing": "forestTotem", "size": [1, 1] },
+    { "thing": "forestStump", "size": [1, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["forestlong", "work", "forestFire", "forestsaw", "forestTotem"]},
+      {"flag": {"angle": 180, "distance": 11, "spread": [14, 2]}, "units": ["way", "forestlong.head", "forestresin", "forestTaps", "forestBees", "forestLogs", "turret"]},
+      {"flag": {"angle": 60, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "forestsaw", "forestsaw.head", "forestCut", "forestFallen", "forestSaw"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "forestresin", "forestresin.head", "forestCharcoal", "forestResin", "forestStump", "forestTannery"]},
+      {"flag": {"angle": 130, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "forestlong", "forestlong.bend", "forestsaw", "forestGlade", "forestYard", "forestBridge", "forestTotem"]}
+    ]
+  }
+}

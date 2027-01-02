@@ -13,40 +13,30 @@ import {
   appHref,
   type AppLink,
   type AppSection,
+  askServer,
   mountAppNav,
 } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping } from "../../../libs/web/dom.ts";
 import { isoColumn, svgEl } from "./iso.ts";
 
-/** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
-const PLAY_ID = "game-iso";
-const PLAY_3D_ID = "game-world3d";
+/** The app the Play buttons open, by id (not by its order in APP_LINKS). */
+const PLAY_ID = "game-iso2";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
 
 interface SectionInfo {
   id: string;
+  /** Small iso drawing of the section's cards. */
+  glyph: "game" | "asset" | "generator" | "tools";
   lead: string;
 }
 
 const SECTION_INFO: Record<AppSection, SectionInfo> = {
-  Game: {
-    id: "game",
-    lead: "The map itself: the 2D canvas game, three.js views and saved worlds.",
-  },
-  Assets: {
-    id: "asset",
-    lead:
-      "From images and voxel models to game sprites: fix the cells, cut them into rows, describe each sheet.",
-  },
-  Generators: {
-    id: "generator",
-    lead: "The rules that lay out the world, tried on a preview before the game uses them.",
-  },
-  "Old tools": {
-    id: "tools",
-    lead: "Earlier sprite sheet tools, kept for reference.",
-  },
+  Jouer: { id: "game", glyph: "game", lead: "Le jeu et ses donjons." },
+  Voir: { id: "see", glyph: "game", lead: "Ce qu'il y a dans le jeu et dans les parties." },
+  "Bâtiments": { id: "building", glyph: "generator", lead: "La fabrique d'un bâtiment : son graphe, ses kits, sa croissance." },
+  "Régler": { id: "engine", glyph: "tools", lead: "Les règles, la carte et les villes." },
+  Images: { id: "asset", glyph: "asset", lead: "Les planches d'images du jeu." },
 };
 
 // ---------------------------------------------------------------- hero diorama
@@ -124,7 +114,7 @@ function diorama(): SVGSVGElement {
 
 /** Small iso glyph for a section's cards. */
 function glyph(section: AppSection): SVGSVGElement {
-  const kind = SECTION_INFO[section].id;
+  const kind = SECTION_INFO[section].glyph;
   const svg = svgEl("svg", { viewBox: "-26 -30 52 52", class: "glyph", "aria-hidden": "true" });
   if (kind === "asset") {
     // Three stacked sheets: the steps from an image to a sprite.
@@ -153,21 +143,22 @@ function card(app: AppLink, index: number, section: AppSection): HTMLAnchorEleme
       h("span", { class: "card-hint" }, app.hint),
       h("span", { class: "card-path mono" }, app.path),
     ),
-    key <= MAX_KEYS && h("kbd", { class: "card-key", title: `Press ${key}` }, String(key)),
+    key <= MAX_KEYS && h("kbd", { class: "card-key", title: `Touche ${key}` }, String(key)),
   );
 }
 
-function renderSections(): HTMLAnchorElement[] {
+function renderSections(links: readonly AppLink[]): HTMLAnchorElement[] {
   const root = byId<HTMLDivElement>("sections");
   const cards: HTMLAnchorElement[] = [];
   APP_SECTIONS.forEach((section, index) => {
-    const apps = APP_LINKS.filter((a) => a.section === section);
+    const apps = links.filter((a) => a.section === section);
     if (!apps.length) return;
     const info = SECTION_INFO[section];
     const grid = h("div", { class: "cards" });
     for (const app of apps) {
       const c = card(app, cards.length, section);
       cards.push(c);
+      if (app.separator) grid.append(h("div", { class: "cards-sep", attrs: { role: "separator" } }));
       grid.append(c);
     }
     root.append(
@@ -190,28 +181,30 @@ function renderSections(): HTMLAnchorElement[] {
 
 // ---------------------------------------------------------------- start
 
-function heroButtons(): void {
-  const play = APP_LINKS.find((a) => a.id === PLAY_ID);
-  const play3d = APP_LINKS.find((a) => a.id === PLAY_3D_ID);
+function heroButtons(links: readonly AppLink[]): void {
+  const play = links.find((a) => a.id === PLAY_ID);
   const hero = byId("heroActions");
   if (play) {
-    hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
-    byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
+    hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Jouer"));
+    byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Jouer"));
   }
-  if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
   hero.append(
-    h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
-    h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
-    h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
+    h("a", { class: "btn big", href: "/home/docs.html" }, "Documentation des modules"),
+    h("a", { class: "btn big", href: "/home/big-plan.html" }, "Le grand plan"),
+    h("a", { class: "btn big", href: "/home/big-plan-iso.html" }, "Le grand plan ISO"),
+    h("a", { class: "btn big", href: "/home/big-plan-equilibre.html" }, "Le grand plan équilibre"),
+    h("a", { class: "btn big ghost", href: "#sections" }, "Tous les outils ↓"),
   );
 }
 
-function start(): void {
-  byId("serverLine").textContent = `Dev server · ${location.hostname}:${location.port || SERVER_PORT}`;
+async function start(): Promise<void> {
+  byId("serverLine").textContent = `Serveur local · ${location.hostname}:${location.port || SERVER_PORT}`;
   byId("heroArt").append(diorama());
-  heroButtons();
+  await askServer();
+  const links = APP_LINKS;
+  heroButtons(links);
 
-  const cards = renderSections();
+  const cards = renderSections(links);
   byId("lastKey").textContent = String(Math.min(cards.length, MAX_KEYS));
   document.addEventListener("keydown", (ev) => {
     if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -225,4 +218,4 @@ function start(): void {
   mountAppNav("home");
 }
 
-start();
+await start();

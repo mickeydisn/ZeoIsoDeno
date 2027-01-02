@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: canteen",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "canteen7",
+    "from": 0,
+    "count": 4
+  }
+}

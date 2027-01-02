@@ -1,31 +1,37 @@
 import { assert, assertEquals } from "@std/assert";
 import {
   cellLayers,
-  combineMods,
   copyCell,
-  defaultMods,
-  effectiveMods,
   emptyCell,
-  emptySheetMods,
-  formatConfig,
   mergeCell,
-  modsToFile,
-  normalizeMods,
-  normalizeSheetMods,
-  parseConfig,
-  rebalanceSheetMods,
   restoreCell,
   scopeCells,
+  sheetGrid,
+  swapCells,
+} from "@iso-engine/asset/sheet/cells.ts";
+import {
+  combineMods,
+  defaultMods,
+  emptySheetMods,
+  normalizeMods,
+} from "@iso-engine/asset/sheet/mods.ts";
+import {
+  effectiveMods,
+  rebalanceSheetMods,
   setScopeMods,
   setTileOfRow,
-  sheetGrid,
   sheetModsEmpty,
-  sheetSignature,
-  swapCells,
-  syncSheets,
   tileOfRow,
-  validateConfig,
 } from "@iso-engine/asset/sheet/model.ts";
+import {
+  formatConfig,
+  modsToFile,
+  normalizeSheetMods,
+  parseConfig,
+  sheetSignature,
+  syncSheets,
+  validateConfig,
+} from "@iso-engine/asset/sheet/format.ts";
 import { defaultTileIso } from "@iso-engine/asset/tileIso/model.ts";
 import { adjustColours } from "@iso-engine/asset/sheet/pixels.ts";
 import { CONF_ABS, GEN_ABS, sourceFiles } from "../configFiles.ts";

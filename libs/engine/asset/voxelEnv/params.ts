@@ -3,17 +3,13 @@
  * (trunk, branches, crown, colour...) draws from its own generator,
  * `subRng(seed, "trunk")`: changing the leaves does not change the trunk.
  */
+import { fnv1a } from "../../core/hash.ts";
 import { createRng } from "../../core/rng.ts";
 import type { ParamTree, ParamValue } from "./types.ts";
 
 /** FNV-1a hash of a name (32 bits). */
 export function hashName(name: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < name.length; i++) {
-    h ^= name.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
+  return fnv1a(name);
 }
 
 /** The generator of sub-system `name` for `seed`: the same pair always gives the same floats. */
@@ -62,3 +58,6 @@ export function mergeParams(base: ParamTree, ...overs: (ParamTree | undefined)[]
 
 /** The sub-tree `key` of `tree` ({} when missing or not a tree). */
 export const sub = (tree: ParamTree, key: string): ParamTree => (isTree(tree[key]) ? tree[key] as ParamTree : {});
+
+/** A text parameter, or `fallback`. */
+export const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 5: plaza, tiles from 24",
+  "palette": {},
+  "params": {
+    "kind": "plaza",
+    "from": 24,
+    "count": 12
+  }
+}

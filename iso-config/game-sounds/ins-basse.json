@@ -1,0 +1,26 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 33,
+ "recipe": {
+  "format": 1,
+  "id": "ins-basse",
+  "nom": "Basse ronde",
+  "cat": "Instruments",
+  "note": "Le grave qui porte.",
+  "duree": 5.5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "basse-ronde",
+    "p": {
+     "freq": 55,
+     "chaleur": 0.5,
+     "attaque": 0.05,
+     "tenue": 2.2
+    }
+   }
+  ],
+  "fx": []
+ }
+}

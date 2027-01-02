@@ -20,6 +20,24 @@
     { "label": "vox_stone_tallE", "model": "stone_tall", "seed": 16, "overrides": { "cluster": { "count": 0 }, "height": 0.55, "radius": 0.2 } },
     { "label": "vox_stone_tallF", "model": "stone_tall", "seed": 17, "overrides": { "height": 0.65 } },
     { "label": "vox_stone_tallH", "model": "stone_tall", "seed": 18, "overrides": { "height": 0.85, "radius": 0.17 } },
-    { "label": "vox_stone_tallJ", "model": "stone_tall", "seed": 19, "overrides": { "height": 0.75 } }
+    { "label": "vox_stone_tallJ", "model": "stone_tall", "seed": 19, "overrides": { "height": 0.75 } },
+    { "label": "vox_ore_iron", "model": "ore_iron", "seed": 20 },
+    { "label": "vox_ore_iron_mid", "model": "ore_iron", "seed": 21, "overrides": { "count": 14 } },
+    { "label": "vox_ore_iron_low", "model": "ore_iron", "seed": 22, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_copper", "model": "ore_copper", "seed": 23 },
+    { "label": "vox_ore_copper_mid", "model": "ore_copper", "seed": 24, "overrides": { "count": 14 } },
+    { "label": "vox_ore_copper_low", "model": "ore_copper", "seed": 25, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_coal", "model": "ore_coal", "seed": 26 },
+    { "label": "vox_ore_coal_mid", "model": "ore_coal", "seed": 27, "overrides": { "count": 14 } },
+    { "label": "vox_ore_coal_low", "model": "ore_coal", "seed": 28, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_stone", "model": "ore_stone", "seed": 29 },
+    { "label": "vox_ore_stone_mid", "model": "ore_stone", "seed": 30, "overrides": { "count": 14 } },
+    { "label": "vox_ore_stone_low", "model": "ore_stone", "seed": 31, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_clay", "model": "ore_clay", "seed": 32 },
+    { "label": "vox_ore_clay_mid", "model": "ore_clay", "seed": 33, "overrides": { "count": 14 } },
+    { "label": "vox_ore_clay_low", "model": "ore_clay", "seed": 34, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_oil", "model": "ore_oil", "seed": 35 },
+    { "label": "vox_ore_oil_mid", "model": "ore_oil", "seed": 36, "overrides": { "count": 14 } },
+    { "label": "vox_ore_oil_low", "model": "ore_oil", "seed": 37, "overrides": { "count": 6, "size": [0.05, 0.1] } }
   ]
 }

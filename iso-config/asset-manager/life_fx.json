@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "group": "life_fx",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_fx.png",
+  "imgType": "default",
+  "imgWidth": 96,
+  "imgHeight": 128,
+  "anchor": [
+    48,
+    120
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "fx_smoke",
+      "frames": 6
+    },
+    {
+      "row": 1,
+      "label": "fx_steam",
+      "frames": 6
+    },
+    {
+      "row": 2,
+      "label": "fx_dust",
+      "frames": 6
+    },
+    {
+      "row": 3,
+      "label": "fx_fire",
+      "frames": 6
+    },
+    {
+      "row": 4,
+      "label": "fx_sparks",
+      "frames": 6
+    },
+    {
+      "row": 5,
+      "label": "fx_splash",
+      "frames": 6
+    },
+    {
+      "row": 6,
+      "label": "fx_leaves",
+      "frames": 6
+    },
+    {
+      "row": 7,
+      "label": "fx_star",
+      "frames": 6
+    },
+    {
+      "row": 8,
+      "label": "fx_rain",
+      "frames": 6
+    }
+  ]
+}

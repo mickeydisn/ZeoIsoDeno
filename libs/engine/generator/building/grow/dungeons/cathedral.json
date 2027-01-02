@@ -1,0 +1,29 @@
+{
+  "age": 4,
+  "name": "La Cathédrale noyée",
+  "text": "Une ville sainte rendue aux marais, bâtie sur des machines plus vieilles qu’elle : une aiguille noire aux anneaux luisants domine des nefs crevées, des cloîtres et des cryptes à ciel ouvert.",
+  "size": [100, 100],
+  "masses": 5,
+  "work": { "thing": "needle", "stamp": "dneedle", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "nave": { "row": "dnave", "head": "dchapel", "bend": "dapse", "fork": "dsteeple" },
+    "cloister": { "row": "dcloister", "head": "dchapter", "bend": "dlavabo", "fork": "dlibrary" },
+    "crypt": { "row": "dcrypt", "head": "dossuary", "bend": "dlantern", "fork": "ddeep" }
+  },
+  "pieces": [{ "thing": "relic", "stamp": "drelic" }],
+  "city": { "reach": 9, "grow": 2, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "nave", "cloister", "nave", "crypt"]},
+      {"flag": {"angle": 90, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "nave", "nave.head", "cloister", "nave", "relic"]},
+      {"flag": {"angle": -90, "distance": 22, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "cloister", "cloister.head", "cloister", "crypt", "cloister.bend"]},
+      {"flag": {"angle": 180, "distance": 24, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "crypt", "crypt.head", "nave", "crypt", "crypt.bend", "relic"]},
+      {"flag": {"angle": 20, "distance": 29, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "nave", "nave.fork", "cloister", "nave", "nave.bend"]},
+      {"flag": {"angle": -140, "distance": 33, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "cloister", "cloister.fork", "crypt", "cloister", "cloister.head", "relic"]},
+      {"flag": {"angle": 135, "distance": 36, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "crypt", "crypt.fork", "nave", "crypt", "nave.head"]},
+      {"flag": {"angle": -40, "distance": 39, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "court", "nave", "nave.head", "cloister", "nave.bend", "crypt", "crypt.head", "relic"]}
+    ]
+  }
+}

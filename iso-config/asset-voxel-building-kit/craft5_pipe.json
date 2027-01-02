@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: pipe5",
+  "palette": {},
+  "params": {
+    "kind": "pipe5",
+    "from": 0,
+    "count": 12
+  }
+}

@@ -1,0 +1,60 @@
+{
+ "level": "music",
+ "note": 57,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-sequence-lente",
+  "nom": "Séquence lente",
+  "cat": "Instruments",
+  "note": "La même idée en croches, sur sept pas : elle ne retombe jamais au même endroit.",
+  "duree": 6,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "sequence",
+    "p": {
+     "freq": 220,
+     "tempo": 70,
+     "division": "2",
+     "pas": 7,
+     "motif": 31,
+     "mode": "suspendu",
+     "trous": 0.25,
+     "coupe": 700,
+     "resonne": 0.35,
+     "balaye": 1.6,
+     "chute": 0.3,
+     "glisse": 0.15
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ensemble",
+    "p": {
+     "dose": 0.35
+    }
+   },
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "0.75",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.45
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

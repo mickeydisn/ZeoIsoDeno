@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Grand feuillu : couronne large en plusieurs masses, racines",
+  "palette": { "bark": "#6b4f38" },
+  "params": {
+    "height": [0.95, 1.1],
+    "trunk": {
+      "radius": 0.075,
+      "bend": 0.06
+    },
+    "roots": {
+      "count": 4,
+      "length": [0.12, 0.18]
+    },
+    "branches": {
+      "count": 5,
+      "start": 0.45,
+      "end": 0.75,
+      "angle": [50, 70],
+      "length": [0.24, 0.32],
+      "tip": [0.18, 0.24]
+    },
+    "crown": {
+      "size": [0.32, 0.36],
+      "tall": [0.95, 1.1]
+    }
+  }
+}

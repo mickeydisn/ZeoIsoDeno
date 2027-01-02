@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "craft1",
+  "style": "lowpoly",
+  "description": "Age 1 growing craft camp: slab",
+  "palette": {},
+  "params": {
+    "kind": "slab"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Solar: pines, bushes and tanks",
+  "palette": { "plate": "#d8cba6", "metal": "#cdbf98", "band": "#e8b62c", "crate": "#c9a46a", "trim": "#8a7a55" },
+  "params": {
+    "items": "env:pine_round,env:bush,tank",
+    "count": [1, 2],
+    "empty": 0.4
+  }
+}

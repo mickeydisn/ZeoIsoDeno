@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "group": "3d-store5_depot_e",
+  "mgroup": "voxel-kit",
+  "src": "voxel-kit/3d-store5_depot_e.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "images": [
+    {"row":0,"label":"3d-store5_depot_e_wall_0_0"}
+  ]
+}

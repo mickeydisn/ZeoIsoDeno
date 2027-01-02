@@ -2,6 +2,7 @@
  * Shapes shared by the config store (server), its routes and the web client.
  * Browser-safe.
  */
+import { fnv1a } from "../core/hash.ts";
 import type { ConfigDomainId } from "./pipeline.ts";
 
 /**
@@ -65,12 +66,7 @@ export const CONFIG_API = "/api/config";
 
 /** FNV-1a (32 bits) of `text`, as 8 hex digits: the rev of a config. */
 export function configRev(text: string): ConfigRev {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
+  return fnv1a(text).toString(16).padStart(8, "0");
 }
 
 /** The rev of a folder config: its parts' texts in order (a missing part counts as empty). */

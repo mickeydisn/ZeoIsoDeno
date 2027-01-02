@@ -1,7 +1,6 @@
 import { SpriteAnimConf } from "./spriteAnimator.ts";
+import { DIR_TURN_FRAMES_PER_AXIS } from "../../world/entity/directionTurner.ts";
 
-/** Drawn frames each in-between direction is shown when a sprite turns more than 45°. */
-export const DIR_TURN_FRAMES_PER_AXIS = 4;
 
 /**
  * Player climb (handlers/game/handler/playerClimb.ts).

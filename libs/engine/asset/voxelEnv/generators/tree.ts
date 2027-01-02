@@ -9,13 +9,12 @@
  * changing the crown does not move the trunk.
  */
 import { alignZ } from "../primitives.ts";
-import { pick, pickInt, sub, subRng } from "../params.ts";
+import { pick, pickInt, sub, subRng, str } from "../params.ts";
 import type { Archetype } from "../archetypes.ts";
 import type { ParamTree, Primitive, Vec3 } from "../types.ts";
 
 const DEG = Math.PI / 180;
 const GOLDEN = 137.5 * DEG;
-const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
 
 /** A point on the trunk: where it is, which way it goes, how thick it is. */
 interface TrunkPoint {

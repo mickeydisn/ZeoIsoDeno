@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "farm2",
+  "style": "lowpoly",
+  "description": "Age 2 growing farm: the signature corner of the goat",
+  "palette": {},
+  "params": {
+    "kind": "goat",
+    "sign": true
+  }
+}

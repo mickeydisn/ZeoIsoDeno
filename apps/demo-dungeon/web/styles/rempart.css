@@ -1,0 +1,68 @@
+/* « Le Rempart » takes the places and shapes of « La Fonderie » (foundry.css, its class is on the root too); here only what it adds. */
+.rempart .glyph.bow { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 3l-1.500 7-2-2L7 18.500l1 2.500-2 1-1.500-2.500L2 18l1-2 2.500 1L16 6.500l-2-2z'/%3E%3C/svg%3E"); }
+.rempart .glyph.bolt { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 1L4 14h6l-2 9 12-14h-7z'/%3E%3C/svg%3E"); }
+.rempart .glyph.split { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M1 12h7l8-7h5M8 12l8 7h5M17.500 1.500L21 5l-3.500 3.500M17.500 15.500L21 19l-3.500 3.500'/%3E%3C/svg%3E"); }
+.rempart .fpanel[hidden] { display: none; }
+.rempart .rpanel .fpicks { grid-template-columns: repeat(6, 1fr); }
+.rempart .rtools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.rempart .fgame .rtools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 3px 1px; border-radius: 10px; touch-action: pan-y; }
+.rempart .rtools .fglyph { display: grid; place-items: center; }
+.rempart .rtools .glyph { position: static; width: 20px; height: 20px; }
+.rempart .rtools button span:nth-child(2) { max-width: 100%; overflow: hidden; font-size: 10px; line-height: 1.1; }
+.rempart .rtools small { font-size: 11px; opacity: 1; }
+.rempart .fgame .rtools button.off { opacity: .55; }
+.rempart .rtools button.on .fglyph { color: #24190a !important; }
+.rempart .fpanel p.rgood { display: flex; align-items: center; gap: 6px; color: #fff; }
+.rempart .fhud b.rheart { display: flex; align-items: center; gap: 5px; color: #7dff9a; }
+.rempart .fhud b.rheart .glyph { position: static; width: 15px; height: 15px; }
+.rempart .fhud b.rheart.low { color: #ff8a80; }
+.rempart .fhud b.rwave { color: #fff; }
+.rempart .fhud b[hidden] { display: none; }
+.rempart > .over .asks { width: 100%; margin: 0; }
+.rempart > .over details { width: 100%; }
+@media (orientation: portrait) {
+  /* (the wave goes under the buttons: the row would not fit) */
+  .rempart .fhud b.rwave { position: absolute; top: calc(100% + 4px); right: 0; }
+  .rempart .rtools { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* a sheet taller than a phone lying down scrolls from its top */
+.rempart > .over { align-items: safe center; }
+/* the node of a machine opens its card: a finger is larger than it */
+.rempart .fring.opens::before { content: ""; position: absolute; inset: -11px; border-radius: 50%; }
+.rempart .rside { display: inline-block; flex: none; color: #ffc94a; font-size: 15px; line-height: 1; }
+.rempart .fnote .fglyph { flex: none; }
+.rempart .rnode { display: grid; place-items: center; color: #2a2038; }
+.rempart .rnode .glyph { position: static; width: 17px; height: 17px; }
+.rempart .ffoot .fcoin { white-space: nowrap; }
+/* the walls: stone, in a row of their own, so that none is taken for a turret */
+.rempart .fpanel h4.rstone { display: flex; align-items: center; gap: 6px; color: #e9dfc6; }
+.rempart .rwalls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.rempart .fgame .rwalls button { display: grid; place-items: center; min-width: 0; height: 48px; padding: 0; border-radius: 6px; background: #4a453f; box-shadow: inset 0 0 0 2px #8f8674; }
+.rempart .fgame .rwalls button.on { background: #7d7464; box-shadow: inset 0 0 0 3px #ffc94a; }
+.rempart .fgame .rwalls button.off { opacity: .55; }
+.rempart .rwall { display: grid; place-items: center; }
+.rempart .fpanel p.rshut { display: flex; align-items: center; gap: 6px; opacity: .7; }
+.rempart .rshut .glyph { position: static; width: 15px; height: 15px; }
+/* three, two, one: in the very middle of the screen, a ring that empties each second; only its button takes the finger */
+.rempart .rcount { position: absolute; z-index: 8; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at center, rgba(14, 11, 20, .78) 0, rgba(14, 11, 20, .5) 190px, transparent 340px); color: #fff; pointer-events: none; }
+.rempart .rcount[hidden] { display: none; }
+.rempart .rcount span { font-size: 22px; font-weight: 900; letter-spacing: .02em; text-shadow: 0 2px 6px #000; }
+.rempart .rdial { position: relative; display: grid; place-items: center; width: 148px; height: 148px; border-radius: 50%; background: conic-gradient(#ffc94a calc(var(--left, 1) * 360deg), #4a3f58 0); box-shadow: 0 8px 28px #000a; }
+.rempart .rdial::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #221c2c; }
+.rempart .rdial b { position: relative; font-size: 88px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #ffc94a; }
+.rempart .fgame .rcount button { min-width: 148px; min-height: 48px; border: 2px solid #fff6; border-radius: 24px; background: #2b2436; color: #fff; font-size: 16px; pointer-events: auto; }
+/* the mines: what is dug, how much gets out; how long a wall is */
+.rempart .glyph.pick { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2c6 0 11 2.500 14 5.500S22.500 14 22 19c-2-5-4-8-6.500-9.500L5 21.500 2.500 19 14 8.500C12 6 9 4 5 2z'/%3E%3C/svg%3E"); }
+.rempart .rores { grid-column: 2 / -1; display: grid; align-content: center; gap: 2px; padding-left: 6px; }
+.rempart .fpanel .rores p { margin: 0; }
+.rempart .fhud b.rship { color: #ffc94a; white-space: nowrap; }
+.rempart .fhud b.rship.low { color: #ffb4a8; }
+.rempart .fgame .rshapes button.off { opacity: .35; }
+.rempart .rsize { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; color: #fff; }
+.rempart .rsize b { text-align: center; }
+.rempart .fgame .rsize button { width: 48px; min-height: 44px; margin: 0; font-size: 20px; }
+.rempart .fgame .rsize button:disabled { opacity: .35; }
+@media (orientation: portrait) {
+  .rempart .fhud b.rship { position: absolute; top: calc(100% + 4px); left: 0; }
+}

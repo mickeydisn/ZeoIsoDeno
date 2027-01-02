@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "group": "life_ramps",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ramps.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 112,
+  "anchor": [
+    72,
+    104
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_rail_ramp_low"
+    },
+    {
+      "row": 1,
+      "label": "path_rail_ramp_high"
+    },
+    {
+      "row": 2,
+      "label": "path_earth_climb"
+    },
+    {
+      "row": 3,
+      "label": "path_earth_climb_half"
+    },
+    {
+      "row": 4,
+      "label": "path_earth_climb_fill"
+    },
+    {
+      "row": 5,
+      "label": "path_planks_climb"
+    },
+    {
+      "row": 6,
+      "label": "path_planks_climb_half"
+    },
+    {
+      "row": 7,
+      "label": "path_planks_climb_fill"
+    },
+    {
+      "row": 8,
+      "label": "path_gravel_climb"
+    },
+    {
+      "row": 9,
+      "label": "path_gravel_climb_half"
+    },
+    {
+      "row": 10,
+      "label": "path_gravel_climb_fill"
+    },
+    {
+      "row": 11,
+      "label": "path_stone_climb"
+    },
+    {
+      "row": 12,
+      "label": "path_stone_climb_half"
+    },
+    {
+      "row": 13,
+      "label": "path_stone_climb_fill"
+    },
+    {
+      "row": 14,
+      "label": "path_flagstone_climb"
+    },
+    {
+      "row": 15,
+      "label": "path_flagstone_climb_half"
+    },
+    {
+      "row": 16,
+      "label": "path_flagstone_climb_fill"
+    },
+    {
+      "row": 17,
+      "label": "path_asphalt_climb"
+    },
+    {
+      "row": 18,
+      "label": "path_asphalt_climb_half"
+    },
+    {
+      "row": 19,
+      "label": "path_asphalt_climb_fill"
+    },
+    {
+      "row": 20,
+      "label": "path_earth_climb_rim0"
+    },
+    {
+      "row": 21,
+      "label": "path_earth_climb_rim1"
+    },
+    {
+      "row": 22,
+      "label": "path_planks_climb_rim0"
+    },
+    {
+      "row": 23,
+      "label": "path_planks_climb_rim1"
+    },
+    {
+      "row": 24,
+      "label": "path_gravel_climb_rim0"
+    },
+    {
+      "row": 25,
+      "label": "path_gravel_climb_rim1"
+    },
+    {
+      "row": 26,
+      "label": "path_stone_climb_rim0"
+    },
+    {
+      "row": 27,
+      "label": "path_stone_climb_rim1"
+    },
+    {
+      "row": 28,
+      "label": "path_flagstone_climb_rim0"
+    },
+    {
+      "row": 29,
+      "label": "path_flagstone_climb_rim1"
+    },
+    {
+      "row": 30,
+      "label": "path_asphalt_climb_rim0"
+    },
+    {
+      "row": 31,
+      "label": "path_asphalt_climb_rim1"
+    }
+  ]
+}

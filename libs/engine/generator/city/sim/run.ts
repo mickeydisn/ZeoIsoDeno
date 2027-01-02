@@ -12,7 +12,8 @@ import { type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";
 import { MapCityWorld, previewBuildings } from "../mapWorld.ts";
 import { MapStore } from "../../../map/store.ts";
 import { MapActions } from "../../../map/actions/mapActions.ts";
-import { BoundedSource, GeneratorSource } from "../../../map/source.ts";
+import { BoundedSource } from "../../../map/source.ts";
+import { GeneratorSource } from "../../../generator/map/source.ts";
 import { noSync } from "../../../map/sync.ts";
 
 export interface SimInput {

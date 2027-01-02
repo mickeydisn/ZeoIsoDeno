@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: ground",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "ground7",
+    "from": 12,
+    "count": 6
+  }
+}

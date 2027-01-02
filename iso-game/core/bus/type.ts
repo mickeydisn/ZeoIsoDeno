@@ -1,5 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
-import { MessageHandler } from "@iso-game/core/bus/messageHandler.ts";
+import type { MessageHandler } from "@iso-game/core/bus/messageHandler.ts";
 
 // -------------------------------------
 

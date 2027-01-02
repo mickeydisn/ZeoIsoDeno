@@ -4,7 +4,7 @@
  * layers. A click shows that layer; ← and → walk through them.
  */
 import { esc } from "../../../../libs/web/dom.ts";
-import { ALL_LAYERS, MAP_STEPS } from "@iso-engine/generator/map/layers.ts";
+import { ALL_LAYERS, MAP_STEPS } from "@iso-engine/generator/map/viewer/layers.ts";
 import type { MapFileKey } from "../types.ts";
 
 export function renderPipeline(

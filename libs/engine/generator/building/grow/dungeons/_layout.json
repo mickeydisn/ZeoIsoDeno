@@ -1,0 +1,17 @@
+{
+  "retries": 30,
+  "centres": { "angles": [-90, 90, 180, 0, 135, -40], "angleSpread": 24, "distance": { "min": 27, "max": 37 } },
+  "farCentre": { "distance": { "min": 19, "max": 23 } },
+  "courtRadius": { "middle": 23, "centre": { "min": 10, "max": 12 }, "side": { "min": 5, "max": 7 } },
+  "sizes": {
+    "small": { "centres": 1, "far": 0, "greats": 0, "masses": 0.3 },
+    "medium": { "centres": 3, "far": 0, "greats": 2, "masses": 0.6 },
+    "large": { "centres": 6, "far": 1, "greats": 9, "masses": 1 }
+  },
+  "reliefs": {
+    "flat": { "rise": 0, "tilt": 0, "waves": [], "terrace": 1, "soft": 0 },
+    "gentle": { "rise": 1.8, "tilt": 0.045, "waves": [[1.2, 0.1], [1.1, 0.09]], "terrace": 1, "soft": 0 },
+    "rough": { "rise": 9, "tilt": 0.03, "waves": [[2.6, 0.19], [2.4, 0.17]], "terrace": 1, "soft": 2 },
+    "steep": { "rise": 14, "tilt": 0.06, "waves": [[4.6, 0.19], [4.4, 0.17]], "terrace": 3, "soft": 3 }
+  }
+}

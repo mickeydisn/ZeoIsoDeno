@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les jardins du ciel: court",
+  "palette": {},
+  "params": {
+    "of": "home7",
+    "kind": "court7",
+    "from": 18,
+    "count": 6
+  }
+}

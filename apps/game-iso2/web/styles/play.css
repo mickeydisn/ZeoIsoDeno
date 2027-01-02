@@ -1,0 +1,17 @@
+/*
+ * The page of the game. Colours and sizes: kit/theme.css. Shared pieces: kit/kit.css. Then the places of the screen, and
+ * a sheet for each panel that needs something of its own.
+ */
+@import url("../lib/gameUi/kit/theme.css");
+@import url("../lib/gameUi/kit/kit.css");
+@import url("screen.css");
+@import url("panels/bars.css");
+@import url("panels/buildings.css");
+@import url("panels/town.css");
+@import url("panels/trains.css");
+@import url("../lib/gameUi/research.css");
+@import url("../lib/gameUi/map/map.css");
+@import url("../lib/gameUi/book/book.css");
+@import url("../lib/gameUi/launch/launch.css");
+@import url("../lib/gameUi/menus.css");
+@import url("../lib/gameUi/start/start.css");

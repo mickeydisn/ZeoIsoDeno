@@ -1,0 +1,29 @@
+{
+  "age": 6,
+  "name": "La Cité du réacteur mort",
+  "text": "Une ville d’avant évacuée en une nuit : salles des turbines, caveaux d’alliage et tours de bureaux effondrées autour d’un réacteur dont la lueur violette ne s’éteint pas.",
+  "size": [118, 118],
+  "masses": 5,
+  "work": { "thing": "reactor", "stamp": "dreactor", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "turbinehall": { "row": "djturb", "head": "djcoil", "bend": "djcooler", "fork": "djpylon" },
+    "alloyvault": { "row": "djvault", "head": "djhorn", "bend": "djtank", "fork": "djsignal" },
+    "officeblock": { "row": "djoffice", "head": "djcore", "bend": "djshaft", "fork": "djatrium" }
+  },
+  "pieces": [{ "thing": "railcar", "stamp": "drailcar" }, { "thing": "semaphore", "stamp": "dsemaphore" }],
+  "city": { "reach": 16, "grow": 4, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "officeblock", "turbinehall", "officeblock", "alloyvault"]},
+      {"flag": {"angle": -90, "distance": 20, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "officeblock", "officeblock.head", "turbinehall", "officeblock", "semaphore"]},
+      {"flag": {"angle": 90, "distance": 22, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "turbinehall", "turbinehall.head", "officeblock", "turbinehall", "turbinehall.bend", "railcar"]},
+      {"flag": {"angle": 0, "distance": 26, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "alloyvault", "alloyvault.head", "officeblock", "alloyvault", "alloyvault.bend"]},
+      {"flag": {"angle": 180, "distance": 30, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "officeblock", "officeblock.fork", "turbinehall", "officeblock", "officeblock.bend", "semaphore"]},
+      {"flag": {"angle": -45, "distance": 35, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "turbinehall", "turbinehall.fork", "alloyvault", "turbinehall", "turbinehall.head", "railcar"]},
+      {"flag": {"angle": 130, "distance": 38, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "alloyvault", "alloyvault.fork", "officeblock", "alloyvault", "officeblock.head", "semaphore"]},
+      {"flag": {"angle": -135, "distance": 42, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "court", "officeblock", "officeblock.head", "turbinehall", "alloyvault", "turbinehall.bend", "officeblock", "railcar"]}
+    ]
+  }
+}

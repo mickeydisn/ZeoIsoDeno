@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "storehouse6",
+  "style": "lowpoly",
+  "description": "Growing storages, age 6: Silos numérotés",
+  "palette": {},
+  "params": {
+    "kind": "silo6",
+    "album": true
+  }
+}

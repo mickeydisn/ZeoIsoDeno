@@ -1,0 +1,131 @@
+/** What stands: its tiles, its houses and their doors, the levels that are held. Pure. */
+import { standOf } from "./stands.ts";
+import { type BodyTile, type Core, houses, planOf, shapeBodies, shapeName, shownKind } from "./bodies.ts";
+import { Fixed, type Held } from "../ground/earth.ts";
+import { shapeSlim, type SlimCell, slimHouses } from "./slim.ts";
+import { around, cap, key, type Placed, spot } from "../researchTiles.ts";
+import { changed, point, type Site, unitsAt } from "../site.ts";
+import type { House, HouseDoor, Shaped, Stamp } from "../types.ts";
+
+export const slimCells = (own: readonly Stamp[]): SlimCell[] => own.flatMap((s, unit) => s.cells!.map((p) => ({ x: p.x, y: p.y, kind: s.kind, unit })));
+/** The centre lines of these units: a cell belongs to the first that has it. */
+function lineOf(site: Site, all: readonly Stamp[]): Map<string, Core> {
+  const { bodies } = site, out = new Map<string, Core>();
+  all.forEach((s, unit) => {
+    if (!s.line) return;
+    // a tower is laid with the rows of the house it goes on
+    const { tower, roof } = bodies[s.kind], host = tower && s.line.flatMap(({ k }) => out.has(k) ? [k] : around(k).filter((n) => out.has(n)))[0], kind = tower ? host ? shownKind(out.get(host)!.kind, bodies) : roof : s.kind;
+    s.line.forEach(({ k, pass, head, tower }, i, l) => { if (out.has(k) && tower) out.set(k, { ...out.get(k)!, tower: s.kind, by: unit }); else if (!out.has(k)) out.set(k, { kind, unit, ...(pass ? { pass } : {}), ...(head ? { head: l.length - 1 - i } : {}), ...(tower ? { tower: s.kind } : {}) }); });
+    if (host && !s.line.some((l) => l.tower)) out.set(host, { ...out.get(host)!, tower: s.kind });
+  });
+  return out;
+}
+/** The tiles of a new unit as they are kept: those of its line first, the first of all marked 0. Those its house has are not laid again. */
+function unitTiles(site: Site, s: Stamp): Placed[] {
+  const { bodies } = site;
+  const own = new Set(s.cells!.map((p) => key(p.x, p.y))), of = new Map(s.line!.filter((l) => own.has(l.k)).map((l, i) => [l.k, l.pass || l.head || l.tower ? (i ? 2 : 7) : i ? 1 : 0]));
+  const all = [...new Set([...of.keys(), ...own])];
+  return all.map((k) => ({ x: spot(k)[0], y: spot(k)[1], name: `${cap(s.kind)}${bodies[s.kind].head ? "Head" : bodies[s.kind].tower ? bodies[s.kind].joint ?? "Turn" : "Line"}${of.get(k) ?? 6}`, turn: 0 }));
+}
+export function tilesOf(site: Site, s: Stamp): Placed[] {
+  if (s.line) return unitTiles(site, s);
+  if (s.cells) return s.cells.map((p, i) => ({ ...p, name: `${cap(s.kind)}${i ? "Line" : "Head0"}`, turn: 0 }));
+  const c = site.cellsOf(s);
+  return c.map((p, i) => ({ ...p, name: `${cap(s.kind)}${s.look}${c.length > 1 ? i : ""}`, turn: s.turn }));
+}
+export function raise(site: Site, s: Stamp): void {
+  changed(site);
+  for (const p of site.cellsOf(s)) site.ups.set(key(p.x, p.y), s.up);
+}
+interface Halls {
+  own: readonly Stamp[];
+  line: Map<string, Core>;
+  body: ReturnType<typeof shapeBodies>;
+}
+const latest = new WeakMap<Site, Halls>();
+/** The halls of these units. The last ones are kept: a place is tried, then taken, then read, each time the same units. */
+function hallsOf(site: Site, own: readonly Stamp[]): Halls {
+  let halls = latest.get(site);
+  if (!halls || halls.own.length !== own.length || halls.own.some((s, i) => s !== own[i])) {
+    const line = lineOf(site, own);
+    latest.set(site, halls = { own, line, body: shapeBodies(line, site.bodies) });
+  }
+  return halls;
+}
+/** Gives each unit of a body the tiles it now has; what a unit taken back leaves uncovered is bare. */
+export function reshape(site: Site): void {
+  const own = site.stamps.filter(site.isBody);
+  if (!own.length) return;
+  const { tiles } = hallsOf(site, own).body;
+  for (const s of own) s.cells = [];
+  for (const [k, t] of tiles) own[t.unit].cells!.push(point(k));
+  for (const s of own) raise(site, s);
+}
+/**
+ * The houses of these units as they would be, and the tiles of their ways through: the halls (bodies.ts) and the houses
+ * two tiles wide (slim.ts) stand side by side. `own`: the units of the halls first, then those of the slim houses.
+ */
+export function shapeOf(site: Site, all: readonly Stamp[]): Shaped {
+  const { bodies } = site;
+  const own = all.filter(site.isBody), { line, body } = hallsOf(site, own);
+  const through = [...body.tiles].filter(([, t]) => bodies[own[t.unit].kind].passage && /Line[345]$/.test(t.name) && bodies[t.name.slice(0, t.name.indexOf("Line")).toLowerCase()]?.passage).map(([k]) => k);
+  const slim = all.filter(site.isSlim), cells = slimCells(slim), made = shapeSlim(cells), n = own.length;
+  return {
+    own: [...own, ...slim],
+    line,
+    tiles: new Map([...body.tiles, ...made.tiles.map((t): [string, BodyTile] => [key(t.x, t.y), { name: t.name, turn: t.turn, unit: t.unit + n }])]),
+    doors: [...body.doors, ...made.doors.map((d): HouseDoor => ({ ...d, unit: d.unit + n, slim: true }))],
+    through,
+    groups: [...houses(line).map((h) => new Set([...h].flatMap((k) => unitsAt(line.get(k)!)))), ...slimHouses(cells).map((h) => new Set(h.map((c) => c.unit + n)))],
+  };
+}
+/** The ground just past each end of the ways through: nothing is built there. */
+export const passed = ({ tiles, through }: Shaped): string[] => through.flatMap((k) => around(k).filter((n) => !tiles.has(n)));
+/** The houses that stand. */
+export function housesOf(site: Site, { own, line, tiles }: Shaped): House[] {
+  const { bodies, deck } = site;
+  const at = new Map<Stamp, House>(), out = houses(line).map((cells, i): House => {
+    const units = [...new Set([...cells].flatMap((c) => unitsAt(line.get(c)!)).map((unit) => own[unit]))], first = own.find((s) => units.includes(s))!;
+    const house: House = { cells, tiles: new Set(), heads: new Set([...cells].filter((c) => line.get(c)!.head !== undefined)), units, roof: bodies[first.kind].roof, up: first.up, shape: shapeName(cells), plan: planOf(i, deck) };
+    for (const s of units) at.set(s, house);
+    return house;
+  });
+  for (const [k, t] of tiles) at.get(own[t.unit])?.tiles.add(k);
+  return out;
+}
+/** The levels nothing may change any more: what stands, the tiles before the doors that never move, the walk round the court. */
+export function pins(site: Site): Fixed {
+  const { earth, ring, stamps, hasDoor, doorsOf, free, ups } = site;
+  const out = new Fixed(site.ask.reach);
+  if (earth.flat) return out;
+  const yard = site.side?.up ?? 0;
+  for (const k of ring.keys()) out.set(k, yard, true);
+  for (const s of stamps) if (hasDoor(s)) for (const k of doorsOf(s).slice(0, 2)) if (free(...spot(k))) out.set(k, s.up, true);
+  for (const [k, v] of ups) out.set(k, v);
+  return out;
+}
+/**
+ * The doors drawn on the houses that somebody can come to, those the camera sees first, at least one for each house; each
+ * is held at the level of its house in `fixed`. Null: a house has none.
+ */
+export function bodyDoors(site: Site, { own, tiles, doors, groups }: Shaped, from: { has(k: string): boolean }, fixed: Held, solid: ReadonlyMap<string, string> = solids(site)): { door: string; unit: Stamp }[] | null {
+  const { court, earth } = site;
+  const out: { door: string; unit: Stamp }[] = [], has = new Set<number>();
+  if (!own.length) return out;
+  const rank = (d: (typeof doors)[number]) => (d.seen ? 0 : 3) + Math.hypot(spot(d.front)[0] - court.x, spot(d.front)[1] - court.y);
+  for (const [, d] of doors.map((d) => [rank(d), d] as const).sort((a, b) => a[0] - b[0])) {
+    const s = own[d.unit];
+    if (!from.has(d.front) || tiles.has(d.front) || solid.has(d.front) || !earth.holds(fixed, d.front, s.up, true)) continue;
+    has.add(d.unit), fixed.set(d.front, s.up, true), out.push({ door: d.front, unit: s });
+  }
+  return groups.every((h) => [...h].some((unit) => has.has(unit))) ? out : null;
+}
+/** The tiles taken, and by what. */
+export function solids(site: Site): Map<string, string> {
+  const { beds, stamps, KINDS, cellsOf } = site;
+  return new Map([["0,0", ""], ...[...beds].map((k) => [k, "bed"] as [string, string]), ...stamps.filter((s) => !standOf(KINDS[s.kind]).over).flatMap((s, i) => cellsOf(s).map((p) => [key(p.x, p.y), `${s.kind} ${i}`] as [string, string]))]);
+}
+/** The tiles of the small things and of the planted squares. */
+export function thingCells(site: Site): Set<string> {
+  return new Set([...site.beds, ...site.stamps.filter(site.isThing).flatMap((s) => site.cellsOf(s).map((p) => key(p.x, p.y)))]);
+}

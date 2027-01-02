@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Glass: crystal-blue rocks and tall pines",
+  "palette": { "plate": "#a9cfe0", "metal": "#9fd4ea", "band": "#4aa8d8", "crate": "#d6ecf5", "trim": "#5f7f95" },
+  "params": {
+    "items": "env:stone_tall,env:pine_round,env:bush",
+    "count": [1, 2],
+    "empty": 0.4
+  }
+}

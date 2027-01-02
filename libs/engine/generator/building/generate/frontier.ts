@@ -5,6 +5,7 @@
  * bumps its stamp and pushes fresh entries; stale entries are dropped when
  * they reach the top. Ties always go to the oldest cell (discovery index).
  */
+import { Heap } from "../../../core/heap.ts";
 import type { Cell } from "./grid.ts";
 
 /** Sort key, compared element by element, smaller first. null = excluded. */
@@ -23,8 +24,8 @@ export class Frontier {
   private readonly stamps = new Map<Cell, number>();
   private nextIndex = 0;
 
-  private readonly forced = new Heap();
-  private readonly rankings = new Map<string, { rank: Rank; heap: Heap }>();
+  private readonly forced = newHeap();
+  private readonly rankings = new Map<string, { rank: Rank; heap: Heap<Entry> }>();
 
   /** Adds a cell (once). Configured cells are ignored. */
   add(cell: Cell): void {
@@ -69,7 +70,7 @@ export class Frontier {
 
   /** Registers (or rebuilds) a named ranking over the current cells. */
   useRanking(name: string, rank: Rank): void {
-    const heap = new Heap();
+    const heap = newHeap();
     this.rankings.set(name, { rank, heap });
     for (const c of this.active.keys()) this.pushRanked(heap, rank, c);
   }
@@ -94,7 +95,7 @@ export class Frontier {
 
   // ---------- internals ----------
 
-  private firstAccepted(heap: Heap, accept?: (cell: Cell) => boolean): Cell | undefined {
+  private firstAccepted(heap: Heap<Entry>, accept?: (cell: Cell) => boolean): Cell | undefined {
     if (!accept) return this.top(heap)?.cell;
     const stash: Entry[] = [];
     let found: Cell | undefined;
@@ -116,7 +117,7 @@ export class Frontier {
     for (const { rank, heap } of this.rankings.values()) this.pushRanked(heap, rank, cell);
   }
 
-  private pushRanked(heap: Heap, rank: Rank, cell: Cell): void {
+  private pushRanked(heap: Heap<Entry>, rank: Rank, cell: Cell): void {
     const key = rank(cell);
     if (key) {
       heap.push({ key: [...key, this.active.get(cell)!], cell, stamp: this.stamps.get(cell)! });
@@ -124,7 +125,7 @@ export class Frontier {
   }
 
   /** Top entry still describing an active, unchanged cell. */
-  private top(heap: Heap): Entry | undefined {
+  private top(heap: Heap<Entry>): Entry | undefined {
     for (let e = heap.peek(); e; e = heap.peek()) {
       if (this.active.has(e.cell) && this.stamps.get(e.cell) === e.stamp) return e;
       heap.pop();
@@ -138,49 +139,12 @@ export interface FrontierSnapshot {
   nextIndex: number;
 }
 
+function newHeap() {
+  return new Heap<Entry>((a, b) => compareKeys(a.key, b.key) < 0);
+}
+
 export function compareKeys(a: number[], b: number[]): number {
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] - b[i];
   return a.length - b.length;
-}
-
-/** Binary min-heap of entries by key. */
-class Heap {
-  private readonly items: Entry[] = [];
-
-  peek(): Entry | undefined {
-    return this.items[0];
-  }
-
-  push(e: Entry): void {
-    const a = this.items;
-    a.push(e);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (compareKeys(a[i].key, a[p].key) >= 0) break;
-      [a[i], a[p]] = [a[p], a[i]];
-      i = p;
-    }
-  }
-
-  pop(): Entry | undefined {
-    const a = this.items;
-    const top = a[0];
-    const last = a.pop();
-    if (a.length && last) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1, r = l + 1;
-        let m = i;
-        if (l < a.length && compareKeys(a[l].key, a[m].key) < 0) m = l;
-        if (r < a.length && compareKeys(a[r].key, a[m].key) < 0) m = r;
-        if (m === i) break;
-        [a[i], a[m]] = [a[m], a[i]];
-        i = m;
-      }
-    }
-    return top;
-  }
 }

@@ -24,7 +24,7 @@ export const smoothColorTool = brushTool({
   name: "Smooth Color",
   icon: "🌀",
   category: "color",
-  action: (p) => cmd.colorSmoothShape(p),
+  action: (p, ctx) => cmd.colorSmoothShape({ ...p, strength: ctx.tools.brushStates.getBrushStrength() }),
 });
 
 export const randomShadeTool = brushTool({
@@ -33,9 +33,10 @@ export const randomShadeTool = brushTool({
   icon: "🎲",
   category: "color",
   action: (p, ctx) => {
-    // Random variation of the active colour, one per click.
+    // Random variation of the active colour, one per click; the strength sets how far (0.5: up to 30 per channel).
+    const spread = 120 * ctx.tools.brushStates.getBrushStrength();
     const variedColor = ctx.tools.state("color").getActiveColor().map((c) =>
-      Math.max(0, Math.min(255, Math.round(c + (Math.random() - 0.5) * 60)))
+      Math.max(0, Math.min(255, Math.round(c + (Math.random() - 0.5) * spread)))
     ) as [number, number, number];
     return cmd.colorSquare({ ...p, color: variedColor });
   },

@@ -138,6 +138,8 @@ kbd {
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 
+.cards-sep { grid-column: 1 / -1; border-top: 1px solid var(--line); }
+
 .app-card {
   position: relative;
   display: grid;
@@ -179,8 +181,6 @@ kbd {
 .g-tools { --c: color-mix(in srgb, var(--muted) 60%, var(--surface-2)); }
 .g-tools.lvl2 { --c: color-mix(in srgb, var(--warn) 70%, var(--surface-2)); }
 
-.group-tools .app-card { opacity: .8; }
-.group-tools .app-card:hover { opacity: 1; }
 
 /* ---------- 5. footer ---------- */
 .foot a { color: var(--accent); }

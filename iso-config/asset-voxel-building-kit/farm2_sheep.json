@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "farmHouses",
+  "style": "lowpoly",
+  "description": "Age 2 growing farm: sheep",
+  "palette": {},
+  "params": {
+    "kind": "sheep",
+    "album": true
+  }
+}

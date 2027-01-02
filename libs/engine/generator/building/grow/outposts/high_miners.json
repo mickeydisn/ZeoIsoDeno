@@ -1,0 +1,37 @@
+{
+  "age": 3,
+  "work": { "thing": "mineGreatShaft", "size": [3, 3] },
+  "halls": {
+    "minehouse": { "row": "mhall", "head": "madit", "bend": "mframe", "fork": "mbell" },
+    "masonlodge": { "row": "mlodge", "head": "msaw", "bend": "mcrane", "fork": "mtower" },
+    "coppersmelt": { "row": "msmelt", "head": "mkiln", "bend": "mstack", "fork": "mhopper" }
+  },
+  "pieces": [
+    { "thing": "mineFire", "size": [2, 2], "walked": true },
+    { "thing": "mineTimber", "size": [2, 2] },
+    { "thing": "mineMason", "size": [2, 2] },
+    { "thing": "mineCopper", "size": [2, 2] },
+    { "thing": "mineAdit", "size": [2, 2] },
+    { "thing": "mineHeap", "size": [2, 2] },
+    { "thing": "mineRails", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "mineQuarry", "size": [3, 3] },
+    { "thing": "mineTrestle", "size": [3, 2] },
+    { "thing": "mineStamps", "size": [3, 2] },
+    { "thing": "mineNeedle", "size": [2, 2] },
+    { "thing": "mineLode", "size": [2, 2] },
+    { "thing": "mineIncline", "size": [3, 1] },
+    { "thing": "mineShrine", "size": [2, 2] },
+    { "thing": "mineScales", "size": [2, 2] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["minehouse", "work", "mineFire", "coppersmelt", "mineScales"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "minehouse.head", "masonlodge", "mineHeap", "mineShrine", "mineRails", "turret"]},
+      {"flag": {"angle": 0, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "coppersmelt", "coppersmelt.head", "mineCopper", "mineLode", "mineStamps"]},
+      {"flag": {"angle": 180, "distance": 14, "spread": [14, 2]}, "units": ["way", "masonlodge", "masonlodge.head", "mineMason", "mineQuarry", "mineIncline"]},
+      {"flag": {"angle": 55, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "minehouse", "minehouse.bend", "coppersmelt", "mineTrestle", "mineNeedle", "mineTimber", "mineAdit"]}
+    ]
+  }
+}

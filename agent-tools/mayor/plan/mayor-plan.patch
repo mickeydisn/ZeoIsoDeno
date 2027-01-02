@@ -1,0 +1,908 @@
+diff --git a/agent-tools/mayor/plan/README.md b/agent-tools/mayor/plan/README.md
+index 0ad24e0a0..ca0002704 100644
+--- a/agent-tools/mayor/plan/README.md
++++ b/agent-tools/mayor/plan/README.md
+@@ -1,15 +1,15 @@
+ # Plan of a new city
+ 
+ The whole city worked out before any game: blocks from the rules, then placed so that what trades stands near. No game
+-is played and the mayor does not use it yet.
++is played. The mayor uses the same blocks and annealing (`libs/engine/game/mayor/know/town/`) with zones only, no streets.
+ 
+ `deno run -A --no-check --config deno.json agent-tools/mayor/plan/page.ts [land code]` (2 min) writes `../games/plans/<land>.html` (local).
+ 
+ | File | Content |
+ |---|---|
+-| `need.ts` | blocks by age and flows between them, from the rules (`ideal.ts` of the mayor) |
++| `know/town/need.ts` (mayor) | blocks by age and flows between them, from the rules (`ideal.ts` of the mayor) |
+ | `ground.ts` | the mayor's own streets and plots (`place/land`, `plan`), shapes between streets, walking distance along them |
+-| `layout.ts` | `mayor` (quarters filled as the blocks come), `plan` (annealing: same streets and plots, arranged better) |
++| `know/town/layout.ts` (mayor) | `mayor` (quarters filled as the blocks come), `plan` (annealing: same streets and plots, arranged better) |
+ | `page.ts`, `view.html` | runs the two and writes the page |
+ 
+ The town grows without holes: a quarter of an age stands no farther from the camp than the town of that age reaches
+diff --git a/agent-tools/mayor/plan/need.ts b/agent-tools/mayor/plan/need.ts
+deleted file mode 100644
+index 273c56d71..000000000
+--- a/agent-tools/mayor/plan/need.ts
++++ /dev/null
+@@ -1,70 +0,0 @@
+-/**
+- * What a whole city will need, from the rules alone: work blocks by age and the flows between them.
+- * Imported by page.ts (no command of its own); no game is played.
+- * Gives `need(rules)`: units (a block of a quarter, the age it is first wanted, what it makes and takes) and people by age.
+- */
+-import { placesOf } from "../../../libs/engine/game/conf.ts";
+-import { loadHabits } from "../../../libs/engine/game/mayor/know/habits.ts";
+-import { idealOf, sources, wantsOfMonument, wantsOfStudy } from "../../../libs/engine/game/mayor/know/ideal.ts";
+-import { studyAge } from "../../../libs/engine/game/mayor/place/gates.ts";
+-import type { Rules } from "../../../libs/engine/game/types.ts";
+-
+-/** People of a town in the middle of each age, as the games of the mayor show it (rules/needs.ts). */
+-export const PEOPLE = [0, 25, 40, 80, 140, 210, 310, 400];
+-
+-export interface Unit {
+-  /** The building the block gives. */
+-  def: string;
+-  name: string;
+-  /** The quarter that grows it (`grow_craft2`...), or "" when no quarter does. */
+-  sort: string;
+-  age: number;
+-  places: number;
+-  makes: string[];
+-  /** What it takes, in pieces a minute for this block. */
+-  takes: { item: string; w: number }[];
+-  /** For a block that digs or gathers: what it must stand on. */
+-  ground?: string;
+-}
+-
+-export function need(rules: Rules): { units: Unit[]; missing: string[] } {
+-  loadHabits(rules);
+-  const def = new Map(rules.builds.map((b) => [b.id, b]));
+-  const host = (id: string) => rules.builds.filter((b) => b.grows?.kinds.some((k) => k.gives?.work?.build === id)).sort((a, b) => a.age - b.age)[0];
+-  const count = new Map<string, number>(), units: Unit[] = [], flow = new Map<string, number>(), missing = new Set<string>();
+-  for (let age = 1; age <= 7; age++) {
+-    const wants = [
+-      ...rules.unlocks.filter((u) => !u.auto && u.cost.length && studyAge(rules, u) === age).flatMap((u) => wantsOfStudy(rules, u.id)),
+-      ...rules.builds.filter((b) => b.ageUp === age + 1).flatMap((b) => wantsOfMonument(b)),
+-    ];
+-    const ideal = idealOf(wants, { people: PEOPLE[age], source: sources(rules, age) });
+-    const people = new Map<string, number>(), taken = new Map<string, number>(), first = new Map<string, string>();
+-    for (const s of ideal.shares.values()) {
+-      const d = s.source.def;
+-      if (!d) continue;
+-      const id = d.tableOf ?? d.id;
+-      people.set(id, (people.get(id) ?? 0) + s.people);
+-      first.set(id, s.item);
+-      for (const t of s.source.takes) taken.set(`${id}|${t.id}`, (taken.get(`${id}|${t.id}`) ?? 0) + s.perMin * t.n);
+-    }
+-    for (const [k, v] of taken) flow.set(k, Math.max(flow.get(k) ?? 0, v));
+-    for (const [id, n] of people) {
+-      const d = def.get(id)!, grow = host(id);
+-      if (!grow) {
+-        missing.add(d.name);
+-        continue;
+-      }
+-      const places = Math.max(1, placesOf(d)), wanted = Math.max(1, Math.ceil(n / places));
+-      for (let i = count.get(id) ?? 0; i < wanted; i++) {
+-        const makes = d.extractor ? [d.extractor.item].flat() : [...new Set([...d.workshop?.out.map((o) => o.id) ?? [], first.get(id)!])];
+-        const ground = d.extractor ? [d.extractor.item].flat()[0] : undefined;
+-        units.push({ def: id, name: d.name, sort: grow.id, age, places, makes, takes: [], ...(ground ? { ground } : {}) });
+-      }
+-      count.set(id, Math.max(count.get(id) ?? 0, wanted));
+-    }
+-  }
+-  for (const u of units) {
+-    u.takes = [...flow].filter(([k]) => k.startsWith(`${u.def}|`)).map(([k, v]) => ({ item: k.split("|")[1], w: v / count.get(u.def)! })).filter((t) => t.w > 0);
+-  }
+-  return { units, missing: [...missing] };
+-}
+diff --git a/agent-tools/mayor/plan/page.ts b/agent-tools/mayor/plan/page.ts
+index a57d5797a..9474438aa 100644
+--- a/agent-tools/mayor/plan/page.ts
++++ b/agent-tools/mayor/plan/page.ts
+@@ -6,8 +6,8 @@
+ import { playRules } from "../../../libs/server/play/playRules.ts";
+ import { flag, mdTable, positional } from "../common.ts";
+ import { ground, type Plot } from "./ground.ts";
+-import { layout, type Quarter, quartersOf, type Way } from "./layout.ts";
+-import { need, PEOPLE } from "./need.ts";
++import { layout, type Quarter, quartersOf, type Way } from "../../../libs/engine/game/mayor/know/town/layout.ts";
++import { need, PEOPLE } from "../../../libs/engine/game/mayor/know/town/need.ts";
+ 
+ const land = positional()[0] ?? "", rules = await playRules();
+ const { units, missing } = need(rules), town = ground(rules, land);
+diff --git a/libs/engine/game/mayor/brain.ts b/libs/engine/game/mayor/brain.ts
+index 990df47ea..6417e60d5 100644
+--- a/libs/engine/game/mayor/brain.ts
++++ b/libs/engine/game/mayor/brain.ts
+@@ -79,7 +79,9 @@ export class Brain {
+     this.arbiter = new Arbiter(know, this.needs, () => this.upkeep.paving(), this.wishes);
+     this.unstick = new Unstick({ b: know, means: this.needs.means, out: this.out, free: () => !this.ordered }, () => this.arbiter.first, (c) => this.arbiter.choices.push(c));
+     p.quarters.pulls = (def) => pulls(know, def);
+-    p.quarters.feeds = (kind) => feeds(know, kind);
++    p.quarters.feeds = (kind, grow) => feeds(know, kind, grow);
++    p.quarters.aimed = (kind, q) => !!HABITS.lever.feeds && p.s.age >= HABITS.lever.feeds && know.town.aims(kind).some((a) => a.id === q.id);
++    p.quarters.zone = (def) => HABITS.lever.feeds && p.s.age >= HABITS.lever.feeds ? know.town.zone(def) : undefined;
+     p.quarters.chain = (kind) => {
+       if (!this.chains.has(kind.id)) this.chains.set(kind.id, chain(know, kind));
+       return this.chains.get(kind.id);
+diff --git a/libs/engine/game/mayor/know/knowledge.ts b/libs/engine/game/mayor/know/knowledge.ts
+index d2f909265..be4285ad8 100644
+--- a/libs/engine/game/mayor/know/knowledge.ts
++++ b/libs/engine/game/mayor/know/knowledge.ts
+@@ -12,6 +12,7 @@ import { forecast, Gauge, goalsOf, makersOf } from "./forecast.ts";
+ import { HABITS } from "./habits.ts";
+ import { Demand } from "./demand.ts";
+ import { Posts } from "./posts.ts";
++import { TownPlan, type TownNote } from "./town/town.ts";
+ import { Trades } from "./trades.ts";
+ import { capOf, keepOf } from "./keep.ts";
+ import { Hauls } from "./hauls.ts";
+@@ -43,6 +44,8 @@ export interface Mind {
+   camp?: Point;
+   /** How many times the city was let go farther out (land.ts). */
+   wide?: number;
++  /** The plan of the whole town (town/town.ts). */
++  town?: TownNote;
+ }
+ 
+ export class Knowledge extends City {
+@@ -59,6 +62,8 @@ export class Knowledge extends City {
+   readonly posts = new Posts(this);
+   /** What the outposts of the villages can bring. */
+   readonly trades = new Trades(this);
++  /** Where the whole town is to stand. */
++  readonly town: TownPlan = new TownPlan(this.p);
+ 
+   /** What is left to make in this age, its quests, and what the mayor foresees. */
+   bill!: Bill;
+@@ -181,15 +186,17 @@ export class Knowledge extends City {
+ 
+   get mind(): Mind {
+     const { land } = this.p;
+-    return structuredClone({ daily: this.daily.note, memory: this.memory.note, tries: this.memory.tries, lessons: this.lessons.note, camp: land.camp, wide: land.wide });
++    const town = this.town.note;
++    return structuredClone({ daily: this.daily.note, memory: this.memory.note, tries: this.memory.tries, lessons: this.lessons.note, camp: land.camp, wide: land.wide, ...(town ? { town } : {}) });
+   }
+   set mind(m: Mind) {
+-    const { land } = this.p, { daily, memory, tries, lessons, camp, wide } = structuredClone(m);
++    const { land } = this.p, { daily, memory, tries, lessons, camp, wide, town } = structuredClone(m);
+     this.daily.note = { ...this.daily.note, ...daily };
+     if (camp) land.camp = camp;
+     land.wide = wide ?? 0;
+     this.memory.tries = tries ?? {};
+     if (memory) this.memory.note = memory;
+     if (lessons) this.lessons.note = lessons;
++    this.town.note = town;
+   }
+ }
+diff --git a/agent-tools/mayor/plan/layout.ts b/libs/engine/game/mayor/know/town/layout.ts
+similarity index 68%
+rename from agent-tools/mayor/plan/layout.ts
+rename to libs/engine/game/mayor/know/town/layout.ts
+index c03742c68..f798f3fed 100644
+--- a/agent-tools/mayor/plan/layout.ts
++++ b/libs/engine/game/mayor/know/town/layout.ts
+@@ -1,11 +1,10 @@
+ /**
+  * Places the blocks of a city in quarters, and the quarters on the land, so that what trades stands near.
+- * Imported by page.ts (no command of its own). The plots are the mayor's (ground.ts); two ways: `mayor` (as he fills them), `plan` (annealing).
++ * Read by town.ts (the mayor's plan, plots are points) and agent-tools/mayor/plan/page.ts (the mayor's plots); two ways: `mayor`, `plan` (annealing).
+  * Cost: for each block and each thing it takes, pieces a minute x tiles to the nearest block that makes it.
+  * The town grows without holes: a quarter of an age stands no farther from the camp than the town of that age reaches.
+  */
+-import type { Rules } from "../../../libs/engine/game/types.ts";
+-import type { Plot } from "./ground.ts";
++import type { Point, Rules } from "../../../types.ts";
+ import type { Unit } from "./need.ts";
+ 
+ /** Tiles between two blocks of one quarter. */
+@@ -15,46 +14,69 @@ const MOVES = 400_000;
+ /** Plots the town of an age may choose from, for each quarter it has by then. */
+ const ROOM = 1.25;
+ 
++/** A place for a quarter, and what is dug or gathered in its reach. */
++export interface Plot extends Point {
++  items: Set<string>;
++}
++
+ export interface Quarter {
+   sort: string;
+   /** Its plot. */
+   cell: number;
+   units: number[];
++  /** Its plot never changes and nobody else takes it. */
++  fixed?: boolean;
++  /** It is built: a block of any age may join it. */
++  standing?: boolean;
+ }
+ 
+ export type Way = "mayor" | "plan";
+ 
+-/** Fills quarters one after another as the blocks come, wherever they stand: the quarters a city needs. */
+-export function quartersOf(rules: Rules, units: Unit[]): Quarter[] {
+-  const grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
+-  const quarters: Quarter[] = [];
+-  const order = units.map((_, i) => i).sort((a, b) => units[a].age - units[b].age);
++/** What each sort of quarter is to the plan: its age, its limits, the buildings it grows. */
++export function growsOf(rules: Rules) {
++  const table = new Map(rules.builds.map((b) => [b.id, b.tableOf ?? b.id]));
++  return new Map(rules.builds.filter((b) => b.grows).map((b) => {
++    const defs = new Set(b.grows!.kinds.flatMap((k) => k.gives?.work ? [table.get(k.gives.work.build) ?? k.gives.work.build] : []));
++    const trades = (b.grows as { levels?: { trades?: number }[] }).levels?.at(-1)?.trades ?? 4;
++    // as full as in played towns (about 105 blocks in 46 quarters, round 17), not as the rules would let them be
++    return [b.id, { age: b.age, most: Math.max(2, Math.floor(b.grows!.max * 0.12)), trades, defs }] as const;
++  }));
++}
++
++type Grows = ReturnType<typeof growsOf>;
++
++/** May block `u` live in this quarter, once `without` has left it? */
++export function fits(grows: Grows, units: Unit[], q: Quarter, u: number, without = -1): boolean {
++  const g = grows.get(q.sort)!, { def, age } = units[u];
++  if (!g.defs.has(def) || (!q.standing && g.age > age)) return false;
++  const list = q.units.filter((x) => x !== without);
++  return list.length < g.most && new Set([...list.map((x) => units[x].def), def]).size <= g.trades;
++}
++
++/** The newest sort of quarter that grows this block at its age. */
++export const sortFor = (grows: Grows, unit: Unit): string =>
++  [...grows].filter(([, g]) => g.defs.has(unit.def) && g.age <= unit.age).sort((a, b) => b[1].age - a[1].age)[0]?.[0] ?? unit.sort;
++
++/** Fills quarters one after another as the blocks come, after those of `start`: the quarters a city needs. */
++export function quartersOf(rules: Rules, units: Unit[], start: Quarter[] = []): Quarter[] {
++  const grows = growsOf(rules), quarters = start.map((q) => ({ ...q, units: [...q.units] })), there = new Set(start.flatMap((q) => q.units));
++  const order = units.map((_, i) => i).filter((i) => !there.has(i)).sort((a, b) => units[a].age - units[b].age);
+   for (const u of order) {
+     let q = quarters.find((q) => fits(grows, units, q, u));
+-    if (!q) quarters.push(q = { sort: units[u].sort, cell: -1, units: [] });
++    if (!q) quarters.push(q = { sort: sortFor(grows, units[u]), cell: -1, units: [] });
+     q.units.push(u);
+   }
+   return quarters;
+ }
+ 
+-type Grows = Map<string, NonNullable<Rules["builds"][number]["grows"]>>;
+-
+-// as full as in played towns (about 105 blocks in 46 quarters, round 17), not as the rules would let them be
+-const most = (grows: Grows, sort: string) => Math.max(2, Math.floor(grows.get(sort)!.max * 0.12));
+-
+-function fits(grows: Grows, units: Unit[], q: Quarter, u: number, without = -1): boolean {
+-  const list = q.units.filter((x) => x !== without), trades = (grows.get(q.sort) as { levels?: { trades?: number }[] }).levels?.at(-1)?.trades ?? 4;
+-  return q.sort === units[u].sort && list.length < most(grows, q.sort) && new Set([...list.map((x) => units[x].def), units[u].def]).size <= trades;
+-}
+-
+ /**
+  * `start`: the quarters with the plot the mayor gave each. `spare`: plots left free. `walk`: tiles from plot to plot,
+  * and from the camp (`home`); `born`: the age of each of `start`. `plan` moves quarters between plots and blocks between quarters; it keeps the streets.
+  */
+-export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plot[], walk: number[][], home: number[], born: number[], way: Way, seed = 7) {
++export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plot[], walk: number[][], home: number[], born: number[], way: Way, seed = 7, moves = MOVES) {
+   let rnd = seed;
+   const random = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+-  const grows: Grows = new Map(rules.builds.filter((b) => b.grows).map((b) => [b.id, b.grows!]));
++  const grows = growsOf(rules);
+   const quarters = start.map((q) => ({ ...q, units: [...q.units] })), of = new Array<number>(units.length).fill(-1);
+   quarters.forEach((q, i) => q.units.forEach((u) => of[u] = i));
+   const makers = new Map<string, number[]>(), users = new Map<string, { u: number; w: number }[]>();
+@@ -98,23 +120,24 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
+   function anneal() {
+     const cost = new Map(items.map((i) => [i, costOf(i)]));
+     const value = (list: string[]) => list.reduce((n, i) => n + cost.get(i)!, 0);
+-    const moving = quarters.map((q, i) => q.units.length ? i : -1).filter((i) => i >= 0);
+-    // homes and reserves stay where the mayor put them; the spare plots are open
+-    const kept = new Set(quarters.filter((q) => !q.units.length).map((q) => q.cell));
++    const moving = quarters.map((q, i) => q.units.length || q.fixed ? i : -1).filter((i) => i >= 0);
++    if (!moving.length || !items.length) return;
++    // homes, reserves and what is fixed stay where they are; the spare plots are open
++    const stays = (q: Quarter) => q.fixed || !q.units.length, kept = new Set(quarters.filter(stays).map((q) => q.cell));
+     const open = plots.map((_, i) => i).filter((i) => !kept.has(i));
+-    const on = new Map(moving.map((i) => [quarters[i].cell, i]));
++    const on = new Map(moving.filter((i) => !quarters[i].fixed).map((i) => [quarters[i].cell, i]));
+     const itemsOf = (qs: number[]) => [...new Set(qs.flatMap((q) => quarters[q].units.flatMap((u) => touches[u])))];
+     const first = total * 12 / units.length, end = first / 200;
+     /** What one tile beyond the town of its age costs: far more than any link saves. */
+     const PUSH = total / 20;
+-    for (let step = 0; step < MOVES; step++) {
+-      const heat = first * (end / first) ** (step / MOVES), kind = random();
++    for (let step = 0; step < moves; step++) {
++      const heat = first * (end / first) ** (step / moves), kind = random();
+       const a = moving[Math.floor(random() * moving.length)], A = quarters[a];
+       let changed: string[], undo: () => void, pulled = 0, was0 = 0, moved: Quarter[] = [];
+       if (kind < 0.4) {
+         // a quarter to a free plot, or two quarters change places
+         const c = open[Math.floor(random() * open.length)], b = on.get(c) ?? -1, was = A.cell;
+-        if (c === was || !holds(A.units, c) || (b >= 0 && !holds(quarters[b].units, was))) continue;
++        if (A.fixed || c === was || !holds(A.units, c) || (b >= 0 && !holds(quarters[b].units, was))) continue;
+         changed = itemsOf(b >= 0 ? [a, b] : [a]);
+         moved = b >= 0 ? [A, quarters[b]] : [A];
+         was0 = moved.reduce((n, q) => n + over(q), 0);
+@@ -134,9 +157,9 @@ export function layout(rules: Rules, units: Unit[], start: Quarter[], plots: Plo
+       } else {
+         // a block changes quarter, or two blocks change quarters
+         const u = A.units[Math.floor(random() * A.units.length)], b = moving[Math.floor(random() * moving.length)], B = quarters[b];
+-        if (a === b || A.sort !== B.sort) continue;
+-        const v = kind < 0.6 ? -1 : B.units[Math.floor(random() * B.units.length)];
+-        if (!fits(grows, units, B, u, v) || !holds([u], B.cell) || (v >= 0 && (!fits(grows, units, A, v, u) || !holds([v], A.cell))) || (v < 0 && A.units.length === 1)) continue;
++        if (a === b || !A.units.length || units[u].still) continue;
++        const v = kind < 0.6 || !B.units.length ? -1 : B.units[Math.floor(random() * B.units.length)];
++        if ((v >= 0 && units[v].still) || !fits(grows, units, B, u, v) || !holds([u], B.cell) || (v >= 0 && (!fits(grows, units, A, v, u) || !holds([v], A.cell))) || (v < 0 && !A.fixed && A.units.length === 1)) continue;
+         const beforeA = [...A.units], beforeB = [...B.units];
+         moved = [A, B];
+         was0 = over(A) + over(B);
+diff --git a/libs/engine/game/mayor/know/town/need.ts b/libs/engine/game/mayor/know/town/need.ts
+new file mode 100644
+index 000000000..0f94bfad4
+--- /dev/null
++++ b/libs/engine/game/mayor/know/town/need.ts
+@@ -0,0 +1,111 @@
++/**
++ * What a whole city will need, from the rules alone: work blocks by age (studies, monument, what the town is built with) and the flows between them.
++ * Read by town.ts (the mayor's plan) and agent-tools/mayor/plan/page.ts; no game is played.
++ * Gives `need(rules)`: units (a block of a quarter, the age it is first wanted, what it makes and takes) and people by age.
++ */
++import { placesOf } from "../../../conf.ts";
++import { growCost } from "../../../growing/lookup.ts";
++import { loadHabits } from "../habits.ts";
++import { idealOf, sources, wantsOfMonument, wantsOfStudy } from "../ideal.ts";
++import { studyAge } from "../../place/gates.ts";
++import type { Rules, Stack } from "../../../types.ts";
++import { type Quarter, quartersOf } from "./layout.ts";
++
++/** People a quarter of homes holds, as in played towns. */
++export const HOUSED = 30;
++
++/** People of a town in the middle of each age, as the games of the mayor show it (rules/needs.ts). */
++export const PEOPLE = [0, 25, 40, 80, 140, 210, 310, 400];
++
++export interface Unit {
++  /** The building the block gives. */
++  def: string;
++  name: string;
++  /** The quarter that grows it (`grow_craft2`...), or "" when no quarter does. */
++  sort: string;
++  age: number;
++  places: number;
++  makes: string[];
++  /** What it takes, in pieces a minute for this block. */
++  takes: { item: string; w: number }[];
++  /** For a block that digs or gathers: what it must stand on. */
++  ground?: string;
++  /** Already built: it never changes quarter (layout.ts). */
++  still?: boolean;
++}
++
++export function need(rules: Rules): { units: Unit[]; missing: string[] } {
++  loadHabits(rules);
++  const def = new Map(rules.builds.map((b) => [b.id, b]));
++  const table = (id: string) => def.get(id)?.tableOf ?? id;
++  const host = (id: string) => rules.builds.filter((b) => b.grows?.kinds.some((k) => k.gives?.work?.build === id)).sort((a, b) => a.age - b.age)[0];
++  const count = new Map<string, number>(), units: Unit[] = [], flow = new Map<string, number>(), missing = new Set<string>();
++  let quarters: Quarter[] = [];
++  /** The blocks these wants add at this age, and what each thing takes. */
++  const tally = (age: number, wants: Stack[]) => {
++    const ideal = idealOf(wants, { people: PEOPLE[age], source: sources(rules, age) });
++    const people = new Map<string, number>(), taken = new Map<string, number>(), first = new Map<string, string>(), added: Unit[] = [];
++    for (const s of ideal.shares.values()) {
++      const d = s.source.def;
++      if (!d) continue;
++      const id = d.tableOf ?? d.id;
++      people.set(id, (people.get(id) ?? 0) + s.people);
++      first.set(id, s.item);
++      for (const t of s.source.takes) taken.set(`${id}|${t.id}`, (taken.get(`${id}|${t.id}`) ?? 0) + s.perMin * t.n);
++    }
++    for (const [id, n] of people) {
++      const d = def.get(id)!, grow = host(id);
++      if (!grow) {
++        missing.add(d.name);
++        continue;
++      }
++      const places = Math.max(1, placesOf(d)), wanted = Math.max(1, Math.ceil(n / places));
++      for (let i = count.get(id) ?? 0; i < wanted; i++) {
++        const makes = d.extractor ? [d.extractor.item].flat() : [...new Set([...d.workshop?.out.map((o) => o.id) ?? [], first.get(id)!])];
++        const ground = d.extractor ? [d.extractor.item].flat()[0] : undefined;
++        added.push({ def: id, name: d.name, sort: grow.id, age, places, makes, takes: [], ...(ground ? { ground } : {}) });
++      }
++    }
++    return { added, taken };
++  };
++  /** The price of the homes for the people who come at this age: the newest sort, its cheapest bed. */
++  const homes = (age: number): Stack[] => {
++    const sort = rules.builds.filter((b) => b.grows?.family === "home" && b.age <= age && !b.planet).sort((a, b) => b.age - a.age)[0];
++    const open = (id?: string) => !id || rules.unlocks.some((u) => u.id === id && studyAge(rules, u) <= age);
++    const price = (list: Stack[]) => list.reduce((n, c) => n + c.n, 0);
++    const bed = sort?.grows!.kinds.filter((k) => k.gives?.beds && open(k.unlock)).sort((a, b) => price(a.cost) / a.gives!.beds! - price(b.cost) / b.gives!.beds!)[0];
++    if (!bed) return [];
++    const founded = Math.ceil(PEOPLE[age] / HOUSED) - Math.ceil(PEOPLE[age - 1] / HOUSED);
++    return [
++      ...growCost(sort.grows!, [{ kind: bed.id, n: Math.ceil((PEOPLE[age] - PEOPLE[age - 1]) / bed.gives!.beds!) }]),
++      ...Array.from({ length: founded }, () => sort.cost).flat(),
++    ];
++  };
++  /** The price of these blocks, and of the quarters they call for after those that stand. */
++  const built = (added: Unit[]): Stack[] => {
++    const all = [...units, ...added], next = quartersOf(rules, all, quarters);
++    return next.flatMap((q, i) => {
++      const grows = def.get(q.sort)!.grows!, own = q.units.filter((u) => u >= units.length);
++      const blocks = own.flatMap((u) => {
++        const kind = grows.kinds.find((k) => k.gives?.work && table(k.gives.work.build) === all[u].def);
++        return kind ? growCost(grows, [{ kind: kind.id, n: 1 }]) : [];
++      });
++      return i < quarters.length ? blocks : [...def.get(q.sort)!.cost, ...blocks];
++    });
++  };
++  for (let age = 1; age <= 7; age++) {
++    const wants = [
++      ...rules.unlocks.filter((u) => !u.auto && u.cost.length && studyAge(rules, u) === age).flatMap((u) => wantsOfStudy(rules, u.id)),
++      ...rules.builds.filter((b) => b.ageUp === age + 1).flatMap((b) => wantsOfMonument(b)),
++    ];
++    // first for the studies and the monument, then also for what those blocks and the new homes cost
++    const { added, taken } = tally(age, [...wants, ...built(tally(age, wants).added), ...homes(age)]);
++    quarters = quartersOf(rules, [...units, ...added], quarters);
++    for (const u of added) units.push(u), count.set(u.def, (count.get(u.def) ?? 0) + 1);
++    for (const [k, v] of taken) flow.set(k, Math.max(flow.get(k) ?? 0, v));
++  }
++  for (const u of units) {
++    u.takes = [...flow].filter(([k]) => k.startsWith(`${u.def}|`)).map(([k, v]) => ({ item: k.split("|")[1], w: v / count.get(u.def)! })).filter((t) => t.w > 0);
++  }
++  return { units, missing: [...missing] };
++}
+diff --git a/libs/engine/game/mayor/know/town/town.ts b/libs/engine/game/mayor/know/town/town.ts
+new file mode 100644
+index 000000000..2c807e867
+--- /dev/null
++++ b/libs/engine/game/mayor/know/town/town.ts
+@@ -0,0 +1,263 @@
++/**
++ * The plan of the whole town, as zones: where each quarter to come is best, so that what trades stands near.
++ * Blocks from need.ts, placed by layout.ts on points (no streets: the mayor draws them as ever). Kept in `Mind`.
++ * `aims(kind)`: where blocks of it are still lacking; `site(kind, grow)`, `zone(def)`: where to found a quarter.
++ */
++import { kindOf } from "../../../growing/lookup.ts";
++import type { GrowKind } from "../../../growing/types.ts";
++import type { BuildDef, GameState, Placed, Point, Rules } from "../../../types.ts";
++import { dist } from "../../../common.ts";
++import type { Hands } from "../../act/hands.ts";
++import { patches } from "../../see/atlas.ts";
++import { fits, growsOf, layout, type Plot, type Quarter, quartersOf, sortFor } from "./layout.ts";
++import { HOUSED, need, PEOPLE, type Unit } from "./need.ts";
++
++/** Tiles between two sites of quarters to come, and from them to what stands. */
++const APART = 27, CLEAR = 20;
++/** A patch is in the reach of a place, and two anchors are not nearer than. */
++const REACH = 24, ANCHORS = 16;
++/** A quarter founded this near to a spot of its sort is the one of the spot. */
++const BOUND = 40;
++/** Side of a cell of the grid of distances, and how far from the camp it goes. */
++const CELL = 4, HALF = 240;
++/** The farthest a site is looked for. */
++const FAR = 600;
++
++export interface TownSpot extends Point {
++  sort: string;
++  /** The quarter that stands for it. */
++  id?: number;
++  /** All it is planned to hold, what stands included: building, age. */
++  blocks: [string, number][];
++}
++
++export interface TownNote {
++  age: number;
++  spots: TownSpot[];
++}
++
++const needs = new WeakMap<Rules, Unit[]>();
++
++const guard = (t: TownNote | undefined): t is TownNote =>
++  !!t && Number.isFinite(t.age) && Array.isArray(t.spots) &&
++  t.spots.every((s) => typeof s?.sort === "string" && Number.isFinite(s.x) && Number.isFinite(s.y) && Array.isArray(s.blocks));
++
++export class TownPlan {
++  private data?: TownNote;
++  private seen?: GameState;
++
++  constructor(private readonly p: Hands) {}
++
++  get note(): TownNote | undefined {
++    return this.data;
++  }
++  set note(t: TownNote | undefined) {
++    this.data = guard(t) ? t : undefined;
++    this.seen = undefined;
++  }
++
++  /** The plan, drawn again when the town has left it; none before the land is explored. */
++  plan(): TownNote | undefined {
++    const { s } = this.p;
++    if (!s.atlas) return;
++    if (this.seen !== s) {
++      this.seen = s;
++      if (!this.data || this.data.age !== s.age || !this.bind()) this.data = this.draw();
++    }
++    return this.data;
++  }
++
++  /** Where blocks of this kind are lacking: those of the lowest lacking age, or of all ages the town has. */
++  aims(kind: GrowKind): TownSpot[] {
++    const build = kind.gives?.work?.build, plan = build ? this.plan() : undefined;
++    if (!plan) return [];
++    const def = this.table(build!), lacking: [TownSpot, number][] = [];
++    for (const spot of plan.spots) {
++      const ages = spot.blocks.filter(([d]) => d === def).map(([, age]) => age).sort((a, b) => a - b);
++      if (!ages.length) continue;
++      const q = spot.id === undefined ? undefined : this.p.at(spot.id);
++      for (const age of ages.slice(q ? this.held(q).get(def) ?? 0 : 0)) lacking.push([spot, age]);
++    }
++    const most = Math.max(this.p.s.age, Math.min(...lacking.map(([, age]) => age)));
++    return [...new Set(lacking.filter(([, age]) => age <= most).map(([spot]) => spot))];
++  }
++
++  /** Where to found a quarter `grow` for this kind. */
++  site(kind: GrowKind, grow: BuildDef): TownSpot | undefined {
++    const build = kind.gives?.work?.build, plan = build ? this.plan() : undefined;
++    if (!plan) return;
++    const def = this.table(build!), { camp } = this.p.land, { age } = this.p.s;
++    const off = (s: TownSpot) => Math.min(...s.blocks.filter(([d]) => d === def).map(([, a]) => Math.abs(a - age)));
++    const own = plan.spots.filter((s) => s.id === undefined && s.sort === grow.id && s.blocks.some(([d]) => d === def));
++    return own.sort((a, b) => off(a) - off(b) || dist(a, camp) - dist(b, camp))[0] ?? this.aims(kind).find((s) => s.id === undefined);
++  }
++
++  /** Where to found a quarter of this sort when nothing else says it: the soonest wanted, then the nearest. */
++  zone(def: BuildDef): TownSpot | undefined {
++    const plan = this.plan(), { camp } = this.p.land;
++    if (!plan) return;
++    const age = (s: TownSpot) => Math.min(...s.blocks.map(([, a]) => a));
++    return plan.spots.filter((s) => s.id === undefined && s.sort === def.id).sort((a, b) => age(a) - age(b) || dist(a, camp) - dist(b, camp))[0];
++  }
++
++  private table = (build: string): string => this.p.def(build).tableOf ?? build;
++
++  /** The blocks that stand or are ordered in a quarter, by building. */
++  private held(q: Placed): Map<string, number> {
++    const { p } = this, out = new Map<string, number>(), grows = p.def(q.build).grows!;
++    const add = (build: string, n: number) => out.set(this.table(build), (out.get(this.table(build)) ?? 0) + n);
++    for (const x of p.parts(q.id)) add(x.build, 1);
++    for (const u of q.grow!.order?.units ?? []) {
++      const build = kindOf(grows, u.kind)?.gives?.work?.build;
++      if (build) add(build, u.n);
++    }
++    return out;
++  }
++
++  /** The quarters of the city that stand, and those of them that work. */
++  private standing(): { all: Placed[]; works: Placed[] } {
++    const { p } = this, all = p.s.placed.filter((q) => q.grow && !q.part && !p.land.isOutpost(q));
++    const works = all.filter((q) => p.def(q.build).grows!.kinds.some((k) => {
++      const build = k.gives?.work?.build;
++      return !!build && !!(p.def(build).workshop || p.def(build).extractor);
++    }));
++    return { all, works };
++  }
++
++  /** Does the plan still hold? A quarter founded near a free spot of its sort takes it. */
++  private bind(): boolean {
++    const { works } = this.standing(), spots = this.data!.spots, ids = new Set(works.map((q) => q.id));
++    if (spots.some((s) => s.id !== undefined && !ids.has(s.id))) return false;
++    const bound = new Set(spots.map((s) => s.id));
++    return works.filter((q) => !bound.has(q.id)).every((q) => {
++      const spot = spots.filter((s) => s.id === undefined && s.sort === q.build && dist(s, q) <= BOUND).sort((a, b) => dist(a, q) - dist(b, q))[0];
++      // (the same object: the streets are asked again only for another place)
++      if (spot) Object.assign(spot, { id: q.id, x: q.x, y: q.y });
++      return !!spot;
++    });
++  }
++
++  private draw(): TownNote {
++    const { p } = this, { rules, s } = p, { camp } = p.land;
++    const wanted = needs.get(rules) ?? needs.set(rules, need(rules).units).get(rules)!;
++    const grows = growsOf(rules), { all, works } = this.standing();
++    // what stands first: its blocks are those of the need, the earliest first, and stay
++    const pool = new Map<string, Unit[]>(), units: Unit[] = [];
++    for (const u of [...wanted].sort((a, b) => a.age - b.age)) (pool.get(u.def) ?? pool.set(u.def, []).get(u.def)!).push(u);
++    const first = new Map([...pool].map(([def, list]) => [def, list[0]]));
++    const quarters: Quarter[] = works.map((q, cell) => {
++      const own: number[] = [];
++      for (const [def, n] of this.held(q)) {
++        for (let i = 0; i < n && first.has(def); i++) {
++          const u = pool.get(def)!.shift() ?? first.get(def)!;
++          own.push(units.push({ ...u, age: Math.min(u.age, s.age), still: true }) - 1);
++        }
++      }
++      return { sort: q.build, cell, units: own, fixed: true, standing: true };
++    });
++
++    // the deposits: what is not built yet is dug or gathered at the patches nearest to the camp
++    const left = [...pool.values()].flat().sort((a, b) => a.age - b.age);
++    const seams = new Map([...new Set(wanted.flatMap((u) => u.ground ?? []))].map((item) => [item, patches(s, item, camp)]));
++    const reach = (at: Point) => new Set([...seams].filter(([, list]) => list.some((t) => dist(t, at) <= REACH)).map(([item]) => item));
++    const plots: Plot[] = works.map((q) => ({ x: q.x, y: q.y, items: reach(q) }));
++    for (const u of left.filter((u) => u.ground)) {
++      const i = units.push(u) - 1;
++      let q = quarters.find((q) => plots[q.cell].items.has(u.ground!) && fits(grows, units, q, i));
++      if (!q) {
++        const t = seams.get(u.ground!)!.find((t) => plots.every((at) => dist(at, t) >= ANCHORS));
++        if (!t) {
++          units.pop();
++          continue;
++        }
++        const at = { x: t.x, y: t.y };
++        plots.push({ ...at, items: reach(at) });
++        quarters.push(q = { sort: sortFor(grows, u), cell: plots.length - 1, units: [], fixed: true });
++      }
++      q.units.push(i);
++    }
++    units.push(...left.filter((u) => !u.ground));
++    const city = quartersOf(rules, units, quarters);
++
++    // the homes and the reserves to come take sites too, and count in how far the town of each age reaches
++    const age = (q: Quarter) => Math.min(...q.units.map((u) => units[u].age), q.standing ? Math.min(s.age, grows.get(q.sort)!.age) : Infinity);
++    const born = city.map(age), more: number[] = [];
++    const family = (name: string) => all.filter((q) => !works.includes(q) && p.def(q.build).grows!.family === name).length;
++    let homes = family("home"), reserves = family("store");
++    for (let a = 1; a <= 7; a++) {
++      for (; homes < Math.ceil(PEOPLE[a] / HOUSED); homes++) more.push(a);
++      for (; reserves < Math.ceil(born.filter((x) => x <= a).length / 5); reserves++) more.push(a);
++    }
++    const coming = city.filter((q) => q.cell < 0).sort((a, b) => age(a) - age(b));
++    const taken = [...all, ...plots.slice(works.length)];
++    const sites = this.sites(Math.ceil((coming.length + more.length) * 1.25) + 4, taken);
++    const from = plots.length;
++    plots.push(...sites.map((at) => ({ ...at, items: reach(at) })));
++    const { walk, home } = this.distances(plots);
++    const near = sites.map((_, i) => from + i).sort((a, b) => home[a] - home[b]);
++    coming.forEach((q, i) => q.cell = near[i] ?? -1);
++    const placed = city.filter((q) => q.cell >= 0);
++    const done = layout(rules, units, placed, plots, walk, home, [...placed.map(age), ...more], "plan").quarters;
++    const spots = done.filter((q) => q.units.length || q.standing).map((q): TownSpot => ({
++      sort: q.sort,
++      x: plots[q.cell].x,
++      y: plots[q.cell].y,
++      ...(q.standing ? { id: works[q.cell].id } : {}),
++      blocks: q.units.map((u) => [units[u].def, units[u].age]),
++    }));
++    return { age: s.age, spots };
++  }
++
++  /** `n` places on a hexagonal net about the camp, the nearest first: dry enough, clear of what stands and of the anchors. */
++  private sites(n: number, taken: Point[]): Point[] {
++    const { camp } = this.p.land, { world } = this.p, net: Point[] = [], row = APART * Math.sqrt(3) / 2, out: Point[] = [];
++    for (let j = -Math.ceil(FAR / row); j <= FAR / row; j++) {
++      for (let i = -Math.ceil(FAR / APART); i <= FAR / APART; i++) {
++        const at = { x: Math.round(camp.x + (i + (j & 1) / 2) * APART), y: Math.round(camp.y + j * row) };
++        const d = dist(at, camp);
++        if (d >= CLEAR && d <= FAR) net.push(at);
++      }
++    }
++    net.sort((a, b) => dist(a, camp) - dist(b, camp) || a.y - b.y || a.x - b.x);
++    const wet = (at: Point) => [-8, 0, 8].flatMap((x) => [-8, 0, 8].map((y) => world.water(at.x + x, at.y + y))).filter(Boolean).length > 4;
++    for (const at of net) {
++      if (out.length >= n) break;
++      if (taken.every((q) => dist(q, at) >= CLEAR) && !wet(at)) out.push(at);
++    }
++    return out;
++  }
++
++  /** Tiles from plot to plot and from the camp, water three times as long: Dijkstra on a coarse grid; straight beyond it. */
++  private distances(plots: Point[]): { walk: number[][]; home: number[] } {
++    const { camp } = this.p.land, { world } = this.p;
++    const span = Math.min(HALF, Math.max(0, ...plots.map((q) => Math.max(Math.abs(q.x - camp.x), Math.abs(q.y - camp.y))))) + 16;
++    const half = Math.ceil(span / CELL), side = 2 * half + 1, slow = new Uint8Array(side * side);
++    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) slow[y * side + x] = world.water(camp.x + (x - half) * CELL, camp.y + (y - half) * CELL) ? 3 : 1;
++    const cell = (q: Point) => {
++      const x = Math.round((q.x - camp.x) / CELL) + half, y = Math.round((q.y - camp.y) / CELL) + half;
++      return x >= 0 && y >= 0 && x < side && y < side ? y * side + x : -1;
++    };
++    const cells = plots.map(cell);
++    const from = (a: Point): number[] => {
++      const start = cell(a), d = new Int32Array(side * side).fill(0x7fffffff), ring: number[][] = Array.from({ length: 32 }, () => []);
++      if (start >= 0) d[start] = 0, ring[0].push(start);
++      for (let now = 0, left = start >= 0 ? 1 : 0; left; now++) {
++        const list = ring[now % 32];
++        for (const c of list.splice(0)) {
++          left--;
++          if (d[c] !== now) continue;
++          const x = c % side, y = (c - x) / side;
++          for (let j = -1; j <= 1; j++) {
++            for (let i = -1; i <= 1; i++) {
++              if ((!i && !j) || x + i < 0 || y + j < 0 || x + i >= side || y + j >= side) continue;
++              const next = c + j * side + i, to = now + (i && j ? 6 : CELL) * slow[next];
++              if (to < d[next]) d[next] = to, ring[to % 32].push(next), left++;
++            }
++          }
++        }
++      }
++      return plots.map((b, i) => start >= 0 && cells[i] >= 0 ? d[cells[i]] : dist(a, b));
++    };
++    return { walk: plots.map(from), home: from(camp) };
++  }
++}
+diff --git a/libs/engine/game/mayor/lever/stores.ts b/libs/engine/game/mayor/lever/stores.ts
+index 0002b265f..bf50eec20 100644
+--- a/libs/engine/game/mayor/lever/stores.ts
++++ b/libs/engine/game/mayor/lever/stores.ts
+@@ -84,7 +84,11 @@ export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
+  */
+ export function chain(k: Knowledge, kind: GrowKind): ((at: Point) => number) | undefined {
+   const { p } = k, shop = kind.gives?.work && p.def(kind.gives.work.build).workshop;
+-  if (!HABITS.lever.feeds || !shop || p.s.age < HABITS.lever.feeds) return;
++  if (!HABITS.lever.feeds || p.s.age < HABITS.lever.feeds) return;
++  // the plan of the town first: a quarter it aims at wins its tier (know/town/town.ts)
++  const aims = k.town.aims(kind);
++  if (aims.length) return (q) => aims.some((a) => a.id === (q as Placed).id) ? 0 : Math.min(...aims.map((a) => dist(a, q))) + HABITS.lever.chainStep;
++  if (!shop) return;
+   const from: Placed[][] = [], stores = k.reserves();
+   const look = (list: Stack[], deep: number) => {
+     for (const { id } of list) {
+@@ -103,9 +107,11 @@ export function chain(k: Knowledge, kind: GrowKind): ((at: Point) => number) | u
+   return (q) => known.get(q) ?? known.set(q, from.reduce((n, at) => n + Math.min(...at.map((x) => dist(x, q))), 0) / from.length).get(q)!;
+ }
+ 
+-/** A new quarter for this workshop: beside the quarter of the city nearest to all that it works with. */
+-export function feeds(k: Knowledge, kind: GrowKind): Point | undefined {
+-  const { p } = k, way = chain(k, kind);
++/** A new quarter `grow` for this block: where the plan of the town wants it, else beside the quarter nearest to all that it works with. */
++export function feeds(k: Knowledge, kind: GrowKind, grow: BuildDef): Point | undefined {
++  const { p } = k, spot = HABITS.lever.feeds && p.s.age >= HABITS.lever.feeds ? k.town.site(kind, grow) : undefined;
++  if (spot) return spot;
++  const way = chain(k, kind);
+   if (!way) return;
+   let best: Placed | undefined, least = Infinity;
+   for (const q of p.s.placed) {
+diff --git a/libs/engine/game/mayor/place/quarters.ts b/libs/engine/game/mayor/place/quarters.ts
+index 3cd67d29b..988438902 100644
+--- a/libs/engine/game/mayor/place/quarters.ts
++++ b/libs/engine/game/mayor/place/quarters.ts
+@@ -61,8 +61,10 @@ export class Quarters extends Ahead {
+     }));
+     ready.sort((a, b) => apart(a) - apart(b) || off(a) - off(b) || link(a) - link(b) || spare.get(a.q)! - spare.get(b.q)!);
+     // the piece itself, then what opens the way to it: a court, what it asks for, a key, a level
+-    for (const direct of [true, false]) {
+-      for (const x of ready) {
++    // (those the plan of the town aims at before the others)
++    const aimed = ready.filter(({ w, q }) => this.aimed?.(w.kind, q));
++    for (const [list, direct] of [[aimed, true], [aimed, false], [ready, true], [ready, false]] as const) {
++      for (const x of list) {
+         if (x.q.rise) {
+           wait ??= { do: "wait", what: `${x.w.grow.id} level`, level: true };
+           continue;
+@@ -87,7 +89,7 @@ export class Quarters extends Ahead {
+         else if (act.do === "pay" && act.sort === "level") rise ??= act;
+         else return act;
+       }
+-      if (wait && !surge) return wait;
++      if (list === ready && wait && !surge) return wait;
+     }
+     if (rise) return rise;
+     // the first idea waits for its price or for a level that rises, and no other can be paid now
+@@ -119,7 +121,7 @@ export class Quarters extends Ahead {
+       const beside = near && w.kind.gives?.beds && p.s.age < HABITS.from.young && Math.hypot(near.x - p.land.camp.x, near.y - p.land.camp.y) <= HABITS.from.youngReach ? near : undefined;
+       // a machine whose quarter makes no current: by a pole, never in the dark (lever/power.ts)
+       if (this.lights && powerOf(p, w.kind)?.needs && powerOf(p, w.kind)!.grid === "electric" && !w.grow.grows!.kinds.some((k) => powerOf(p, k)?.gives)) return later ?? this.lights(w.grow.id);
+-      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind) ?? this.pulls?.(w.grow));
++      const act = this.place(w.grow, this.takes(w.kind)?.item, beside ?? this.feeds?.(w.kind, w.grow) ?? this.pulls?.(w.grow));
+       return later && act.do === "pay" && p.lacks(act.cost) ? later : act;
+     }
+     if (later ?? unsure) return later ?? unsure;
+@@ -133,6 +135,9 @@ export class Quarters extends Ahead {
+   /** Where a new quarter is wanted when nothing else says it. */
+   pulls?: (def: BuildDef) => Point | undefined;
+ 
++  /** Where the plan of the town puts a quarter of this build (know/town/town.ts). */
++  zone?: (def: BuildDef) => Point | undefined;
++
+   /** The poles by which a quarter of this build found no room ("build x,y"): not looked at again. */
+   readonly unlit = new Set<string>();
+ 
+@@ -146,7 +151,9 @@ export class Quarters extends Ahead {
+   lights?: (build: string) => Act | null;
+ 
+   /** Where a new quarter stands nearest to what its first block works with (lever/stores.ts). */
+-  feeds?: (kind: GrowKind) => Point | undefined;
++  feeds?: (kind: GrowKind, grow: BuildDef) => Point | undefined;
++  /** Does the plan of the town aim at this quarter for this block (know/town/town.ts)? */
++  aimed?: (kind: GrowKind, q: Placed) => boolean;
+   /** How far a place is from the chain of a workshop (lever/stores.ts). */
+   chain?: (kind: GrowKind) => ((at: Point) => number) | undefined;
+ 
+@@ -166,7 +173,7 @@ export class Quarters extends Ahead {
+    * A new quarter. `item`: what its first post takes, to stand beside it; `pull`: rather there than near the centre;
+    * `lit`: in reach of one of these poles, or nowhere.
+    */
+-  place(def: BuildDef, item?: string, pull = this.pulls?.(def), lit?: Hands["land"]["lit"]): Act {
++  place(def: BuildDef, item?: string, pull = this.pulls?.(def) ?? this.zone?.(def), lit?: Hands["land"]["lit"]): Act {
+     const { p } = this, cost = p.cost(def);
+     // a quarter of mines comes with its mine: one price, one order
+     const ore = this.mine(def) ? item ?? "stone" : undefined, kind = ore ? this.digger(def, ore) : undefined;
+diff --git a/libs/engine/game/tests/mayor_town_test.ts b/libs/engine/game/tests/mayor_town_test.ts
+new file mode 100644
+index 000000000..5d990ac6f
+--- /dev/null
++++ b/libs/engine/game/tests/mayor_town_test.ts
+@@ -0,0 +1,86 @@
++/**
++ * The plan of the whole town (know/town): what stands stays, the same land gives the same plan, what is built is no
++ * longer aimed at, the plan is kept with the game, and the young town stands near its camp.
++ */
++import { assert, assertEquals } from "@std/assert";
++import { playRules } from "../../../server/play/playRules.ts";
++import { loadHabits } from "../mayor/know/habits.ts";
++import { Knowledge } from "../mayor/know/knowledge.ts";
++import { layout, quartersOf } from "../mayor/know/town/layout.ts";
++import { need } from "../mayor/know/town/need.ts";
++import { TownPlan, type TownSpot } from "../mayor/know/town/town.ts";
++import { newGame } from "../state.ts";
++import type { GameState, Placed } from "../types.ts";
++
++const rules = await playRules();
++loadHabits(rules);
++const { units } = need(rules);
++const def = (id: string) => rules.builds.find((b) => b.id === id)!;
++
++/** A dry land with a patch of each thing dug or gathered about the camp, and no more hands than the plan asks. */
++function town(age = 2) {
++  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } }), ground = [...new Set(units.flatMap((u) => u.ground ?? []))];
++  s.age = age;
++  s.placed = [];
++  s.atlas = { items: Object.fromEntries(ground.map((id, i) => [id, [Math.round(60 * Math.cos(i)), Math.round(60 * Math.sin(i)), 64, 100]])), study: {}, ways: {} };
++  const p = {
++    s, rules, def, world: { water: () => false, view: {} }, land: { camp: { x: 0, y: 0 }, isOutpost: () => false, wide: 0 },
++    at: (id: number) => p.s.placed.find((q) => q.id === id),
++    parts: (id: number) => p.s.placed.filter((q) => q.part?.of === id),
++  };
++  return p;
++}
++type Town = ReturnType<typeof town>;
++const plan = (p: Town) => new TownPlan(p as never);
++const far = (s: TownSpot) => Math.hypot(s.x, s.y);
++
++Deno.test("town plan: annealing keeps the fixed quarters on their plots and the built blocks in them", () => {
++  const few = units.filter((u) => u.age <= 2).map((u, i) => i ? u : { ...u, still: true });
++  const start = [{ sort: quartersOf(rules, [few[0]])[0].sort, cell: 0, units: [0], fixed: true, standing: true }];
++  const quarters = quartersOf(rules, few, start).map((q, i) => ({ ...q, cell: i }));
++  const plots = Array.from({ length: quarters.length + 4 }, (_, i) => ({ x: (i % 5) * 27, y: Math.floor(i / 5) * 27, items: new Set(few.flatMap((u) => u.ground ?? [])) }));
++  const walk = plots.map((a) => plots.map((b) => Math.hypot(a.x - b.x, a.y - b.y))), home = walk[0];
++  const done = layout(rules, few, quarters, plots, walk, home, quarters.map(() => 1), "plan", 7, 20_000).quarters;
++  assertEquals(done[0].cell, 0);
++  assert(done[0].units.includes(0));
++  assertEquals(done.flatMap((q) => q.units).sort((a, b) => a - b), few.map((_, i) => i));
++  assertEquals(new Set(done.map((q) => q.cell)).size, done.length);
++});
++
++Deno.test("town plan: the same land gives the same plan", () => {
++  assertEquals(plan(town()).plan(), plan(town()).plan());
++});
++
++Deno.test("town plan: a block that stands is no longer aimed at", () => {
++  const p = town(), t = plan(p);
++  const spot = t.plan()!.spots.find((s) => s.id === undefined && s.blocks.some(([, a]) => a <= 2))!;
++  const [build] = spot.blocks.find(([, a]) => a <= 2)!, grow = def(spot.sort);
++  const kind = grow.grows!.kinds.find((k) => k.gives?.work && (def(k.gives.work.build).tableOf ?? k.gives.work.build) === build)!;
++  assert(t.aims(kind).includes(spot));
++  assert(t.site(kind, grow));
++
++  const n = spot.blocks.filter(([d]) => d === build).length;
++  const q = { id: 1, build: grow.id, x: spot.x, y: spot.y, cells: [], built: true, grow: { done: [], grown: [] } };
++  const parts = Array.from({ length: n }, (_, i) => ({ id: 2 + i, build: kind.gives!.work!.build, x: spot.x, y: spot.y, cells: [], built: true, part: { of: 1, kind: kind.id } }));
++  p.s = { ...p.s, placed: [q, ...parts] as unknown as Placed[] } as GameState;
++  const aims = t.aims(kind);
++  assertEquals(spot.id, 1);
++  assert(!aims.includes(spot), "the built quarter is still aimed at");
++});
++
++Deno.test("town plan: kept with the game", () => {
++  const a = town(), first = new Knowledge({ ...a, quarters: {} } as never);
++  first.town.plan();
++  const mind = JSON.parse(JSON.stringify(first.mind)), b = town();
++  const next = new Knowledge({ ...b, quarters: {} } as never);
++  next.mind = mind;
++  assertEquals(next.town.note, mind.town);
++  const kept = next.town.note;
++  assert(next.town.plan() === kept, "drawn again");
++});
++
++Deno.test("town plan: the young town stands nearer than the last age reaches", () => {
++  const spots = plan(town()).plan()!.spots, young = spots.filter((s) => s.blocks.some(([, a]) => a <= 2));
++  assert(young.length > 0);
++  assert(Math.max(...young.map(far)) < Math.max(...spots.map(far)), `${Math.max(...young.map(far))} ${Math.max(...spots.map(far))}`);
++});

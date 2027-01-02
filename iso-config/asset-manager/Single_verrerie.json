@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "Single_verrerie",
+  "mgroup": "4xBldAge4",
+  "src": "voxel-single/Single_verrerie.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_verrerie","footprint":[3,3],"anchor":[192,280]},
+    {"row":1,"label":"fill_verrerie_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_verrerie_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_verrerie_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_verrerie_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"lit_verrerie","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"lvl_verrerie_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"lvl_verrerie_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

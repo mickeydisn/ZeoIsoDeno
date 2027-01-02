@@ -1,0 +1,146 @@
+{
+ "level": "ambient",
+ "variants": 4,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "crow",
+  "nom": "Corbeau",
+  "cat": "Jeu 3",
+  "duree": 1.8,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 430,
+     "voyelle": "a",
+     "vers": "a",
+     "taille": 0.62,
+     "souffle": 0.35,
+     "rauque": 0.65,
+     "glisse": -3
+    },
+    "debut": 0,
+    "duree": 0.24,
+    "att": 0.03,
+    "fin": 0.1,
+    "gain": 0
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 421,
+     "voyelle": "a",
+     "vers": "a",
+     "taille": 0.62,
+     "souffle": 0.35,
+     "rauque": 0.65,
+     "glisse": -3
+    },
+    "debut": 0.42,
+    "duree": 0.24,
+    "att": 0.03,
+    "fin": 0.1,
+    "gain": -2
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 412,
+     "voyelle": "a",
+     "vers": "a",
+     "taille": 0.62,
+     "souffle": 0.35,
+     "rauque": 0.65,
+     "glisse": -3
+    },
+    "debut": 0.86,
+    "duree": 0.24,
+    "att": 0.03,
+    "fin": 0.1,
+    "gain": -4
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 300,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2400,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.5,
+     "duree": 2,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "crow",
+  "nom": "Un corbeau au loin",
+  "cat": "Jeu 2",
+  "duree": 1.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 520,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -4
+    },
+    "dec": 0.12
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 500,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -5
+    },
+    "gain": -3,
+    "debut": 0.34,
+    "dec": 0.12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 1.6,
+     "taille": 0.8,
+     "sombre": 0.45
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -5.5,
+ "beforeGain": -4
+}

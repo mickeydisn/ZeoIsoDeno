@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: engineworks",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "engineworks",
+    "from": 0,
+    "count": 6
+  }
+}

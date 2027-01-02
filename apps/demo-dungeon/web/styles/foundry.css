@@ -1,0 +1,294 @@
+/* « La Fonderie », held sideways: a narrow panel at the left that folds, the cross at the right, three buttons at the top right. */
+.side.foundry { background: #201a26; color: #fff; }
+
+/* the marks over the picture (view.ts): signs only */
+.foundry .signs { position: absolute; inset: 0; z-index: 0; clip-path: inset(var(--fhead, 0) 0 var(--flow, 0) var(--fleft, 0)); pointer-events: none; }
+.foundry .badges { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); display: flex; gap: 1px; padding: 1px 3px; border-radius: 7px; background: #17141ae6; color: #fff; font: 700 9px/12px system-ui, sans-serif; white-space: nowrap; }
+.foundry .badges:empty { display: none; }
+.foundry .badges img, .foundry .badges svg { width: 12px; height: 12px; display: block; }
+/* the pictures in the cubes of the ways in (green) and out (red): doors.ts */
+.fdoors { position: absolute; inset: 0; pointer-events: none; }
+.fdoor { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; min-width: var(--w); height: var(--w); font: 700 calc(var(--w) * .8)/1 system-ui, sans-serif; filter: drop-shadow(0 0 2px #000a); }
+.fdoor .fglyph { display: grid; place-items: center; }
+.fdoor > i { display: none; }
+.fdoor.goal > :not(i) { animation: fdoor-call .8s ease-in-out infinite alternate; }
+@keyframes fdoor-call { from { scale: 1; } to { scale: 1.2; } }
+/* (a way in out of the picture waits at its edge) */
+.fdoor.far { padding: 4px; border: 3px solid #35d873; border-radius: 9px; background: #17141ae6; }
+.fdoor.far > i { display: block; position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fdoor.far > i::after { content: ""; position: absolute; top: -7px; left: 24px; border: 7px solid transparent; border-right-width: 0; border-left: 10px solid #35d873; }
+.foundry .state { position: absolute; left: 0; top: 0; padding: 2px 6px; border-radius: 8px; background: #17141ad9; color: #b9f5c8; font: 700 10px/1.2 system-ui, sans-serif; white-space: nowrap; }
+.foundry .state.full { color: #ff8a80; }
+.foundry .state.high { padding: 1px 4px; background: #17141ab0; color: #ffe27a; }
+.foundry .state.goal { background: #1f5c38ee; color: #fff; font-size: 12px; }
+.foundry .stuck { position: absolute; left: 0; top: 0; max-width: 170px; width: max-content; padding: 4px 9px; border-radius: 10px; background: #c0362c; color: #fff; font: 700 11px/1.25 system-ui, sans-serif; text-align: center; box-shadow: 0 2px 8px #0008; z-index: 3; }
+
+/* before the game: the pieces of demo.css and lying.css, placed as in the horde */
+.side.foundry > .quit.quit { position: absolute; top: var(--top); left: var(--left); width: 56px; height: 56px; background: var(--panel); }
+.foundry.starts > .fgame, .foundry.starts > .signs { visibility: hidden; }
+.foundry > .over { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--top) + 4px) var(--right) var(--bottom) var(--left); background: rgba(12, 10, 22, .66); overflow-y: auto; touch-action: pan-y; }
+.foundry > .over .sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(430px, 100%); max-height: none; padding: 20px 16px; border-radius: 26px; background: var(--panel); text-align: center; }
+.foundry > .over h1 { font-size: 23px; font-weight: 900; color: var(--gold); }
+.foundry > .over .acts { position: static; width: 100%; margin: 0; padding: 0; background: none; }
+
+/* the game's own controls */
+.foundry .fgame { position: absolute; inset: 0; pointer-events: none; }
+.foundry .fgame button { min-width: 0; min-height: 44px; padding: 0 6px; gap: 5px; border-radius: 12px; background: #3a3444; color: #fff; font: 700 13.5px/1.1 system-ui, sans-serif; pointer-events: auto; touch-action: manipulation; }
+.foundry .fgame button:disabled { opacity: 0.35; }
+.foundry .fgame button.off { opacity: 0.42; }
+.foundry .fgame button.ok, .foundry .fgame button.go { background: #2f7a4e; }
+.foundry .fgame button.bad { background: #7d2f2a; }
+.foundry .fgame button.warn { background: #8a5a14; }
+.foundry .fgame button.done { background: #24553a; color: #b9f5c8; }
+.foundry .fgame button.on, .foundry .fgame button[aria-pressed="true"] { background: #ffc94a; color: #24190a; }
+.foundry .fico { display: grid; place-items: center; }
+.foundry .fico svg { display: block; width: 24px; height: 24px; }
+
+/* the top right: gold, undo, menu; and the tab that folds the panel */
+.foundry .fhud { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: var(--right); display: flex; align-items: center; gap: 6px; }
+.foundry .fhud b { padding: 7px 10px; border-radius: 12px; background: #17141ad9; color: #ffc94a; font-size: 13.5px; white-space: nowrap; }
+.foundry .fgame .fhud button { width: 46px; min-height: 44px; padding: 0; box-shadow: 0 2px 8px #0008; }
+.foundry .fgame .ftuck { position: absolute; top: 6px; left: max(var(--fleft, 0px), var(--left)); width: 40px; min-height: 52px; padding: 0; border-radius: 0 12px 12px 0; background: #17141af0; font-size: 26px; }
+.foundry.tucked .fpanel { display: none; }
+.foundry > .over .acts.fmenu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.foundry > .over .acts.fmenu button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 0; }
+
+/* nothing but the picture, and the way back */
+.foundry .fgame .fback { position: absolute; right: var(--right); bottom: var(--bottom); width: 46px; min-height: 46px; padding: 0; opacity: 0.85; box-shadow: 0 2px 8px #0008; }
+.foundry.rests > .fgame, .foundry.rests > .signs { visibility: hidden; }
+.foundry.bare .signs, .foundry.bare .fgame > :not(.fback) { display: none; }
+
+/* the words and the banner, in the free middle */
+.foundry .fsay, .foundry .fbanner { position: absolute; top: calc(env(safe-area-inset-top) + 6px); left: var(--fmid, 50%); transform: translateX(-50%); width: max-content; max-width: min(88vw, 420px, var(--fwide, 88vw)); margin: 0; border-radius: 12px; text-align: center; z-index: 4; }
+.foundry .fsay { padding: 7px 12px; background: #17141aee; color: #fff; font-size: 13px; }
+.foundry .fbanner { display: flex; flex-direction: column; gap: 3px; padding: 10px 16px; background: #1f5c38f5; pointer-events: auto; z-index: 5; }
+.foundry .fbanner b { font-size: 18px; color: #ffe27a; }
+.foundry .fbanner span { font-size: 13px; }
+
+/* build, take down, and the cross lying on the ground: right thumb. Nothing behind them: the picture shows through */
+.foundry .fhand[hidden] { display: none; }
+.foundry .fhand { position: absolute; right: var(--right); bottom: var(--bottom); display: flex; flex-direction: column; align-items: center; gap: 8px; width: 206px; }
+.foundry .fdeeds { display: flex; gap: 8px; width: 100%; }
+.foundry .fgame .fdeeds button { flex-direction: column; gap: 1px; height: 58px; padding: 0 4px; border-radius: 16px; font-size: 13px; box-shadow: 0 3px 8px #0008; touch-action: none; }
+.foundry .fgame .fdeeds small { color: #fff3c4; font-size: 12.5px; opacity: 1; }
+.foundry .fgame .fbuild { flex: 1.5; background: #2f9a58; }
+.foundry .fgame .fwreck { flex: 1; background: #a8392f; }
+.foundry .fcross { display: block; overflow: visible; pointer-events: auto; touch-action: none; cursor: pointer; }
+.foundry .fcross polygon { fill: #17141a99; stroke: #ffffffb0; stroke-width: 2; stroke-linejoin: round; }
+.foundry .fcross polygon.head { fill: #fff; stroke: none; }
+.foundry .fcross .on polygon { fill: #ffe14acc; stroke: #fff; }
+.foundry .fcross .on polygon.head { fill: #24190a; }
+.foundry .fcross .m-no { opacity: 0.3; }
+
+/* the panel, at the left */
+.foundry .fpanel { position: absolute; top: 0; left: 0; bottom: 0; display: flex; flex-direction: column; width: calc(196px + var(--left)); padding: 6px 7px 8px var(--left); background: #17141af0; pointer-events: auto; }
+.foundry .fbody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 2px; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
+.foundry .fbody > * { flex: none; }
+.foundry .ffoot { display: flex; flex-direction: column; gap: 5px; padding-top: 5px; }
+.foundry .fpanel h3, .foundry .fpanel h4, .foundry .fpanel p { margin: 0; }
+.foundry .fpanel h3 { min-width: 0; font-size: 14px; line-height: 1.2; }
+.foundry .fpanel h3 b, .foundry .fpanel h3 small { display: block; }
+.foundry .fpanel h3 small { color: #cfc9da; font-size: 11.5px; font-weight: 600; }
+.foundry .fpanel h4 { color: #b9b5c9; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+.foundry .fpanel p { color: #cfc9da; font-size: 12.5px; line-height: 1.25; }
+.foundry .fpanel p.fhint { color: #ffe27a; }
+.foundry .fpanel p.fwhy { padding: 4px 8px; border-radius: 8px; background: #c0362c; color: #fff; font-weight: 700; }
+/* the line that never goes away: all off, explain, done */
+.foundry .fbar2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding-bottom: 5px; }
+.foundry .fbar2 .glyph { width: 20px; height: 20px; }
+.foundry .fgame .fbar2 button { flex-direction: column; gap: 2px; min-height: 44px; padding: 2px 0; }
+.foundry .fbar2 small { opacity: 1; color: inherit; font-size: 10.5px; line-height: 1; }
+.foundry .fpair { display: flex; gap: 5px; }
+.foundry .fpair > button { flex: 1; }
+.foundry .fgame button.fbig { min-height: 52px; font-size: 15px; }
+.foundry .fgame button.fcopy { min-height: 44px; flex: none; }
+
+.foundry .fpanel p.fgood { padding: 3px 8px; border-radius: 8px; background: #2c6b45; color: #fff; font-weight: 700; }
+/* the four arrows of the shape: one touch, two touches, and none again */
+.foundry .fpal { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.foundry .fgame .fpal button { display: grid; grid-template-columns: 30px 1fr; align-items: center; column-gap: 3px; min-height: 46px; padding: 2px 4px; border-radius: 10px; text-align: left; }
+.foundry .fpal button .fglyph { grid-row: span 2; }
+.foundry .fpal button small { opacity: 1; color: inherit; font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.foundry .fpal button i { font-style: normal; font-size: 9px; letter-spacing: 2px; line-height: 1; }
+.foundry .fpal button .fglyph, .foundry .flist .fglyph { display: grid; place-items: center; }
+/* what the wagon does here, while building */
+.foundry .fgauge { display: flex; justify-content: space-between; gap: 4px; padding: 0 2px 5px; color: #cfc9da; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.foundry .fgauge b { color: #ffc94a; }
+.foundry .fgauge.bad, .foundry .fgauge.bad b { color: #ff8a80; }
+/* what the test ride found */
+.foundry .fmarks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.foundry .fmark { display: grid; justify-items: center; padding: 5px 2px; border-radius: 10px; background: #2a2533; }
+.foundry .fmark b { font-size: 20px; line-height: 1.1; }
+.foundry .fmark span { font-size: 11.5px; }
+.foundry .fmark small { color: #cfc9da; font-size: 10.5px; opacity: 1; }
+.foundry .fmark.gold b { color: #ffc94a; }
+.foundry .fmark.bad { background: #c0362c; }
+.foundry .fgraph { border-radius: 10px; background: #2a2533; overflow: hidden; }
+.foundry .fgraph svg { display: block; width: 100%; height: auto; }
+.foundry .ffacts { display: grid; grid-template-columns: 1fr; gap: 3px 10px; font-size: 11.5px; }
+.foundry .ffacts div { display: flex; justify-content: space-between; gap: 4px; }
+.foundry .ffacts span { color: #cfc9da; }
+.foundry .ffacts b { white-space: nowrap; }
+.foundry .ffacts .bad b { color: #ff8a80; }
+.foundry .flist em { display: block; color: #ffd08a; font-size: 11px; font-style: normal; line-height: 1.15; }
+.foundry .ftabs { display: flex; gap: 4px; }
+.foundry .fgame .ftabs button { flex: 1 1 auto; min-height: 40px; padding: 0 3px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
+.foundry .fpanel p.fkey { font-size: 11px; }
+.foundry .fkey i { color: #8d7cb8; }
+.foundry .fkey b { color: #ffc94a; }
+.foundry .flist { flex: 1 1 100px !important; min-height: 84px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
+.foundry .fgame .flist button { position: relative; flex: none; justify-content: flex-start; gap: 6px; min-height: 44px; padding: 3px 7px; border-radius: 10px; touch-action: pan-y; }
+.foundry .flist button span:nth-child(2) { flex: 1; min-width: 0; text-align: left; font-size: 13px; }
+.foundry .fpanel p.fnext { padding: 6px 10px; opacity: 0.7; }
+.foundry .flist small { font-size: 12px; opacity: 1; }
+.foundry .fcoin::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 50%; background: #ffc94a; box-shadow: inset 0 0 0 2px #b97a12; vertical-align: -1px; }
+.foundry .fgame button.on .fcoin { color: #24190a; }
+/* what the door of this track asks for, and is not there yet */
+.foundry .fgame .flist button.need { box-shadow: inset 0 0 0 2.5px #7dff9a; opacity: 1; }
+.foundry .flist button.need::after { content: "!"; position: absolute; top: 2px; left: 30px; width: 16px; height: 16px; border-radius: 50%; background: #7dff9a; color: #10301c; font: 900 12px/16px system-ui, sans-serif; text-align: center; }
+.foundry .fprize { display: flex; align-items: center; gap: 6px; padding-bottom: 4px; color: #ffe27a; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.foundry .fprize b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 13px; }
+
+/* upright: the panel at the bottom, the thumb over it */
+@media (orientation: portrait) {
+  .foundry .fpanel { top: auto; right: 0; width: auto; max-height: 48vh; border-radius: 16px 16px 0 0; padding-right: var(--right); padding-bottom: var(--bottom); }
+  .foundry .fhand { bottom: calc(var(--fpan, 40vh) + 8px); }
+  .foundry .fgame .ftuck { top: auto; left: var(--left); bottom: max(var(--fpan, 0px), var(--bottom)); width: 52px; min-height: 40px; border-radius: 12px 12px 0 0; transform: none; }
+  .foundry .fsay, .foundry .fbanner { top: calc(env(safe-area-inset-top) + 58px); }
+}
+/* a short phone on its side */
+@media (orientation: landscape) and (max-height: 400px) {
+  .foundry .ffoot { padding-top: 3px; }
+  .foundry .fgame .ffoot button:not(.fbig) { min-height: 34px; }
+  .foundry .fgame button.fbig { min-height: 46px; }
+  .foundry .fhand { bottom: 10px; }
+}
+/* (greyed, its reason must still be read) */
+.foundry .fgame .flist button.off { opacity: 0.75; }
+.foundry .flist button.off .fglyph, .foundry .flist button.off small { opacity: 0.45; }
+
+
+@keyframes foundry-alert { from { box-shadow: 0 0 0 0 #e2483d99; } to { box-shadow: 0 0 0 7px #e2483d22; } }
+/* what one may set anywhere on the map: machines, a bit of line */
+.foundry .fsets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.foundry .fgame .fsets button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 3px 1px; border-radius: 10px; touch-action: pan-y; }
+.foundry .fsets button > span:nth-child(2) { max-width: 100%; overflow: hidden; font-size: 10px; line-height: 1.1; text-overflow: ellipsis; }
+.foundry .fsets small { font-size: 11px; opacity: 1; }
+/* the end of a line that leads nowhere, or comes from nowhere */
+.foundry .fopen { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2px dashed #8d879c; border-radius: 50%; background: #2a2533; color: #cfc9da; font: 900 12px/1 system-ui, sans-serif; }
+
+/* the orders: all of them, their stars; a red spot where a line is in trouble */
+.foundry .fpicks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding-bottom: 4px; }
+.foundry .fgame .fpick { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 34px; padding: 0; border-radius: 9px; }
+.foundry .fpick b { font-size: 14px; }
+.foundry .fpick i { font-style: normal; font-size: 9px; letter-spacing: -1px; color: #ffe27a; }
+.foundry .fpick.on i { color: #6b4a00; }
+.foundry .fpick.bad::after { content: ""; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border: 2px solid #17141a; border-radius: 50%; background: #e2483d; }
+.foundry .fneeds { display: flex; flex-direction: column; gap: 2px; }
+.foundry .fneeds:empty { display: none; }
+.foundry .fneed { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 6px; border-radius: 6px; background: #3a3444; color: #fff; font: 700 11.5px/1.3 system-ui, sans-serif; }
+.foundry .fneed b { font-size: 13px; white-space: nowrap; }
+.foundry .fneed.ok { background: #2c6b45; }
+.foundry .fneed.no { background: #a8392f; }
+.foundry .state.gate { margin-top: -40px; background: #1f5c38ee; color: #fff; font-size: 12px; }
+.foundry .state.goal.gate { background: #8a5a14ee; }
+.foundry .fbox.gate { border-width: 3px; }
+.foundry .fpanel p.fdecks { padding-top: 4px; font-size: 11px; opacity: 0.8; }
+.foundry .fstars { display: flex; flex-direction: column; gap: 2px; }
+.foundry .fpick.shut { opacity: 0.55; }
+.foundry .fgame .fpick.cut { background: #a8392f; color: #fff; }
+.foundry .fpick.cut i { color: #fff; font-size: 12px; }
+.foundry .fgame button.falert { display: flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 4px; padding: 4px 8px; background: #c0362c; text-align: left; font-size: 12.5px; }
+.foundry .falert span { flex: 1; }
+.foundry .falert b { font-size: 20px; }
+.foundry .falarm { position: absolute; left: 0; top: 0; min-width: 48px; min-height: 40px; padding: 0 8px; border: 3px solid #fff; border-radius: 12px; background: #c0362c; color: #fff; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 3px 10px #000a; pointer-events: auto; z-index: 4; animation: foundry-alert 0.7s ease-in-out infinite alternate; }
+.foundry .falarm[hidden] { display: none; }
+
+/* a line from its start to its end: squares are buildings, rings are machines on a line, numbers say which line plugs in */
+.foundry .fgoal { display: flex; align-items: center; gap: 5px; padding-top: 3px; }
+.foundry .fgame button.fline { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 54px; padding: 7px 5px 4px; border: 2px solid transparent; border-radius: 11px; background: #2a2533; text-align: left; touch-action: pan-y; }
+.foundry .fgame button.fline.here { border-color: #ffc94a; }
+.foundry .fgame button.fline.locked { opacity: 0.6; }
+.foundry .fpath { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; }
+.foundry .fway { position: relative; display: flex; flex: 1; align-items: center; justify-content: space-between; }
+.foundry .fway::before { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; border-top: 3px solid var(--line); transform: translateY(-50%); }
+.foundry .fpath.none .fway::before { border-top-style: dotted; opacity: 0.7; }
+.foundry .fbox, .foundry .fring { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 6px; background: #fffaf0; color: #2a2038; }
+.foundry .fring { width: 26px; height: 26px; border-radius: 50%; }
+.foundry .fring.none { border-style: dashed; background: #8d879c; }
+.foundry .fring.none > .fglyph { opacity: 0.55; }
+.foundry .fbox em { position: absolute; bottom: -7px; right: -4px; padding: 0 2px; border-radius: 5px; background: #17141a; color: #ffe14a; font: 700 9px/11px system-ui, sans-serif; }
+.foundry .fnum { display: grid; place-items: center; flex: none; width: 17px; height: 17px; border-radius: 50%; color: #17141a; font: 900 10.5px/1 system-ui, sans-serif; }
+.foundry .fring > .fnum, .foundry .ffeeds .fnum { width: 13px; height: 13px; font-size: 9px; }
+.foundry .fring > .fnum, .foundry .ffeeds { position: absolute; top: -7px; right: -5px; display: grid; }
+.foundry .ffeeds { display: flex; }
+.foundry .fnote { display: flex; align-items: flex-start; gap: 4px; }
+.foundry .fnote small { flex: 1; min-width: 0; opacity: 1; color: #cfc9da; font-size: 11px; font-weight: 600; line-height: 1.15; }
+.foundry .fnote i { flex: none; min-width: 12px; font-style: normal; font-weight: 900; font-size: 13px; line-height: 1; text-align: center; color: #ffc94a; }
+.foundry .fline.ok .fnote i { color: #6ee08a; }
+.foundry .fline.error .fnote i, .foundry .fline.error .fnote small { color: #ffb0a8; }
+.foundry .badges { top: 50%; left: calc(100% + 4px); transform: translateY(-50%); }
+/* the card of a line */
+.foundry .fhead { display: flex; align-items: center; gap: 6px; padding-top: 5px; }
+.foundry .fgame .flist button { text-align: left; }
+.foundry .fhead { padding-bottom: 5px; }
+.foundry .fgame .fhead .fshut { flex: none; width: 36px; min-height: 36px; }
+.foundry .fpanel p.fstate { padding: 4px 8px; border-radius: 8px; background: #2a2533; font-weight: 700; }
+.foundry .fpanel p.fstate.ok { background: #2c6b45; color: #fff; }
+.foundry .fpanel p.fstate.error { background: #c0362c; color: #fff; }
+.foundry .fswatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; justify-items: center; }
+.foundry .fswatches:last-child { padding-bottom: 4px; }
+.foundry .fgame .fswatches .fswatch { width: 27px; min-width: 27px; min-height: 27px; padding: 0; border: 2px solid #ffffff30; border-radius: 9px; font-size: 12px; }
+.foundry .fgame .fswatches .fswatch.on { border-color: #fff; box-shadow: 0 0 0 2px #ffc94a; }
+.foundry .fgame .fswatches .fswatch[aria-pressed="true"]:not([style]) { background: #ffc94a; }
+/* (the count of the great work stands clear of the pins of its doors) */
+.foundry .state.goal { margin-top: -34px; }
+.foundry > .over .fscore { font-size: 44px; line-height: 1; color: var(--gold); }
+
+/* « Modèles de voie » (kitBench.ts): the button of the three menus, and the panel of the ready-made bits of track */
+.foundry .kpanel[hidden] { display: none; }
+.foundry.kitting .fpanel:not(.kpanel) { display: none; }
+.foundry .fgame button.kopen { flex: none; width: 100%; min-height: 46px; }
+.foundry .kpanel .fhead h3 { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foundry .fgame .kpanel .fhead .fshut { width: 44px; min-height: 44px; }
+.foundry .fgame .kpanel button.kwide { width: 100%; min-height: 48px; }
+.foundry .krows { display: flex; flex-direction: column; gap: 4px; }
+.foundry .fgame button.krow { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 56px; padding: 4px; border-radius: 10px; text-align: left; touch-action: pan-y; }
+.foundry .kpic { display: grid; flex: none; place-items: center; width: 64px; height: 48px; border-radius: 8px; background: #17141a; overflow: hidden; }
+.foundry .kwords { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.foundry .kwords b { max-width: 100%; overflow: hidden; font-size: 12.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.foundry .kwords small { font-size: 11px; font-weight: 600; opacity: 1; }
+.foundry .kwords em { color: #ffd08a; font-size: 11px; font-style: normal; line-height: 1.15; }
+/* (greyed, its reason must still be read) */
+.foundry .fgame button.krow.off { opacity: 0.75; }
+.foundry .krow.off .kpic, .foundry .krow.off .kwords > small { opacity: 0.45; }
+/* the kit in hand: its picture as turned, then turn and height */
+.foundry .kbig { display: grid; place-items: center; height: 90px; border-radius: 10px; background: #2a2533; overflow: hidden; }
+.foundry .kfound .kbig { height: 64px; }
+.foundry .kbig { grid-template: 100% / 100%; }
+.foundry .kbig .kglyph, .foundry .kbig svg { width: 100%; height: 100%; }
+.foundry .fgame .kturns button { min-height: 46px; font-size: 22px; }
+.foundry .kheight { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; gap: 5px; text-align: center; font-size: 12.5px; }
+.foundry .fgame .kheight button { min-height: 44px; font-size: 20px; }
+.foundry .fgame .kown button { font-size: 12.5px; }
+/* (two lines kept for the reason, so that « Poser » does not move) */
+.foundry .kpanel .ffoot p.fstate { display: grid; align-content: center; min-height: 40px; text-align: center; }
+.foundry .fgame .kpanel .ffoot .fpair button.fbig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.foundry .kpanel .fbig small { opacity: 1; font-size: 12px; }
+/* the copy */
+.foundry .kfound { display: flex; flex-direction: column; gap: 6px; }
+.foundry .kfound[hidden] { display: none; }
+.foundry .kends { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.foundry .fgame .kends button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 2px; font-size: 12px; white-space: nowrap; }
+.foundry .kdot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #35d873; box-shadow: 0 0 0 1.5px #17141a; }
+.foundry .kdot.out { background: #ff4b3e; }
+.foundry .kname { box-sizing: border-box; flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; border: 2px solid #8d879c; border-radius: 10px; background: #fffaf0; color: #2a2038; font: 700 16px/1.2 system-ui, sans-serif; pointer-events: auto; user-select: text; -webkit-user-select: text; }
+@media (orientation: portrait) {
+  .foundry .krows { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .foundry .fgame button.kopen { min-height: 44px; }
+  .foundry .kbig { height: 68px; }
+  .foundry .kpanel .ffoot p.fstate { min-height: 34px; font-size: 11.5px; }
+  .foundry .fgame .kpanel .ffoot .fpair button { min-height: 46px; }
+}

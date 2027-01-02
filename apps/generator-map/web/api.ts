@@ -1,6 +1,5 @@
 /** fetch() wrappers of the API of configFiles.ts. */
-import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
-import { configClient } from "../../../libs/web/configClient.ts";
+import { configApi } from "../../../libs/web/configClient.ts";
 import type { MapFiles } from "./types.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 
@@ -17,27 +16,15 @@ export interface ServerState {
 export const imageUrl = (src: string): string =>
   `${API}/image?path=${encodeURIComponent(src)}`;
 
-export const fetchState = (): Promise<ServerState> =>
-  fetchJson(`${API}/state`, { cache: "no-store" });
+const api = configApi<ServerState>(API);
+
+export const fetchState = api.state;
 
 /** Saves the files; `create` refuses to replace an existing folder. Returns the files written and which changed. */
-export function saveConfig(
-  name: string,
-  files: MapFiles,
-  create = false,
-): Promise<{ files: MapFiles; written: string[] }> {
-  const url = `${API}/configs/${encodeURIComponent(name)}${
-    create ? "?new=1" : ""
-  }`;
-  return fetchJson(url, {
-    ...jsonBody("PUT", { files }),
-    headers: { "Content-Type": "application/json", ...configClient.headers },
-  });
+export function saveConfig(name: string, files: MapFiles, create = false): Promise<{ files: MapFiles; written: string[] }> {
+  return api.save("configs", name, { files }, create);
 }
 
 export async function deleteConfig(name: string): Promise<void> {
-  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, {
-    method: "DELETE",
-    headers: configClient.headers,
-  });
+  await api.remove("configs", name);
 }

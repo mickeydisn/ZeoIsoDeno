@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { JsonHistory } from "../web/history.ts";
+import { JsonHistory, SnapshotHistory, undoKey } from "../web/history.ts";
 
 Deno.test("JsonHistory: undo, redo, a new edit drops the redo list", () => {
   const h = new JsonHistory<{ n: number }>();
@@ -37,4 +37,26 @@ Deno.test("JsonHistory: coalesced edits make one step, seal ends the run, max ke
   let n = 0;
   while (h.undo(0)) n++;
   assertEquals(n, 3);
+});
+
+Deno.test("SnapshotHistory: an editor that changes its state in place", () => {
+  const state = { n: 0 };
+  const track = new SnapshotHistory(state);
+  track.commit(state);
+  assertEquals(track.canUndo, false);
+  state.n = 1;
+  track.commit(state);
+  assertEquals(track.undo(), { n: 0 });
+  assertEquals(track.canRedo, true);
+  assertEquals(track.redo(), { n: 1 });
+  track.reset({ n: 5 });
+  assertEquals([track.canUndo, track.canRedo], [false, false]);
+});
+
+Deno.test("undoKey: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z", () => {
+  assertEquals(undoKey({ key: "z", ctrlKey: true }), "undo");
+  assertEquals(undoKey({ key: "Z", ctrlKey: true, shiftKey: true }), "redo");
+  assertEquals(undoKey({ key: "y", metaKey: true }), "redo");
+  assertEquals(undoKey({ key: "z" }), null);
+  assertEquals(undoKey({ key: "z", ctrlKey: true, altKey: true }), null);
 });

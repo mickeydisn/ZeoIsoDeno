@@ -1,0 +1,52 @@
+name: pages
+
+# The five games (apps/demo-dungeon) as plain files, on the branch gh-pages:
+# https://mickeydisn.github.io/ZeoIsoDeno/demo-dungeon/
+# Once, in the settings of the repository: Pages, "Deploy from a branch", gh-pages, / (root).
+# By hand only, when the user asks: agent-tools/skills/publish-dungeon-page.md
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  demo-dungeon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            apps
+            iso-config
+            iso-game
+            libs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Write the site
+        run: |
+          export NO_COLOR=1
+          write() { rm -rf "$RUNNER_TEMP/site"; deno run -A --no-lock apps/demo-dungeon/pages.ts "$RUNNER_TEMP/site" > site.log 2>&1; }
+          # it failed once on its first run, then never again: one more try
+          write || { cat site.log; write; } || {
+            cat site.log
+            echo "::error::$(tail -c 1500 site.log | tr '\n' ' ')"
+            exit 1
+          }
+          cat site.log
+      # one commit, made again each time: the branch never grows
+      - name: Put it on gh-pages
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Site of $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

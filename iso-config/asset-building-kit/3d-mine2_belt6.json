@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Le camp de mineurs: belt6",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-mine2_belt6_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "mine2_belt6" }
+}

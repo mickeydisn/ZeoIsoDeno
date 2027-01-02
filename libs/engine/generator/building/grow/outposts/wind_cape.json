@@ -1,0 +1,32 @@
+{
+  "age": 7,
+  "work": { "thing": "cpTurbine", "size": [3, 3] },
+  "halls": {
+    "cpworks": { "row": "cphall", "head": "cpcontrol", "bend": "cpmast", "fork": "cpfitting" },
+    "cphouses": { "row": "cpgreen", "head": "cppalm", "bend": "cpseeds", "fork": "cprain" }
+  },
+  "pieces": [
+    { "thing": "cpDeck", "size": [2, 2], "walked": true },
+    { "thing": "cpSmall", "size": [2, 2] },
+    { "thing": "cpBatteries", "size": [2, 2] },
+    { "thing": "cpSolar", "size": [2, 2] },
+    { "thing": "cpBuoy", "size": [2, 2] },
+    { "thing": "cpGlasshouses", "size": [2, 2] },
+    { "thing": "cpDrums", "size": [2, 2] },
+    { "thing": "cpTransformer", "size": [2, 2] },
+    { "thing": "cpSensor", "size": [1, 1] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "cpBlades", "size": [3, 1] },
+    { "thing": "cpTidePool", "size": [3, 2] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["cpworks", "work", "cpDeck", "cpBatteries", "turret"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "cpworks.head", "cphouses", "cpSolar", "cpSmall", "cpDrums", "cpSensor"]},
+      {"flag": {"angle": 0, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "cphouses", "cphouses.head", "cpBuoy", "cpGlasshouses", "cpBlades"]},
+      {"flag": {"angle": 180, "distance": 14, "spread": [14, 2]}, "units": ["way", "cpworks", "cpworks.bend", "cphouses.bend", "cpTransformer", "cpTidePool", "cpSolar"]},
+      {"flag": {"angle": 60, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "cpworks.fork", "cphouses.fork", "cpSmall", "cpBatteries", "cpGlasshouses", "cpSensor"]}
+    ]
+  }
+}

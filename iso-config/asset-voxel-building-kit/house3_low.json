@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "house3",
+  "style": "lowpoly",
+  "description": "Half-timbered house, one storey: the longère, warm infill and a large tile roof",
+  "palette": {},
+  "params": {
+    "kind": "low"
+  }
+}

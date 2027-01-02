@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : la galerie au-dessus d'une rue, poteaux de coin et cadre",
+  "palette": {},
+  "params": {
+    "kind": "galerie"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Le quartier des sciences: lighthouse",
+  "palette": {},
+  "params": {
+    "kind": "lighthouse",
+    "from": 18
+  }
+}

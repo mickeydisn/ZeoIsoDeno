@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "charpente",
+  "style": "lowpoly",
+  "description": "Charpente: the carpenter's yard",
+  "palette": {},
+  "params": {
+    "kind": "yard"
+  }
+}

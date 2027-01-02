@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_fusee",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_fusee.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 672,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_fusee","footprint":[5,5],"anchor":[96,504]}
+  ]
+}

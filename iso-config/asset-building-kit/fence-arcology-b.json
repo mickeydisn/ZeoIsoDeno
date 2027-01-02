@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by arcology",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-B_008", "keyR": 2, "h": 0 }], "name": "solid" }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-B_009", "keyR": 1, "h": 0 }], "name": "solid" }] }
+  }
+}

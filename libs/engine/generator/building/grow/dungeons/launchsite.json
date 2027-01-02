@@ -1,0 +1,29 @@
+{
+  "age": 7,
+  "name": "La Porte du ciel",
+  "text": "Un centre de recherche rasé sous un anneau brisé plus haut que tout : quartiers éventrés, casemates fendues, paraboles tombées et carcasses de fusées.",
+  "size": [128, 128],
+  "masses": 5,
+  "work": { "thing": "skyring", "stamp": "dskyring", "size": [10, 10] },
+  "greats": [],
+  "halls": {
+    "labs": { "row": "dllab", "head": "dlwreck", "bend": "dldome", "fork": "dlring" },
+    "casemates": { "row": "dlcasemate", "head": "dlmast", "bend": "dlradar", "fork": "dlsilo" },
+    "fieldarray": { "row": "dlfield", "head": "dlcapsule", "bend": "dlgantry", "fork": "dlneedle" }
+  },
+  "pieces": [{ "thing": "shard", "stamp": "dshard" }, { "thing": "rover", "stamp": "drover" }],
+  "city": { "reach": 20, "grow": 5, "ruins": 0 },
+  "growth": {
+    "sizes": { "small": 1, "medium": 3, "large": 7 },
+    "steps": [
+      {"units": ["work", "place", "labs", "casemates", "labs", "fieldarray"]},
+      {"flag": {"angle": 45, "distance": 21, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "labs", "labs.head", "casemates", "labs", "shard"]},
+      {"flag": {"angle": -135, "distance": 23, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "casemates", "casemates.head", "labs", "casemates", "casemates.bend", "rover"]},
+      {"flag": {"angle": 135, "distance": 27, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "fieldarray", "fieldarray.head", "labs", "fieldarray", "fieldarray.bend", "shard"]},
+      {"flag": {"angle": -45, "distance": 31, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "labs", "labs.fork", "casemates", "labs", "labs.bend", "rover"]},
+      {"flag": {"angle": 90, "distance": 36, "spread": [14, 3]}, "units": ["way", "way", "square", "court", "casemates", "casemates.fork", "fieldarray", "casemates", "casemates.head", "shard"]},
+      {"flag": {"angle": 180, "distance": 40, "spread": [14, 3]}, "units": ["way", "way", "square", "place", "fieldarray", "fieldarray.fork", "labs", "fieldarray", "labs.head", "rover"]},
+      {"flag": {"angle": 0, "distance": 44, "spread": [14, 3]}, "units": ["way", "way", "way", "square", "court", "labs", "labs.head", "casemates", "fieldarray", "casemates.bend", "labs", "shard"]}
+    ]
+  }
+}

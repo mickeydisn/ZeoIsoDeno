@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Frontier Bastion",
+  "description": "Fortified: two nested fences with gates, a two-storey core, tunnels to the doors and the yard. Look: frontier.",
+  "game": true,
+  "graph": "bastion",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_frontier" } },
+    "H2": { "kit3d": { "kit": "house_frontier", "colors": "frontier", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_panel", "colors": "frontier" } },
+    "F2": { "kit3d": { "kit": "fence_panel", "colors": "frontier" } },
+    "H": { "kit3d": { "kit": "house_frontier", "colors": "frontier-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "frontier" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 900, "select": "edgeDistance", "margin": 4, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 65 }, { "name": "medium", "grow": 95 }, { "name": "large", "grow": 135 }]
+  },
+  "seed3d": 1
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "store2",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: well, on the paving",
+  "palette": {
+    "trodden": "#928b7c",
+    "troddenPale": "#928b7c",
+    "stoneMid": "#a29b8b",
+    "tuft": "#928b7c"
+  },
+  "params": {
+    "kind": "well"
+  }
+}

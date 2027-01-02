@@ -1,0 +1,168 @@
+{
+ "level": "step",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "stepStone",
+  "nom": "Pas sur la pierre",
+  "cat": "Jeu 3",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "resonne": 0.22,
+     "durete": 0.35,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.018,
+    "gain": -6
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 230,
+     "resonne": 0.1,
+     "durete": 0.15,
+     "casse": 0.3
+    },
+    "gain": -9
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1300,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.006,
+    "dec": 0.03,
+    "debut": 0.085,
+    "gain": -5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 690,
+     "resonne": 0.12,
+     "durete": 0.25,
+     "casse": 0.3
+    },
+    "gain": -12,
+    "debut": 0.085
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepStone",
+  "nom": "Pas sur la pierre",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.2,
+     "claque": 0.5,
+     "corps": 900,
+     "chute": 1
+    },
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 650,
+     "resonne": 0.5,
+     "durete": 0.55,
+     "casse": 0.3
+    },
+    "gain": -2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 2400,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -18,
+    "debut": 0.07,
+    "dec": 0.04,
+    "att": 0.002
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 35,
+     "freq": 2600,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -22,
+    "debut": 0.03,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": 2.5
+}

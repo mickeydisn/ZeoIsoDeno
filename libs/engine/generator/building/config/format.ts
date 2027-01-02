@@ -1,10 +1,12 @@
 /**
- * The stable text of a building config file (iso-config/generator-building/<name>.json):
+ * The stable text of a whole building config (an assembled building, a test fixture):
  * JSON indented by 2, the tile keys in a fixed order (layout first, then the drawing:
  * `pick`, `variants`, `rgb`, `rgbT`), each variant `{ weight, name, assets }`, and **one
  * asset per line** `{ key, keyR, h, sufix, off }`. Unknown keys are kept, after the known
  * ones. Saving an unchanged config writes the same bytes.
  */
+import { isObject } from "../../../core/json.ts";
+
 
 const TILE_KEYS = [
   "face", "weight", "allowMove", "isFrise", "color", "empty", "functions", "layer", "name",
@@ -14,7 +16,6 @@ const VARIANT_KEYS = ["weight", "name", "assets"];
 const ASSET_KEYS = ["key", "keyR", "h", "sufix", "off"];
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** `o` with `keys` first, in that order, then its other keys. */
 function ordered(o: Obj, keys: readonly string[]): Obj {
@@ -27,7 +28,7 @@ function ordered(o: Obj, keys: readonly string[]): Obj {
 /** One-line JSON: `{ "key": "wallBlock", "keyR": 0 }`. */
 function inline(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(inline).join(", ")}]`;
-  if (isObj(v)) return `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(", ")} }`;
+  if (isObject(v)) return `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(", ")} }`;
   return JSON.stringify(v) ?? "null";
 }
 
@@ -35,18 +36,18 @@ const TOKEN = (i: number) => `@@tile-asset-${i}@@`;
 
 /** The file text of a building config (any JSON object; tiles found in listFaceKey / startTileOptions). */
 export function formatBuildingConfig(config: unknown): string {
-  if (!isObj(config)) return JSON.stringify(config, null, 2) + "\n";
+  if (!isObject(config)) return JSON.stringify(config, null, 2) + "\n";
   const lines: string[] = [];
   const tile = (t: unknown) => {
-    if (!isObj(t)) return t;
+    if (!isObject(t)) return t;
     const out = ordered(t, TILE_KEYS);
     if (Array.isArray(out.variants)) {
       out.variants = out.variants.map((v) => {
-        if (!isObj(v)) return v;
+        if (!isObject(v)) return v;
         const variant = ordered(v, VARIANT_KEYS);
         if (Array.isArray(variant.assets)) {
           variant.assets = variant.assets.map((a) => {
-            if (!isObj(a)) return a;
+            if (!isObject(a)) return a;
             lines.push(inline(ordered(a, ASSET_KEYS)));
             return TOKEN(lines.length - 1);
           });

@@ -1,0 +1,89 @@
+/* The window "Savoir": what the kit cannot do (its layout, the tree, the marks). Colours and sizes: kit/theme.css. */
+/* it takes the room of the other large windows (iso game: windows/frames.ts), over the left column, beside the day */
+.menus:has(> .kn-place:not([hidden])) { z-index: 1001; }
+.kn-place { position: absolute; inset: calc(var(--m) + var(--bar) + 12px) calc(var(--m) + var(--col-right) + 12px) var(--m) var(--m); }
+.kn-win { display: flex; flex-direction: column; height: 100%; pointer-events: auto; }
+@media (max-width: 760px) { .kn-place { right: var(--m); } }
+.kn-striphost { padding: var(--gap) var(--gap) 0; }
+.kn-note { padding: var(--gap) var(--gap) 0; }
+.kn-body { position: relative; display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) var(--col-left); grid-template-rows: minmax(0, 1fr); }
+.kn-mapbox, .kn-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: var(--gap); padding: var(--gap); }
+.kn-side { box-shadow: -2px 0 var(--line); }
+.kn-scroll { display: flex; flex: 1; flex-direction: column; gap: var(--gap); }
+.kn-scroll > * { flex: none; }
+.ui .kn-art { --s: calc(48 * var(--u)); }
+.kn-chip { padding: 0 6px; background: var(--shut); color: var(--dim); }
+.st-known { background: var(--known); color: var(--ink); }
+.st-possible, .ui .ui-tile.st-possible { background: var(--todo); color: var(--ink); }
+.st-running, .st-line, .ui .ui-tile.st-running { background: var(--run); color: var(--ink); }
+.ui .ui-tile.st-known { background: var(--known); }
+.ui .ui-tile.st-blocked > .ui-pic { filter: grayscale(1); opacity: .5; }
+.ui .age-open { display: block; width: 100%; }
+/* the name, then its state or reason on its own line */
+.ui .age-open > small { display: block; }
+.kn-sheet { position: absolute; z-index: 6; inset: 0; padding: var(--m); background: var(--veil); }
+.kn-sheet > div { max-width: var(--win-m); margin: auto; padding: var(--m); text-align: right; }
+.kn-sheet > div > section { text-align: left; }
+
+/* the tree: its sizes are in pixels, the zoom sizes them */
+.kn-map { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--well); touch-action: none; cursor: grab; }
+.kn-world { --u: 1px; --text: calc(12 * var(--u)); --small: calc(11 * var(--u)); position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: var(--small); }
+.kn-world.smooth { transition: transform .2s; }
+.band, .kp, .links, .ui .nd { position: absolute; }
+.kp { background: var(--panel); box-shadow: var(--edge); }
+.kp > div { height: calc(30 * var(--u)); padding: 0 10px; }
+.kp.none { opacity: .45; }
+.links { z-index: 2; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.links .link { fill: none; stroke: var(--dim); stroke-width: 2; }
+/* the colours say the state: what is needed is a plain light line, what it opens a dashed one */
+.links .link:is([data-way=in], [data-way=out]) { stroke: var(--ink); }
+.links .link[data-way=out] { stroke-dasharray: 6 4; }
+.links .link[data-way=dim] { stroke: var(--off); }
+.links .tip, .links .tipdim { fill: var(--dim); }
+.links .tipin, .links .tipout { fill: var(--ink); }
+.ui .nd { z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 1px 2px; line-height: 1.1; text-align: center; background: var(--shut); color: var(--dim); }
+.ui .nd > .ui-pic { flex: 0 1 26px; min-height: 0; width: 40px; }
+.nd > .ui-pic.coming { opacity: .35; background: radial-gradient(circle, var(--line) 3px, transparent 4px); }
+.nd b { display: -webkit-box; flex: none; max-width: 100%; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; line-height: 1; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ui .nd.quarter { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 16px 0 20px; text-align: left; font-size: var(--text); }
+.group-art { display: flex; flex: none; }
+.group-art .ui-pic { width: 36px; height: 40px; margin-right: -10px; }
+.ui .nd.quarter > .ui-pic { flex: none; width: 52px; height: 42px; }
+.ui .nd.st-known { background: var(--known); color: var(--ink); box-shadow: inset 0 2px var(--known-hi); }
+.ui .nd.st-possible { background: var(--todo); color: var(--ink); box-shadow: var(--picked); }
+.ui .nd:is(.st-running, .st-line) { background: var(--run); color: var(--ink); box-shadow: inset 0 0 0 2px var(--blue); }
+.nd.st-blocked > :is(.ui-pic, .group-art) { filter: grayscale(1) brightness(.75); }
+.ui .nd:hover { filter: brightness(1.2); }
+.nd :is(.kn-sign, .kn-gives, em) { position: absolute; top: 2px; right: 2px; line-height: 1; }
+.nd .kn-sign { right: auto; left: 2px; }
+.nd em { top: auto; bottom: 2px; color: var(--blue); }
+.nd .fill { position: absolute; left: 4px; right: 4px; bottom: 1px; height: 3px; background: var(--deep); }
+.nd .fill i { display: block; height: 100%; background: var(--blue); }
+.ui .nd.chain { outline: 2px solid var(--ink); }
+.ui .nd.out { outline-style: dashed; }
+.ui .nd.sel { z-index: 4; outline: 2px solid var(--ink); outline-offset: 2px; }
+.ui .nd.dim { filter: brightness(.65) saturate(.8); }
+.ui .nd.off, .kn-over .off { opacity: .25; }
+.kn-world.small .nd b { display: none; }
+/* little found yet: what can be launched stands out, what is blocked steps back */
+.kn-world.early .nd.st-blocked:not(.sel, .chain) { opacity: .4; }
+.kn-world.early .nd.st-possible { animation: kn-ready .9s ease-in-out infinite alternate; }
+@keyframes kn-ready { to { filter: brightness(1.6); } }
+.kn-sign svg, .kn-gives svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+.kn-legend { justify-content: space-between; gap: 4px 16px; }
+.kn-legend .ui-seg button { display: inline-grid; place-items: center; }
+/* a price not yet held is no loss: grey, not red */
+.kn-place .ui-sq.short b { color: var(--dim); }
+
+/* every age on one screen */
+.kn-over { display: grid; flex: 1; grid-template-columns: repeat(auto-fill, minmax(calc(130 * var(--u)), 1fr)); align-content: start; align-items: start; gap: var(--gap); }
+.dots { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 6px; }
+.dots i { width: calc(9 * var(--u)); height: calc(9 * var(--u)); background: var(--off); }
+.dots .st-known { background: var(--ok); }
+.dots .st-possible { background: var(--gold); }
+.dots :is(.st-running, .st-line) { background: var(--blue); }
+
+@media (max-width: 700px) {
+  .kn-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 6fr) minmax(0, 5fr); }
+  .kn-side { box-shadow: 0 -2px var(--line); }
+}

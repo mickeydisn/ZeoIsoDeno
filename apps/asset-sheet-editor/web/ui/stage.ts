@@ -10,15 +10,9 @@
  * from its cells: they cannot be edited.
  */
 import { byId } from "../../../../libs/web/dom.ts";
-import {
-  CELL_H,
-  CELL_W,
-  colDir,
-  scopeMods,
-  sheetGrid,
-  tileOfRow,
-} from "@iso-engine/asset/sheet/model.ts";
-import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
+import { CELL_H, CELL_W, sheetGrid } from "@iso-engine/asset/sheet/cells.ts";
+import { colDir, scopeMods, tileOfRow } from "@iso-engine/asset/sheet/model.ts";
+import { drawTileIsoGuide } from "../../../../libs/web/asset/tileIso/tileIsoDraw.ts";
 import type { PixelStats } from "@iso-engine/asset/tileIso/fit.ts";
 import {
   CellRenderer,

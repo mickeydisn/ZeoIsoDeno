@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: refinery",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "refinery",
+    "from": 0,
+    "count": 6
+  }
+}

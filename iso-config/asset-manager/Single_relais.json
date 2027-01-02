@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Single_relais",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_relais.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_relais","footprint":[2,2],"anchor":[96,152]},
+    {"row":1,"label":"fill_relais_1","footprint":[2,2],"anchor":[96,152]},
+    {"row":2,"label":"fill_relais_2","footprint":[2,2],"anchor":[96,152]},
+    {"row":3,"label":"fill_relais_3","footprint":[2,2],"anchor":[96,152]},
+    {"row":4,"label":"fill_relais_4","footprint":[2,2],"anchor":[96,152]}
+  ]
+}

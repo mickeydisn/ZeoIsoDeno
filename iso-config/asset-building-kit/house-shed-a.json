@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by shed",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_002", "keyR": 2, "h": 0 }, { "key": "Roof-C_000", "keyR": 0, "h": 1 }], "name": "ribbed" }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-C_000", "keyR": 2, "h": 1 }], "name": "ribbed" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_003", "keyR": 1, "h": 0 }, { "key": "Roof-C_002", "keyR": 3, "h": 1 }], "name": "shed" }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-C_001", "keyR": 1, "h": 1 }], "name": "shed" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_000", "keyR": 0, "h": 0 }], "name": "box" }] }
+  }
+}

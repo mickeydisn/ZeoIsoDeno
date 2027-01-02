@@ -14,10 +14,7 @@
  * how many tiles of the loaded map have each byte. The pinned tile is marked.
  */
 import { esc } from "../../../../libs/web/dom.ts";
-import {
-  compileCurve,
-  curveLevel,
-} from "@iso-engine/generator/map/generate.ts";
+import { compileCurve, curveLevel } from "@iso-engine/generator/map/terrain/compile.ts";
 import { type CurvePoint, type MapConf, sortedPoints } from "../types.ts";
 
 export interface ReliefGraphView {

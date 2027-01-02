@@ -1,10 +1,23 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import {
-  gameAction,
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
 import { log } from "@iso-engine/core/log.ts";
+
+/** The asset placed by place_asset, set by `setActiveAsset` / `getAsset`. */
+export class AssetState {
+  private activeAssetId: string | null = null;
+
+  setActiveAssetId(assetId: string): void {
+    this.activeAssetId = assetId;
+  }
+
+  getActiveAssetId(): string | null {
+    return this.activeAssetId;
+  }
+}
 
 // ------------------- PRIVATE ------------------
 async function _getBlobUrlFromAsset(

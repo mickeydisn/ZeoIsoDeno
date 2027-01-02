@@ -1,0 +1,5 @@
+/* The apps menu (libs/web/appNav.ts): this page has its own style.css. */
+@import url("./lib/css/appNav.css");
+:root { --control-h: 34px; }
+.brand.with-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.brand.with-nav > .app-nav { grid-row: 1 / span 3; align-self: center; }

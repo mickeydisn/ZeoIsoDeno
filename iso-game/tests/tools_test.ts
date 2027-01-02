@@ -58,6 +58,8 @@ Deno.test("FEATURES give the same tools as before, in the same order", () => {
     "clear_items",
     "place_itemsbox",
     "place_building",
+    "place_iso2",
+    "remove_iso2",
     "use_potion",
   ]);
 });

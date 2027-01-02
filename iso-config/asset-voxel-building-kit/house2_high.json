@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "charpente",
+  "style": "lowpoly",
+  "description": "Charpente, three storeys: the great hall under a tarred roof",
+  "palette": {},
+  "params": {
+    "kind": "hall"
+  }
+}

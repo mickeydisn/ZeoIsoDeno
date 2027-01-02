@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "warehouse3",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: the weigh house at the gate",
+  "palette": {},
+  "params": {
+    "kind": "base"
+  }
+}

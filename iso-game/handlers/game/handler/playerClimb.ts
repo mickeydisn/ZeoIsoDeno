@@ -1,24 +1,12 @@
 /**
- * Player climb: a step onto a tile higher than PLAYER_CLIMB_CONF.lvlDiff
- * (raw lvl) does not happen in one frame.
- *
- *  1. tickUpdateKeyboard asks `blockClimb` before applying a move: when the
- *     move enters such a tile, the player is stopped at the edge of its
- *     tile and a climb starts (PlayerState.climb).
- *  2. Each game frame, `tickPlayerClimb` raises the player by
- *     `lvlPerTick × speed / PLAYER_SPEED` raw lvl (drawPlayer draws it at
- *     tile lvl + rise). Keyboard moves are ignored meanwhile.
- *  3. At the top, the player is put on the next tile and the climb ends.
- *  4. A key toward another direction meanwhile (`letGoClimb`): the player
- *     falls back down to its tile (`fallLvlPerTick`), then can move again.
- *  5. A step down onto a tile lower than `lvlDiff`: the player moves onto it
- *     but starts at its old height and falls (`fallLvlPerTick`); moves wait
- *     until it lands.
+ * A step onto a tile higher than PLAYER_CLIMB_CONF.lvlDiff (raw lvl) takes several frames:
+ * 1. `blockClimb` stops the player at the edge of its tile and starts the climb (PlayerState.climb);
+ * 2. `tickPlayerClimb` raises the player each frame, keyboard moves ignored; at the top he is put on the next tile;
+ * 3. a key toward another direction lets go (`letGoClimb`): he falls back down;
+ * 4. a step down of more than `lvlDiff` is applied at once, then he falls from the old height.
  */
-import {
-  type GameState,
-  PLAYER_SPEED,
-} from "@iso-game/runtime/state/gameState.ts";
+import { PLAYER_SPEED } from "@iso-game/core/constants.ts";
+import type { GameState } from "@iso-game/runtime/state/gameState.ts";
 import type { MapStore } from "@iso-engine/map/store.ts";
 import { PLAYER_CLIMB_CONF } from "@iso-game/render/anim/animConf.ts";
 
@@ -36,13 +24,10 @@ const tileAxis = (v: number, mod: number): number => {
 };
 
 /**
- * World tile the player sprite stands on, for a position axis.
- * canvasMapDrawer draws the player at loop (size/2, size/2), i.e. matrix
- * index size/2 - 1: one tile (`mod` world units) before the matrix centre
- * index floor(size/2). drawPlayer takes the lvl of that tile, so the climb
- * must test the same one.
+ * World tile the player stands on, for one axis. canvasMapDrawer draws the player one tile (`mod` world units) before
+ * the matrix centre; the climb must test that same tile.
  */
-const spriteTileAxis = (v: number, mod: number): number =>
+export const spriteTileAxis = (v: number, mod: number): number =>
   tileAxis(v, mod) - mod;
 
 /** Raw lvl of a world tile (0 when unknown). */

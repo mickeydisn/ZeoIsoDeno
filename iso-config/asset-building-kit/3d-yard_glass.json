@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Glass: crystal-blue rocks and tall pines",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_glass_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_glass_wall_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_glass_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_glass_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_glass_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-yard_glass_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-yard_glass_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_glass_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_glass_inside_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_glass_single_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_glass_single_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_glass" }
+}

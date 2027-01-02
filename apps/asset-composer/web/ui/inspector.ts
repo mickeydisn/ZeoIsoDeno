@@ -34,7 +34,7 @@ import {
   layoutOf,
   LAYOUTS,
 } from "@iso-engine/asset/composer/layout.ts";
-import { animFields } from "../../../../libs/web/animPreview.ts";
+import { animFields } from "../../../../libs/web/anim/animPreview.ts";
 import type { ComposerContext } from "./context.ts";
 
 /** Value of the layout select when the group is empty or mixed. */

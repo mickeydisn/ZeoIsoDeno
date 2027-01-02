@@ -1,6 +1,6 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import {
-  gameAction,
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
@@ -9,6 +9,30 @@ import {
   getBuildingConfigList,
 } from "@iso-game/generators/building/buildingConfs.ts";
 import { log } from "@iso-engine/core/log.ts";
+
+/** The building grown by place_building, set by the menu. */
+export class BuildingState {
+  private activeBuildingConfigId: string = "homestead_a"; // a building config id (iso-config/building-config)
+  private buildingGrowLoop: number = 20;
+
+  setBuildingConfig(id: string): void {
+    this.activeBuildingConfigId = id;
+  }
+
+  getBuildingConfigId(): string {
+    return this.activeBuildingConfigId;
+  }
+
+  setBuildingParams(growLoop: number): void {
+    this.buildingGrowLoop = growLoop;
+  }
+
+  getBuildingParams(): { growLoop: number } {
+    return {
+      growLoop: this.buildingGrowLoop,
+    };
+  }
+}
 
 // -------------------------------------
 
@@ -79,7 +103,7 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
     data: EventGetFullBuildingConfig,
     _ctx: TGameHandlerContext,
   ) => {
-    // The building config as the editor stores it (iso-config/generator-building).
+    // The building config as the editor stores it (iso-config/building-config).
     return { config: getBuildingConfig(data.configId) ?? null };
   },
 );

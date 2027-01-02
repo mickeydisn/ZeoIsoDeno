@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 4: turret4, the top of the tower",
+  "palette": {},
+  "params": {
+    "kind": "turret4_top",
+    "from": 0,
+    "count": 9
+  }
+}

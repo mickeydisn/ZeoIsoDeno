@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "atelier3",
+  "style": "lowpoly",
+  "description": "Workshops, age 3: sharpener",
+  "palette": {},
+  "params": {
+    "kind": "sharp3",
+    "album": true
+  }
+}

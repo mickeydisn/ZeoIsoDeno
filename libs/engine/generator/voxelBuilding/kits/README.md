@@ -1,0 +1,11 @@
+# Kits: the drawings of buildings. A new piece goes with its trade and age; a new archetype goes in `../archetypes.ts`.
+- Reuse first: `drawing/` (shapes, scale, small tools), `houses/` (houses two tiles wide), `tiles/` (house, fence, yard), `kit.ts`.
+- Settlements by age: `camp/` (1), `village/` (2-3), `ages45/` (4-5), `age7/` (all of age 7), `town/` (small things, monuments, vehicles).
+- `homes/`: homes of ages 1-4 (`huts/`), `age5/`, `age6/`.
+- `crafts/`: works of ages 3-4, `age5/`, `age6/`, houses of the trades in `trades/`, `metalTrades/`, `trades6/`.
+- `farm/`, `harvest/`: camp of harvest and mines, farm; one file per trade in their `trades/`.
+- `stores/`: storages of ages 1-4 (`trades/`), `age56/`.
+- `research/`: knowledge of ages 1-4, `age56/`.
+- `forged/`: worked buildings of the hand ages, `late/` for ages 6-9. `industry/`: ages 6-9 (railway, signal, today, planets).
+- `quarters/`: what gathers or redraws a whole quarter. `monorail/`, `boats/`.
+- `dungeons/` (`cut/`: cut shapes), `outposts/` (`cut/`, `decor/`: one file per people).

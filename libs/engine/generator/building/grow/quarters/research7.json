@@ -1,0 +1,33 @@
+{
+  "about": "The place of the rocket. The pieces of the rocket stand on the pad (`onto`), each one over the one before.",
+  "id": "grow_research",
+  "kit": "research",
+  "ages": {
+    "7": { "court": "esplanade7", "name": "Le quartier de la fusée", "text": "Age 7: the halls of the engineers under indigo vaults, the thinking machine, the library of crystals, the radar, the room of control and the training, about the clock that counts down; the launch pad, and the rocket set on it piece by piece.", "does": "study7" }
+  },
+  "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
+  "alias": { "study7": ["study7", "study7", "arch7"], "rocket_engines": "engines7", "rocket_hull": "body7", "rocket_cabin": "cabin7", "rocket_tanks": "tanks7" },
+  "kinds": {
+    "study7": { "age": 7, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "place", "plain": 1 },
+    "arch7": { "age": 7, "w": 3, "d": 3, "tall": 7, "how": "hall", "gives": "place", "plain": 1, "roof": "study7", "between": true },
+    "chiplab": { "age": 7, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "study", "plain": 1 },
+    "memory7": { "age": 7, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "archive", "plain": 1 },
+    "radar7": { "age": 7, "w": 3, "d": 3, "tall": 8, "how": "hall", "gives": "boost", "plain": 1, "roof": "study7", "only": "Turn", "tower": { "study7": { "at": 0 } } },
+    "control7": { "age": 7, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "study7", "head": 4, "gives": "study" },
+    "gym7": { "age": 7, "w": 3, "d": 5, "tall": 3, "how": "hall", "roof": "study7", "head": 5, "gives": "seats" },
+    "garden7": { "age": 7, "w": 3, "d": 3, "tall": 2, "gives": "garden" },
+    "launchpad": { "age": 7, "w": 6, "d": 6, "tall": 9, "gives": "boost" },
+    "engines7": { "age": 7, "w": 3, "d": 3, "tall": 9, "gives": "boost", "onto": { "kind": "launchpad", "at": [1, 1] } },
+    "body7": { "age": 7, "w": 3, "d": 3, "tall": 9, "gives": "boost", "onto": { "kind": "launchpad", "at": [1, 1] } },
+    "cabin7": { "age": 7, "w": 3, "d": 3, "tall": 9, "gives": "boost", "onto": { "kind": "launchpad", "at": [1, 1] } },
+    "tanks7": { "age": 7, "w": 3, "d": 3, "tall": 9, "gives": "boost", "onto": { "kind": "launchpad", "at": [1, 1] } },
+    "thing7": { "age": 7, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "album": 6,
+  "ground": 7,
+  "pavedRim": true,
+  "pass": {
+    "thing7": [1, 2],
+    "esplanade7": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
+}

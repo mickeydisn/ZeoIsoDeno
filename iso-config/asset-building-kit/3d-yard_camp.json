@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Age 2: the ground around a hut: fire, workbench, firewood, tufts",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-yard_camp_wall_2_0", "keyR": 0, "h": 0 }] }] },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_camp_corner_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_camp_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_camp_inner-corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_camp_inner-corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-yard_camp_single_2_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "yard_camp" }
+}

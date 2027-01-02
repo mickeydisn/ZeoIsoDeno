@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "group": "life_sides",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_sides.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 128,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "ground_cut_stone"
+    },
+    {
+      "row": 1,
+      "label": "ground_cut_dirt"
+    },
+    {
+      "row": 2,
+      "label": "ground_cut_sand"
+    },
+    {
+      "row": 3,
+      "label": "ground_cut_grass"
+    },
+    {
+      "row": 4,
+      "label": "ground_cut_snow"
+    },
+    {
+      "row": 5,
+      "label": "ground_fill"
+    },
+    {
+      "row": 6,
+      "label": "path_earth_step"
+    },
+    {
+      "row": 7,
+      "label": "path_earth_step_fill"
+    },
+    {
+      "row": 8,
+      "label": "path_earth_step2"
+    },
+    {
+      "row": 9,
+      "label": "path_earth_step2_fill"
+    },
+    {
+      "row": 10,
+      "label": "path_planks_step"
+    },
+    {
+      "row": 11,
+      "label": "path_planks_step_fill"
+    },
+    {
+      "row": 12,
+      "label": "path_planks_step2"
+    },
+    {
+      "row": 13,
+      "label": "path_planks_step2_fill"
+    },
+    {
+      "row": 14,
+      "label": "path_gravel_step"
+    },
+    {
+      "row": 15,
+      "label": "path_gravel_step_fill"
+    },
+    {
+      "row": 16,
+      "label": "path_gravel_step2"
+    },
+    {
+      "row": 17,
+      "label": "path_gravel_step2_fill"
+    },
+    {
+      "row": 18,
+      "label": "path_stone_step"
+    },
+    {
+      "row": 19,
+      "label": "path_stone_step_fill"
+    },
+    {
+      "row": 20,
+      "label": "path_stone_step2"
+    },
+    {
+      "row": 21,
+      "label": "path_stone_step2_fill"
+    },
+    {
+      "row": 22,
+      "label": "path_flagstone_step"
+    },
+    {
+      "row": 23,
+      "label": "path_flagstone_step_fill"
+    },
+    {
+      "row": 24,
+      "label": "path_flagstone_step2"
+    },
+    {
+      "row": 25,
+      "label": "path_flagstone_step2_fill"
+    },
+    {
+      "row": 26,
+      "label": "path_asphalt_step"
+    },
+    {
+      "row": 27,
+      "label": "path_asphalt_step_fill"
+    },
+    {
+      "row": 28,
+      "label": "path_asphalt_step2"
+    },
+    {
+      "row": 29,
+      "label": "path_asphalt_step2_fill"
+    },
+    {
+      "row": 30,
+      "label": "path_belt_step"
+    },
+    {
+      "row": 31,
+      "label": "path_belt_step2"
+    },
+    {
+      "row": 32,
+      "label": "path_strap_step"
+    },
+    {
+      "row": 33,
+      "label": "path_strap_step2"
+    }
+  ]
+}

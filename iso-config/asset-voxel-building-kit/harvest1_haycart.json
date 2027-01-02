@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "carriers",
+  "style": "lowpoly",
+  "description": "Harvest camp: the cart shed",
+  "palette": {},
+  "params": {
+    "kind": "haycart",
+    "album": true
+  }
+}

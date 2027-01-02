@@ -1,0 +1,142 @@
+{
+ "level": "gesture",
+ "variants": 4,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "thud",
+  "nom": "Le toit se pose",
+  "cat": "Jeu 3",
+  "duree": 1,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 92,
+     "poids": 0.35,
+     "claque": 0.1,
+     "corps": 360,
+     "chute": 1
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 165,
+     "resonne": 1,
+     "durete": 0.3,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 290,
+     "resonne": 0.6,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.02,
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 480,
+     "q": 0.6,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "att": 0.015,
+    "dec": 0.28,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 40,
+     "freq": 900,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.08,
+    "dec": 0.35,
+    "gain": -13
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 70,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3400,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "thud",
+  "nom": "Pouach : ça tombe dans la fumée",
+  "cat": "Jeu 2",
+  "duree": 0.75,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 58,
+     "poids": 0.8,
+     "claque": 0.1,
+     "corps": 220,
+     "chute": 1
+    },
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 620,
+     "q": 0.8,
+     "balaye": -1.5,
+     "largeur": 0
+    },
+    "gain": -7,
+    "att": 0.01,
+    "dec": 0.34
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.08,
+     "duree": 0.4,
+     "taille": 0.4,
+     "sombre": 0.7
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": 1
+}

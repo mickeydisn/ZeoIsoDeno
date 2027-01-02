@@ -1,0 +1,200 @@
+/* What all share, and what lies over the six games while they are played. The menus and the cards are in app.css, the signs in glyphs.css. */
+:root {
+  --gold: #ffc94a; --green: #3fae5a; --deep: #24753a; --red: #e0523f;
+  --ground: #1b1a22; --panel: rgba(38, 36, 48, .94); --well: #14131a; --raised: #3a3747; --card: #2a2834; --ink: #fff; --dim: #b9b5c9;
+  --bronze: #d98a4e; --silver: #cfd8e6; --dungeon: #6a55a8; --mission: #2f8a57; --fire: #cf4f22; --haul: #2f6fc0; --arena: #c98a1c; --feast: #b23a72;
+  /* nothing to press lies nearer than this to an edge: there the phone takes the touch for itself */
+  --top: max(14px, env(safe-area-inset-top) + 8px);
+  --bottom: max(20px, env(safe-area-inset-bottom) + 10px);
+  --left: max(14px, env(safe-area-inset-left) + 8px);
+  --right: max(14px, env(safe-area-inset-right) + 8px);
+  /* the room kept each side of the top, for the title to be in the middle of the screen */
+  --edge: max(var(--left), var(--right));
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--ground); color: var(--ink); font: 600 15px/1.3 "Segoe UI Variable Display", "Segoe UI", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+/* the menus lie over the map and let its touches through, except on what they draw */
+#ui { position: fixed; inset: 0; pointer-events: none; }
+/* the menus only take touches on their parts */
+#ui button, .app, .veil:not([hidden]) { pointer-events: auto; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { font-size: 22px; line-height: 1.15; }
+h2 { color: var(--dim); font-size: 13px; line-height: 1.2; text-transform: uppercase; letter-spacing: .06em; }
+p { font-size: 14px; color: var(--dim); }
+li { list-style: none; }
+em { font-style: normal; }
+button { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; min-width: 56px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; transition: transform .1s; }
+button:active { transform: translateY(2px) scale(.98); }
+button:disabled { opacity: .35; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.main { background: linear-gradient(#55c971, var(--green)); box-shadow: 0 5px 0 var(--deep); font-weight: 800; }
+button.main:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--deep); }
+.sq { flex: none; width: 58px; height: 58px; min-height: 58px; padding: 0; border-radius: 19px; }
+.sq .glyph { width: 29px; height: 29px; }
+/* a touch just beside it counts too */
+.sq::before { content: ""; position: absolute; inset: -7px; }
+
+.world { position: absolute; inset: 0; pointer-events: none; }
+.busy { display: flex; align-items: center; gap: 10px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 86vw; padding: 10px 18px; border-radius: 16px; background: var(--panel); color: var(--gold); font-size: 16px; text-align: center; }
+/* what is said while one plays goes in one band under the top, never in the middle; one thing at a time */
+.hint { top: calc(var(--top) + 100px); bottom: auto; transform: translateX(-50%); padding: 5px 12px; font-size: 13px; color: var(--ink); }
+/* the same in all the games: the colour of the game, the points, a row of small facts under them, one line that says what to do */
+.world[data-kind="dungeon"] { --own: var(--dungeon); --low: #3f3070; } .world[data-kind="mission"] { --own: var(--mission); --low: #17522f; } .world[data-kind="fire"] { --own: var(--fire); --low: #7f2c0e; } .world[data-kind="haul"] { --own: var(--haul); --low: #173f73; } .world[data-kind="feast"] { --own: var(--feast); --low: #6e2146; } .world[data-kind="arena"] { --own: var(--arena); --low: #7a5008; }
+.facts { display: flex; gap: 5px; font-size: 14px; white-space: nowrap; }
+.fact { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px 0 7px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--own); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fact .glyph { width: 17px; height: 17px; color: var(--dim); }
+.fact .glyph.heart { color: #ff6a5d; }
+.fact:has(.lit), .fact.warm { color: var(--gold); }
+.fact:has(.bad), .fact.bad { background: #a32a1c; } .fact:has(.bad) .glyph, .fact.bad .glyph { color: #fff; }
+.fact.good { color: #7dff9a; } .fact.good .glyph { color: inherit; }
+/* the finger that leads the player: where it was put down, and where it is */
+.stick { position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
+.stick i { position: absolute; left: 34px; top: 34px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+/* the top of a game, one thin line: the pause, the points, how it stands; the relic and the stars at the right. Upright, how it stands comes under it */
+.top-line { position: absolute; top: var(--top); left: var(--left); right: var(--right); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.top-line .facts, .top-line .aims { order: 1; flex: 0 0 100%; }
+.top-line .goals, .dawn { margin-left: auto; }
+.scent ~ .goals { margin-left: 0; }
+.scent { margin-left: auto; }
+.now-line { position: absolute; left: var(--left); right: var(--right); top: calc(var(--top) + 100px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.world:has(.item-got, .hint:not([hidden]), .shout > div) .now-line { visibility: hidden; }
+.world:has(.boss:not([hidden])) :is(.now-line, .hint, .shout) { top: calc(var(--top) + 138px); }
+.back, .quick { background: var(--panel); box-shadow: 0 3px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .22); }
+.top-line .back { width: 48px; height: 48px; min-width: 0; min-height: 48px; border-radius: 16px; }
+.title { position: absolute; top: var(--top); left: 86px; right: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; text-align: center; text-shadow: 0 2px 6px #000; }
+.title b { font-size: 19px; line-height: 1.15; }
+.title small { color: var(--gold); letter-spacing: 2px; }
+.goals { display: flex; gap: 3px; padding: 6px 8px; border-radius: 16px; background: var(--panel); }
+.goals i { width: 20px; height: 20px; color: #615c74; transition: color .3s; }
+.goals i.sure { color: var(--gold); }
+.goals i.lost { color: #000; opacity: .55; }
+.scent { position: relative; flex: none; width: 32px; height: 32px; border-radius: 16px; background: var(--panel); }
+.scent i { position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; color: #615c74; }
+.scent i + i { color: #ffd24a; clip-path: inset(var(--near, 100%) 0 0 0); }
+.scent.hot { animation: ready .4s ease-in-out infinite alternate; }
+.scent.got { background: #8a6410; }
+.score { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; min-width: 76px; padding: 0 14px; border-radius: 20px; background: linear-gradient(var(--own), var(--low)); box-shadow: 0 3px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .16); pointer-events: none; }
+.score b { font-size: 23px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 2px rgba(0, 0, 0, .4); transition: transform .12s, color .12s; }
+.score.up b { color: #ffe14d; transform: scale(1.14); }
+.score .times { padding: 1px 7px; border-radius: 10px; background: #ffd23c; color: #1d1d1f; font-size: 16px; font-weight: 800; }
+.score .times.top { background: #ff7a2e; color: #fff; }
+.quick { position: absolute; top: calc(var(--top) + 90px); right: var(--right); }
+.quick.on { background: var(--gold); color: #1d1d1f; }
+/* before a game: what it is, and one large button */
+.ready { position: absolute; left: var(--left); right: var(--right); bottom: calc(var(--bottom) + 8px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ready .row { width: min(400px, 100%); }
+.ready .sq { width: 74px; height: 74px; background: var(--panel); border-radius: 20px; }
+.ready .go { flex: 1; }
+.ready .whole { background: linear-gradient(#5a5670, var(--raised)); box-shadow: 0 5px 0 #1d1b28; }
+.brief { width: min(400px, 100%); max-height: 56vh; overflow-y: auto; scrollbar-width: none; padding: 16px; border-radius: 22px; background: var(--panel); pointer-events: auto; touch-action: pan-y; animation: rises .3s; }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--raised); border-top-color: var(--gold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+/* the fight: the life of the player at the bottom, that of the boss at the top, the blow under the right thumb */
+.life { height: 16px; padding: 3px; border-radius: 8px; background: #1d1d1f; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.life i { display: block; height: 100%; border-radius: 5px; background: #6fd06a; transition: width .15s; }
+.hero { position: absolute; left: 50%; bottom: calc(var(--bottom) + 24px); width: min(260px, 60vw); transform: translateX(-50%); }
+.hero.low .life i { background: #ff5a4d; }
+.boosts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 6px; }
+.boost { padding: 3px 9px 5px; border-radius: 10px; background: var(--panel); font-size: 12px; }
+.boost em { font-style: normal; }
+.boost i { display: block; height: 3px; margin-top: 2px; border-radius: 2px; }
+.boss { position: absolute; top: calc(var(--top) + 88px); left: 50%; width: min(420px, 100vw - 28px); transform: translateX(-50%); text-align: center; pointer-events: none; font-size: 15px; text-shadow: 0 1px 4px #000; }
+.boss .life { height: 20px; margin-top: 4px; }
+.boss .life i { background: #e0523f; }
+.boss.wild .life i { background: #ff9a2e; }
+
+/* a blow: the bar jumps and whitens, the edges of the screen redden */
+.boss .life, .hero .life { transition: transform .15s; }
+.boss.hit .life, .hero.hit .life { transform: scale(1.05, 1.35); }
+.boss.hit .life i, .hero.hit .life i { background: #fff; }
+.hurt { position: absolute; inset: 0; opacity: 0; pointer-events: none; box-shadow: inset 0 0 90px 24px rgba(255, 40, 40, .75); }
+.blow { position: absolute; right: calc(var(--right) + 8px); bottom: calc(var(--bottom) + 14px); width: 98px; height: 98px; border-radius: 50%; background: linear-gradient(var(--own), var(--low)); box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .2); touch-action: none; }
+.blow:active { transform: translateY(4px) scale(.96); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2); }
+/* seen from behind: nothing in reach to act on, the button looks off (it still turns the view when dragged) */
+.blow.idle { filter: grayscale(1) brightness(.6); opacity: .55; }
+/* (over the other, where the thumb reaches, and far enough not to press both) */
+.blow.roll { right: calc(var(--right) + 16px); bottom: calc(var(--bottom) + 132px); width: 82px; height: 82px; min-width: 0; padding: 0; background: var(--panel); }
+.blow .glyph { width: 44px; height: 44px; }
+.blow.roll .glyph { width: 36px; height: 36px; }
+/* a mission: what one has under the title, how the guards are; before it, who they are */
+.alert, .count { width: max-content; max-width: 100%; padding: 3px 10px; border-radius: 12px; background: rgba(20, 19, 26, .78); font-size: 13px; font-weight: 700; text-align: center; color: #9dffb4; text-shadow: none; }
+.count { color: var(--ink); }
+.alert:empty, .count:empty { display: none; }
+.alert.curious { color: #ffd23c; }
+.alert.alarm { background: #c9372a; color: #fff; font-size: 14px; text-shadow: none; }
+.blow.on { background: var(--gold); color: #1d1d1f; }
+/* a fire: the water in blue, the wind as an arrow */
+.tank .life i { background: #3f9cff; }
+.tank.wide { width: min(360px, 74vw); }
+.tank.low .life i { background: #ff9a2e; }
+.wind { display: block; flex: none; width: 24px; height: 16px; background: #dfe8ef; clip-path: polygon(0 36%, 58% 36%, 58% 0, 100% 50%, 58% 100%, 58% 64%, 0 64%); }
+.tank .power { width: 60%; height: 10px; margin: 4px auto 0; padding: 2px; }
+.tank .life.power i { background: #ffd23c; }
+.blow.wave { bottom: calc(var(--bottom) + 134px); background: #ffd23c; color: #1d1d1f; animation: ready .7s ease-in-out infinite alternate; }
+@keyframes ready { to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .blow.wave { animation: none; } }
+/* the deliveries: the clock, how far one is and one line at the top; one picture over the place to go to; one large button */
+.freight { position: absolute; inset: 0; pointer-events: none; }
+.shout .bad b { color: #ff9a8a; }
+.shout .bad span { color: #fff; }
+.clock { min-width: 42px; font-size: 19px; line-height: 1; text-align: center; }
+.clock.low { color: #ff6a5d; animation: ready .4s ease-in-out infinite alternate; }
+.steps { display: flex; gap: 4px; }
+.steps i { width: 9px; height: 9px; border-radius: 50%; background: #1d1d1f; }
+.steps .done { background: #5dff8f; }
+.steps .now { background: var(--gold); transform: scale(1.35); }
+.task { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 14px; border-radius: 18px; background: rgba(20, 19, 26, .86); color: #cfe4ff; font-size: 15px; font-weight: 700; animation: rises .25s; }
+.world[data-kind="feast"] .task { color: #ffc4e0; }
+.task.makes { color: #ffb04a; }
+.task img, .task .swatch { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.swatch { border-radius: 8px; }
+.pins { position: absolute; inset: 0; overflow: hidden; }
+.pin { position: absolute; left: 0; top: 0; will-change: transform; opacity: .8; }
+.pin.first { z-index: 1; opacity: 1; }
+.pin .face { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 68px; height: 68px; padding: 6px; border-radius: 22px; border: 4px solid var(--own); background: #fffaf0; color: #1d1d1f; box-shadow: 0 5px 14px rgba(0, 0, 0, .45); animation: pops .4s cubic-bezier(.2, 1.9, .4, 1); }
+.pin .face span { position: relative; display: flex; }
+.pin .face img, .pin .face .swatch { width: 46px; height: 46px; object-fit: contain; }
+.pin .face b { position: absolute; right: -10px; bottom: -12px; padding: 0 6px; border-radius: 10px; background: #1d1d1f; color: #fff; font-size: 16px; line-height: 1.35; }
+.pin .face .gold { border-radius: 14px; background: var(--gold); }
+.pin .face .glyph { width: 40px; height: 40px; color: #d8481e; }
+.pin.first .face { margin-top: 0; }
+.pin.makes .face { border-color: transparent; background: linear-gradient(#fffaf0, #fffaf0) padding-box, conic-gradient(var(--own) var(--done), #5a5148 0) border-box; }
+/* 3D mission: a guard out of sight */
+.pins.watchers { pointer-events: none; }
+.watchers .pin .face { min-width: 46px; height: 46px; font-size: 24px; line-height: 1; animation: none; }
+.watchers .pin .tip { top: -7px; }
+.pin .tip { position: absolute; left: -11px; top: -7px; border: 11px solid transparent; border-top: 14px solid var(--own); border-bottom: 0; }
+.shout { position: absolute; left: 0; right: 0; top: calc(var(--top) + 100px); display: flex; justify-content: center; }
+.shout div { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 8px; max-width: 94vw; text-align: center; animation: shouts 1.5s both; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .7); }
+.shout b { font-size: 20px; font-weight: 900; line-height: 1.1; }
+.shout .great b { color: var(--gold); }
+.shout small { font-size: 12px; }
+.shout span { font-size: 14px; font-weight: 800; color: #8dffb0; }
+.act { position: absolute; right: calc(var(--right) + 14px); bottom: calc(var(--bottom) + 14px); width: 122px; height: 122px; flex-direction: column; gap: 0; padding: 0; border-radius: 50%; background: var(--panel); font-size: 17px; font-weight: 800; opacity: .55; touch-action: none; }
+.act .glyph { width: 40px; height: 40px; }
+.act.can { opacity: 1; color: #fff; background: linear-gradient(#5a9ef0, var(--own)); box-shadow: 0 6px 0 var(--low), 0 8px 22px rgba(0, 0, 0, .5); animation: ready .35s ease-in-out infinite alternate; }
+.act:active, .act.can:active { transform: translateY(5px) scale(.96); animation: none; box-shadow: none; }
+@keyframes pops { from { opacity: 0; scale: .2; } }
+@keyframes shouts { 0% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; transform: scale(1.12); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
+@media (max-width: 420px) { .steps { gap: 3px; } .steps i { width: 7px; height: 7px; } }
+/* a narrow screen: the life and the water beside the round buttons, not under them */
+@media (max-width: 560px) { .hero, .tank.wide { left: calc(var(--left) + 4px); width: calc(100vw - 172px); max-width: 260px; transform: none; } .boosts { justify-content: flex-start; } .fact { font-size: 13px; } }
+/* upright: the button over the blow stays under the middle of the screen */
+@media (orientation: portrait) { .blow.blow.roll, .blow.blow.wave { width: 76px; height: 76px; bottom: calc(var(--bottom) + 115px); } }
+@media (max-height: 480px) {
+  .blow { width: 86px; height: 86px; } .blow.roll { width: 74px; height: 74px; bottom: calc(var(--bottom) + 112px); } .blow.wave { bottom: calc(var(--bottom) + 114px); }
+  .brief { max-height: calc(100vh - 170px); }
+}
+@media (prefers-reduced-motion: reduce) { .clock.low, .act.can, .task, .pin .face, .scent.hot { animation: none; } }
+/* the tool of a mission, on its button */
+.blow:has(.tool) { flex-direction: column; gap: 0; }
+.blow .tool { display: block; font-size: 38px; line-height: 1; }
+.blow .tool + small { display: block; margin-top: 3px; font-size: 11px; font-weight: 800; line-height: 1.05; }
+/* seen from behind: the two buttons side by side; the sign of the blow goes with the thumb that turns the view */
+.world[data-behind] { --blow: 98px; }
+.world[data-behind] .blow.roll { right: calc(var(--right) + var(--blow) + 20px); bottom: calc(var(--bottom) + 14px); }
+.world[data-behind] .blow .glyph, .world[data-behind] .blow .tool, .world[data-behind] .blow .tool + small { translate: var(--x, 0) var(--y, 0); }
+@media (max-width: 680px) { .world[data-behind] .hero { left: calc(var(--left) + 4px); width: calc(100vw - 234px); max-width: 260px; transform: none; } .world[data-behind] .boosts { justify-content: flex-start; } }
+@media (max-height: 480px) { .world[data-behind] { --blow: 86px; } }

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Bouleau : tronc clair et fin, couronne haute et legere",
+  "palette": { "bark": "#d9d2c3" },
+  "params": {
+    "height": [1.25, 1.45],
+    "trunk": {
+      "radius": 0.04,
+      "bend": 0.05
+    },
+    "branches": {
+      "count": 3,
+      "start": 0.45,
+      "end": 0.7,
+      "angle": [40, 60],
+      "length": [0.14, 0.19],
+      "tip": [0.1, 0.13]
+    },
+    "crown": {
+      "size": [0.21, 0.25],
+      "tall": [1.5, 1.7]
+    }
+  }
+}

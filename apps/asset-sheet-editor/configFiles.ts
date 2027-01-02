@@ -21,7 +21,7 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { exists, fail, sendPng, readPngSize } from "../../libs/server/files.ts";
 import {
   ASSET_CONF_NAME,
   ASSET_GEN_DIRECTORY_PATH,
@@ -33,16 +33,12 @@ import {
   isFixedName,
   originalName,
 } from "@iso-engine/asset/fixedSheet.ts";
-import {
-  formatConfig,
-  parseConfig,
-  syncSheets,
-} from "@iso-engine/asset/sheet/model.ts";
+import { parseConfig, syncSheets } from "@iso-engine/asset/sheet/format.ts";
 import {
   type ConfigStore,
   configStore,
 } from "../../libs/server/config/index.ts";
-import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { addStoreRoutes, answerStoreError, readJson, writerOf } from "../../libs/server/config/http.ts";
 import {
   namesSheet,
   renameSheetIn,
@@ -52,6 +48,7 @@ import {
 import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import type { ServerState, SheetFile, SourceDir } from "./web/types.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const API = "/asset-sheet-editor/api";
 export const GEN_ABS = pathFrom(
@@ -101,20 +98,14 @@ export async function sourceFiles(dir: string): Promise<SheetFile[]> {
 
 /**
  * The config of img/asset-gen/<dir> with an entry for each of `files`:
- * iso-config/asset-sheet-editor/<dir>.json is created, or rewritten when new files
- * were found. A file that cannot be parsed is left untouched.
+ * iso-config/asset-sheet-editor/<dir>.json as read, completed in memory. Nothing is
+ * written here: opening the editor changes no file, the user's Save does.
  */
 export async function syncConfig(
   dir: string,
   files: string[],
 ): Promise<Omit<SourceDir, "files">> {
-  const path = `${CONF_ABS}/${dir}.json`;
-  let text: string | null = null;
-  try {
-    text = await Deno.readTextFile(path);
-  } catch (error) {
-    if (!(error instanceof Deno.errors.NotFound)) throw error;
-  }
+  const text = await configStore.text("asset-sheet-editor", dir) as string | null;
   let raw: unknown = null;
   try {
     raw = text === null ? null : JSON.parse(text);
@@ -129,9 +120,6 @@ export async function syncConfig(
   }
   const config = parseConfig(raw, dir);
   const sync = syncSheets(config, files);
-  if (formatConfig(config) !== text) {
-    await configStore.write("asset-sheet-editor", dir, config);
-  }
   return { dir, config, ...sync };
 }
 
@@ -292,7 +280,10 @@ export async function renameSheet(
       error: `could not rename: ${(error as Error).message}`,
     };
   }
-  for (const w of writes) await store.write(w.domain, w.name, w.value, { by });
+  for (const w of writes) {
+    if (w.domain === "asset-composer") await writeAssetConfig(w.domain, w.name, w.value, { by }, store);
+    else await store.write(w.domain, w.name, w.value, { by });
+  }
   return {
     files: moves.map(([a, b]) =>
       `${ASSET_GEN_DIRECTORY_PATH}/${dir}/${a} -> ${b}`
@@ -313,34 +304,15 @@ export function addConfigRoutes(router: Router): void {
     const q = ctx.request.url.searchParams;
     const path = await sheetParam(ctx, q.get("dir") ?? "", q.get("file") ?? "");
     if (!path) return;
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+    await sendPng(ctx, path);
   });
 
-  router.put(`${API}/configs/:dir`, async (ctx) => {
-    const dir = (ctx.params as Params).dir ?? "";
-    if (!(await dirParam(ctx, dir))) return;
-    let raw: unknown;
-    try {
-      raw = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
-      const { changed } = await configStore.write(
-        "asset-sheet-editor",
-        dir,
-        raw,
-        { by: writerOf(ctx) },
-      );
-      ctx.response.body = {
-        saved: `${SHEET_EDITOR_CONF_DIR}/${dir}.json`,
-        changed,
-      };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
+  addStoreRoutes(router, {
+    domain: "asset-sheet-editor",
+    path: `${API}/configs`,
+    accept: async (ctx, dir) => !!(await dirParam(ctx, dir)),
+    saved: (dir, { changed }) => ({ saved: `${SHEET_EDITOR_CONF_DIR}/${dir}.json`, changed }),
+    noDelete: true,
   });
 
   router.post(`${API}/rename/:dir`, async (ctx) => {
@@ -349,9 +321,9 @@ export function addConfigRoutes(router: Router): void {
     if (!folder) return;
     let body: { from?: unknown; to?: unknown };
     try {
-      body = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
+      body = await readJson(ctx) as typeof body;
+    } catch (error) {
+      return answerStoreError(ctx, error);
     }
     const from = String(body?.from ?? "");
     const to = sheetFileName(String(body?.to ?? ""));

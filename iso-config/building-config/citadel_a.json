@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Stone Citadel",
+  "description": "Everything on: three nested fences with gates, a three-storey tower, tunnels on docks, strict rules. Look: stone.",
+  "game": true,
+  "graph": "citadel",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_stone" } },
+    "H3": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 3 } },
+    "F": { "kit3d": { "kit": "fence_stone" } },
+    "F2": { "kit3d": { "kit": "fence_stone" } },
+    "F3": { "kit3d": { "kit": "fence_stone" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } },
+    "H2": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "stone" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 10, "target": "H3", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 1250, "select": "edgeDistance", "margin": 5, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 80 }, { "name": "medium", "grow": 110 }, { "name": "large", "grow": 150 }]
+  },
+  "seed3d": 1
+}

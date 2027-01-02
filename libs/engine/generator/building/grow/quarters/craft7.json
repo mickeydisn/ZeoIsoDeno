@@ -1,0 +1,33 @@
+{
+  "about": "The works of age 7: a clean room that is a house of its own, trades at the end of the halls; what burns, freezes or wants the sky stands away from them.",
+  "id": "grow_craft",
+  "kit": "craft",
+  "ages": {
+    "7": { "court": "loop7", "name": "Les usines du ciel", "text": "Age 7: bright steel halls under sheds of sun cells, the clean room of the circuits, the alloy furnace and the robot arms on their roofs, engines, hulls, plastics and rations at the ends of the wings, the refinery, the fuel plant and the solar field apart.", "does": "hall7" }
+  },
+  "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
+  "kinds": {
+    "hall7": { "age": 7, "w": 3, "d": 3, "tall": 7, "how": "hall", "gives": "hall", "plain": 1 },
+    "circuitfab": { "age": 7, "w": 3, "d": 3, "tall": 8, "how": "hall", "gives": "work", "plain": 1 },
+    "gate7": { "age": 7, "w": 3, "d": 3, "tall": 7, "how": "hall", "gives": "hall", "plain": 1, "roof": "hall7", "between": true },
+    "alloyfurnace": { "age": 7, "w": 3, "d": 3, "tall": 9, "how": "hall", "gives": "work", "plain": 1, "roof": "hall7", "only": "Turn", "tower": { "hall7": { "at": 0 } } },
+    "arms7": { "age": 7, "w": 3, "d": 3, "tall": 7, "how": "hall", "gives": "boost", "plain": 1, "roof": "hall7", "only": "Fork", "tower": { "hall7": { "at": 0 } } },
+    "engineworks": { "age": 7, "w": 3, "d": 5, "tall": 4, "how": "hall", "roof": "hall7", "head": 5, "gives": "work" },
+    "hullworks": { "age": 7, "w": 3, "d": 5, "tall": 4, "how": "hall", "roof": "hall7", "head": 5, "gives": "work", "side": true },
+    "plasticworks": { "age": 7, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "hall7", "head": 4, "gives": "work" },
+    "rationplant": { "age": 7, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "hall7", "head": 4, "gives": "work" },
+    "refinery": { "age": 7, "w": 4, "d": 4, "tall": 6, "gives": "work" },
+    "fuelplant": { "age": 7, "w": 4, "d": 4, "tall": 5.5, "gives": "work" },
+    "solarfarm": { "age": 7, "w": 4, "d": 4, "tall": 3.5, "gives": "boost" },
+    "canteen7": { "age": 7, "w": 2, "d": 2, "tall": 1.5, "gives": "seats" },
+    "thing7": { "age": 7, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "album": 6,
+  "ground": 7,
+  "pavedRim": true,
+  "pass": {
+    "canteen7": [0, 1],
+    "thing7": true,
+    "loop7": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
+}

@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
 import { Chunk } from "@iso-engine/map/chunk.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import { GeneratorSource } from "@iso-engine/map/source.ts";
+import { TEST_TERRAIN, TestSource } from "@iso-engine/map/source.ts";
 import { applyTileDelta, diffTile } from "@iso-engine/map/tileDelta.ts";
 
-const gen = new GeneratorSource();
+const gen = new TestSource(TEST_TERRAIN);
 const fm = new MapStore(gen);
 
 Deno.test("tile deltas round-trip all six mutable fields", () => {

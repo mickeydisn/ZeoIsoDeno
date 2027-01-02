@@ -3,7 +3,8 @@
  * on the simulator's map. The logic and the order of every sort are the
  * game's; array lookups became sets where the result is the same.
  */
-import type { CityPathParamSectionGrow } from "../conf.ts";
+import type { CityPathParamSectionGrow } from "../params.ts";
+import { starPoints } from "../../../core/star.ts";
 import { PathFactory } from "./path.ts";
 import type { CityTile, PathWorld } from "./world.ts";
 
@@ -40,19 +41,7 @@ export class NodeMap {
   }
 
   getNodesAround(radius: number, step: number): NodeMap[] {
-    const alpha = (2 * Math.PI) / step;
-    const arr: NodeMap[] = [];
-    for (let i = 0; i < step; i++) {
-      const a = alpha * i + this.alpha;
-      arr.push(
-        new NodeMap(
-          Math.round(this.x + radius * Math.cos(a)),
-          Math.round(this.y + radius * Math.sin(a)),
-          a,
-        ),
-      );
-    }
-    return arr;
+    return starPoints(this.x, this.y, this.alpha, radius, step).map((p) => new NodeMap(p.x, p.y, p.alpha));
   }
 }
 

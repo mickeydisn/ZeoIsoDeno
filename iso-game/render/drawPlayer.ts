@@ -22,7 +22,6 @@ export const drawPlayer = (
   const size = _ctx.conf.mapGridSize;
   const xx = size - x - 1;
   const yy = size - y - 1;
-  // Get the Matrix to display
   const metaTile = _ctx.tilesMatrix.tiles[xx][yy];
   // Factor applied to raw level difference to get display level
   const LVL_DISPLAY_SCALE = LVL_Z_SCALE_FACTOR * _ctx.conf.mapGridTileScale /

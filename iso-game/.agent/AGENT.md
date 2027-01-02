@@ -3,10 +3,12 @@
 Everything that runs in the game's web worker: the map model, the tools, the
 message handlers, the render code, the world and its entities. It has no DOM,
 no `Deno.*`, no oak and imports nothing from `apps/`. The page
-(`apps/game-iso/web/js/`) talks to it only through `protocol/`.
+(`apps/game-iso2/web/js/`) talks to it only through `protocol/`.
 
-Plan and reasons: [builder/PLAN.md](builder/PLAN.md), [builder/Review.md](builder/Review.md).
-The map model has its own notes: [../map/.agent/app-builder/AGENT.md](../map/.agent/app-builder/AGENT.md).
+Reviews and reasons: [builder/_archive/Review_01.md](builder/_archive/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
+
+**2D and 3D.** The game is 2D. `3d/` holds what Voxel Building draws its 3D
+view with (three.js): only that app imports it (`libs/tests/no_3d_test.ts`).
 
 **Contract with `@iso-engine/`:** this folder is the *running game*: state,
 side effects, rendering, the worker. It calls the generators of `@iso-engine/`
@@ -17,35 +19,32 @@ rail tests: [/AGENT.md](../../AGENT.md).
 
 ```
 iso-game/
-  features/    gameplay, one folder per feature (tools + handlers + state)
+  features/    gameplay, one folder per feature (tools + handlers + state): among them clock/, inspect/ (click a building or citizen), inventory/ (bag), minimap/
   handlers/    the core message handlers (init, render, interaction, tools)
   tools/       ToolService, defineTool / brushTool, defineFeature, click pipeline
-  runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
+  runtime/     sceneWorker.ts + landRole.ts: the workers of game-iso2 (drawing only; the land in a second one)
+               gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
-  generators/  city/ and building/: draw on the map through the actions
-  map/         the model: tiles, chunks, actions, structures, persistence
+  generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
+  map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
+  render/scene/  the layers of game-iso2: ground pictures, sprites in strips, goods, marks, night (list: protocol/scene.ts)
+  3d/          three.js models of the single buildings, for Voxel Building (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
-  core/        bus/ (typed message bus); no game knowledge
+  core/        bus/ (typed message bus), constants.ts; no game knowledge
   tests/       border and layer tests
 ```
 
-The rule: **a layer imports only from layers below it** (`features` →
-`handlers`/`tools`/`runtime` → `render`/`world`/`generators` → `map` →
-`core`). `tests/layers_test.ts` checks the rules the tree meets today
-(`core` imports nothing; `generators` only `map`/`world`/`core`; `map`,
-`world`, `render`, `tools` never import `features`; and so on). Add a rule
-there when a layer becomes clean. Rules the tree does not meet yet (`map` must
-not import `world`/`generators`, `protocol` only `map`/`core`) and the import
-cycles are listed in the test (`PHASE_13`, `KNOWN_CYCLE_FILES`): those lists
-may only shrink (Review_02 Phase 13).
+The rule: **a runtime import only goes down the layers**
+(`core` < `map` < `world` < `generators` < `render` < `tools` < `features` <
+`handlers` < `runtime`). A type-only import (`import type`) is erased, so it may
+look up (`handlers/game/contexts.ts` is named by `render/`, `tools/` and
+`features/`; `gameAction()` itself is in `tools/`). `tests/layers_test.ts`
+checks this order, the older `never` rules, and that there is no import cycle:
+its lists of known breaks are empty, keep them so.
 
-**Where the tree differs from the plan (§5.2):** `tools/` and `handlers/` are
-still top folders (not `runtime/tools/`, `runtime/input/`); there is no
-`core/utils/` (the iso maths live in `render/utils/iso/`); `world/entity/`
-holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
-`runtime/context.ts` does not exist, the context type is
-`handlers/game/contexts.ts`.
+There is no `core/utils/` (the iso maths are in `libs/engine/iso/`), and the
+context type is `handlers/game/contexts.ts`.
 
 ## 2. Invariants (keep them in any refactor)
 
@@ -56,14 +55,14 @@ holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
    reference in an action config (potions, structures, undo and replay need it).
 3. **Every changed tile is saved.** Edits go through `TilesActions`, which
    marks chunks for saving. Code that changes a tile on its own calls
-   `ctx.services.sync.markChunkDirty`.
+   `ctx.services.saver.markChunkDirty`.
 4. **`gen*` values are never mutated.** A change that leaves `checkDirty()`
    false is lost.
 5. **`getTile` creates chunks.** Use `getTileNoGen` in hover, info and render.
 6. **The worker owns the game state.** The page sends intents and draws what
    it receives.
 7. **One terrain generator**: `@iso-engine/generator/map/`, reached through
-   `map/factory/mapGenerator.ts`. Its golden test is
+   `libs/engine/map/`. Its golden test is
    `map/tests/generatorParity_test.ts`.
 8. **Services come from `ctx.services`** (built by `createServices()` in
    `runtime/services.ts`). No `getInstance()` for the map model; the only
@@ -107,11 +106,11 @@ export const myFeature = defineFeature({
 then add `myFeature` to `FEATURES` in `features/index.ts`. Removing a feature is
 the same two edits.
 
-**Add a tile action.** A `*.action.ts` in `map/action/actions/<family>/`
-with `defineAction`, one line in `map/action/actions/registry.ts`, and a
+**Add a tile action.** A `*.action.ts` in `libs/engine/map/actions/actions/<family>/`
+with `defineAction`, one line in its `registry.ts`, and a
 `cmd.<name>` is generated.
 
-**Add a structure.** A `*.structure.ts` in `map/action/structures/` and
+**Add a structure.** A `*.structure.ts` in `libs/engine/map/actions/structures/` and
 one `defineStructure` line in its `registry.ts`.
 
 **Add a message from the worker to the page.** Type it in
@@ -121,8 +120,8 @@ one `defineStructure` line in its `registry.ts`.
 
 `sh iso-game/.agent/check-border.sh` (exit 0 = clean) runs:
 
-- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@iso-web`, `apps/`;
-- `iso-game/` has no `Deno.*`, oak, `document.`, `@iso-web`;
+- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@game-page`, `apps/`;
+- `iso-game/` has no `Deno.*`, oak, `document.`, `@game-page`;
 - no `getInstance()` outside `map/persistence/` and `runtime/services.ts`;
 - no `../../iso-game/` path from the apps (use `@iso-game/`);
 - `deno test -A iso-game/tests @iso-engine/tests`: the protocol border
@@ -134,19 +133,17 @@ want it on every commit.
 
 ## 6. One engine, several views (worlds, headless)
 
-- `createServices({ world?, autoSync? })` (`runtime/services.ts`): defaults
-  `"default"` / `true` = the game as before. Another world gets its own server
-  client and its own IndexedDB (`<WEB_DB_NAME>__<world>`); with `autoSync` off
-  nothing is pushed to the server on its own (no interval, no push at start).
-  `MapSyncManager` has `pendingCount()` and `forceSync()` (`{ pushed, failed }`).
-- `servicesOptionsFromSearch(search)` reads the worker URL query
-  `?world=<name>&autoSync=0`, so the page picks the world when it starts the worker.
-- `features/worldView/` is the headless top-down view of `apps/game-world`:
-  `viewInit` boots the world and the entity loop with no canvas drawer, then
-  `viewRegion`, `viewSelect`, `editTile`, `resetTiles`, `placeCity`, `syncNow`
-  answer with `regionTiles`, `cellDetail`, `entities`, `syncStatus`,
+- The games keep their saves in the browser only: no map request to the server.
+  `createServices({ world? })` (`runtime/services.ts`): each world has its own
+  IndexedDB (`<WEB_DB_NAME>__<world>`, "default" keeps the plain name).
+  `servicesOptionsFromSearch(search)` reads the worker URL query `?world=<name>`,
+  so the page picks the world when it starts the worker.
+- `features/worldView/` is a headless top-down view made for the former editor
+  (no page uses it): `viewInit` boots the world and the entity loop with no
+  canvas drawer, then `viewRegion`, `viewSelect`, `editTile`, `resetTiles`,
+  `placeCity` answer with `regionTiles`, `cellDetail`, `entities`,
   `worldReady`. Pure helpers: `libs/engine/world/view.ts` and `topdown.ts`.
-- `sync.markChunkReset(chunk)` queues a chunk whose tiles went back to the
-  generated terrain, so the reset is saved and synced (a reset tile has no delta
-  left, item boxes included).
+- `saver.markChunkReset(chunk)` replaces the saved rows of a chunk whose tiles
+  went back to the generated terrain (a reset tile has no delta left, item
+  boxes included).
 - Invariant 3 holds here too: the view edits go through the tile actions.

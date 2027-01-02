@@ -1,0 +1,135 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "warbler",
+  "nom": "Fauvette",
+  "cat": "Jeu 3",
+  "duree": 1.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2500,
+     "glisse": 3,
+     "vibre": 0
+    },
+    "debut": 0,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": 0
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2800,
+     "glisse": -3,
+     "vibre": 0
+    },
+    "debut": 0.11,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -0.7
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2400,
+     "glisse": 4,
+     "vibre": 0
+    },
+    "debut": 0.22,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -1.4
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 3050,
+     "glisse": -5,
+     "vibre": 0
+    },
+    "debut": 0.33,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -2.0999999999999996
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2650,
+     "glisse": 3,
+     "vibre": 0
+    },
+    "debut": 0.47,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -2.8
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2250,
+     "glisse": -2,
+     "vibre": 0
+    },
+    "debut": 0.58,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -3.5
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2500,
+     "glisse": -4,
+     "vibre": 0
+    },
+    "debut": 0.72,
+    "duree": 0.085,
+    "att": 0.02125,
+    "fin": 0.038250000000000006,
+    "gain": -4.199999999999999
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 1.3,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -7.5
+}

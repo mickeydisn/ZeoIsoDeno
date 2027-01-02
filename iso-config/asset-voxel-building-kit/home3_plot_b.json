@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 3: plot, tiles from 24",
+  "palette": {},
+  "params": {
+    "kind": "plot",
+    "from": 24
+  }
+}

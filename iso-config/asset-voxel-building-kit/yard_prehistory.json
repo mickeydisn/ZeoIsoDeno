@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Age 1: the ground of the camp: fire, stone slab, drying hides, sticks, bones, tufts",
+  "palette": { "log": "#6b4f36", "env.fougere.leaf": "#5d6b38", "env.fougere.leafDark": "#46532b", "env.rock_small.rock": "#8a857a" },
+  "params": {
+    "items": "env:fougere",
+    "count": [0, 2],
+    "empty": 0.4,
+    "scale": [0.6, 0.9],
+    "spread": 0.3
+  }
+}

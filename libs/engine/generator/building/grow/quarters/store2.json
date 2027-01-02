@@ -1,0 +1,51 @@
+{
+  "about": "The storage of age 2, with the covered heaps of age 1 (`stock`), and the provision pit and the wood shed of the homes.",
+  "id": "grow_store",
+  "kit": "store",
+  "ages": {
+    "2": { "court": "storeyard2", "name": "Growing Granaries", "text": "Age 2: plank sheds and tall granaries two tiles wide, covered heaps, a carriers’ relay, yards, benches, lamps and a well.", "does": "granary" }
+  },
+  "manners": { "trees": 0.4, "winding": true, "everyDoor": true, "apart": 1.2, "around": true },
+  "kinds": {
+    "reserve": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "shed2", "gives": "room" },
+    "granary": { "age": 2, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "grain2", "gives": "room" },
+    "stock": { "age": 1, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "cache1", "gives": "room" },
+    "pit": { "age": 2, "w": 2, "d": 2, "tall": 1, "gives": "room" },
+    "shed2": { "age": 2, "w": 2, "d": 2, "tall": 1, "gives": "room" },
+    "relay": { "age": 2, "w": 2, "d": 2, "tall": 2, "how": "slim", "roof": "porch2", "gives": "porters" },
+    "trade": { "age": 2, "w": 3, "d": 2, "tall": 3, "gives": "trade" },
+    "bench": { "age": 2, "w": 1, "d": 1, "tall": 2, "how": "thing", "gives": "thing" },
+    "lamp": { "age": 2, "w": 1, "d": 1, "tall": 2, "how": "thing", "gives": "thing" },
+    "well": { "age": 2, "w": 1, "d": 1, "tall": 2, "how": "thing", "gives": "thing" },
+    "patio2": { "age": 2, "w": 3, "d": 3, "tall": 1, "gives": "seats" }
+  },
+  "hues": { "room": "#c9a06a", "porters": "#6f9fc9", "trade": "#d9b03a", "seats": "#d8b97f", "thing": "#8a6a50" },
+  "borrow": {
+    "ground1": { "kit": "home2_ground" },
+    "plants1": { "kit": "home2_plants" },
+    "ground2": { "kit": "home2_ground" },
+    "plants2": { "kit": "home2_plants" },
+    "core2": { "kit": "store2_base", "at": [3], "flat": true },
+    "patio2": { "kit": "store2_yard", "at": [12, 14, 12, 14, 13, 14, 12, 14, 12], "flat": true },
+    "storeyard2": { "kit": "store2_yard", "at": [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], "flat": true },
+    "sign": { "kit": "store2_base", "at": [0], "flat": true },
+    "reserve": { "kit": "storehouse2_reserve" },
+    "granary": { "kit": "storehouse2_granary" },
+    "stock": { "kit": "storehouse1_reserve" },
+    "bench": { "kit": "store2_bench", "at": [15, 16, 17], "flat": true },
+    "lamp": { "kit": "store2_lamp", "at": [15, 16, 17], "flat": true },
+    "well": { "kit": "store2_well", "at": [15, 16, 17], "flat": true },
+    "trade": { "kit": "tradepost2_trade" },
+    "pit": { "kit": "home1_pit" },
+    "shed2": { "kit": "home2_shed" },
+    "relay": { "kit": "storehouse2_relay" }
+  },
+  "pass": {
+    "bench": true,
+    "lamp": true,
+    "shed2": [0, 1],
+    "patio2": [4],
+    "relay": [0, 1, 2],
+    "storeyard2": true
+  }
+}

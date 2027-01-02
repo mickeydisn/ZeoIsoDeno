@@ -2,13 +2,15 @@
  * Prints the big plan for the refresh-big-plan skill (step 2): what the owner
  * said (review.json) section by section, grouped by area, with the
  * dependencies, the task progress and the verdicts and comments on tasks; then the new ideas and the problems of plan.json.
- *   deno run --allow-read apps/home/.agent/big-plan/bigPlanReport.ts
+ *   deno run --allow-read apps/home/.agent/big-plan/bigPlanReport.ts [big-plan-iso]
  */
 import { loadPlan, loadReview } from "../../bigPlan.ts";
-import { AREA_ORDER, AREAS, neededBy, ownerOrder, planProblems, progress, STATUSES, taskKey, unanswered } from "../../web/big-plan/model.ts";
+import { AREA_ORDER, AREAS, isPlanId, neededBy, ownerOrder, planProblems, progress, STATUSES, taskKey, unanswered } from "../../web/big-plan/model.ts";
 
-const plan = await loadPlan();
-const review = await loadReview();
+const id = Deno.args[0] ?? "big-plan";
+if (!isPlanId(id)) throw new Error(`Unknown plan "${id}"`);
+const plan = await loadPlan(id);
+const review = await loadReview(id);
 const ordered = ownerOrder(plan.sections, review.order);
 const users = neededBy(plan.sections);
 

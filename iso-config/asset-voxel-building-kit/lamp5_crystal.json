@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "lamps",
+  "style": "lowpoly",
+  "description": "Crystal lamps, foot of age 5, one tile a tint",
+  "palette": {},
+  "params": {
+    "style": 5
+  }
+}

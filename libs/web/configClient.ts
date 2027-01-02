@@ -1,25 +1,14 @@
 /// <reference lib="dom" />
 /**
- * Browser side of the config store (lib/server/config): read, write, and
- * hear every change of iso-config/, wherever it came from (another app, another
- * tab, a hand edit).
- *
- *   import { configClient } from "./configClient.ts";
- *
- *   // React to what feeds this app (its own domain and everything upstream):
- *   configClient.onSettled({ affecting: "generator-map" }, (changes) => reloadAssets(), { others: true });
- *
- *   const { entries } = await configClient.list("asset-manager");
- *   const { entry } = await configClient.put("asset-manager", name, value, { expect: entry.rev });
- *
- * One EventSource per page, opened by the first listener. When the server is
- * lost then found again, every listener gets a "resync" change: read again.
+ * Browser side of the config store: read, write, hear every change of iso-config/ wherever it comes from.
+ * One EventSource per page; after a lost server, listeners get a "resync" change: read again.
  */
 import {
   ConfigBus,
   type ConfigFilter,
   type ConfigListener,
 } from "@iso-engine/config/bus.ts";
+import { affecting } from "@iso-engine/registry/domains.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import {
   CONFIG_API,
@@ -44,18 +33,15 @@ const url = (domain: ConfigDomainId, name?: string) =>
   }`;
 
 export class ConfigClient {
-  /** Sent with every write: the changes this page made carry it as `by`. */
   readonly id = crypto.randomUUID().slice(0, 8);
-  private readonly bus = new ConfigBus();
+  private readonly bus = new ConfigBus(affecting);
   private source: EventSource | null = null;
   private lost = false;
 
-  /** Headers to add to a write made with another API, so its change is known as this page's. */
   get headers(): Record<string, string> {
     return { [CONFIG_CLIENT_HEADER]: this.id };
   }
 
-  /** `init` with headers() added: for a write made with an app's own API. */
   sign(init: RequestInit): RequestInit {
     return {
       ...init,
@@ -66,9 +52,7 @@ export class ConfigClient {
     };
   }
 
-  // ---------- listen ----------
 
-  /** Calls `fn` for each change matching `filter`. Returns the function that stops it. */
   on(
     filter: ConfigFilter,
     fn: ConfigListener,
@@ -80,10 +64,7 @@ export class ConfigClient {
     });
   }
 
-  /**
-   * Like on(), but waits until no change came for `delay` ms, then calls
-   * `fn` once with all of them: a save that touches ten files reloads once.
-   */
+  /** Like on(), once no change came for `delay` ms. */
   onSettled(
     filter: ConfigFilter,
     fn: (changes: ConfigChange[]) => void,
@@ -135,13 +116,11 @@ export class ConfigClient {
     this.source = source;
   }
 
-  /** Closes the event stream (the next on() opens it again). */
   close(): void {
     this.source?.close();
     this.source = null;
   }
 
-  // ---------- read / write ----------
 
   list<T = unknown>(
     domain: ConfigDomainId,
@@ -156,10 +135,7 @@ export class ConfigClient {
     return fetchJson(url(domain, name), { cache: "no-store" });
   }
 
-  /**
-   * Saves `value` as `name` (checked and formatted by the server).
-   * `create`: fail if it exists. `expect`: the rev read; fail if it changed since.
-   */
+  /** `create`: fail if it exists. `expect`: the rev read; fail if it changed since. */
   put<T = unknown>(
     domain: ConfigDomainId,
     name: string,
@@ -189,26 +165,20 @@ export class ConfigClient {
     });
   }
 
-  // ---------- pipeline ----------
 
-  /**
-   * Has the server bring `key` ("domain/name") and what reads it up to date
-   * (no key: every config); `force` renders every output of `key` again.
-   * Answers once done, with what the runs did.
-   */
+  /** No `key`: every config; `force` renders its outputs again. */
   async build(
-    key?: string,
+    key?: string | readonly string[],
     opts: { force?: boolean } = {},
   ): Promise<RunReport[]> {
     const done = await fetchJson<{ reports: RunReport[] }>(
       `${CONFIG_API}/build`,
-      jsonBody("POST", { key, force: opts.force }),
+      jsonBody("POST", { ...(typeof key === "string" ? { key } : { keys: key }), force: opts.force }),
     );
     return done.reports;
   }
 }
 
-/** Sums up reports for a status line: "3 file(s) built, 1 issue". */
 export function describeReports(reports: RunReport[]): string {
   const files = reports.reduce(
     (n, r) => n + Object.values(r.built).flat().length,
@@ -225,5 +195,16 @@ export function describeReports(reports: RunReport[]): string {
   return parts.join(", ");
 }
 
-/** The page's client. */
 export const configClient = new ConfigClient();
+
+/** Shared by the editors' own APIs (`<base>/state`, `<base>/<kind>/<name>`), signed as this page. */
+export function configApi<State>(base: string, stateInit: RequestInit = { cache: "no-store" }) {
+  const url = (kind: string, name: string) => `${base}/${kind}/${encodeURIComponent(name)}`;
+  return {
+    state: (): Promise<State> => fetchJson<State>(`${base}/state`, stateInit),
+    save: <T = unknown>(kind: string, name: string, body: unknown, create = false): Promise<T> =>
+      fetchJson<T>(url(kind, name) + (create ? "?new=1" : ""), configClient.sign(jsonBody("PUT", body))),
+    remove: <T = unknown>(kind: string, name: string): Promise<T> =>
+      fetchJson<T>(url(kind, name), configClient.sign({ method: "DELETE" })),
+  };
+}

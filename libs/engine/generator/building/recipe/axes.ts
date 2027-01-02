@@ -123,7 +123,8 @@ export function recipeFromAxes(
   };
   const wing = (layer: string) => {
     modules.push({ kind: "house", layer, storeys: 2, touch: ["H"], weights: w(layer) });
-    phases.push(grow(layer, layer === "H2" ? 18 : 24, "reach"));
+    // With no fence the two-storey wing of coreWing has less room: more steps (matrix m09).
+    phases.push(grow(layer, layer === "H2" ? 18 : a.fences === 0 ? 30 : 24, "reach"));
     required.push(layer);
     touch.push(["H", layer]);
   };
@@ -181,7 +182,8 @@ export function recipeFromAxes(
       rules,
       phases,
       // Strict layouts leave a few cells in ~8 % of the seeds (matrix): try 3 more seeds then.
-      retryUnresolved: 3,
+      // A three-storey tower with tunnels both ways is the hardest to close: more seeds.
+      retryUnresolved: a.storeys === "tower" && a.tunnel === "both" ? 6 : 3,
       sizes,
     },
     audit: { required, touch, touchAny },

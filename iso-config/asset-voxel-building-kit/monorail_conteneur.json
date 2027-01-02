@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail: wagons à un long conteneur",
+  "palette": {},
+  "params": {
+    "kind": "conteneur"
+  }
+}

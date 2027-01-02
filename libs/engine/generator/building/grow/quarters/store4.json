@@ -1,0 +1,48 @@
+{
+  "about": "The storage of age 4, its yard and its things in stone and copper (voxelBuilding/kits/quarters/kits4New.ts).",
+  "id": "grow_store",
+  "kit": "store",
+  "ages": {
+    "4": { "court": "storeyard4", "name": "Growing Emporium", "text": "Age 4: market halls, salt stores and brick warehouses two tiles wide, beside the stores of ages 1 to 3, with a carriers’ relay, yards, benches, lamps and a well.", "does": "market" }
+  },
+  "manners": { "trees": 0.4, "winding": true, "everyDoor": true, "apart": 1.2, "around": true },
+  "alias": { "FP": "patio4" },
+  "takes": { "from": "store3", "first": true, "without": ["patio3"] },
+  "kinds": {
+    "trade": { "age": 4, "w": 4, "d": 3, "tall": 4, "gives": "trade" },
+    "crane4": { "age": 4, "w": 2, "d": 2, "tall": 2, "gives": "porters" },
+    "market": { "age": 4, "w": 2, "d": 2, "tall": 4, "how": "slim", "roof": "trade4", "gives": "room" },
+    "salt": { "age": 4, "w": 2, "d": 2, "tall": 3, "how": "slim", "roof": "salt4", "gives": "room" },
+    "ware": { "age": 4, "w": 2, "d": 2, "tall": 5, "how": "slim", "roof": "trade4", "gives": "room" },
+    "patio4": { "age": 4, "w": 3, "d": 3, "tall": 1, "gives": "seats" }
+  },
+  "hues": { "room": "#c9a06a", "porters": "#6f9fc9", "trade": "#d9b03a", "seats": "#d8b97f", "thing": "#8a6a50" },
+  "borrow": {
+    "ground1": { "kit": "home4_ground" },
+    "plants1": { "kit": "home4_plants" },
+    "ground2": { "kit": "home4_ground" },
+    "plants2": { "kit": "home4_plants" },
+    "ground3": { "kit": "home4_ground" },
+    "plants3": { "kit": "home4_plants" },
+    "ground4": { "kit": "home4_ground" },
+    "plants4": { "kit": "home4_plants" },
+    "core4": { "kit": "warehouse4_base", "at": [3, 3], "flat": true },
+    "patio4": { "kit": "store4_yard" },
+    "storeyard4": { "kit": "warehouse4_yard", "at": [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], "flat": true },
+    "sign": { "kit": "warehouse4_base", "at": [0], "flat": true },
+    "bench": { "kit": "store4_bench" },
+    "lamp": { "kit": "store4_lamp" },
+    "well": { "kit": "store4_well" },
+    "trade": { "kit": "tradepost4_trade" },
+    "crane4": { "kit": "craft4_crane" },
+    "market": { "kit": "storehouse4_market" },
+    "salt": { "kit": "storehouse4_salt" },
+    "ware": { "kit": "storehouse4_ware" },
+    "relay": { "kit": "store4_relay" },
+    "core3": null
+  },
+  "pass": {
+    "relay": [],
+    "storeyard4": true
+  }
+}

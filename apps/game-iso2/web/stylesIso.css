@@ -1,0 +1,14 @@
+/* The styles of the game page, one file per part (styles/). Order matters. */
+@import url("styles/base.css");
+@import url("styles/dialogFrame.css");
+@import url("styles/legacy.css");
+@import url("styles/infoCards.css");
+@import url("styles/headMenuBar.css");
+@import url("styles/headMenuPanel.css");
+@import url("styles/headMenuParams.css");
+@import url("styles/dialog.css");
+@import url("styles/asset.css");
+@import url("styles/inspect.css");
+@import url("styles/inventory.css");
+@import url("styles/hud.css");
+@import url("styles/touch.css");

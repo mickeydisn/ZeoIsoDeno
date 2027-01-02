@@ -1,0 +1,65 @@
+/* buildings: what the kit does not do in the windows of buildings and quarters */
+/* the tabs stay while the window scrolls */
+:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-tabs { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 8px; }
+:is([data-dialog=building], [data-dialog=grow]) > .win-body > .ui-stack .ui-tiles { --w: calc(112 * var(--u)); }
+:is([data-dialog=building], [data-dialog=grow]) > .ui-foot > * + * { margin-top: 5px; }
+/* a flag to plant: the window leaves only its line, so the map is in sight */
+.win.is-aiming > .win-body > .ui-tabs, .win.is-aiming > .win-body > .ui-stack > :not(.bw-flag), .win.is-aiming > .ui-foot { display: none; }
+/* on a phone, a piece to choose on the building: the window steps down */
+@media (max-width: 900px), (max-height: 520px) {
+  /* the map is read under the window: it leaves the room */
+  .win.is-aiming { height: auto !important; }
+  .win.is-picking { translate: 0 45%; }
+  .win.is-picking > .win-body { padding-bottom: 45vh; }
+}
+/* a trade: its row is picked by a click; its recipes keep the same columns */
+.bw-row { cursor: pointer; }
+.bw-row.on { box-shadow: var(--picked); }
+.bw-part.off .bw-row > .ui-row:first-child > :is(.ui-pic, .ui-grow) { opacity: .5; }
+.bw-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bw-line > .ui-sq { width: var(--sq); }
+.bw-ins { display: flex; justify-content: flex-end; gap: 2px; width: calc(var(--n, 1) * (var(--sq) + 2px)); }
+.bw-ins > .ui-sq { width: var(--sq); }
+.ui .bw-lim { flex: 1; min-width: calc(90 * var(--u)); display: flex; flex-direction: column; gap: 3px; padding: 3px 6px; text-align: right; }
+.ui .bw-lim:hover { background: var(--up); }
+.bw-line > .ui-say { flex-basis: 100%; }
+/* the panel of a limit, by its button */
+.bw-pop { position: fixed; z-index: 5; width: calc(250 * var(--u)); padding: 8px; pointer-events: auto; }
+.bw-steps { display: flex; flex-wrap: wrap; gap: 2px; }
+.bw-steps .ui-field { width: calc(64 * var(--u)); }
+.bw-failed { padding: 6px 9px; background: var(--well); }
+/* « Bâtir ici »: the three measures on one line, the sign of an improvement to have */
+.bw-meters { display: flex; flex-wrap: wrap; gap: 4px; }
+.bw-meters > div { display: grid; flex: 1; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; padding: 3px 8px 5px; background: var(--well); }
+.bw-meters b { justify-self: end; white-space: nowrap; }
+.bw-meters > div > .ui-bar { grid-column: 1 / -1; height: 3px; }
+.ui .ui-seg button.bw-ready::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--ok); }
+/* « Bâtir »: the ages under a family */
+.ages > small { align-self: center; margin-right: 2px; }
+/* what is pointed at on the map is not said over a bar or a window */
+:root:has(:is(.strip, .win):hover) .aim { display: none; }
+
+/* moving goods (gameUi/windows/moveGoods.ts) */
+.bag-row { padding-top: 6px; border-top: 2px solid var(--line); }
+/* the bag window shows the bag already: only the buttons stay */
+.wins:has(> [data-dialog=bag]) .bag-row :is(h3, .ui-goods, .ui-fold), .wins:has(> [data-dialog=bag]) .bag-row:not(:has(.ui-btn)) { display: none; }
+.ui-say > .ui-sq { width: var(--sq); }
+[data-mfrom] { user-select: none; touch-action: manipulation; }
+body:has(.move-ghost) { user-select: none; }
+.wins:has(.move-far) [data-mfrom] { opacity: .45; }
+.ui .store-filters { min-height: 32px; cursor: pointer; }
+.ui .ui-sq.ui-got { animation: got .7s steps(4); }
+@keyframes got { from { background: var(--ok); box-shadow: inset 0 0 0 3px var(--ok); } }
+.calm .ui .ui-sq.ui-got { animation: none; box-shadow: inset 0 0 0 2px var(--ok); }
+.store-setting { outline: 2px dashed var(--known-hi); outline-offset: 2px; }
+/* while a good is carried: who takes it */
+.wins [data-drop=no] { opacity: .75; }
+.wins [data-drop=no] [data-drop=no] { opacity: 1; }
+.wins [data-drop=yes] { outline: 2px dashed var(--ok); outline-offset: -2px; }
+.wins [data-drop=yes][data-over] { outline-style: solid; }
+.ui.move-ghost { position: fixed; z-index: 30; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.move-ghost i { width: var(--sq); height: var(--sq); background: center / contain no-repeat; image-rendering: pixelated; }
+.move-ghost :is(b, small) { padding: 0 4px; background: var(--well); }
+.move-ghost small:empty { display: none; }
+.move-ghost[data-drop=no] small { color: var(--bad); }
+.ui.move-say { position: fixed; z-index: 30; max-width: calc(240 * var(--u)); padding: 5px 9px; pointer-events: none; }

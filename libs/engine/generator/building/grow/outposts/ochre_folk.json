@@ -1,0 +1,30 @@
+{
+  "age": 1,
+  "work": { "thing": "okWall", "size": [3, 3] },
+  "halls": {
+    "ochrelodge": { "row": "okhide", "head": "okporch", "bend": "okrack", "fork": "okmast" },
+    "ochregrind": { "row": "okshed", "head": "okpots", "bend": "okkiln", "fork": "okcrag" }
+  },
+  "pieces": [
+    { "thing": "okFire", "size": [2, 2], "walked": true },
+    { "thing": "okPit", "size": [2, 2] },
+    { "thing": "okGrind", "size": [2, 2] },
+    { "thing": "okHides", "size": [3, 1] },
+    { "thing": "okStones", "size": [3, 2] },
+    { "thing": "okTimber", "size": [2, 2] },
+    { "thing": "okDye", "size": [2, 2] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "okJars", "size": [1, 1] },
+    { "thing": "okMats", "size": [1, 3], "walked": true }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["ochrelodge", "work", "okFire", "ochregrind", "okPit"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "ochrelodge.head", "okHides", "okGrind", "turret"]},
+      {"flag": {"angle": 180, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "ochregrind", "ochregrind.head", "okJars", "okTimber"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "ochrelodge", "ochrelodge.bend", "okStones", "okMats"]},
+      {"flag": {"angle": 120, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "ochregrind", "ochregrind.bend", "ochrelodge.fork", "okDye", "okGrind", "okTimber"]}
+    ]
+  }
+}

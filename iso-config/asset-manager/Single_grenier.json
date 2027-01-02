@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_grenier",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_grenier.png",
+  "imgType": "default",
+  "imgWidth": 576,
+  "imgHeight": 448,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_grenier","footprint":[3,3],"anchor":[288,344]},
+    {"row":1,"label":"fill_grenier_1","footprint":[3,3],"anchor":[288,344]},
+    {"row":2,"label":"fill_grenier_2","footprint":[3,3],"anchor":[288,344]},
+    {"row":3,"label":"fill_grenier_3","footprint":[3,3],"anchor":[288,344]},
+    {"row":4,"label":"fill_grenier_4","footprint":[3,3],"anchor":[288,344]},
+    {"row":5,"label":"lvl_grenier_2","footprint":[3,3],"anchor":[288,344]},
+    {"row":6,"label":"lvl_grenier_3","footprint":[3,3],"anchor":[288,344]}
+  ]
+}

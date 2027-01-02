@@ -1,0 +1,57 @@
+/** The building archetypes a kit can name: house, fence, corridor, yard, hut, camp, monorail, hamlet, town, ages (4 and 5). */
+import { atelier2, atelier3, atelier4, atelier6 } from "./kits/houses/atelierHouses.ts";
+import { camp } from "./kits/camp/camp.ts";
+import { craft1, craft2 } from "./kits/crafts/craft.ts";
+import { farm2 } from "./kits/farm/farm.ts";
+import { craft3 } from "./kits/crafts/craft3.ts";
+import { harvest } from "./kits/harvest/harvest.ts";
+import { storeAge1, storeAge2 } from "./kits/stores/store.ts";
+import { charpente } from "./kits/village/charpente.ts";
+import { crafts } from "./kits/crafts/crafts.ts";
+import { quarters } from "./kits/quarters/quarters.ts";
+import { lamps } from "./kits/quarters/lamps.ts";
+import { quarters7 } from "./kits/age7/quarters7.ts";
+import { homes } from "./kits/homes/homes.ts";
+import { tradepost } from "./kits/stores/tradePosts.ts";
+import { outpost } from "./kits/outposts/outposts.ts";
+import { age1court } from "./kits/camp/age1Court.ts";
+import { farmHouses } from "./kits/farm/farmHouses.ts";
+import { carrierHouses } from "./kits/houses/carriers.ts";
+import { harvestHouses } from "./kits/harvest/harvestHouses.ts";
+import { homes1Slim } from "./kits/homes/homes1Slim.ts";
+import { storehouse1, storehouse2, storehouse3, storehouse4, storehouse6 } from "./kits/stores/storeHouses.ts";
+import { house4 } from "./kits/village/house4.ts";
+import { research } from "./kits/research/research.ts";
+import { totemKit } from "./kits/town/totem.ts";
+import { house3 } from "./kits/village/house3.ts";
+import { store3 } from "./kits/stores/store3.ts";
+import { warehouse3 } from "./kits/stores/warehouse3.ts";
+import { warehouse4 } from "./kits/stores/warehouse4.ts";
+import { corridor } from "./kits/tiles/corridor.ts";
+import { fence } from "./kits/tiles/fence.ts";
+import { house } from "./kits/tiles/house.ts";
+import { ages } from "./kits/ages45/ages.ts";
+import { paris } from "./kits/town/paris.ts";
+import { bourg } from "./kits/village/bourg.ts";
+import { town } from "./kits/town/town.ts";
+import { hameau } from "./kits/village/hameau.ts";
+import { hut } from "./kits/tiles/hut.ts";
+import { boats } from "./kits/boats/boats.ts";
+import { age1 } from "./kits/camp/age1.ts";
+import { industry } from "./kits/industry/industry.ts";
+import { planets } from "./kits/industry/planets.ts";
+import { monorail } from "./kits/monorail/monorailKit.ts";
+import { props } from "./kits/dungeons/props.ts";
+import { railway } from "./kits/industry/railway.ts";
+import { signal } from "./kits/industry/signal.ts";
+import { today } from "./kits/industry/today.ts";
+import { vehicle } from "./kits/town/vehicles.ts";
+import type { BuildingArchetype } from "./kits/kit.ts";
+import { yard } from "./kits/tiles/yard.ts";
+
+export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
+
+const LIST: BuildingArchetype[] = [age1, tradepost, house, fence, corridor, yard, hut, camp, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town, craft1, craft2, harvest, farm2, craft3, storeAge1, storeAge2, charpente, house3, store3, warehouse3, warehouse4, research, homes, age1court, crafts, quarters, quarters7, house4, totemKit, harvestHouses, carrierHouses, homes1Slim, farmHouses, atelier2, atelier3, atelier4, atelier6, storehouse1, storehouse2, storehouse3, storehouse4, storehouse6, outpost, monorail, props, lamps];
+
+export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
+export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

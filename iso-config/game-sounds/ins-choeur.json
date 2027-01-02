@@ -1,0 +1,54 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 57,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-choeur",
+  "nom": "Chœur de souffle",
+  "cat": "Instruments",
+  "note": "Des voix très loin, sans paroles.",
+  "duree": 9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "choeur-souffle",
+    "p": {
+     "freq": 220,
+     "voix": 7,
+     "bouche": "o",
+     "vers": "a",
+     "souffle": 0.5,
+     "lenteur": 6,
+     "desaccord": 16
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ensemble",
+    "p": {
+     "dose": 0.35
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 8,
+     "sombre": 0.6,
+     "dose": 0.55
+    }
+   }
+  ]
+ }
+}

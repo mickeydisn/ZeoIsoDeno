@@ -1,0 +1,8 @@
+.kit-turns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kit-turns canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); background: #2b3324; }
+.kit-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-sets button { gap: 8px; }
+.kit-sets [aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kit-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.kit-line.is-set { color: var(--text); font-weight: 600; }
+.stage-h .seg { margin-left: auto; }

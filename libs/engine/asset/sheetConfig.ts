@@ -3,7 +3,7 @@
  *
  * The configs live in iso-config/asset-manager/<group>.json, one file per PNG sheet
  * (edited with apps/asset-manager). The server merges them at
- * ASSET_CONFIG_URL (libs/server/assetConfigFiles.ts).
+ * ASSET_CONFIG_URL (libs/server/asset/assetConfigFiles.ts).
  *
  * A sheet is cut into cells of imgWidth x imgHeight. Each image (asset)
  * takes one row (two with imgType "perso", eight with "anim"); each cell of
@@ -17,7 +17,6 @@
 import {
   ASSET_CELL_H,
   ASSET_CELL_W,
-  ASSET_CONFIG_URL,
   ASSET_ANIM_FRAMES,
   ASSET_DIRECTORY_PATH,
   ASSET_DIRS_4,
@@ -31,8 +30,8 @@ import {
  *  - default / 8axes: one row per image, columns NE NW SW SE (+ N W S E
  *    when the image has "8axes": true);
  *  - perso: two rows per image, N S E W then NW SW SE NE;
- *  - anim: eight rows per image, one per direction N NE E SE S SW W NW, each
- *    of four columns: the frames of the animation.
+ *  - anim: eight rows per image, one per direction N NE E SE S SW W NW; the
+ *    columns are the frames of its animation (`frames`, else four).
  */
 export type TypeAssetImgType = "default" | "8axes" | "perso" | "anim";
 
@@ -41,7 +40,7 @@ export const ASSET_IMG_TYPES: readonly [TypeAssetImgType, string][] = [
   ["default", "4 dir: NE NW SW SE (one row)"],
   ["8axes", "8 dir: + N W S E (one row)"],
   ["perso", "perso: 8 dir on two rows"],
-  ["anim", "Animation: 8 dir × 4 frames (8 rows)"],
+  ["anim", "Animation: 8 dir × frames (8 rows)"],
 ];
 
 export type TypeAssetImageConfig = {
@@ -51,6 +50,20 @@ export type TypeAssetImageConfig = {
   "8axes"?: boolean;
   /** Folder groups: the image's own PNG, in the folder `src`. */
   file?: string;
+  /**
+   * "anim": frames of this image (default ASSET_ANIM_FRAMES). "default": the
+   * columns of the row are that many frames of one direction, `<label>_NE_<frame>`.
+   */
+  frames?: number;
+  /** Whole-footprint pictures (buildings): tiles taken, and where the footprint's middle is in the cell (px). */
+  footprint?: [number, number];
+  anchor?: [number, number];
+  /** A building with moving parts: the picture without them, and the parts' frames to draw over it. */
+  anim?: { base: string; part: string; frames: number; speed: number };
+  /** An overlay stored as a whole picture: draw it in place of the building, not over it. */
+  whole?: boolean;
+  /** Its sheet also exists made smaller for pixel art, at one px for these (reducedSrcPath): read by the game; nothing in the repo writes them. */
+  reduced?: number[];
 };
 
 export type TypeAssetGroupConfig = {
@@ -64,6 +77,12 @@ export type TypeAssetGroupConfig = {
   imgWidth?: number;
   imgType?: TypeAssetImgType;
   scall?: boolean;
+  /** Cell px of the tile's front vertex, when the cell is not 192 x 224. */
+  anchor?: [number, number];
+  /** Tiles the drawing stands on. */
+  footprint?: [number, number];
+  /** Not loaded with the whole asset list: only by who asks for this group. */
+  lazy?: boolean;
 };
 
 /**
@@ -108,13 +127,16 @@ export function assetImageCells(
   const row = assetImageRow(imgType, image, idx);
   if (imgType === "anim") {
     return ASSET_DIRS_ANIM.flatMap((dir, r) =>
-      Array.from({ length: ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
+      Array.from({ length: image.frames ?? ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
     );
   }
   if (imgType === "perso") {
     return ASSET_DIRS_PERSO.flatMap((dirs, r) =>
       dirs.map((dir, col) => ({ dir, col, row: row + r }))
     );
+  }
+  if (image.frames) {
+    return Array.from({ length: image.frames }, (_, frame) => ({ dir: "NE", col: frame, row, frame }));
   }
   const cells: TypeAssetCell[] = ASSET_DIRS_4.map((dir, col) => ({ dir, col, row }));
   if (image["8axes"]) {
@@ -133,11 +155,5 @@ export const assetCellSize = (g: TypeAssetGroupConfig) => ({
 export const assetSrcPath = (src: string): string =>
   `${ASSET_DIRECTORY_PATH}/${src.replace(/^\.?\//, "")}`;
 
-/** Fetches every asset group config from the server. */
-export async function fetchAssetConfig(baseUrl = ""): Promise<TypeAssetGroupConfig[]> {
-  const response = await fetch(`${baseUrl}${ASSET_CONFIG_URL}`);
-  if (!response.ok) {
-    throw new Error(`Failed to load ${ASSET_CONFIG_URL} (status: ${response.status})`);
-  }
-  return await response.json();
-}
+/** URL path of the sheet made `n` times smaller. */
+export const reducedSrcPath = (src: string, n: number): string => `img/asset-reduced/${n}/${src.replace(/^\.?\//, "")}`;

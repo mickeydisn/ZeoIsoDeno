@@ -1,0 +1,40 @@
+{
+  "about": "The research of ages 5 and 6: machines, maps and light, then signals and thinking machines (`opens`: the age it is learnt at). The lighthouse, the watchtower and the antenna have a free tile all round.",
+  "id": "grow_research",
+  "kit": "research",
+  "ages": {
+    "5": { "court": "orrery", "name": "Le quartier des sciences", "text": "Ages 5 and 6: study halls under indigo vaults about a great orrery, the calculating engine, the archive of plans and the lighthouse, then the laboratories of ivory and glass, the telegraph, the radio and the planetarium.", "does": "study5" }
+  },
+  "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
+  "takes": { "from": "research1" },
+  "kinds": {
+    "study5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 2.6, "how": "hall", "gives": "place", "from": "drawingoffice" },
+    "gate5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "place", "roof": "study5", "between": true },
+    "calc5": { "age": 5, "opens": 5, "w": 3, "d": 4, "tall": 3, "how": "hall", "roof": "study5", "head": 4, "gives": "study", "from": "gearworks, toolroom" },
+    "press5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "roof": "study5", "head": 3, "gives": "place", "from": "cartographer" },
+    "plans5": { "age": 5, "opens": 5, "w": 4, "d": 4, "tall": 4, "gives": "archive", "from": "drawingoffice, cartographer" },
+    "light5": { "age": 5, "opens": 5, "w": 3, "d": 3, "tall": 5, "gives": "study", "from": "lighthouse" },
+    "basin5": { "age": 5, "opens": 5, "w": 3, "d": 4, "tall": 1.5, "how": "hall", "roof": "study5", "head": 4, "gives": "study", "from": "port" },
+    "palm5": { "age": 5, "opens": 5, "w": 3, "d": 4, "tall": 2.5, "gives": "garden", "from": "orchard" },
+    "read5": { "age": 5, "opens": 5, "w": 2, "d": 2, "tall": 1, "gives": "garden", "from": "kiosk" },
+    "thing5": { "age": 5, "opens": 5, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
+    "lighthouse": { "age": 5, "opens": 5, "w": 5, "d": 5, "tall": 6, "gives": "study" },
+    "watchtower": { "age": 5, "opens": 5, "w": 2, "d": 2, "tall": 5, "gives": "study" },
+    "antenna": { "age": 5, "opens": 6, "w": 6, "d": 6, "tall": 8, "gives": "study" },
+    "lab6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 6, "how": "hall", "gives": "place", "from": "radiolab" },
+    "wire6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "lab6", "head": 3, "gives": "place", "from": "telegraph", "side": true },
+    "tape6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 3.5, "how": "hall", "gives": "archive", "from": "tapeworks", "roof": "study5", "tower": { "study5": { "at": 4 }, "wing": { "at": 3 }, "script": { "at": 3 } }, "only": "Turn" },
+    "brain6": { "age": 5, "opens": 6, "w": 3, "d": 4, "tall": 3, "how": "hall", "roof": "lab6", "head": 4, "gives": "archive", "from": "flight computer" },
+    "radio6": { "age": 5, "opens": 6, "w": 4, "d": 4, "tall": 6, "gives": "place", "from": "radiolab, antenna" },
+    "volt6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 4, "how": "hall", "roof": "lab6", "head": 3, "gives": "study", "from": "dynamoworks, powerplant", "side": true },
+    "sky6": { "age": 5, "opens": 6, "w": 3, "d": 3, "tall": 4, "how": "hall", "roof": "lab6", "head": 3, "gives": "study", "from": "crystalgrower" },
+    "gadget6": { "age": 5, "opens": 6, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" }
+  },
+  "album": { "5": 6, "6": 6, "7": 6 },
+  "pavedRim": true,
+  "pass": {
+    "thing5": [1, 2],
+    "gadget6": [0, 2],
+    "orrery": [6, 7, 8, 11, 13, 16, 17, 18]
+  }
+}

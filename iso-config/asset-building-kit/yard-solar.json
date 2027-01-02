@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by compound, cottage, hamlet, outpost",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "machine_generator", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "satelliteDish", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_wireless", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "plant_bush", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "tree_pineRoundA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "bench", "keyR": 0, "h": 0 }] },
+        { "weight": 6, "assets": [] }
+      ]
+    }
+  }
+}

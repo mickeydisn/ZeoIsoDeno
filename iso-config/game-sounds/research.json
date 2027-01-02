@@ -1,0 +1,159 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "decouverte",
+  "nom": "Une idée",
+  "cat": "Jeu 3",
+  "duree": 3.2,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 440,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 587,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.16,
+    "gain": -2
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 659,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.32,
+    "gain": -3
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 880,
+     "verre": 0.05,
+     "tenue": 2.6,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.52,
+    "gain": -3
+   },
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 147,
+     "voix": 5,
+     "desaccord": 9,
+     "coupe": 900,
+     "ouvre": 1.4,
+     "lenteur": 2,
+     "creux": 0.2
+    },
+    "att": 0.5,
+    "fin": 1.6,
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.3,
+     "duree": 2.2,
+     "taille": 0.7,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "decouverte",
+  "nom": "Découverte",
+  "cat": "Menus",
+  "duree": 2.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 523,
+     "durete": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 659,
+     "durete": 0.3
+    },
+    "debut": 0.12
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 784,
+     "durete": 0.3
+    },
+    "debut": 0.24
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 1047,
+     "resonne": 1.6,
+     "durete": 0.4
+    },
+    "debut": 0.38
+   },
+   {
+    "gen": "nappe",
+    "p": {
+     "freq": 131,
+     "accord": "majeur",
+     "voix": 7,
+     "brille": 0.5
+    },
+    "att": 0.3,
+    "fin": 1.4,
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 2.2,
+     "taille": 0.7,
+     "sombre": 0.4
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -4
+}

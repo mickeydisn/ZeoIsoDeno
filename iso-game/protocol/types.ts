@@ -35,4 +35,9 @@ export type {
 
 // ── Types still defined by the model (type-only: no code reaches the page) ─
 
+export type { Inventory, Stack } from "@iso-engine/game/types.ts";
+
+export type { Inspected } from "../core/types.ts";
+export type { Minimap } from "../core/types.ts";
+
 export type { BuildingTileConf } from "../core/types.ts";

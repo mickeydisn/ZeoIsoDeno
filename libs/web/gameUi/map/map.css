@@ -1,0 +1,9 @@
+/* The window "Carte": the map takes the room, what one can do stands beside it. */
+.map-window { display: grid; grid-template-columns: minmax(0, 1fr) calc(270 * var(--u)); gap: 12px; height: 100%; }
+.map-land { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+/* the canvas is laid over its box, so that its own size never pushes the window */
+.map-view { position: relative; flex: 1; min-height: calc(160 * var(--u)); background: var(--deep); box-shadow: 0 0 0 2px var(--line); }
+.map-view > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.map-side { min-height: 0; }
+@media (max-width: 760px) { .map-window { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60% auto; } }
+.map-land .ui-key :is(img, canvas) { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }

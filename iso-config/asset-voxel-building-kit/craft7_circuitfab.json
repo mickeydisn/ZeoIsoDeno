@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: circuitfab",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "circuitfab",
+    "from": 0,
+    "count": 6
+  }
+}

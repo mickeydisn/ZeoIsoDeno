@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Les bases d’échange</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:24px 16px 60px;color:#222;background:#faf8f4}
+h1{font-size:28px;margin:0 0 4px}h2{margin:36px 0 8px;font-size:20px;color:#7a4b12}
+figure{margin:16px 0}img{width:100%;border-radius:6px;display:block}figcaption{font-size:14px;color:#666;margin-top:4px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd5c8;padding:6px 8px;text-align:left;vertical-align:top}
+b{color:#2f6b2f}em{color:#8a6d3b}
+.ai{border:2px solid #8b5cf6;background:rgba(139,92,246,.09);border-radius:10px;padding:0 16px 12px;margin:24px 0}.ai h2:first-of-type{border:0;margin-top:12px;padding-top:0}.ai-tag{margin:0 -16px 8px;padding:6px 16px;background:#6d3fd4;color:#fff;border-radius:7px 7px 0 0;font-size:13px;font-weight:600}
+</style></head><body>
+<h1>Les bases d’échange</h1>
+<section class="ai"><p class="ai-tag">Analyse de l’IA : écrite à part, pas calculée par le script</p>
+<p>31 décembre 2026. Tous les prix et toutes les quantités sont provisoires : ils attendent tes chiffres.</p>
+
+<h2>Comment ça marche</h2>
+<ol>
+<li>Tu cliques sur un avant-poste. Tant que la route n’existe pas, la fenêtre montre son prix et un bouton « Ouvrir la route ».</li>
+<li>Tu paies. Un chemin comme ceux de la ville se construit et suit le terrain jusqu’au portail du village.</li>
+<li>Les échanges apparaissent. Chacun s’allume ou s’éteint, avec « Garder au moins » et « Recevoir jusqu’à » (60 chacun au départ, une pile).</li>
+<li>Un marchand du comptoir fait le trajet à pied. Tu peux en mettre jusqu’à 4 par route.</li>
+<li>Dès l’âge 3, tu paies pour agrandir l’avant-poste : il échange plus par voyage et propose un échange de plus.</li>
+<li>Avec le monorail (âge 4), un avant-poste agrandi peut avoir sa gare. Quand un train le dessert, les marchands restent chez eux.</li>
+</ol>
+<figure><img src="images/panneau-route-fermee.jpg" alt="Fenêtre d’un avant-poste avant la route"><figcaption>Avant la route : le prix, le bouton, et ce que le village échange.</figcaption></figure>
+<figure><img src="images/chemin.jpg" alt="Le chemin arrive au portail du village"><figcaption>Le chemin payé arrive au portail des Mineurs du Haut-Col.</figcaption></figure>
+
+<h2>Les deux panneaux</h2>
+<p>L’avant-poste et l’onglet « Commerce » de la réserve montrent les mêmes cartes d’échange. Un réglage changé d’un côté change de l’autre. L’onglet ajoute les marchands et leur retour.</p>
+<figure><img src="images/panneau-avant-poste.jpg" alt="Fenêtre de l’avant-poste, route ouverte"><figcaption>L’avant-poste, route ouverte et taille maximale. Dans cette image, « Recevoir jusqu’à » a été monté à 3000.</figcaption></figure>
+<figure><img src="images/panneau-comptoir.jpg" alt="Onglet Commerce du comptoir"><figcaption>L’onglet « Commerce » de la réserve.</figcaption></figure>
+
+<h2>Les choix, et pourquoi</h2>
+<ul>
+<li><strong>La route s’ouvre depuis l’avant-poste</strong>, pas depuis le comptoir : on voit chez qui on va et ce qu’on y gagne. Sans route, le comptoir liste les villages connus, avec un bouton pour y aller.</li>
+<li><strong>Tous les villages sont sur la carte dès le début</strong>, avec leur âge. On ne peut cliquer dessus qu’à partir de cet âge.</li>
+<li><strong>Un village ne demande et ne donne rien d’un âge plus avancé que le sien.</strong> La vérification des règles le contrôle.</li>
+<li><strong>Un échange, c’est un produit contre un autre.</strong> C’est plus clair que deux listes à croiser.</li>
+<li><strong>La place est choisie pour la plus grande taille</strong> : un avant-poste ne bouge jamais quand il grandit.</li>
+<li><strong>Le premier marchand part tout seul</strong> dès que la route est ouverte et qu’un comptoir a une place libre.</li>
+<li><strong>À l’âge 1</strong>, il n’y a pas de comptoir : on échange à pied, à la porte. C’est possible aussi aux autres âges.</li>
+<li><strong>Aucun objet nouveau</strong> : 25 produits du jeu ne servaient presque à rien, les villages les demandent.</li>
+<li><strong>Le maire</strong> suit les mêmes règles que toi : il paie la route, règle les échanges et pose les trains (voir plus bas).</li>
+</ul>
+
+<h2>Les 14 villages (deux par âge)</h2>
+<div class="t"><table><tr><th>Âge</th><th>Village</th><th>Échanges</th><th>Prix de la route</th></tr>
+<tr><td>1</td><td>Les Gens de l'Ocre <b>nouveau</b></td><td>8 Racines et champignons → 10 Pierre<br>4 Peau → 2 Fiole d'ocre<br>4 Torche → 8 Bois <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
+<tr><td>1</td><td>Le Camp de la Rivière <b>nouveau</b></td><td>8 Viande → 10 Bois<br>4 Piquet → 10 Fibres<br>3 Panier → 11 Pierre <em>(taille moyenne)</em></td><td>20 Bois, 10 Pierre</td></tr>
+<tr><td>2</td><td>Les Pêcheurs des Roseaux</td><td>6 Blé → 8 Argile<br>4 Corde → 10 Bois<br>4 Pot d'argile → 10 Minerai de fer <em>(taille moyenne)</em></td><td>40 Bois, 20 Pierre, 6 Corde</td></tr>
+<tr><td>2</td><td>Les Gens de la Forêt</td><td>6 Poisson fumé → 16 Bois<br>6 Chaume → 5 Planche<br>3 Lampe à huile → 5 Corde <em>(taille moyenne)</em></td><td>40 Bois, 20 Pierre, 6 Corde</td></tr>
+<tr><td>3</td><td>Les Mineurs du Haut-Col</td><td>6 Pain → 14 Pierre<br>4 Torche → 8 Minerai de cuivre<br>3 Seau → 6 Lingot de fer <em>(taille moyenne)</em></td><td>20 Planche, 20 Pierre taillée</td></tr>
+<tr><td>3</td><td>Les Bergers des Crêtes <b>nouveau</b></td><td>3 Charnière → 8 Clous<br>4 Pot d'argile → 4 Toile<br>2 Roue → 3 Poutre <em>(taille moyenne)</em></td><td>20 Planche, 20 Pierre taillée</td></tr>
+<tr><td>4</td><td>Les Sauniers de la Côte</td><td>6 Poisson fumé → 10 Sel<br>3 Toile → 14 Bois<br>3 Lampe à huile → 4 Verre <em>(taille moyenne)</em></td><td>40 Planche, 40 Pierre taillée, 20 Clous</td></tr>
+<tr><td>4</td><td>Les Nomades des Dunes</td><td>8 Pain → 14 Sable<br>4 Pot d'argile → 14 Pierre<br>6 Laine → 5 Papier <em>(taille moyenne)</em></td><td>40 Planche, 40 Pierre taillée, 20 Clous</td></tr>
+<tr><td>5</td><td>Les Fondeurs des Collines</td><td>4 Conserve en grès → 6 Acier<br>4 Goudron → 10 Brique<br>2 Caisse → 2 Engrenage <em>(taille moyenne)</em></td><td>60 Pierre taillée, 40 Brique</td></tr>
+<tr><td>5</td><td>Les Vergers du Val <b>nouveau</b></td><td>4 Seau → 12 Fruit<br>4 Fromage → 12 Planche<br>1 Poulie → 4 Poutre <em>(taille moyenne)</em></td><td>60 Pierre taillée, 40 Brique</td></tr>
+<tr><td>6</td><td>La Station du Relais</td><td>4 Conserve → 10 Fil de cuivre<br>2 Batterie → 4 Cristal<br>1 Carte marine → 4 Engrenage <em>(taille moyenne)</em></td><td>80 Brique, 10 Acier</td></tr>
+<tr><td>6</td><td>Les Conserveurs du Port <b>nouveau</b></td><td>2 Traverse → 6 Acier<br>5 Goudron → 8 Boîte<br>2 Boussole → 10 Verre <em>(taille moyenne)</em></td><td>80 Brique, 10 Acier</td></tr>
+<tr><td>7</td><td>Le Laboratoire Caché</td><td>6 Ration → 6 Alliage<br>2 Bande magnétique → 2 Puce de données<br>2 Radio → 4 Circuit <em>(taille moyenne)</em></td><td>100 Brique, 30 Acier</td></tr>
+<tr><td>7</td><td>Les Éoliennes du Cap <b>nouveau</b></td><td>1 Dynamo → 8 Plastique<br>1 Pièce de machine → 10 Acier<br>2 Piston → 10 Béton <em>(taille moyenne)</em></td><td>100 Brique, 30 Acier</td></tr>
+</table></div>
+<figure><img src="images/villages-age1.jpg" alt="Gens de l’Ocre et Camp de la Rivière"><figcaption>Âge 1 : les Gens de l’Ocre et le Camp de la Rivière.</figcaption></figure>
+<figure><img src="images/villages-age3-5.jpg" alt="Bergers des Crêtes et Vergers du Val"><figcaption>Âges 3 et 5 : les Bergers des Crêtes et les Vergers du Val.</figcaption></figure>
+<figure><img src="images/villages-age6-7.jpg" alt="Conserveurs du Port et Éoliennes du Cap"><figcaption>Âges 6 et 7 : les Conserveurs du Port et les Éoliennes du Cap.</figcaption></figure>
+
+<h2>Le maire et les postes d’échange</h2>
+<ul>
+<li><strong>Il les connaît dès le début</strong> : place, distance, âge, ce que chacun donne et demande. Comme toi sur la carte, rien de plus.</li>
+<li><strong>Il choisit au moins cher.</strong> Quand un produit manque, il compare l’avant-poste avec une mine ou un atelier : travail par pièce, prix de la route, attente. Il n’ouvre que si c’est mieux.</li>
+<li><strong>Il règle le débit.</strong> Plus il manque de pièces, plus il envoie de marchands. Il en retire au bilan.</li>
+<li><strong>Les limites suivent ses besoins</strong> : il garde ce que la ville va utiliser, et ne reçoit pas plus que ce qu’elle peut garder.</li>
+<li><strong>Il pose un train</strong> quand il faudrait beaucoup de marchands. Il agrandit d’abord l’avant-poste, puis ajoute ou retire des wagons. Un seul train par ligne, car la voie est unique. La ligne part d’une réserve qui accepte les deux produits ; sinon, les marchands continuent.</li>
+<li><strong>S’il échoue</strong>, il s’en souvient et ne réessaie que si le terrain a changé.</li>
+<li><strong>Tes réglages à la main ne bougent jamais.</strong> Son journal dit pourquoi il ouvre une route ou une ligne.</li>
+<li><strong>Attention :</strong> seul le « Maire complet » échange. L’aide de ville, choisie au départ, n’échange plus toute seule.</li>
+</ul>
+
+<h2>Les autres valeurs provisoires</h2>
+<p>Elles sont dans la configuration des règles (<code>settings.trade</code>), jamais dans le code.</p>
+<ul>
+<li>Agrandir : 30 Planche et 20 Pierre taillée pour la taille moyenne, puis 40 Brique et 10 Poutre pour la grande.</li>
+<li>Marchands : 4 au plus par route, 6 au plus par comptoir, 2 cases par seconde, 10 secondes sur place.</li>
+<li>Sans train pendant 10 minutes, les marchands repartent.</li>
+<li><strong>À regarder en premier :</strong> le rang d’un village et le choix « Métiers », qui existaient déjà, multiplient ce qu’on reçoit. Dans une ville avancée, 6 pains rapportent 56 pierres au lieu de 14. C’est sans doute trop.</li>
+</ul>
+
+<h2>Ce qui a été vérifié</h2>
+<ul>
+<li>Placement : les 14 villages sur 4 cartes. Tous sont au sec, sans se toucher, avec un accès à pied jusqu’à la porte.</li>
+<li>Dans la vraie page, sur une ville gardée d’âge 5 : payer, tracer, allumer, agrandir, envoyer un marchand. Aucune erreur.</li>
+<li>Trains : par les tests du moteur seulement.</li>
+<li>Suite complète : 2560 tests passent, 13 échouent. Ces 13 échecs sont anciens : 12 échouent pareil sur la version d’avant ce travail, et celui de <code>rules_test</code> était déjà connu. Un vieux dossier dans <code>.claude/worktrees</code> bloque <code>deno task test</code> ; la suite a été lancée sans lui.</li>
+</ul>
+
+<h2>Ce qui n’est pas fait</h2>
+<ul>
+<li>L’équilibre : aucune partie longue n’a été jouée avec ces prix.</li>
+<li>Le train vers un avant-poste n’a pas été vu à l’écran, et le marchand en marche n’est pas en image.</li>
+<li>Le train arrive à l’âge 4 et non 3, parce que le monorail se découvre à l’âge 4.</li>
+<li>Le maire n’a joué aucune partie avec ses nouveaux choix : seuls les types et les tests sont vérifiés.</li>
+<li>Un train emporte deux produits par wagon : avec trois échanges, il faut deux wagons.</li>
+<li>Si tu éteins un échange, ce que le train avait déjà déposé attend au village jusqu’à ce que tu le rallumes.</li>
+<li>Les petites et moyennes tailles des six nouveaux villages n’ont pas été regardées une par une.</li>
+<li>« Il grandit, choisis » (l’ancien rang d’un village) et « Agrandir » (la taille payée) se ressemblent. Il faudra peut-être changer un des deux mots.</li>
+</ul>
+</section>
+</body></html>

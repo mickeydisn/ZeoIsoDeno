@@ -7,7 +7,7 @@ import type { Chunk } from "@iso-engine/map/chunk.ts";
 import type { GameServices } from "@iso-game/runtime/services.ts";
 
 /** What these helpers need: `ctx.services` fits. */
-type TileServices = Pick<GameServices, "map" | "sync">;
+type TileServices = Pick<GameServices, "map" | "saver">;
 
 /** The ItemsBox on a tile, if any. */
 export function itemsBoxAt(
@@ -30,8 +30,20 @@ export function setItemsBoxAt(
   if (box === null) tile.itemsBoxRemoved = true;
   const chunk = tile.getChunk;
   if (chunk) {
-    s.sync.markChunkDirty(chunk);
+    s.saver.markChunkDirty(chunk);
   }
+}
+
+/** The box with this id, on any loaded tile. */
+export function findItemsBox(s: TileServices, id: string): ItemsBox | null {
+  for (const row of s.map.chunkIndex.values()) {
+    for (const chunk of row.values()) {
+      for (const line of chunk.matrix) {
+        for (const tile of line) if (tile.itemsBox?.id === id) return tile.itemsBox;
+      }
+    }
+  }
+  return null;
 }
 
 /** Replace every loaded copy of `box` (same id) and save their chunks. */
@@ -54,6 +66,6 @@ export function replaceItemsBox(s: TileServices, box: ItemsBox): void {
   }
 
   dirtyChunks.forEach((chunk) => {
-    s.sync.markChunkDirty(chunk);
+    s.saver.markChunkDirty(chunk);
   });
 }

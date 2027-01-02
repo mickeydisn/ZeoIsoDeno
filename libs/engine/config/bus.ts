@@ -11,7 +11,7 @@
  *
  * Browser-safe.
  */
-import { affecting, type ConfigDomainId } from "./pipeline.ts";
+import type { ConfigDomainId } from "./pipeline.ts";
 import type { ConfigChange } from "./types.ts";
 
 /** Which changes a listener wants. Empty: every change. The fields add up (AND). */
@@ -26,7 +26,10 @@ export interface ConfigFilter {
 
 export type ConfigListener = (change: ConfigChange) => void;
 
-export function matches(filter: ConfigFilter, change: ConfigChange): boolean {
+/** The domains that can change what `id` means (registry/domains.ts `affecting`). */
+export type Affecting = (id: ConfigDomainId) => readonly ConfigDomainId[];
+
+export function matches(filter: ConfigFilter, change: ConfigChange, affecting: Affecting): boolean {
   if (change.kind === "resync") return true;
   const domain = change.domain as ConfigDomainId;
   if (filter.domain !== undefined) {
@@ -40,6 +43,8 @@ export function matches(filter: ConfigFilter, change: ConfigChange): boolean {
 
 export class ConfigBus {
   private readonly listeners = new Set<{ filter: ConfigFilter; fn: ConfigListener }>();
+
+  constructor(private readonly affecting: Affecting) {}
 
   /** Calls `fn` for each change that matches `filter`. Returns the function that stops it. */
   on(filter: ConfigFilter, fn: ConfigListener): () => void {
@@ -60,7 +65,7 @@ export class ConfigBus {
 
   emit(change: ConfigChange): void {
     for (const { filter, fn } of [...this.listeners]) {
-      if (!matches(filter, change)) continue;
+      if (!matches(filter, change, this.affecting)) continue;
       try {
         fn(change);
       } catch (error) {

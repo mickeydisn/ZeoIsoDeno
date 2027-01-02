@@ -1,7 +1,7 @@
-import { initHandlers } from "@iso-game/handlers/game/handler/handlers-init.ts";
-import { renderHandlers } from "@iso-game/handlers/game/handler/handlers-render.ts";
-import { interactionHandlers } from "@iso-game/handlers/game/handler/handlers-interaction.ts";
-import { toolHandlers } from "@iso-game/handlers/game/handler/handlers-tools.ts";
+import { initHandlers } from "@iso-game/handlers/game/handler/handlersInit.ts";
+import { renderHandlers } from "@iso-game/handlers/game/handler/handlersRender.ts";
+import { interactionHandlers } from "@iso-game/handlers/game/handler/handlersInteraction.ts";
+import { toolHandlers } from "@iso-game/handlers/game/handler/handlersTools.ts";
 import { FEATURE_HANDLERS } from "@iso-game/features/index.ts";
 
 // ──────────────────────

@@ -1,0 +1,30 @@
+{
+  "age": 3,
+  "work": { "thing": "rgMill", "size": [3, 3] },
+  "halls": {
+    "sheepbarn": { "row": "rgbarn", "head": "rgfold", "bend": "rgloft", "fork": "rground" },
+    "shearhall": { "row": "rgshear", "head": "rgporch", "bend": "rgdyer", "fork": "rgdairy" }
+  },
+  "pieces": [
+    { "thing": "rgFire", "size": [2, 2], "walked": true },
+    { "thing": "rgHay", "size": [2, 2] },
+    { "thing": "rgWell", "size": [2, 2] },
+    { "thing": "rgLooms", "size": [2, 2] },
+    { "thing": "rgCheese", "size": [2, 2] },
+    { "thing": "rgDye", "size": [2, 2] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "rgFold", "size": [3, 3] },
+    { "thing": "rgPens", "size": [3, 2] },
+    { "thing": "rgTroughs", "size": [3, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["sheepbarn", "work", "rgFire", "shearhall", "rgHay"]},
+      {"flag": {"angle": 90, "distance": 11, "spread": [14, 2]}, "units": ["way", "sheepbarn.head", "shearhall", "rgFold", "rgWell", "turret"]},
+      {"flag": {"angle": 0, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "shearhall", "shearhall.head", "rgLooms", "rgPens", "rgTroughs"]},
+      {"flag": {"angle": 180, "distance": 14, "spread": [14, 2]}, "units": ["way", "sheepbarn", "sheepbarn.head", "rgCheese", "rgFold", "rgHay"]},
+      {"flag": {"angle": 55, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "sheepbarn", "sheepbarn.bend", "shearhall", "rgDye", "rgTroughs"]}
+    ]
+  }
+}

@@ -12,6 +12,23 @@ folder per preset group: Move, Emote, Action). Each group also gets its Asset
 Manager config, `iso-config/asset-manager/perso-render-<type>.json` (an
 animation folder, one image per animation), written through the config store.
 
+## Which game uses it
+The buttons All / Iso game 2 filter the list, with counts; each item carries the marks of the
+games that use it, and the choice is in the address (`?game=game-iso2`). It is worked out from what each game reads
+(`libs/engine/registry/gameUse.ts`, read from disk by `libs/server/asset/gameUse.ts`), never typed by hand.
+
+## Monsters and bosses
+Three for each of the seven dungeons, group "Monsters" of the menu and of the list: two in
+`libs/3d/character/monsters.ts` and a small beast in `libs/3d/character/critters.ts`.
+One boss each, up to twice as high, group "Bosses": `libs/3d/character/bosses.ts`.
+Same joints as everybody, so every animation works; limb lengths, base blocks and free blocks make the body.
+
+The list "Characters" shows, besides the species posed here:
+- people and animals of Iso game 2, drawn by that game's own code (`libs/engine/asset/isoLife`), each gesture, in 8
+  directions. Clothes and gestures are changed in that code, not here.
+
+`#<id>` opens a character. Code: `web/client/figures/`.
+
 ## Structure
 
 ```
@@ -20,9 +37,8 @@ asset-voxel-rigger/
 └── web/
     ├── index.html
     ├── styles.css
-    ├── config/
-    │   └── appearance.json   # Editable colors, light, FX, species
     └── client/
+        ├── app/              # The page by job: scene, posing, animations, view, parts, sheet
         ├── constants.ts      # All magic numbers, labels, preset groups
         ├── types.ts          # Shared TypeScript types
         ├── config.ts         # Load / apply / dump appearance.json
@@ -48,14 +64,14 @@ deno run -A apps/asset-voxel-rigger/serve.ts   # standalone, port 8788
 
 ## Editable config
 
-Edit `web/config/appearance.json` (or the in-app JSON panel) to change:
+Edit `iso-config/3d-rig/appearance.json` (or the in-app JSON panel) to change:
 
 - Background / export background
 - FOV
 - Hemisphere + directional light
 - FX: `trail` (stick swoosh color), `jet` (jetpack fog), `head` (head particles;
   `mode` is one of `HEAD_PATTERNS`), `speed` (speed trail)
-- `species` (see `libs/3d-web/character/species.ts`)
+- `species` (see `libs/3d/character/species.ts`)
 - Palette roles (`skin`, `hair`, `orange`, …)
 - Per-part color overrides (`parts`)
 
@@ -69,5 +85,5 @@ for the current preset.
 ## Constants
 
 All numeric defaults, azimuths, preset group labels, and joint UI groups live in
-`libs/3d-web/character/constants.ts`. Change them there — do not scatter magic numbers in
+`libs/3d/character/constants.ts`. Change them there — do not scatter magic numbers in
 feature modules.

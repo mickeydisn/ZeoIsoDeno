@@ -1,0 +1,31 @@
+{
+  "age": 6,
+  "work": { "thing": "hbCrane", "size": [3, 3] },
+  "halls": {
+    "hbcannery": { "row": "hbbrick", "head": "hbboiler", "bend": "hbclock", "fork": "hbtank" },
+    "hbstore": { "row": "hbtimber", "head": "hbsmoke", "bend": "hblight", "fork": "hbloft" }
+  },
+  "pieces": [
+    { "thing": "hbQuayDeck", "size": [2, 2], "walked": true },
+    { "thing": "hbRetorts", "size": [2, 2] },
+    { "thing": "hbKettles", "size": [2, 2] },
+    { "thing": "hbTins", "size": [2, 2] },
+    { "thing": "hbCrates", "size": [2, 2] },
+    { "thing": "hbNets", "size": [2, 2] },
+    { "thing": "hbSalt", "size": [2, 2] },
+    { "thing": "hbLampTower", "size": [1, 1] },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "hbHull", "size": [3, 2] },
+    { "thing": "hbWagons", "size": [3, 1] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["hbcannery", "work", "hbQuayDeck", "hbTins", "turret"]},
+      {"flag": {"angle": 180, "distance": 11, "spread": [14, 2]}, "units": ["way", "hbcannery.head", "hbstore", "hbRetorts", "hbCrates", "hbNets", "hbLampTower"]},
+      {"flag": {"angle": 70, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "hbstore", "hbstore.head", "hbHull", "hbKettles", "hbWagons"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "hbcannery", "hbcannery.bend", "hbstore.bend", "hbSalt", "hbQuayDeck", "hbTins"]},
+      {"flag": {"angle": 125, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "hbcannery.fork", "hbstore.fork", "hbNets", "hbHull", "hbCrates", "hbLampTower"]}
+    ]
+  }
+}

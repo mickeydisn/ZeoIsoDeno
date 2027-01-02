@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: plants",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "plants7",
+    "from": 0,
+    "count": 3
+  }
+}

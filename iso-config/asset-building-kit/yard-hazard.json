@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by burrow, citadel, keep, stronghold, warren",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "crateStrong", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrels_rail", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_barrelLarge", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_generatorLarge", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrel", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crate", "keyR": 0, "h": 0 }] },
+        { "weight": 6, "assets": [] }
+      ]
+    }
+  }
+}

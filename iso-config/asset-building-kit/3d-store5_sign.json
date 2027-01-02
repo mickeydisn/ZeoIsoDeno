@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: sign5",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-store5_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_sign_wall_0_1", "keyR": 0, "h": 1 }] }
+      ]
+    }
+  },
+  "from": { "kit": "store5_sign" }
+}

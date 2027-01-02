@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes1Slim",
+  "style": "lowpoly",
+  "description": "Growing homes, age 1: earth mound",
+  "palette": {},
+  "params": {
+    "kind": "earthHut",
+    "album": true
+  }
+}

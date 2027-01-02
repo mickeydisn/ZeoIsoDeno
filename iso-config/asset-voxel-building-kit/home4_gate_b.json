@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 4: gate4, tiles from 24",
+  "palette": {},
+  "params": {
+    "kind": "gate4",
+    "from": 24
+  }
+}

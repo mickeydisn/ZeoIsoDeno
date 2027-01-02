@@ -1,0 +1,119 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "puff",
+  "nom": "Un petit nuage",
+  "cat": "Jeu 3",
+  "duree": 0.5,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 560,
+     "q": 0.6,
+     "balaye": -0.9,
+     "largeur": 0
+    },
+    "att": 0.02,
+    "dec": 0.11
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1300,
+     "q": 0.7,
+     "balaye": -0.8,
+     "largeur": 0
+    },
+    "att": 0.03,
+    "dec": 0.09,
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 190,
+     "resonne": 0.2,
+     "durete": 0.12,
+     "casse": 0.3
+    },
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 130,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "puff",
+  "nom": "Pouf de fumée",
+  "cat": "Jeu 2",
+  "duree": 0.35,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 950,
+     "q": 0.7,
+     "balaye": -1.5,
+     "largeur": 0
+    },
+    "gain": -11,
+    "att": 0.012,
+    "dec": 0.13
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.25,
+     "claque": 0.05,
+     "corps": 260,
+     "chute": 1
+    },
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.08,
+     "duree": 0.4,
+     "taille": 0.4,
+     "sombre": 0.7
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -4.5
+}

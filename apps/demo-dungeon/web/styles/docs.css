@@ -1,0 +1,93 @@
+/* « Documentation »: its band on the first page, then the album: three tabs and a search, covers of decks, tiles of families, what is in the arenas, and the sheet of a thing. */
+.bonus.docs { min-height: 68px; background: linear-gradient(100deg, #4b4a8c, #262536 90%); }
+.bonus.docs > .glyph { width: 20px; height: 20px; transform: scaleX(-1); }
+.alb-bar { position: sticky; top: -8px; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: -8px -14px 0; padding: 8px 14px 10px; background: var(--ground); box-shadow: 0 6px 12px -4px rgba(0, 0, 0, .5); }
+.alb-tabs, .alb-places { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.alb-tab, .alb-place { flex-direction: column; gap: 2px; min-width: 0; min-height: 52px; padding: 4px; border-radius: 14px; font-size: 13px; font-weight: 800; line-height: 1.15; }
+.alb-tab .glyph, .alb-place .glyph { width: 20px; height: 20px; }
+.alb-place .glyph { color: var(--sign); }
+.alb-tab[aria-pressed="true"], .alb-way[aria-pressed="true"] { background: #57502f; box-shadow: inset 0 0 0 2px var(--gold); }
+.alb-place[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--sign); background: color-mix(in srgb, var(--sign) 30%, var(--raised)); }
+.alb-find { min-height: 44px; width: 100%; padding: 0 16px; border: 0; border-radius: 22px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.alb-body { display: flex; flex-direction: column; gap: 12px; }
+.alb-body h2 { display: flex; align-items: center; gap: 8px; }
+.alb-body h3 { display: flex; align-items: center; gap: 8px; margin: 4px 0 -4px; font-size: 14px; }
+.alb-body h2 small, .alb-body h3 small { color: var(--dim); font-weight: 700; }
+.alb-says { color: var(--dim); font-size: 13px; }
+.alb-signs { display: inline-flex; gap: 3px; } .alb-signs .glyph { width: 15px; height: 15px; }
+.alb-back { align-self: flex-start; min-height: 44px; border-radius: 22px; font-size: 14px; }
+.alb-back .glyph { width: 17px; height: 17px; }
+/* by deck: a section for each game, a small cover for each place */
+.alb-game { display: flex; flex-direction: column; gap: 8px; }
+.alb-game h2 { color: var(--ink); } .alb-game h2 .glyph, .alb-head h2 .glyph, .alb-name .glyph { width: 22px; height: 22px; }
+.alb-game h2 small { margin-left: auto; }
+.alb-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.alb-cover { flex-direction: column; justify-content: flex-start; gap: 2px; min-width: 0; padding: 6px 4px 8px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sign) 45%, transparent); text-align: center; }
+.alb-cover img { width: 100%; height: 66px; object-fit: contain; }
+.alb-cover b { font-size: 13px; line-height: 1.15; } .alb-cover small { color: var(--dim); font-size: 11px; }
+.alb-cover em { position: absolute; top: 5px; right: 5px; padding: 1px 7px; border-radius: 9px; background: rgba(0, 0, 0, .7); font-size: 12px; font-weight: 800; }
+.alb-cover.none img { filter: grayscale(1) brightness(.6); }
+.alb-cover.full { box-shadow: inset 0 0 0 2px var(--gold); } .alb-cover.full em { background: var(--gold); color: #1d1d1f; }
+.alb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--sign) 16%, var(--card)); }
+.alb-head img { width: 110px; height: 84px; object-fit: contain; }
+.alb-head > div { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 3px; }
+.alb-head h2 { color: var(--ink); text-transform: none; font-size: 18px; }
+.alb-head .alb-play { flex: 1 0 100%; }
+.alb-play { flex: none; min-height: 44px; gap: 6px; border-radius: 14px; font-weight: 800; } .alb-play .glyph { width: 16px; height: 16px; }
+.alb-buildings, .alb-there { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); align-items: start; gap: 8px; }
+.alb-building { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.alb-building.shut { background: rgba(0, 0, 0, .25); }
+.alb-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 30px; }
+.alb-title > .glyph { width: 18px; height: 18px; color: var(--dim); } .alb-title > .glyph.check { color: #7dff9a; }
+.alb-title h3 { flex: 1; margin: 0; } .alb-title small { color: var(--gold); font-weight: 800; }
+.alb-title .alb-name { flex: 1; } .alb-way { min-height: 44px; border-radius: 22px; font-size: 14px; }
+.alb-card, .alb-one { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 44px; padding: 0; background: none; }
+.alb-card .item-card, .alb-one .item-card { width: 100%; }
+/* by family: one large tile for each kind, then small cards */
+.alb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.alb-tile { flex-direction: column; gap: 4px; min-height: 104px; border-radius: 20px; background: color-mix(in srgb, var(--kind) 26%, var(--card)); box-shadow: inset 0 0 0 2px var(--kind); }
+.alb-tile .glyph { width: 36px; height: 36px; color: var(--kind); } .alb-tile b { font-size: 16px; } .alb-tile em { font-size: 13px; font-weight: 800; color: var(--dim); }
+.alb-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.alb-chip { justify-content: flex-start; min-width: 0; min-height: 56px; padding: 6px 8px; border-radius: 14px; background: var(--card); text-align: left; }
+.alb-chip > span { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .alb-chip b { font-size: 14px; line-height: 1.15; }
+.alb-chip.shared, .alb-one.shared .item-card { box-shadow: inset 0 0 0 1.5px var(--gold); }
+/* in the arenas */
+.alb-rules { border-radius: 14px; background: var(--card); }
+.alb-rules summary { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 800; cursor: pointer; }
+.alb-rules ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 14px 12px; }
+.alb-rules li { display: flex; gap: 8px; font-size: 13px; } .alb-rules li .glyph { flex: none; width: 16px; height: 16px; }
+.alb-link, .alb-decks, .alb-many { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; font-size: 12px; font-weight: 800; }
+.alb-link { color: #7dff9a; } .alb-link.variant { color: #ffd27a; } .alb-link i, .alb-decks i { font-style: normal; color: var(--dim); }
+.alb-link .item-badge { width: 24px; height: 24px; border-radius: 7px; } .alb-link .item-badge .sign7 { width: 15px; height: 15px; } .alb-link .item-badge .glyph { width: 14px; height: 14px; }
+.alb-decks img { width: 30px; height: 24px; object-fit: contain; border-radius: 6px; background: rgba(0, 0, 0, .35); }
+.alb-many { color: var(--gold); }
+.alb-mine { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } .alb-mine .alb-way { flex: none; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alb-have { font-size: 12px; font-weight: 800; color: #7dff9a; }
+.alb-one.none .item-card { opacity: .55; } .alb-one.none .alb-have { color: var(--dim); }
+/* one's arenas: its decks, its name, the games */
+.alb-arenas { display: flex; flex-direction: column; gap: 6px; }
+.alb-arena { display: flex; justify-content: flex-start; align-items: center; flex: none; gap: 10px; min-height: 52px; padding: 5px 10px; border-radius: 14px; background: var(--card); text-align: left; }
+.alb-arena .decks-of { flex: none; flex-wrap: nowrap; width: auto; padding: 0; gap: 3px; } .alb-arena .deck-of { width: 36px; }
+.alb-arena > b { flex: 1; min-width: 0; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.alb-arena > .glyph { flex: none; width: 18px; height: 18px; transform: scaleX(-1); }
+.alb-go { min-height: 52px; gap: 8px; border-radius: 16px; font-weight: 800; } .alb-go span { display: flex; flex-direction: column; } .alb-go small { font-size: 12px; font-weight: 700; } .alb-go .glyph { flex: none; width: 18px; height: 18px; }
+/* the sheet of a thing */
+.alb-big { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.alb-big .item-badge { width: 84px; height: 84px; border-radius: 22px; } .alb-big .item-badge.of-boss { border-radius: 50%; }
+.alb-big .item-badge .sign7 { width: 52px; height: 52px; } .alb-big .item-badge .glyph { width: 46px; height: 46px; }
+.alb-big b { color: var(--kind); }
+.alb-note { padding: 8px 12px; border-radius: 12px; background: rgba(255, 201, 74, .14); color: var(--ink); }
+.alb-uses { display: flex; flex-direction: column; gap: 6px; }
+.alb-row { display: flex; justify-content: flex-start; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); text-align: left; font-size: 14px; }
+.alb-row > span:not(.alb-signs) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.alb-row small { color: var(--dim); font-size: 12px; }
+.alb-row img { flex: none; width: 52px; height: 40px; object-fit: contain; }
+.alb-row > .glyph { flex: none; width: 18px; height: 18px; }
+/* a phone on its side: the tabs and the search on one line */
+@media (orientation: landscape) and (max-height: 480px) {
+  .bonus.docs { min-height: 56px; } .bonus.docs small { display: block; }
+  .alb-bar { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+  .alb-tab { flex-direction: row; min-height: 44px; }
+}
+/* the sign of a row points to what it opens */
+.alb-row > .glyph.arrow { transform: scaleX(-1); }

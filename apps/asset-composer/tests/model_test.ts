@@ -195,3 +195,4 @@ Deno.test("folder: kept for server configs, left out when empty", () => {
   assertEquals(serialize(s).folder, "img/save/2026/base");
   assertEquals("folder" in serialize(createState()), false);
 });
+

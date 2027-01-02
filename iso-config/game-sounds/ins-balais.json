@@ -1,0 +1,39 @@
+{
+ "level": "music",
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-balais",
+  "nom": "Balais et petits bois",
+  "cat": "Instruments",
+  "note": "La percussion légère qui boite un peu.",
+  "duree": 6.9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "balais",
+    "p": {
+     "tempo": 70,
+     "motif": 5,
+     "pas": 16,
+     "balance": 0.5,
+     "densite": 0.5,
+     "bois": 0.4,
+     "graines": 0.55,
+     "hauteur": 460
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 2.5,
+     "sombre": 0.6,
+     "dose": 0.2
+    }
+   }
+  ]
+ }
+}

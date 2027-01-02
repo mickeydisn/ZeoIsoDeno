@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Timber Hamlet",
+  "description": "Many small houses in one yard, gates in the fence, doors never side by side. Look: timber.",
+  "game": true,
+  "graph": "hamlet",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_timber" } },
+    "F": { "kit3d": { "kit": "fence_rails", "colors": "timber" } },
+    "FP": { "kit3d": { "kit": "yard_garden" } },
+    "H": { "kit3d": { "kit": "house_timber", "colors": "timber" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 24, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 50 }, { "name": "medium", "grow": 80 }, { "name": "large", "grow": 120 }]
+  },
+  "seed3d": 1
+}

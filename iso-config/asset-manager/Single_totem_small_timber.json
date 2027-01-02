@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "Single_totem_small_timber",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_totem_small_timber.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 352,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":1,"label":"sign_red_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":2,"label":"sign_ochre_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":3,"label":"sign_blue_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":4,"label":"sign_green_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":5,"label":"sign_violet_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":6,"label":"sign_brown_totem_small_timber","footprint":[2,2],"anchor":[192,280]},
+    {"row":7,"label":"stage_totem_small_timber_1","footprint":[2,2],"anchor":[192,280]},
+    {"row":8,"label":"stage_totem_small_timber_2","footprint":[2,2],"anchor":[192,280]},
+    {"row":9,"label":"stage_totem_small_timber_3","footprint":[2,2],"anchor":[192,280]}
+  ]
+}

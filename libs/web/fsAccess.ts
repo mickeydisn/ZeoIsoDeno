@@ -1,6 +1,5 @@
 /**
- * File System Access helpers (Chromium: read/write a local folder), with the
- * <input webkitdirectory> fallback (read-only). The path helpers live in
+ * File System Access helpers (Chromium: read/write a local folder). The path helpers live in
  * @iso-engine/core/path.ts and are re-exported here.
  *
  * The handle types are declared here: the DOM lib does not have them all.
@@ -52,15 +51,6 @@ type PickerWindow = {
 export const canPickDirectory = (): boolean =>
   typeof (globalThis as PickerWindow).showDirectoryPicker === "function";
 
-/** Asks the user for a folder with read/write access. Rejects with AbortError on cancel. */
-export function pickDirectory(): Promise<DirHandle> {
-  const picker = (globalThis as PickerWindow).showDirectoryPicker;
-  if (!picker) {
-    return Promise.reject(new Error("showDirectoryPicker is not supported"));
-  }
-  return picker({ mode: "readwrite" });
-}
-
 /** The sub-folder `rel` of `root` (created when `create`). */
 export async function getDir(
   root: DirHandle,
@@ -75,18 +65,6 @@ export async function getDir(
     );
   }
   return dir;
-}
-
-/** The files of `dir` (not recursive) for which `accept(name)` is true. */
-export async function listFiles(
-  dir: DirHandle,
-  accept: (name: string) => boolean,
-): Promise<FileHandle[]> {
-  const files: FileHandle[] = [];
-  for await (const entry of dir.values()) {
-    if (entry.kind === "file" && accept(entry.name)) files.push(entry);
-  }
-  return files.sort((a, b) => naturalCompare(a.name, b.name));
 }
 
 /** The text of `dir/name`, or null when the file does not exist. */
@@ -114,23 +92,7 @@ export async function writeFile(
   await writable.close();
 }
 
-/** The files of an <input webkitdirectory>, by path relative to the picked folder. */
-export function filesFromInput(
-  list: FileList,
-): { root: string; files: Map<string, File> } {
-  const files = new Map<string, File>();
-  let root = "";
-  for (const file of Array.from(list)) {
-    const parts = (file.webkitRelativePath || file.name).split("/");
-    if (parts.length > 1) {
-      root = parts[0];
-      files.set(parts.slice(1).join("/"), file);
-    } else files.set(file.name, file);
-  }
-  return { root, files };
-}
-
-/** The files directly inside folder `prefix` ("" = top level) of a filesFromInput map. */
+/** The files directly inside folder `prefix` ("" = top level) of a map of files by relative path. */
 export function filesIn(
   files: Map<string, File>,
   prefix: string,

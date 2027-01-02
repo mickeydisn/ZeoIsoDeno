@@ -2,6 +2,7 @@
 .DS_store
 .config.*
 dist*
+!districts.ts
 node_modules*
 
 img/save
@@ -14,3 +15,21 @@ uploads/*
 
 # Config pipeline: signatures of the generated images (a cache)
 iso-config/.pipeline/
+__pycache__/
+
+*.tmp
+
+# The saved games are part of the project (libs/server/saves): no rule above may hide one
+!iso-saves/**
+iso-saves/**/.*
+
+# Game reports and test runs of the app "Parties et maire"
+agent-tools/mayor/games/
+
+# Notebook (pages for the owner): the local ones, never committed
+agent-tools/notebook/index.html
+agent-tools/notebook/picture-archive/
+agent-tools/notebook/panels/
+agent-tools/notebook/dungeons/
+agent-tools/notebook/council/
+agent-tools/notebook/plans/

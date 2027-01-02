@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by shed",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [], "name": "empty" },
+        { "weight": 1, "assets": [{ "key": "barrels", "keyR": 0, "h": 0 }], "name": "barrels" },
+        { "weight": 1, "assets": [{ "key": "crate", "keyR": 0, "h": 0 }], "name": "crate" },
+        { "weight": 1, "assets": [{ "key": "machine_barrel", "keyR": 0, "h": 0 }], "name": "barrel" }
+      ]
+    }
+  }
+}

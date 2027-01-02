@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: solarfarm",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "solarfarm",
+    "from": 6,
+    "count": 6
+  }
+}

@@ -13,36 +13,33 @@
  *   GET    /api/config/graph               -> { nodes: ["<domain>/<name>"], edges: [[from, to]] }  (to reads from)
  *   GET    /api/config/graph/:domain/:name -> { key, upstream, downstream }
  *   GET    /api/config/pipeline            -> { running, history: [RunReport] }  (last runs, newest first)
- *   GET    /api/config/usage               -> { labels: { <label>: [AssetUse] } }  every asset label a building draws
- *   GET    /api/config/usage/asset-manager/:name      -> { name, labels: { <label>: [AssetUse] } }  (each label of it)
- *   GET    /api/config/usage/generator-building/:name -> { name, configs: [{ name, labels }], unknown: [label] }
- *                                             (@iso-engine/generator/building/assets/usage.ts)
- *   POST   /api/config/build               -> body { key?: "<domain>/<name>", force? }: rebuild it (force: every output, not
- *                                             only the stale ones) and what reads it
- *                                             (no key: check every config), answers once done with the report
+ * The domains add their own routes (domainRoutes: /api/config/usage, ../building/usageRoutes.ts).
+ *   POST   /api/config/build               -> body { key?: "<domain>/<name>", keys?: [several], force? }: rebuild them (force: every
+ *                                             output, not only the stale ones) and what reads them
+ *                                             (none: check every config), answers once done with the report
  *
  * Writes may carry X-Config-Client: <id>, copied into the change as `by`.
  * Errors answer { error } (the shape every app UI shows).
  */
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
 import {
-  CONFIG_DOMAIN_IDS,
-  CONFIG_DOMAINS,
   type ConfigDomainId,
-  isConfigDomain,
 } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS, CONFIG_DOMAINS, domainInfo, isConfigDomain } from "@iso-engine/registry/domains.ts";
 import {
   CONFIG_API,
-  CONFIG_CLIENT_HEADER,
   type ConfigChange,
 } from "@iso-engine/config/types.ts";
 import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
+import { ifMatch, readJson, writerOf } from "./request.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
 import { type ConfigKey, configKey } from "@iso-engine/config/relations.ts";
-import { assetConfigUsage, assetUsage, buildingAssetConfigs } from "@iso-engine/generator/building/assets/usage.ts";
 
 type Params = { domain?: string; name?: string };
+
+/** Routes a domain adds under CONFIG_API (registry.ts). */
+export type DomainRoutes = (router: Router, store: ConfigStore) => void;
 
 /** A keep-alive comment every 25 s, so proxies and browsers keep the stream open. */
 const PING_MS = 25_000;
@@ -55,18 +52,13 @@ function domainParam(ctx: Context): ConfigDomainId | null {
 }
 
 /** Answers a ConfigError with its status; anything else with 500. */
-function answerError(ctx: Context, error: unknown): void {
+export function answerError(ctx: Context, error: unknown): void {
   if (error instanceof ConfigError) {
     return fail(ctx, error.status, error.message);
   }
   console.error("config store:", error);
   fail(ctx, 500, (error as Error).message);
 }
-
-const ifMatch = (ctx: Context): string | undefined =>
-  ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
-const by = (ctx: Context): string | undefined =>
-  ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
 
 /** The changes of `store` as an event stream (until the client goes). */
 function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
@@ -104,6 +96,7 @@ export function configRoutes(
   store: ConfigStore,
   pipeline?: ConfigPipeline,
   router = new Router(),
+  domainRoutes: readonly DomainRoutes[] = [],
 ): Router {
   void store.watch().then(() => pipeline?.start()).catch((e) =>
     console.error("config store: cannot watch iso-config/:", e)
@@ -116,34 +109,7 @@ export function configRoutes(
   });
 
   // Before /:domain, which would take "events", "graph", "usage"... for a domain.
-  router.get(`${CONFIG_API}/usage`, async (ctx) => {
-    try {
-      const { entries } = await store.readAll("generator-building");
-      ctx.response.body = { labels: Object.fromEntries(assetUsage(entries)) };
-    } catch (error) {
-      answerError(ctx, error);
-    }
-  });
-  router.get(`${CONFIG_API}/usage/:domain/:name`, async (ctx) => {
-    const domain = domainParam(ctx);
-    if (!domain) return;
-    const name = (ctx as Context & { params: Params }).params.name ?? "";
-    try {
-      const entry = await store.read(domain, name);
-      if (!entry) return fail(ctx, 404, `${domain}/${name} not found`);
-      if (domain === "asset-manager") {
-        const { entries } = await store.readAll("generator-building");
-        ctx.response.body = { name, labels: assetConfigUsage(entry.value, entries) };
-      } else if (domain === "generator-building") {
-        const { entries } = await store.readAll("asset-manager");
-        ctx.response.body = { name, ...buildingAssetConfigs(entry.value, entries) };
-      } else {
-        fail(ctx, 400, "usage: asset-manager or generator-building only");
-      }
-    } catch (error) {
-      answerError(ctx, error);
-    }
-  });
+  for (const add of domainRoutes) add(router, store);
 
   if (pipeline) {
     router.get(`${CONFIG_API}/graph`, async (ctx) => {
@@ -168,19 +134,16 @@ export function configRoutes(
     router.post(`${CONFIG_API}/build`, async (ctx) => {
       const body = await ctx.request.body.json().catch(() => ({})) as {
         key?: string;
+        keys?: string[];
         force?: boolean;
       };
       const before = pipeline.history[0];
-      if (body.key) {
+      const keys = (body.keys ?? (body.key ? [body.key] : [])) as ConfigKey[];
+      if (keys.length) {
         const graph = await pipeline.currentGraph();
-        if (!graph.has(body.key as ConfigKey)) {
-          return fail(ctx, 404, `${body.key}: no such config`);
-        }
-        pipeline.enqueue(
-          [body.key as ConfigKey],
-          "request",
-          body.force === true,
-        );
+        const gone = keys.find((k) => !graph.has(k));
+        if (gone) return fail(ctx, 404, `${gone}: no such config`);
+        pipeline.enqueue(keys, "request", body.force === true);
       } else pipeline.check("request");
       await new Promise((r) => setTimeout(r, 50));
       await pipeline.idle();
@@ -220,7 +183,7 @@ export function configRoutes(
         return fail(
           ctx,
           404,
-          `${CONFIG_DOMAINS[domain].dir}/${ctx.params.name} not found`,
+          `${domainInfo(domain).dir}/${ctx.params.name} not found`,
         );
       }
       ctx.response.headers.set("Cache-Control", "no-store");
@@ -234,17 +197,12 @@ export function configRoutes(
   router.put(`${CONFIG_API}/:domain/:name`, async (ctx) => {
     const domain = domainParam(ctx);
     if (!domain) return;
-    let value: unknown;
     try {
-      value = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
+      const value = await readJson(ctx);
       const result = await store.write(domain, ctx.params.name ?? "", value, {
         create: ctx.request.url.searchParams.get("new") === "1",
         expect: ifMatch(ctx),
-        by: by(ctx),
+        by: writerOf(ctx),
       });
       ctx.response.headers.set("ETag", `"${result.entry.rev}"`);
       ctx.response.body = { entry: result.entry, changed: result.changed };
@@ -259,7 +217,7 @@ export function configRoutes(
     try {
       await store.remove(domain, ctx.params.name ?? "", {
         expect: ifMatch(ctx),
-        by: by(ctx),
+        by: writerOf(ctx),
       });
       ctx.response.body = { deleted: ctx.params.name };
     } catch (error) {

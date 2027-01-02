@@ -93,12 +93,6 @@ export function data(el: Element, name: string): string {
 /** Reads a data attribute as a number. */
 export const dataNum = (el: Element, name: string): number => +data(el, name);
 
-/** Parses a `"i:j"` data attribute into two numbers. */
-export function dataPair(el: Element, name: string): [number, number] {
-  const [a, b] = data(el, name).split(":");
-  return [+a, +b];
-}
-
 /** Starts a browser download of `blob`. */
 export function downloadBlob(blob: Blob, filename: string): void {
   const a = document.createElement("a");

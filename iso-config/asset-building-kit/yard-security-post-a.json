@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by security_post, townhouse",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [90, 98, 112], "rgbT": [78, 84, 98] },
+    "corner": { "variants": [], "rgb": [96, 104, 118], "rgbT": [70, 76, 88] },
+    "inner-corner": { "variants": [], "rgb": [84, 92, 106], "rgbT": [86, 92, 106] }
+  }
+}

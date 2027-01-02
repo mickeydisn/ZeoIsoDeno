@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail: feux en diagonale",
+  "palette": {},
+  "params": {
+    "kind": "feux_diagonale"
+  }
+}

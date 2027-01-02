@@ -1,0 +1,316 @@
+/** Growing buildings (grow/): what was grown stays, the close is thrown away, the same ask gives the same building. */
+import { isGardenTile } from "../../../game/people/courts.ts";
+import { assert, assertEquals } from "@std/assert";
+import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growing/types.ts";
+import { grow } from "../grow/grow.ts";
+import { familyOf } from "../grow/quarters/quarters.ts";
+import { layoutOf, walkableOf } from "../grow/layout.ts";
+import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
+import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
+import { tileLayer } from "../config/model.ts";
+import { BUILDINGS, readConf } from "./buildings.ts";
+import { seeds } from "./seeds.ts";
+
+const CONFIGS = ["grow_house2", "grow_house3"];
+const unit = (target: string, steps: number, bias: "reach" | "radial" = "reach") => ({ target, bias, targetFirst: true, steps });
+const H = unit("H", 3), H2 = unit("H2", 3), FP = unit("FP", 4, "radial"), F = unit("F", 4, "radial");
+const ask = (seed: number, units: GrowAsk["units"], more: Partial<GrowAsk> = {}): GrowAsk => ({ config: "grow_house2", seed, units, blocked: [], reach: 9, ...more });
+
+function ok(a: GrowAnswer) {
+  if (!a.ok) throw new Error(a.why);
+  return a;
+}
+/** What the save keeps after an answer. */
+const saved = (a: GrowAnswer, units: number): Pick<GrowState, "names" | "grown" | "done"> => JSON.parse(JSON.stringify({ names: ok(a).names, grown: ok(a).grown, done: [{ kind: "x", n: units }] }));
+const cfg = BUILDINGS.grow_house2;
+
+Deno.test("grow: growing after a close is the same as growing without it, from a save", () => {
+  for (let seed = 1; seed <= 4; seed++) {
+    const all = ok(grow(cfg, ask(seed, [H, FP, H2, F, H])));
+    const first = grow(cfg, ask(seed, [H, FP]));
+    const then = ok(grow(cfg, ask(seed, [H2, F, H], { from: saved(first, 2) })));
+    assertEquals(then.grown, all.grown);
+    assertEquals(then.closed, all.closed);
+    // what was grown is never changed, and the close only adds
+    assertEquals(then.grown.slice(0, ok(first).grown.length), ok(first).grown);
+    const had = new Set(then.grown.map((c) => `${c[0]},${c[1]}`));
+    assert(then.closed.every((c) => !had.has(`${c[0]},${c[1]}`)));
+    assertEquals(grow(cfg, ask(seed, [H2, F, H], { from: saved(first, 2) })), then);
+    assert(layoutOf(cfg, then.names, then.grown, then.closed).some((t) => t.solid === "house"));
+  }
+});
+
+Deno.test("grow: blocked tiles and the reach are kept by the close too", () => {
+  const blocked = ["2,0", "2,1", "2,-1", "-3,0", "0,3", "1,3"];
+  for (let seed = 1; seed <= 6; seed++) {
+    const a = ok(grow(cfg, ask(seed, [H, FP, H, H2, F], { blocked, reach: 5 })));
+    for (const [x, y] of [...a.grown, ...a.closed]) {
+      assert(!blocked.includes(`${x},${y}`), `seed ${seed}: blocked ${x},${y}`);
+      assert(Math.abs(x) <= 5 && Math.abs(y) <= 5, `seed ${seed}: out of reach ${x},${y}`);
+    }
+  }
+});
+
+Deno.test("grow: no room says so; an unknown tile name is left out", () => {
+  const around: string[] = [];
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (x || y) around.push(`${x},${y}`);
+  assertEquals(grow(cfg, ask(1, [], { blocked: around })), { ok: false, why: "no_room" });
+  const start = ok(grow(cfg, ask(1, [H])));
+  const from = saved(start, 1);
+  const kept = structuredClone(from);
+  assertEquals(grow(cfg, ask(1, [H], { from, reach: 0 })), { ok: false, why: "no_room" });
+  assertEquals(from, kept);
+  from.names.push("Gone");
+  from.grown.push([8, 8, from.names.length - 1, 0, 0]);
+  assert(grow(cfg, ask(1, [H], { from })).ok);
+  assert(layoutOf(cfg, from.names, from.grown).length);
+});
+
+Deno.test("grow: every config closes whole over many seeds, and each unit brings something", () => {
+  for (const id of CONFIGS) {
+    for (let seed = 1; seed <= 8; seed++) {
+      const a = ok(grow(BUILDINGS[id], ask(seed, [H, FP, H2, F, H, H], { config: id })));
+      assertEquals(a.unresolved, 0, `${id} ${seed}`);
+      // rooms and court; a fence (no kind of the rules) may find every wall taken by the court
+      for (const i of [0, 1, 2]) assert(a.steps.some((s) => s.unit === i), `${id} ${seed}: unit ${i} brought nothing`);
+    }
+  }
+});
+
+Deno.test("grow: the court is one piece, and an order shows outside what was shown", () => {
+  for (const id of CONFIGS) {
+    for (let seed = 1; seed <= 4; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12 })));
+      for (const [i, u] of [FP, FP, H, FP, FP, H, H2, H, FP, H].entries()) {
+        const shown = new Set([...a.grown, ...a.closed.filter((c) => a.names[c[2]] !== "Prop")].map((c) => `${c[0]},${c[1]}`));
+        a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, i), closed: a.closed } })));
+        assert([...a.grown, ...a.closed].some((c) => !shown.has(`${c[0]},${c[1]}`)), `${id} ${seed}: order ${i} is not seen`);
+      }
+      const court = new Set(a.grown.filter((c) => a.names[c[2]] === "YardIn").map((c) => `${c[0]},${c[1]}`));
+      const reached = new Set([...court].slice(0, 1));
+      for (const k of reached) {
+        const [x, y] = k.split(",").map(Number);
+        for (const n of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (court.has(n)) reached.add(n);
+      }
+      assertEquals(reached.size, court.size, `${id} ${seed}`);
+    }
+  }
+});
+
+/** The layers a building can be asked to grow: all but the court and what only closes it. */
+/** A quarter laid out about a court (grow/research/), told by its config as the engine does. */
+const siteOf = (id: string) => familyOf(BUILDINGS[id]);
+/** May the player order this layer? The quarters about a court also have layers for their looks, their grounds and what lies about. */
+const ordered = (id: string, l: string) => { const site = siteOf(id); return !site || l in site.family.kinds; };
+/** A quarter about a court has no free part (FP): it starts with its court alone, and an order of no kind of its own is "no_room". */
+const opening = (id: string, units: GrowAsk["units"]) => siteOf(id) ? [] : units;
+/** A quarter about a court holds more kinds: its reach is that of the rules (game-rules/), and so is that of a home. */
+const reachOf = (id: string) => id === "grow_home1" ? 15 : siteOf(id) ? 9 + 3 * Number(id.at(-1)) : 12;
+const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F", "path"].includes(l) && !l.endsWith("Sign") && ordered(id, l));
+const WORKING = Object.keys(BUILDINGS).filter((id) => id.startsWith("grow_"));
+
+Deno.test("grow: every picture a grown building is drawn with is in the asset sheets", () => {
+  const labels = new Map(assetLabelIndex(Object.values(readConf("asset-manager")) as TypeAssetGroupConfig[]).map((l) => [l.label, l]));
+  for (const id of WORKING) {
+    const parts = partsOf(id).filter((l) => l !== "FP");
+    for (const seed of seeds(1, 4)) {
+      const units = [FP, FP, ...parts.map((l) => unit(l, 2)), FP, ...parts.map((l) => unit(l, 2))];
+      const a = ok(grow(BUILDINGS[id], ask(seed, units, { config: id, reach: 12 })));
+      for (const t of layoutOf(BUILDINGS[id], a.names, a.grown, a.closed)) {
+        for (const { key } of t.items) {
+          const dir = /_(NE|NW|SW|SE)(?=#|$)/.exec(key)?.[1];
+          assert(labels.get(itemAsset(key))?.cells[dir ?? "NE"], `${id} ${seed}: no picture for ${key}`);
+        }
+      }
+    }
+  }
+});
+
+Deno.test("grow: an order that is taken builds a tile of its own kind, with a picture of its own", () => {
+  for (const id of WORKING) {
+    for (const seed of seeds(2, 20)) {
+      const start = () => ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP, FP]), { config: id, reach: reachOf(id) })));
+      let a = start(), n = 0;
+      for (const layer of partsOf(id)) {
+        const u = layer === "FP" ? FP : unit(layer, 2);
+        const lay = () => grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: reachOf(id), from: { ...saved(a, n + 2), closed: a.closed } }));
+        let next = lay();
+        // one of each of all ages is more than the game lets a quarter hold (30 at most): a full one goes on in another
+        if (!next.ok && n >= 30) a = start(), n = 0, next = lay();
+        assert(next.ok, `${id} ${seed}: no room for ${layer}`);
+        const drawn = new Set(layoutOf(BUILDINGS[id], next.names, next.grown, next.closed).filter((t) => t.items.length).map((t) => `${t.x},${t.y}`));
+        const own = next.steps.filter(({ cell }) => tileLayer(BUILDINGS[id].listFaceKey.find((t) => t.name === next.names[cell[2]])!) === layer);
+        assert(own.length, `${id} ${seed}: ${layer} built none of its own`);
+        if (layer !== "FP") assert(own.some(({ cell }) => drawn.has(`${cell[0]},${cell[1]}`)), `${id} ${seed}: ${layer} shows nothing`);
+        a = next, n++;
+      }
+    }
+  }
+});
+
+Deno.test("grow: one worker is one tile, against the building or its yard, and the close adds none", () => {
+  for (const id of WORKING.filter((id) => partsOf(id).includes("worker"))) {
+    const layer = new Map(BUILDINGS[id].listFaceKey.map((t) => [t.name, tileLayer(t)]));
+    for (let seed = 1; seed <= 20; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP]), { config: id, reach: 12 })));
+      for (let n = 1; n <= 5; n++) {
+        a = ok(grow(BUILDINGS[id], ask(seed, [unit("worker", 2)], { config: id, reach: 12, from: { ...saved(a, n), closed: a.closed } })));
+        const workers = [...a.grown, ...a.closed].filter((c) => layer.get(a.names[c[2]]) === "worker");
+        assertEquals(workers.length, n, `${id} ${seed}`);
+        const [x, y] = workers.at(-1)!;
+        // where lodges stand alone, a path between: near the building, not against it
+        const near = BUILDINGS[id].blockUnits ? 2 : 1;
+        assert(a.grown.some((c) => c !== workers.at(-1) && Math.abs(c[0] - x) <= near && Math.abs(c[1] - y) <= near && (near > 1 || Math.abs(c[0] - x) + Math.abs(c[1] - y) === 1)), `${id} ${seed}: a worker stands away`);
+      }
+    }
+  }
+});
+
+Deno.test("grow: the sheets of the growing kits are as high as their last labelled row", () => {
+  // a sheet shorter than its labels draws nothing for the last rows (a kit citing a model the builder does not load)
+  const root = new URL("../../../../../", import.meta.url);
+  const sheets = readConf("asset-manager") as Record<string, TypeAssetGroupConfig>;
+  const used = new Set(Object.values(readConf("building-config") as Record<string, { layers?: Record<string, { kit?: string }> }>)
+    .flatMap((c) => Object.values(c.layers ?? {}).map((l) => l.kit ?? "")));
+  const kits = Object.keys(readConf("asset-voxel-building-kit")).filter((k) => /^(craft|harvest)\d/.test(k) || used.has(k));
+  const short: string[] = [];
+  for (const kit of kits) {
+    const sheet = sheets[`3d-${kit}`];
+    if (!sheet) continue;
+    const need = (Math.max(...sheet.images!.map((i) => i.row!)) + 1) * sheet.imgHeight!;
+    for (const dir of ["asset-gen", "asset-opti"]) {
+      // the height in a PNG's header
+      const height = new DataView(Deno.readFileSync(new URL(`img/${dir}/${sheet.src}`, root)).buffer).getUint32(20);
+      if (height < need) short.push(`${dir}/${sheet.src}: ${height} px, labels need ${need}`);
+    }
+  }
+  assertEquals(short, []);
+});
+
+Deno.test("grow: where the graph has paths, parts of different kinds stand apart (unless blockGap is 0: one body) and a path joins them", () => {
+  for (const id of WORKING.filter((id) => BUILDINGS[id].listFaceKey.some((t) => tileLayer(t) === "path"))) {
+    const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+    // not a stage of the rocket: it stands on its pad only, never alone
+    const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker" && !siteOf(id)?.family.kinds[l]?.onto);
+    for (const seed of seeds(2, 10)) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, opening(id, [FP]), { config: id, reach: reachOf(id) })));
+      for (let n = 0; n < 6; n++) {
+        const u = n === 3 && !siteOf(id) ? FP : unit(parts[(seed + n) % parts.length], 1);
+        a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: reachOf(id), from: { ...saved(a, n + 1), closed: a.closed } })));
+      }
+      const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!.replace(/Sign$/, "")]));
+      const isPart = (l = "") => !["", "F", "FP", "X", "0", "worker", "path"].includes(l);
+      for (const [k, l] of of) {
+        if (!isPart(l) || BUILDINGS[id].blockGap === 0) continue;
+        const [x, y] = k.split(",").map(Number);
+        for (const n of [`${x + 1},${y}`, `${x},${y + 1}`, `${x - 1},${y}`, `${x},${y - 1}`]) {
+          const other = of.get(n);
+          assert(!isPart(other) || other === l, `${id} ${seed}: ${l} touches ${other} at ${k}`);
+        }
+      }
+      assert([...of.values()].includes("path"), `${id} ${seed}: no path`);
+    }
+  }
+});
+
+Deno.test("grow: court and paths are walkable, the parts are not", () => {
+  for (const id of WORKING) {
+    const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+    const a = ok(grow(BUILDINGS[id], ask(3, [FP, FP, ...partsOf(id).map((l) => unit(l, 1))], { config: id, reach: 12 })));
+    const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed), walk = walkableOf(layout);
+    // a way through a house (a passage) lies over the tiles its unit is kept with
+    const bodies = siteOf(id)?.family.bodies ?? {}, through = (n: string) => !!bodies[/^(\w+?)Line\d+$/.exec(n)?.[1].toLowerCase() ?? ""]?.passage;
+    const over = new Map(a.closed.filter((c) => through(a.names[c[2]])).map((c) => [`${c[0]},${c[1]}`, c[2]]));
+    for (const [x, y, kept] of a.grown) {
+      const name = over.get(`${x},${y}`) ?? kept, l = layer.get(a.names[name])!;
+      // the court is walked on, and so are a garden and a gallery (it covers the way round the court)
+      if (l === "FP" || isGardenTile(a.names[name]) || l === "path" || siteOf(id)?.family.kinds[l]?.how === "side") assert(walk.has(`${x},${y}`), `${id}: ${l} closed at ${x},${y}`);
+      else if (l !== "F") assert(!walk.has(`${x},${y}`), `${id}: ${l} at ${x},${y}`);
+    }
+  }
+});
+
+/** The houses that start with their court, a road before them on row y = -1, and what stands there. */
+const HOMES = ["grow_house2", "grow_house3"];
+const ROAD = Array.from({ length: 19 }, (_, i) => `${i - 9},-1`);
+const layerOf = (id: string, a: { names: string[] }) => {
+  const of = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+  return (c: GrowState["grown"][number]) => of.get(a.names[c[2]])!;
+};
+
+Deno.test("grow: a house starts with its court and gate on the road, its home behind with a door", () => {
+  for (const id of HOMES) {
+    for (let seed = 1; seed <= 8; seed++) {
+      const a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12, blocked: ROAD, roads: ROAD })));
+      const layer = layerOf(id, a);
+      assertEquals(a.gate, 0, `${id} ${seed}`);
+      assertEquals(a.grown.filter((c) => layer(c) === "FP").length, 6, `${id} ${seed}: the court`);
+      const home = a.grown.filter((c) => layer(c) === "H");
+      assertEquals(home.length, 1, `${id} ${seed}: the home`);
+      assert(a.closed.some((c) => c[0] === 0 && c[1] === 0 && a.names[c[2]] === "FenceGate"), `${id} ${seed}: no gate`);
+      // whole, well off the road, and the gate walked
+      assertEquals(a.unresolved, 0);
+      const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed);
+      assert(layout.filter((t) => t.solid === "house").length >= 4 && layout.filter((t) => t.solid === "house").every((t) => t.y >= 2), `${id} ${seed}: a house by the road`);
+      assert(walkableOf(layout).has("0,0"), `${id} ${seed}: the gate is shut`);
+    }
+    // no road: the gate is on a side the camera sees
+    for (let seed = 1; seed <= 4; seed++) assert([0, 3].includes(ok(grow(BUILDINGS[id], ask(seed, [], { config: id }))).gate!), `${id} ${seed}`);
+  }
+});
+
+Deno.test("grow: a house keeps its walls off the road, the court takes that side first", () => {
+  for (const id of HOMES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const more = { config: id, reach: 12, blocked: ROAD, roads: ROAD };
+      let a = ok(grow(BUILDINGS[id], ask(seed, [], more)));
+      for (const [i, u] of [H, FP, H2, H, FP, H].entries()) a = ok(grow(BUILDINGS[id], ask(seed, [u], { ...more, from: { ...saved(a, i), closed: a.closed } })));
+      const by = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed).filter((t) => t.solid === "house" && Math.abs(t.y + 1) <= 1);
+      assertEquals(by.map((t) => `${t.x},${t.y}`), [], `${id} ${seed}`);
+    }
+  }
+});
+
+Deno.test("grow: with no room for a court it starts as a house, and a house of before grows on", () => {
+  const old = { ...BUILDINGS.grow_house2, yardStart: false };
+  for (let seed = 1; seed <= 6; seed++) {
+    const before = ok(grow(old, ask(seed, [H, FP], { reach: 12 })));
+    assertEquals([before.gate, before.names[before.grown[0][2]]], [undefined, "HouseStart"]);
+    let a = before;
+    for (const [i, u] of [H, FP, H2].entries()) {
+      a = ok(grow(cfg, ask(seed, [u], { reach: 12, blocked: ROAD, roads: ROAD, from: { ...saved(a, i + 2), closed: a.closed } })));
+      assertEquals(a.grown.slice(0, before.grown.length), before.grown, `${seed}`);
+      assert(a.closed.every((c) => !a.names[c[2]].startsWith("Fence")), `${seed}: a gate on an old house`);
+    }
+  }
+  // only the cells of the old start free: it still starts, with a home
+  const first = ok(grow(old, ask(1, [])));
+  const room = new Set(first.grown.concat(first.closed.filter((c) => first.names[c[2]] !== "Prop")).map((c) => `${c[0]},${c[1]}`));
+  const blocked: string[] = [];
+  for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (!room.has(`${x},${y}`)) blocked.push(`${x},${y}`);
+  const tight = ok(grow(cfg, ask(1, [], { blocked })));
+  assert(tight.grown.some((c) => layerOf("grow_house2", tight)(c) === "H"));
+});
+
+Deno.test("grow: the gate turns to the road on any side of the 2x2 footprint, and the court reaches it", () => {
+  const footprint = ["0,0", "1,0", "0,1", "1,1"];
+  const line = (at: (i: number) => string) => Array.from({ length: 15 }, (_, i) => at(i - 7));
+  // N, E, S, W of the footprint, as the gate counts them
+  const sides = [line((i) => `${i},-1`), line((i) => `2,${i}`), line((i) => `${i},2`), line((i) => `-1,${i}`)];
+  const ways = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (const id of HOMES) {
+    sides.forEach((road, side) => {
+      for (let seed = 1; seed <= 4; seed++) {
+        const what = `${id} side ${side} seed ${seed}`;
+        const a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12, blocked: road, roads: road, footprint })));
+        assertEquals(a.gate, side, what);
+        const gate = a.closed.find((c) => a.names[c[2]] === "FenceGate")!;
+        assert(gate && road.includes(`${gate[0] + ways[side][0]},${gate[1] + ways[side][1]}`), `${what}: the gate is off the road`);
+        assert(a.grown.every(([x, y]) => !road.includes(`${x},${y}`)), what);
+      }
+    });
+    // the longer side of two
+    const two = ["2,0", "2,1", "0,2"];
+    assertEquals(ok(grow(BUILDINGS[id], ask(1, [], { config: id, reach: 12, blocked: two, roads: two, footprint }))).gate, 1, id);
+  }
+});

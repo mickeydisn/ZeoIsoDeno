@@ -31,6 +31,13 @@
     { "label": "vox_tree_small", "model": "small", "seed": 27 },
     { "label": "vox_tree_small_dark", "model": "small", "seed": 28, "overrides": { "crown": { "role": "leafDark" } } },
     { "label": "vox_tree_tall_dark", "model": "column", "seed": 29, "overrides": { "crown": { "role": "leafDark" } } },
-    { "label": "vox_tree_thin", "model": "thin", "seed": 30 }
+    { "label": "vox_tree_thin", "model": "thin", "seed": 30 },
+    { "label": "vox_tree_bushRound", "model": "buisson", "seed": 31 },
+    { "label": "vox_tree_bushRoundB", "model": "buisson", "seed": 32 },
+    { "label": "vox_tree_birch", "model": "bouleau", "seed": 33 },
+    { "label": "vox_tree_broad", "model": "feuillu_large", "seed": 34 },
+    { "label": "vox_tree_broadB", "model": "feuillu_large", "seed": 35 },
+    { "label": "vox_tree_fern", "model": "fougere", "seed": 36 },
+    { "label": "vox_tree_reed", "model": "plant_flat", "seed": 26, "overrides": { "leaves": { "angle": [5, 25], "count": 3, "length": [0.25, 0.33], "width": 0.06 } } }
   ]
 }

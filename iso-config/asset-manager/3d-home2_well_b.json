@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "group": "3d-home2_well_b",
+  "mgroup": "voxel-kit",
+  "src": "voxel-kit/3d-home2_well_b.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "images": [
+    {"row":0,"label":"3d-home2_well_b_wall_0_0"}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "age": 4,
+  "work": { "thing": "duneOasis", "size": [3, 3] },
+  "halls": {
+    "dunehall": { "row": "ncara", "head": "ntent", "bend": "nwatch", "fork": "nmarket" },
+    "dunestore": { "row": "nsand", "head": "nbig", "bend": "nwind", "fork": "ndomes" },
+    "dunestone": { "row": "nstone", "head": "ncrane", "bend": "nobelisk", "fork": "nlodge" }
+  },
+  "pieces": [
+    { "thing": "duneFire", "size": [2, 2], "walked": true },
+    { "thing": "duneLoads", "size": [2, 2] },
+    { "thing": "duneSacks", "size": [2, 2] },
+    { "thing": "duneBricks", "size": [2, 2] },
+    { "thing": "duneQuarry", "size": [2, 2] },
+    { "thing": "dunePit", "size": [2, 2], "walked": true },
+    { "thing": "duneWell", "size": [2, 2], "walked": true },
+    { "thing": "turret", "size": [1, 1] },
+    { "thing": "duneCaravan", "size": [3, 2] },
+    { "thing": "duneInn", "size": [3, 3] },
+    { "thing": "duneBazaar", "size": [3, 2] },
+    { "thing": "duneDyers", "size": [3, 2] },
+    { "thing": "duneCotes", "size": [2, 2] },
+    { "thing": "duneKiln", "size": [2, 2] },
+    { "thing": "duneQanat", "size": [1, 3] }
+  ],
+  "growth": {
+    "sizes": { "small": 1, "medium": 2, "large": 4 },
+    "steps": [
+      {"units": ["dunehall", "work", "duneFire", "dunestore", "duneCaravan"]},
+      {"flag": {"angle": 180, "distance": 11, "spread": [14, 2]}, "units": ["way", "dunehall.head", "dunestone", "duneLoads", "duneCotes", "duneWell", "turret"]},
+      {"flag": {"angle": 80, "distance": 13, "spread": [14, 2]}, "units": ["way", "court", "dunestore", "dunestore.head", "duneBazaar", "duneSacks", "duneQanat"]},
+      {"flag": {"angle": 0, "distance": 14, "spread": [14, 2]}, "units": ["way", "dunestone", "dunestone.head", "duneQuarry", "duneKiln", "duneBricks"]},
+      {"flag": {"angle": 130, "distance": 17, "spread": [14, 2]}, "units": ["way", "square", "dunehall", "dunehall.bend", "dunestore", "duneInn", "duneDyers", "dunePit"]}
+    ]
+  }
+}

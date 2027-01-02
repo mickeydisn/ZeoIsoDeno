@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Hazard: low rust mesh with yellow posts",
+  "palette": { "base": "#38342f", "band": "#e8b81e", "post": "#e8b81e", "rail": "#c4541f", "panel": "#6f6a62", "frame": "#c4541f" },
+  "params": {
+    "kind": "mesh",
+    "height": 0.34
+  }
+}

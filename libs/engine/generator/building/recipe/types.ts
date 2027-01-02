@@ -1,7 +1,7 @@
 /**
  * Building recipes: a short description of a layout (its modules and rules), compiled into a
  * full BuildingConfig (labels, links, tiles) by compile.ts. See
- * apps/generator-building/.agent/PLAN.md.
+ * apps/generator-building-graph/.agent/PLAN.md.
  *
  * Vocabulary:
  * - layer kind: how a layer's tiles are shaped and what they touch (LayerKind);

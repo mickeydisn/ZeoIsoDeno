@@ -1,5 +1,5 @@
 // State the ToolService keeps for every tool: the last clicked tiles and
-// the brush size. A feature keeps its own state in
+// the brush size and strength. A feature keeps its own state in
 // `features/<id>/<id>.state.ts` (reached with `ctx.tools.state(id)`).
 
 export class ToolStateSelectTile {
@@ -25,5 +25,16 @@ export class ToolStateBrush {
 
   getBrushSize(): number {
     return this.brushSize;
+  }
+
+  private brushStrength: number = 0.5;
+
+  /** How strong the colour brushes are, 0 to 1. */
+  setBrushStrength(strength: number): void {
+    this.brushStrength = Number.isFinite(strength) ? Math.min(1, Math.max(0, strength)) : 0.5;
+  }
+
+  getBrushStrength(): number {
+    return this.brushStrength;
   }
 }

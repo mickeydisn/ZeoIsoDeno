@@ -1,0 +1,15 @@
+/* The charts of libs/web/chart. */
+.ch { position: relative; width: 100%; min-width: 0; touch-action: pan-y; }
+.ch svg { display: block; overflow: hidden; }
+.ch-axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-mark { stroke: var(--muted); stroke-dasharray: 3 3; }
+.ch-pick { stroke: var(--accent); stroke-width: 2; }
+.ch-cross { stroke: var(--text); stroke-width: 1; opacity: .5; }
+.ch-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ch-dot { stroke: var(--surface); stroke-width: 1; }
+.ch-tip { position: absolute; top: 0; z-index: 5; max-width: 280px; padding: 6px 9px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 12px; white-space: nowrap; overflow: hidden; pointer-events: none; }
+.ch-tip[hidden] { display: none; }
+.ch-key { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0; color: var(--muted); font-size: 12px; }
+.ch-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }

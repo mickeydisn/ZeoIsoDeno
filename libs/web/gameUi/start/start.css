@@ -1,0 +1,13 @@
+/* New game, games of this browser and error screens. */
+.sheet .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(140 * var(--u)), 1fr)); gap: 4px; }
+.sheet .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sheet .hero > div { flex: 1; min-width: calc(220 * var(--u)); }
+.sheet .portrait { width: calc(150 * var(--u)); height: calc(180 * var(--u)); object-fit: contain; background: var(--well); }
+.sheet .map { image-rendering: pixelated; background: var(--well); }
+.sheet .hero > .map { width: calc(200 * var(--u)); height: auto; }
+.sheet .map.small { width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
+.sheet .code { max-width: 9em; text-transform: uppercase; }
+.ui .sheet button.color { width: var(--btn); height: var(--btn); }
+.ui .sheet button.color.on { box-shadow: var(--picked), 0 0 0 2px var(--ink); }
+.problem { position: fixed; z-index: 100; }
+.problem pre { margin: 0; white-space: pre-wrap; color: var(--bad); }

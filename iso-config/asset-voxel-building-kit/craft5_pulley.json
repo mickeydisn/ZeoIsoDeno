@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 5: pulley5",
+  "palette": {},
+  "params": {
+    "kind": "pulley5",
+    "from": 0,
+    "count": 12
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 4: thing4",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft4_thing_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft4_thing_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-craft4_thing_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-craft4_thing_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "craft4_thing" }
+}

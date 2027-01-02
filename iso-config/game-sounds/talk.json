@@ -1,0 +1,94 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "talk",
+  "nom": "Deux mots au loin",
+  "cat": "Jeu 3",
+  "duree": 1.5,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 165,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 1,
+     "souffle": 0.35,
+     "rauque": 0.08,
+     "glisse": 3
+    },
+    "duree": 0.22,
+    "att": 0.04,
+    "fin": 0.08
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 182,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 1,
+     "souffle": 0.35,
+     "rauque": 0.08,
+     "glisse": -3
+    },
+    "debut": 0.24,
+    "duree": 0.2,
+    "att": 0.04,
+    "fin": 0.08,
+    "gain": -2
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 150,
+     "voyelle": "e",
+     "vers": "o",
+     "taille": 1,
+     "souffle": 0.35,
+     "rauque": 0.08,
+     "glisse": -4
+    },
+    "debut": 0.5,
+    "duree": 0.34,
+    "att": 0.05,
+    "fin": 0.16,
+    "gain": -1
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 170,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1900,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 1.3,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -5
+}

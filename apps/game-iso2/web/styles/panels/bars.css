@@ -1,0 +1,43 @@
+/* The bars of the bottom, the bag, the bonus: only what the kit does not do. */
+.strip-line { display: flex; gap: 8px; max-height: min(calc(300 * var(--u)), 55vh); padding: 8px 10px 10px; }
+.strip-line > .ui-stack { flex: 1; }
+.ui .strip .find { width: calc(130 * var(--u)); }
+
+.strip-group { flex: none; min-width: 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.strip-group:first-child { padding-left: 0; border: 0; }
+.ui .strip-group > h3 { margin: 0 0 4px; }
+.strip-group.wide { flex: 0 1 auto; overflow-x: auto; }
+.strip-tiles { display: flex; align-items: stretch; gap: 4px; }
+.strip-tiles > .ui-tile { flex: none; width: calc(74 * var(--u)); }
+.strip-ops { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 4px; justify-content: start; }
+.strip-ops.one { grid-template-rows: auto; }
+.ui .strip-ops > .ui-btn { justify-content: flex-start; }
+.strip-note { display: block; max-width: calc(170 * var(--u)); margin-top: 3px; }
+
+/* "Bâtir": one column a family */
+.fam { display: flex; flex: 1 0 calc(136 * var(--u)); flex-direction: column; gap: 3px; max-width: calc(190 * var(--u)); }
+.fam > .ui-tile { flex: 1 0 auto; }
+.fam > p { text-align: center; }
+.ages { display: flex; align-items: center; gap: 2px; }
+.ui .ages > .ui-btn { flex: 1 1 calc(15 * var(--u)); min-width: 0; gap: 1px; padding: 0; }
+.ui .ages > .shut { opacity: .45; }
+.pieces .ui-ico { --s: calc(11 * var(--u)); }
+/* seven ages on one row: a locked one is dimmed, the hover says why */
+.ages .ui-ico { display: none; }
+
+.bag { display: grid; grid-template-columns: calc(270 * var(--u)) minmax(0, 1fr); gap: 12px; align-items: start; }
+.bag-list { max-height: 55vh; }
+.bag-list .ui-table, .bag-list > .ui-stack > .ui-fold { flex: none; }
+/* "×5" waits for the pointer or the keyboard on its line; a finger has no hover */
+.bag .ui-table [data-many] { opacity: 0; }
+.bag .ui-table > :is(:hover, :focus-within) [data-many] { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .bag .ui-table [data-many] { opacity: 1; } }
+.ui .choice-art { --s: calc(48 * var(--u)); }
+.ui .ui-say .choice-art { --s: calc(30 * var(--u)); }
+.ui .bonus small { color: var(--ok); }
+@media (max-width: 760px) { .bag { grid-template-columns: minmax(0, 1fr); } }
+
+/* the outing is a line of "À faire" like the others, not a box in a box */
+.ui .todo-outing > .outing { width: 100%; margin: 0; padding: 4px 9px; background: none; box-shadow: none; }
+.ui .todo-outing > .outing:hover { background: var(--up); }
+.ui .todo-outing > .outing > span { flex: 1; }

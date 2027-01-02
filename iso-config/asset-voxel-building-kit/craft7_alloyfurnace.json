@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Les usines du ciel: alloyfurnace",
+  "palette": {},
+  "params": {
+    "of": "craft7",
+    "kind": "alloyfurnace",
+    "from": 0,
+    "count": 9
+  }
+}

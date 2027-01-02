@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by default",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_000", "keyR": 2, "h": 0 }] }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_001", "keyR": 1, "h": 0 }] }] }
+  }
+}

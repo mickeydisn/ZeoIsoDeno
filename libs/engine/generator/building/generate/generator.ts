@@ -1,7 +1,5 @@
 /**
- * Layout generator, the old building factory, now BuildingActions.
- * See ../../Generator.md.
- *
+ * Layout generator of a building.
  *   INIT   place the start tile
  *   PHASES run cfg.phases in order (grow / close)
  *   CLEAN  placed faces holding a null edge become X X X X

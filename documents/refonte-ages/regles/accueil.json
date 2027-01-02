@@ -1,0 +1,315 @@
+{
+ "description": "Où va chaque bâtiment qui se posait seul. Écrit par agent-tools/refonte-ages/modifier.ts.",
+ "dehors": [
+  "slab",
+  "woodpile"
+ ],
+ "blocs": {
+  "campfire": {
+   "age": 1,
+   "quartier": "grow_home1",
+   "bloc": "hearth"
+  },
+  "hearth": {
+   "age": 1,
+   "quartier": "grow_craft1",
+   "bloc": "hearth"
+  },
+  "totem": {
+   "age": 1,
+   "quartier": "grow_research1",
+   "bloc": "totem"
+  },
+  "quarry": {
+   "age": 2,
+   "quartier": "grow_mine2",
+   "bloc": "quarry"
+  },
+  "ironmine": {
+   "age": 2,
+   "quartier": "grow_mine2",
+   "bloc": "ironmine"
+  },
+  "coalmine": {
+   "age": 2,
+   "quartier": "grow_mine2",
+   "bloc": "coalmine"
+  },
+  "claypit": {
+   "age": 2,
+   "quartier": "grow_mine2",
+   "bloc": "claypit"
+  },
+  "fisher": {
+   "age": 2,
+   "quartier": "grow_harvest1",
+   "bloc": "fisher"
+  },
+  "fishing_quay": {
+   "age": 2,
+   "quartier": "grow_harvest1",
+   "bloc": "fishing_quay"
+  },
+  "resintap": {
+   "age": 2,
+   "quartier": "grow_harvest1",
+   "bloc": "resintap"
+  },
+  "pine_nursery": {
+   "age": 2,
+   "quartier": "grow_harvest1",
+   "bloc": "pine_nursery"
+  },
+  "fish_smoker": {
+   "age": 2,
+   "quartier": "grow_farm2",
+   "bloc": "fish_smoker"
+  },
+  "pen_fence": {
+   "age": 2,
+   "quartier": "grow_farm2",
+   "bloc": "pen_fence"
+  },
+  "hall": {
+   "age": 2,
+   "quartier": "grow_research2",
+   "bloc": "hall"
+  },
+  "coppermine": {
+   "age": 3,
+   "quartier": "grow_mine2",
+   "bloc": "coppermine"
+  },
+  "grainpicker": {
+   "age": 3,
+   "quartier": "grow_harvest1",
+   "bloc": "grainpicker"
+  },
+  "shipyard": {
+   "age": 3,
+   "quartier": "grow_harvest1",
+   "bloc": "shipyard"
+  },
+  "waterwheel": {
+   "age": 3,
+   "quartier": "grow_craft3",
+   "bloc": "waterwheel"
+  },
+  "belfry": {
+   "age": 3,
+   "quartier": "grow_research3",
+   "bloc": "belfry"
+  },
+  "observatory": {
+   "age": 4,
+   "quartier": "grow_research4",
+   "bloc": "observatory"
+  },
+  "lighthouse": {
+   "age": 5,
+   "quartier": "grow_research5",
+   "bloc": "lighthouse"
+  },
+  "greatforge": {
+   "age": 5,
+   "quartier": "grow_craft5",
+   "bloc": "greatforge"
+  },
+  "dairy": {
+   "age": 5,
+   "quartier": "grow_farm2",
+   "bloc": "dairy"
+  },
+  "orchard": {
+   "age": 5,
+   "quartier": "grow_farm2",
+   "bloc": "orchard"
+  },
+  "port": {
+   "age": 5,
+   "quartier": "grow_store5",
+   "bloc": "port"
+  },
+  "caravanserai": {
+   "age": 5,
+   "quartier": "grow_store5",
+   "bloc": "caravanserai"
+  },
+  "watchtower": {
+   "age": 5,
+   "quartier": "grow_research5",
+   "bloc": "watchtower"
+  },
+  "kiosk": {
+   "age": 5,
+   "quartier": "grow_home5",
+   "bloc": "kiosk"
+  },
+  "postercolumn": {
+   "age": 5,
+   "quartier": "grow_home5",
+   "bloc": "postercolumn"
+  },
+  "cafetables": {
+   "age": 5,
+   "quartier": "grow_home5",
+   "bloc": "cafetables"
+  },
+  "steamengine": {
+   "age": 5,
+   "quartier": "grow_craft5",
+   "bloc": "engine5"
+  },
+  "beltarm": {
+   "age": 5,
+   "quartier": "grow_craft5",
+   "bloc": "arm5"
+  },
+  "antenna": {
+   "age": 6,
+   "quartier": "grow_research5",
+   "bloc": "antenna"
+  },
+  "viaduct": {
+   "age": 6,
+   "quartier": "grow_store5",
+   "bloc": "viaduct"
+  },
+  "station": {
+   "age": 6,
+   "quartier": "grow_store5",
+   "bloc": "station"
+  },
+  "powerplant": {
+   "age": 6,
+   "quartier": "grow_craft6",
+   "bloc": "powerplant"
+  },
+  "pole": {
+   "age": 6,
+   "quartier": "grow_craft6",
+   "bloc": "power6"
+  },
+  "chiplab": {
+   "age": 7,
+   "quartier": "grow_research7",
+   "bloc": "chiplab"
+  },
+  "launchpad": {
+   "age": 7,
+   "quartier": "grow_research7",
+   "bloc": "launchpad"
+  },
+  "refinery": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "refinery"
+  },
+  "plasticworks": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "plasticworks"
+  },
+  "circuitfab": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "circuitfab"
+  },
+  "alloyfurnace": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "alloyfurnace"
+  },
+  "hullworks": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "hullworks"
+  },
+  "engineworks": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "engineworks"
+  },
+  "fuelplant": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "fuelplant"
+  },
+  "rationplant": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "rationplant"
+  },
+  "solarfarm": {
+   "age": 7,
+   "quartier": "grow_craft7",
+   "bloc": "solarfarm"
+  },
+  "robothub": {
+   "age": 7,
+   "quartier": "grow_store7",
+   "bloc": "robothub"
+  },
+  "airport": {
+   "age": 7,
+   "quartier": "grow_store7",
+   "bloc": "airport"
+  },
+  "tower": {
+   "age": 7,
+   "quartier": "grow_home7",
+   "bloc": "tower"
+  },
+  "oilwell": {
+   "age": 7,
+   "quartier": "grow_mine2",
+   "bloc": "oilwell"
+  }
+ },
+ "fusee": [
+  "rocket_engines",
+  "rocket_hull",
+  "rocket_cabin",
+  "rocket_tanks"
+ ],
+ "outillage": {
+  "grow_harvest1/sharp3": null,
+  "grow_mine2/winch3": null,
+  "grow_farm2/well3": "village_well",
+  "grow_harvest1/cart4": "carriage",
+  "grow_harvest1/seed4": null,
+  "grow_mine2/smith4": null,
+  "grow_farm2/barn4": "warehouse",
+  "grow_harvest1/saw5": null,
+  "grow_mine2/pump5": "steamengine",
+  "grow_farm2/thresher5": null,
+  "grow_mine2/track5": null,
+  "grow_harvest1/power6": null,
+  "grow_mine2/crusher6": null,
+  "grow_mine2/belt6": "beltarm",
+  "grow_farm2/glass6": null,
+  "grow_farm2/milk6": null,
+  "grow_harvest1/drone7": null,
+  "grow_mine2/drill7": null,
+  "grow_farm2/robot7": null
+ },
+ "retires": [
+  "statue_bois",
+  "mur",
+  "fontaine",
+  "arche",
+  "banc",
+  "jardin",
+  "puits_fleuri",
+  "granary",
+  "relay",
+  "jetty",
+  "street_lamp",
+  "village_well",
+  "warehouse",
+  "market_stall",
+  "townfountain",
+  "carriage",
+  "streetlamp"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by cargo_depot",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [120, 120, 114], "rgbT": [104, 104, 98] },
+    "corner": { "variants": [], "rgb": [128, 128, 120], "rgbT": [96, 96, 92] },
+    "inner-corner": { "variants": [], "rgb": [112, 112, 108], "rgbT": [110, 110, 104] }
+  }
+}

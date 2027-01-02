@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Le quartier de la fusée: memory",
+  "palette": {},
+  "params": {
+    "of": "research7",
+    "kind": "memory7",
+    "from": 24,
+    "count": 6
+  }
+}

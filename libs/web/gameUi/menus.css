@@ -1,0 +1,38 @@
+/*
+ * The screens around the game (menus.ts): loading, title, story, pause, settings, saves, new game, errors.
+ * The windows are made of the kit; here only where they stand.
+ */
+.menus { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(20 * var(--u)); padding: var(--m); pointer-events: auto; }
+.layer.veil { background: var(--veil); }
+.layer.full { background: var(--deep); }
+.layer.over { z-index: 3; }
+.layer.shade { background: linear-gradient(var(--veil), transparent 40%, var(--veil)); }
+.sheet { display: flex; flex-direction: column; width: var(--win-s); max-width: 100%; max-height: 100%; min-height: 0; }
+.sheet.wide { width: var(--win-l); }
+.sheet.tall { height: min(calc(560 * var(--u)), 100%); }
+.sheet > .body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 6px; padding: 10px; }
+.sheet > .body > * { flex: none; }
+.sheet > .ui-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.sheet .ui-say { flex-wrap: wrap; }
+.sheet .ui-say > .text { min-width: 45%; }
+.sheet .ui-say.off { opacity: .55; }
+.sheet input[type=range] { width: calc(180 * var(--u)); }
+.sheet output { min-width: calc(80 * var(--u)); color: var(--ink); text-align: right; }
+.sheet a { color: var(--ink); }
+.ui .list .ui-btn { flex: none; width: 100%; min-height: var(--row); }
+.brand { text-align: center; }
+.brand p { color: var(--dim); }
+.menus p:empty { display: none; }
+.story { cursor: pointer; text-align: center; outline: none; }
+.story > div { max-width: var(--win-l); font-size: calc(20 * var(--u)); }
+.load { width: var(--win-s); max-width: 100%; padding: var(--m); text-align: center; }
+.load .ui-bar { margin: var(--gap) 0; }
+.keys { columns: 2 calc(250 * var(--u)); column-gap: var(--gap); }
+.keys > p { column-span: all; }
+.keys > h3 { break-after: avoid; }
+.keys > .line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--row); margin-bottom: 1px; padding: 0 8px; background: var(--well); break-inside: avoid; }
+.keys .line.warn button { box-shadow: inset 0 0 0 2px var(--warn); }
+.toast { position: absolute; left: 50%; top: calc(64 * var(--u)); translate: -50%; padding: 6px 12px; }
+.ui.perf { position: fixed; left: var(--m); top: calc(64 * var(--u)); z-index: 9999; max-width: calc(620 * var(--u)); padding: 8px 10px; }
+.perf pre { margin: 0; white-space: pre-wrap; }

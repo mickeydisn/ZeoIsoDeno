@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_cueilleur_ble",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_cueilleur_ble.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_cueilleur_ble","footprint":[2,2],"anchor":[192,152]},
+    {"row":1,"label":"fill_cueilleur_ble_1","footprint":[2,2],"anchor":[192,152]},
+    {"row":2,"label":"fill_cueilleur_ble_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":3,"label":"fill_cueilleur_ble_3","footprint":[2,2],"anchor":[192,152]},
+    {"row":4,"label":"fill_cueilleur_ble_4","footprint":[2,2],"anchor":[192,152]},
+    {"row":5,"label":"lvl_cueilleur_ble_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":6,"label":"lvl_cueilleur_ble_3","footprint":[2,2],"anchor":[192,152]}
+  ]
+}

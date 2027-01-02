@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "group": "life_bridge_lattice",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_bridge_lattice.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 320,
+  "anchor": [
+    96,
+    312
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "bridge_lattice_mid"
+    },
+    {
+      "row": 1,
+      "label": "bridge_lattice_end"
+    },
+    {
+      "row": 2,
+      "label": "bridge_lattice_deck"
+    },
+    {
+      "row": 3,
+      "label": "bridge_lattice_side"
+    },
+    {
+      "row": 4,
+      "label": "bridge_lattice_rail"
+    },
+    {
+      "row": 5,
+      "label": "bridge_lattice_mid_up1"
+    },
+    {
+      "row": 6,
+      "label": "bridge_lattice_end_up1"
+    },
+    {
+      "row": 7,
+      "label": "bridge_lattice_deck_up1"
+    },
+    {
+      "row": 8,
+      "label": "bridge_lattice_side_up1"
+    },
+    {
+      "row": 9,
+      "label": "bridge_lattice_rail_up1"
+    },
+    {
+      "row": 10,
+      "label": "bridge_lattice_mid_up2"
+    },
+    {
+      "row": 11,
+      "label": "bridge_lattice_end_up2"
+    },
+    {
+      "row": 12,
+      "label": "bridge_lattice_deck_up2"
+    },
+    {
+      "row": 13,
+      "label": "bridge_lattice_side_up2"
+    },
+    {
+      "row": 14,
+      "label": "bridge_lattice_rail_up2"
+    },
+    {
+      "row": 15,
+      "label": "bridge_lattice_mid_up3"
+    },
+    {
+      "row": 16,
+      "label": "bridge_lattice_end_up3"
+    },
+    {
+      "row": 17,
+      "label": "bridge_lattice_deck_up3"
+    },
+    {
+      "row": 18,
+      "label": "bridge_lattice_side_up3"
+    },
+    {
+      "row": 19,
+      "label": "bridge_lattice_rail_up3"
+    },
+    {
+      "row": 20,
+      "label": "bridge_lattice_mid_up4"
+    },
+    {
+      "row": 21,
+      "label": "bridge_lattice_end_up4"
+    },
+    {
+      "row": 22,
+      "label": "bridge_lattice_deck_up4"
+    },
+    {
+      "row": 23,
+      "label": "bridge_lattice_side_up4"
+    },
+    {
+      "row": 24,
+      "label": "bridge_lattice_rail_up4"
+    },
+    {
+      "row": 25,
+      "label": "bridge_lattice_mid_up5"
+    },
+    {
+      "row": 26,
+      "label": "bridge_lattice_end_up5"
+    },
+    {
+      "row": 27,
+      "label": "bridge_lattice_deck_up5"
+    },
+    {
+      "row": 28,
+      "label": "bridge_lattice_side_up5"
+    },
+    {
+      "row": 29,
+      "label": "bridge_lattice_rail_up5"
+    },
+    {
+      "row": 30,
+      "label": "bridge_lattice_foot_up1"
+    },
+    {
+      "row": 31,
+      "label": "bridge_lattice_foot_up2"
+    },
+    {
+      "row": 32,
+      "label": "bridge_lattice_foot_up3"
+    },
+    {
+      "row": 33,
+      "label": "bridge_lattice_foot_up4"
+    },
+    {
+      "row": 34,
+      "label": "bridge_lattice_foot_up5"
+    }
+  ]
+}

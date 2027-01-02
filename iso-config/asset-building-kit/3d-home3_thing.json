@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 3: thing3",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home3_thing_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home3_thing_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home3_thing_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-home3_thing_wall_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    }
+  },
+  "from": { "kit": "home3_thing" }
+}

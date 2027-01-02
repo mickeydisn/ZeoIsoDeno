@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Frontier: cactus, rocks, barrels",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_frontier_wall_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_frontier_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_frontier_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_frontier_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_frontier_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_frontier_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_frontier_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-yard_frontier_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_frontier_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_frontier_inside_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_frontier_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_frontier_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-yard_frontier_single_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_frontier" }
+}

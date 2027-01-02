@@ -1,12 +1,9 @@
 /**
- * Every event the worker sends to the web app.
- *
- * The worker sends them with `ctx.emit(name, payload)` (or
- * `GameMessageHandler.emit`), checked against `ToScreen`. The web app
- * implements `ScreenHandlers<…>` (apps/game-iso/web/js/screen/): an event
- * with no handler is a type error there.
+ * Every event the worker sends to the web app (`ctx.emit`), checked against `ToScreen`. The web app implements
+ * `ScreenHandlers` (apps/game-iso2/web/js/page/screen/): a missing handler is a type error there.
  */
-import type { ItemsBox, Potion, TileInfo } from "./types.ts";
+import type { Inventory, ItemsBox, Potion, TileInfo } from "./types.ts";
+import type { Inspected } from "./types.ts";
 import type { PackedRegion } from "@iso-engine/world/view.ts";
 
 export interface AssetGroup {
@@ -32,7 +29,7 @@ export interface InfoCardPosition {
 /** A building seen in a region: where it is and what it is made of. */
 export interface ViewBuilding {
   id: number;
-  /** The building config name (iso-config/generator-building). */
+  /** The building config name (iso-config/building-config). */
   config: string;
   /** Where the generator started it. */
   x: number;
@@ -78,7 +75,7 @@ export interface ToScreen {
   itemsBoxOverlayOpen: { box: ItemsBox };
   itemsBoxCleared: Record<never, never>;
   /** The headless view is started: the world, and how its saves behave. */
-  worldReady: { world: string; autoSync: boolean; pending: number };
+  worldReady: { world: string };
   /** The tiles of the watched region, packed, with its buildings and cities. */
   regionTiles: {
     region: PackedRegion;
@@ -99,16 +96,34 @@ export interface ToScreen {
   };
   /** The citizens, at most 5 times a second, while a view is active. */
   entities: { entities: ViewEntity[] };
-  /** Chunks waiting for the server; pushed / failed after a sync. */
+  /** Never sent; kept because the frozen page of version 1 has a handler for it. */
   syncStatus: { pending: number; pushed?: number; failed?: number };
 }
 
+/**
+ * The events the page of version 1 does not know: sent only when a page asked for them
+ * (protocol/gameOptions.ts), with `emitNews`.
+ */
+export interface ToScreenNews {
+  /** The tile the player stands on, when it changed. */
+  playerAt: { x: number; y: number };
+  /** The player's bag, after anything changed it. */
+  bagChanged: { bag: Inventory };
+  /** A new day started (also the answer to `setClock`). */
+  newDay: { day: number; hour: number; time: number; text: string };
+  /** Tap with no tool: what is on the tile. */
+  inspected: { found: Inspected };
+  /** Something failed in the worker: the page shows it. */
+  gameError: { message: string };
+}
+
+export type ToScreenAll = ToScreen & ToScreenNews;
 export type ToScreenName = keyof ToScreen;
 
 /** The message as it travels: `{ action, pingId?, ...payload }`. */
-export type ToScreenMsgOf<K extends ToScreenName> =
+export type ToScreenMsgOf<K extends keyof ToScreenAll> =
   & { action: K; pingId?: string }
-  & ToScreen[K];
+  & ToScreenAll[K];
 
 /** Union of every worker → screen message. */
 export type ToScreenMsg = { [K in ToScreenName]: ToScreenMsgOf<K> }[ToScreenName];
@@ -117,6 +132,10 @@ export type ToScreenMsg = { [K in ToScreenName]: ToScreenMsgOf<K> }[ToScreenName
 export type TEmit = <K extends ToScreenName>(name: K, payload: ToScreen[K]) => void;
 
 /** What the web app must implement: one handler per event. */
-export type ScreenHandlers<TCtx> = {
-  [K in ToScreenName]: (data: ToScreenMsgOf<K>, ctx: TCtx) => unknown;
+export type ScreenHandlers<TCtx, E extends keyof ToScreenAll = ToScreenName> = {
+  [K in E]: (data: ToScreenMsgOf<K>, ctx: TCtx) => unknown;
 };
+
+/** `emit` for an event of `ToScreenNews`: the caller has checked that the page asked for it. */
+export const emitNews = <K extends keyof ToScreenNews>(emit: TEmit, name: K, payload: ToScreenNews[K]): void =>
+  (emit as unknown as (name: K, payload: ToScreenNews[K]) => void)(name, payload);

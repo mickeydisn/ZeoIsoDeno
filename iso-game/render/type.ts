@@ -10,11 +10,9 @@ import type { ToolService } from "@iso-game/tools/toolService.ts";
 // Canvas Context ( Shared beetween worker and screen render)
 type CanvasRenderingContext2D = OffscreenCanvasRenderingContext2D;
 
-// --- Constants for Readability and Maintenance ---
 // The factor used to scale the tile level (z-axis) difference for isometric rendering.
 export const LVL_Z_SCALE_FACTOR = 1 / 3;
 
-// --
 export type DrawContext = {
   handler: MessageHandler<any, any, any>;
 
@@ -45,10 +43,6 @@ export type DrawContext = {
   tools: ToolService;
 };
 
-// ---
-
-// --- Configuration Interfaces ---
-
 /**
  * Canonical isometric configuration type used throughout the codebase.
  * All isometric rendering parameters are defined here in one place.
@@ -75,6 +69,3 @@ export const DEFAULT_ISO_CONFIG: IsoConfig = {
   showIsBlock: true,
   showIsBuilding: true,
 };
-
-/** @deprecated Use `DEFAULT_ISO_CONFIG` instead */
-export const IsoConfigDefault = DEFAULT_ISO_CONFIG;

@@ -1,0 +1,45 @@
+{
+ "level": "music",
+ "note": 76,
+ "recipe": {
+  "format": 1,
+  "id": "ins-cloche",
+  "nom": "Cloche lointaine",
+  "cat": "Instruments",
+  "note": "Une cloche de verre ou de bronze, très loin.",
+  "duree": 7.5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 659.26,
+     "verre": 0.45,
+     "tenue": 5,
+     "mou": 0.5,
+     "bat": 0.6
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "1.5",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 8,
+     "sombre": 0.6,
+     "dose": 0.55
+    }
+   }
+  ]
+ }
+}

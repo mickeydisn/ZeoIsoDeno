@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "store3",
+  "style": "lowpoly",
+  "description": "Masonry warehouse, one storey: the low vaulted store with cart doors",
+  "palette": {},
+  "params": {
+    "kind": "low"
+  }
+}

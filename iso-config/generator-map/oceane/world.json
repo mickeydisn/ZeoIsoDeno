@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Oceane : des iles dans une grande mer, sable clair.",
+  "seed": "oceane12",
+  "frequencyScale": 2,
+  "noiseBase": 0.015625,
+  "zoom": 1,
+  "grain": 0,
+  "waterLvl": 116,
+  "mountLvl": 190,
+  "chunkSize": 32,
+  "chunkBorder": 2,
+  "smoothPasses": 2
+}

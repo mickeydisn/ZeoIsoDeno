@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "monorail",
+  "style": "lowpoly",
+  "description": "Monorail : la gare de 3 par 2 et la gare terminus",
+  "palette": {},
+  "params": {
+    "kind": "gares"
+  }
+}

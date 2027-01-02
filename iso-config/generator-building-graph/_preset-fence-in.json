@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "_preset-fence-in",
+  "description": "Fence layer F: a ring (l/r) with gates (outD); in is its inside edge, to link to an inner layer. Attached to X by out and outD.",
+  "layerColor": { "X": "#5c6b7a", "F": "#9fbf63", "O": "#f2f2f2" },
+  "edgeColor": {
+    "out": "#d9534f",
+    "outD": "#a64ca6",
+    "in": "#3fa34d",
+    "l": "#ffffff",
+    "r": "#a7d0fb",
+    "OUT": "#ce3b3b",
+    "IN": "#3bce4c",
+    "L": "#d6d6d7",
+    "R": "#7691d0",
+    "ANY": "#3bceba"
+  },
+  "edgeFactor": { "X": 0, "F_OUT": 1, "F_IN": 1, "F_L": 1, "F_R": 1, "O_ANY": 1 },
+  "phases": [
+    { "kind": "grow", "count": 30, "target": "F", "bias": "radial", "targetFirst": true },
+    { "kind": "close", "maxSteps": 300, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+  ],
+  "startTileOptions": [],
+  "listFaceKey": [
+    {
+      "name": "X1",
+      "layer": "X",
+      "face": ["X", null, null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2",
+      "layer": "X",
+      "face": ["X", "X", null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2opp",
+      "layer": "X",
+      "face": ["X", null, "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X3",
+      "layer": "X",
+      "face": ["X", "X", "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X4",
+      "layer": "X",
+      "face": ["X", "X", "X", "X"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "FenceCorner",
+      "layer": "F",
+      "face": ["F_OUT", "F_OUT", "F_R", "F_L"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "FenceCornerInner",
+      "layer": "F",
+      "face": ["F_L", "F_R", "F_IN", "F_IN"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "FenceWall",
+      "layer": "F",
+      "face": ["F_OUT", "F_R", "F_IN", "F_L"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "T1",
+      "layer": "O",
+      "face": ["O_ANY", "O_ANY", "O_ANY", "O_ANY"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    }
+  ],
+  "faceLinks": [["X", "X"], ["F_L", "F_R"], ["X", "F_OUT"], ["O_ANY", "O_ANY"], ["F_IN", "O_ANY"]]
+}

@@ -1,0 +1,344 @@
+{
+ "3": {
+  "a0-debut": {
+   "print": "44beb7f9df809d1b",
+   "orders": 293,
+   "numbers": {
+    "quetes": 9,
+    "recherches": 13,
+    "habitants": 0,
+    "batiments": 3,
+    "etapes": 0,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a1-montagne": {
+   "print": "3af8047feb15726c",
+   "orders": 317,
+   "numbers": {
+    "quetes": 31,
+    "recherches": 20,
+    "habitants": 23,
+    "batiments": 18,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 11
+   }
+  },
+  "a2-vallee": {
+   "print": "af6673c6e7f12202",
+   "orders": 370,
+   "numbers": {
+    "quetes": 42,
+    "recherches": 34,
+    "habitants": 49,
+    "batiments": 53,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a2-terre-pauvre": {
+   "print": "12fba64c2585ef8e",
+   "orders": 379,
+   "numbers": {
+    "quetes": 30,
+    "recherches": 31,
+    "habitants": 29,
+    "batiments": 36,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 10
+   }
+  },
+  "a2-grande": {
+   "print": "662aa24ed0092324",
+   "orders": 506,
+   "numbers": {
+    "quetes": 60,
+    "recherches": 50,
+    "habitants": 93,
+    "batiments": 94,
+    "etapes": 4,
+    "faim": 0,
+    "sansMetier": 2
+   }
+  },
+  "a2-montagne": {
+   "print": "0c78487d84ecf4d9",
+   "orders": 364,
+   "numbers": {
+    "quetes": 65,
+    "recherches": 48,
+    "habitants": 105,
+    "batiments": 89,
+    "etapes": 4,
+    "faim": 0,
+    "sansMetier": 14
+   }
+  },
+  "a3-vallee": {
+   "print": "efac997b4f0e128e",
+   "orders": 397,
+   "numbers": {
+    "quetes": 79,
+    "recherches": 69,
+    "habitants": 131,
+    "batiments": 102,
+    "etapes": 6,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a3-montagne": {
+   "print": "504191b90be94061",
+   "orders": 423,
+   "numbers": {
+    "quetes": 79,
+    "recherches": 68,
+    "habitants": 137,
+    "batiments": 104,
+    "etapes": 6,
+    "faim": 0,
+    "sansMetier": 1
+   }
+  },
+  "a3-fin": {
+   "print": "1925d04091af40b5",
+   "orders": 574,
+   "numbers": {
+    "quetes": 89,
+    "recherches": 79,
+    "habitants": 172,
+    "batiments": 121,
+    "etapes": 7,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a4-sans-planches": {
+   "print": "b4a0941c094587b5",
+   "orders": 475,
+   "numbers": {
+    "quetes": 98,
+    "recherches": 93,
+    "habitants": 193,
+    "batiments": 150,
+    "etapes": 10,
+    "faim": 0,
+    "sansMetier": 12
+   }
+  },
+  "a4-vallee": {
+   "print": "81788ff350d6e5d8",
+   "orders": 495,
+   "numbers": {
+    "quetes": 100,
+    "recherches": 100,
+    "habitants": 229,
+    "batiments": 168,
+    "etapes": 10,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a5-montagne": {
+   "print": "8ca2187df7282425",
+   "orders": 797,
+   "numbers": {
+    "quetes": 115,
+    "recherches": 107,
+    "habitants": 257,
+    "batiments": 184,
+    "etapes": 12,
+    "faim": 0,
+    "sansMetier": 12
+   }
+  },
+  "a5-vallee": {
+   "print": "5701d243f85d054b",
+   "orders": 1289,
+   "numbers": {
+    "quetes": 116,
+    "recherches": 129,
+    "habitants": 279,
+    "batiments": 188,
+    "etapes": 12,
+    "faim": 0,
+    "sansMetier": 23
+   }
+  }
+ },
+ "12": {
+  "a0-debut": {
+   "print": "24ae136fa72ce61f",
+   "orders": 1031,
+   "numbers": {
+    "quetes": 28,
+    "recherches": 17,
+    "habitants": 5,
+    "batiments": 16,
+    "etapes": 0,
+    "faim": 0,
+    "sansMetier": 1
+   }
+  },
+  "a1-montagne": {
+   "print": "0ad65921531af2e4",
+   "orders": 1042,
+   "numbers": {
+    "quetes": 31,
+    "recherches": 22,
+    "habitants": 30,
+    "batiments": 23,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 8
+   }
+  },
+  "a2-vallee": {
+   "print": "c43f91abc7189676",
+   "orders": 1322,
+   "numbers": {
+    "quetes": 43,
+    "recherches": 40,
+    "habitants": 55,
+    "batiments": 54,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 2
+   }
+  },
+  "a2-terre-pauvre": {
+   "print": "a7e13fea4ba182eb",
+   "orders": 1205,
+   "numbers": {
+    "quetes": 31,
+    "recherches": 31,
+    "habitants": 30,
+    "batiments": 36,
+    "etapes": 3,
+    "faim": 0,
+    "sansMetier": 12
+   }
+  },
+  "a2-grande": {
+   "print": "7e446a2975838a60",
+   "orders": 1503,
+   "numbers": {
+    "quetes": 61,
+    "recherches": 53,
+    "habitants": 95,
+    "batiments": 96,
+    "etapes": 4,
+    "faim": 0,
+    "sansMetier": 0
+   }
+  },
+  "a2-montagne": {
+   "print": "9fb8bc63822ea413",
+   "orders": 1506,
+   "numbers": {
+    "quetes": 71,
+    "recherches": 51,
+    "habitants": 105,
+    "batiments": 92,
+    "etapes": 4,
+    "faim": 0,
+    "sansMetier": 2
+   }
+  },
+  "a3-vallee": {
+   "print": "6b7887923a508814",
+   "orders": 1573,
+   "numbers": {
+    "quetes": 82,
+    "recherches": 69,
+    "habitants": 139,
+    "batiments": 105,
+    "etapes": 6,
+    "faim": 0,
+    "sansMetier": 2
+   }
+  },
+  "a3-montagne": {
+   "print": "879c4e5ad643b611",
+   "orders": 1467,
+   "numbers": {
+    "quetes": 80,
+    "recherches": 68,
+    "habitants": 155,
+    "batiments": 107,
+    "etapes": 6,
+    "faim": 0,
+    "sansMetier": 45
+   }
+  },
+  "a3-fin": {
+   "print": "553631d8afee1456",
+   "orders": 1561,
+   "numbers": {
+    "quetes": 89,
+    "recherches": 81,
+    "habitants": 172,
+    "batiments": 123,
+    "etapes": 8,
+    "faim": 0,
+    "sansMetier": 3
+   }
+  },
+  "a4-sans-planches": {
+   "print": "41ad2f11d50cd1b7",
+   "orders": 2498,
+   "numbers": {
+    "quetes": 101,
+    "recherches": 96,
+    "habitants": 193,
+    "batiments": 155,
+    "etapes": 10,
+    "faim": 0,
+    "sansMetier": 11
+   }
+  },
+  "a4-vallee": {
+   "print": "1c7a42cdc9d53021",
+   "orders": 1810,
+   "numbers": {
+    "quetes": 101,
+    "recherches": 99,
+    "habitants": 229,
+    "batiments": 171,
+    "etapes": 10,
+    "faim": 0,
+    "sansMetier": 6
+   }
+  },
+  "a5-montagne": {
+   "print": "8bd7d8e70871d4a2",
+   "orders": 1970,
+   "numbers": {
+    "quetes": 115,
+    "recherches": 108,
+    "habitants": 257,
+    "batiments": 186,
+    "etapes": 12,
+    "faim": 0,
+    "sansMetier": 13
+   }
+  },
+  "a5-vallee": {
+   "print": "5796713723200c71",
+   "orders": 2121,
+   "numbers": {
+    "quetes": 116,
+    "recherches": 128,
+    "habitants": 298,
+    "batiments": 186,
+    "etapes": 12,
+    "faim": 0,
+    "sansMetier": 80
+   }
+  }
+ }
+}

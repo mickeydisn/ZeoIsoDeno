@@ -1,18 +1,19 @@
 /**
- * Places a building on the shared map: runs the solver with the map's frise
- * tiles as blocked cells, and turns every placed cell into tile actions.
- * The caller applies the actions (`MapActions.doActions`), so the game, the
- * City editor and the Building editor draw the same result.
+ * Places a building on the shared map: solver with the frise tiles blocked, each cell turned into tile actions
+ * the caller applies (game, City editor and Building editor).
  */
 import type { MapStore } from "../../map/store.ts";
+import type { MapActions } from "../../map/actions/mapActions.ts";
 import type { MapAction } from "../../map/actions/actions/registry.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
 import {
   type GenerateOptions,
   type GenerationResult,
+  type GenerationSuccess,
   generateLayout,
   type StartTileChoice,
 } from "./generate/generator.ts";
+import { edgeTypeOf, tileLayer } from "./config/model.ts";
 import { pickVariantIndex } from "./assets/pick.ts";
 import { combineSufix } from "../../asset/sufix.ts";
 
@@ -41,15 +42,12 @@ export class BuildingMark {
   }
 }
 
-/** A tile the building covers. */
 export interface PlacedCell {
   x: number;
   y: number;
   type: string;
   face: (string | null)[];
-  /** The tile type (its `name`, "" when unnamed). */
   tile: string;
-  /** The variant the cell drew (index in the tile's `variants`), -1 when none. */
   variant: number;
 }
 
@@ -58,12 +56,9 @@ export type PlaceResult =
   | { ok: false; error: string };
 
 const ATTEMPTS = 5;
-/**
- * The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4),
- * counter-clockwise on screen, as the faces turn (`expandRotations`: N -> E -> S -> W, on
- * screen bottom-right -> top-right -> top-left -> bottom-left). Each picture is named by
- * where the asset points: a corner fence `_NE` closes the right corner, `_NW` the top one.
- */
+/** Extra seeds when a building grows with no house, even with no `retryUnresolved`. */
+const HOUSE_RETRIES = 8;
+/** The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4), counter-clockwise on screen, as the faces turn (`expandRotations`: */
 const DIRECTIONS = ["_NE", "_NW", "_SW", "_SE"];
 
 type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
@@ -84,11 +79,7 @@ export function rotateOff(off: { x: number; y: number }, r: number): { x: number
   return { x: x + 0, y: y + 0 };
 }
 
-/**
- * An asset / function key turned for quarter turn `r` of its tile: `keyR` is the picture
- * shown at r0 (0 NE, 1 NW, 2 SW, 3 SE), each turn takes the next one; the sufix
- * appended, the offset turned with the tile. Shared with the Building Asset Editor's previews.
- */
+/** An asset / function key turned for quarter turn `r` of its tile: */
 export function rotated<T extends Keyed>(item: T, r: number): T {
   const out = { ...item };
   if (!out.key) return out;
@@ -136,11 +127,7 @@ function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, as
   return out;
 }
 
-/**
- * The config grown `grow` steps in all: its grow phases share them in their own ratio
- * (a phase of 0 stays 0; none above 0: the first one takes them all). `close`: the
- * steps of the first close phase (omitted: the config's).
- */
+/** The config grown `grow` steps in all: its grow phases share them in their own ratio (a phase of 0 stays 0; none above 0: the first one takes them all). */
 export function withSteps(cfg: BuildingConfig, grow: number, close?: number): BuildingConfig {
   const phases = structuredClone(cfg.phases);
   const grows = phases.filter((p): p is GrowPhase => p.kind === "grow");
@@ -166,11 +153,32 @@ export function withSteps(cfg: BuildingConfig, grow: number, close?: number): Bu
   return { ...cfg, phases };
 }
 
-/**
- * Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start
- * tile may not fit next to a road: other seeds give other start rotations). When it leaves
- * unresolved cells, up to `cfg.retryUnresolved` more seeds, keeping the result with the fewest.
- */
+/** The building's main layer (its house): the target of the first grow phase that has steps. */
+export function mainLayer(cfg: BuildingConfig): string | null {
+  const first = cfg.phases.find((p): p is GrowPhase => p.kind === "grow" && p.count > 0 && !!p.target);
+  return first?.target ?? null;
+}
+
+const opens = (t: TileDef) => t.face.some((label) => label !== null && edgeTypeOf(label).startsWith("outD"));
+
+function hasTile(result: GenerationSuccess, layer: string, test: (t: TileDef) => boolean = () => true): boolean {
+  for (const c of result.cells.values()) {
+    const t = c.configured && !c.cleaned && !c.blocked ? c.conf?.t : null;
+    if (t && tileLayer(t) === layer && test(t)) return true;
+  }
+  return false;
+}
+
+/** How good the house of `result` is: 0 none, 1 a house, 2 with a door (or no door tile to grow). */
+function houseScore(cfg: BuildingConfig, result: GenerationSuccess): number {
+  const main = mainLayer(cfg);
+  if (main === null) return 2;
+  if (!hasTile(result, main)) return 0;
+  const doors = cfg.listFaceKey.some((t) => t.weight > 0 && tileLayer(t) === main && opens(t));
+  return !doors || hasTile(result, main, opens) ? 2 : 1;
+}
+
+/** Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start tile may not fit next to a road: other seeds give other start rotations). */
 export function generateWithRetries(
   cfg: BuildingConfig,
   opts: Omit<GenerateOptions, "seed">,
@@ -183,30 +191,42 @@ export function generateWithRetries(
     seed = baseSeed + n;
     result = generateLayout(cfg, { ...opts, seed });
   }
-  let retries = result.ok ? Math.max(0, Math.floor(cfg.retryUnresolved ?? 0)) : 0;
-  while (result.ok && result.totals.unresolved > 0 && retries-- > 0) {
+  if (!result.ok) return { result, seed };
+
+  const unresolvedRetries = Math.max(0, Math.floor(cfg.retryUnresolved ?? 0));
+  const houseRetries = Math.max(HOUSE_RETRIES, unresolvedRetries);
+  let score = houseScore(cfg, result);
+  for (let retry = 0; retry < houseRetries; retry++) {
+    const unresolved: boolean = result.totals.unresolved > 0 && retry < unresolvedRetries;
+    if (score === 2 && !unresolved) break;
     const s = baseSeed + n++;
     const r = generateLayout(cfg, { ...opts, seed: s });
-    if (r.ok && r.totals.unresolved < result.totals.unresolved) [result, seed] = [r, s];
+    if (!r.ok) continue;
+    const better = houseScore(cfg, r);
+    if (better > score || (better === score && r.totals.unresolved < result.totals.unresolved)) {
+      [result, seed, score] = [r, s, better];
+    }
   }
   return { result, seed };
 }
 
-/**
- * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
- * Nothing is written: apply `actions` to the map and mark `cells` yourself.
- * `steps`: the grow steps in all (shared by the grow phases, `withSteps`) and the close steps.
- */
+export type Placement = Extract<PlaceResult, { ok: true }>;
+
+export function applyPlacement(map: MapStore, actions: MapActions, placed: Placement): void {
+  actions.doActions(placed.actions);
+  for (const c of placed.cells) {
+    map.getTile(c.x, c.y).building = new BuildingMark(c.type, c.face, placed.building, c.tile, c.variant);
+  }
+}
+
+/** Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free. */
 export function placeBuilding(
   cfg: BuildingConfig,
   map: MapStore,
   x: number,
   y: number,
   steps: { grow: number; close?: number } | null = null,
-  /**
-   * The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries).
-   * `variantSeed`: the seed of the variant rolls (default: the layout's seed), to re-roll the looks only.
-   */
+  /** The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries). */
   opts: { seed?: number; startTile?: StartTileChoice | null; variantSeed?: number } = {},
 ): PlaceResult {
   const start = map.getTile(x, y);

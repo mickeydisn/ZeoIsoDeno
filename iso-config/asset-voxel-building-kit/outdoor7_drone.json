@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters7",
+  "style": "lowpoly",
+  "description": "Harvest Camp: drone",
+  "palette": {},
+  "params": {
+    "of": "outdoor7",
+    "kind": "drone7",
+    "from": 0,
+    "count": 4
+  }
+}

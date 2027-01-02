@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Glass: clear blue panes",
+  "palette": { "base": "#5f7f95", "band": "#eef7fb", "post": "#eef7fb", "rail": "#a9cfe0", "panel": "#9fd4ea", "frame": "#6fa9c4" },
+  "params": {
+    "kind": "panel",
+    "height": 0.4,
+    "thick": 0.04
+  }
+}

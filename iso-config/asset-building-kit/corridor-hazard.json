@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Used by burrow, citadel, stronghold, warren",
+  "pieces": {
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "TunnelXJoin_000", "keyR": 0, "h": 0 }] }] },
+    "path": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelPath_003", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_004", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_005", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_006", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_011", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_014", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_017", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_019", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_008", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_010", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_012", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_016", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_018", "keyR": 1, "h": 0 }] }
+      ]
+    },
+    "turn": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelCorner_001", "keyR": 3, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelCorner_002", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelCorner_003", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelCorner_004", "keyR": 1, "h": 0 }] }
+      ]
+    },
+    "junction": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_000", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_001", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_002", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_003", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_004", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_005", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_006", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_007", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_008", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelTJoin_009", "keyR": 1, "h": 0 }] }
+      ]
+    },
+    "entrance": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_000", "keyR": 3, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_001", "keyR": 3, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_002", "keyR": 3, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_003", "keyR": 3, "h": 0 }] }
+      ]
+    }
+  }
+}

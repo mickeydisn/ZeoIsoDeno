@@ -10,6 +10,7 @@
  *    are the export names (img/asset-opti/<dir>/<group>.png, read by the
  *    Asset Manager): they are kept.
  */
+import { isObject } from "../../core/json.ts";
 import { isFixedName } from "../fixedSheet.ts";
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,98}\.png$/i;
@@ -35,7 +36,6 @@ export function renameKey<T>(record: Record<string, T>, from: string, to: string
 }
 
 type Json = Record<string, unknown>;
-const isObject = (v: unknown): v is Json => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Where a parsed config names sheet `name`. */
 export function namesSheet(raw: unknown, name: string): boolean {

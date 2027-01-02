@@ -8,11 +8,9 @@
  * paint(root): each canvas is drawn once it scrolls into view.
  */
 import { BitmapCache } from "../../../../libs/web/http.ts";
-import type { AssetCell } from "@iso-engine/generator/map/items.ts";
-import {
-  canvasFilterStrToValue,
-  colorVariation,
-} from "@iso-game/render/asset/assetUtils.ts";
+import type { AssetCell } from "@iso-engine/generator/map/plants/items.ts";
+import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
+import { colorVariation } from "../../../../libs/web/asset/colorVariation.ts";
 import { imageUrl } from "../api.ts";
 
 type Picture = OffscreenCanvas | null;

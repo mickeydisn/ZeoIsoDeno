@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by tunnel_hub",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-B_000", "keyR": 2, "h": 0 }], "name": "mesh" },
+        { "weight": 1, "assets": [{ "key": "Fence-B_006", "keyR": 2, "h": 0 }], "name": "mesh tall" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-B_001", "keyR": 1, "h": 0 }], "name": "mesh" },
+        { "weight": 1, "assets": [{ "key": "Fence-B_007", "keyR": 1, "h": 0 }], "name": "mesh tall" }
+      ]
+    }
+  }
+}

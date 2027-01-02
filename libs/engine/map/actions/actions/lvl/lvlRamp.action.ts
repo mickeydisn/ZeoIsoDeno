@@ -5,32 +5,13 @@
  *               to `toLvl`, along an axis defined by a direction vector.
  */
 
+import { projectOntoAxis } from "../../utils/geometry.ts";
 import { lerp } from "@iso-engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { ShapeConfig } from "../../utils/withShape.ts";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/**
- * Projects point (px, py) onto the axis from (ax, ay) to (bx, by).
- * Returns t ∈ [0, 1] clamped.
- */
-function projectOntoAxis(
-  px: number,
-  py: number,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-): number {
-  const vx = bx - ax;
-  const vy = by - ay;
-  const lenSq = vx * vx + vy * vy;
-  if (lenSq === 0) return 0;
-  const t = ((px - ax) * vx + (py - ay) * vy) / lenSq;
-  return Math.min(1, Math.max(0, t));
-}
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 

@@ -13,11 +13,9 @@ import type {
 } from "@iso-game/protocol/toScreen.ts";
 
 // The screen side (handlers for the events below) lives in the web app:
-// apps/game-iso/web/js/screen/. Its messages are declared in
+// apps/game-iso2/web/js/page/screen/. Its messages are declared in
 // protocol/toScreen.ts; the messages to the worker are typed by
 // protocol/toWorker.ts from the list below.
-
-export type TAnyGameHandlers = typeof gameHandlers[number];
 
 // ────────────────────────────────────────────
 // GAME HANDLERS
