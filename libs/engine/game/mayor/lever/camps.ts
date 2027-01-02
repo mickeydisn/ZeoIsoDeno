@@ -45,7 +45,7 @@ export function camp(k: Knowledge, item: string): Act | null {
   }
   if (!at) return null;
   const to = at, run = function* (): Steps<boolean> {
-    const ok = yield* p.raise(way.grow.id, to, false, undefined, item);
+    const ok = yield* p.raise(way.grow.id, to, false, item);
     // (goods gone meanwhile say nothing of this ground)
     if (ok || !p.gone) memory.mark(key(to.x - middle.x, to.y - middle.y)), memory.mark(`far ${item}`);
     return ok;

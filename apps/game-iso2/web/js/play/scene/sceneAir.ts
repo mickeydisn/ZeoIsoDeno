@@ -4,6 +4,8 @@ import type { SceneLight, SceneMood } from "../../../../../../iso-game/protocol/
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { isTownTotem, totemLook } from "../../../../../../libs/engine/game/goals/totem.ts";
 import type { Effects } from "./effects.ts";
+import { PYLON_LIGHT } from "../../../../../../libs/engine/game/current/current.ts";
+import { pylonLamps } from "../network/wires.ts";
 import { boxOf } from "../hand/marks.ts";
 
 /** The lit pool of a lamp, part of the reach of its light in the rules. */
@@ -15,6 +17,12 @@ const pool = (r: number): number => Math.min(r, WIDE + Math.max(0, r - WIDE) * M
 export const AREA = 16, AREAS = 14;
 
 export function lampLights(s: GameState, rules: Rules): SceneLight[] {
+  // the lit pylons of the quarters
+  const pylons = pylonLamps(s, rules).filter((l) => l.lit).map((l) => ({ x: l.x + 0.5, y: l.y + 0.5, r: pool(PYLON_LIGHT * CRYSTAL_POOL) }));
+  return [...pylons, ...placedLights(s, rules)];
+}
+
+function placedLights(s: GameState, rules: Rules): SceneLight[] {
   return s.placed.flatMap((p) => {
     const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
     if (!light) return [];

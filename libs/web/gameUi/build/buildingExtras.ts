@@ -67,5 +67,5 @@ export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action
 /** A building with something to show here, even without a post or a store. */
 export const hasExtras = (rules: Rules, build: string): boolean => {
   const d = rules.builds.find((b) => b.id === build);
-  return !!d && !!(d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay" || d.role === "launchpad");
+  return !!d && !!(d.power || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay" || d.role === "launchpad");
 };

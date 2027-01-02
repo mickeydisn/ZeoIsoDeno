@@ -19,6 +19,8 @@ export type Condition =
   | { type: "built"; build: string; n: number }
   /** `n` units are grown on one growing building of this build (of one kind of part, when `kind` says one). */
   | { type: "grown"; build: string; n: number; kind?: string }
+  /** Quarters (of `build` when given) that need current and have it. */
+  | { type: "lit"; build?: string; n: number }
   | { type: "population"; n: number }
   | { type: "employed"; n: number }
   | { type: "unlocked"; unlock: string }
@@ -39,6 +41,14 @@ export type Condition =
 
 export type ObjectiveLine = "minute" | "long" | "phase" | "grow";
 export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase", "grow"];
+
+/** The quarters of age `from` or more need current: `need[age]`; lines open with the research `needs` and cost `line` a tile. */
+export interface CurrentSettings {
+  from: number;
+  need: Record<string, number>;
+  needs: string;
+  line: Stack[];
+}
 
 export interface ObjectiveDef {
   /** Only on this planet (absent: home). */
@@ -142,6 +152,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   townTransport?: boolean;
   /** The monorail (mono/MONORAIL.md). Absent: none. */
   mono?: MonoSettings;
+  /** The electric current of the quarters (current/CURRENT.md). Absent: none, everything works. */
+  current?: CurrentSettings;
   /** The habits of the headless mayor, by floor (mayor/know/habits.ts). */
   mayor?: Record<string, Record<string, number | number[]>>;
   /** The named configs of the one mayor (mayor/config.ts). */
@@ -198,12 +210,11 @@ export interface Settings extends WorldSettings, LifeSettings {
   names: string[];
   /** An upgrade or a reconversion gives back this share of the old cost. */
   upgradeBack: number;
-  /** Pieces of fuel a generator holds; pieces a minute of a belt; the power a belt takes from its grid. */
+  /** Pieces of fuel a generator holds; pieces a minute of a belt. */
   fuelCap: number;
   beltPerMin: number;
   /** An underground belt hides at most this many tiles. */
   underMax: number;
-  beltPower: number;
   /** A tile walked this many times without a path becomes a dirt path (absent: never). */
   trailSteps?: number;
 }

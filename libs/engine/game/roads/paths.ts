@@ -6,6 +6,7 @@ import type { Ctx } from "../ctx.ts";
 import { revealed } from "../land/fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
 import { dropRamps, giveBack, keepGrade } from "../land/gradeEarth.ts";
+import { dropWire } from "../current/wires.ts";
 import { hiddenTiles } from "./tunnels.ts";
 import { add, missing, pay } from "../goods/inventory.ts";
 import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
@@ -90,6 +91,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       if (hidden.has(k) || taken.has(k) || !improves(old, kind) || shut(t)) continue;
       if (old) back(old, k);
       s.paths[k] = tileOf(kind);
+      if (isBelt(s.paths[k])) dropWire(c, k);
       if (!old && wet.has(k)) {
         s.bridges[k] = true;
         water++;
@@ -99,6 +101,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       if (!s.paths[k]) continue;
       back(s.paths[k], k);
       delete s.paths[k];
+      dropWire(c, k);
       if (s.bridges[k]) {
         delete s.bridges[k];
         water++;

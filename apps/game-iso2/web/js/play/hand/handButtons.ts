@@ -29,6 +29,13 @@ export function handButtons(hand: Hand): HandButton[] {
 /** In the path bar: draw or erase, straight, the bend, and for water the bridges. */
 export function wayButtons(trail: WaysTool, hand: Hand, s: GameState | undefined, rules: Rules | null, raise: (on: boolean) => void): HandButton[] {
   if (!s || !rules) return [];
+  if (trail.wireOn) {
+    const { wire } = trail;
+    return [
+      { id: "draw", icon: "path", label: "Tracer", on: !wire.erasing, press: () => void (wire.erasing = false) },
+      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: wire.erasing, press: () => void (wire.erasing = true) },
+    ];
+  }
   const { highBridge: tall } = rules.settings, no = highRefused(s, rules);
   return [
     { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing && !trail.upgrading, press: () => void (trail.erasing = trail.upgrading = false) },
@@ -59,6 +66,6 @@ export function editButtons(trail: WaysTool, hand: Hand): HandButton[] {
   return [
     { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
     { id: "redo", icon: "redo", label: "Refaire", key: "Ctrl Y", ...(hand.history.redoable ? {} : { off: "rien à refaire" }), press: () => hand.undo(true) },
-    ...(trail.ground.tool ? [] : [{ id: "copy", icon: "copy" as const, label: "Copier un chemin", key: keyName("pipette"), on: hand.copying, press: () => void (hand.copying = !hand.copying) }]),
+    ...(trail.ground.tool || trail.wireOn ? [] : [{ id: "copy", icon: "copy" as const, label: "Copier un chemin", key: keyName("pipette"), on: hand.copying, press: () => void (hand.copying = !hand.copying) }]),
   ];
 }

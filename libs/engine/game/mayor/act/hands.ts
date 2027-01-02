@@ -68,9 +68,9 @@ export abstract class Hands extends Gather {
   // ---------- buildings ----------
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
-  *raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point, item?: string): Steps<boolean> {
+  *raise(id: string, at: Point = this.land.camp, outpost = false, item?: string): Steps<boolean> {
     this.gone = undefined;
-    const def = this.def(id), find = () => this.land.spot(def, at, outpost, to, item);
+    const def = this.def(id), find = () => this.land.spot(def, at, outpost, item);
     // a deposit still in the fog: the mayor goes and sees, nothing can be put up there before
     // (no room by the first one: the next, seen now, may be in the fog too)
     let spot: ReturnType<typeof find> = null;

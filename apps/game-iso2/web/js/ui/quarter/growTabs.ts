@@ -56,7 +56,7 @@ export function growTabs(v: GrowView, o: TabsOf): Tab[] {
   const out: Tab[] = [];
   // a home with nothing to set says its lamps and squares under its people
   const quiet = home && work.every(still);
-  if (home) out.push({ id: "habitants", label: "Habitants", body: () => [...homeTab(v), ...(quiet ? mine : []), ...rows(quiet ? work : work.filter(still))] });
+  if (home) out.push({ id: "habitants", label: "Habitants", body: () => [...homeTab(v), ...mine, ...rows(quiet ? work : work.filter(still))] });
   const research: Tab[] = !teaches ? [] : [{
     id: "recherche", label: "Recherche", body: () => [
       ...(def.archive ? mine : []),
@@ -78,7 +78,7 @@ export function growTabs(v: GrowView, o: TabsOf): Tab[] {
     const post = rules.settings.trade && postAmong(rules, parts);
     if (post) out.push({ id: TRADE_TAB, label: "Échanges", body: () => tradeTab(v, post, (of) => o.routeLimit({ ...of, id: post.id })) });
   } else if (!def.archive && !quiet && (work.length || !home && !teaches)) {
-    out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(home ? work.filter((q) => !still(q)) : work) : [note("Aucun atelier : ajoutes-en dans l'onglet Bâtir ici.")])] });
+    out.push({ id: "ateliers", label: "Ateliers", body: () => [...(home ? [] : mine), ...(work.length ? rows(home ? work.filter((q) => !still(q)) : work) : [note("Aucun atelier : ajoutes-en dans l'onglet Bâtir ici.")])] });
   }
   const trains = hasTrains(s, rules, p);
   if (depot || trains || hasTransport(v)) {

@@ -16,7 +16,6 @@ import { needsFactor } from "../people/needs.ts";
 import { centerOf, tileKey } from "../roads/graph.ts";
 import { seedComing, seedsOf } from "../day/nourriture.ts";
 import { isOff } from "../conf.ts";
-import { powerFactor } from "../machines/power.ts";
 import { buildOf, goneCode, goneWhy, nameOf } from "../rules/lookup.ts";
 import { picked } from "../goods/stats.ts";
 import { takesOf, fedFactor, postsFactor, speedOf } from "../research/effects.ts";
@@ -135,10 +134,6 @@ export function gather(c: Ctx, cit: Citizen, dt: number) {
   if (cit.quit && !(cit.carry && cit.carry.n > 0)) return release(c, cit); // the crew was cut: leaves with empty hands
   if (post.supply !== null && post.supply < ex.need) {
     cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
-    return;
-  }
-  if (powerFactor(c.s, c.rules, post) <= 0) { // machines
-    cit.why = why("no_power");
     return;
   }
   const cap = takesOf(c.s, c.rules, cit, post);

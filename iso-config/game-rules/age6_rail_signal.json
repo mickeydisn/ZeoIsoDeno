@@ -138,7 +138,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "steam" },
       "hidden": true
     },
     {
@@ -163,7 +162,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "steam" },
       "hidden": true
     },
     {
@@ -188,7 +186,6 @@
         "inCap": 12,
         "outCap": 10
       },
-      "power": { "needs": 2, "grid": "steam" },
       "hidden": true
     },
     {
@@ -267,19 +264,7 @@
         { "id": "pipe", "n": 12 },
         { "id": "boiler_part", "n": 2 }
       ],
-      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 5 } },
-      "hidden": true
-    },
-    {
-      "id": "pole",
-      "name": "Poteau électrique",
-      "building": "poteau",
-      "look": "poteau",
-      "role": "other",
-      "age": 6,
-      "seconds": 2,
-      "cost": [{ "id": "plank", "n": 2 }, { "id": "wire", "n": 1 }],
-      "pole": { "radius": 7 },
+      "power": { "gives": 20, "fuel": { "item": "coal", "perMin": 4 } },
       "hidden": true
     },
     {
@@ -299,7 +284,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" },
       "hidden": true
     },
     {
@@ -319,7 +303,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "electric" },
       "hidden": true
     },
     {
@@ -335,7 +318,6 @@
       "cost": [{ "id": "iron_ingot", "n": 2 }, { "id": "bulb", "n": 1 }, { "id": "wire", "n": 1 }],
       "appeal": 1,
       "light": { "radius": 6 },
-      "power": { "needs": 0.2, "grid": "electric" },
       "deco": "light"
     },
     {
@@ -355,7 +337,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "electric" },
       "hidden": true
     },
     {
@@ -380,7 +361,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 2, "grid": "electric" },
       "hidden": true
     },
     {
@@ -405,7 +385,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "electric" },
       "hidden": true
     },
     {
@@ -629,7 +608,7 @@
           {
             "id": "can6",
             "name": "Ferblanterie",
-            "text": "Des boîtes de fer fin. Il lui faut de la vapeur. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Des boîtes de fer fin. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 20 },
               { "id": "iron_ingot", "n": 10 },
@@ -644,7 +623,7 @@
           {
             "id": "mill6",
             "name": "Moulin à vapeur",
-            "text": "Il moud le blé et cuit le pain. Il lui faut de la vapeur. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Il moud le blé et cuit le pain. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 40 },
               { "id": "gear", "n": 6 },
@@ -661,7 +640,7 @@
           {
             "id": "cannery6",
             "name": "Conserverie",
-            "text": "Le repas dans la boîte. Il lui faut de la vapeur. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Le repas dans la boîte. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 30 },
               { "id": "pipe", "n": 8 },
@@ -719,7 +698,7 @@
           {
             "id": "crystal6",
             "name": "Serre à cristaux",
-            "text": "Du sable et du sel qui poussent en pierres claires. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Du sable et du sel qui poussent en pierres claires. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 20 },
               { "id": "glass", "n": 10 },
@@ -730,13 +709,12 @@
             "seconds": 50,
             "unlock": "cristal",
             "gives": { "work": { "build": "crystalgrower" } },
-            "branch": "electricity",
-            "asks": ["power6"]
+            "branch": "electricity"
           },
           {
             "id": "bulb6",
             "name": "Lamperie",
-            "text": "Des ampoules contre la nuit. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Des ampoules contre la nuit. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 20 },
               { "id": "glass", "n": 8 },
@@ -746,30 +724,17 @@
             "seconds": 50,
             "unlock": "eclairage",
             "gives": { "work": { "build": "bulbworks" } },
-            "branch": "electricity",
-            "asks": ["power6"]
+            "branch": "electricity"
           },
           {
             "id": "battery6",
             "name": "Fabrique de batteries",
-            "text": "De la force en boîte. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "De la force en boîte. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 6 }, { "id": "gear", "n": 4 }],
             "seconds": 50,
             "unlock": "batteries",
             "gives": { "work": { "build": "batteryworks" } },
-            "branch": "electricity",
-            "asks": ["power6"]
-          },
-          {
-            "id": "power6",
-            "name": "Transformateur",
-            "text": "Il porte le courant à 7 cases autour, comme un poteau.",
-            "cost": [{ "id": "brick", "n": 10 }, { "id": "steel", "n": 3 }, { "id": "wire", "n": 6 }],
-            "seconds": 30,
-            "unlock": "poteaux",
-            "gives": { "work": { "build": "pole" } },
-            "role": "key",
-            "most": 1
+            "branch": "electricity"
           },
           {
             "id": "canteen6",
@@ -2109,7 +2074,7 @@
           {
             "id": "radio6",
             "name": "Grande antenne radio",
-            "text": "Des voix sans fil : on y fabrique les radios. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Des voix sans fil : on y fabrique les radios. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 40 },
               { "id": "steel", "n": 6 },
@@ -2124,7 +2089,7 @@
           {
             "id": "tape6",
             "name": "Studio d’enregistrement",
-            "text": "Des bandes qui gardent les voix. Il lui faut du courant. Chaque atelier de plus donne une place de travail de plus.",
+            "text": "Des bandes qui gardent les voix. Chaque atelier de plus donne une place de travail de plus.",
             "cost": [
               { "id": "brick", "n": 30 },
               { "id": "steel", "n": 5 },
@@ -2539,7 +2504,7 @@
     {
       "id": "m_can",
       "line": "minute",
-      "text": "Des boîtes qui gardent tout. Recherche la ferblanterie, ajoute-la à la cité avec de la vapeur et sors 10 boîtes de fer.",
+      "text": "Des boîtes qui gardent tout. Recherche la ferblanterie, ajoute-la à la cité et sors 10 boîtes de fer.",
       "when": { "type": "produced", "item": "can", "n": 10 },
       "next": "m_food_res"
     },
@@ -2553,7 +2518,7 @@
     {
       "id": "m_canned",
       "line": "minute",
-      "text": "Ajoute la conserverie à la cité, donne-lui de la vapeur et ferme 10 conserves.",
+      "text": "Ajoute la conserverie à la cité et ferme 10 conserves.",
       "when": { "type": "produced", "item": "canned_food", "n": 10 },
       "next": "m_fil_res"
     },
@@ -2595,22 +2560,22 @@
     {
       "id": "m_elec_res",
       "line": "minute",
-      "text": "La force peut voyager sur un fil. Recherche l’électricité.",
+      "text": "Une force bien plus grande que la vapeur : recherche l’électricité.",
       "when": { "type": "unlocked", "unlock": "electricite" },
       "next": "m_powerplant"
     },
     {
       "id": "m_powerplant",
       "line": "minute",
-      "text": "Ajoute une centrale à la cité électrique, nourrie de charbon.",
+      "text": "Ajoute une centrale à la cité électrique, nourrie de charbon : elle éclaire de nombreux quartiers.",
       "when": { "type": "grown", "build": "grow_craft6", "n": 1, "kind": "powerplant" },
-      "next": "m_pole"
+      "next": "m_lit6"
     },
     {
-      "id": "m_pole",
+      "id": "m_lit6",
       "line": "minute",
-      "text": "Recherche les poteaux, puis ajoute un transformateur : le courant arrive aux ateliers.",
-      "when": { "type": "grown", "build": "grow_craft6", "n": 1, "kind": "power6" },
+      "text": "Que les lignes s’étendent : donne le courant à 5 quartiers.",
+      "when": { "type": "lit", "n": 5 },
       "next": "m_crystal_res"
     },
     {
@@ -2651,7 +2616,7 @@
     {
       "id": "m_radio",
       "line": "minute",
-      "text": "Ajoute la grande antenne radio au quartier des sciences, mène-lui le courant et fabrique 3 radios.",
+      "text": "Ajoute la grande antenne radio au quartier des sciences, donne-lui le courant et fabrique 3 radios.",
       "when": { "type": "produced", "item": "radio", "n": 3 },
       "next": "m_battery"
     },
@@ -2912,24 +2877,6 @@
       "needs": ["dynamos"]
     },
     {
-      "id": "poteaux",
-      "name": "Les poteaux électriques",
-      "text": "La force voyage sur les fils, loin de la centrale.",
-      "cost": [
-        { "id": "dispatch", "n": 2 },
-        { "id": "blueprint", "n": 1 },
-        { "id": "book", "n": 1 },
-        { "id": "scroll", "n": 1 },
-        { "id": "soot", "n": 1 },
-        { "id": "tablet", "n": 1 },
-        { "id": "crate", "n": 8 }
-      ],
-      "needs": ["electricite"],
-      "age": 6,
-      "seconds": 3,
-      "effects": { "builds": ["pole"] }
-    },
-    {
       "id": "cristal",
       "name": "Le cristal",
       "text": "Du sable et du sel qui poussent en pierres claires.",
@@ -2944,7 +2891,7 @@
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["crystalgrower"] },
-      "needs": ["electricite", "poteaux"]
+      "needs": ["electricite"]
     },
     {
       "id": "eclairage",
@@ -2962,7 +2909,7 @@
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["bulbworks"] },
-      "needs": ["electricite", "poteaux"]
+      "needs": ["electricite"]
     },
     {
       "id": "radio",

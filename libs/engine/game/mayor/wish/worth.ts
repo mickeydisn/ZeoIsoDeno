@@ -42,7 +42,7 @@ export const WORTH = {
   /** Places for a thing; `lack`: what lacks of them, from 0 to 1. */
   room: (lack: number) => rising(W.room, lack),
   carriers: (x: Pressures) => rising(W.carriers, x.carriers),
-  /** `still`: people at machines that stand without power. */
+  /** `still`: people at work places that stand without current. */
   power: (still: number) => rising(W.power, still),
   trade: () => flat(W.trade),
   /** The quests after the one in hand; `order`: how far down the list, from 0 to 1. The longer that one lasts, the more the next ones are worth: the hands that are free go on with them. */

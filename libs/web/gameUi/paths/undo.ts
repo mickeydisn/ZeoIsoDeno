@@ -6,6 +6,8 @@
  */
 import type { Action, GameEvent, PathKind, Point } from "@iso-engine/game/types.ts";
 import type { MonoStep } from "@iso-engine/game/mono/types.ts";
+import type { WireStep } from "@iso-engine/game/current/wires.ts";
+import { nextKey } from "@iso-engine/game/mono/net.ts";
 
 export const HISTORY_SIZE = 20;
 
@@ -49,6 +51,8 @@ export interface LaidLine {
   ground?: Record<"before" | "after", { earth: GroundSteps; paint: GroundSteps }>;
   /** Monorail track (play/tools/monoTool.ts): the plan laid, and its new tiles, erased to undo. */
   mono?: { steps: MonoStep[]; fresh: string[] };
+  /** Electric line (play/tools/wireTool.ts): the plan laid, and the wires as they were before. */
+  wire?: { steps: WireStep[]; before: Record<string, number> };
 }
 
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
@@ -112,8 +116,27 @@ export class History {
   private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
+    if (line.wire) return this.wire(kind, line, line.wire, from, to);
     if (line.road) return this.road(kind, line, line.road, from, to);
     const events = this.send(line.mono ? off ? { type: "mono", op: "erase", tiles: line.mono.fresh, earth: line.earth } : { type: "mono", op: "track", steps: line.mono.steps } : line.was ? { type: "repave", tiles: line.tiles, kind: line.kind, ...(off ? { back: line.was } : {}) } : line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const no = events.find((e) => e.type === "refused");
+    if (no?.type === "refused") {
+      from.push({ kind, pieces: [], line });
+      return { done: 0, refused: no.text };
+    }
+    to.push({ kind: off ? "taken" : "made", pieces: [], line });
+    return { done: 1, refused: "" };
+  }
+
+  /** Taken off: every tile of the plan, then those that were there are laid as they were. Or the plan is laid again. */
+  private wire(kind: Step["kind"], line: LaidLine, { steps, before }: NonNullable<LaidLine["wire"]>, from: Step[], to: Step[]): Outcome {
+    const off = kind === "made";
+    const keys = steps.map((x) => x.key), beside = keys.flatMap((k) => ([0, 1, 2, 3] as const).map((side) => nextKey(k, side)));
+    // erasing a tile takes the link its neighbours had towards it: they are laid again too
+    const again = [...new Set([...keys, ...beside])].filter((k) => before[k]).map((key) => ({ key, links: before[key] }));
+    const events = off
+      ? [...this.send({ type: "wire", op: "erase", tiles: keys }), ...(again.length ? this.send({ type: "wire", op: "lay", steps: again }) : [])]
+      : this.send({ type: "wire", op: "lay", steps });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

@@ -193,7 +193,8 @@ export class Unstick {
     }
     // change goal: what was kept for it is free again
     const last = shorts[0], act = x.act?.replace(/ \(.*\)$/, "");
-    if (act) memory.leave(x.at === undefined ? act : `${act}#${x.at}`, last.item);
+    // (the generator the city waits for is not given up: more of what it lacks is tried again)
+    if (act && act !== p.quarters.poweringAct) memory.leave(x.at === undefined ? act : `${act}#${x.at}`, last.item);
     for (const [key] of memory.savings) if (act && key.endsWith(`|${act}`)) memory.savings.delete(key);
     p.saves = [];
     why.push(act ? `changer : ${act} laissé de côté` : "changer : c'est la quête, les autres souhaits passent devant");

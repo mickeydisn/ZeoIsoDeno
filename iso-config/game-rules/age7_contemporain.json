@@ -357,7 +357,7 @@
         { "id": "circuit", "n": 6 },
         { "id": "wire", "n": 10 }
       ],
-      "power": { "gives": 6, "grid": "electric", "sun": true },
+      "power": { "gives": 12, "sun": true },
       "hidden": true
     },
     {
@@ -780,7 +780,7 @@
           {
             "id": "solarfarm",
             "name": "Champ solaire",
-            "text": "Du courant sans charbon pour tout le quartier.",
+            "text": "Le jour, du courant sans charbon, pour ce quartier et ceux que les lignes relient.",
             "cost": [
               { "id": "steel", "n": 15 },
               { "id": "glass", "n": 20 },
@@ -1415,6 +1415,13 @@
       "next": "m_jardins7"
     },
     {
+      "id": "m_lit7",
+      "line": "minute",
+      "text": "La cité entière s’éclaire : donne le courant à 7 quartiers.",
+      "when": { "type": "lit", "n": 7 },
+      "next": "m_alloy_res"
+    },
+    {
       "id": "m_alloy_res",
       "line": "minute",
       "text": "Il faut plus léger que l'acier. Recherche les alliages.",
@@ -1570,7 +1577,7 @@
       "line": "minute",
       "text": "Recherche « Les jardins du ciel », puis fonde-les : des tours claires, avec des arbres à chaque étage.",
       "when": { "type": "grown", "build": "grow_home7", "n": 1 },
-      "next": "m_alloy_res"
+      "next": "m_lit7"
     }
   ],
   "unlocks": [
@@ -1703,7 +1710,7 @@
     {
       "id": "solaire",
       "name": "Le solaire",
-      "text": "Le soleil donne du courant, sans charbon.",
+      "text": "Le jour, le soleil donne du courant, sans charbon.",
       "cost": [
         { "id": "chip", "n": 6 },
         { "id": "tape", "n": 1 },

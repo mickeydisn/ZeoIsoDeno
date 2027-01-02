@@ -13,6 +13,7 @@
 
 import { STORE_TEXTS, FLOW_TEXTS } from "./goods/storeTexts.ts";
 import { MONO_TEXTS } from "./mono/texts.ts";
+import { CURRENT_TEXTS } from "./current/texts.ts";
 import { GROW_TEXTS } from "./growing/texts.ts";
 import { QUARTER_TEXTS } from "./quarters/texts.ts";
 import { addTableWork } from "./work/tableWork.ts";
@@ -102,6 +103,6 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
 /** The text of a code with its `{name}` holes filled. A code the file lacks shows as itself. */
 export function say(rules: Rules, code: string, vars: Record<string, string | number> = {}): string {
-  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...STORE_TEXTS, ...MONO_TEXTS, ...FLOW_TEXTS, ...GROW_TEXTS, ...QUARTER_TEXTS } as Record<string, string>)[code] ?? code;
+  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...STORE_TEXTS, ...MONO_TEXTS, ...CURRENT_TEXTS, ...FLOW_TEXTS, ...GROW_TEXTS, ...QUARTER_TEXTS } as Record<string, string>)[code] ?? code;
   return fillFrench(text, vars);
 }

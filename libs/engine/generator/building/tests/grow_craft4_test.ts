@@ -10,7 +10,7 @@ const { family: CRAFTS, own: CRAFT_KINDS } = FAMILIES.craft4;
 type Pieces = Record<string, { variants: { assets: { key: string; h: number }[] }[] }>;
 const pictures = (kit: string) => Object.values((FILES.kits[`3d-${kit}`] as { pieces: Pieces }).pieces).flatMap((p) => p.variants).flatMap((v) => v.assets);
 
-const LIST = "hall4,paper4,hall4,book4,steel4,canteen4,thing4,salt4,hall4,cone4,thing4,mill4,sand4,crane4,hall4,thing4,forge3,hall4,bakery3,hearth1,hall4,loom2".split(",");
+const LIST = "hall4,paper4,hall4,book4,steel4,canteen4,thing4,salt4,hall4,cone4,thing4,mill4,sand4,crane4,hall4,thing4,dynamo4,forge3,hall4,bakery3,hearth1,hall4,loom2".split(",");
 function works(seed: number) {
   let a: (ReturnType<typeof grow> & { ok: true }) | null = null, n = 0;
   for (const target of LIST) {
@@ -49,7 +49,7 @@ Deno.test("works of age 4: wings with real corners, some with a fork, and one ne
 
 Deno.test("works of age 4: every trade of the age ends a wing of a hall, none stands alone", () => {
   const heads = Object.keys(CRAFTS.kinds).filter((k) => CRAFTS.kinds[k].head);
-  assertEquals(heads, ["paper4", "book4", "sand4", "salt4", "cone4", "steel4", "mill4"]);
+  assertEquals(heads, ["paper4", "book4", "sand4", "salt4", "cone4", "steel4", "mill4", "dynamo4"]);
   for (let seed = 1; seed <= 8; seed++) {
     const cells = [...works(seed)], halls = new Set(cells.filter(([, n]) => /^Hall4/.test(n)).map(([k]) => k));
     for (const k of heads) {

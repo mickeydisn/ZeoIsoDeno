@@ -8,7 +8,6 @@ import type { BuildDef, Point } from "../../../types.ts";
 import { familyOf, gap, ofTown } from "../../../cityMayor/plan/town.ts";
 import { type Box } from "../../../streets/plots.ts";
 import { digsOre, QUARTERS, SPREAD, WIDEST, SQUEEZE, TRIALS, ANSWERS, ALL_TRIALS, ALL_ANSWERS, VITAL, BY_STREET, LINK } from "../landConfig.ts";
-import { dist } from "../../../common.ts";
 
 export abstract class Search extends Mines {
   abstract readonly plan: CityPlan;
@@ -26,7 +25,7 @@ export abstract class Search extends Mines {
     this.starts = new Map();
     // the place of the last search, while it still holds: seeking again can take many seconds, and a plan thrown away
     // (a refused action) would ask for the same one each time
-    const plain = !this.lit && !def.grows!.kinds.some((k) => k.near === "ore"), pull = this.plan.pull;
+    const plain = !def.grows!.kinds.some((k) => k.near === "ore"), pull = this.plan.pull;
     const id = `${def.id} ${from.x},${from.y} ${outpost} ${asked} ${pull?.x},${pull?.y}`, last = plain ? this.found.get(id) : undefined;
     if (last && this.holds(def, last, held)) {
       this.starts = undefined;
@@ -54,7 +53,7 @@ export abstract class Search extends Mines {
     if (VITAL.includes(familyOf(def.id))) return { x: best.x, y: best.y, cells: [best], road: [] };
     // nowhere at its medium size, even farther out: rather small than not at all, where it grows the most
     const most = this.search.most;
-    if (most && !this.lit && !digsOre(def) && most.units >= def.grows!.sizes![0]) {
+    if (most && !digsOre(def) && most.units >= def.grows!.sizes![0]) {
       this.stuck.delete(def.id);
       return { x: most.x, y: most.y, cells: [{ x: most.x, y: most.y }], road: [] };
     }
@@ -77,24 +76,7 @@ export abstract class Search extends Mines {
 
   protected waits = new Map<string, string>();
 
-  /** The start nearest to one of these poles with a tile in its reach. */
-  protected byPole(def: BuildDef, held: { cells: Set<string>; boxes: Box[] }): Spot | null {
-    const { poles, radius } = this.lit!, land = this.p.world.view.growLand!(this.p.s), far = radius + 4;
-    const list = poles.flatMap((at) => Array.from({ length: (2 * far + 1) ** 2 }, (_, i) => ({ x: Math.round(at.x) - far + i % (2 * far + 1), y: Math.round(at.y) - far + Math.floor(i / (2 * far + 1)), at })));
-    this.search.failed = 0;
-    for (const t of list.sort((a, b) => dist(a, a.at) - dist(b, b.at))) {
-      // the trials of this search are used up: no tile farther could be taken (the start is dear to ask)
-      if (this.spent()) break;
-      if (this.bad.has(`${def.id} ${t.x},${t.y}`) || this.overOre(def, t) || !this.allowed(def, t, held.cells)) continue;
-      const start = this.startOf(def, t, land);
-      if (!start?.some((c) => dist(c, t.at) < radius) || !this.stands(def, t, false, held, start) || !this.reachesMedium(def, t)) continue;
-      return { x: t.x, y: t.y, cells: [{ x: t.x, y: t.y }], road: [] };
-    }
-    return null;
-  }
-
   protected seek(def: BuildDef, from: Point, held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, asked?: string): Spot | null {
-    if (this.lit) return this.byPole(def, held);
     // a mine has no choice: its deposit is where it is
     if (def.grows!.kinds.some((k) => k.near === "ore")) return this.mineSpot(def, held, outpost, asked ?? "stone");
     // the pickers stand by what they take, the street comes to them

@@ -11,9 +11,8 @@ import { postsFactor } from "../../research/effects.ts";
 import type { Hands } from "../act/hands.ts";
 import { chain, gatesOf, gatesOfBuild, studyAge, tradeOf, type Way, waysTo } from "../place/gates.ts";
 import { outs } from "../../rules/lookup.ts";
-import { growCost } from "../../growing/lookup.ts";
+import { growCost, kindOf } from "../../growing/lookup.ts";
 import { HABITS, byAge } from "./habits.ts";
-import { burns } from "./ideal.ts";
 import { costOf } from "./ways.ts";
 
 /** What the hold of the rocket takes to another planet: two homes of huts, the quarry, the oven, the flag, food for the first people. */
@@ -94,7 +93,7 @@ export function makerOf(p: Hands, item: string, trades = new Set(p.s.placed.map(
     if (!stands && b.tableOf && list.some((x) => x.def.tableOf)) continue; // the same table in another quarter
     const way = wayTo(p, b);
     if (!way) continue;
-    list.push({ def: b, stands, ...way, score: (stands ? 1000 : 0) - 3 * vials(way.gates) - (b.power?.needs ? 60 : 0) - (b.needWater ? 80 : 0) + Math.min(40, pace) - HABITS.know.dear * costOf(p.rules, b, item) });
+    list.push({ def: b, stands, ...way, score: (stands ? 1000 : 0) - 3 * vials(way.gates) - (b.needWater ? 80 : 0) + Math.min(40, pace) - HABITS.know.dear * costOf(p.rules, b, item) });
   }
   return list.sort((a, b) => b.score - a.score)[0] ?? null;
 }
@@ -135,15 +134,12 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
       const wild = def.extractor && !gates.length && !WILD.includes(id) && p.land.source(id);
       if (!maker.stands && !missing.has(tradeOf(def)) && !(wild && p.land.isOutpost(wild) && n < 60)) {
         missing.set(tradeOf(def), def);
-        if (def.power?.needs) power(def);
         for (const c of way ? growCost(way.grow.grows!, [{ kind: way.kind.id, n: 1 }]) : times(def.cost)) {
           asks.push({ ...c, step, early: HABITS.know.setupMinutes });
           add(c.id, c.n, depth + 1);
         }
       }
       for (const c of w?.in ?? []) add(c.id, Math.ceil(c.n * n / w!.out[0].n), depth + 1);
-      const coal = burns(def);
-      if (coal) add("coal", Math.ceil(n / outs(def, id) * coal), depth + 1);
       return;
     }
     if (recipe) {
@@ -158,10 +154,6 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
       if (!trades.has(side.id)) missing.set(side.id, side);
       for (const c of w.in) add(c.id, Math.ceil(batches * c.n), depth + 1);
     }
-  };
-  const power = (def: BuildDef) => {
-    const gen = rules.builds.find((g) => g.power?.gives && !g.power.sun && g.power.grid === def.power!.grid && g.age <= s.age);
-    if (gen && !trades.has(gen.id)) stand(gen);
   };
   /** A build that must stand: its researches and its price. */
   const stand = (def: BuildDef) => {
@@ -188,6 +180,19 @@ export function billOf(p: Hands, extra: Stack[], studies: UnlockDef[] = [], goal
     if (!q.built && !monuments.includes(p.def(q.build)) && !p.def(q.build).salvage) for (const c of q.due ?? []) add(c.id, c.n);
     for (const c of q.rise?.due ?? []) add(c.id, c.n);
     for (const c of growMissing(rules, q, q.input)) add(c.id, c.n);
+  }
+  // the generators that stand are fed a while ahead
+  // the generators that stand or are ordered are fed a while ahead
+  const fed = (def: BuildDef, n: number) => {
+    const fuel = def.power?.fuel;
+    if (fuel) add(fuel.item, Math.ceil(n * fuel.perMin * HABITS.know.setupMinutes));
+  };
+  for (const q of s.placed) {
+    if (q.built && !q.conf?.off) fed(p.def(q.build), 1);
+    for (const u of q.grow?.order?.units ?? []) {
+      const work = kindOf(p.def(q.build).grows!, u.kind)?.gives?.work?.build;
+      if (work) fed(p.def(work), u.n);
+    }
   }
   for (const u of studies) study(u);
   // the quests: their researches, their quarters and their blocks (what they want made is in `extra`)

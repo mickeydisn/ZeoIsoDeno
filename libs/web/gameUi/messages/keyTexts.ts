@@ -12,6 +12,7 @@ const TEXTS: Record<string, string> = {
   ui_wreck: "Tiens le clic sur la capsule pour la fouiller ({n} %)",
   ui_slot_empty: "Case {n} vide : Maj + son chiffre y range ce que tu tiens.",
   quest_help_crafted: "Touche {sac} : ouvre le sac, puis clique sur Fabriquer.",
+  quest_help_lit: "Tire une ligne électrique au-dessus des routes, d'un atelier qui produit du courant jusqu'au quartier.",
   quest_help_built: "Touche {construire} : choisis le bâtiment, clique pour le poser, puis tiens le clic dessus pour le bâtir.",
   quest_help_employed: "Touche {sentier} : relie la hutte au camp, puis le camp à la réserve.",
   quest_help_salvaged: "Approche-toi de la capsule et tiens le clic dessus : elle donne ton premier équipement.",

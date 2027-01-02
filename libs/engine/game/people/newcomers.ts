@@ -9,13 +9,15 @@ import { placesOpen } from "./jobs.ts";
 import { pickName } from "../towns/townNames.ts";
 import { placedOf } from "../kinds.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
+import { currentFactor } from "../current/current.ts";
 
 /**
  * A home with a free bed. Preferably one that a path links to a building that lacks people (first one with nobody at
  * all), so the newcomer can work there; else the first free one.
  */
 export function freeHome(c: Ctx, homes: Homes): Placed | null {
-  const free = [...homes.free.keys()].map((id) => placedOf(c.s, id)!);
+  // nobody new moves into a home with no current
+  const free = [...homes.free.keys()].map((id) => placedOf(c.s, id)!).filter((h) => currentFactor(c.s, c.rules, h) > 0);
   if (free.length < 2) return free[0] ?? null;
   for (const p of placesOpen(c)) {
     const home = free.find((h) => spanBetween(c, h.id, p.id) !== null);

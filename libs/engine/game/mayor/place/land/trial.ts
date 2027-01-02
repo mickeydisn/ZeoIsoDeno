@@ -28,7 +28,7 @@ export class Trial extends Far {
 
   /** Grows the quarter for nothing at `t`, piece by piece: does it reach its medium size? Past the limit of one search: no. */
   protected reachesMedium(def: BuildDef, t: Point): boolean {
-    const stamp = this.ground(), k = `${def.id} ${t.x},${t.y}${this.lit ? " lit" : ""}`;
+    const stamp = this.ground(), k = `${def.id} ${t.x},${t.y}`;
     if (this.tried.stamp !== stamp) this.tried = { stamp, of: new Map() };
     let got = this.tried.of.get(k);
     if (got === undefined) {
@@ -41,7 +41,7 @@ export class Trial extends Far {
     this.search.best ??= { x: t.x, y: t.y };
     if ((got ?? 0) > (this.search.most?.units ?? 0)) this.search.most = { x: t.x, y: t.y, units: got! };
     // (the best so far will do as it is, `growSpot`: more trials would hardly find better)
-    if ((this.search.stale ?? 0) >= STALE && !this.lit && !digsOre(def) && (this.search.most?.units ?? 0) >= def.grows!.sizes![0]) this.search.failed = this.limit.trials;
+    if ((this.search.stale ?? 0) >= STALE && !digsOre(def) && (this.search.most?.units ?? 0) >= def.grows!.sizes![0]) this.search.failed = this.limit.trials;
     return false;
   }
 
@@ -64,15 +64,13 @@ export class Trial extends Far {
     const still = Object.assign(Object.create(view), { growLand: () => land });
     const g = growsOf(rules, q)!, kept = [...this.reserved()].map((k) => k.split(",").map(Number)).filter(([x, y]) => Math.abs(x - t.x) <= g.reach && Math.abs(y - t.y) <= g.reach).map(([x, y]) => `${x - t.x},${y - t.y}`);
     // (those a research still has to open need their ground as well)
-    const opened = [...new Set([...s.unlocks, ...g.kinds.flatMap((k) => this.lit?.kinds.includes(k.id) && k.unlock ? [k.unlock] : [])])];
-    let state = { ...s, unlocks: opened, placed: [...s.placed, q] };
+    const opened = s.unlocks;
+    let state = { ...s, placed: [...s.placed, q] };
     const units = () => q.grow!.done.reduce((n, u) => n + (g.kinds.find((k) => k.id === u.kind)?.way ? 0 : u.n), 0);
     const count = (kind: string) => q.grow!.done.reduce((n, u) => n + (u.kind === kind ? u.n : 0), 0);
-    // the machines it is founded for come first, and the place is worth nothing without them
-    const first = (k: { id: string }) => this.lit?.kinds.includes(k.id) && !count(k.id) ? 1 : 0;
     while (units() < target) {
       const ctx = roomContext(state, rules, q, view), room = growRoom(g, q.grow!.done, [], opened, target, ctx && { ...ctx, age: Math.max(ctx.age, 1), short: () => undefined });
-      const list = room.next.map((n) => g.kinds.find((k) => k.id === n)!).filter((k) => !k.way && k.role !== "monument").sort((a, b) => first(b) - first(a) || (a.role ? 1 : 0) - (b.role ? 1 : 0) || count(a.id) - count(b.id));
+      const list = room.next.map((n) => g.kinds.find((k) => k.id === n)!).filter((k) => !k.way && k.role !== "monument").sort((a, b) => (a.role ? 1 : 0) - (b.role ? 1 : 0) || count(a.id) - count(b.id));
       // nothing may be added for another reason than the ground
       if (!list.length) return true;
       let more = false;
@@ -84,7 +82,6 @@ export class Trial extends Far {
         this.search.answers++;
         const a = p.answer(def, { ...ask, blocked: [...ask.blocked, ...kept] });
         delete q.grow!.order;
-        if ((!a.ok || !a.steps.length) && first(kind)) return false;
         if (!a.ok || !a.steps.length) continue;
         this.grew = units() + 1;
         Object.assign(q.grow!, { names: a.names, grown: a.grown, closed: a.closed, ...(a.relief ? { relief: a.relief } : {}) });
@@ -98,9 +95,6 @@ export class Trial extends Far {
     }
     return true;
   }
-
-  /** Poles one of which must reach the next quarter (lever/power.ts), how far each reaches, and the machines it is founded for. */
-  lit?: { poles: Point[]; radius: number; kinds: string[] };
 
   /** Does its start find its room there, with a way to the city? The path comes once it stands (`connect`). */
   protected stands(def: BuildDef, t: Point, outpost: boolean, held = this.held(), start = this.startOf(def, t, this.p.world.view.growLand!(this.p.s))): boolean {

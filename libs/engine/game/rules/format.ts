@@ -24,7 +24,7 @@ function inline(v: unknown): string {
 /** The machine settings that are still the default are not written: an old file stays the same. */
 function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
   const out: Record<string, unknown> = { ...set };
-  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower", "underMax"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
+  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "underMax"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
   return out;
 }
 
@@ -97,7 +97,6 @@ export function formatRules(rules: Rules): string {
       appeal: b.appeal,
       salvage: b.salvage,
       power: b.power,
-      pole: b.pole,
       robots: b.robots,
       arm: b.arm,
       upgrades: b.upgrades,

@@ -23,7 +23,6 @@
     "silos6": { "kit3d": { "kit": "craft6_silos" } },
     "cool6": { "kit3d": { "kit": "craft6_cool" } },
     "powerplant": { "kit3d": { "kit": "craft6_powerplant" } },
-    "power6": { "kit3d": { "kit": "craft6_power" } },
     "canteen6": { "kit3d": { "kit": "craft6_canteen" } },
     "thing6": { "kit3d": { "kit": "craft6_thing" } },
     "hall5": { "kit3d": { "kit": "craft5_hall" } },
@@ -3709,54 +3708,6 @@
         ]
       },
       "look3d": { "kit": "craft6_powerplant_c", "overrides": { "cell": 15 } }
-    },
-    "Power6Lone0": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft6_power_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_power_wall_0_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft6_power", "overrides": { "cell": 0 } }
-    },
-    "Power6Lone1": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft6_power_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_power_wall_1_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft6_power", "overrides": { "cell": 1 } }
-    },
-    "Power6Lone2": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [{ "key": "3d-craft6_power_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_power_wall_2_1", "keyR": 0, "h": 1 }]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft6_power", "overrides": { "cell": 2 } }
-    },
-    "Power6Lone3": {
-      "draw": {
-        "variants": [
-          {
-            "weight": 1,
-            "assets": [
-              { "key": "3d-craft6_power_door_0_0", "keyR": 0, "h": 0 },
-              { "key": "3d-craft6_power_door_0_1", "keyR": 0, "h": 1 },
-              { "key": "3d-craft6_power_door_0_2", "keyR": 0, "h": 2 }
-            ]
-          }
-        ]
-      },
-      "look3d": { "kit": "craft6_power", "overrides": { "cell": 3 } }
     },
     "Canteen6Lone0": {
       "draw": {

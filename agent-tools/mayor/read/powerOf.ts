@@ -1,41 +1,37 @@
 /**
- * The current of a saved town: machines without it, the poles and what they reach, the dark quarters.
- *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/powerOf.ts <save.json>
- * Prints three lists; distances are measured from the centre of a pole to the nearest tile, as the game does.
+ * The current of a saved town: quarters fed or not (and why), given and needed of each network, generators and fuel.
+ *   deno run -A --no-lock --no-check --config deno.json agent-tools/mayor/read/powerOf.ts <save.json> [<save.json>...]
+ * Prints one block a save.
  */
-import { powerFactor } from "../../../libs/engine/game/machines/power.ts";
-import { centerOf } from "../../../libs/engine/game/roads/graph.ts";
+import { currentFactor, currentNets, givesOf, needOf } from "../../../libs/engine/game/current/current.ts";
+import { gensOf } from "../../../libs/engine/game/current/network.ts";
 import type { Placed } from "../../../libs/engine/game/types.ts";
 import { playRules } from "../../../libs/server/play/playRules.ts";
 import { positional, readState } from "../common.ts";
 
-const [file] = positional();
-if (!file) throw new Error("powerOf.ts <save.json>");
-const rules = await playRules(), s = readState(file)!;
+const files = positional();
+if (!files.length) throw new Error("powerOf.ts <save.json>...");
+const rules = await playRules();
 const def = (id: string) => rules.builds.find((b) => b.id === id)!;
 const label = (q: Placed) => `${q.build} #${q.id}`;
-const gap = (at: { x: number; y: number }, q: Placed) => Math.min(...q.cells.map((c) => Math.hypot(at.x - c.x, at.y - c.y)));
-/** A lamp (a build that gives light) is not a machine. */
-const machine = (build: string) => def(build).power?.grid === "electric" && !!def(build).power!.needs && !def(build).light;
 
-const machines = s.placed.filter((p) => p.built && machine(p.build));
-const short = machines.map((p) => ({ p, f: powerFactor(s, rules, p) })).filter((x) => x.f < 1);
-console.log(`Machines sans courant ou à court : ${short.length} sur ${machines.length}`);
-for (const { p, f } of short) console.log(`  ${label(p)}${p.part ? ` (quartier ${p.part.of})` : ""} : ${Math.round(f * 100)} %${p.conf?.off ? ", éteinte" : ""}`);
-
-const quarters = s.placed.filter((q) => q.grow);
-const poles = s.placed.flatMap((p) => def(p.build).pole ? [{ p, at: centerOf(p), radius: def(p.build).pole!.radius }] : []);
-console.log(`Poteaux : ${poles.length}`);
-for (const { p, at, radius } of poles) {
-  const near = [...quarters.filter((q) => gap(at, q) <= radius), ...machines.filter((m) => !m.part && gap(at, m) <= radius)];
-  console.log(`  ${label(p)}${p.part ? ` (quartier ${p.part.of})` : ""}${p.built ? "" : " pas construit"}, rayon ${radius} : ${near.map(label).join(", ") || "rien"}`);
-}
-
-/** The quarters that have, or may take, a machine on current. */
-const uses = (q: Placed) => def(q.build).grows!.kinds.some((k) => k.gives?.work && machine(k.gives.work.build));
-const dark = quarters.filter((q) => uses(q) && !poles.some((x) => x.p.built && gap(x.at, q) <= x.radius));
-console.log(`Quartiers à courant hors de portée d'un poteau : ${dark.length}`);
-for (const q of dark) {
-  const [best] = poles.filter((x) => x.p.built).map((x) => ({ ...x, d: gap(x.at, q) })).sort((a, b) => a.d - a.radius - (b.d - b.radius));
-  console.log(`  ${label(q)} : ${best ? `${label(best.p)} à ${best.d.toFixed(1)} cases (rayon ${best.radius})` : "aucun poteau"}`);
+for (const file of files) {
+  const s = readState(file)!, at = (id: number) => s.placed.find((p) => p.id === id)!;
+  const needing = s.placed.filter((q) => q.built && !q.part && needOf(rules, q));
+  const short = needing.filter((q) => currentFactor(s, rules, q) < 1), nets = currentNets(s, rules);
+  console.log(`${file} (âge ${s.age}, ${Math.round(s.time / 60)} min) : ${needing.length - short.length} quartiers alimentés sur ${needing.length}, ${Object.keys(s.wires ?? {}).length} cases de ligne${s.unlocks.includes(rules.settings.current!.needs) ? "" : ", courant pas encore recherché"}`);
+  for (const q of short) {
+    const net = nets.find((n) => n.quarters.includes(q.id)), gens = net ? gensOf(s, rules, net) : [];
+    const why = !q.grow?.pylon ? "sans rue (pas de pylône)" : !gens.length ? "sur aucun réseau à génératrice" : !net!.given ? "génératrices sans combustible ou de nuit" : "réseau trop faible";
+    console.log(`  non alimenté : ${label(q)}, ${why}`);
+  }
+  for (const n of nets.filter((n) => n.given || n.needed)) {
+    const gens = gensOf(s, rules, n).map(at);
+    if (!gens.length) continue;
+    const list = gens.map((p) => {
+      const fuel = def(p.build).power!.fuel?.item;
+      return `${p.build} ${givesOf(s, rules, p)}${fuel ? ` (${fuel} ${p.input.find((x) => x.id === fuel)?.n ?? 0})` : ""}`;
+    });
+    console.log(`  réseau de ${n.quarters.length} quartiers : donne ${n.given}, demandé ${n.needed} ; ${list.join(", ")}`);
+  }
 }

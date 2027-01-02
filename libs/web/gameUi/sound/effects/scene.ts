@@ -18,7 +18,7 @@ const KINDS: readonly (readonly [MachineKind, RegExp])[] = [
   ["press", /^(cannery|canworks|papermill|bindery|steammill|hullworks|plasticworks|batteryworks)$/],
   ["steam", /^(steamengine|boilershop|refinery)$/],
   ["drill", /(mine|quarry|well|drill|sandwasher|saltworks)/],
-  ["generator", /^(powerplant|solarfarm|dynamoworks)$/],
+  ["generator", /^(powerplant|solarfarm|dynamoworks|winddynamo)$/],
   ["robot", /^(robothub|circuitfab|chiplab|engineworks|crystalgrower|bulbworks)$/],
 ];
 

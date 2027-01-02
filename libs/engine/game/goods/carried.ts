@@ -44,7 +44,9 @@ export function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: 
   }
   const w = def?.workshop && intakeOf(c.rules, p);
   if (w) return { in: w.in, inCap: w.inCap, caps: w.caps, aux: w.aux };
-  if (def?.power?.fuel) return { in: [{ id: def.power.fuel.item, n: 1 }], inCap: c.rules.settings.fuelCap };
+  // a batch of fuel is a third of what fits: an engine that holds a few pieces is short, as a workshop with no batch ready
+  const cap = c.rules.settings.fuelCap;
+  if (def?.power?.fuel) return { in: [{ id: def.power.fuel.item, n: Math.ceil(cap / 3) }], inCap: cap };
   if (!def?.school) return null;
   const r = c.s.research;
   const u = r && unlockOf(c.rules, r.unlock);

@@ -52,7 +52,7 @@ const KNOWN = new Set([
   "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "tradeRoads", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
-  "mono", "mayor", "atlas", "history", "paint", "earth", "ramps", "decks", // replaced, never changed in place (grade.ts)
+  "mono", "mayor", "atlas", "history", "paint", "earth", "ramps", "decks", "wires", // replaced, never changed in place (grade.ts)
 ]);
 
 export function cloneForTick(s: GameState): GameState {

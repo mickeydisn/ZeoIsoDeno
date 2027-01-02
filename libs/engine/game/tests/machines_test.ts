@@ -2,7 +2,6 @@ import { limit } from "./calibrate.ts";
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { flows } from "../goods/flows.ts";
 import { nextVein } from "../goods/flowsMachines.ts";
-import { powerFactor } from "../machines/power.ts";
 import { jamFactor, loadFactor, wearStep } from "../roads/traffic.ts";
 import { checkRules, formatRules } from "../rules.ts";
 import { parse, serialize } from "../saves/save.ts";
@@ -17,10 +16,9 @@ const file = {
   texts: { ...raw.texts, no_power: "x", power_low: "x", upgrade_no: "x", upgrade_monument: "x", reconvert_no: "x" },
   builds: [
     ...raw.builds,
-    build("boiler", { power: { grid: "steam", gives: 1, fuel: { item: "wood", perMin: 6 } } }),
-    build("saw", { role: "workshop", workshop: { in: [{ id: "wood", n: 1 }], out: [{ id: "stone", n: 1 }], seconds: 5, inCap: 10, outCap: 100 }, power: { grid: "steam", needs: 2 } }),
-    build("pole", { pole: { radius: 6 } }),
-    build("panel", { power: { grid: "electric", gives: 5, sun: true } }),
+    build("saw", { role: "workshop", workshop: { in: [{ id: "wood", n: 1 }], out: [{ id: "stone", n: 1 }], seconds: 5, inCap: 10, outCap: 100 } }),
+    build("shed", {}),
+    build("wind", { power: { gives: 5 } }),
     build("store", { role: "depot", capacity: 1000, upgrades: ["bigstore"], cost: [{ id: "wood", n: 4 }] }),
     build("bigstore", { role: "depot", capacity: 2000, cost: [{ id: "wood", n: 10 }] }),
     build("robots", { role: "relay", porters: 2, robots: true }),
@@ -28,7 +26,10 @@ const file = {
   ],
 };
 const checked = checkRules(file);
-const rules = checked.rules;
+// the quarter of the current is added to a copy: the fixture itself is written back as it is
+const rules = structuredClone(checked.rules);
+rules.settings.current = { from: 5, need: { "5": 2 }, needs: "lines", line: [] };
+rules.builds.push({ ...rules.builds.find((b) => b.id === "shed")!, id: "works", age: 5, grows: { config: "works", family: "craft", reach: 8, kinds: [{ id: "wind", name: "wind", cost: [] }] } as never });
 
 const put = (s: GameState, id: string, x: number, y: number, more: Partial<Placed> = {}): Placed => {
   const p: Placed = { id: s.nextId++, build: id, x, y, r: 0, cells: [{ x, y }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more };
@@ -36,6 +37,11 @@ const put = (s: GameState, id: string, x: number, y: number, more: Partial<Place
   return p;
 };
 const fresh = () => newGame(rules, { seed: 1 });
+/** A quarter that feeds itself: the belts near it have current. */
+const plant = (s: GameState, x: number, y: number) => {
+  const q = put(s, "works", x, y, { grow: { seed: 1, level: 0, names: [""], grown: [[0, 0, 0, 0, 0]], closed: [], done: [] } });
+  put(s, "wind", x, y, { part: { of: q.id, kind: "wind", n: 1 } as never });
+};
 const act = (s: GameState, a: Action) => reduce(s, a, rules);
 const pass = (s: GameState, seconds: number) => {
   for (let i = 0; i < seconds * 4; i++) s = act(s, { type: "tick", dt: 0.25 }).state;
@@ -45,46 +51,9 @@ const line = (x0: number, x1: number, y: number) => Array.from({ length: x1 - x0
 const stock = (s: GameState, id: number, list: "store" | "input", item: string) => s.placed.find((p) => p.id === id)![list].find((x) => x.id === item)?.n ?? 0;
 
 Deno.test("machines: the fixture is accepted and written back the same", () => {
-  assertEquals(checked.problems.filter((p) => /power|pole|robots|upgrade|reconvert/.test(p)), []);
-  const text = formatRules(rules);
+  assertEquals(checked.problems.filter((p) => /power|robots|upgrade|reconvert/.test(p)), []);
+  const text = formatRules(checked.rules);
   assertEquals(formatRules(checkRules(JSON.parse(text)).rules), text);
-});
-
-Deno.test("power: a steam grid gives by the path, short is slow, far is nothing, fuel burns", () => {
-  let s = fresh();
-  s.paths = Object.fromEntries(line(1, 5, 1).map((p) => [`${p.x},${p.y}`, "earth"]));
-  const boiler = put(s, "boiler", 0, 1, { input: [{ id: "wood", n: 3 }] });
-  const saw = put(s, "saw", 6, 1);
-  const lonely = put(s, "saw", 40, 40);
-  assertAlmostEquals(powerFactor(s, rules, saw), 0.5);
-  assertEquals(powerFactor(s, rules, lonely), 0);
-  const why = (id: number) => flows(s, rules).buildings.find((b) => b.id === id)!.why?.code;
-  assertEquals(why(lonely.id), "no_power");
-  // nobody at work, or nothing to make: it burns nothing
-  s = pass(s, 21);
-  assertEquals(stock(s, boiler.id, "input", "wood"), 3);
-  const running = (t: GameState) => {
-    const m = t.placed.find((p) => p.id === saw.id)!;
-    m.input = [{ id: "wood", n: 10 }], m.helped = t.time + 1000;
-    return t;
-  };
-  for (let i = 0; i < 21; i++) s = pass(running(s), 1);
-  assertEquals(stock(s, boiler.id, "input", "wood"), 0); // 3 pieces, 10 s each
-});
-
-Deno.test("power: electric poles, and the sun by day only", () => {
-  const s = fresh();
-  put(s, "pole", 0, 0);
-  put(s, "pole", 10, 0);
-  put(s, "panel", -3, 0);
-  const far = put(s, "saw", 13, 0);
-  far.build = "saw";
-  const def = rules.builds.find((b) => b.id === "saw")!;
-  def.power!.grid = "electric";
-  assertEquals(powerFactor(s, rules, far), 1);
-  const night = { ...s, time: 16 * 60 };
-  assertEquals(powerFactor(night, rules, night.placed[3]), 0);
-  def.power!.grid = "steam";
 });
 
 Deno.test("belt: carries from a reserve to a workshop with no citizen, only with power; saved", () => {
@@ -97,8 +66,7 @@ Deno.test("belt: carries from a reserve to a workshop with no citizen, only with
   s = pass(s, 2);
   assertEquals(stock(s, to.id, "store", "wood"), 0);
   assertEquals(flows(s, rules).belts![0].why?.code, "no_power");
-  put(s, "pole", 2, 5);
-  put(s, "panel", 4, 7);
+  plant(s, 2, 5);
   s = pass(s, 5); // the pieces ride the line first: a little over 3 seconds
   assert(stock(s, to.id, "store", "wood") >= 12);
   assertEquals(stock(s, from.id, "store", "wood") + stock(s, to.id, "store", "wood") + s.belts![0].line!.length, 50);
@@ -138,7 +106,7 @@ Deno.test("upgrade: pays the difference, keeps the stock; refused for another bu
   assertEquals(r.state.placed.at(-1)!.store, [{ id: "wood", n: 5 }]);
   assertEquals(r.state.inventory.slots, []); // 10 - half of 4
   assertEquals(act(s, { type: "upgrade", id: p.id, build: "saw" }).state, s);
-  put(s, "pole", 1, 0);
+  put(s, "shed", 1, 0);
   assertEquals(act(s, { type: "upgrade", id: p.id, build: "bigstore", cells: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }).state, s);
 });
 
@@ -171,7 +139,7 @@ Deno.test("save: robots and belts read back the same, and play on the same", () 
   put(s, "store", 0, 1, { store: [{ id: "wood", n: 30 }] });
   put(s, "robots", 5, 2);
   put(s, "saw", 10, 1);
-  put(s, "boiler", 3, 2, { input: [{ id: "wood", n: 3 }] });
+  plant(s, 3, 2);
   const same = (a: GameState, b: GameState, at: string) => assertEquals(JSON.parse(serialize(a)), JSON.parse(serialize(b)), at);
   for (let i = 1; i <= 30; i++) {
     s = pass(s, 1);
@@ -210,10 +178,8 @@ Deno.test("performance: 300 buildings with power and belts, under 4 ms a step", 
   for (let row = 0; row < 15; row++) {
     const y = row * 4;
     for (let x = 0; x < 60; x++) s.paths[`${x},${y + 1}`] = "earth";
-    put(s, "boiler", 0, y, { input: [{ id: "wood", n: 10 }] });
-    for (let i = 1; i < 16; i++) put(s, "saw", i * 3, y);
-    for (let i = 0; i < 2; i++) put(s, "pole", 10 + i * 10, y + 3);
-    put(s, "panel", 15, y + 3);
+    plant(s, 45, y + 3);
+    for (let i = 1; i < 18; i++) put(s, "saw", i * 3 - (i > 15 ? 47 : 0), y + (i > 15 ? 2 : 0));
     put(s, "store", 50, y + 3, { store: [{ id: "wood", n: 500 }] });
     s.paths[`51,${y + 3}`] = s.paths[`52,${y + 3}`] = "belt";
     (s.belts ??= []).push({ tiles: [`51,${y + 3}`, `52,${y + 3}`], acc: 0 });

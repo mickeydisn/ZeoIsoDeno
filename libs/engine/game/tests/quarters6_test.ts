@@ -1,8 +1,7 @@
 /** Les quartiers de l'âge 6 (grow_craft6, grow_home6) et ceux de l'âge 5 du savoir et du stockage : recherche, pleine taille, courant, dépêches. */
 import { assert, assertEquals } from "@std/assert";
-import { centerOf } from "../roads/graph.ts";
 import { growRoom } from "../growing/room.ts";
-import { powerFactor } from "../machines/power.ts";
+import { currentFactor } from "../current/current.ts";
 import { availableBuilds } from "../rules/lookup.ts";
 import { roomFor } from "../goods/stacks.ts";
 import { newGame, reduce } from "../state.ts";
@@ -78,40 +77,26 @@ Deno.test("quarters 6: beds of a full home, and the capacity of a full store", (
   assert(cap > before, `capacity ${cap} <= ${before}`);
 });
 
-Deno.test("quarters 6: the electric pieces share the current of a pole that reaches any of their tiles", () => {
+Deno.test("quarters 6: the pieces of a quarter share its current, from the plant of the quarter", () => {
   const t = game(6), id = t.put("grow_craft6", 0, 0);
   t.finish(id);
   t.at(id).level = 3;
-  for (const k of ["bulb6", "crystal6"]) t.bring(id, k);
-  // without the pole the quarter grew for itself: one from outside is judged here
-  t.s.placed = t.s.placed.filter((p) => p.part?.of !== id || p.part.kind !== "power6");
-  const quarter = t.at(id), piece = (kind: string) => t.s.placed.find((p) => p.part?.of === id && p.part.kind === kind) as Placed;
-  const bulb = piece("bulb6"), crystal = piece("crystal6");
-  // the edge of the quarter: a pole 5 tiles off its eastern cell reaches the quarter, not the centre of the bulb
-  const edge = quarter.cells.reduce((a, c) => (c.x > a.x ? c : a));
-  const pole = { x: edge.x + 5, y: edge.y };
-  const reach = (p: { x: number; y: number }, r: number) => quarter.cells.some((c) => Math.hypot(c.x - p.x, c.y - p.y) <= r);
-  assert(reach(pole, 7), "the pole reaches the quarter");
-  assert(Math.hypot(centerOf(bulb).x - pole.x, centerOf(bulb).y - pole.y) > 7, "the pole does not reach the bulb");
-  // the pole and the plant of an older game: they are now blocks of the quarter, no longer placed alone
-  for (const b of ["pole", "powerplant"]) delete def(b).hidden;
-  t.put("pole", pole.x, pole.y);
-  const plant = t.put("powerplant", pole.x, pole.y + 2);
-  const poleAt = t.s.placed.find((p) => p.build === "pole")!;
-  assert(poleAt && plant);
-  assertEquals(powerFactor(t.s, rules, bulb), 0);
-  assertEquals(powerFactor(t.s, rules, crystal), 0);
-  t.s.placed.find((p) => p.id === plant)!.input = [{ id: "coal", n: 10 }];
+  for (const k of ["powerplant", "bulb6", "crystal6"]) {
+    if (!t.at(id).grow!.done.some((d) => d.kind === k)) t.bring(id, k);
+  }
+  const piece = (kind: string) => t.s.placed.find((p) => p.part?.of === id && p.part.kind === kind) as Placed;
+  const plant = piece("powerplant"), bulb = piece("bulb6"), crystal = piece("crystal6");
+  plant.input = [], delete plant.burn;
   t.s.time += 1;
-  assertEquals(powerFactor(t.s, rules, bulb), 1);
-  assertEquals(powerFactor(t.s, rules, crystal), 1);
-  // the pole 30 tiles further: the quarter is on no grid
-  Object.assign(poleAt, { x: poleAt.x + 30, y: poleAt.y, cells: poleAt.cells.map((c) => ({ x: c.x + 30, y: c.y })) });
+  assertEquals([currentFactor(t.s, rules, bulb), currentFactor(t.s, rules, crystal)], [0, 0]);
+  plant.input = [{ id: "coal", n: 10 }];
   t.s.time += 1;
-  assertEquals(powerFactor(t.s, rules, bulb), 0);
+  assertEquals([currentFactor(t.s, rules, bulb), currentFactor(t.s, rules, crystal)], [1, 1]);
 });
 
 Deno.test("quarters 6: the telegraph of a grown research quarter makes its dispatches", () => {
+  const current = rules.settings.current;
+  delete rules.settings.current; // the current is not what is looked at here
   const t = game(6), id = t.put("grow_research5", 0, 0);
   t.finish(id);
   t.at(id).level = 3;
@@ -123,6 +108,7 @@ Deno.test("quarters 6: the telegraph of a grown research quarter makes its dispa
   t.s.citizens = [crewed(900, p.id)];
   for (let i = 0; i < 400 && !(t.s.stats.produced.dispatch ?? 0); i++) t.act({ type: "tick", dt: 0.5 });
   assert((t.s.stats.produced.dispatch ?? 0) > 0, "no dispatch");
+  rules.settings.current = current;
 });
 
 Deno.test("quarters 5 and 6: at level 1, at its own age, a quarter of works has room for every trade of that age", () => {

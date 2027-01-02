@@ -163,13 +163,12 @@ export const LINES: [string, string][] = [
 export const lineLabel = (l: string) => LINES.find((x) => x[0] === l)?.[1].split(" (")[0] ?? l;
 
 /** Fields that take one of a few words: the words are those the rules hold at the same place. */
-const WORD_FIELDS = new Set(["role", "line", "grid", "family", "shop", "dweller", "on", "for", "asks", "does", "ground", "near", "way", "bias", "deco", "branch", "opens", "size", "kind"]);
+const WORD_FIELDS = new Set(["role", "line", "family", "shop", "dweller", "on", "for", "asks", "does", "ground", "near", "way", "bias", "deco", "branch", "opens", "size", "kind"]);
 /** The words the page has a label for, at the places they belong to (offered even when no entry uses them yet). */
 const WORDS: Record<string, [string, string][]> = {
   "builds.[].role": ROLES,
   "objectives.[].line": LINES,
   "settings.isoGame.quests.[].line": LINES,
-  "builds.[].power.grid": [["steam", "Steam"], ["electric", "Electric"]],
   "items.[].use.family": [["axe", "Axe"], ["pickaxe", "Pickaxe"], ["knife", "Knife"], ["hammer", "Hammer"], ["shovel", "Shovel"]],
   "builds.[].shop": [["cafe", "Café"], ["news", "Newspaper"], ["theatre", "Theatre"]],
 };
@@ -189,6 +188,7 @@ export const CONDITIONS: { type: string; label: string; fields: CondField[] }[] 
   { type: "crafted", label: "Has crafted a recipe", fields: [{ key: "recipe", kind: "recipe" }, { key: "n", kind: "number" }] },
   { type: "built", label: "Has built a building", fields: [{ key: "build", kind: "build" }, { key: "n", kind: "number" }] },
   { type: "grown", label: "Units grown on a building", fields: [{ key: "build", kind: "build" }, { key: "n", kind: "number" }, { key: "kind", kind: "text", optional: true }] },
+  { type: "lit", label: "Quarters with current", fields: [{ key: "build", kind: "build", optional: true }, { key: "n", kind: "number" }] },
   { type: "population", label: "Population reaches", fields: [{ key: "n", kind: "number" }] },
   { type: "employed", label: "Citizens at work", fields: [{ key: "n", kind: "number" }] },
   { type: "unlocked", label: "Research done", fields: [{ key: "unlock", kind: "unlock" }] },
@@ -249,8 +249,8 @@ const LABELS: Record<string, string> = {
   hunger: "Hunger", winter: "Winter", leave: "Citizens may leave", start: "Start", wreck: "Wreck",
   places: "Workers", porters: "Carriers", houses: "Beds", dweller: "Who lives there", dwellerAge: "Age of the home (faster at trades of that age)", capacity: "Capacity", appeal: "Appeal (%)",
   needWater: "Only beside water", townHall: "Town hall (opens the town window)", fire: "Newcomers come to it", seats: "Seats", does: "What people do there", movable: "Can be moved once built", removable: "Can be taken down once built", max: "Maximum", ageUp: "Gives age", stages: "Stages", near: "Near", of: "Of",
-  aura: "Aura", rite: "Rite", salvage: "Salvage", power: "Power", grid: "Grid", fuel: "Fuel", sun: "Solar",
-  pole: "Pole", arm: "Arm", robots: "Robot carriers", upgrades: "Can become", reconvert: "Reconverts to",
+  aura: "Aura", rite: "Rite", salvage: "Salvage", power: "Generator", fuel: "Fuel", sun: "Solar", current: "Current", from: "From age", need: "Need by age",
+  arm: "Arm", robots: "Robot carriers", upgrades: "Can become", reconvert: "Reconverts to",
   light: "Light", boost: "Boost", only: "Only these", herd: "Herd", haul: "Haul", school: "School",
   planter: "Planter", sizes: "Sizes by level", grows: "Growth", config: "Shape config", kinds: "Parts", steps: "Steps", target: "Grows on", bias: "Shape", targetFirst: "Targets first", extractor: "Post", workshop: "Workshop", inCap: "Input heap", outCap: "Output heap",
   byCap: "By-product heap", aux: "Extra input", shop: "Shop", fete: "Feast points", flag: "Flag", scout: "Scout",

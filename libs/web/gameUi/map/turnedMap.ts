@@ -227,7 +227,7 @@ export class TurnedMap {
     g.strokeStyle = INK;
     g.stroke();
     // a shape says it too: stopped, slowed, fine
-    if (r < 12 || !document.documentElement.classList.contains("shapes")) return;
+    if (spot.line || r < 12 || !document.documentElement.classList.contains("shapes")) return;
     const kind: SignKind = spot.color.startsWith("rgba(240, 90") ? "part" : spot.color.startsWith("rgba(240, 200") ? "ruin" : "village";
     drawSign(g, kind, p, INK, Math.min(1, r / 24));
   }

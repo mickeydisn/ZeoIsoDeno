@@ -8,7 +8,7 @@ import { kindOf } from "../roads/roads.ts";
 import type { Action, GameEvent, GameState, Placed, Point, Rules } from "../types.ts";
 import type { MayorState } from "./types.ts";
 
-export const KINDS = ["build", "grow", "level", "study", "bonus", "street", "clearStreet", "pave", "site", "supply", "herd", "remove", "village", "leave", "rail", "part", "launch", "gather", "craft", "help"] as const;
+export const KINDS = ["build", "grow", "level", "study", "bonus", "street", "clearStreet", "pave", "site", "supply", "herd", "remove", "village", "leave", "rail", "wire", "part", "launch", "gather", "craft", "help"] as const;
 export type TaskKind = typeof KINDS[number];
 
 /** Why he does it: the wish or the job of his mind (mayor/choose/arbiter.ts, mayor/act/jobs.ts). */
@@ -40,7 +40,7 @@ export interface Task {
 /** The gestures by hand: a task of their own only when nothing larger comes after them. */
 export const SMALL: ReadonlySet<TaskKind> = new Set(["gather", "craft", "help"]);
 /** Orders he gives from where he is: what his hands did before one of them is not part of it. */
-export const SPOKEN: ReadonlySet<TaskKind> = new Set(["study", "bonus", "street", "clearStreet", "pave", "rail", "village", "leave", "grow", "level"]);
+export const SPOKEN: ReadonlySet<TaskKind> = new Set(["study", "bonus", "street", "clearStreet", "pave", "rail", "wire", "village", "leave", "grow", "level"]);
 const TOLD = 24, DROPPED = 4;
 
 /** The last tasks, and of the gestures by hand the very last one only: they never push a task out. */
@@ -103,6 +103,12 @@ export function taskOf(a: Action, events: readonly GameEvent[], s: GameState, ru
       return { do: "leave", what: a.id, n: 1 };
     case "mono":
       return a.op === "track" || a.op === "station" || a.op === "train" || a.op === "depot" ? { do: "rail", ...("x" in a ? { at: { x: a.x, y: a.y } } : {}), what: a.op, n: 1 } : null;
+    case "wire": {
+      if (a.op !== "lay") return null;
+      // (`s` is the game before it: only the new tiles count)
+      const tiles = a.steps.map((x) => x.key).filter((k) => !(k in (s.wires ?? {})));
+      return tiles.length ? { do: "wire", at: middle(tiles.map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }))), tiles, n: tiles.length } : null;
+    }
     case "findPart":
       return { do: "part", what: String(a.id), n: 1 };
     case "launch":
@@ -151,6 +157,8 @@ export function countOf(s: GameState, rules: Rules, t: Omit<Task, "was" | "n">):
       return -s.citizens.length;
     case "rail":
       return s.mono ? s.mono.stations.length + s.mono.trains.length + Object.keys(s.mono.track).length : 0;
+    case "wire":
+      return (t.tiles ?? []).filter((k) => s.wires?.[k] !== undefined).length;
     case "part":
       return s.found?.[t.what!] ?? 0;
     case "launch":

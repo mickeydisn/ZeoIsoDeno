@@ -90,7 +90,7 @@ export class Upkeep {
         this.b.memory.mark(`round ${q.id}`);
         yield* joinQuarter(p, q);
       }
-      if (q.part || p.land.beyond(q) || (p.land.isOutpost(q) && !p.quarters.digs(q)) || p.def(q.build).salvage || p.def(q.build).pole || (q.grow && !q.grow.grown.length) || p.land.linked(q) || this.b.memory.rests(`link ${q.id}`, 120)) continue;
+      if (q.part || p.land.beyond(q) || (p.land.isOutpost(q) && !p.quarters.digs(q)) || p.def(q.build).salvage || (q.grow && !q.grow.grown.length) || p.land.linked(q) || this.b.memory.rests(`link ${q.id}`, 120)) continue;
       // its street first: two wide, along the plan of the city
       if (q.grow && p.land.plan.join(q)) p.land.plan.mend();
       if (p.land.linked(q)) continue;

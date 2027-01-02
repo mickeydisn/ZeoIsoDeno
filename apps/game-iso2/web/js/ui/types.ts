@@ -47,7 +47,9 @@ export interface ShellHost {
   /** Empties the hand. */
   drop?(): void;
   /** The kind of path in hand, and another one. */
-  pathKind?(): PathKind | "ground" | "mono" | null;
+  pathKind?(): PathKind | "ground" | "mono" | "wire" | null;
+  /** The electric line in hand. */
+  pickWire?(): void;
   /** The monorail tool: in hand, what it does and at which level; another choice; its drawing buttons. */
   mono?(): { on: boolean; use: MonoUse; level: MonoLevel };
   pickMono?(pick: { use?: MonoUse; level?: MonoLevel }): void;

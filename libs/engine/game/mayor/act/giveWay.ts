@@ -49,7 +49,7 @@ export function givesWay(b: Knowledge, item: string): GivesWay | null {
       if (p.send({ type: "dismantle", id: q.id }).some((e) => e.type === "refused")) return false;
       b.stale();
       memory.mark(key);
-      return yield* p.raise(way.grow.id, at, false, undefined, item);
+      return yield* p.raise(way.grow.id, at, false, item);
     },
   };
 }

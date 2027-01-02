@@ -8,6 +8,7 @@
  * A condition is read from the state (what was made, built, researched), never from
  * a past event: a loaded game finds the same objectives as the one that was saved.
  */
+import { needOf, quarterLit } from "../current/current.ts";
 import { counted } from "../growing/free.ts";
 import type { Ctx } from "../ctx.ts";
 import { createRng } from "../../core/rng.ts";
@@ -55,6 +56,11 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       const of = rules.builds.find((b) => b.id === cond.build)?.stages?.length ?? 0;
       const done = s.placed.filter((p) => p.build === cond.build).map((p) => p.built ? of : Math.floor(p.progress * of + 1e-6));
       return { have: Math.max(0, ...done), need: cond.n };
+    }
+    case "lit": {
+      // the quarters that need current and have it
+      const lit = (p: Placed) => p.built && p.build.startsWith("grow_") && (!cond.build || standsAs(rules, p.build, cond.build)) && needOf(rules, p) > 0 && quarterLit(s, rules, p);
+      return { have: s.placed.filter(lit).length, need: cond.n };
     }
     case "population":
       return { have: s.citizens.length, need: cond.n };

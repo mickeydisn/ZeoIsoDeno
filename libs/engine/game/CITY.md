@@ -13,6 +13,8 @@ Code: `cityRules.ts` (the table), `cityNeeds.ts`, `city.ts`, `cityOrders.ts`; wi
 A lack punishes nobody: the bonus of the kind sleeps.
 A content craftsman or townsman at a building of age 6 or more: it works 20 % faster.
 
+From age 5 a quarter needs current (`current/CURRENT.md`): a home with none is a lack of comfort (`no_current`) and takes in nobody new.
+
 ## What a rank is felt by
 The window says in one sentence what the rank is for (`gives`). A new rank brings a newcomer at once (if a bed is
 free) and the first order, or the next one, 30 s later (from Bourg).

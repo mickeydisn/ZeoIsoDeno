@@ -34,8 +34,7 @@ export interface Pay {
   order?: true;
   /** Paid before what is kept for the goals. */
   first?: true;
-  /** `flagged`: the flag of the quarter was put for this order, it is left there. */
-  run: (flagged?: boolean) => Steps<boolean>;
+  run: () => Steps<boolean>;
 }
 
 /** `trade`: from a reserve to the outpost of a village. */

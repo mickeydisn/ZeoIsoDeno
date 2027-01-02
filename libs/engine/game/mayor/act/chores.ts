@@ -3,7 +3,7 @@ import { launchMissing } from "../../goals/ending.ts";
 import { growMissing, growQueue } from "../../growing/pay.ts";
 import { growsOf, kindOf, unitsOf } from "../../growing/lookup.ts";
 import { firstOf } from "../know/firsts.ts";
-import { powerFactor } from "../../machines/power.ts";
+import { currentFactor } from "../../current/current.ts";
 import { takesHands } from "../../work/handHelp.ts";
 import { placeOf } from "../../goals/parts.ts";
 import type { Placed, Stack } from "../../types.ts";
@@ -294,7 +294,7 @@ export class Chores {
       ...(p.role("launchpad").length ? launchMissing(p.s, p.rules).map((c) => c.id) : []),
     ];
     const maker = (item: string, depth: number): Placed | null => {
-      for (const q of p.s.placed.filter((x) => outs(p.def(x.build), item) > 0 && takesHands(p.rules, p.def(x.build), x) && (!p.def(x.build).power?.needs || powerFactor(p.s, p.rules, x) > 0) && !p.land.isOutpost(x))) {
+      for (const q of p.s.placed.filter((x) => outs(p.def(x.build), item) > 0 && takesHands(p.rules, p.def(x.build), x) && currentFactor(p.s, p.rules, x) > 0 && !p.land.isOutpost(x))) {
         const no = q.cycle !== undefined ? null : missingInput(q, p.def(q.build).workshop!);
         if (!no) return q;
         const before = depth < 3 ? maker(no, depth + 1) : null;

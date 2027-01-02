@@ -80,7 +80,7 @@ function findPanel(rules: Rules, b: BuildDef): PanelId | undefined {
   if (b.role === "table") return "work";
   if (b.role === "nursery") return "harvest";
   // an arm carries; what gives power or speeds the work is of the workshops; the rest is the town's great works
-  if (b.role === "other") return b.arm ? "store" : b.power || b.boost || b.pole ? "work" : "town";
+  if (b.role === "other") return b.arm ? "store" : b.power || b.boost ? "work" : "town";
   return undefined;
 }
 

@@ -13,7 +13,7 @@ import { def, game, problems, rules } from "./growGame.ts";
 // les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
 for (const b of rules.builds.filter((b) => ["papermill", "sandwasher", "saltworks"].includes(b.id))) delete b.hidden;
 
-const works = def("grow_craft4"), kinds = works.grows!.kinds.filter((k) => !k.free), TRADES = kinds.filter((k) => k.gives?.work && k.id !== "mill4");
+const works = def("grow_craft4"), kinds = works.grows!.kinds.filter((k) => !k.free), TRADES = kinds.filter((k) => k.gives?.work && k.id !== "mill4" && k.id !== "dynamo4");
 const partIn = (s: GameState, of: number, kind: string) => s.placed.find((p) => p.part?.of === of && p.part.kind === kind)!;
 const crewed = (id: number, job: number) => ({ id, name: `n${id}`, home: null, job, depot: null, phase: "work", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null }) as unknown as GameState["citizens"][number];
 

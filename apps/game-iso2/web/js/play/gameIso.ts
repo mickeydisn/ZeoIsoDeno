@@ -28,6 +28,7 @@ import { IsoHud } from "../ui/isoHud.ts";
 import { mayorStatus } from "../../../../../iso-game/page/mayorPlans.ts";
 import { DrawList } from "../../../../../iso-game/page/drawList.ts";
 import { MONO_PICTURES } from "../../../../../libs/engine/registry/monoLabels.ts";
+import { wireToolMarks } from "./hand/wireToolMarks.ts";
 import { monoMarks } from "./hand/monoMarks.ts";
 import type { ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/shell/isoWindows.ts";
@@ -127,6 +128,11 @@ export class GameIso extends PlayController {
       const change = this.monoList.flush();
       if (change) client.change(change);
     };
+    route.wireShow = (shown) => {
+      this.monoList.set("wire-tool", shown && this.rules ? wireToolMarks(shown) : []);
+      const change = this.monoList.flush();
+      if (change) client.change(change);
+    };
     this.hand.extending.join = true; // a new building gets its short path by itself
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
@@ -190,7 +196,7 @@ export class GameIso extends PlayController {
     });
     // the height of the bridges, with a path in hand
     document.addEventListener("keydown", (e) => {
-      if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !route.monoOn && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
+      if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !route.monoOn && !route.wireOn && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
     });
     // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
     townAdvice.check = (at, kind, s, rules) =>
@@ -224,7 +230,7 @@ export class GameIso extends PlayController {
         if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0);
       },
       hand: () => handButtons(this.hand),
-      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.kindInHand : null,
+      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.wireOn ? "wire" : this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
       pickGround: (tool) => this.pickGround(tool),
       pickCoat: (coat) => void (this.trail.ground.coat = coat),
@@ -232,6 +238,7 @@ export class GameIso extends PlayController {
       highBridge: () => this.trail.high,
       raiseBridges: (on) => this.raiseBridges(on),
       pickPath: (kind) => this.pickPath(kind),
+      pickWire: () => this.pickWire(),
       take: (bar) => this.take(bar),
       drop: () => this.hand.set(null),
       ways: () => wayButtons(this.trail, this.hand, this.session?.state, this.rules, (on) => this.raiseBridges(on)),
@@ -258,7 +265,7 @@ export class GameIso extends PlayController {
   private pickGround(tool: GroundTool): void {
     if (!this.session || !this.rules || !groundItem(this.session.state, this.rules, tool)) return;
     this.trail.cancel();
-    this.trail.monoOn = false;
+    this.trail.leaveMono();
     this.trail.erasing = this.trail.upgrading = false;
     this.trail.ground.tool = this.lastGround = tool;
     // the tool said first: the screen reads which bar the hand belongs to
@@ -269,12 +276,26 @@ export class GameIso extends PlayController {
   private pickMono({ use, level }: { use?: MonoUse; level?: MonoLevel } = {}): void {
     const { trail } = this;
     trail.cancel();
+    trail.leaveMono();
     trail.erasing = trail.upgrading = false;
     trail.ground.tool = null;
     if (use) trail.mono.use = use, trail.mono.erasing = false;
     if (level) trail.mono.level = level;
     // said first: the screen reads which bar the hand belongs to
     trail.monoOn = true;
+    if (this.hand.tool?.kind !== "path") this.hand.set({ kind: "path" });
+  }
+
+  /** The electric line in hand: its card is in the bar of the paths. */
+  private pickWire(): void {
+    const { trail } = this;
+    trail.cancel();
+    trail.leaveMono();
+    trail.erasing = trail.upgrading = false;
+    trail.ground.tool = null;
+    trail.wire.erasing = false;
+    // said first: the screen reads which bar the hand belongs to
+    trail.wireOn = true;
     if (this.hand.tool?.kind !== "path") this.hand.set({ kind: "path" });
   }
 
@@ -327,7 +348,7 @@ export class GameIso extends PlayController {
   hands(): void {
     // the hand put away, or holding something else: the next path is a path again
     if (this.hand.tool) (this.scene as SceneIso).station.drop();
-    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = this.trail.upgrading = this.trail.monoOn = false;
+    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = this.trail.upgrading = this.trail.monoOn = this.trail.wireOn = false;
     const id = this.gather.working, site = id === null ? null : this.session?.state.placed.find((p) => p.id === id);
     if (site) (this.scene as SceneIso).act("build", 0.25, { x: site.x + 0.5, y: site.y + 0.5 });
   }

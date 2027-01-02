@@ -17,7 +17,7 @@ import { POCKET } from "../day/nourriture.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "../conf.ts";
 import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
-import { powerWhy } from "../machines/power.ts";
+import { currentWhy } from "../current/current.ts";
 import { robotsOf } from "../carriers/robots.ts";
 import { amountOf, depotRoom, stockTotal } from "./piles.ts";
 import { postsFactor } from "../research/effects.ts";
@@ -173,7 +173,7 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, v
   const core = buildingFlowCore(s, rules, p, routeOf, view);
   const def = buildOf(rules, p.build);
   // machines: a warning that does not stop the building (short of power, a jam at its door)
-  const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) ?? seamWhy(rules, def, core.left?.pieces) : null;
+  const warn = core.status === "ok" && !core.why ? currentWhy(s, rules, p) ?? jamWhy(s, rules, p) ?? seamWhy(rules, def, core.left?.pieces) : null;
   const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, extractorOf(def, p)!, view) : null;
   const f: BuildingFlow = { ...core, ...(warn ? { why: warn } : {}), ...(next ? { next } : {}) };
   if (!def || !p.built || placesOf(def, p) < 1) return f;
@@ -215,7 +215,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
   const stopped = (why: Why): BuildingFlow => ({ ...base, status: "blocked", why });
   if (p.conf?.off) return stopped({ code: "switched_off" }); // the player turned it off
   const ok: BuildingFlow = { ...base, status: "ok", why: null };
-  const dark = powerWhy(s, rules, p); // machines
+  const dark = currentWhy(s, rules, p); // machines
   if (dark?.code === "no_power") return stopped(dark);
   const empty = generatorWhy(rules, p);
   if (empty) return stopped(empty);

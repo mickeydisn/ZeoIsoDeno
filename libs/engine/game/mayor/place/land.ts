@@ -35,10 +35,9 @@ export class Land extends Search {
     });
   }
 
-  /** The best place for a building, with the path that joins it. `to`: see `polePlace`. */
-  spot(def: BuildDef, at: Point, outpost = false, to?: Point, item?: string): Spot | null {
+  /** The best place for a building, with the path that joins it. */
+  spot(def: BuildDef, at: Point, outpost = false, item?: string): Spot | null {
     const { p } = this, held = this.held();
-    if (to) return this.polePlace(def, at, to, held.cells);
     if (def.grows) return this.growSpot(def, at, held, outpost, item);
     const { w, h } = this.size(def), near = def.near && p.all(def.near.of).find((q) => q.built), ex = def.extractor;
     const from = near ? { x: near.x, y: near.y } : at, reach = near ? def.near!.radius : ex ? 14 : 40;
@@ -83,50 +82,6 @@ export class Land extends Search {
       const road = this.road(dry, new Set([...held.cells, ...cells.map((c) => key(c.x, c.y))]), held.boxes, outpost);
       if (road) return { x, y, cells, road };
       if (++tries > 25) return null;
-    }
-    return null;
-  }
-
-  /** A pole needs no path: any free tile, in reach of the pole at `at` and the nearest to `to`. */
-  protected polePlace(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
-    const { p } = this, reach = def.pole!.radius * 2 - 1.5;
-    let best: Spot | null = null, left = dist(at, to) - 1;
-    for (let x = Math.ceil(at.x - reach); x <= at.x + reach; x++) {
-      for (let y = Math.ceil(at.y - reach); y <= at.y + reach; y++) {
-        const cells = [{ x, y }], d = dist({ x, y }, to);
-        if (d >= left || dist({ x, y }, at) > reach || taken.has(key(x, y)) || p.s.paths[key(x, y)] || this.bad.has(`${def.id} ${x},${y}`) || !revealed(p.s, p.rules, x, y) || p.world.view.blocked!(cells)) continue;
-        [best, left] = [{ x, y, cells, road: [] }, d];
-      }
-    }
-    return best ?? this.poleRound(def, at, to, taken);
-  }
-
-  /** No tile nearer to `to`: the first pole of the shortest line round what is in the way, from any pole joined to `at`. */
-  protected poleRound(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
-    const { p } = this, reach = def.pole!.radius * 2 - 1.5, near = def.pole!.radius - 0.5, PAD = 40, STEP = 2;
-    const line: Point[] = [at], rest = p.all(def.id).filter((q) => q.x !== at.x || q.y !== at.y);
-    for (let i = 0; i < line.length; i++) for (const q of [...rest]) if (dist(q, line[i]) <= def.pole!.radius * 2) line.push(...rest.splice(rest.indexOf(q), 1));
-    let left: Point[] = [];
-    for (let x = Math.min(at.x, to.x) - PAD; x <= Math.max(at.x, to.x) + PAD; x += STEP) {
-      for (let y = Math.min(at.y, to.y) - PAD; y <= Math.max(at.y, to.y) + PAD; y += STEP) {
-        const t = { x: Math.round(x), y: Math.round(y) }, k = key(t.x, t.y);
-        if (!taken.has(k) && !p.s.paths[k] && !this.bad.has(`${def.id} ${k}`) && revealed(p.s, p.rules, t.x, t.y) && !p.world.view.blocked!([t])) left.push(t);
-      }
-    }
-    // pole by pole, each tile with the first pole of its line
-    let front = line.map((q) => ({ at: q, first: null as Point | null }));
-    while (front.length) {
-      const next: typeof front = [];
-      for (const f of front) {
-        left = left.filter((t) => {
-          if (dist(t, f.at) > reach) return true;
-          next.push({ at: t, first: f.first ?? t });
-          return false;
-        });
-      }
-      const end = next.filter((f) => dist(f.at, to) < near)[0]?.first;
-      if (end) return { ...end, cells: [end], road: [] };
-      front = next;
     }
     return null;
   }

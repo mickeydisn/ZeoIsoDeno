@@ -15,7 +15,7 @@ export function categoryOf(b: BuildDef, builds: readonly BuildDef[] = []): strin
   }
   if (b.houses || b.role === "home" || b.role === "house") return "home";
   if (b.role === "post" || b.role === "nursery" || b.extractor) return "gather";
-  if (b.workshop || b.power || b.pole) return "make";
+  if (b.workshop || b.power) return "make";
   if (b.role === "relay" || b.arm) return "move";
   if (b.shop || b.archive || b.role === "decor" || b.role === "school") return "town";
   return "camp";

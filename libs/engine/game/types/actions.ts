@@ -4,6 +4,7 @@ import type { Atlas } from "../mayor/see/atlas.ts";
 import type { GroundBack } from "../land/terraform.ts";
 import type { GrowAnswer, GrowAsk } from "../growing/types.ts";
 import type { MonoOp } from "../mono/types.ts";
+import type { WireOp } from "../current/wires.ts";
 import type { LifeAction, LifeEvent } from "./life.ts";
 import type { WorldAction, WorldEvent } from "./world.ts";
 import type { MayorAction } from "../cityMayor/types.ts";
@@ -64,6 +65,7 @@ export type Action = { who?: "mayor" } & (
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number; earth?: [number, number, number | null][]; remote?: boolean; lose?: boolean } // earth: ground given back (undo); remote, lose: takeDown.ts
   | ({ type: "mono" } & MonoOp)
+  | ({ type: "wire" } & WireOp) // current: the lines above the roads
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] }
   | { type: "repave"; tiles: Point[]; kind: PathKind; back?: PathKind[] } // a better kind over roads that stand (streets/repave.ts); back: undo
   | { type: "research"; unlock: string }

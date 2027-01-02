@@ -13,3 +13,4 @@ untouched; 4 stop slots, 60 per slot (12-30). "80 % smaller" was read as 80 % of
 - Not tried in play by the owner; prices not balanced; gate drawing under slopes; rails and pylons not rescaled.
 - Miners carried all their output away, so stops had nothing to load (`mono/waits.ts`); on one shared loop
   "leave when full" blocks the followers.
+- The train track conducts the electric current: quarters with a station or a stop on it share a network (`libs/engine/game/current/CURRENT.md`).

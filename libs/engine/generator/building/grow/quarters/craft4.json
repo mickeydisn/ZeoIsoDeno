@@ -15,6 +15,7 @@
     "cone4": { "age": 4, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "hall4", "head": 4, "gives": "work", "work": "glassworks" },
     "steel4": { "age": 4, "w": 3, "d": 4, "tall": 4, "how": "hall", "roof": "hall4", "head": 4, "gives": "work", "work": "steelworks" },
     "mill4": { "age": 4, "w": 3, "d": 3, "tall": 5, "how": "hall", "roof": "hall4", "head": 3, "gives": "boost", "work": "windmill" },
+    "dynamo4": { "age": 4, "w": 3, "d": 5, "tall": 2.5, "how": "hall", "roof": "hall4", "head": 5, "gives": "work", "work": "winddynamo" },
     "canteen4": { "age": 4, "w": 2, "d": 2, "tall": 1, "gives": "seats" },
     "crane4": { "age": 4, "w": 2, "d": 2, "tall": 1.5, "gives": "thing" },
     "thing4": { "age": 4, "w": 1, "d": 1, "tall": 1, "how": "thing", "gives": "thing" },
@@ -36,10 +37,11 @@
     "hearth1": { "age": 1, "w": 2, "d": 2, "tall": 2, "gives": "work", "work": "hearth" }
   },
   "hues": { "work": "#b5623c", "boost": "#d9d0b8", "hall": "#5fb09a", "seats": "#8a7fd0", "thing": "#8a6a50" },
-  "album": 12,
+  "album": { "1": 12, "2": 12, "3": 12, "4": 12, "6": 6 },
   "ground": 4,
   "pavedRim": true,
   "borrow": {
+    "dynamo4": { "kit": "craft6_dynamo", "album": 6 },
     "hearth1": { "kit": "age1court_hearth", "faces": [["hearth1_out", "hearth1_l", "hearth1_l", "hearth1_out"], ["hearth1_outD", "hearth1_out", "hearth1_l", "hearth1_l"], ["hearth1_l", "hearth1_l", "hearth1_out", "hearth1_out"], ["hearth1_l", "hearth1_out", "hearth1_out", "hearth1_l"]] },
     "slab1": { "kit": "age1court_slab", "faces": [["slab1_out", "slab1_l", "slab1_l", "slab1_out"], ["slab1_outD", "slab1_out", "slab1_l", "slab1_l"], ["slab1_l", "slab1_l", "slab1_out", "slab1_out"], ["slab1_l", "slab1_out", "slab1_out", "slab1_l"]] },
     "smelter3": { "kit": "atelier3_smelter" },

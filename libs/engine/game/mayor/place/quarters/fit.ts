@@ -13,7 +13,6 @@ import { growSize } from "../../../sites/upgrade.ts";
 import { gone } from "../../know/chain.ts";
 import { HABITS } from "../../know/habits.ts";
 import type { Hands } from "../../act/hands.ts";
-import { source } from "../currents.ts";
 import { kindOf } from "../../../growing/lookup.ts";
 import { growRoom, type GrowWhy } from "../../../growing/room.ts";
 import { toward } from "../../../quarters/pick.ts";
@@ -29,6 +28,11 @@ export abstract class Fit {
 
   /** The builds of the trades that stand nowhere yet and are wanted (brain.ts, from the bill). */
   wanted = new Set<string>();
+
+  /** The generator the city waits for while current is short (lever/power.ts): its order is never held back. */
+  powering?: string;
+  /** The order that puts it in a quarter ("build.kind"): it is never left aside. */
+  poweringAct?: string;
 
   /** The quarter on its way out (rearrange.ts): nothing more is ordered there. */
   leaving?: number;
@@ -71,8 +75,9 @@ export abstract class Fit {
   }
 
   /** A block of a trade the city waits for, made nowhere yet, that no other sort of quarter hosts. */
-  protected awaited(build: string, k: GrowKind): boolean {
-    const id = k.gives?.work?.build;
+  protected awaited(q: Placed, k: GrowKind): boolean {
+    const id = k.gives?.work?.build, build = q.build;
+    // one of each quarter that can take it
     return !k.role && !!id && (this.wanted.has(id) || this.studied(id)) && !this.p.rules.builds.some((b) => b.id !== build && b.grows?.kinds.some((x) => x.gives?.work?.build === id)) &&
       !this.of(build).some((x) => this.count(x, k.id));
   }
@@ -89,16 +94,15 @@ export abstract class Fit {
   }
 
   /**
-   * Would these blocks take the last room of an awaited one? A quarter with the current (or the only one that can host
-   * it) keeps its unit, its place and its trade, as long as no level is open to it.
+   * Would these blocks take the last room of an awaited one? A quarter that can host it keeps its unit, its place and
+   * its trade, as long as no level is open to it.
    */
   protected crowds(q: Placed, units: string[]): boolean {
     const g = this.p.def(q.build).grows!, size = growSize(this.p.s, this.p.rules, q);
-    if ((size?.next && !size.next.why) || units.some((u) => kindOf(g, u)?.role === "monument" || this.awaited(q.build, kindOf(g, u)!))) return false;
+    if ((size?.next && !size.next.why) || units.some((u) => kindOf(g, u)?.role === "monument" || this.awaited(q, kindOf(g, u)!))) return false;
     const kept: string[] = [];
     for (const k of g.kinds) {
-      if (!this.awaited(q.build, k) || !this.holds(q, [], [...kept, k.id])) continue;
-      if (source(this.p, q, k) !== "dark" || !this.of(q.build).some((x) => x !== q && this.holds(x, [], [k.id]))) kept.push(k.id);
+      if (this.awaited(q, k) && this.holds(q, [], [...kept, k.id])) kept.push(k.id);
     }
     return kept.length > 0 && !this.holds(q, units, kept);
   }
@@ -111,17 +115,6 @@ export abstract class Fit {
     if ("study" in line) return true;
     if ("units" in line) return !line.units.some((u) => this.noRoom(q, u)) && !this.crowds(q, line.units) && this.ground(q, line.units[0]);
     return ["full", "places", "trades"].includes(this.why(q, kind)!) && !!this.level(q);
-  }
-
-  /** A machine that would stand in the dark: no power for it here, and no place left for what makes it. */
-  protected dark(q: Placed, kind: GrowKind): boolean {
-    const { p } = this, first = source(p, q, kind);
-    if (!first || first === "dark" || !q.grow?.grown.length) return first === "dark";
-    // what makes its power finds no place either: no block, no level
-    if (!this.next(q, first.id)) return true;
-    const size = growSize(p.s, p.rules, q), trades = this.room(q).quarter?.trades;
-    if (size?.next && !size.next.why) return false; // larger, it has more trades
-    return !!trades && trades.used + [first, kind].filter((k) => !k.role && !this.count(q, k.id)).length > trades.max;
   }
 
   /** Does it live on what lies there, a deposit or a field to pick? That decides where it stands, however far. */

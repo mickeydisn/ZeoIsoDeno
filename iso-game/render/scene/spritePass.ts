@@ -12,6 +12,7 @@ import type { Slip } from "./camera/slip.ts";
 import { SMALL } from "./effects/pass.ts";
 import type { Trail } from "./effects/trail.ts";
 import type { GroundPictures } from "./ground/groundPictures.ts";
+import { footDot } from "./life/footDot.ts";
 import { Growing } from "./life/growing.ts";
 import type { Growths } from "./life/growths.ts";
 import { HeldLight } from "./light/heldLight.ts";
@@ -169,7 +170,7 @@ export class SpritePass {
       if (m.shape === "ghost") this.growing.ghost(screen, m);
       else if (m.shape === "growth" || m.shape === "site") {
         if (this.growing.growth(screen, m, now)) this.moving = true;
-      } else if (m.shape === "wire") this.jobs.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
+      } else if (m.shape === "wire") this.jobs.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2 - (m.over ?? 0), 1).wire = m;
     }
     this.things.again(screen);
     this.through.begin(screen, this.feet, dt);
@@ -241,7 +242,13 @@ export class SpritePass {
       const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
       for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) pictures.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, deep + 0.02, alpha, true);
     }
-    const far = s.behind ?? 0, shown = pictures.picture(screen, cell, sx, sy, s.w, s.h, s.depth ?? deep + far, alpha, true);
+    const far = s.behind ?? 0;
+    // under the body: queued before it, at its depth
+    if (s.dot) {
+      const lit = footDot(this.jobs.next(s.depth ?? deep + far, 1), s.dot, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom, alpha, night);
+      if (lit.alpha > 0.01) this.glows.push(lit);
+    }
+    const shown = pictures.picture(screen, cell, sx, sy, s.w, s.h, s.depth ?? deep + far, alpha, true);
     if (shown) {
       for (let i = 0; i < s.w; i++) this.hills.queueBefore(this.jobs, Math.round(x) + i, Math.round(y), z, patch);
       for (let j = 1; j < s.h; j++) this.hills.queueBefore(this.jobs, Math.round(x), Math.round(y) + j, z, patch);

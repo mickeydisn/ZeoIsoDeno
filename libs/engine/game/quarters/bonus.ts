@@ -9,6 +9,7 @@ import { buildOf, tradeAge } from "../rules/lookup.ts";
 import type { GrowKind, GrowsDef } from "../growing/types.ts";
 import type { BonusOn, KindBonus, QuarterSettings } from "./types.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
+import { currentFactor } from "../current/current.ts";
 
 const LAND = new Set(["harvest", "mine", "farm"]);
 
@@ -195,6 +196,7 @@ export function lacksOf(s: GameState, rules: Rules, z: Citizen): Lack[] {
   const town = townOf(s, rules), out: Lack[] = [];
   const home = placedOf(s, z.home), job = z.job === null ? undefined : placedOf(s, z.job);
   const hq = quarterOfPlaced(s, home), wq = quarterOfPlaced(s, job);
+  if (home && currentFactor(s, rules, home) <= 0) out.push({ id: "no_current", much: 1 });
   if (home && job) {
     const age = tradeAge(rules, job.build), homeAge = hq ? quarterFacts(town, rules, hq)?.age : buildOf(rules, home.build)?.age ?? 1;
     const late = age === null || homeAge === undefined ? 0 : Math.min(3, age - homeAge);
@@ -263,7 +265,8 @@ const vials = (s: GameState, rules: Rules) => overUnlocks(s, rules, "vials7", ()
 
 /** How much faster the work at `p` goes: the blocks of its quarter, the centres of knowledge, the choices, and how its people (`among`: where to look for them; */
 export function paceFactor(s: GameState, rules: Rules, p: Placed, among: readonly Citizen[] = s.citizens, one?: Citizen): number {
-  if (!rules.settings.quarters) return 1;
+  const fed = currentFactor(s, rules, p); // current: a quarter short of it works slower
+  if (!rules.settings.quarters) return fed;
   const def = buildOf(rules, p.build);
   let sum = one ? workFactor(s, rules, one) : 0, n = one ? 1 : 0;
   if (!one) for (const z of among) if (z.job === p.id && z.phase === "work") sum += workFactor(s, rules, z), n++;
@@ -278,7 +281,7 @@ export function paceFactor(s: GameState, rules: Rules, p: Placed, among: readonl
     if (def.workshop.out.some((o) => vials(s, rules).has(o.id))) f *= 1 + chosen(s, rules, "vials");
   }
   if (def?.school) f *= researchFactor(s, rules);
-  return f;
+  return f * fed;
 }
 
 export const researchFactor = (s: GameState, rules: Rules): number =>
@@ -301,7 +304,7 @@ export interface Reason {
 }
 
 const ON_TEXT: Record<BonusOn, string> = { speed: "Vitesse", yield: "Production", carry: "Charge des porteurs", capacity: "Capacité", food: "Nourriture mangée", walk: "Marche", work: "Travail", research: "Recherche", harvest: "Récolte", workshops: "Ateliers" };
-const LACK_TEXT: Record<Lack["id"], string> = { old_home: "Maison en retard sur le métier", home_decor: "Il manque du décor à la maison", work_decor: "Il manque du décor au travail", home_rest: "Il manque des places de repos à la maison", work_rest: "Il manque des places de repos au travail" };
+const LACK_TEXT: Record<Lack["id"], string> = { no_current: "La maison est sans courant", old_home: "Maison en retard sur le métier", home_decor: "Il manque du décor à la maison", work_decor: "Il manque du décor au travail", home_rest: "Il manque des places de repos à la maison", work_rest: "Il manque des places de repos au travail" };
 
 /** Why the quarter or the part `id` goes faster or slower: its bonuses, then what its people lack (on the average). */
 export function explain(s: GameState, rules: Rules, id: number): Reason[] {

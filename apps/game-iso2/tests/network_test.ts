@@ -87,7 +87,7 @@ Deno.test("the whole network: the ways and the lines sent once", () => {
   const s = state(line("stone", 12));
   const net = new NetworkScene(flat), first = net.update(s, rules, 1000), second = net.update(s, rules, 1016);
   assertEquals(first.groups["net:paths"].length, 12);
-  assert(!("net:paths" in second.groups) && !("net:lines" in second.groups));
+  assert(!("net:paths" in second.groups));
 });
 
 Deno.test("the ramps and the earth of the state are followed; a bridge deck meets its banks", () => {

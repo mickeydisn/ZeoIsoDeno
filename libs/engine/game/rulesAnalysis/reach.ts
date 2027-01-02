@@ -71,7 +71,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     if (b.role === "fire" || b.fire) add("has:fire", { needs: [key("build", b.id)] });
     if (b.houses) add("has:home", { needs: [key("build", b.id)] });
     if (b.shop) add("has:shop", { needs: [key("build", b.id)] });
-    if (b.power?.gives) add(`grid:${b.power.grid}`, { needs: [key("build", b.id), ...(b.power.fuel ? [`lasting:${b.power.fuel.item}`] : [])] });
+    if (b.power?.gives) add("grid:current", { needs: [key("build", b.id), ...(b.power.fuel ? [`lasting:${b.power.fuel.item}`] : [])] });
   }
   add("has:people", { needs: ["has:fire", "has:home"] });
 
@@ -127,7 +127,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     // an age comes with all its monuments: said once, by the first of them
     if (b.ageUp !== undefined && monumentsOf(rules, b.ageUp)[0].id === b.id) add(key("age", b.ageUp), { needs: monumentsOf(rules, b.ageUp).map((m) => key("build", m.id)) });
 
-    const worked = [self, "has:people", ...(b.power?.needs ? [`grid:${b.power.grid}`] : [])];
+    const worked = [self, "has:people"];
     if (b.workshop) {
       const needsIn = [...worked, ...ids(b.workshop.in)];
       for (const o of b.workshop.out) {
@@ -238,6 +238,8 @@ export function conditionNeeds(rules: Rules, c: Condition, ask: Ask): string[] {
       const n = rules.builds.find((b) => b.id === c.build)?.stages?.length ?? 0;
       return c.n > n ? never(`asks for stage ${c.n} of "${c.build}", which has ${n}`) : [key("build", c.build)];
     }
+    case "lit":
+      return [...(rules.settings.current ? [key("unlock", rules.settings.current.needs)] : []), ...(c.build ? [key("build", c.build)] : [])];
     case "salvaged":
     case "age":
       return [];

@@ -12,7 +12,6 @@ import { weatherFactor } from "../day/weather.ts";
 import { centerOf } from "../roads/graph.ts";
 import { builtOf, placedOf } from "../kinds.ts";
 import { buildOf, unlockOf } from "../rules/lookup.ts";
-import { powerFactor } from "../machines/power.ts";
 import { vigourOf } from "../day/rules.ts";
 import type { Citizen, GameState, Placed, Rules } from "../types.ts";
 
@@ -54,7 +53,7 @@ export const speedOf = (s: GameState, rules: Rules): number => rules.settings.ci
 /** How much faster the posts work: 1 at the start, 1.5 with the iron tools. */
 export function postsFactor(s: GameState, rules: Rules, post?: Placed): number {
   const more = (post ? auraOf(s, rules, post) : 0) + sumOf(s, rules, "posts"); // the monuments near the post
-  return (1 + more) * (post ? powerFactor(s, rules, post) : 1); // machines: short of power = slower
+  return 1 + more;
 }
 
 /** Citizens that every home holds more than its `houses` (the research of the tarred roofs). */

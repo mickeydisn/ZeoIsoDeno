@@ -6,7 +6,7 @@
     "5": { "court": "turntable", "name": "Les ateliers de la vapeur", "text": "Age 5: brick halls under saw-tooth glass about a turntable, the foundry, the rail mill, the boiler shop and the steam engine against them, the quiet trades and the saw apart, beside the workshops of ages 1 to 4.", "does": "hall5" }
   },
   "manners": { "trees": 0.5, "winding": true, "everyDoor": true, "network": 4 },
-  "takes": { "from": "craft4" },
+  "takes": { "from": "craft4", "without": ["dynamo4"] },
   "kinds": {
     "hall5": { "age": 5, "w": 3, "d": 3, "tall": 2.5, "how": "hall", "gives": "hall" },
     "gate5": { "age": 5, "w": 3, "d": 3, "tall": 3, "how": "hall", "roof": "hall5", "between": true, "gives": "hall" },

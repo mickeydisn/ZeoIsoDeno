@@ -26,7 +26,7 @@ export const SAYS: Record<Cause, string> = {
   research: "sa recherche ne peut pas se faire",
   site: "son atelier est commandé mais ne sort pas de terre",
   input: "ses ateliers attendent",
-  power: "ses machines n'ont pas d'énergie et aucun moteur ne trouve de place",
+  power: "son quartier manque de courant, et aucune génératrice ni ligne ne peut y remédier",
   carriers: "ses ateliers attendent des porteurs",
   spent: "il n'y a plus rien à prendre autour des postes, et aucun autre gisement connu ni atteignable",
   cut: "sa mine est loin de toute rue et aucune voie ne la relie encore",

@@ -4,7 +4,7 @@ import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { abed, held, resting, byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/people/folk.ts";
 import { goodsAt } from "../web/js/play/people/cast.ts";
-import { People } from "../web/js/play/people/people.ts";
+import { People, quarterDot } from "../web/js/play/people/people.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const who = (more: Partial<Citizen>): Citizen => ({ id: 1, name: "A", home: 9, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null, ...more });
@@ -57,4 +57,10 @@ Deno.test("a break as seen: the sleeper at home is not drawn, one who eats sits 
   assertEquals(held({ ...z, day: {} }), undefined);
   assertEquals([abed({ ...z, phase: "sleep", day: { at: 3 } }), abed({ ...z, phase: "sleep", day: { at: 9 } })], [true, false]);
   assertEquals(held({ ...z, phase: "toDepot" }), "wood");
+});
+
+Deno.test("the point at the feet has the colour of the quarter of the work place", () => {
+  const school = rules.builds.find((b) => b.grows?.family === "research")!;
+  const s = state([], [build(3, school.id, 0), { ...build(4, fire.id, 1), part: { of: 3 } } as GameState["placed"][number]]);
+  assertEquals([3, 4, null].map((job) => quarterDot(s, rules, who({ job }))), ["#ff3fa8", "#ff3fa8", undefined]);
 });

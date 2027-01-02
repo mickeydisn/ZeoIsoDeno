@@ -13,7 +13,8 @@ import { give, offered, roomFor } from "./beltEnds.ts";
 import type { Ctx } from "../ctx.ts";
 import { isOff } from "../conf.ts";
 import { tileKey } from "../roads/graph.ts";
-import { powerAt, powerFactor } from "./power.ts";
+import { currentAt, currentFactor, needOf } from "../current/current.ts";
+import { quarterOfPlaced } from "../quarters/bonus.ts";
 import { builtOf } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { takeFrom } from "../goods/piles.ts";
@@ -37,8 +38,11 @@ export const isArm = (rules: Rules, p: Placed) => !!buildOf(rules, p.build)?.arm
 /** The arms that are built and on. */
 export const armsOf = (s: GameState, rules: Rules) => builtOf(s, rules, "arm").filter((p) => !isOff(p));
 
-/** How much of the steam or of the current the arm gets (0: the crank alone). */
-export const armPower = (s: GameState, rules: Rules, p: Placed) => Math.max(powerFactor(s, rules, p), powerAt(s, rules, p.cells[0]));
+/** How much current the arm gets (0: the crank alone): from its quarter, else from what is near it. */
+export function armPower(s: GameState, rules: Rules, p: Placed): number {
+  const q = quarterOfPlaced(s, p);
+  return q && needOf(rules, q) ? currentFactor(s, rules, p) : currentAt(s, rules, p.cells[0]);
+}
 
 /** The place in `s.placed` of the building (not an arm) on each tile. */
 function tilesOf(s: GameState, rules: Rules): Map<string, number> {

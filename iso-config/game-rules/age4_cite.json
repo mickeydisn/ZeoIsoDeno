@@ -31,6 +31,12 @@
       "stopStock": 160,
       "quayStock": 1
     },
+    "current": {
+      "from": 5,
+      "need": { "5": 1, "6": 2, "7": 3 },
+      "needs": "premier_courant",
+      "line": [{ "id": "wood", "n": 1 }]
+    },
     "pathKinds": { "flagstone": { "speed": 2.1, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
   },
   "items": [
@@ -269,6 +275,23 @@
       ],
       "hidden": true,
       "boost": { "radius": 6, "bonus": 0.5 }
+    },
+    {
+      "id": "winddynamo",
+      "name": "Dynamo à vent",
+      "building": "atelier_dynamos",
+      "look": "atelier_dynamos",
+      "role": "other",
+      "age": 4,
+      "seconds": 12,
+      "cost": [
+        { "id": "beam", "n": 16 },
+        { "id": "cutstone", "n": 16 },
+        { "id": "hinge", "n": 4 },
+        { "id": "wheel", "n": 2 }
+      ],
+      "power": { "gives": 2 },
+      "hidden": true
     },
     {
       "id": "observatory",
@@ -1479,6 +1502,22 @@
             "bonus": [{ "on": "speed", "n": 30, "for": ["wood", "fibre", "food"] }]
           },
           {
+            "id": "dynamo4",
+            "name": "Dynamo à vent",
+            "text": "Une roue que le vent fait tourner. Elle est faible : juste assez pour les deux premiers quartiers de l’âge suivant.",
+            "unlock": "premier_courant",
+            "role": "key",
+            "cost": [
+              { "id": "beam", "n": 24 },
+              { "id": "cutstone", "n": 24 },
+              { "id": "hinge", "n": 6 },
+              { "id": "wheel", "n": 3 }
+            ],
+            "seconds": 60,
+            "gives": { "work": { "build": "winddynamo" } },
+            "most": 1
+          },
+          {
             "id": "canteen4",
             "name": "Cantine",
             "text": "Une verrière et ses tables : on y mange et on y bavarde.",
@@ -2018,6 +2057,13 @@
       "line": "minute",
       "text": "Recherche « L’acier », puis ajoute une aciérie à tes Ateliers de la cité.",
       "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "steel4" },
+      "next": "m_courant4"
+    },
+    {
+      "id": "m_courant4",
+      "line": "minute",
+      "text": "Recherche « Le premier courant », puis ajoute une dynamo à vent à tes Ateliers de la cité.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "dynamo4" },
       "next": "m_obs"
     },
     {
@@ -2162,6 +2208,22 @@
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["windmill"] }
+    },
+    {
+      "id": "premier_courant",
+      "name": "Le premier courant",
+      "text": "Une dynamo que le vent fait tourner, et des lignes électriques au-dessus des rues.",
+      "cost": [
+        { "id": "book", "n": 16 },
+        { "id": "scroll", "n": 2 },
+        { "id": "soot", "n": 1 },
+        { "id": "tablet", "n": 1 },
+        { "id": "wheel", "n": 2 }
+      ],
+      "needs": ["moulin_vent"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["winddynamo"] }
     },
     {
       "id": "acier",

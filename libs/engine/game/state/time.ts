@@ -20,7 +20,7 @@ import { prune } from "../goods/stats.ts";
 import { pruneFlow } from "../conf.ts";
 import { stepBelts } from "../machines/belts.ts";
 import { stepArms } from "../machines/arms.ts";
-import { stepPower } from "../machines/power.ts";
+import { stepCurrent } from "../current/current.ts";
 import { stepRobots } from "../carriers/robots.ts";
 import { finite, Refusal } from "../common.ts";
 import { stepMono } from "../mono/run.ts";
@@ -68,7 +68,7 @@ export function tick(c: Ctx, dt: number) {
       return (id) => open.has(id);
     });
     stepRites(c, step);
-    stepPower(c, step); // machines: fuel, then belts and robots after the people
+    stepCurrent(c, step); // current: fuel and pylons; belts and robots after the people
     stepNurseries(c, step);
     stepRegrowth(c, step);
     stepWolves(c);

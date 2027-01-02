@@ -18,7 +18,7 @@ import { armEnds, armsOf } from "./arms.ts";
 import { layoutSig, remember } from "./beltLayout.ts";
 import { give, offered, roomFor, wants } from "./beltEnds.ts";
 import { tileKey } from "../roads/graph.ts";
-import { powerAt } from "./power.ts";
+import { currentAt } from "../current/current.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { cutUnder } from "../roads/tunnels.ts";
 import { addTo, takeFrom } from "../goods/piles.ts";
@@ -186,8 +186,8 @@ export function beltState(s: GameState, rules: Rules, belt: Belt, sig = layoutSi
   }
   const split = from ? null : lineBeside(s, belt, 0);
   const join = ends.some((p) => p !== from) ? null : lineBeside(s, belt, 1);
-  // the strap asks for no current: steam comes at age 5, long before any electric network
-  const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
+  // the strap asks for no current
+  const power = s.paths[first] === "strap" ? 1 : Math.max(currentAt(s, rules, point(first)), currentAt(s, rules, point(last)));
   const { fed, drained } = here;
   const why: Why | null = !from && !split && !fed ? { code: "belt_no_source" } : !to && !join && !drained ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
   return { from, to, passed, ends, split, join, fed, drained, power, why };

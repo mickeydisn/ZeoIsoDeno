@@ -16,6 +16,7 @@ import type { GameSession } from "../../../../../../libs/web/gameUi/games/sessio
 import type { PathKind, PathTile } from "../../../../../../libs/engine/game/types.ts";
 import { GroundHand } from "./groundHand.ts";
 import { type MonoShown, MonoTool } from "../../../../../../libs/web/gameUi/play/tools/monoTool.ts";
+import { type WireShown, WireTool } from "../../../../../../libs/web/gameUi/play/tools/wireTool.ts";
 import { nameOf } from "../../../../../../libs/engine/game/rules/lookup.ts";
 
 const BLUE = 0x4aa8d8;
@@ -38,9 +39,16 @@ export class WaysTool extends RouteTool {
   monoPoint: () => Point | null = () => null;
   readonly mono = new MonoTool((shown) => this.monoShow(shown), () => this.monoPoint());
 
+  /** The electric line is in hand, not a path. */
+  wireOn = false;
+  /** Set by the page: draws what the electric line shows. */
+  wireShow: (shown: WireShown | null) => void = () => {};
+  readonly wire = new WireTool((shown) => this.wireShow(shown));
+
   constructor(private shown: GameScene, streets: StreetWidths) {
     super(shown, streets);
     this.mono.onLaid = (line) => this.onLaid(line);
+    this.wire.onLaid = (line) => this.onLaid(line);
   }
 
   override pick(tile: PathTile): void {
@@ -56,11 +64,12 @@ export class WaysTool extends RouteTool {
   /** The hand goes back to the paths. */
   leaveMono(): void {
     if (this.monoOn) this.mono.cancel();
-    this.monoOn = false;
+    if (this.wireOn) this.wire.cancel();
+    this.monoOn = this.wireOn = false;
   }
 
   override nextKind(rules: Rules, age: number, unlocks: readonly string[] = []): void {
-    if (this.monoOn) return this.leaveMono();
+    if (this.monoOn || this.wireOn) return this.leaveMono();
     if (this.ground.tool) this.ground.tool = null;
     else super.nextKind(rules, age, unlocks);
   }
@@ -105,12 +114,14 @@ export class WaysTool extends RouteTool {
 
   override get drawing(): boolean {
     if (this.monoOn) return this.mono.drawing;
+    if (this.wireOn) return this.wire.drawing;
     if (this.ground.tool) return this.ground.drawing;
     return this.upgrading ? this.clicked : super.drawing;
   }
 
   override start(button: number, tile: Point | null): void {
     if (this.monoOn) return this.mono.start(button, tile);
+    if (this.wireOn) return this.wire.start(button, tile);
     if (this.ground.tool) return this.ground.start(button, tile);
     if (this.upgrading) return void (this.clicked = button === 0 && !!this.aimed);
     super.start(button, tile);
@@ -121,6 +132,7 @@ export class WaysTool extends RouteTool {
     this.clicked = false;
     this.ground.cancel();
     this.mono.cancel();
+    this.wire.cancel();
     super.cancel();
   }
 
@@ -130,6 +142,12 @@ export class WaysTool extends RouteTool {
       this.mono.straight = this.straight;
       this.mono.view = this.view;
       return this.mono.update(rules, s, hud, tile, mx, my);
+    }
+    if (this.wireOn) {
+      this.shown.draw.squares([], BLUE);
+      this.wire.straight = this.straight;
+      this.wire.view = this.view;
+      return this.wire.update(rules, s, hud, tile, mx, my);
     }
     if (this.ground.tool) {
       this.ground.view = this.view;
@@ -142,6 +160,7 @@ export class WaysTool extends RouteTool {
 
   override end(rules: Rules, s: GameSession, hud: HudView): void {
     if (this.monoOn) return this.mono.end(rules, s, hud);
+    if (this.wireOn) return this.wire.end(rules, s, hud);
     if (this.ground.tool) return this.ground.end();
     if (this.upgrading) {
       const aimed = this.clicked ? this.aimed : null;

@@ -1,28 +1,25 @@
 /**
  * The living network of a state, as things to draw, by owner of the draw list: the ways and belts (made again only
- * when they change), the lines (stations, signals, poles, wires), and everything that moves, as motions. Pure.
+ * when they change), the lines (stations, signals), and everything that moves, as motions. Pure.
  *
  *   const net = new NetworkScene(land);
  *   const { groups, items } = net.update(state, rules, now);
  *   for (const [owner, things] of Object.entries(groups)) list.set(owner, things);
  */
-import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneItems, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { courtStamp } from "../../../../../../libs/engine/game/people/courts.ts";
 import { footLift } from "./climb.ts";
 import { courtsOf } from "./courtSides.ts";
 import { PathCache } from "./pathCache.ts";
-import { polesOf, wiresOf } from "../../../../../../libs/engine/game/machines/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { key, xy } from "./geo.ts";
 import { type MonoState, MonoThings } from "./mono.ts";
 import { MonoTrainThings } from "./monoTrains.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
+import { WireThings } from "./wires.ts";
 import { type Earthworks, earthSides, type Land, type Ramp, rampsOf } from "./paths.ts";
-
-/** Px at zoom 1 of the top of a pole. */
-const WIRE_UP = 50;
 
 export interface NetworkFrame {
   /** By owner of the draw list: only the owners that may have changed. */
@@ -31,21 +28,15 @@ export interface NetworkFrame {
   items: SceneItems | null;
 }
 
-export function wireThings(s: GameState, rules: Rules): SceneMark[] {
-  return wiresOf(polesOf(s.placed, rules)).map(([a, b]) => (
-    { kind: "mark", id: `net:wire:${a.x},${a.y}:${b.x},${b.y}`, shape: "wire", from: [a.x, a.y], to: [b.x, b.y], up: WIRE_UP }
-  ));
-}
-
 export class NetworkScene {
   private gliders: Gliders;
   private movers: Movers;
   private mono = new MonoThings();
   private monoTrains: MonoTrainThings;
   private goods = new BeltGoods();
+  readonly wires = new WireThings();
   private ramps = new Map<string, Ramp>();
   private laid = -1;
-  private lines = "";
   private land: Land;
   private state?: GameState;
 
@@ -102,14 +93,9 @@ export class NetworkScene {
       this.laid = laid;
       groups["net:paths"] = [...this.paths.things(), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
-    // the wires of the links between towns
-    const lines = `${laid}|${s.placed.filter((p) => p.built).length}`;
-    if (lines !== this.lines) {
-      this.lines = lines;
-      groups["net:lines"] = wireThings(s, rules);
-    }
     groups["net:arms"] = armThings(s, rules);
     Object.assign(groups, this.mono.update(s as MonoState, this.land));
+    Object.assign(groups, this.wires.update(s, rules, { level: (x, y) => this.land.level(x, y), lift: (x, y) => this.deck(x, y) }));
     const moving = [...this.monoTrains.things(s as MonoState, now), ...this.movers.things(s, rules, now)];
     this.gliders.keep(moving.map((m) => m.id));
     groups["net:moving"] = moving;

@@ -19,7 +19,7 @@ export const middleOf = (p: Placed): Point => middle(p.cells) ?? p;
 
 export function placeOf(a: Action, s: GameState): Point | undefined {
   if ("cells" in a && a.cells?.length) return middle(a.cells);
-  if ("tiles" in a && a.type !== "mono" && a.tiles.length) return middle(a.tiles);
+  if ("tiles" in a && a.type !== "mono" && a.type !== "wire" && a.tiles.length) return middle(a.tiles);
   if ("x" in a && "y" in a) return { x: a.x, y: a.y };
   const p = "id" in a && typeof a.id === "number" ? s.placed.find((q) => q.id === a.id) : undefined;
   return p && middleOf(p);

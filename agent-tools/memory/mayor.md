@@ -30,10 +30,13 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 
 ## Reference games (owner, 2027-01-01)
 - `../mayor/games/runs/essai-3cartes-2027-01-01`: 3 lands, all at age 7 (15 min of compute). Compare new games with it.
+- `../mayor/games/runs/electricite-3cartes-2027-01-02`: same 3 lands with the new current, all at age 7 (454, 523, 631 min):
+  compare new games with this one. The older one stays only for `../mayor/balance/` and the panel pictures.
+- The mountain lost 2 hours at age 5 there (a pylon on a track tile, the mayor asked the same empty line for ever): corrected since.
 - Rounds 15 to 17 and the frozen towns were removed: `../mayor/balance/` and the panel pictures read the reference.
 
 ## Lessons
-- The mayor must measure as the game does: a pole's reach taken from another point left laboratories dark for an hour.
+- The mayor must measure as the game does (a measure of its own once left laboratories dark for an hour).
 - Changing the order of actions alone is not enough (quests first lost researches; reverted).
 
 - City planned ahead (owner's wish, 2027-01-01): tried as a page only, `../mayor/plan/`; not wired into the mayor.
@@ -42,3 +45,5 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 - Every town of the last rounds reached age 7: 12 of 12 in round 16 (resumed from their block), 6 of 6 in round 17 (one replayed after a fix),
   3 of 3 in the reference (01/01/2027). No round of 12 new lands since the last changes of the mayor.
 - Open: people leave blocked towns (not studied); trains leave almost empty.
+- Current (02/01/2027): one rule in `mayor/lever/power.ts` (generators >= asked + next quarter, every quarter on one
+  network by lines; `read/powerOf.ts`). Tried on short slices only, no round since: lines are laid in pieces from the live side, nearest first, and said from afar (no wait for hands); unfed quarters left are short of generators or coal, or not yet on a line. A generator that burns goes by its fuel (mine, else store); not seen in a trial yet.

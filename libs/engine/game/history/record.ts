@@ -58,6 +58,7 @@ function deed(a: Action, before: GameState): [type: string, what: string, n: num
     case "craft":
       return [a.type, a.recipe, a.n ?? 1];
     case "mono":
+    case "wire":
       return [a.type, a.op, 1];
   }
   const what = at ?? o.build ?? o.unlock ?? o.order ?? o.plan ?? o.item ?? o.option ?? o.id ?? o.on ?? o.give ?? "";

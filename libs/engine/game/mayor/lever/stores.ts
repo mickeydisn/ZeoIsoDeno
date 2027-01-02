@@ -10,7 +10,6 @@ import { makersOf } from "../know/forecast.ts";
 import { type Knowledge } from "../know/knowledge.ts";
 import { allWays, gatesOf } from "../place/gates.ts";
 import { kinds, single } from "./posts.ts";
-import { beside } from "./power.ts";
 import { HABITS } from "../know/habits.ts";
 import { dist } from "../../common.ts";
 import { bedsNear, walkSpan } from "../know/lodging.ts";
@@ -68,8 +67,7 @@ export function halls(k: Knowledge): Act | null {
 
 /** The reserves and their carriers go to the workshops that wait for them. */
 export function pulls(k: Knowledge, def: BuildDef): Point | undefined {
-  const { p } = k, lamp = beside(p, def);
-  if (lamp) return lamp;
+  const { p } = k;
   const holds = (id?: string) => !!id && ["depot", "relay"].includes(p.def(id).role);
   if (!def.grows?.kinds.some((k) => k.gives?.capacity || holds(k.gives?.work?.build))) return;
   const id = k.daily.worst(), worst = p.s.placed.find((q) => q.id === id && !p.land.isOutpost(q));

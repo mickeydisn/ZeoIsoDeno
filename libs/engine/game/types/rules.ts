@@ -264,10 +264,8 @@ export interface BuildDef extends WorldBuildDef {
   rite?: { every: number };
   /** Placed free at the start; once worked on like a site it goes and the bag takes these pieces. */
   salvage?: Stack[];
-  /** Gives or needs power on a grid; a generator may burn `fuel` or work with the `sun` (see power.ts). */
-  power?: { gives?: number; needs?: number; grid: "steam" | "electric"; fuel?: { item: string; perMin: number }; radius?: number; sun?: true };
-  /** An electric pole: the buildings within `radius` of it are on its network. */
-  pole?: { radius: number };
+  /** A generator of current: it may burn `fuel` or work with the `sun` (see current/CURRENT.md). */
+  power?: { gives: number; fuel?: { item: string; perMin: number }; sun?: true };
   /** An arm the player places: it moves pieces from the tile behind to the tile in front (see arms.ts). */
   arm?: true;
   /** A relay whose carriers are robots, not citizens (see robots.ts). */

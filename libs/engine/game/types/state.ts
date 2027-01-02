@@ -356,6 +356,8 @@ export interface GameState extends WorldState, LifeState {
   // machines: all absent until the game has one
   belts?: Belt[];
   mono?: Mono;
+  /** Electric lines above the roads: "x,y" to its links, bits of `Side` (current/wires.ts). */
+  wires?: Record<string, number>;
   /** Tiles "x,y" painted by the player: a number of COATS (terraform.ts). Looks only. */
   paint?: Record<string, number>;
   earth?: Record<string, number>;

@@ -4,6 +4,7 @@ import { goalBuild } from "@iso-engine/game/goals/ageGoal.ts";
 import { missingBuilds } from "@iso-engine/game/research/research.ts";
 import { growMissing } from "@iso-engine/game/growing/pay.ts";
 import { partsFor } from "@iso-engine/game/rulesAnalysis/quarters.ts";
+import { needOf, quarterLit } from "@iso-engine/game/current/current.ts";
 import { progressOf } from "@iso-engine/game/goals/objectives.ts";
 import { isFire } from "@iso-engine/game/people/arrivals.ts";
 import { bedsOf } from "@iso-engine/game/people/walking.ts";
@@ -197,6 +198,14 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       if (!p) return build(s, rules, c.build, depth);
       const what = kind ? parts(`Ajoute : ${kind.name}`, ", ", `dans : ${def.name}`) : { line: `Agrandis : ${def.name}` };
       return { ...what, ...progressOf(c, s, rules), place: p.id, marks: [] };
+    }
+    case "lit": {
+      const gives = s.placed.some((p) => p.built && p.part && buildOf(rules, p.build)?.power?.gives);
+      const dark = s.placed.find((p) => p.built && p.grow && !p.part && (!c.build || p.build === c.build) && needOf(rules, p) > 0 && !quarterLit(s, rules, p));
+      const what = !gives ? { line: "Ajoute un générateur à un atelier" }
+        : dark ? parts(`Alimente : ${buildOf(rules, dark.build)!.name}`, ", ", "tire une ligne électrique jusqu'à lui")
+        : { line: "Bâtis un autre quartier et amène-lui le courant" };
+      return { ...what, ...progressOf(c, s, rules), place: dark?.id, marks: [] };
     }
     case "produced": return obtain(s, rules, c.item, stockOf(s, rules, c.item) + c.n - (s.stats.produced[c.item] ?? 0), depth);
     case "crafted": {

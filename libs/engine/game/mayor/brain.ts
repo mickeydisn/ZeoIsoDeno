@@ -30,7 +30,6 @@ import type { Choice, Outlook } from "./know/outlook.ts";
 import type { Bill } from "./know/plan.ts";
 import { Needs } from "./lever/needs.ts";
 import { HABITS, loadHabits } from "./know/habits.ts";
-import { current } from "./lever/power.ts";
 import { chain, feeds, pulls } from "./lever/stores.ts";
 import { siteOf } from "./place/site.ts";
 import { type Atlas, explore } from "./see/atlas.ts";
@@ -85,7 +84,6 @@ export class Brain {
       return this.chains.get(kind.id);
     };
     p.quarters.missed = (act) => know.memory.missed(act);
-    p.quarters.lights = (build) => current(p, build);
     p.quarters.afar = this.hamlets;
     p.land.plan.closed = () => know.daily.note.moves.closed;
   }

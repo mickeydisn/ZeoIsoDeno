@@ -82,6 +82,5 @@ export const SETTINGS: { key: string; label: string; unit: string; help: string;
   { key: "upgradeBack", label: "Refund on upgrade", unit: "share", help: "Share of the old cost given back.", min: 0, max: 1, step: 0.05 },
   { key: "fuelCap", label: "Fuel reserve", unit: "pieces", help: "What a generator holds.", min: 1, max: 1000, step: 1 },
   { key: "beltPerMin", label: "Belt rate", unit: "per minute", help: "Pieces carried per minute.", min: 1, max: 10000, step: 10 },
-  { key: "beltPower", label: "Belt power", unit: "units", help: "What a belt asks from the grid.", min: 0, max: 100, step: 1 },
   { key: "trailSteps", label: "Steps to make a trail", unit: "steps", help: "Empty: grass does not wear.", min: 1, max: 100000, step: 1 },
 ];

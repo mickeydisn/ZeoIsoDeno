@@ -1,6 +1,6 @@
 /** The short pictures of an action: a plant that sways, leaves, dust, splinters. Each lives a moment, then goes. Pure. */
 import { fxLabel, type Puff } from "../../../../../../libs/engine/registry/drawnLabels.ts";
-import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 
 /** Seconds a plant sways, a cut one goes, and a puff lasts (6 frames). */
 const SWAY = 0.35, FALL = 0.5, PUFF = 0.6;
@@ -9,7 +9,7 @@ interface Effect {
   from: number;
   seconds: number;
   /** The thing `t` seconds after the start. */
-  thing(t: number): SceneSprite;
+  thing(t: number): SceneThing;
   end?: () => void;
 }
 
@@ -37,6 +37,11 @@ export class Effects {
     this.add(`fx-${kind}-${x},${y}`, PUFF, (t) => ({ ...still(`fx-${kind}-${x},${y}`, fxLabel(kind), x, y), frame: Math.min(5, Math.floor(t / PUFF * 6)), lift }));
   }
 
+  /** Something of the caller's that lives `seconds` (a spark on a wire). */
+  run(id: string, seconds: number, thing: (t: number) => SceneThing): void {
+    this.add(id, seconds, thing);
+  }
+
   private add(id: string, seconds: number, thing: Effect["thing"], end?: () => void): void {
     this.all.set(id, { from: this.clock, seconds, thing, end });
   }
@@ -50,9 +55,9 @@ export class Effects {
     this.all.clear();
   }
 
-  step(dt: number): SceneSprite[] {
+  step(dt: number): SceneThing[] {
     this.clock += dt;
-    const out: SceneSprite[] = [];
+    const out: SceneThing[] = [];
     for (const [id, e] of this.all) {
       const t = this.clock - e.from;
       if (t < e.seconds) out.push(e.thing(t));

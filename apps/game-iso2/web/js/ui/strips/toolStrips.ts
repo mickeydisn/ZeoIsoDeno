@@ -30,7 +30,7 @@ const GROUND: Record<PathKind, string> = {
 export const pathStrip: StripDef = {
   id: "path",
   stamp: ({ s, shell }) => [s.age, s.unlocks.length, s.inventory.slots, shell.pathKind?.(), saidBy(shell.ways?.()), saidBy(shell.edits?.())],
-  says: () => "Tiens le clic et glisse. Un meilleur chemin remplace celui qu'il recouvre.",
+  says: ({ shell }) => shell.pathKind?.() === "wire" ? "Tiens le clic et glisse le long des routes. La ligne porte le courant d'un quartier à l'autre." : "Tiens le clic et glisse. Un meilleur chemin remplace celui qu'il recouvre.",
   body: ({ s, rules, shell, tool }, again) => {
     const now = tool === "path" ? shell.pathKind?.() : null;
     const kinds = openKinds(rules, s.age, s.unlocks).map((id) => {
@@ -39,10 +39,18 @@ export const pathStrip: StripDef = {
     });
     // a tool is one at a time; an option is a switch, "Copier un chemin" among them
     const ways = shell.ways?.() ?? [], edits = shell.edits?.() ?? [], tools = ["draw", "upgrade", "erase"];
+    // the electric line, once it is known
+    const current = rules.settings.current;
+    const wire = !current || !s.unlocks.includes(current.needs) ? [] : [group("current", "Courant", [line(tile({
+      name: "Ligne électrique", picture: icon("line"), cost: price(rules, current.line, { s }), data: { card: "wire" }, on: now === "wire",
+      title: `Ligne électrique, prix d'une case. ${missing(s, rules, current.line) || "Elle court au-dessus des routes"}`, press: () => (shell.pickWire?.(), again()),
+    }))])];
+    const options = [...ways.filter((b) => !tools.includes(b.id)), ...edits.filter((b) => b.id === "copy")];
     return [
       group("kinds", "Type de chemin", [line(...kinds)], true),
+      ...wire,
       group("tool", "Outil", [handButtons(ways.filter((b) => tools.includes(b.id)), again)]),
-      group("options", "Options", [handButtons([...ways.filter((b) => !tools.includes(b.id)), ...edits.filter((b) => b.id === "copy")], again)]),
+      ...(options.length ? [group("options", "Options", [handButtons(options, again)])] : []),
       undoRedo(edits, again),
     ];
   },

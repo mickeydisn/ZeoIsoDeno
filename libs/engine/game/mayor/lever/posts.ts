@@ -5,9 +5,8 @@ import type { Act, Pay } from "../act/option.ts";
 import { makersOf } from "../know/forecast.ts";
 import type { Knowledge } from "../know/knowledge.ts";
 import { wayTo } from "../know/plan.ts";
-import { allWays, gatesOf, tradeOf, type Way, waysTo } from "../place/gates.ts";
+import { allWays, tradeOf, type Way, waysTo } from "../place/gates.ts";
 import { HABITS } from "../know/habits.ts";
-import { current } from "./power.ts";
 import { dist } from "../../common.ts";
 
 /** One more of this trade: a piece of a quarter, or a building. */
@@ -20,7 +19,7 @@ export function trade(k: Knowledge, def: BuildDef, most = 1): Act | null {
   }
   if (def.hidden || def.tableOf) {
     const ways = waysTo(p.rules, def), act = p.quarters.more(ways, most);
-    return act ?? (def.power?.needs && def.power.grid === "electric" && ways[0] && gatesOf(p, ways[0])?.length === 0 ? current(p, ways[0].grow.id) : null);
+    return act;
   }
   const way = wayTo(p, def);
   if (!way) return null;
@@ -37,8 +36,8 @@ export function kinds(k: Knowledge, test: (kind: GrowKind) => boolean, worth: (w
 }
 
 /** A building placed alone. */
-export function single({ p }: Knowledge, def: BuildDef, at?: Point & { to?: Point }): Pay {
-  return { do: "pay", sort: "building", build: def.id, what: def.id, cost: p.cost(def), run: () => p.raise(def.id, at && { x: at.x, y: at.y }, !!at && p.land.isOutpost(at), at?.to) };
+export function single({ p }: Knowledge, def: BuildDef, at?: Point): Pay {
+  return { do: "pay", sort: "building", build: def.id, what: def.id, cost: p.cost(def), run: () => p.raise(def.id, at && { x: at.x, y: at.y }, !!at && p.land.isOutpost(at)) };
 }
 
 /** A building of its own that digs what these posts pick (a quarry), beside a good place. */

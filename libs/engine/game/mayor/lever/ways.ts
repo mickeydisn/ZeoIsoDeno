@@ -13,7 +13,7 @@ import { serve } from "./carriers.ts";
 import type { Lever } from "./lever.ts";
 import { nursery, paired, sown } from "./nurseries.ts";
 import { farPile, pit, trade } from "./posts.ts";
-import { power, warm } from "./power.ts";
+import { power } from "./power.ts";
 import { halls, store, storeBy } from "./stores.ts";
 
 type Way = Lever<Act | null>;
@@ -86,15 +86,6 @@ const engines: Way = function* (k) {
   yield* power(k.p);
 };
 
-const poweredQuarter: Way = function* (k, { def }) {
-  yield* warm(k.p, def!);
-};
-
-/** No engine finds its place beside them: the machine again, in a quarter that has room for both. */
-const machineAgain: Way = function* (k, { def }) {
-  yield trade(k, def!, HABITS.lever.sorts);
-};
-
 const carriersNear: Way = function* (k, { by, fresh }) {
   yield serve(k, by!, fresh!);
 };
@@ -139,7 +130,7 @@ export const WAYS: Record<Cause, Way[]> = {
   nobody_makes: [workshop, landIfDug, anyMaker],
   research: [research],
   input: [input],
-  power: [engines, poweredQuarter, machineAgain],
+  power: [engines],
   carriers: [carriersNear],
   room: [farReserve, reserveBy, reserve, nearer],
   hands: [], // the beds wanted bring them (know/demand.ts)

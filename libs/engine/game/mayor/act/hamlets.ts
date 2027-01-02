@@ -110,7 +110,7 @@ export class Hamlets {
     yield* p.as("trip", () => p.walkTo(at, 10));
     let q = mine;
     if (!q) {
-      if (!(yield* p.raise(def.id, undefined, true, undefined, item))) return p.note?.(`hamlet ${item}: no place at ${at.x},${at.y}`), yield* this.back(), false;
+      if (!(yield* p.raise(def.id, undefined, true, item))) return p.note?.(`hamlet ${item}: no place at ${at.x},${at.y}`), yield* this.back(), false;
       q = p.s.placed.filter((x) => x.build === def.id && !x.part).at(-1)!;
       k.memory.mark(`hamlet ${q.id}`);
     }

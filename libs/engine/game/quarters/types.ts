@@ -53,7 +53,7 @@ export type QuarterFamily = "home" | "research" | "craft" | "harvest" | "mine" |
 /** What one lack does to a person, in %, when all of it is missing (half: half as much). */
 export interface LackDef {
   /** A home an age behind the work (for each age, 3 at most); decor or rest missing where they live or work. */
-  id: "old_home" | "home_decor" | "work_decor" | "home_rest" | "work_rest";
+  id: "no_current" | "old_home" | "home_decor" | "work_decor" | "home_rest" | "work_rest";
   work: number;
   walk: number;
   food: number;

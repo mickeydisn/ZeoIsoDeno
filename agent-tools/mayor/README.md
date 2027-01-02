@@ -75,7 +75,7 @@ Shared helpers: `common.ts` (flags, saves, town folders, mean, median, markdown 
 | `history.ts <save.json> [--short] [--log] [--item=]` | history kept in a save |
 | `chainDistances.ts <round>... [--items] [--since=]` | tiles from each workshop to what makes its inputs, and what swapping blocks between quarters would give |
 | `minesOf.ts <round> [--save=fin.json] [--json]` | the quarters of mines of saved towns |
-| `powerOf.ts <save.json>` | machines without current, poles, dark quarters |
+| `powerOf.ts <save.json>...` | current: quarters fed or not and why, given and needed of each network, generators and fuel |
 | `villageWeights.ts <land> <save.json>` | how the mayor weighs each exchange in a saved town |
 | `stages.ts <folder>...` | a `council.ts` game against its graph (writes `etapes.md`) |
 | `councilViews.ts <port of shared/server.ts> <game.json> <land code> <folder> [x,y,name ...]` | pictures of a town for the council, in a browser: the town, a home, a work place, a harvest |

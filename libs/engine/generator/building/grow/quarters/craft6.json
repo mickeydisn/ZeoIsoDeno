@@ -24,7 +24,6 @@
     "silos6": { "age": 6, "opens": 6, "w": 4, "d": 3, "tall": 5.5, "gives": "work", "from": "steammill" },
     "cool6": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 6.5, "gives": "work", "from": "powerplant" },
     "powerplant": { "age": 6, "opens": 6, "w": 4, "d": 4, "tall": 5, "gives": "boost" },
-    "power6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "thing", "from": "powerplant, pole" },
     "canteen6": { "age": 6, "opens": 6, "w": 2, "d": 2, "tall": 2, "gives": "seats" },
     "thing6": { "age": 6, "opens": 6, "w": 1, "d": 1, "tall": 1.5, "how": "thing", "gives": "thing" }
   },

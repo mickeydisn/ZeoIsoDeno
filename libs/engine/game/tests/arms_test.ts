@@ -12,21 +12,24 @@ const file = {
   settings: { ...raw.settings, pathKinds: { earth: { speed: 1 }, strap: { speed: 1 } } },
   builds: [
     ...raw.builds,
-    build("arm", { power: { grid: "steam", needs: 1 }, arm: true }),
-    build("boiler", { power: { grid: "steam", gives: 9 } }),
+    build("arm", { arm: true }),
+    build("wind", { power: { gives: 9 } }),
     build("saw", { role: "workshop", workshop: { in: [{ id: "wood", n: 50 }], out: [{ id: "stone", n: 1 }], seconds: 500, inCap: 99, outCap: 100 } }),
     build("store", { role: "depot", capacity: 1000 }),
   ],
 };
 const rules = checkRules(file).rules;
+rules.settings.current = { from: 5, need: { "5": 2 }, needs: "lines", line: [] };
+const powered = structuredClone(rules);
+powered.builds.push({ ...powered.builds.find((b) => b.id === "store")!, id: "works", role: "other", age: 5, grows: { config: "works", family: "craft", reach: 8, kinds: [{ id: "wind", name: "wind", cost: [] }] } as never });
 
 const put = (s: GameState, id: string, x: number, y: number, more: Partial<Placed> = {}): Placed => {
   const p: Placed = { id: s.nextId++, build: id, x, y, r: 3, cells: [{ x, y }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more };
   s.placed.push(p);
   return p;
 };
-const pass = (s: GameState, seconds: number) => {
-  for (let i = 0; i < seconds * 4; i++) s = reduce(s, { type: "tick", dt: 0.25 }, rules).state;
+const pass = (s: GameState, seconds: number, by = rules) => {
+  for (let i = 0; i < seconds * 4; i++) s = reduce(s, { type: "tick", dt: 0.25 }, by).state;
   return s;
 };
 const n = (s: GameState, id: number, list: "store" | "input", item: string) => s.placed.find((p) => p.id === id)![list].find((x) => x.id === item)?.n ?? 0;
@@ -54,14 +57,14 @@ Deno.test("arms: store, arm, belt, arm, workshop; nothing is lost, and the rules
   assertEquals(load.placed.find((p) => p.id === second.id)!.arm, s.placed.find((p) => p.id === second.id)!.arm);
 });
 
-Deno.test("arms: with steam by the path they are much faster", () => {
-  let s = newGame(rules, { seed: 1 });
-  s.paths = { "1,1": "earth" };
+Deno.test("arms: near a fed quarter they are much faster", () => {
+  let s = newGame(powered, { seed: 1 });
   put(s, "store", 0, 0, { store: [{ id: "wood", n: 100 }] });
   put(s, "arm", 1, 0);
   const saw = put(s, "saw", 2, 0);
-  put(s, "boiler", 0, 1);
-  s = pass(s, 30);
+  const q = put(s, "works", 1, 2, { grow: { seed: 1, level: 0, names: [""], grown: [], closed: [], done: [] } });
+  put(s, "wind", 1, 2, { part: { of: q.id, kind: "wind", n: 1 } as never });
+  s = pass(s, 30, powered);
   assert(n(s, saw.id, "input", "wood") >= 20, `${n(s, saw.id, "input", "wood")}`);
 });
 

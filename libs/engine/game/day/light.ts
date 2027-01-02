@@ -4,6 +4,7 @@
  */
 import { phaseOf } from "./clock.ts";
 import type { Ctx } from "../ctx.ts";
+import { hasCurrent, PYLON_LIGHT, quarterLit } from "../current/current.ts";
 import { ofKind } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { centerOf } from "../roads/graph.ts";
@@ -12,6 +13,8 @@ import type { GameState, Placed, Rules } from "../types.ts";
 /** Is this building inside the light of a built fire or lamp? */
 export function isLit(s: GameState, rules: Rules, p: Placed): boolean {
   const here = centerOf(p);
+  // the lit pylons of the quarters (current/current.ts)
+  if (hasCurrent(rules) && s.placed.some((q) => !!q.grow?.pylon && Math.hypot(here.x - q.grow.pylon.x, here.y - q.grow.pylon.y) <= PYLON_LIGHT && quarterLit(s, rules, q))) return true;
   return ofKind(s, rules, "light").some((q) => {
     if (!q.built) return false;
     const light = buildOf(rules, q.build)?.light;

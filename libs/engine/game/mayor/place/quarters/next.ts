@@ -6,7 +6,6 @@ import type { GrowKind } from "../../../growing/types.ts";
 import type { Placed } from "../../../types.ts";
 import { growSize } from "../../../sites/upgrade.ts";
 import { HABITS } from "../../know/habits.ts";
-import { source } from "../currents.ts";
 import type { Act } from "../../act/option.ts";
 import { done, type Steps } from "../../act/steps.ts";
 import { growCost, kindOf } from "../../../growing/lookup.ts";
@@ -15,7 +14,6 @@ import { firstOf } from "../../know/firsts.ts";
 import { makersOf } from "../../know/forecast.ts";
 
 export abstract class Next extends Fit {
-  abstract saves(q: Placed): boolean;
   /** Why the orders looked at lately were refused (choose/arbiter.ts reads and empties it). */
   readonly refusals = new Set<string>();
 
@@ -25,13 +23,11 @@ export abstract class Next extends Fit {
   }
 
   /**
-   * The order that puts `kind` in this quarter, with the line of blocks it needs (courts, what it asks for, a key, its
-   * engine), or a research on the way, or its next level when it is too small. Null: the game takes it not here.
+   * The order that puts `kind` in this quarter, with the line of blocks it needs (courts, what it asks for, a key), or a research on the way, or its next level when it is too small. Null: the game takes it not here.
    */
   protected next(q: Placed, kind: string): Act | null {
-    const { p } = this, g = p.def(q.build).grows!, first = source(p, q, kindOf(g, kind)!);
-    if (first === "dark") return this.refuse(q, kind, "no power");
-    const line = this.blocks(q, first ? [first.id, kind] : [kind]);
+    const { p } = this, g = p.def(q.build).grows!;
+    const line = this.blocks(q, [kind]);
     if ("study" in line) {
       const gates = chain(p, line.study);
       return gates?.length ? { do: "study", gates } : this.refuse(q, kind, `research ${line.study} shut`);
@@ -99,7 +95,7 @@ export abstract class Next extends Fit {
     if (!comfortOf(p.s, p.rules)) return null;
     for (const q of p.s.placed) {
       if ((only !== undefined && q.id !== only) || q.id === this.leaving || !q.grow?.grown.length || (only === undefined && this.state(q).empty)) continue;
-      if (!q.built || q.grow.order || p.land.isOutpost(q) || this.saves(q)) continue;
+      if (!q.built || q.grow.order || p.land.isOutpost(q)) continue;
       const g = p.def(q.build).grows!, room = this.room(q), unit = comfortUnit(p.s, p.rules, q, g, room);
       // the bonuses are chosen for what the quarter does (bonuses.ts)
       const id = unit && kindOf(g, unit)?.role === "bonus" ? null : unit;
@@ -136,12 +132,10 @@ export abstract class Next extends Fit {
       what: `${q.build}.${kind}`,
       cost: growCost(g, asked.map((k) => ({ kind: k, n: 1 })), [...q.grow!.done, ...units]),
       // (the quarter as it is then: another order of the same round may have changed it, and would be written over)
-      run: (flagged) => {
-        // (a flag is only for the pieces that bring the current: lever/power.ts)
-        if (!flagged && p.at(q.id)?.grow?.flag) p.send({ type: "growFlag", id: q.id, at: null });
+      run: () => {
         const now = p.at(q.id) ?? q, order = (units: { kind: string; n: number }[]) => p.send({ type: "growOrder", id: q.id, units }).some((e) => e.type === "growOrdered");
         // the first of a trade does not wait behind yards and bonuses (refused when it needs one of them: then in its turn)
-        if (now.grow?.order && kinds.some((k) => kindOf(g, k)!.role !== "monument" && firstOf(p, kindOf(g, k)!)) && order(this.queued(now, kinds, true))) return done(true);
+        if (now.grow?.order && kinds.some((k) => kindOf(g, k)!.role !== "monument" && (firstOf(p, kindOf(g, k)!) || (!!this.powering && kindOf(g, k)!.gives?.work?.build === this.powering))) && order(this.queued(now, kinds, true))) return done(true);
         return done(order(this.queued(now, kinds)));
       },
     };

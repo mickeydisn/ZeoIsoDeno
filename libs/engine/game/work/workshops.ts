@@ -10,7 +10,7 @@ import { bred, headsOf, herdFactor, PAIR } from "./herds.ts";
 import { cityBoost } from "../towns/city.ts";
 import { beltFeeds } from "../machines/belts.ts";
 import type { Ctx } from "../ctx.ts";
-import { powerFactor, powerWhy } from "../machines/power.ts";
+import { currentFactor, currentWhy } from "../current/current.ts";
 import { newGraphIndex, route } from "../roads/graph.ts";
 import { builtOf, ofKind } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
@@ -81,7 +81,7 @@ function paceAt(c: Ctx, p: Placed, people: readonly Citizen[], crew: number, han
   const { s, rules } = c, hand = hands && crew ? rules.settings.handHelp?.times ?? 1 : 1;
   // a fed village and a water wheel near make the batch go faster
   const around = 1 + boostOf(s, rules, p) + auraOf(s, rules, p) + cityBoost(s, rules, p, cafes);
-  return fedFactor(s, rules) * paceFactor(s, rules, p, people) * around * crewFactor(Math.max(1, crew)) * hand * powerFactor(s, rules, p) * nightFactor(c, p) * needsFactor(s, rules) *
+  return fedFactor(s, rules) * paceFactor(s, rules, p, people) * around * crewFactor(Math.max(1, crew)) * hand * nightFactor(c, p) * needsFactor(s, rules) *
     levelSpeed(buildOf(rules, p.build), p) * crewSkill(s, rules, p, people) * crewPace(s, rules, p, people);
 }
 
@@ -140,7 +140,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
     if (p.helped !== undefined && !hands) delete p.helped;
     if (!def?.workshop || isOff(p) || (!crew && !hands)) continue;
     const herd = herdFactor(def, p), pace = paceAt(c, p, people, crew, hands, cafes) * herd;
-    let left = powerFactor(c.s, c.rules, p) > 0 && herd > 0 ? dt : 0;
+    let left = currentFactor(c.s, c.rules, p) > 0 && herd > 0 ? dt : 0;
     let w = def.workshop;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
@@ -191,7 +191,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     return idle?.why ?? why("no_citizen");
   }
   if (worker.phase !== "work") return null; // on its way
-  const dark = powerWhy(s, rules, p);
+  const dark = currentWhy(s, rules, p);
   if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return limitWhy(rules, p, s);

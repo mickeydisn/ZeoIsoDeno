@@ -1,35 +1,14 @@
 /**
- * What runs between buildings, apart from its drawing: the wires between poles that touch, and the
- * to-and-fro of the vehicles and porters of the links. Pure.
+ * What runs between buildings, apart from its drawing: the to-and-fro of the vehicles and porters of
+ * the links. Pure.
  */
-import type { Placed, Point, Rules } from "../types.ts";
-
-export interface Pole extends Point {
-  radius: number;
-}
+import type { Placed, Point } from "../types.ts";
 
 /** The middle of a building, in tiles (a tile (x, y) covers [x, x + 1] × [y, y + 1]). */
 export const middleOf = (p: Placed): Point => ({
   x: p.cells.reduce((n, c) => n + c.x, 0) / p.cells.length + 0.5,
   y: p.cells.reduce((n, c) => n + c.y, 0) / p.cells.length + 0.5,
 });
-
-/** The electric poles that stand. */
-export function polesOf(placed: Placed[], rules: Rules): Pole[] {
-  return placed.flatMap((p) => {
-    const pole = p.built && rules.builds.find((b) => b.id === p.build)?.pole;
-    return pole ? [{ ...middleOf(p), radius: pole.radius }] : [];
-  });
-}
-
-/** The pairs of poles a wire joins: their reaches touch. */
-export function wiresOf(poles: Pole[]): [Pole, Pole][] {
-  const out: [Pole, Pole][] = [];
-  poles.forEach((a, i) => {
-    for (const b of poles.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) <= a.radius + b.radius) out.push([a, b]);
-  });
-  return out;
-}
 
 /** Where on its way a vehicle is at `time`: there and back, 0 to 1. */
 export const shuttle = (time: number, trip: number): number => {

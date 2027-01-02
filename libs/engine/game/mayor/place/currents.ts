@@ -1,73 +1,63 @@
-/**
- * The power as the mayor counts it. Engines, power plants and poles are only pieces of quarters: steam stays in the
- * quarter that makes it, the current goes from pole to pole and to every quarter with a tile in reach of one.
- */
-import type { GrowKind } from "../../growing/types.ts";
-import type { GameState, Placed, Point } from "../../types.ts";
+/** The current as the mayor counts it (current/CURRENT.md): what his generators are rated to give, what his quarters ask for. */
+import { currentFactor, currentNets, gensOf, needOf } from "../../current/current.ts";
+import { chosen } from "../../goals/choices.ts";
+import { kindOf } from "../../growing/lookup.ts";
+import type { BuildDef, Placed } from "../../types.ts";
 import type { Hands } from "../act/hands.ts";
-import { dist } from "../../common.ts";
-import { centerOf } from "../../roads/graph.ts";
 
-/** Poles that touch, the quarters in their reach, and what is left of their current once all have theirs. */
-interface Net {
-  poles: Point[];
-  hosts: Set<number>;
-  spare: number;
-}
+/** What a generator counts for: nothing for another build, half for the sun (dark at night). */
+export const rated = (def: BuildDef): number => (def.power?.gives ?? 0) * (def.power?.sun ? 0.5 : 1);
 
-const kept = new WeakMap<GameState, Net[]>();
-
-/** The electric networks of the city. */
-export function nets(p: Hands): Net[] {
-  let list = kept.get(p.s);
-  if (list) return list;
-  list = [];
-  const poles = p.s.placed.flatMap((q) => {
-    const pole = q.built ? p.def(q.build).pole : undefined;
-    return pole ? [{ at: centerOf(q), radius: pole.radius }] : [];
-  });
-  while (poles.length) {
-    const net = poles.splice(0, 1);
-    for (let i = 0; i < net.length; i++) for (const x of [...poles]) if (dist(x.at, net[i].at) <= x.radius + net[i].radius) net.push(...poles.splice(poles.indexOf(x), 1));
-    const reached = p.s.placed.filter((q) => q.grow && q.cells.some((c) => net.some((x) => dist(x.at, c) <= x.radius)));
-    list.push({ poles: net.map((x) => x.at), hosts: new Set(reached.map((q) => q.id)), spare: reached.reduce((n, q) => n + balance(p, q, "electric"), 0) });
+/** What all his generators give, those on order included. */
+export function given(p: Hands): number {
+  let sum = 0;
+  for (const q of p.s.placed) {
+    sum += rated(p.def(q.build));
+    for (const u of q.grow?.order?.units ?? []) {
+      const work = kindOf(p.def(q.build).grows!, u.kind)?.gives?.work?.build;
+      if (work) sum += u.n * rated(p.def(work));
+    }
   }
-  kept.set(p.s, list);
-  return list;
+  return sum * (1 + chosen(p.s, p.rules, "power"));
 }
 
-export const powerOf = (p: Hands, k: GrowKind) => k.gives?.work ? p.def(k.gives.work.build).power : undefined;
+/** What his quarters ask for, those being built included. */
+export const asked = (p: Hands): number => p.s.placed.reduce((n, q) => n + (q.grow && !q.part ? needOf(p.rules, q) : 0), 0);
 
-/** What the blocks of this quarter give of this power, less what they ask for: those that stand and those ordered. */
-export function balance(p: Hands, q: Placed, grid: string): number {
-  return p.def(q.build).grows!.kinds.reduce((n, k) => {
-    const power = powerOf(p, k);
-    return power?.grid === grid ? n + ((power.gives ?? 0) - (power.needs ?? 0)) * p.quarters.count(q, k.id) : n;
-  }, 0);
+/** The same, and the next one he may found. */
+export function needed(p: Hands): number {
+  const set = p.rules.settings.current;
+  if (!set || p.s.age < set.from) return 0;
+  return asked(p) + (set.need[Math.min(p.s.age, Math.max(...Object.keys(set.need).map(Number)))] ?? 0);
 }
+
+/** Does a quarter of this build hold generators? */
+const holdsGens = (p: Hands, def: BuildDef): boolean => !!def.grows?.kinds.some((k) => k.gives?.work && rated(p.def(k.gives.work.build)) > 0);
 
 /**
- * What must come before this machine in this quarter: the block that makes its power; `dark`: no block of this quarter
- * makes it and no pole brings it; null: nothing, there is power enough.
+ * Would a new quarter of this build stand in the dark? Not the first of its sort (its trades and researches are on the
+ * way to more current), nor a workshop quarter, which takes the generator.
  */
-export function source(p: Hands, q: Placed, kind: GrowKind): GrowKind | "dark" | null {
-  const power = powerOf(p, kind);
-  if (!power?.needs || balance(p, q, power.grid) >= power.needs) return null;
-  if (power.grid === "electric" && nets(p).some((n) => n.hosts.has(q.id) && n.spare >= power.needs!)) return null;
-  return p.def(q.build).grows!.kinds.find((k) => powerOf(p, k)?.gives && powerOf(p, k)!.grid === power.grid) ?? "dark";
+export function unfeedable(p: Hands, def: BuildDef): boolean {
+  const need = p.rules.settings.current ? needOf(p.rules, { build: def.id }) : 0;
+  return need > 0 && !holdsGens(p, def) && p.s.placed.some((q) => q.build === def.id && !q.part) && given(p) < asked(p) + need;
 }
 
-/** The engines that turn for the machines of this quarter: its own, and for the current those of all it is joined to. */
-function enginesOf(p: Hands, home: number, grid: string): Placed[] {
-  const near = grid === "electric" ? new Set([home, ...nets(p).filter((n) => n.hosts.has(home)).flatMap((n) => [...n.hosts])]) : new Set([home]);
-  return p.s.placed.filter((q) => q.built && near.has(q.part?.of ?? -1) && p.def(q.build).power?.gives && p.def(q.build).power!.grid === grid);
+/** The quarters that stand and are short of current. */
+export const unfed = (p: Hands): Placed[] => p.s.placed.filter((q) => q.built && !q.part && needOf(p.rules, q) > 0 && currentFactor(p.s, p.rules, q) < 1);
+
+/** The network he keeps as the one of the city: the one with the most generators; none when nothing gives. */
+export function mainNet(p: Hands) {
+  const weight = (ids: number[]) => ids.reduce((n, id) => n + rated(p.def(p.at(id)!.build)), 0);
+  return currentNets(p.s, p.rules).map((net) => ({ net, w: weight(gensOf(p.s, p.rules, net)) })).filter((x) => x.w > 0).sort((a, b) => b.w - a.w)[0]?.net;
 }
 
-/** What the engines of this machine have run out of: they stand, but give nothing. Undefined: they have some, or there is none. */
+/** What the generators of the network of this machine have run out of, all of them: undefined when one still gives, or there is none. */
 export function cold(p: Hands, machine: Placed): string | undefined {
-  const power = p.def(machine.build).power, home = machine.part?.of;
-  if (!power?.needs || home === undefined) return;
-  const engines = enginesOf(p, home, power.grid);
+  const home = machine.part?.of;
+  if (home === undefined) return;
+  const net = currentNets(p.s, p.rules).find((n) => n.quarters.includes(home));
+  const engines = net ? gensOf(p.s, p.rules, net).map((id) => p.at(id)!) : [];
   const out = engines.map((q) => p.def(q.build).power!.fuel?.item).filter((item, i) => item && !engines[i].input.some((x) => x.id === item && x.n > 0));
   return out.length && out.length === engines.length ? out[0] : undefined;
 }

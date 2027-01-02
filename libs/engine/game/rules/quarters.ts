@@ -9,7 +9,7 @@ const ROLES = ["court", "bonus", "key", "decor", "rest", "monument"] as const;
 const BONUS_ON = ["speed", "yield", "carry", "capacity", "food", "walk", "work", "research", "harvest", "workshops"] as const;
 const CHOICE_ON = ["arrivals", "land", "food", "workshops", "work", "walk", "research", "price", "families", "carry", "power", "vials"] as const;
 const FAMILIES = ["home", "research", "craft", "harvest", "mine", "farm", "store"] as const;
-const LACKS = ["old_home", "home_decor", "work_decor", "home_rest", "work_rest"] as const;
+const LACKS = ["no_current", "old_home", "home_decor", "work_decor", "home_rest", "work_rest"] as const;
 
 function oneOf<T extends string>(r: Reader, v: unknown, where: string, known: readonly T[]): T | undefined {
   if (known.includes(v as T)) return v as T;

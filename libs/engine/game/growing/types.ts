@@ -149,6 +149,8 @@ export interface GrowState {
   /** What grew wild on its ground is gone (absent: a save of before, cleared at its first step). */
   cleared?: true;
   cuts?: number;
+  /** The pylon of the quarter: its road tile, and the side where the quarter is (current/current.ts). Put by itself. */
+  pylon?: { x: number; y: number; side: 0 | 1 | 2 | 3 };
 }
 
 /** What the generator is asked: grow `units` from `from` (absent: a new building), then close a copy. */

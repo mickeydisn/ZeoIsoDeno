@@ -71,10 +71,10 @@ One job each; the file says more at its top.
 
 One module each; a rules file that gives none of these numbers plays as before.
 
-- **Power** (`power.ts`): `build.power { grid: "steam"|"electric", gives?, needs?, fuel?: { item, perMin }, radius?, sun? }`,
-  `build.pole { radius }`. Steam: linked by paths, at most `radius` (12) steps from the generator. Electric: in the radius of
-  poles that touch. Factor = min(1, given/needed); no grid = 0 (`no_power`), short = slower (`power_low`). Fuel burns only
-  while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
+- **Current** (`current/`, design in `current/CURRENT.md`): a whole quarter of age `settings.current.from` (5) or more needs
+  `settings.current.need[age]`; generators are pieces of workshop quarters (`build.power { gives, fuel?, sun? }`). Wires
+  above the roads (`settings.current.line` per tile) and the train track join quarters into networks; factor =
+  min(1, given/needed), 0 = `no_power`, short = `power_low`. Fuel burns only while a network that needs it is at work.
 - **Path kinds**: `belt`.
   A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
 - **Kinds by age**: a later age file may give `settings.pathKinds` for its own kind only (`phases.ts` completes the
@@ -82,7 +82,7 @@ One module each; a rules file that gives none of these numbers plays as before.
 - **Ages 4 to 9**: `apps/game-rules/tests/ages_test.ts` checks that each age is finished with itself and the ages
   before, with no orphan item; `apps/game-rules/tools/balance.ts` prints the raw cost and the minutes of each age.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
-  `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
+  `settings.beltPerMin`, no citizen, current at one end, from a fed quarter or a live wire at most 2 tiles away (`currentAt`; not for the strap). `belt_no_source`, `belt_no_target`, `no_power`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
 - **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
   minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view

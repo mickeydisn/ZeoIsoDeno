@@ -1,6 +1,6 @@
 /** Les quartiers de l'âge 5 (grow_craft5, grow_home5) : recherche, pose, pleine taille, chaque morceau à son métier. */
 import { assert, assertEquals } from "@std/assert";
-import { powerFactor } from "../machines/power.ts";
+import { currentFactor } from "../current/current.ts";
 import { availableBuilds } from "../rules/lookup.ts";
 import { newGame, reduce } from "../state.ts";
 import { def, game, problems, rules } from "./growGame.ts";
@@ -56,8 +56,8 @@ Deno.test("age 5 works: the engine of the quarter feeds its own workshops", () =
   t.at(id).level = 3;
   for (const k of ["engine5", "tool5", "pipe5"]) t.bring(id, k);
   const part = (build: string) => t.s.placed.find((p) => p.build === build)!;
-  assertEquals(powerFactor(t.s, rules, part("toolroom")), 0);
+  assertEquals(currentFactor(t.s, rules, part("toolroom")), 0);
   part("steamengine").input = [{ id: "coal", n: 10 }];
   t.s.time += 1;
-  assertEquals(powerFactor(t.s, rules, part("toolroom")), 1);
+  assertEquals(currentFactor(t.s, rules, part("toolroom")), 1);
 });

@@ -3,6 +3,7 @@
  * the worker plays the way alone, so a thing is only sent when its goal changes. Pure.
  */
 import type { Citizen, GameState, Placed, Rules } from "../../../../../../libs/engine/game/types.ts";
+import { LAMPS, tintOf } from "../../../../../../libs/engine/core/placed/lamps.ts";
 import { citizenTrade, type Trade } from "../../../../../../libs/engine/game/people/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { turnedDir } from "../../../../../../libs/engine/iso/turn.ts";
@@ -32,6 +33,8 @@ interface Shown {
   raised?: { s: GameState; from: unknown; to: unknown; start: number; end: number };
   trade: Trade;
   tradeAt: number;
+  /** The colour of the quarter it works in, looked for with the trade. */
+  dot?: string;
   /** The way being walked. */
   from: { x: number; y: number };
   to: { x: number; y: number };
@@ -46,6 +49,14 @@ const placeOf = (w: Shown, now: number) => {
   const k = w.ms > 0 ? Math.min(1, (now - w.at) / w.ms) : 1;
   return { x: w.from.x + (w.to.x - w.from.x) * k, y: w.from.y + (w.to.y - w.from.y) * k };
 };
+
+/** The colour of the light of the quarter a citizen works in; none without a job or out of a quarter. */
+export function quarterDot(s: GameState, rules: Rules, z: Citizen): string | undefined {
+  const job = z.job === null ? undefined : s.placed.find((p) => p.id === z.job);
+  const quarter = job?.part ? s.placed.find((p) => p.id === job.part!.of) : job;
+  const family = quarter && rules.builds.find((b) => b.id === quarter.build)?.grows?.family;
+  return family ? LAMPS.tints[tintOf(family)].pool : undefined;
+}
 
 export class People {
   private shown = new Map<number, Shown>();
@@ -88,7 +99,7 @@ export class People {
       if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S", rule: { x: z.x, y: z.y, pace: rules.settings.citizenSpeed, put: false } });
       const { rule } = w, gone = Math.hypot(z.x - rule.x, z.y - rule.y);
       if (gone > 0.01) rule.put = gone > JUMP, rule.pace = Math.max(1, Math.min(6, gone / tick.step)), rule.x = z.x, rule.y = z.y;
-      if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
+      if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.dot = quarterDot(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
       if ((goal.x !== w.to.x || goal.y !== w.to.y) && (now >= w.at + w.ms || now - w.at > span - tick.beat / 2)) this.go(w, this.near(w, goal, now, span), now, span);
       if (abed(z) || inside(z)) continue;
       out.push(this.sprite(w, z, s, rules, now, deck));
@@ -122,7 +133,7 @@ export class People {
     const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
     const over = goodsOver(z, turnedDir(mapTurn.turn, dir));
     const base = {
-      kind: "sprite" as const, id: `man-${z.id}`, label: castLabel(`man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`), w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
+      kind: "sprite" as const, id: `man-${z.id}`, label: castLabel(`man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`), w: 1, h: 1, dir, fps, ...(over ? { over } : {}), ...(w.dot ? { dot: w.dot } : {}),
     };
     // the same words while it walks: the worker keeps the time it received them
     let raised = w.raised;

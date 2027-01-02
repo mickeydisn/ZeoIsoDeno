@@ -14,6 +14,7 @@ export function autoText(u: UnlockDef, s: GameState, rules: Rules): string {
     : c.type === "built" ? `${c.n} ${build(c.build)} construits`
     : c.type === "grown" ? `${c.n} parties ajoutées à ${build(c.build)}`
     : c.type === "population" ? `${c.n} habitants`
+    : c.type === "lit" ? `${c.n} quartiers alimentés en courant`
     : c.type === "employed" ? `${c.n} habitants au travail`
     : c.type === "rate" ? `${c.perMin} ${wordOf(rules, c.item)} par minute`
     : c.type === "age" ? `l'âge ${c.n}`

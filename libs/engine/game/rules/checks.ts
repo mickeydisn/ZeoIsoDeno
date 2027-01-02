@@ -36,6 +36,11 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
       const build = known(v.build, c.buildIds, "build");
       return build ? { type: "grown", build, n: n(), ...(typeof v.kind === "string" && v.kind ? { kind: v.kind } : {}) } : null;
     }
+    case "lit": {
+      if (v.build === undefined) return { type: "lit", n: n() };
+      const build = known(v.build, c.buildIds, "build");
+      return build ? { type: "lit", build, n: n() } : null;
+    }
     case "population":
       return { type: "population", n: n() };
     case "employed":

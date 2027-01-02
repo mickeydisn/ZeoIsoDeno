@@ -70,7 +70,7 @@ export const LEVERS: Record<string, string> = {
   needs: "Une réponse à chaque besoin des habitants",
   nurseries: "Pépinières et champs",
   posts: "Un poste de plus d'un métier",
-  power: "Moteurs, poteaux et courant",
+  power: "Génératrices et lignes électriques",
   rearrange: "Démonter ou déplacer ce qui ne sert plus",
   shortcuts: "Raccourcis entre les quartiers",
   stores: "Réserves et halles",

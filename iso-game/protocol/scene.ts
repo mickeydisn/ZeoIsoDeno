@@ -99,6 +99,8 @@ export interface SceneSprite {
   depth?: number;
   move?: SceneMove;
   beam?: SceneBeam;
+  /** `#rrggbb` of a small point of light on the ground under its feet (the trade of a citizen). */
+  dot?: string;
   clear?: boolean;
   /** `#rrggbb` of a thin line round the picture (the player, on any ground). */
   outline?: string;
@@ -163,6 +165,15 @@ export interface MarkWire {
   from: [number, number];
   to: [number, number];
   up: number;
+  /** Px above the ground at `to`, when not as at `from`. */
+  upTo?: number;
+  /** Px the middle of the cable hangs under its chord, twice over (default 12). */
+  sag?: number;
+  /** Sorted this many tiles nearer than its ground. */
+  over?: number;
+  color?: string;
+  /** A spark running on the cable: a short bright stroke. */
+  spark?: boolean;
 }
 export interface MarkSign extends MarkAbove {
   shape: "sign";

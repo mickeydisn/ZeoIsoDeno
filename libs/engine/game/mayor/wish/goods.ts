@@ -10,6 +10,7 @@ import { Means } from "../lever/means.ts";
 import { camped, nursery } from "../lever/nurseries.ts";
 import { trade } from "../lever/posts.ts";
 import { power as grids } from "../lever/power.ts";
+import { unfed } from "../place/currents.ts";
 import { store } from "../lever/stores.ts";
 import { weighed, type Wisher } from "./wish.ts";
 import { WORTH } from "./worth.ts";
@@ -66,10 +67,14 @@ export const carriers: Wisher = function* ({ k, x, people }) {
   } };
 };
 
-/** A machine without power makes nothing: before one more trade. */
-export const power: Wisher = function* ({ k }) {
+/** A quarter without current stops as a whole: the full worth then. */
+export const power: Wisher = function* ({ k, x }) {
   const { p } = k, still = p.s.citizens.filter((z) => z.why?.code === "no_power").length;
-  for (const act of grids(p)) yield { topic: "power", why: "power", worth: WORTH.power(still), act: () => act };
+  for (const act of grids(p)) {
+    // quarters stand in the dark: their current is worth the quest in hand, before other projects
+    const dark = unfed(p).length;
+    yield { topic: "power", why: "power", worth: dark ? Math.max(WORTH.power(Infinity), WORTH.quest(x)) : WORTH.power(still), act: () => act };
+  }
 };
 
 /** Nurseries where the city cuts what its reserves lack. */

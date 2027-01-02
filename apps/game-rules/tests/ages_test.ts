@@ -34,9 +34,6 @@ function closure(r: Rules, age: number) {
   const has = (list: { id: string }[]) => list.every((s) => items.has(s.id));
   const opened = (b: BuildDef) => b.age <= age && (!gated.has(b.id) || r.unlocks.some((u) => unlocks.has(u.id) && u.effects.builds?.includes(b.id)));
   const hidden = (item: string) => r.unlocks.some((u) => u.effects.ores?.includes(item) && !unlocks.has(u.id));
-  const generator = (grid: string) => r.builds.some((g) => builds.has(g.id) && g.power?.gives && g.power.grid === grid);
-  const powered = (b: BuildDef) =>
-    !b.power?.needs || (generator(b.power.grid) && (b.power.grid !== "electric" || r.builds.some((p) => p.pole && builds.has(p.id))));
   let size = -1;
   while (size !== items.size + builds.size + unlocks.size + recipes.size) {
     size = items.size + builds.size + unlocks.size + recipes.size;
@@ -56,7 +53,7 @@ function closure(r: Rules, age: number) {
     }
     for (const b of r.builds) {
       if (!builds.has(b.id)) {
-        if (opened(b) && has(b.cost) && powered(b)) builds.add(b.id);
+        if (opened(b) && has(b.cost)) builds.add(b.id);
         continue;
       }
       if (b.extractor && !hidden(b.extractor.item)) items.add(b.extractor.item);
@@ -132,6 +129,7 @@ Deno.test("ages: no orphan item (everything made is used, everything used is mad
     if (u.effects.fed) used.add(u.effects.fed.item);
   }
   for (const p of ALL.parts ?? []) made.add(p.item);
+  ALL.settings.current?.line.forEach((s) => used.add(s.id));
   for (const s of launchNeeds(ALL)) used.add(s.id);
   for (const k of Object.values(ALL.settings.pathKinds)) [k.item, ...(k.also ?? []).map((s) => s.id)].forEach((i) => i && used.add(i));
   for (const l of ALL.links ?? []) l.cost.forEach((s) => used.add(s.id));
@@ -143,13 +141,13 @@ Deno.test("ages: no orphan item (everything made is used, everything used is mad
   assertEquals(items.filter((i) => !made.has(i)), [], "never made");
 });
 
-Deno.test("ages: a chain never needs itself (the first generator of a grid costs nothing made with that grid)", () => {
-  for (const grid of ["steam", "electric"]) {
-    const first = ALL.builds.filter((b) => b.power?.gives && b.power.grid === grid).sort((a, b) => a.age - b.age)[0];
-    // without any user of this grid, the generator must still be buildable
-    const without = { ...ALL, builds: ALL.builds.filter((b) => !(b.power?.needs && b.power.grid === grid)) };
-    assert(closure(without, first.age).builds.has(first.id), `${first.id} needs its own grid`);
-  }
+Deno.test("ages: the current starts before it is needed, and asks for none itself", () => {
+  const current = ALL.settings.current!;
+  const first = ALL.builds.filter((b) => b.power).sort((a, b) => a.age - b.age)[0];
+  assert(first.age < current.from && !first.power!.fuel, `${first.id} is no start`);
+  assert(first.power!.gives >= current.need[current.from], `${first.id} cannot light one quarter of age ${current.from}`);
+  const before = closure(upTo(current.from - 1), current.from - 1);
+  assert(before.builds.has(first.id) && before.unlocks.has(current.needs), `${first.id} cannot be made in time`);
 });
 
 Deno.test("ages: everything the World asks exists and has a source", () => {

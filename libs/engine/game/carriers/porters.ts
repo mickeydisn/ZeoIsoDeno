@@ -16,6 +16,7 @@ import { isOff, recordTrip } from "../conf.ts";
 import { placedOf } from "../kinds.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { beltDrains } from "../machines/belts.ts";
+import { currentFactor } from "../current/current.ts";
 import { addTo, amountOf, takeFrom } from "../goods/piles.ts";
 import { fullWhy, RETRY, walk } from "../people/walking.ts";
 import { release, returnRoom } from "../people/leaving.ts";
@@ -74,7 +75,13 @@ function choose(c: Ctx, cit: Citizen) {
 function walking(c: Ctx, cit: Citizen, relay: number, dt: number) {
   const base = placedOf(c.s, relay)!;
   const pace = buildOf(c.rules, base.build)?.carry ? carterSpeed(c.s, c.rules, base, cit.depot === null ? undefined : placedOf(c.s, cit.depot)) : haulIn(c, relay).speed;
-  if (!walk(c, cit, dt * pace)) return;
+  const fed = currentFactor(c.s, c.rules, base); // a store short of current carries slowly, or not at all
+  if (fed <= 0) {
+    cit.why = { code: "no_power" };
+    return;
+  }
+  if (cit.why?.code === "no_power") cit.why = null;
+  if (!walk(c, cit, dt * pace * fed)) return;
   // it stands at the building it walked to
   if (cit.phase === "toSource") cit.at = cit.trip?.source ?? relay;
   else if (cit.phase === "toWork") cit.at = cit.trip?.work ?? relay;

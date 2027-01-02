@@ -35,5 +35,4 @@ export const DEFAULT_SETTINGS: Settings = {
   fuelCap: 10,
   underMax: 4,
   beltPerMin: 480,
-  beltPower: 1,
 };

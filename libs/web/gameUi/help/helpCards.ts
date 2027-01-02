@@ -1,6 +1,6 @@
 /** One short card when a system opens during play. A card read is remembered in the browser and never comes back. */
 import { visitNow } from "@iso-engine/game/towns/visits.ts";
-import { hasPower } from "@iso-engine/game/machines/power.ts";
+import { needOf } from "@iso-engine/game/current/current.ts";
 import { townsOpen } from "@iso-engine/game/towns/towns.ts";
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import { openKinds } from "../build/pathKinds.ts";
@@ -26,7 +26,7 @@ export const HELPS: Help[] = [
   { id: "rail", title: "Les rails", text: "Reprends l'outil sentier et change de sorte : sur des rails, les porteurs vont plus vite et portent plus.", open: kind("rail") },
   { id: "belt", title: "Les tapis roulants", text: "Trace-les du départ vers l'arrivée : ils portent les pièces tout seuls, avec du courant à un bout. Une ligne qui part à côté d'une autre prend une pièce sur deux ; qui finit à côté, les lui donne. Pleine, elle s'arrête. Trace à travers un chemin ou un bâtiment : il passe dessous.", open: kind("belt") },
   { id: "strap", title: "Les courroies", text: "Trace-les du départ vers l'arrivée : elles portent les pièces lentement, sans courant. Elles se partagent et se rejoignent. Un bras pose les pièces dans les machines. Trace à travers un chemin ou un bâtiment : il passe dessous.", open: kind("strap") },
-  { id: "power", title: "Le courant", text: "Un générateur donne, les machines demandent. Relie-les par des chemins (vapeur) ou par des poteaux (électricité). La carte (couche Courant) montre qui manque.", open: (s, r) => hasPower(r) && s.placed.some((p) => !!r.builds.find((b) => b.id === p.build)?.power) },
+  { id: "power", title: "Le courant", text: "À partir de l'âge 5, chaque quartier a besoin de courant. Des générateurs dans les ateliers le produisent. Tire une ligne électrique au-dessus des routes pour l'amener aux autres quartiers ; la voie du train le porte aussi. Un quartier alimenté allume sa lampe. La carte (couche Courant) montre qui en manque.", open: (s, r) => s.placed.some((p) => p.built && (needOf(r, p) > 0 || !!r.builds.find((b) => b.id === p.build)?.power)) },
   { id: "streets", title: "Des rues", text: "Pose une maison près d'un chemin : elle se tourne vers lui et s'aligne.", open: (s, r) => Object.keys(s.paths).length >= 4 && s.placed.some((p) => r.builds.find((b) => b.id === p.build)?.role === "house") },
   { id: "towns", title: "D'autres villes", text: "Ouvre la carte, clique un endroit déjà vu, fonde une ville. Une liaison lui apporte ce qu'il faut pour grandir.", open: townsOpen },
   { id: "launch", title: "Le pas de tir", text: "Répare les pièces de la capsule, dépose tout dans le pas de tir, puis lance. La fenêtre Lancement dit où trouver ce qui manque.", open: (s, r) => !!r.launch && s.placed.some((p) => p.built && r.builds.find((b) => b.id === p.build)?.role === "launchpad") },

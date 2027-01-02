@@ -1,4 +1,4 @@
-/** The checks of the fields of the machines: power, poles, robots, upgrades, belts, traffic, trails. */
+/** The checks of the fields of the machines: power, robots, upgrades, belts, traffic, trails. */
 import { isObject } from "../../core/json.ts";
 import type { Reader } from "../rules.ts";
 import type { BuildDef, Rules } from "../types.ts";
@@ -8,12 +8,7 @@ export function checkMachines(r: Reader, e: Record<string, unknown>, w: string, 
   if (e.power !== undefined) {
     const x = isObject(e.power) ? e.power : {};
     if (!isObject(e.power)) r.bad(`${w}.power`, "expected an object");
-    const grid = x.grid === "steam" || x.grid === "electric" ? x.grid : "steam";
-    if (grid !== x.grid) r.bad(`${w}.power.grid`, `expected "steam" or "electric", got ${JSON.stringify(x.grid)}`);
-    b.power = { grid };
-    if (x.gives !== undefined) b.power.gives = r.num(x.gives, `${w}.power.gives`, 1, 0.1, 100000);
-    if (x.needs !== undefined) b.power.needs = r.num(x.needs, `${w}.power.needs`, 1, 0.1, 100000);
-    if (x.radius !== undefined) b.power.radius = r.num(x.radius, `${w}.power.radius`, 12, 1, 500);
+    b.power = { gives: r.num(x.gives, `${w}.power.gives`, 1, 0.1, 100000) };
     if (x.sun !== undefined) b.power.sun = true;
     if (x.fuel !== undefined) {
       const f = isObject(x.fuel) ? x.fuel : {};
@@ -21,10 +16,6 @@ export function checkMachines(r: Reader, e: Record<string, unknown>, w: string, 
       if (!itemIds.has(item)) r.bad(`${w}.power.fuel.item`, `unknown item "${item}"`);
       b.power.fuel = { item, perMin: r.num(f.perMin, `${w}.power.fuel.perMin`, 1, 0.01, 10000) };
     }
-  }
-  if (e.pole !== undefined) {
-    const x = isObject(e.pole) ? e.pole : {};
-    b.pole = { radius: r.num(x.radius, `${w}.pole.radius`, 6, 1, 500) };
   }
   if (e.arm !== undefined) b.arm = e.arm === true ? true : undefined;
   if (e.robots !== undefined) {
@@ -44,7 +35,6 @@ export function checkMachineSettings(r: Reader, s: Record<string, unknown>, out:
   out.fuelCap = Math.floor(opt(s.fuelCap, "fuelCap", d.fuelCap, 1, 10000));
   out.beltPerMin = opt(s.beltPerMin, "beltPerMin", d.beltPerMin, 1, 100000);
   out.underMax = opt(s.underMax, "underMax", d.underMax, 1, 20);
-  out.beltPower = opt(s.beltPower, "beltPower", d.beltPower, 0, 1000);
   if (s.trailSteps !== undefined) out.trailSteps = Math.floor(r.num(s.trailSteps, "settings.trailSteps", 20, 1, 100000));
 }
 
@@ -56,8 +46,10 @@ export function checkMachineLinks(r: Reader, rules: Rules) {
       for (const t of b[key] ?? []) if (!ids.has(t)) r.bad(`build ${b.id}.${key}`, `unknown build "${t}"`);
     }
   }
+  const current = rules.settings.current;
+  if (current && !rules.unlocks.some((u) => u.id === current.needs)) r.bad("settings.current.needs", `unknown unlock "${current.needs}"`);
   const need = [
-    ...(rules.builds.some((b) => b.power) ? ["no_power", "power_low"] : []),
+    ...(rules.settings.current ? ["no_power", "power_low"] : []),
     ...(rules.builds.some((b) => b.upgrades?.length) ? ["upgrade_no", "upgrade_monument"] : []),
     ...(rules.builds.some((b) => b.reconvert?.length) ? ["reconvert_no"] : []),
   ];

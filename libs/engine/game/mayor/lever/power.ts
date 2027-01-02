@@ -1,185 +1,329 @@
-/** The mayor and the power: an engine for the machines that stand without, and the current brought beside the quarters that make none. */
-import type { GrowKind } from "../../growing/types.ts";
-import type { BuildDef, Placed, Point } from "../../types.ts";
+/**
+ * The mayor and the current (current/CURRENT.md), one rule: his generators give at least what his quarters ask and
+ * the next one will, and every quarter is on the one network of the city, by lines above the streets.
+ */
+import { currentNets, needOf } from "../../current/current.ts";
+import type { CurrentNet } from "../../current/network.ts";
+import { WIRE_MOST, wiresClosed, wireSteps, wireWay } from "../../current/wires.ts";
+import { nextKey, xyOf } from "../../mono/net.ts";
+import type { Side } from "../../mono/types.ts";
+import { tileKey } from "../../roads/graph.ts";
+import { isBelt } from "../../roads/roads.ts";
+import type { Placed, Point } from "../../types.ts";
 import type { Act } from "../act/option.ts";
+import { makersOf } from "../know/forecast.ts";
+import { walkSpan } from "../know/lodging.ts";
 import type { Hands } from "../act/hands.ts";
-import { balance, nets, powerOf, source } from "../place/currents.ts";
-import { allWays, gatesOf, type Way, waysTo } from "../place/gates.ts";
-import { dist } from "../../common.ts";
-import { HABITS } from "../know/habits.ts";
+import { done } from "../act/steps.ts";
+import { asked, given, mainNet, needed, rated } from "../place/currents.ts";
+import { allWays, chain, gatesOf, type Way } from "../place/gates.ts";
 
-/** Tiles a quarter may still grow to come in reach of a pole. */
-const CLOSE = 5;
+const buildOfWay = (p: Hands, w: Way) => p.def(w.kind.gives!.work!.build);
 
-/** The blocks that make this power, the poles that carry it. */
-const makers = (p: Hands, grid: string): Way[] => allWays(p.rules).filter((w) => powerOf(p, w.kind)?.gives && powerOf(p, w.kind)!.grid === grid && gatesOf(p, w));
-const poleOf = (p: Hands, grow: BuildDef) => grow.grows!.kinds.find((k) => k.gives?.work && p.def(k.gives.work.build).pole);
-
-/** This piece grows on the side of `to`: the flag of its quarter is put there, as a player would. */
-const toward = (p: Hands, act: Act | null, to: readonly Point[]): Act | null => {
-  const q = act?.do === "pay" && act.at !== undefined ? p.at(act.at) : undefined;
-  if (act?.do !== "pay" || !q) return act;
-  const far = (at: Point) => Math.min(...q.cells.map((c) => dist(c, at))), at = [...to].sort((a, b) => far(a) - far(b))[0];
-  return {
-    ...act,
-    *run() {
-      p.send({ type: "growFlag", id: q.id, at: { x: Math.round(at.x), y: Math.round(at.y) } });
-      return yield* act.run(true);
-    },
+/**
+ * The generators he can have, the best first: by night as by day, whose fuel the town has, of the latest age.
+ */
+function generators(p: Hands): Way[] {
+  const ways = allWays(p.rules).filter((w) =>
+    w.kind.gives?.work && rated(buildOfWay(p, w)) > 0 && gatesOf(p, w)
+  );
+  const fuelled = (w: Way) => {
+    const fuel = buildOfWay(p, w).power!.fuel?.item;
+    return !fuel || p.have(fuel) > 0 || (p.s.stats.produced[fuel] ?? 0) > 0;
   };
-};
+  const key = (w: Way) => {
+    const b = buildOfWay(p, w);
+    return [b.power!.sun ? 1 : 0, fuelled(w) ? 0 : 1, -b.age];
+  };
+  return ways.sort((a, b) =>
+    key(a).map((n, i) => n - key(b)[i]).find((d) => d) ?? 0
+  );
+}
 
-/** The quarters whose machines ask for more than they are given, with how much lacks. */
-export function short(p: Hands): { q: Placed; grid: string; lacks: number }[] {
-  const out: { q: Placed; grid: string; lacks: number }[] = [];
-  for (const q of p.s.placed) {
-    if (!q.grow?.grown.length || p.land.isOutpost(q)) continue;
-    for (const grid of ["steam", "electric"]) {
-      const lacks = -balance(p, q, grid);
-      if (lacks > 0 && !(grid === "electric" && nets(p).some((n) => n.hosts.has(q.id) && n.spare >= 0))) out.push({ q, grid, lacks });
+/** Where the network of the city is: a new quarter of generators goes beside it. */
+function hub(p: Hands): Placed | undefined {
+  const of = (q: Placed) => Math.hypot(q.x - p.land.camp.x, q.y - p.land.camp.y);
+  return mainNet(p)?.quarters.map((id) => p.at(id)!).sort((a, b) => of(a) - of(b))[0];
+}
+
+/**
+ * Where what a generator burns is: the mine or post that yields it, the nearest to the camp, else the storage that holds
+ * most of it. Nothing for one that burns nothing. Carriers walk, lines lose nothing: it goes to its fuel.
+ */
+function fuelSeat(p: Hands, w: Way): Placed | undefined {
+  const item = buildOfWay(p, w).power!.fuel?.item;
+  if (!item) return;
+  const here = (q: Placed) => q.built && !p.land.beyond(q);
+  const of = (q: Placed) => Math.hypot(q.x - p.land.camp.x, q.y - p.land.camp.y);
+  const held = (q: Placed) => q.store?.find((s) => s.id === item)?.n ?? 0;
+  // (a mine before a hearth that only makes a little of it)
+  const worse = (q: Placed) => p.def(q.build).extractor ? 0 : 1;
+  const at = makersOf({ p }, item).filter(here).sort((a, b) => worse(a) - worse(b) || of(a) - of(b))[0] ??
+    p.s.placed.filter((q) => here(q) && held(q) > 0).sort((a, b) => held(b) - held(a))[0];
+  return at?.part ? p.at(at.part.of) : at;
+}
+
+const because = (p: Hands, w: Way, act: Act | null, first: boolean): Act | null =>
+  act?.do === "pay"
+    ? {
+      ...act,
+      because: `Ajoute une génératrice (${buildOfWay(p, w).name})`,
+      // (quarters stand in the dark: nothing of its price is kept for another)
+      ...(first ? { first: true as const } : {}),
+    }
+    : act;
+
+const newQuarter = (w: Way, act: Act | null) =>
+  act?.do === "pay" && act.sort === "quarter" && act.build === w.grow.id;
+
+/** A new quarter for a generator goes by its fuel, one that burns nothing beside the network. */
+const placed = (p: Hands, w: Way) => p.quarters.place(w.grow, undefined, fuelSeat(p, w) ?? hub(p));
+const seated = (p: Hands, w: Way, act: Act | null): Act | null =>
+  newQuarter(w, act) ? placed(p, w) : act;
+
+/**
+ * One more generator while they give less than is asked: the best one, its research and its goods first. While quarters
+ * stand short and it cannot be paid now, a lesser one in the quarters that stand. A fuel-less one founds no quarter once
+ * one that burns is known.
+ */
+function* more(p: Hands): Generator<Act | null> {
+  const have = given(p), ways = generators(p), [best, ...others] = ways;
+  p.quarters.powering = have < needed(p) ? best?.kind.gives!.work!.build : undefined;
+  p.quarters.poweringAct = p.quarters.powering &&
+    `${best.grow.id}.${best.kind.id}`;
+  if (!best || !p.quarters.powering) return;
+  const short = have < asked(p);
+  const burns = ways.some((w) =>
+    buildOfWay(p, w).power!.fuel && gatesOf(p, w)!.length === 0
+  );
+  const founds = (w: Way) => !!buildOfWay(p, w).power!.fuel || !burns;
+  const mine = p.quarters.of(best.grow.id);
+  // (of the quarters that stand, the one nearest to its fuel)
+  let act = p.quarters.more([best], mine.length + 1, fuelSeat(p, best));
+  act = founds(best) || !newQuarter(best, act) ? seated(p, best, act) : null;
+  yield because(p, best, act, short);
+  if (act?.do === "wait") return;
+  // a level that may be long to pay: rather one more quarter, unless one is on its way
+  if (
+    act?.do === "pay" && act.sort === "level" && founds(best) &&
+    mine.every((q) => q.built && p.quarters.units(q) > 0)
+  ) {
+    yield because(p, best, placed(p, best), short);
+  }
+  if (!short || (act?.do === "pay" && !p.lacks(act.cost))) return;
+  for (const w of others) {
+    const standing = p.quarters.of(w.grow.id);
+    // before one that burns is known, as any other: a new quarter for it too
+    if (!burns) {
+      const act = p.quarters.more([w], standing.length + 1, fuelSeat(p, w));
+      yield because(p, w, seated(p, w, act), false);
+    } else {
+      const seat = fuelSeat(p, w);
+      const off = (q: Placed) => seat ? walkSpan(p, q, seat) : 0;
+      for (const q of standing.sort((a, b) => off(a) - off(b))) {
+        yield because(p, w, p.quarters.within(q, [w.kind.id]), false);
+      }
     }
   }
-  return out.sort((a, b) => b.lacks - a.lacks);
 }
 
-/** What the machines that stand lack: the engine in their quarter, else the current from the next one. */
-export function* power(p: Hands): Generator<Act | null> {
-  for (const { q, grid } of short(p)) {
-    const own = makers(p, grid).filter((w) => w.grow.id === q.build);
-    if (own.length) yield p.quarters.within(q, own.map((w) => w.kind.id));
-    else yield current(p, q.build);
-  }
-}
+const keyOf = (q: Placed) =>
+  q.grow?.pylon && `${q.grow.pylon.x},${q.grow.pylon.y}`;
 
-/** What the search for a current knows: the machines without, the quarter that makes it and its pole. */
-interface Lighting {
-  p: Hands;
-  /** The build whose machines lack the current (a laboratory). */
-  build: string;
-  way: Way;
-  pole: string;
-  radius: number;
-  /** The quarters of `build`, and those that make the current. */
-  users: Placed[];
-  plants: Placed[];
-  /** The machines looked for, and whether an age waits for one of them. */
-  kinds: GrowKind[];
-  awaited: boolean;
-}
+/** New tiles of a piece of line at least (or all that is left). */
+const PIECE = 12;
 
-/** The research to do before a plant and its pole can be had. Null: the pole never can. Undefined: nothing lacks. */
-function study(p: Hands, way: Way, pole: GrowKind): Act | null | undefined {
-  const gates = gatesOf(p, way)!, poles = gatesOf(p, { grow: way.grow, kind: pole });
-  if (gates.length) return { do: "study", gates };
-  if (!poles) return null;
-  return poles.length ? { do: "study", gates: poles } : undefined;
-}
+/** The quarter whose line is under way: it is finished before another is begun. */
+const UNDER = new WeakMap<Hands, number>();
 
-function lightingOf(p: Hands, build: string, users: Placed[], way: Way, pole: GrowKind): Lighting {
-  const plants = p.quarters.of(way.grow.id);
-  const needy = p.def(build).grows!.kinds.filter((k) => powerOf(p, k)?.needs && powerOf(p, k)!.grid === "electric");
-  // the only workshop the age waits for is not stopped by the number of quarters
-  const awaited = needy.filter((k) => p.quarters.wanted.has(k.gives!.work!.build) && !users.some((q) => p.quarters.count(q, k.id)));
-  const kinds = awaited.length ? awaited : needy, radius = p.def(pole.gives!.work!.build).pole!.radius;
-  return { p, build, way, pole: pole.id, radius, users, plants, kinds, awaited: awaited.length > 0 };
-}
+/** Tiles of street at most to bring a road against a quarter that has none (only a corner of it may touch one). */
+const REACH = 12;
 
-const dark = ({ p, kinds }: Lighting, q: Placed): boolean => kinds.every((k) => source(p, q, k) === "dark");
-
-/** The plant quarters whose pole can reach this one. */
-const near = ({ plants, radius }: Lighting, q: Placed): Placed[] => plants.filter((x) => x.cells.some((c) => q.cells.some((d) => dist(c, d) <= radius)));
-
-/** The plant quarters near a dark one get their pole and their engine; the piece, or the wait for it. */
-function equip(l: Lighting, q: Placed): Act | null {
-  const { p, way, pole } = l;
-  for (const x of near(l, q)) {
-    // nothing else is decided before it stands with its pole
-    if (!x.built || !x.grow?.grown.length) return { do: "wait", what: `${way.grow.id} stands` };
-    for (const kind of [pole, way.kind.id]) {
-      const act = p.quarters.count(x, kind) ? null : toward(p, p.quarters.within(x, [kind]), q.cells);
-      if (act) return act;
+/** The shortest free tiles from a side of this quarter to a road of the city. */
+function toRoad(p: Hands, q: Placed): Point[] | null {
+  const road = (k: string) => !!p.s.paths[k] && !isBelt(p.s.paths[k]);
+  const taken = new Set(
+    p.s.placed.flatMap((x) => x.cells.map((c) => tileKey(c.x, c.y))),
+  );
+  const back = new Map<string, string | null>();
+  let front: (string | null)[] = [null];
+  const round = (k: string) =>
+    ([0, 1, 2, 3] as Side[]).map((side) => nextKey(k, side));
+  for (let i = 0; i < REACH && front.length; i++) {
+    const next: string[] = [];
+    for (const from of front) {
+      for (
+        const k of from
+          ? round(from)
+          : q.cells.flatMap((c) => round(tileKey(c.x, c.y)))
+      ) {
+        const [x, y] = xyOf(k);
+        if (back.has(k) || taken.has(k) || p.world.view.blocked!([{ x, y }])) {
+          continue;
+        }
+        back.set(k, from);
+        if (round(k).some(road)) {
+          const way: Point[] = [];
+          for (let t: string | null = k; t; t = back.get(t)!) {
+            way.push({ x: xyOf(t)[0], y: xyOf(t)[1] });
+          }
+          return way;
+        }
+        next.push(k);
+      }
     }
-    if (x.grow.order || p.s.placed.some((y) => y.part?.of === x.id && !y.built)) return { do: "wait", what: `${way.grow.id} grows` };
+    front = next;
   }
   return null;
 }
 
-/** A plant stands with its pole a few tiles too far: the dark quarter grows that way. */
-function reachOut(l: Lighting, q: Placed): Act | null {
-  const { p, way, radius } = l;
-  const poles = near(l, q).filter((x) => p.quarters.count(x, way.kind.id)).flatMap((x) => nets(p).filter((n) => n.hosts.has(x.id) && !n.hosts.has(q.id)).flatMap((n) => n.poles));
-  const close = poles.filter((at) => q.cells.some((c) => dist(c, at) <= radius + CLOSE));
-  if (!close.length) return null;
-  return q.grow?.order ? { do: "wait", what: `${q.build} grows` } : toward(p, p.quarters.stretch(q), close);
-}
-
-/** One more plant quarter beside a dark one: only where none stands that reaches it, or the current of its net is all used. */
-function newPlant(l: Lighting, q: Placed): Act | null {
-  const { p, way, radius, pole } = l;
-  // a plant only for a quarter its pole reaches; where one stands there and still does not light it, no more
-  const hosted = nets(p).some((n) => n.hosts.has(q.id));
-  if (near(l, q).filter((x) => p.quarters.count(x, way.kind.id)).length >= (hosted ? HABITS.lever.plants : 1)) return null;
-  if (q.cells.every((c) => p.quarters.unlit.has(`${way.grow.id} ${c.x},${c.y}`))) return null;
-  const found = p.quarters.place(way.grow, undefined, q, { poles: q.cells, radius, kinds: [pole, way.kind.id] });
-  return found.do === "pay" && p.quarters.missed?.(found) ? null : found;
-}
-
-/** What can be done now for a dark quarter. */
-const tend = (l: Lighting, q: Placed): Act | null => equip(l, q) ?? reachOut(l, q) ?? newPlant(l, q);
-
-/**
- * The quarter that hosts the machines: those that already wait for current first. Its act, or null when there is
- * nothing to do. Undefined: no quarter can host them, one more is wanted.
- */
-function chooseHost(l: Lighting): Act | null | undefined {
-  const { p, users, kinds } = l;
-  const cures = new Map<Placed, Act | null>();
-  const cure = (q: Placed) => (cures.has(q) ? cures : cures.set(q, tend(l, q))).get(q)!;
-  const unpowered = short(p).filter((x) => x.grid === "electric").map((x) => x.q.id), waiting = users.filter((q) => unpowered.includes(q.id));
-  // a dark quarter nothing can be done for is no host
-  const hosts = users.filter((q) => kinds.some((k) => p.quarters.accepts(q, k.id)) && (!dark(l, q) || cure(q))).sort((a, b) => p.quarters.units(a) - p.quarters.units(b));
-  if (!waiting.length && hosts.some((q) => !dark(l, q))) return null;
-  for (const q of [...waiting, ...hosts]) if (dark(l, q) && cure(q)) return cure(q);
-  return hosts.length || (!l.awaited && users.length >= 2 * HABITS.lever.plants) ? null : undefined;
-}
-
-/** One more quarter of the machines: by a pole with current to spare if it can, else where it fits and lit afterwards. */
-function foundHost({ p, build, way, radius, users, kinds }: Lighting): Act {
-  const all = nets(p).flatMap((n) => n.poles);
-  if (!users.length && !all.length) return p.quarters.place(way.grow);
-  // (a pole reaches a few tiles only: the new quarter starts within them)
-  const fresh = nets(p).filter((n) => n.spare > 0).flatMap((n) => n.poles).filter((at) => !p.quarters.unlit.has(`${build} ${at.x},${at.y}`));
-  // no such place: the quarter goes where it fits, its plant beside it afterwards
-  return p.quarters.place(p.def(build), undefined, fresh[0], fresh.length ? { poles: fresh, radius, kinds: kinds.map((k) => k.id) } : undefined);
+/** The street a quarter lacks for its line. */
+function street(p: Hands, q: Placed): Act | null {
+  const tiles = toRoad(p, q);
+  return tiles && {
+    do: "pay",
+    sort: "street",
+    what: `rue pour la ligne q${q.id}`,
+    // (said, not done by hand: it must not wait for his hands)
+    order: true,
+    cost: [],
+    because: `Trace la rue de ${p.def(q.build).name} pour sa ligne électrique`,
+    run: () =>
+      done(
+        p.send({ type: "path", tiles, on: true }).every((e) =>
+          e.type !== "refused"
+        ),
+      ),
+  };
 }
 
 /**
- * Current for machines whose quarter makes none (`build`: a laboratory). First a dark quarter that would take the
- * machine gets a pole and a plant within reach; when none of theirs takes it any more, one more quarter is founded.
- * Null: it is under way, or there is nothing to do.
+ * The way to lay next: from the live side (wires, pylons and track of the network of the city) to the quarter apart
+ * that asks the fewest new tiles, or to the one whose line is under way.
  */
-export function current(p: Hands, build: string): Act | null {
-  const ways = makers(p, "electric").filter((w) => poleOf(p, w.grow)), users = p.quarters.of(build), way = ways[0];
-  if (!way) return null;
-  const pole = poleOf(p, way.grow)!, research = study(p, way, pole);
-  if (research !== undefined) return research;
-  const l = lightingOf(p, build, users, way, pole), act = chooseHost(l);
-  return act !== undefined ? act : foundHost(l);
+function nearest(p: Hands, net: CurrentNet, off: Placed[]) {
+  const nets = currentNets(p.s, p.rules), goals = new Map<string, Placed>();
+  const wired = new Set<string>();
+  for (const q of off) {
+    const at = keyOf(q);
+    if (!at) continue;
+    wired.add(at);
+    const own = nets.find((n) => n.quarters.includes(q.id));
+    for (const k of [at, ...own?.wires ?? [], ...own?.track ?? []]) {
+      goals.set(k, q);
+    }
+  }
+  const from = new Set([
+    ...net.wires,
+    ...net.track,
+    ...net.quarters.flatMap((id) => keyOf(p.at(id)!) ?? []),
+  ]);
+  const search = (to: Map<string, Placed>) => {
+    const way = wireWay(p.s, p.rules, from, new Set(to.keys()));
+    if (!way) return null;
+    const end = way[way.length - 1];
+    // (a pylon on the road tile of a pylon of the network: a wire to the next tile joins both)
+    if (way.length === 1) {
+      const next = ([0, 1, 2, 3] as Side[]).map((side) => nextKey(end, side))
+        .find((k) => p.s.paths[k] && !isBelt(p.s.paths[k]));
+      if (!next) return null;
+      way.unshift(next);
+    }
+    return { q: to.get(end)!, way, wired };
+  };
+  const id = UNDER.get(p);
+  const under = new Map([...goals].filter(([, q]) => q.id === id));
+  return (under.size ? search(under) : null) ?? search(goals);
 }
 
-/** A quarter with the power this machine needs and room for it, when none that stands has any. */
-export function* warm(p: Hands, def: BuildDef): Generator<Act | null> {
-  if (!def.power?.needs) return;
-  const ways = waysTo(p.rules, def), grow = ways[0]?.grow;
-  yield p.quarters.more(ways, 2);
-  if (grow && !makers(p, def.power.grid).some((w) => w.grow.id === grow.id)) yield current(p, grow.id);
-  else if (grow && p.quarters.of(grow.id).every((q) => q.built && p.quarters.units(q) >= 2)) yield p.quarters.place(grow);
+/** The next piece of line: as long as he can pay now (`PIECE` tiles at least), from the live side outwards. */
+function line(p: Hands, net: CurrentNet, off: Placed[]): Act | null {
+  const found = nearest(p, net, off);
+  if (!found) return null;
+  const { q, way, wired } = found, price = p.rules.settings.current!.line;
+  // nothing to lay and yet apart: the others must not wait for it
+  if (!wireSteps(p.s, way, wired).steps.length) return line(p, net, off.filter((x) => x !== q));
+  const total = wireSteps(p.s, way, wired).fresh;
+  /** The longest start of the way with `most` new tiles. */
+  const piece = (most: number) => {
+    let n = way.length, out = wireSteps(p.s, way, wired);
+    while (n > 2 && (out.fresh > most || out.steps.length > WIRE_MOST)) {
+      n -= Math.max(1, out.fresh - most, out.steps.length - WIRE_MOST);
+      out = wireSteps(p.s, way.slice(0, n = Math.max(2, n)), wired);
+    }
+    return out;
+  };
+  const least = Math.min(PIECE, total);
+  const cost = price.map((c) => ({ id: c.id, n: c.n * least }))
+    .filter((c) => c.n > 0);
+  // what lies in the bag and the reserves is paid from where he is: only else does it wait for his hands
+  const here = cost.every((c) => p.held(c.id) + p.stored(c.id) >= c.n);
+  return {
+    do: "pay",
+    sort: "street",
+    what: `ligne q${q.id}`,
+    cost,
+    ...(here ? { order: true as const } : {}),
+    because: `Tire une ligne électrique vers ${p.def(q.build).name}`,
+    run: function* () {
+      for (const c of here ? [] : cost) {
+        if (!(yield* p.fetch(c.id, c.n))) return false;
+      }
+      // what else he holds beside what the orders wait for goes into the same piece
+      const owed = p.quarters.owed();
+      const most = Math.max(
+        least,
+        Math.min(
+          WIRE_MOST,
+          total,
+          ...price.filter((c) => c.n > 0).map((c) =>
+            Math.floor((p.have(c.id) - (owed.get(c.id) ?? 0)) / c.n)
+          ),
+        ),
+      );
+      UNDER.set(p, q.id);
+      const lay = (n: number) =>
+        p.send({ type: "wire", op: "lay", steps: piece(n).steps }).every((e) =>
+          e.type !== "refused"
+        );
+      // (what he has may lie out of reach of the payment: the least piece then)
+      return lay(most) || lay(least);
+    },
+  };
 }
 
-/** A quarter with poles goes rather by one whose machines will need the current of another (a laboratory), as long as none has it. */
-export function beside(p: Hands, def: BuildDef): Placed | undefined {
-  if (!def.grows || !poleOf(p, def)) return;
-  const lit = new Set(nets(p).flatMap((n) => [...n.hosts]));
-  const wants = p.s.placed.filter((q) => q.grow?.grown.length && !p.land.isOutpost(q) && p.def(q.build).grows!.kinds.some((k) => powerOf(p, k)?.needs && source(p, q, k) === "dark"));
-  return wants.some((q) => lit.has(q.id)) ? undefined : wants[0];
+/** The quarters that ask or give current and are not on the network of the city get their line. */
+function* join(p: Hands): Generator<Act | null> {
+  const net = mainNet(p);
+  if (!net) return;
+  const on = new Set(net.quarters),
+    givers = new Set(
+      p.s.placed.flatMap((x) =>
+        x.part && rated(p.def(x.build)) ? [x.part.of] : []
+      ),
+    );
+  const off = p.s.placed.filter((q) =>
+    q.built && !q.part && q.grow?.grown.length && !on.has(q.id) &&
+    (needOf(p.rules, q) > 0 || givers.has(q.id)) && !p.land.beyond(q)
+  );
+  if (!off.length) return;
+  if (wiresClosed(p.s, p.rules)) {
+    const gates = chain(p, p.rules.settings.current!.needs);
+    if (gates?.length) yield { do: "study", gates };
+    return;
+  }
+  // (the quarter of the generators too: with no road against it, nothing goes out of it)
+  for (const id of net.quarters) {
+    if (givers.has(id) && !keyOf(p.at(id)!)) yield street(p, p.at(id)!);
+  }
+  yield line(p, net, off);
+  for (const q of off) if (!keyOf(q)) yield street(p, q);
+}
+
+/** What can be done now for the current: a line first, it costs little and feeds at once. */
+export function* power(p: Hands): Generator<Act | null> {
+  const set = p.rules.settings.current;
+  if (!set || p.s.age < set.from) return;
+  yield* join(p);
+  yield* more(p);
 }

@@ -33,7 +33,7 @@ export function helpCode(c: Condition): string {
 export function isNextAge(o: ObjectiveDef, s: GameState, rules: Rules): boolean {
   const c = o.when;
   if (c.type === "age") return c.n > s.age;
-  if (c.type === "built" || c.type === "stage" || c.type === "grown") {
+  if (c.type === "built" || c.type === "stage" || c.type === "grown" || c.type === "lit" && c.build) {
     const def = rules.builds.find((b) => b.id === c.build);
     return !!def && !openBuilds(s, rules).some((b) => b.id === def.id);
   }

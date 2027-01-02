@@ -428,7 +428,7 @@
     {
       "id": "steamengine",
       "tags": ["smoke"],
-      "name": "Machine à vapeur",
+      "name": "Génératrice à vapeur",
       "building": "machine_vapeur",
       "look": "machine_vapeur",
       "role": "other",
@@ -441,7 +441,7 @@
         { "id": "piston", "n": 2 },
         { "id": "pipe", "n": 6 }
       ],
-      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 4 } },
+      "power": { "gives": 6, "fuel": { "item": "coal", "perMin": 2 } },
       "hidden": true
     },
     {
@@ -467,7 +467,6 @@
         "inCap": 12,
         "outCap": 8
       },
-      "power": { "needs": 1, "grid": "steam" },
       "hidden": true
     },
     {
@@ -479,7 +478,6 @@
       "age": 5,
       "seconds": 3,
       "cost": [{ "id": "iron_ingot", "n": 4 }, { "id": "brick", "n": 4 }],
-      "power": { "needs": 1, "grid": "steam" },
       "arm": true,
       "hidden": true
     },
@@ -507,7 +505,6 @@
         "outCap": 8,
         "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
       },
-      "power": { "needs": 2, "grid": "steam" },
       "hidden": true
     },
     {
@@ -532,7 +529,6 @@
         "inCap": 12,
         "outCap": 18
       },
-      "power": { "needs": 1, "grid": "steam" },
       "hidden": true
     },
     {
@@ -792,18 +788,18 @@
           },
           {
             "id": "engine5",
-            "name": "Machine à vapeur",
-            "text": "La vapeur pour les ateliers du quartier.",
+            "name": "Génératrice à vapeur",
+            "text": "Le charbon donne le courant à tout le quartier, et aux autres par les lignes électriques.",
             "cost": [
               { "id": "brick", "n": 40 },
               { "id": "steel", "n": 10 },
               { "id": "boiler_part", "n": 2 },
-              { "id": "piston", "n": 2 },
               { "id": "pipe", "n": 6 },
               { "id": "blueprint", "n": 1 }
             ],
             "seconds": 45,
             "unlock": "vapeur",
+            "role": "key",
             "gives": { "work": { "build": "steamengine" } }
           },
           {
@@ -872,8 +868,7 @@
             "cost": [{ "id": "iron_ingot", "n": 4 }, { "id": "brick", "n": 4 }, { "id": "leather", "n": 2 }],
             "seconds": 45,
             "unlock": "courroies",
-            "gives": { "work": { "build": "beltarm" } },
-            "asks": ["engine5"]
+            "gives": { "work": { "build": "beltarm" } }
           },
           {
             "id": "canteen5",
@@ -2734,6 +2729,13 @@
       "line": "minute",
       "text": "Le savoir passe en premier. Recherche le quartier des sciences avec tes livres, puis pose-le.",
       "when": { "type": "built", "build": "grow_research5", "n": 1 },
+      "next": "m_light5"
+    },
+    {
+      "id": "m_light5",
+      "line": "minute",
+      "text": "Mène le courant de la dynamo au nouveau quartier par une ligne au-dessus des rues.",
+      "when": { "type": "lit", "n": 1 },
       "next": "m_ateliers5"
     },
     {
@@ -2892,9 +2894,9 @@
     {
       "id": "m_vapeur_res",
       "line": "minute",
-      "text": "De l'eau, du feu, et ça pousse. Recherche la tuyauterie, la chaudronnerie, puis la vapeur.",
+      "text": "De l'eau, du feu, et ça pousse. Recherche la tuyauterie, la chaudronnerie, puis la génératrice à vapeur.",
       "when": { "type": "unlocked", "unlock": "vapeur" },
-      "next": "m_belts_res"
+      "next": "m_pipe"
     },
     {
       "id": "m_belts_res",
@@ -2908,7 +2910,7 @@
       "line": "minute",
       "text": "Ajoute un bras mécanique aux ateliers de la vapeur : il prend derrière et pose devant.",
       "when": { "type": "grown", "build": "grow_craft5", "n": 1, "kind": "arm5" },
-      "next": "m_pipe"
+      "next": "m_piston"
     },
     {
       "id": "m_pipe",
@@ -2922,21 +2924,28 @@
       "line": "minute",
       "text": "Rivète 2 chaudières bien solides.",
       "when": { "type": "produced", "item": "boiler_part", "n": 2 },
-      "next": "m_piston"
+      "next": "m_engine"
     },
     {
       "id": "m_piston",
       "line": "minute",
       "text": "Forge 2 pistons sur la pierre plate.",
       "when": { "type": "crafted", "recipe": "piston", "n": 2 },
-      "next": "m_engine"
+      "next": "m_tools_res"
     },
     {
       "id": "m_engine",
       "line": "minute",
-      "text": "Ajoute une machine à vapeur aux ateliers, nourrie de charbon.",
+      "text": "Ajoute une génératrice à vapeur aux ateliers, nourrie de charbon : elle donne le courant.",
       "when": { "type": "grown", "build": "grow_craft5", "n": 1, "kind": "engine5" },
-      "next": "m_tools_res"
+      "next": "m_lit5"
+    },
+    {
+      "id": "m_lit5",
+      "line": "minute",
+      "text": "Tire des lignes électriques depuis la génératrice : 3 quartiers allumés.",
+      "when": { "type": "lit", "n": 3 },
+      "next": "m_belts_res"
     },
     {
       "id": "m_tools_res",
@@ -2948,7 +2957,7 @@
     {
       "id": "m_toolroom",
       "line": "minute",
-      "text": "Ajoute un atelier des machines à tes ateliers, et donne-lui de la vapeur.",
+      "text": "Ajoute un atelier des machines à tes ateliers : le quartier doit avoir le courant.",
       "when": { "type": "grown", "build": "grow_craft5", "kind": "tool5", "n": 1 },
       "next": "m_part"
     },
@@ -3322,8 +3331,8 @@
     },
     {
       "id": "vapeur",
-      "name": "La vapeur",
-      "text": "L'eau qui bout pousse très fort : la première machine.",
+      "name": "La génératrice à vapeur",
+      "text": "L'eau qui bout pousse très fort : du courant pour les quartiers.",
       "cost": [
         { "id": "blueprint", "n": 2 },
         { "id": "book", "n": 1 },

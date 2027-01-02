@@ -32,7 +32,7 @@ let redraw = () => {};
 /** What the colours of the layer on screen mean. */
 const COLOURS: Record<Exclude<LayerId, "none">, [string, string][]> = {
   production: [["var(--ok)", "ça tourne"], ["var(--bad)", "c'est arrêté"]],
-  power: [["var(--ok)", "a du courant"], ["var(--bad)", "n'en a pas"]],
+  power: [["var(--ok)", "allumé"], ["var(--gold)", "courant faible"], ["var(--bad)", "pas de courant"], ["var(--blue)", "ligne sous tension"], ["var(--off)", "ligne morte"]],
   jams: [["var(--ok)", "ça circule"], ["var(--gold)", "ça ralentit"], ["var(--bad)", "c'est bouché"]],
   light: [["var(--gold)", "éclairé"], ["var(--bad)", "dans le noir"]],
   coverage: [["var(--ok)", "les porteurs y vont"]],

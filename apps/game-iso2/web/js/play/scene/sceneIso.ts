@@ -34,6 +34,8 @@ import type { BrushShown } from "../hand/groundHand.ts";
 import { type TileLevel } from "../land/landEdits.ts";
 import { xy } from "../network/geo.ts";
 import { AREA, AREAS, explored, lampLights } from "./sceneAir.ts";
+import { Sparks } from "./sparks.ts";
+import { reducedMotion } from "../../../../../../libs/web/gameUi/launch/endScreen.ts";
 
 const LEFT_REACH = 40;
 const SLOW = 0.5;
@@ -41,6 +43,8 @@ const SLOW = 0.5;
 export type { SceneIsoParts, SceneView };
 
 export class SceneIso extends SceneBase implements GameScene {
+  private sparks = new Sparks(this.effects);
+
   /** The view turns by quarter turns round its middle, the player: the world itself does not move. */
   turnView(step: number): void {
     const turn = (this.walk.turn + step + 4) % 4;
@@ -65,6 +69,8 @@ export class SceneIso extends SceneBase implements GameScene {
     if (!paused) {
       if (this.mode === "player") this.body.move(dt);
       this.onFrame(dt);
+      // sparks on the live wires: not in a stopped game, not with the effects off
+      if (this.net.wires.live.size && this.tellHour && this.speed() > 0 && !reducedMotion()) this.sparks.step(dt, this.net.wires.spans, this.net.wires.live, this.middle);
       this.list.set("effects", this.effects.step(dt));
     }
     this.list.set("player", this.mode === "free" ? [] : [this.body.sprite()]);

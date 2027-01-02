@@ -3,7 +3,7 @@ import { centerOf } from "@iso-engine/game/roads/graph.ts";
 import { zoneAt } from "@iso-engine/game/work/zones.ts";
 import { flows } from "@iso-engine/game/goods/flows.ts";
 import { isLit } from "@iso-engine/game/day/light.ts";
-import { hasPower, powerFactor } from "@iso-engine/game/machines/power.ts";
+import { currentFactor, currentNets, hasCurrent, needOf, quarterLit } from "@iso-engine/game/current/current.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
@@ -17,10 +17,14 @@ export interface Spot {
   r: number;
   color: string;
   square?: boolean;
+  /** A tile of a line: no sign on it. */
+  line?: boolean;
 }
 
 /** Green fine, yellow slowed, red stopped (and the list says it in words). */
 const GOOD = "rgba(120, 220, 110, .75)", SLOW = "rgba(240, 200, 60, .75)", BAD = "rgba(240, 90, 70, .85)";
+/** The electric lines: live, dead. */
+const LIVE = "rgba(109, 177, 232, .95)", DEAD = "rgba(139, 147, 165, .9)";
 
 const defOf = (rules: Rules, p: Placed) => rules.builds.find((b) => b.id === p.build);
 /** The middle the rules measure from, on the map (a tile's middle is half a tile in). */
@@ -40,17 +44,21 @@ export function layerSpots(layer: LayerId, s: GameState, rules: Rules): Spot[] {
     });
   }
   if (layer === "power") {
-    if (!hasPower(rules)) return [];
-    return built.flatMap((p) => {
-      const d = defOf(rules, p);
-      const radius = d?.pole?.radius ?? (d?.power?.gives ? d.power.radius : undefined);
-      const out: Spot[] = radius ? [{ ...mid(p), r: radius, color: "rgba(90, 170, 255, .25)" }] : [];
-      if (d?.power?.needs) {
-        const f = powerFactor(s, rules, p);
-        out.push({ ...mid(p), r: 2, square: true, color: f >= 1 ? GOOD : f > 0 ? SLOW : BAD });
-      }
-      return out;
-    });
+    if (!hasCurrent(rules)) return [];
+    const tile = (k: string, color: string): Spot => {
+      const [x, y] = k.split(",").map(Number);
+      return { x: x + 0.5, y: y + 0.5, r: 0.7, square: true, line: true, color };
+    };
+    const nets = currentNets(s, rules);
+    // the wires, live or dead; the track only when it carries something
+    const lines = nets.flatMap((n) => [...n.wires.map((k) => tile(k, n.given > 0 ? LIVE : DEAD)), ...(n.given > 0 ? n.track.map((k) => tile(k, LIVE)) : [])]);
+    const makers = new Set(built.flatMap((p) => p.part && defOf(rules, p)?.power?.gives ? [p.part.of] : []));
+    return [...lines, ...built.flatMap((p) => {
+      const need = needOf(rules, p);
+      if (!p.grow || p.part || !need && !makers.has(p.id)) return [];
+      const f = need ? currentFactor(s, rules, p) : quarterLit(s, rules, p) ? 1 : 0;
+      return [{ ...mid(p), r: 2, square: true, color: f >= 1 ? GOOD : f > 0 ? SLOW : BAD }];
+    })];
   }
   if (layer === "jams") {
     const tiles = Object.entries(flows(s, rules).tiles);

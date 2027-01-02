@@ -149,8 +149,6 @@ export const LEVER = {
   harvestQuarters: N,
   /** How near a reserve is to the post it serves. */
   pileNear: N,
-  /** Quarters put up for the current of others, at most. */
-  plants: N,
   /** Reviews a quarter is too young to go, a move may take, and one that failed is left alone. */
   youngReviews: N,
   moveReviews: N,

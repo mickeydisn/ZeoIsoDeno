@@ -6,7 +6,7 @@ import type { Ctx } from "../ctx.ts";
 import { centerOf } from "../roads/graph.ts";
 import { isOff } from "../conf.ts";
 import { stepPorter } from "./porters.ts";
-import { powerFactor } from "../machines/power.ts";
+import { currentFactor } from "../current/current.ts";
 import { buildOf } from "../rules/lookup.ts";
 import { putDown } from "../people/leaving.ts";
 import type { GameState, Rules } from "../types.ts";
@@ -35,7 +35,7 @@ export function stepRobots(c: Ctx, dt: number) {
   for (const z of robots) {
     const relay = relays.find((p) => p.id === z.job);
     if (!relay) continue;
-    if (powerFactor(s, rules, relay) <= 0) z.why = { code: "no_power" };
+    if (currentFactor(s, rules, relay) <= 0) z.why = { code: "no_power" };
     else stepPorter(c, z, dt);
   }
   delete c.promised;

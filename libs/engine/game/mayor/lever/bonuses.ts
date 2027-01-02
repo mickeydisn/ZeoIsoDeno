@@ -56,7 +56,7 @@ function* blocks(brain: Knowledge, dry: ReadonlySet<string>): Generator<Better> 
     if (id !== undefined) lives.set(id, (lives.get(id) ?? 0) + 1);
   }
   for (const q of s.placed) {
-    if (!q.grow?.grown.length || !q.built || q.grow.order || q.rise || p.quarters.leaving === q.id || p.land.beyond(q) || p.quarters.saves(q) || (p.land.isOutpost(q) && !p.quarters.digs(q))) continue;
+    if (!q.grow?.grown.length || !q.built || q.grow.order || q.rise || p.quarters.leaving === q.id || p.land.beyond(q) || (p.land.isOutpost(q) && !p.quarters.digs(q))) continue;
     const g = p.def(q.build).grows!, parts = s.placed.filter((x) => x.part?.of === q.id && x.built);
     const branch = (x: Placed) => g.kinds.find((k) => k.id === x.part!.kind)?.branch;
     const count = new Map<string, number>();

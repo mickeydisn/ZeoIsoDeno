@@ -86,7 +86,7 @@ export function lightSays({ radius, color }: NonNullable<BuildDef["light"]>): st
 /** The heading of a classic building, by its use. */
 export function groupOf(b: BuildDef): GroupId {
   if (b.role === "totem") return "monument";
-  if (b.power?.gives || b.pole || b.boost) return "power";
+  if (b.power?.gives || b.boost) return "power";
   if (b.role === "relay" || b.arm || b.role === "launchpad" || b.id === "caravanserai") return "move";
   if (b.role === "depot") return "store";
   if (b.role === "home" || b.role === "house" || b.houses) return "home";

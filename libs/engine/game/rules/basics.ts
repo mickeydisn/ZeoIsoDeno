@@ -15,6 +15,7 @@ import { DEFAULT_SETTINGS } from "./defaults.ts";
 import { quarterSettings } from "./quarters.ts";
 import type { TradeSettings } from "../trade/types.ts";
 import type { MonoSettings } from "../mono/types.ts";
+import type { CurrentSettings } from "../types/rulesGoals.ts";
 
 /** The kinds of path as listed (PATH_ORDER), whatever the order of the age files. */
 const inOrder = (given: PathKinds): PathKinds => ({ ...Object.fromEntries(PATH_ORDER.flatMap((k) => given[k] ? [[k, given[k]]] : [])), ...given }) as PathKinds;
@@ -66,7 +67,7 @@ export function checkSettings(ctx: RulesCtx): void {
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
-      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, underMax: d.underMax, // machines
+      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, underMax: d.underMax, // machines
     };
     checkMachineSettings(r, s, rules.settings, d);
     if (s.quarters !== undefined) rules.settings.quarters = quarterSettings(r, s.quarters, "settings.quarters");
@@ -82,6 +83,7 @@ export function checkSettings(ctx: RulesCtx): void {
       rules.settings.mayors = s.mayors as Record<string, MayorDef>;
     }
     if (s.mono !== undefined) rules.settings.mono = monoSettings(r, s.mono, new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : "")));
+    if (s.current !== undefined) rules.settings.current = currentSettings(r, s.current, new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : "")));
   } else r.bad("settings", "missing");
 }
 
@@ -97,6 +99,14 @@ function monoSettings(r: RulesCtx["r"], raw: unknown, items: Set<string>): MonoS
     ...(s.stopStock === undefined ? {} : { stopStock: Math.floor(num("stopStock", 1, 10000)) }),
     ...(s.quayStock === undefined ? {} : { quayStock: Math.floor(num("quayStock", 1, 100)) }),
   };
+}
+
+function currentSettings(r: RulesCtx["r"], raw: unknown, items: Set<string>): CurrentSettings {
+  const s = isObject(raw) ? raw : {}, w = "settings.current";
+  const from = Math.floor(r.num(s.from, `${w}.from`, 5, 1, 100));
+  if (!isObject(s.need)) r.bad(`${w}.need`, "expected { age: need }");
+  const need = Object.fromEntries(Object.entries(isObject(s.need) ? s.need : {}).map(([age, n]) => [age, r.num(n, `${w}.need.${age}`, 1, 0.1, 100000)]));
+  return { from, need, needs: r.str(s.needs, `${w}.needs`), line: r.stacks(s.line, `${w}.line`, items) };
 }
 
 function historySettings(r: RulesCtx["r"], raw: unknown): HistorySettings {

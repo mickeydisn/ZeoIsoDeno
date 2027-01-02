@@ -13,6 +13,7 @@ import type { PathTile } from "../types.ts";
 import { cleanConf } from "../conf.ts";
 import { emptyInventory } from "../goods/inventory.ts";
 import { cleanMono } from "../mono/actions.ts";
+import { cleanWires } from "../current/wires.ts";
 import { loadMachines } from "./machines.ts";
 import { STATE_VERSION } from "../state.ts";
 import { cleanWorld, savedTrade } from "./world.ts";
@@ -58,7 +59,6 @@ const SPLIT_9: Split[] = [
   ["machines_outils", "scierie_vapeur", { blueprint: 8 }],
   ["conserverie", "moulin_vapeur", { dispatch: 10 }, true],
   ["fil", "dynamos", { dispatch: 7 }], ["fil", "aimants", { dispatch: 4 }],
-  ["electricite", "poteaux", { dispatch: 10 }],
   ["radio", "studio", { dispatch: 10 }],
   ["batteries", "chambre_froide", { tape: 10 }],
   ["petrole", "raffinerie", { tape: 5 }],
@@ -379,6 +379,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
     ...(isObject(r.mono) ? { mono: cleanMono(r.mono) } : {}),
+    ...(isObject(r.wires) ? { wires: cleanWires(r.wires) } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),

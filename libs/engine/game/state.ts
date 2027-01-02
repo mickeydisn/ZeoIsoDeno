@@ -48,6 +48,7 @@ import { repave } from "./streets/repave.ts";
 import { paths } from "./roads/paths.ts";
 import { cancelRoad, orderRoad } from "./roads/works.ts";
 import { monoAction } from "./mono/actions.ts";
+import { wireAction } from "./current/wires.ts";
 import { savedAtlas } from "./mayor/see/atlas.ts";
 import { moveMonument } from "./sites/move.ts";
 import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research/research.ts";
@@ -228,7 +229,7 @@ export function reduce(
 }
 
 /** The actions that change no more than time does (people sent or freed, the stock and the work of a building, the monorail): the light copy of a tick (clone.ts). */
-const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work", "mono", "atlas"]);
+const LIGHT = new Set<Action["type"]>(["tick", "mayorPlan", "configure", "take", "deposit", "work", "mono", "wire", "atlas"]);
 
 function copyFor(s: GameState, type: Action["type"]): GameState {
   if (!TICK_CLONE.fast) return structuredClone(s);
@@ -383,6 +384,11 @@ function handle(c: Ctx, a: Action) {
       return takeSkill(c, a.id);
     case "mono": {
       const no = monoAction(c, a);
+      if (no) throw new Refusal(no.code, no.vars);
+      return;
+    }
+    case "wire": {
+      const no = wireAction(c, a);
       if (no) throw new Refusal(no.code, no.vars);
       return;
     }

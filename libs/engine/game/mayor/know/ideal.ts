@@ -54,15 +54,11 @@ export interface Ask {
   source: (item: string) => Source;
 }
 
-/** The coal a machine burns in a minute. */
-export const burns = (def: BuildDef): number => !def.power?.needs ? 0 : def.power.grid === "steam" ? def.power.needs : def.power.grid === "electric" ? def.power.needs * 0.6 : 0;
-
 /** The building that makes `item`, as a source; `faster`: what the researches add to the posts. */
 export function sourceBy(def: BuildDef, item: string, faster = 1): Source {
-  const w = def.workshop, pace = outs(def, item) * (def.extractor ? faster : 1), coal = burns(def);
+  const w = def.workshop, pace = outs(def, item) * (def.extractor ? faster : 1);
   const main = pace > 0, n = main ? w?.out[0].n ?? 1 : w?.out.find((o) => o.id === item)?.n ?? 1, minutes = main ? 1 / pace : (w?.seconds ?? 60) / 60 / n;
   const takes = (w?.in ?? []).map((c) => ({ id: c.id, n: c.n / n }));
-  if (coal) takes.push({ id: "coal", n: coal * minutes });
   return { def, minutes, takes, ...(main ? {} : { side: true as const }) };
 }
 

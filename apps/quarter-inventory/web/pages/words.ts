@@ -82,8 +82,7 @@ function buildGains(g: Guide, b: BuildDef | undefined, inside = false): Gain[] {
   if (b.porters && !inside) add("porters", `+${b.porters}`, n(b.porters, "porteur", "porteurs"));
   if (b.boost) add("bonus", pct(b.boost.bonus * 100), b.boost.only ? "pour ses voisins" : "pour les ateliers voisins");
   if (b.power?.gives) add("bonus", `+${number(b.power.gives)}`, "de force");
-  if (b.power?.needs) add("bonus", `−${number(b.power.needs)}`, "de force demandée");
-  if (b.role === "table") add("craft", "", "Établi : tu y fabriques à la main");
+    if (b.role === "table") add("craft", "", "Établi : tu y fabriques à la main");
   if (b.role === "launchpad") add("bonus", "", "La fusée se pose dessus");
   if (b.ageUp) add("town", "", `Ouvre l’âge ${b.ageUp}`);
   if (b.seats && !inside) add("seat", `+${b.seats.n}`, n(b.seats.n, "place de repos", "places de repos"));
