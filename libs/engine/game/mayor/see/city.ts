@@ -47,10 +47,13 @@ export class City {
     return all.filter((z) => z.why?.code === "nothing_to_carry").length > HABITS.know.unladen * all.length;
   }
 
-  /** People at a workshop that lacks what the reserves hold: too few carriers. */
-  starved = (): number => this.p.s.citizens.filter((z) => {
+  /** The workshops where somebody waits for what the reserves hold, once for each of them: too few carriers. */
+  starving = (): Placed[] => this.p.s.citizens.flatMap((z) => {
     const q = z.job !== null && z.why && ["input_empty", "reserve_not_linked"].includes(z.why.code) ? this.p.at(z.job) : undefined;
     const w = q && this.p.def(q.build).workshop, no = w && missingInput(q!, w);
-    return !!no && this.p.stored(no) > HELD;
-  }).length;
+    return !!no && this.p.stored(no) > HELD ? [q!] : [];
+  });
+
+  /** People at those workshops. */
+  starved = (): number => this.starving().length;
 }

@@ -13,7 +13,7 @@ import { flag } from "../../common.ts";
 export const RACINE = new URL("../../../../", import.meta.url).pathname;
 export const ICI = `${RACINE}agent-tools/mayor/balance/`;
 /** The round the sums read: the reference games of the owner, or `--round=<folder of games/runs>`. */
-export const TOURNEE = `${RACINE}agent-tools/mayor/games/runs/${flag("round") ?? "essai-3cartes-2027-01-01"}/`;
+export const TOURNEE = `${RACINE}agent-tools/mayor/games/runs/${flag("round") ?? "metiers-6cartes-2027-01-02"}/`;
 export const ACTUELLES = `${RACINE}iso-config/game-rules/`;
 /** The rules that round was played with (its commit.txt). */
 export const COMMIT = Deno.readTextFileSync(`${TOURNEE}commit.txt`).trim();

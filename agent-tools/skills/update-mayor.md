@@ -72,7 +72,7 @@ Past the block: commit, one per change. A resumed save keeps the mayor's old mem
    if asked: `read/roundTable.ts <round> [<last round>]`.
 5. Effect and verdict in the memory. A solved town joins the frozen towns with the invariant that would have shown
    it. Propose older rounds for deletion to the owner (not in Git);
-   `runs/essai-3cartes-2027-01-01` is the reference and is kept.
+   `runs/metiers-6cartes-2027-01-02` is the reference and is kept.
 
 ## Traps
 - One game more "to be sure" makes a task last an hour. No sweeps of settings.

@@ -41,7 +41,7 @@ One line in `agent-tools/panels/catalog/<family>.json` (the only hand-written pa
 No picture: `why`. A new tab of a window: its sentence in `catalog/tabs.json`.
 
 ## Traps
-- Needs Chrome or Edge and the reference games of `agent-tools/mayor/games/runs/essai-3cartes-2027-01-01/` (ages 5 and 7, read only);
+- Needs Chrome or Edge and the reference games of `agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02/` (ages 5 and 7, read only);
   without them those pictures are missing and the page says why.
 - The editor (creation mode) freezes a headless browser: its dialogs and small map have no picture.
 - Launch and travel are photographed with a launch pad or an end added to the trial copy only.

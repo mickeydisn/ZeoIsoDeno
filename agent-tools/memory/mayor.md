@@ -28,12 +28,11 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 - No field blocks: nursery workers walk and plant in free tiles over a large zone.
 - Try a quarter in the middle of a square of main paths, 3 paths joined to its first shape.
 
-## Reference games (owner, 2027-01-01)
-- `../mayor/games/runs/essai-3cartes-2027-01-01`: 3 lands, all at age 7 (15 min of compute). Compare new games with it.
-- `../mayor/games/runs/electricite-3cartes-2027-01-02`: same 3 lands with the new current, all at age 7 (454, 523, 631 min):
-  compare new games with this one. The older one stays only for `../mayor/balance/` and the panel pictures.
-- The mountain lost 2 hours at age 5 there (a pylon on a track tile, the mayor asked the same empty line for ever): corrected since.
-- Rounds 15 to 17 and the frozen towns were removed: `../mayor/balance/` and the panel pictures read the reference.
+## Reference game (owner, 2027-01-02)
+- `../mayor/games/runs/metiers-6cartes-2027-01-02`: the only one, 6 lands, all at age 7 with work by age (489 to 654 min, commit 7913edc64).
+  Lands `vallee1`, `mer1`, `montagne1` (played before) and `iles1`, `vallee2`, `montagne2` (new). Compare new games with it.
+- The older ones and their pages were removed at the owner's request; `../mayor/balance/` and the panel pictures read this one.
+- Still slow there: islands 51 min without current for crates, `montagne2` 25 min with no order while 23 people are free (corrected after the round: `feed`, one workshop a decision), 40 idle in `vallee1`.
 
 ## Lessons
 - The mayor must measure as the game does (a measure of its own once left laboratories dark for an hour).
@@ -43,7 +42,7 @@ character of his own on the map (gold line, lantern), with his own bag, and one 
 
 ## State (2027-01-01)
 - Every town of the last rounds reached age 7: 12 of 12 in round 16 (resumed from their block), 6 of 6 in round 17 (one replayed after a fix),
-  3 of 3 in the reference (01/01/2027). No round of 12 new lands since the last changes of the mayor.
+  6 of 6 in the reference (02/01/2027). No round of 12 new lands since the last changes of the mayor.
 - Open: people leave blocked towns (not studied); trains leave almost empty.
 - Current (02/01/2027): one rule in `mayor/lever/power.ts` (generators >= asked + next quarter, every quarter on one
   network by lines; `read/powerOf.ts`). Tried on short slices only, no round since: lines are laid in pieces from the live side, nearest first, and said from afar (no wait for hands); unfed quarters left are short of generators or coal, or not yet on a line. A generator that burns goes by its fuel (mine, else store); not seen in a trial yet.

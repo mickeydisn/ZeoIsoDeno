@@ -38,7 +38,7 @@ sans jouer de partie et sans toucher `iso-config/`, `libs/`, `apps/`. Résultat 
 - `agent-tools/mayor/balance/donnees/premiere.json` garde les chiffres de la première proposition, pour comparer.
 
 ## État
-Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (`../../notebook/archive/rounds/tournee-16.html`).
+Première et deuxième passes : appliquées le 2026-12-31 (52fa9357b), jouées dans la tournée 16 (page retirée, dans l'historique de Git).
 Troisième passe : appliquée le 2026-12-31, jouée dans la tournée 17 (`../../archive/maire/tournee-17.md`) ; âges 3 et 6 encore trop longs. Ne plus lancer `propose.ts` : il pèserait une deuxième fois des prix déjà pesés.
 
 ## Ce que la tournée 16 a corrigé et appris

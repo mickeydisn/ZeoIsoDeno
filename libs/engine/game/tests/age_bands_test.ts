@@ -98,7 +98,7 @@ Deno.test("asks: a block the quarter does not take counts no more, and the mayor
 });
 
 Deno.test("the new relays and the new first block grow as places of work", () => {
-  // what the copy of the rules adds (agent-tools/mayor/games/regles-metiers)
+  // what the rules add with work by age
   const text = structuredClone(raw);
   text.settings.ageWork = AGE_WORK;
   const grows = (id: string) => text.builds.find((b: { id: string }) => b.id === id).grows;

@@ -97,7 +97,7 @@ Elles sont en Markdown dans <code>skills/</code>. La liste pour les agents est d
 <tr data-kw="maire tournée douze cartes terres règles ville change débloque rapport"><td><a href="skills/update-mayor.md">update-mayor</a><span class="tag">lire avant de coder</span></td>
 <td>Toute modification du maire (<code>libs/engine/game/mayor</code>), et tout rapport d'une tournée complète de 12 cartes. Sépare le code des parties de test.</td>
 <td class="kw">maire, tournée, 12 cartes, débloquer, rapport</td>
-<td><code>D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/essai-3cartes-2027-01-01</code></td></tr>
+<td><code>D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02</code></td></tr>
 <tr data-kw="robot jouer partie âge référence finir simuler"><td><a href="skills/simulate-game.md">simulate-game</a></td>
 <td>Laisser le robot jouer sans page : prouver qu'un âge se finit, jouer une partie entière, refaire les parties de référence.</td>
 <td class="kw">robot, jouer, âge, partie entière, référence</td>
@@ -198,7 +198,7 @@ Le bouton « copier » met la commande dans le presse-papiers.</p>
 <thead><tr><th>Dossier</th><th>Contenu</th><th>Poids (mesuré le 31 décembre 2026)</th></tr></thead>
 <tbody>
 <tr><td><code>notebook/picture-archive/</code></td><td>images des sessions et leurs notes, classées par <a href="skills/update-picture-archive.md">update-picture-archive</a></td><td>environ 0,5 Go</td></tr>
-<tr><td><code>mayor/games/</code></td><td>parties et tournées du maire ; <code>essai-3cartes-2027-01-01</code> sert de référence</td><td>environ 75 Mo (1er janvier 2027)</td></tr>
+<tr><td><code>mayor/games/</code></td><td>parties et tournées du maire ; <code>metiers-6cartes-2027-01-02</code> sert de référence</td><td>environ 155 Mo (2 janvier 2027)</td></tr>
 <tr><td><code>notebook/panels/</code></td><td>sorties de l'audit des panneaux</td><td>environ 9 Mo</td></tr>
 <tr><td><code>notebook/dungeons/</code></td><td>sorties de l'audit des jeux du donjon</td><td>environ 18 Mo</td></tr>
 </tbody></table></div>
@@ -256,7 +256,7 @@ const commandes = [
   ["savoir si le défilement est régulier", "D agent-tools/display/scroll.ts <partie.json>", "environ 40 s"],
   ["trouver ce qui ralentit une ville", "D agent-tools/display/lag.ts <dossier> <partie.json> light walk", "environ 100 s"],
   ["vérifier les règles", "deno task rules:analyze", "1 s"],
-  ["lire le résultat d'une tournée", "D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/essai-3cartes-2027-01-01", "voir la fiche update-mayor avant"],
+  ["lire le résultat d'une tournée", "D agent-tools/mayor/play/goalRound.ts --read agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02", "voir la fiche update-mayor avant"],
   ["comparer deux tournées", "D agent-tools/mayor/read/compareRounds.ts <tournée> <ancienne>", ""],
   ["savoir ce qui bloque les villes", "D agent-tools/mayor/read/diagnose.ts <tournée>", ""],
   ["voir l'image d'un bâtiment", "D agent-tools/pictures/building.ts <id> <sortie.png>", "la sortie va dans le dossier temporaire"],

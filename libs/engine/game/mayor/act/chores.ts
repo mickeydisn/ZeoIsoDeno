@@ -217,7 +217,7 @@ export class Chores {
   *hands(): Steps {
     const { p } = this.b;
     // no carrier, or workshops that wait for what the reserves hold: the player brings it
-    if ((!p.role("relay").length || this.b.starved() > 0) && (yield* this.feed())) return;
+    if (yield* this.feed()) return;
     if (yield* this.fuel()) return;
     if (yield* this.lend()) return;
     // what the hands know how to make and a workshop asks for (pots, wheels, pistons)
@@ -309,23 +309,28 @@ export class Chores {
     return false;
   }
 
-  /** Without a carrier the player feeds the workshops and empties them. */
+  /**
+   * Without a carrier the player feeds every workshop; with carriers, only those where somebody waits for what the reserves
+   * hold. One workshop a decision, the one he served longest ago: a round of a large city lasts a quarter of an hour, and
+   * the stage of a monument, a site or an order would wait for its end.
+   */
   private *feed(): Steps<boolean> {
-    const { p } = this.b;
-    let did = false;
-    for (const q of p.s.placed.filter((x) => x.built && p.def(x.build).workshop && !x.conf?.off)) {
+    const { p, memory } = this.b, waits = p.role("relay").length ? new Set(this.b.starving().map((q) => q.id)) : null, key = (q: Placed) => `feed ${q.id}`;
+    const list = p.s.placed.filter((x) => x.built && p.def(x.build).workshop && !x.conf?.off && (!waits || waits.has(x.id)));
+    for (const q of list.sort((a, b) => memory.at(key(a)) - memory.at(key(b)))) {
       const w = p.def(q.build).workshop!;
+      let did = false;
       for (const c of w.in) {
         const n = inCapOf(p.s, p.rules, q, c.id) - Hands.in(q.input, c.id);
         if (n < c.n * 2 || p.have(c.id) < c.n) continue;
         yield* p.take(c.id, Math.min(n, p.have(c.id)));
         if (!p.held(c.id)) continue;
         yield* p.walkTo(q, 2);
-        p.send({ type: "deposit", id: q.id, item: c.id, n: Math.min(n, p.held(c.id)) });
-        did = true;
+        did = p.send({ type: "deposit", id: q.id, item: c.id, n: Math.min(n, p.held(c.id)) }).some((e) => e.type === "deposited") || did;
       }
+      if (did) return memory.mark(key(q)), true;
     }
-    return did;
+    return false;
   }
 
   *world(): Steps<boolean> {

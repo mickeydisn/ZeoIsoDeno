@@ -5,7 +5,7 @@
 import { join } from "jsr:@std/path@1";
 import { ROOT } from "./catalog.ts";
 
-const DIR = "agent-tools/mayor/games/runs/essai-3cartes-2027-01-01";
+const DIR = "agent-tools/mayor/games/runs/metiers-6cartes-2027-01-02";
 
 /** The folder of the kept games: here, else in the main checkout when this one is a worktree (they are not in Git). */
 async function folder(): Promise<string> {
