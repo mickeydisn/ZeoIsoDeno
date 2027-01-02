@@ -13,9 +13,14 @@ export const MASK_PX = 8;
 export const HEIGHTS = 6;
 /** What a px faces, on the screen: its number is its place here (0: nothing). The last one: a thing without a model. */
 export const WAYS = { up: 1, left: 2, right: 3, roofLeft: 4, roofRight: 5, round: 6 } as const;
+/**
+ * In a file mask (never an outline): a window of a wall facing left or right. The wall's own number is 4 less.
+ * `round` has the same number as the first, but is made at run time only, of outlines.
+ */
+export const WINDOWS = { left: 6, right: 7 } as const;
 const S = Math.SQRT1_2, NORMALS: Vec3[] = [[0, 0, 1], [-1, 0, 0], [0, -1, 0], [-S, 0, S], [0, -S, S]];
 
-/** `px`: the way in bits 0-2, the height in bits 3-7. */
+/** `px`: the way (WAYS, WINDOWS) in bits 0-2, the height in bits 3-7. */
 export interface Mask {
   w: number;
   h: number;
@@ -49,16 +54,20 @@ function normalOf(pts: Vec3[]): Vec3 {
 /** Samples across a mask px. */
 const FINE = 3;
 
-/** The mask of faces drawn in a cell: `dx`, `dy` move the model's px, `ax`, `ay` is the anchor. Null: nothing seen. */
-export function maskOf<F extends Face>(faces: F[], turns: number, cell: { w: number; h: number; dx: number; dy: number; ax: number; ay: number }, keep?: (f: F) => boolean): PlacedMask | null {
+/** Samples of a window for a mask px to be one: a third, windows are small. */
+const GLASS = FINE * FINE / 3;
+
+/** The mask of faces drawn in a cell: `dx`, `dy` move the model's px, `ax`, `ay` is the anchor. `glass`: this face is a window, if its wall is upright. Null: nothing seen. */
+export function maskOf<F extends Face>(faces: F[], turns: number, cell: { w: number; h: number; dx: number; dy: number; ax: number; ay: number }, keep?: (f: F) => boolean, glass?: (f: F) => boolean): PlacedMask | null {
   const before = (v: number) => ((-v % MASK_PX) + MASK_PX) % MASK_PX, padX = before(cell.ax), padY = before(cell.ay), k = FINE / MASK_PX;
   const w = Math.ceil((cell.w + padX) / MASK_PX), h = Math.ceil((cell.h + padY) / MASK_PX), W = w * FINE, H = h * FINE;
-  const depth = new Float32Array(W * H).fill(-Infinity), way = new Uint8Array(W * H), high = new Float32Array(W * H);
+  const depth = new Float32Array(W * H).fill(-Infinity), way = new Uint8Array(W * H), high = new Float32Array(W * H), pane = new Uint8Array(W * H);
   for (const f of faces) {
     const n = turn(normalOf(f.pts), turns) as Vec3;
     if (n[0] * TO_CAMERA[0] + n[1] * TO_CAMERA[1] + n[2] * TO_CAMERA[2] <= 1e-9) continue;
     // a face not kept still hides what is behind it
     const code = !keep || keep(f) ? wayOf(n) : 0;
+    const win = (code === WAYS.left || code === WAYS.right) && Math.abs(n[2]) < .1 && glass?.(f) ? 1 : 0;
     const v = f.pts.map((p) => {
       const q = projectModel(p, turns);
       return [(q[0] + cell.dx + padX) * k, (q[1] + cell.dy + padY) * k, q[2], p[2]];
@@ -74,7 +83,7 @@ export function maskOf<F extends Face>(faces: F[], turns: number, cell: { w: num
           const i = ((b[0] - px) * (c[1] - py) - (b[1] - py) * (c[0] - px)) / area, j = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) / area, l = 1 - i - j;
           if (i < -1e-9 || j < -1e-9 || l < -1e-9) continue;
           const z = i * a[2] + j * b[2] + l * c[2], at = y * W + x;
-          if (z > depth[at]) depth[at] = z, way[at] = code, high[at] = i * a[3] + j * b[3] + l * c[3];
+          if (z > depth[at]) depth[at] = z, way[at] = code, pane[at] = win, high[at] = i * a[3] + j * b[3] + l * c[3];
         }
       }
     }
@@ -83,17 +92,19 @@ export function maskOf<F extends Face>(faces: F[], turns: number, cell: { w: num
   let left = w, top = h, right = 0, bottom = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const n = [0, 0, 0, 0, 0, 0], z = [0, 0, 0, 0, 0, 0];
+      const n = [0, 0, 0, 0, 0, 0], z = [0, 0, 0, 0, 0, 0], g = [0, 0, 0, 0, 0, 0];
       for (let j = 0; j < FINE; j++) {
         for (let i = 0; i < FINE; i++) {
           const at = (y * FINE + j) * W + x * FINE + i;
-          n[way[at]]++, z[way[at]] += high[at];
+          n[way[at]]++, z[way[at]] += high[at], g[way[at]] += pane[at];
         }
       }
       if (n[0] > FINE * FINE / 2) continue;
       let most = 1;
       for (let i = 2; i < 6; i++) if (n[i] > n[most]) most = i;
-      all[y * w + x] = most | Math.max(0, Math.min(31, Math.round(z[most] / n[most] * HEIGHTS))) << 3;
+      // only on the wall the px already faces: without the windows the mask is the same
+      const code = g[most] >= GLASS ? most + WINDOWS.left - WAYS.left : most;
+      all[y * w + x] = code | Math.max(0, Math.min(31, Math.round(z[most] / n[most] * HEIGHTS))) << 3;
       left = Math.min(left, x), top = Math.min(top, y), right = Math.max(right, x + 1), bottom = Math.max(bottom, y + 1);
     }
   }
@@ -131,6 +142,9 @@ function near(a: Uint8Array, b: Uint8Array): boolean {
   const most = Math.floor(a.length * NEAR);
   let bad = 0;
   for (let i = 0; i < a.length && bad <= most; i++) {
+    // a window is never lost, nor moved
+    const p = a[i] & 7, q = b[i] & 7;
+    if (p !== q && (p >= WINDOWS.left || q >= WINDOWS.left)) return false;
     if (a[i] !== b[i] && ((a[i] & 7) !== (b[i] & 7) || Math.abs((a[i] >> 3) - (b[i] >> 3)) > 1)) bad++;
   }
   return bad <= most;

@@ -26,6 +26,11 @@ How to measure: [measure-speed](../skills/measure-speed.md).
   33 ms every 3 s at dusk).
 - A cache keyed on an object remade each tick never hits: check that caches hit.
 - Lights and shadows are fixed to the world, not the screen, or they shake at each step.
+- **Night of 2027-01-02**: lit windows come from the light masks (`apps/game-iso2/tools/lightMasks.ts` recognises the panes by their
+  colour role; `deno task lights` after redrawn buildings), written in the faces picture (facing + 8) and lit without any lamp.
+  How many shine by hour: `windowShare` in `iso-game/render/scene/light/mood.ts`. Look: `AMBER`, `PANE`, `HALO`, and `KEPT` (how much
+  of the quarter's colour stays on walls, the ground keeps all) in `iso-game/render/scene/effects/lampPower.ts`; moon line: `RIM` in
+  `nightPass.ts`. Fires breathe (`FLICKER`, mood.ts), smoke and sparks follow the gust of the trees (`life/wind.ts`, `life/sparks.ts`).
 - A lamp carried by someone is the `beam` of its sprite; without `spread` it shines all round (the mayor's lantern).
 - Light and shadow masks: half size, empty borders cut, identical ones stored once. After redrawing buildings run
   `deno task lights`.

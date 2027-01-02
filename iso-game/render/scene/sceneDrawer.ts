@@ -18,6 +18,7 @@ import { Butterflies } from "./life/butterflies.ts";
 import { falls } from "./life/weather.ts";
 import { Fireflies } from "./life/fireflies.ts";
 import { Flutter } from "./life/flutter.ts";
+import { drawSparks, hearthsOf } from "./life/sparks.ts";
 import { GroundMarks } from "./ground/groundMarks.ts";
 import { GroundPictures } from "./ground/groundPictures.ts";
 import { ItemPass } from "./life/itemPass.ts";
@@ -28,7 +29,7 @@ import type { Volumes } from "@iso-engine/asset/plantVolume.ts";
 import { SceneLand } from "./ground/land.ts";
 import { Marks } from "./marks.ts";
 import { PictureCanvas } from "./sheets/pictureCanvas.ts";
-import { MoodPass } from "./light/mood.ts";
+import { FLICKER, MoodPass, windowShare } from "./light/mood.ts";
 import { Glide } from "./camera/glide.ts";
 import { PlayerOver } from "./camera/playerOver.ts";
 import { Slip } from "./camera/slip.ts";
@@ -294,6 +295,7 @@ export class SceneDrawer {
     }
     times.lap("sprites");
     const mood = beams.length ? { ...list.mood, lights: [...list.mood.lights, ...beams] } : list.mood;
+    this.mood.flicker = this.lively() && !this.rest && screen.sight >= FLICKER.zoom, this.mood.flames = this.sprites.flames;
     this.mood.draw(ctx, screen, mood, now, this.sprites.glows, this.sprites.faces?.picture, this.sprites.tops);
     times.lap("night");
     if (fx) this.endEffects(screen, now, more ? undefined : wait);
@@ -336,10 +338,14 @@ export class SceneDrawer {
     sprites.facePx = this.sheets.art ? FACE_PX : Math.max(1, Math.round(FACE_PX * this.picture.ratio));
     sprites.sun = fx && sunny(list.mood) && this.effects!.sunShadows;
     sprites.air = falls(list.mood) || !!this.effects?.fireflies || !!this.effects?.butterflies || !!this.effects?.stepsStir;
+    // the smoke leans as the trees sway
+    sprites.wind = this.effects?.treeWind ? 1 + 0.5 * (list.mood.rain ?? 0) : 0;
+    sprites.stillAir = this.calm;
     sprites.slip = this.picture.window && !this.bare ? this.slip ??= new Slip(!this.pixel) : null;
     sprites.trail = fx && this.effects!.liveGrass ? this.trail ??= new Trail() : null;
     // what shines on its way is where it is now
     const beams = list.mood.night > 0.01 ? beamLights(list.sprites.values(), now, (s, x, y) => sprites.groundLevel(x, y, s.w, s.h)) : [];
+    if (sprites.faces) sprites.faces.windows = list.mood.night > 0.01, sprites.faces.windowShare = windowShare(list.mood.hour ?? 0);
     sprites.draw(ctx, screen, list, this.player, now, dt, turning ? this.player : undefined, fx, list.mood.lights, beams);
     return beams;
   }
@@ -381,7 +387,7 @@ export class SceneDrawer {
     const beaming = beams.some((b) => b.moves && screen.sees(b.x - b.r, b.y - b.r, 2 * b.r, 2 * b.r, 80, 80));
     const goes = more || beaming || this.glide.moving(now) || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
     this.followed = goes || moves;
-    const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
+    const later = this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.mood.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     this.at = this.followed ? 0 : Math.min(later, this.art.due, this.picture.due, this.sprites.atlas.due);
   }
 
@@ -419,6 +425,15 @@ export class SceneDrawer {
     if (this.effects?.fireflies) this.fireflies.draw(this.ctx, screen, this.list.mood, this.calm ? 0 : now, this.pixel, tops);
     if (this.effects?.butterflies && !this.calm) this.butterflies.draw(this.ctx, screen, this.list.mood, now, this.pixel, tops);
     if (this.effects?.stepsStir && !this.calm) this.flutter.draw(this.ctx, screen, now, this.pixel, tops);
+    if (this.lively()) {
+      const { hearths, flames, wind } = this.sprites, quiet = hearthsOf(this.list.mood.lights, flames, (x, y) => this.land.level(x, y));
+      drawSparks(this.ctx, screen, this.list.mood, [...hearths, ...quiet], now, wind, this.pixel, tops);
+    }
+  }
+
+  /** May the small moves of the fires show: effects whole and moves wanted. */
+  private lively(): boolean {
+    return !this.calm && !!this.effects?.whole;
   }
 
   /** The last pass: the colours of pixel art, and the enlargement of the buffer over the page's canvas. */

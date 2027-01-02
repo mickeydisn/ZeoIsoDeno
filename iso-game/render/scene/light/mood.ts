@@ -6,6 +6,7 @@
  */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { Weather } from "../life/weather.ts";
+import { chance } from "../life/fireflies.ts";
 import type { Explored, SceneLight, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "../ground/land.ts";
 import type { Glow } from "../spritePass.ts";
@@ -36,6 +37,29 @@ export const LAMP_WIDE = 2.5;
 
 type Coloured = Lamp & { color: string };
 
+/** Open fires breathe: steps a second, the part their reach and their strength move by, the zoom it shows from. */
+export const FLICKER = { fps: 6, radius: 0.06, light: 0.07, zoom: 0.7 };
+/** The colour of the fires in the rules (brazier, basin, small fire); a campfire has none and is known by its flames. */
+const FIRE = "#ff8a3c";
+
+/** Is this lamp an open fire? `flames`: where the flames of the picture burn (tiles). */
+export const isFire = ({ x, y, color, fire }: SceneLight, flames: readonly { x: number; y: number }[]): boolean =>
+  fire !== undefined || color === FIRE || flames.some((f) => Math.abs(f.x - x) < 0.6 && Math.abs(f.y - y) < 0.6);
+
+/** What its reach and its strength are multiplied by at the step of `now` (ms): each fire in its own way. */
+export function flickerOf(x: number, y: number, now: number): { radius: number; light: number } {
+  const step = Math.floor(now / 1000 * FLICKER.fps), i = Math.round(x * 4), j = Math.round(y * 4);
+  return { radius: 1 + FLICKER.radius * (chance(i, j, step) * 2 - 1), light: 1 - FLICKER.light * chance(i, j, step + 7919) };
+}
+
+/** The part of the lit windows at these hours of the light (0..24): the evening, then fewer and fewer; none by day. */
+const WINDOWS_AT = [[0, .4], [1, .15], [4, .15], [5, .3], [7, .2], [8, 0], [17, 0], [19, .5], [20, .8], [22, .8], [23, .65], [24, .4]] as const;
+
+export function windowShare(hour: number): number {
+  const i = Math.max(1, WINDOWS_AT.findIndex(([at]) => at >= hour)), [a, from] = WINDOWS_AT[i - 1], [b, to] = WINDOWS_AT[i];
+  return from + (to - from) * Math.min(1, Math.max(0, (hour - a) / (b - a)));
+}
+
 export class MoodPass {
   /** The light of the last night drawn: its dark is `darkOf(night)`, a lamp is brighter. */
   light = new OffscreenCanvas(1, 1);
@@ -49,6 +73,13 @@ export class MoodPass {
   private clouds = new OffscreenCanvas(1, 1);
   private cloudsOf = "";
   moving = false;
+  /** The fires may breathe in this picture (near enough, effects whole, moves wanted). */
+  flicker = false;
+  /** Where flames burn in this picture. */
+  flames: readonly { x: number; y: number }[] = [];
+  /** When the next step of a fire on the screen is due (ms); Infinity: none breathes. */
+  wakeAt = Infinity;
+  private now = 0;
   /** Pixel art: the night is left to its own pass. */
   pixel = false;
   /** Pixel art: the night of the last picture drawn; null: day. */
@@ -63,6 +94,8 @@ export class MoodPass {
   draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = [], faces: Faces | null = null, tops: Tops | null = null): void {
     this.moving = false;
     this.held = null;
+    this.now = now;
+    this.wakeAt = Infinity;
     if (mood.explored) this.unknown(ctx, screen, mood.explored);
     if (mood.night > 0.01) {
       if (this.pixel) this.held = this.hold(screen, mood, glows, faces);
@@ -161,9 +194,16 @@ export class MoodPass {
     return mood.lights.flatMap((lamp): Coloured[] => {
       if (lamp.beam) return this.beam(screen, lamp, lamp.beam);
       const z = this.land.level(Math.floor(lamp.x), Math.floor(lamp.y)), [x, ground] = screen.at(lamp.x, lamp.y, z), y = ground - (lamp.up ?? 0) * screen.zoom;
-      const rx = lamp.r * 45 * SPREAD * wide * screen.zoom, ry = rx * squash, color = lamp.color ?? LAMP;
-      if (x + rx < 0 || x - rx > screen.w || y + ry < 0 || y - ry > screen.h) return [];
-      return [{ x, y, rx, ry, at: [lamp.x, lamp.y, z + (lamp.up ?? 0) / LEVEL_PX] as const, r: rx / (SX * Math.SQRT2 * screen.zoom), color, rgb: rgbOf(color) }];
+      let rx = lamp.r * 45 * SPREAD * wide * screen.zoom, rgb = rgbOf(lamp.color ?? LAMP);
+      const color = lamp.color ?? LAMP;
+      if (x + rx < 0 || x - rx > screen.w || y + rx * squash < 0 || y - rx * squash > screen.h) return [];
+      if (this.flicker && isFire(lamp, this.flames)) {
+        // all the lights of one hearth breathe together
+        const by = flickerOf(lamp.fire ?? lamp.x, lamp.fire === undefined ? lamp.y : 0, this.now);
+        rx *= by.radius, rgb = [rgb[0] * by.light, rgb[1] * by.light, rgb[2] * by.light];
+        this.wakeAt = (Math.floor(this.now / 1000 * FLICKER.fps) + 1) * 1000 / FLICKER.fps;
+      }
+      return [{ x, y, rx, ry: rx * squash, at: [lamp.x, lamp.y, z + (lamp.up ?? 0) / LEVEL_PX] as const, r: rx / (SX * Math.SQRT2 * screen.zoom), color, rgb }];
     });
   }
 

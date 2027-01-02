@@ -1,8 +1,8 @@
 /** The light masks of the buildings (lightMask.ts): what a px faces, the shapes kept once, the file read back. */
 import { assert, assertEquals } from "@std/assert";
-import { HEIGHTS, LightMasks, maskOf, MaskShapes, packMasks, WAYS, zip } from "@iso-engine/asset/lightMask.ts";
+import { HEIGHTS, LightMasks, maskOf, MaskShapes, packMasks, WAYS, WINDOWS, zip } from "@iso-engine/asset/lightMask.ts";
 import { freshRuns } from "@iso-game/render/scene/effects/glKit.ts";
-import { LightFaces } from "@iso-game/render/scene/light/lightFaces.ts";
+import { LightFaces, LIT_WINDOW } from "@iso-game/render/scene/light/lightFaces.ts";
 import { tree } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { PX_LEVEL, PX_TILE } from "@iso-engine/asset/isoLife/solid.ts";
 import { columnsOf, volumeOf } from "@iso-engine/asset/plantVolume.ts";
@@ -145,4 +145,38 @@ Deno.test("a walk moves the map of the shadows, land coming on the way: the same
   for (let k = 0; k < own.n * own.n; k++) if (anew.heights[k * 2 + 1]) covered++, assert(own.heights[k * 2 + 1] >= anew.heights[k * 2 + 1] && Math.abs(own.heights[k * 2] - anew.heights[k * 2]) < 1e-5, `part ${k}`);
   assert(covered > 100);
   assertEquals([look(walker, 9.6, 4.2, 5).base, look(walker, 9.6, 4.2, 12).base], [0, 12], "a small climb keeps what is laid");
+});
+
+/** A window on the left wall of the box. */
+const pane = { pts: [[-.001, .2, .2], [-.001, .2, .8], [-.001, .8, .8], [-.001, .8, .2]] as Vec3[], glass: true };
+const cellOf = { w: 192, h: 224, dx: 0, dy: 0, ax: 96, ay: 216 };
+
+Deno.test("a window has its own number in the mask, kept in the file and never merged away", () => {
+  const own = maskOf([...box, pane], 0, cellOf, undefined, (f) => "glass" in f)!;
+  assert(own.px.some((v) => (v & 7) === WINDOWS.left));
+  // the same px but for the number of the window: as without it
+  assertEquals(own.px.map((v) => (v & 7) === WINDOWS.left ? v - WINDOWS.left + WAYS.left : v), maskOf([...box, pane], 0, cellOf)!.px);
+  const shapes = new MaskShapes(), one = own.px.slice(), at = one.findIndex((v) => (v & 7) === WINDOWS.left);
+  one[at] += WAYS.left - WINDOWS.left;
+  assertEquals([own, { ...own, px: one }].map((m) => shapes.add(m)), [0, 1]);
+  assertEquals(new LightMasks(packMasks(new Map([["w_NE", { shape: 0, x: 0, y: 0 }]]), shapes.shapes)).named("w_NE")?.px, own.px);
+});
+
+Deno.test("windows off: a wall like any other; on: lit by the share of their tile, which the view does not change", () => {
+  const own = maskOf([...box, pane], 0, cellOf, undefined, (f) => "glass" in f)!, masks = { named: () => own };
+  const ways = (windows: boolean, share: number, turn = 0, ox = 320, x = 5, y = 7) => {
+    const land = { turn, level: () => 0 }, screen = { w: 640, h: 480, zoom: 1, ox, oy: 400, view: { z: 0 } }, faces = new LightFaces(masks as never, land as never);
+    faces.windows = windows, faces.windowShare = share, faces.begin(screen as never, 2);
+    const cell = { name: "house_NE", box: { x0: 68, y0: 120, x1: 116, y1: 232 }, shape: { cw: 192, ch: 224 }, image: {}, sx: 0, sy: 0 };
+    const stand = faces.stand(screen as never, cell as never, ox + (x - y) * 32, 400 - (x + y) * 16, 1, 1, 0)!;
+    faces.lay(stand, 1, 0, 0, 640, 480);
+    const out = new Set<number>();
+    for (let i = 0; i < faces.picture.data.length; i += 4) out.add(faces.picture.data[i]);
+    return { out: [...out].sort((a, b) => a - b), chance: stand.chance };
+  };
+  assertEquals(ways(false, 1).out, [0, WAYS.up, WAYS.left, WAYS.right]);
+  assertEquals(ways(true, 0).out, [0, WAYS.up, WAYS.left, WAYS.right]);
+  assert(ways(true, 1).out.includes(WAYS.left | LIT_WINDOW));
+  // the tile (5, 7) of the world: seen a quarter turned, it is drawn at (-8, 5)
+  assertEquals(ways(true, 1, 1, 97.3, -8, 5).chance, ways(true, 1).chance);
 });

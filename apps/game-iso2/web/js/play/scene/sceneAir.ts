@@ -32,12 +32,14 @@ export function quarterPool(s: GameState, rules: Rules, id: number): string | un
 
 function placedLights(s: GameState, rules: Rules): SceneLight[] {
   return s.placed.flatMap((p) => {
-    const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
-    if (!light) return [];
+    const def = p.built ? rules.builds.find((b) => b.id === p.build) : undefined, light = def?.light, b = boxOf(p.cells);
+    if (!def || !light) return [];
+    // an open fire by what it is, in whatever colour its quarter gives it
+    const fire = def.role === "fire" || def.building === "feu_de_camp" || light.color === "#ff8a3c" || p.part?.kind === "hearth";
     // a crystal alone: the pool is larger and of a richer colour than the light of the rules
     const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1];
     const color = (p.part && quarterPool(s, rules, p.part.of)) ?? (tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color);
-    const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...colored(color) };
+    const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...colored(color), ...(fire ? { fire: p.id } : {}) };
     return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
   });
 }

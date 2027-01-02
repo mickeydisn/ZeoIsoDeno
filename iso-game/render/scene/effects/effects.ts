@@ -85,6 +85,16 @@ export class SceneEffects {
     return this.on && this.governor.detail > 0 && this.wanted.flowers !== false;
   }
 
+  /** Whole effects, not lightened by the governor: the small moves of the fires may show. */
+  get whole(): boolean {
+    return this.on && this.governor.detail === 2 && !this.governor.half;
+  }
+
+  /** Do the trees sway? */
+  get treeWind(): boolean {
+    return this.on && this.wanted.treeWind !== false;
+  }
+
   get bytes(): number {
     return [this.scene?.canvas, this.stand?.canvas, this.small?.canvas, this.grown?.canvas, this.kept?.canvas, this.pass?.canvas].reduce((n, c) => n + (c ? c.width * c.height * 4 : 0), 0);
   }

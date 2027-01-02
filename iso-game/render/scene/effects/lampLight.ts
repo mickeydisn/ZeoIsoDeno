@@ -1,6 +1,6 @@
 /** Lamp light on the graphics card, with shadows from the map of the tops. Pixel art: nightPass.ts. */
 import { CEIL, KNEE } from "@iso-engine/asset/pixelNight.ts";
-import { LAMP_POWER, PALE } from "./lampPower.ts";
+import { HALO, keptOf, LAMP_POWER, PALE, PANE } from "./lampPower.ts";
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -31,8 +31,8 @@ export interface Soft {
   strength: number;
 }
 
-/** Px above a lamp that what stands before it may be lit at, and below it (zoom 1). */
-const ABOVE = 220, BELOW = 60;
+/** Px above a lamp that what stands before it may be lit at, and below it (zoom 1); the light dies over `FADE` of them, or a line is seen. */
+const ABOVE = 220, BELOW = 140, FADE = 50;
 /** Of the light of a lamp: what a building before it takes whatever it faces, and what a shadow takes away (in pixel art, else). */
 const GLOW = 0.55, SHADE = 0.85, SOFT_SHADE = 0.92;
 /** A shadow is as long as its thing is tall: tiles, and tiles for each level. */
@@ -41,37 +41,8 @@ const REACH = 1, REACH_LEVEL = 0.6;
 const CROWN_LAMP = 9;
 const f = (v: number) => v.toFixed(4);
 
-const LAMP = `
-uniform highp sampler2D faces, tops, feet, levels;
-uniform vec2 origin, size, lead;
-uniform float zoom, radius, px, squash, soft, wide, power, tint;
-uniform vec3 lamp, color, dark;
-// a beam: its way, how much wider at each tile (0: a lamp that shines all round); the level of the ground under it
-uniform vec3 beam;
-uniform float low;
-// the corner of the map of the tops, its side in tiles (0: none); its level, its highest
-uniform vec3 map;
-uniform vec2 heights;
-in vec2 uv;
-out vec4 light;
-
-// lamps do not add up: at each place the strongest one, and never more than the ceiling of pixelNight.ts
-vec4 shine(float lit) {
-  // the second pass of an orange lamp: what it keeps of the light already there, whoever gave it
-  if (tint > .5) {
-    return vec4(1. - mix(vec3(1.), color, smoothstep(0., .9, lit)), 1.);
-  }
-  if (soft < .5) return vec4(1. - color * lit, 1.);
-  vec3 v = color * lit * power + dark * (1. - lit * lit * power);
-  float most = max(v.r, max(v.g, v.b)), knee = max(${f(KNEE)}, max(dark.r, max(dark.g, dark.b))), ceil_ = max(${f(CEIL)}, knee);
-  if (most > knee) v *= (knee + (ceil_ - knee) * (most - knee) / max(most - knee + ceil_ - knee, .0001)) / most;
-  return vec4(v, 1.);
-}
-// strong by the lamp, then a long weak tail that dies flat: no edge to see
-float fall(float d) {
-  float near = max(0., 1. - d * d);
-  return near * near * near / (1. + (soft < .5 ? 9. : 5.) * d * d);
-}
+/** Where a px of the scene is on the land, and whether a hill hides it (with uniforms origin, zoom, map, heights, levels). */
+const HILLS = `
 vec2 place(vec2 at, float z) {
   float across = (at.x - origin.x) / (${f(SX)} * zoom), deep = ((origin.y - at.y) / zoom - z * ${f(LEVEL_PX)}) / ${f(SY)};
   return vec2(deep + across, deep - across) / 2.;
@@ -87,7 +58,51 @@ bool behind(vec2 from, float z) {
   }
   return false;
 }
-/** How much of the lamp is hidden from here. own: a px of a tree, whose crown must not hide the lamp from itself. */
+`;
+
+const LAMP = `
+uniform highp sampler2D faces, tops, feet, levels;
+uniform vec2 origin, size, lead;
+uniform float zoom, radius, px, squash, soft, wide, power, tint;
+uniform vec3 lamp, color, dark;
+// a beam: its way, how much wider at each tile (0: a lamp that shines all round); the level of the ground under it
+uniform vec3 beam;
+uniform float low;
+// the top and the bottom of what this lamp is drawn in, px of the scene; what a built px and a round one keep of its colour
+uniform vec2 span, kept;
+// the corner of the map of the tops, its side in tiles (0: none); its level, its highest
+uniform vec3 map;
+uniform vec2 heights;
+in vec2 uv;
+out vec4 light;
+
+// lamps do not add up: at each place the strongest one, and never more than the ceiling of pixelNight.ts
+vec4 shine(float lit, int way) {
+  // the second pass of an orange lamp: what it keeps of the light already there, whoever gave it
+  if (tint > .5) {
+    return vec4(1. - mix(vec3(1.), color, smoothstep(0., .9, lit)), 1.);
+  }
+  if (soft < .5) return vec4(1. - color * lit, 1.);
+  // off the ground, the colour is paler at the same brightness
+  vec3 hue = color;
+  if (way > 0) {
+    float most_ = max(color.r, max(color.g, color.b));
+    hue = mix(vec3(mix(dot(color, vec3(.3, .59, .11)), most_, .5)), color, way == ${WAYS.round} ? kept.y : kept.x);
+  }
+  vec3 v = hue * lit * power + dark * (1. - lit * lit * power);
+  float most = max(v.r, max(v.g, v.b)), knee = max(${f(KNEE)}, max(dark.r, max(dark.g, dark.b))), ceil_ = max(${f(CEIL)}, knee);
+  if (most > knee) v *= (knee + (ceil_ - knee) * (most - knee) / max(most - knee + ceil_ - knee, .0001)) / most;
+  return vec4(v, 1.);
+}
+// strong by the lamp, then a long weak tail that dies flat: no edge to see
+float inside(float y) {
+  return smoothstep(0., ${FADE}. * zoom, y - span.x) * smoothstep(0., ${FADE}. * zoom, span.y - y);
+}
+float fall(float d) {
+  float near = max(0., 1. - d * d);
+  return near * near * near / (1. + (soft < .5 ? 9. : 5.) * d * d);
+}
+${HILLS}/** How much of the lamp is hidden from here. own: a px of a tree, whose crown must not hide the lamp from itself. */
 float hidden(vec2 from, float z, bool own) {
   vec2 way = lamp.xy - from;
   float far = length(way), end = min(far - .7, ${f(REACH)} + (heights.y - z) * ${f(REACH_LEVEL)}), most = 0.;
@@ -105,7 +120,7 @@ float hidden(vec2 from, float z, bool own) {
     float top = seen.r + heights.x * seen.g + z * (1. - seen.g), foot = texture(feet, on).r / seen.g + heights.x;
     float ray = mix(z, lamp.z + mix(beam.z > 0. ? .6 : 3., ${f(CROWN_LAMP)}, smoothstep(.5, 2., foot - z)), t / far), up = top - ray;
     if (up <= .3) continue;
-    most = max(most, min(1., up) * max(smoothstep(-.5, .1, ray - foot), .85 * smoothstep(.5, 1.5, foot - z) * smoothstep(.35, .9, t)) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
+    most = max(most, min(1., up) * smoothstep(.3, .6, up) * max(smoothstep(-.5, .1, ray - foot), .85 * smoothstep(.5, 1.5, foot - z) * smoothstep(.35, .9, t)) * smoothstep(.2, .7, seen.g) * clamp((1. - t / (${f(REACH)} + (top - z) * ${f(REACH_LEVEL)})) * 2.2, 0., 1.));
   }
   return most;
 }
@@ -146,15 +161,16 @@ float beamed(vec2 at, vec2 centre, int way, float z) {
 void main() {
   ivec2 p = ivec2(uv * size);
   vec3 face = floor(texelFetch(faces, p, 0).rgb * 255. + .5);
-  int way = int(face.r);
+  // (a lit window is a wall all the same)
+  int way = int(face.r) & 7;
   vec2 at = (vec2(p) + .5) * px - lead;
   float z = way == 0 ? lamp.z : (face.g * 256. + face.b) / ${f(LEVEL_STEPS)};
   if (way > 0 && behind(place(at, z), z)) way = 0, z = lamp.z;
   vec2 centre = origin + vec2((lamp.x - lamp.y) * ${f(SX)}, -(lamp.x + lamp.y) * ${f(SY)} - lamp.z * ${f(LEVEL_PX)}) * zoom;
   if (beam.z > 0.) {
-    float lit = beamed(at, centre, way, z);
+    float lit = beamed(at, centre, way, z) * inside(at.y);
     if (lit < .004) discard;
-    light = shine(lit);
+    light = shine(lit, way);
     return;
   }
   vec2 from = place(at, z);
@@ -164,23 +180,77 @@ void main() {
   if (min(far, flat_) >= 1.) discard;
   float facing = 1.;
   // what looks away still gets what the ground gives back
-  if (way == ${WAYS.up}) facing = to.z > -.2 ? 1. : .6;
+  if (way == ${WAYS.up}) facing = mix(.6, 1., smoothstep(-.5, .1, to.z));
   else if (way == ${WAYS.left}) facing = clamp(.55 - dir.x * 1.1, .7, 1.);
   else if (way == ${WAYS.right}) facing = clamp(.55 - dir.y * 1.1, .7, 1.);
   else if (way == ${WAYS.roofLeft}) facing = clamp(.7 + (dir.z - dir.x) * .566, .7, 1.);
   else if (way == ${WAYS.roofRight}) facing = clamp(.7 + (dir.z - dir.y) * .566, .7, 1.);
   // round: we see its lit side when the lamp is before it; when the lamp is behind, its dark side
   else if (way == ${WAYS.round}) facing = mix(1., .06, smoothstep(-.35, .75, (to.x + to.y) / max(length(to.xy), .8)));
-  // a wall that looks away is in its own shadow already
-  if (map.z > 0. && far < 1. && (way < 2 || way == ${WAYS.round} || facing > .72)) {
+  // a wall that looks away is in its own shadow already (by degrees: or an edge is seen where they start)
+  float cast_ = way < 2 || way == ${WAYS.round} ? 1. : smoothstep(.7, .8, facing);
+  if (map.z > 0. && far < 1. && cast_ > 0.) {
     // the ground is at the level of its tile, not of the lamp's
     if (way == 0) for (int i = 0; i < 3; i++) z = heights.x + texelFetch(levels, ivec2(floor(from - map.xy)), 0).r, from = place(at, z);
-    facing *= 1. - (soft < .5 ? ${f(SHADE)} : ${f(SOFT_SHADE)}) * hidden(from, z, way == ${WAYS.round});
+    facing *= 1. - cast_ * (soft < .5 ? ${f(SHADE)} : ${f(SOFT_SHADE)}) * hidden(from, z, way == ${WAYS.round});
   }
   // what stands before a fire takes some of its glow, however far it is on the ground
   float lit = max(fall(far) * facing, way == 0 ? 0. : ${f(GLOW)} * fall(flat_) * (way == ${WAYS.round} ? facing : 1.));
+  // what stands higher or lower than the lamp may reach the edge of its rectangle
+  if (way > 0) lit *= inside(at.y);
   // close to a lamp its colour takes the place of the blue of the night: added to it, every lamp would end white
-  light = shine(lit);
+  light = shine(lit, way);
+}`;
+
+/** The lit windows that are seen: the land is not in `faces`, so those behind a hill are still written there. */
+const SEEN = `
+uniform highp sampler2D faces, levels;
+uniform vec2 origin, size, lead, heights;
+uniform float zoom, px;
+uniform vec3 map;
+in vec2 uv;
+out vec4 light;
+${HILLS}void main() {
+  ivec2 p = ivec2(uv * size);
+  vec3 face = floor(texelFetch(faces, p, 0).rgb * 255. + .5);
+  bool seen = face.r >= 8. && !behind(place((vec2(p) + .5) * px - lead, (face.g * 256. + face.b) / ${f(LEVEL_STEPS)}), (face.g * 256. + face.b) / ${f(LEVEL_STEPS)});
+  light = vec4(seen ? 1. : 0., 0., 0., 1.);
+}`;
+
+/** How much of each square of HALO faces is lit window: read between its px, it is the soft light around the windows. */
+const SPILL = `
+uniform highp sampler2D panes;
+uniform vec2 size, off;
+in vec2 uv;
+out vec4 light;
+void main() {
+  ivec2 from = ivec2(uv * size) * ${HALO} - ivec2(off);
+  float lit = 0.;
+  for (int j = 0; j < ${HALO}; j++) for (int i = 0; i < ${HALO}; i++) lit += texelFetch(panes, from + ivec2(i, j), 0).r;
+  light = vec4(lit / ${(HALO * HALO).toFixed(1)}, 0., 0., 1.);
+}`;
+
+/** The fine looks: the windows and their light, over the lamps. */
+const PANES = `
+uniform highp sampler2D faces, panes, spill;
+uniform vec2 size, off, spillSize;
+uniform float zoom, strength;
+uniform vec3 dark;
+in vec2 uv;
+out vec4 light;
+float near(vec2 q) { return texture(spill, q / spillSize).r; }
+void main() {
+  ivec2 p = ivec2(uv * size);
+  int face = int(texelFetch(faces, p, 0).r * 255. + .5);
+  if (texelFetch(panes, p, 0).r > .5) {
+    light = vec4(mix(dark, vec3(${PANE.join(", ")}), strength), 1.);
+    return;
+  }
+  vec2 q = (vec2(p) + off + .5) / ${HALO}.;
+  // on the ground, under the windows; on a wall, around them
+  float k = face == 0 ? .8 * min(1., (near(q - vec2(0., 1.2 * zoom)) + near(q - vec2(.8, 2.) * zoom) + near(q - vec2(-.8, 2.) * zoom)) * 1.6) : .38 * min(1., near(q) * 2.5);
+  if (k < .01) discard;
+  light = vec4(dark + (vec3(.8, .5, .26) - dark) * k * strength, 1.);
 }`;
 
 const WHITE = [1, 1, 1] as const;
@@ -189,14 +259,29 @@ const deep = (rgb?: readonly [number, number, number]) => !!rgb && rgb[0] > .9 &
 
 export class LampLight {
   private lamp: Program;
-  private faces: WebGLTexture;
+  /** What the px face, as sent by the last `draw` (nightPass.ts reads it too). */
+  readonly faces: WebGLTexture;
   private tops: TopsTexture;
   private levels: WebGLTexture;
   private levelsOf: Float32Array | null = null;
+  /** The light around the lit windows, HALO faces for one px. */
+  readonly spill: Target;
+  /** The lit windows that are seen, one px for one of `faces`. */
+  readonly seen: Target;
+  private sees: Program;
+  /** Where its squares start, in faces before the first one: they keep their place on the land. */
+  off: [number, number] = [0, 0];
+  private spilt: Program;
+  private panes: Program;
 
   constructor(private gl: WebGL2RenderingContext) {
     this.lamp = new Program(gl, LAMP);
     this.lamp.check();
+    this.spilt = new Program(gl, SPILL), this.panes = new Program(gl, PANES);
+    this.spilt.check(), this.panes.check();
+    this.sees = new Program(gl, SEEN);
+    this.sees.check();
+    this.spill = new Target(gl, gl.LINEAR), this.seen = new Target(gl, gl.NEAREST);
     this.faces = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
     this.tops = new TopsTexture(gl);
     this.levels = texture(gl, gl.NEAREST, gl.CLAMP_TO_EDGE);
@@ -229,7 +314,7 @@ export class LampLight {
       if (right <= left || bottom <= top) return;
       const most = Math.max(...rgb, .001);
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, tint, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * LAMP_POWER : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
+      this.lamp.draw(to, { w, h }, textures, { ...same, tint, span: [y0 - ABOVE * zoom, y1 + BELOW * zoom], kept: beam ? [1, 1] : keptOf(rgb), radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * LAMP_POWER : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
     };
     for (const lamp of scene.lamps) one(lamp, 0);
     // in pixel art an orange lamp turns all it reaches, or the plain lights around would drown it (the fine picture: finalLight.ts)
@@ -239,6 +324,25 @@ export class LampLight {
     gl.blendFunc(gl.ONE, gl.ZERO);
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
+    if (known?.windowed) this.windows(to, known, scene, soft);
+  }
+
+  /** The light around the windows, then in the fine looks the windows themselves (pixel art: nightPass.ts does both). */
+  private windows(to: Target | null, { w, h, px, lead, tops }: Faces, { ox, oy, zoom }: LampScene, soft: Soft | null): void {
+    const { gl, spill, seen } = this, of = (origin: number, before: number) => ((Math.round((-Math.round(origin) - before) / px) % HALO) + HALO) % HALO;
+    const off = this.off = [of(ox, lead[0]), of(oy, lead[1])], size = { w: Math.ceil((w + HALO) / HALO), h: Math.ceil((h + HALO) / HALO) };
+    spill.size(size.w, size.h);
+    seen.size(w, h);
+    this.sees.draw(seen, { w, h }, { faces: this.faces, levels: this.levels }, {
+      origin: [ox, oy], size: [w, h], lead, zoom, px, map: tops ? [tops.x, tops.y, tops.side] : [0, 0, 0], heights: tops ? [tops.base, tops.highest] : [0, 0],
+    });
+    this.spilt.draw(spill, size, { panes: seen.texture }, { size: [size.w, size.h], off });
+    if (!soft) return;
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+    this.panes.draw(to, { w, h }, { faces: this.faces, panes: seen.texture, spill: spill.texture }, { size: [w, h], off, spillSize: [size.w, size.h], zoom, strength: soft.strength, dark: soft.dark });
+    gl.disable(gl.BLEND);
+    gl.blendEquation(gl.FUNC_ADD);
   }
 
   private give(tops: Tops): void {

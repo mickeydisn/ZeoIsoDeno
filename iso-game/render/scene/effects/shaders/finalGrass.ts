@@ -38,7 +38,10 @@ export const GRASS_ON_LAND = `
         c = mix(c, vec3(.36, .55, .22) * here * dusk_, blade * green);
       }
     } else if (flowers > .01) {
-      vec4 f = flower(vec2(a.x * SX, -a.y * SY), p, time);
-      c = mix(c, f.rgb * here, f.a * step(.35, g.a) * min(1., grass * 1.4));
+      // a flower a lamp falls on stays as by day (fine picture: the card knows the light)
+      vec3 lamped = here - max(ambient, vec3(.2));
+      float dusk = nightfall * (1. - smoothstep(.04, .22, max(lamped.r, max(lamped.g, lamped.b))));
+      vec4 f = flower(vec2(a.x * SX, -a.y * SY), p, time, dusk);
+      c = mix(c, mix(f.rgb * here, c, .55 * dusk), f.a * step(.35, g.a) * min(1., grass * 1.4));
     }
   }`;

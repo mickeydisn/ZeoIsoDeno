@@ -33,6 +33,10 @@ Deno.test("chimneys smoke while someone works", () => {
   const forge = rules.builds.find((b) => b.workshop && b.role !== "school")!;
   assertEquals(smokeThings(state([], [build(4, forge.id, 0)]), rules), []);
   assertEquals(smokeThings(state([who({ job: 4, phase: "work" })], [build(4, forge.id, 0)]), rules).map((t) => t.label), ["fx_smoke"]);
+  const [smoke] = smokeThings(state([who({ job: 4, phase: "work" })], [build(4, forge.id, 0)]), rules);
+  // drawn over its own building, whose nearest tile has a larger x + y than the smoke's place; sparks fly from it
+  const cells = build(4, forge.id, 0).cells;
+  assert(smoke.x + smoke.y + smoke.behind! < Math.min(...cells.map((c) => c.x + c.y)) && smoke.id.endsWith("-fire"));
 });
 
 Deno.test("the pictures of every trade have their five gestures", async () => {

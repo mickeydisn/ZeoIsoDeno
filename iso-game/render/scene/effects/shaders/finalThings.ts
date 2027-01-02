@@ -1,13 +1,21 @@
 /** FINAL: the flowers, the roads, the sides of the high steps. */
 export const THINGS_ON_GROUND = `
+/** Of the flowers, the part still seen at full night; the others go out one by one between these two nights. */
+const float AWAKE = .2, FIRST_OUT = .15, LAST_OUT = .85;
 /** A flower of the meadow at w (px at zoom 1), a: is there one. They stand in patches and nod with the wind. */
-vec4 flower(vec2 w, vec2 on, float t) {
+vec4 flower(vec2 w, vec2 on, float t, float dusk) {
   float patch_ = noise(on * .55 + 21.) * .7 + noise(on * 1.9 + 3.) * .3;
   const vec2 CASE = vec2(13., 9.);
   vec2 cell = floor(w / CASE);
   float h = hash(cell + 71.), h2 = fract(h * 91.3), h3 = fract(h * 37.7);
   // thick in the patches, a few everywhere else
   if (h > flowers * (.045 + .6 * smoothstep(.5, .68, patch_))) return vec4(0.);
+  float own = fract(h * 57.7), seen = 1.;
+  if (own >= AWAKE) {
+    float at_ = mix(FIRST_OUT, LAST_OUT, (own - AWAKE) / (1. - AWAKE));
+    seen = pixel > .5 ? step(dusk, at_) : 1. - smoothstep(at_ - .08, at_ + .08, dusk);
+    if (seen <= 0.) return vec4(0.);
+  }
   vec2 d = w - (cell + vec2(.3 + .4 * h2, .35 + .3 * h3)) * CASE;
   d.x -= wind * (gustAt(on, t) * 1.6 + .5 * sin(t * 1.4 + h2 * 9.));
   // one colour is at home in each part of the meadow, with a few strangers
@@ -15,10 +23,10 @@ vec4 flower(vec2 w, vec2 on, float t) {
   vec3 petal = kind < .3 ? vec3(1., .98, .93) : kind < .55 ? vec3(1., .85, .3) : kind < .78 ? vec3(.95, .55, .74) : vec3(.68, .6, .97);
   d.y *= 1.35;
   float r = length(d), size = 2.1 + .7 * h3;
-  if (pixel > .5) return vec4(petal, step(r, size * .85));
+  if (pixel > .5) return vec4(petal, step(r, size * .85) * seen);
   float an = atan(d.y, d.x), edge = size * (.74 + .26 * cos(an * 5. + h2 * 6.));
   vec3 c = mix(petal * (.86 + .14 * r / size), vec3(.93, .62, .13), smoothstep(.95, .6, r));
-  return vec4(c, smoothstep(edge + .45, edge - .25, r));
+  return vec4(c, smoothstep(edge + .45, edge - .25, r) * seen);
 }
 /** What road lies on this tile of lawn, as land.ts says it: 0 none, 1 beaten earth, 2 laid by hand. */
 float way(vec4 g) { return g.a > .98 || g.a < .9 ? 0. : g.a > .94 ? 1. : 2.; }

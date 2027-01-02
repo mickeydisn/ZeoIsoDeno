@@ -7,11 +7,12 @@
  */
 import { CUBE_SIDE, cubeAt } from "./cube.ts";
 import { context, Program, Target, texture, upload } from "./glKit.ts";
-import { FACE_PX, type Faces } from "../light/lightFaces.ts";
+import { FACE_PX, type Faces, LEVEL_STEPS } from "../light/lightFaces.ts";
 import { LampLight, type LampScene } from "./lampLight.ts";
-import { LAMP_POWER } from "./lampPower.ts";
+import { AMBER, HALO, KEPT, LAMP_POWER } from "./lampPower.ts";
 import { sized } from "./sizedCanvas.ts";
 import type { Glow } from "../spritePass.ts";
+import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { LEVELS, PALETTE, paletteIndex } from "@iso-engine/asset/pixelPalette.ts";
 import { dayIndexes, nightTable, type Tone, TONES, TOP } from "@iso-engine/asset/pixelNight.ts";
 
@@ -37,14 +38,30 @@ const COLOURS = Object.values(TONES);
 /** How far a hue takes from the lights next to its own (squares of distances, 0..1 each). */
 const MELT = "0.03";
 const LIGHTS = Object.keys(TONES) as Tone[];
+/** The moon on the upper edge of what stands, at full night: a line of one px, so that roofs and crowns keep their shape. */
+const RIM = [.09, .122, .178];
+/** Of it, what a crown takes: at full strength the forest was all dashes. */
+const CROWN_RIM = .4;
+/** Levels what is behind must be lower by for an edge to be there. */
+const RIM_DROP = 1.5;
 
 const FRAGMENT = `
-uniform highp sampler2D scene, lamps, mask, days, steps;
-uniform vec2 lead;
-uniform float shines;
+uniform highp sampler2D scene, lamps, mask, days, steps, faces, panes, spill;
+uniform vec2 lead, off;
+uniform float shines, night, windows, zoom;
 in vec2 uv;
 out vec4 color;
 const vec3 TONES[${COLOURS.length}] = vec3[${COLOURS.length}](${COLOURS.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join(", ")})`).join(", ")});
+const vec2 KEPT[${COLOURS.length}] = vec2[${COLOURS.length}](${LIGHTS.map((l) => `vec2(${KEPT[l].map((v) => v.toFixed(3)).join(", ")})`).join(", ")});
+float luma(vec3 c) { return dot(c, vec3(.3, .59, .11)); }
+${AMBER}
+/** The lit windows around this place of the spill. */
+float near(vec2 q) { return windows > .5 ? texture(spill, q / vec2(textureSize(spill, 0))).r : 0.; }
+/** What the px of the scene faces (r), and its level (g). */
+vec2 faced(ivec2 q) {
+  vec3 v = floor(texelFetch(faces, q, 0).rgb * 255. + .5);
+  return vec2(float(int(v.r) & 7), (v.g * 256. + v.b) / ${LEVEL_STEPS.toFixed(1)});
+}
 void main() {
   ivec2 p = ivec2(uv * vec2(textureSize(scene, 0)));
   ivec3 c = ivec3(texelFetch(scene, p, 0).rgb * ${N - 1}. + .5);
@@ -54,7 +71,13 @@ void main() {
   float soft = f * ${LAMP_POWER.toFixed(2)};
   vec3 hue = lit / max(f, .01);
   int light = soft < .004 ? 0 : int(clamp(floor(soft * ${TOP}. + .5), 0., ${TOP}.));
-  if (shines > 0. && texelFetch(mask, p, 0).a > .5) light = ${TOP};
+  bool bright = shines > 0. && texelFetch(mask, p, 0).a > .5;
+  if (bright) light = ${TOP};
+  ivec2 q = (p + ivec2(lead)) / ${FACE_PX};
+  vec2 here = faced(q);
+  int way = int(here.x);
+  // a lit window has its own light, whatever the lamps
+  bool pane = windows > .5 && texelFetch(panes, q, 0).r > .5;
   // all the lights known, the nearest hues by far the most: where two lights meet no line is seen
   float away[${COLOURS.length}], least = 99., total = 0.;
   for (int i = 0; i < ${COLOURS.length}; i++) {
@@ -63,13 +86,51 @@ void main() {
     least = min(least, away[i]);
   }
   vec3 sum = vec3(0.);
+  float keep = 0.;
   for (int i = 0; i < ${COLOURS.length}; i++) {
     float part = exp((least - away[i]) / ${MELT});
     if (part < .02) continue;
     sum += part * texelFetch(steps, ivec2(day, light + i * ${TOP + 1}), 0).rgb;
+    keep += part * (way == ${WAYS.round} ? KEPT[i].y : KEPT[i].x);
     total += part;
   }
-  color = vec4(sum / total, 1.);
+  vec3 o = sum / total;
+  keep /= total;
+  // off the ground, a part of a quarter's colour gives way to a plain light as bright
+  if (way > 0 && light > 0 && !bright && keep < .999) {
+    vec3 plain = mix(texelFetch(steps, ivec2(day, light + ${LIGHTS.indexOf("cold") * (TOP + 1)}), 0).rgb, texelFetch(steps, ivec2(day, light), 0).rgb, smoothstep(-.5, -.1, hue.r - hue.b));
+    o = mix(plain * min(1.5, luma(o) / max(.01, luma(plain))), o, keep);
+  }
+  if (windows > .5 && !pane && !bright) {
+    vec2 s = (vec2(p + ivec2(lead)) / ${FACE_PX}. + off) / ${HALO}.;
+    // on the ground, a pool under the windows; on what is built, a glow around them
+    float k = way == 0 ? .8 * min(1., (near(s - vec2(0., 1.2 * zoom)) + near(s - vec2(.8, 2.) * zoom) + near(s - vec2(-.8, 2.) * zoom)) * 1.6)
+      : way == ${WAYS.round} ? 0. : .42 * min(1., near(s) * 2.5);
+    o += k * night * (1. - smoothstep(.15, .7, f)) * (texelFetch(scene, p, 0).rgb * vec3(.55, .32, .1) + vec3(.07, .038, .008));
+  }
+  if (pane) {
+    o = mix(o, amber(luma(texelFetch(scene, p, 0).rgb)), smoothstep(.15, .7, night));
+    bright = true;
+  }
+  // the moon: the px just above is the ground, or something lower behind
+  float moon = smoothstep(.4, 1., night) * (1. - smoothstep(.06, .4, f));
+  if (way > 0 && !bright && moon > .01) {
+    // of the round things, the crowns only: a walker is too narrow for both these px. Their curve is in steps: the px
+    // up-left and up-right count too, or the line is all dashes
+    bool crown = way == ${WAYS.round};
+    // and of what is built, what is thick enough: slivers made specks
+    if (crown ? faced(q + ivec2(-4, 6)).x > 5.5 && faced(q + ivec2(4, 6)).x > 5.5 : faced(q + ivec2(0, 2)).x > .5) {
+      bool edge = false;
+      for (int i = 0; i < (crown ? 3 : 1) && !edge; i++) {
+        ivec2 by = (p + ivec2(lead) + ivec2(i == 0 ? 0 : i == 1 ? -1 : 1, -1)) / ${FACE_PX};
+        if (by == q) continue;
+        vec2 back = faced(by);
+        edge = back.x < .5 || back.y < here.y - ${RIM_DROP.toFixed(1)};
+      }
+      if (edge) o += moon * (crown ? ${CROWN_RIM.toFixed(2)} : 1.) * vec3(${RIM.join(", ")});
+    }
+  }
+  color = vec4(o, 1.);
 }`;
 
 /** Steps of the night so close that a few pictures late are not seen. */
@@ -82,7 +143,7 @@ interface Card {
   lamp: LampLight;
   /** What the lamps leave dark, at the size of `faces`. */
   dark: Target;
-  textures: Record<"scene" | "lamps" | "mask" | "days" | "steps", WebGLTexture>;
+  textures: Record<"scene" | "faces" | "panes" | "spill" | "lamps" | "mask" | "days" | "steps", WebGLTexture>;
 }
 
 export class NightPass {
@@ -131,11 +192,11 @@ export class NightPass {
     if (card && again) this.light(card, light, w, h);
     if (card && changed) this.giveSteps(card);
     if (!card) return this.byHand(ctx, light, w, h);
-    const { canvas, gl, program, textures } = card;
+    const { canvas, gl, program, textures, lamp } = card;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     upload(gl, textures.scene, ctx.canvas);
     if (again && light.glows.length) upload(gl, textures.mask, this.mask!.canvas);
-    program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], lead: light.faces?.lead ?? [0, 0], shines: light.glows.length ? 1 : 0 });
+    program.draw(null, { w, h }, textures, { origin: [Math.round(light.ox), Math.round(light.oy)], lead: light.faces?.lead ?? [0, 0], shines: light.glows.length ? 1 : 0, night: this.night / NIGHTS, windows: light.faces?.windowed ? 1 : 0, off: lamp.off, zoom: light.zoom });
     ctx.drawImage(canvas, 0, 0);
   }
 
@@ -199,7 +260,7 @@ export class NightPass {
     const lamp = new LampLight(gl), dark = new Target(gl, gl.NEAREST);
     program.check();
     const make = (filter: number) => texture(gl, filter, gl.CLAMP_TO_EDGE);
-    const textures = { scene: make(gl.NEAREST), lamps: dark.texture, mask: make(gl.NEAREST), days: make(gl.NEAREST), steps: make(gl.NEAREST) };
+    const textures = { scene: make(gl.NEAREST), faces: lamp.faces, panes: lamp.seen.texture, spill: lamp.spill.texture, lamps: dark.texture, mask: make(gl.NEAREST), days: make(gl.NEAREST), steps: make(gl.NEAREST) };
     const laid = new Uint8Array(N * N * N);
     for (let i = 0; i < laid.length; i++) laid[cubeAt(i)] = this.days[i];
     gl.bindTexture(gl.TEXTURE_2D, textures.days);

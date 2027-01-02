@@ -73,9 +73,11 @@ export function smokeThings(s: GameState, rules: Rules): SceneSprite[] {
     const trade = tradeOf(def, rules.settings.foods);
     const burns = def.houses ? night : (trade === "cook" || trade === "smith") && s.citizens.some((z) => z.job === p.id && working(z));
     if (!burns) return [];
-    const at = middle(p), xs = p.cells.map((c) => c.x), deep = Math.max(...xs) - Math.min(...xs) + 1;
-    // from the back half of the roof, above it
-    return [{ kind: "sprite", id: `smoke-${p.id}`, label: fxLabel("smoke"), x: at.x + 0.25, y: at.y + 0.25, w: 1, h: 1, dir: "NE", fps: 4, frame: p.id % 3, alpha: 0.75, lift: 1.6 + deep * 0.5 }];
+    const at = middle(p), xs = p.cells.map((c) => c.x), ys = p.cells.map((c) => c.y), deep = Math.max(...xs) - Math.min(...xs) + 1;
+    // drawn just before the front corner of its building, so over its own roof: this sum stays when the view turns
+    const behind = 0.4 - (deep + Math.max(...ys) - Math.min(...ys) + 1) / 2;
+    // from the back half of the roof, above it; `-fire`: a forge or a kitchen, sparks fly over it at night
+    return [{ kind: "sprite", id: def.houses ? `smoke-${p.id}` : `smoke-${p.id}-fire`, label: fxLabel("smoke"), x: at.x + 0.25, y: at.y + 0.25, w: 1, h: 1, dir: "NE", fps: 4, frame: p.id % 3, alpha: 0.75, lift: 1.6 + deep * 0.5, behind }];
   });
 }
 

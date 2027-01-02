@@ -1,6 +1,6 @@
 /** FINAL: the rain, the relief, the moon, the light, and the end of main(). */
 import { DARK } from "@iso-engine/asset/pixelNight.ts";
-import { LAMP_POWER, PALE } from "../lampPower.ts";
+import { AMBER, LAMP_POWER, PALE, PANE } from "../lampPower.ts";
 
 /** The most a lamp may tell its hue from white, and how much of the ground's own colour it takes the place of. */
 const SATURATED = .75, TONE = .85;
@@ -90,6 +90,12 @@ export const LIGHT = `
       vec3 plain_ = vec3(power * k) + ambient * (1. - power * k * k), bare = c / here * plain_;
       c = mix(c, mix(bare, luma(bare) * hue / luma(hue), ${TONE.toFixed(2)}), smoothstep(.02, .4, k) * smoothstep(.4, .9, deep_));
     }
+  }
+  // a lit window: the lamp picture holds its sign (lampLight.ts)
+  ${AMBER}
+  if (lit > 0. && pixel < .5 && ambient.r < .97) {
+    float pane = 1. - smoothstep(.03, .1, distance(here, vec3(${PANE.join(", ")})));
+    if (pane > 0.) c = mix(c, amber(luma(plain)), pane);
   }
   float shone = max(s.r, max(s.g, s.b)), near_ = min(1., glow * shone * 4.);
   c = mix(c, luma(c) * s.rgb / max(.001, shone) * 1.25, .3 * near_) * (1. + .1 * near_);

@@ -40,6 +40,8 @@ export interface Look {
   mist: number;
   /** The flowers of the meadows, 1: as many as in spring. */
   flowers: number;
+  /** How far the night has come, 0..1: most meadow flowers go out with it. */
+  nightfall: number;
   /** The shadows the sun throws, 0: none. */
   sun: number;
   /** Where the sun is, tiles; as long as the shadow of a thing one level high. */
@@ -123,6 +125,7 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     wind: Math.min(1.3, 0.4 + 0.6 * k) * (1 + 0.5 * (mood.rain ?? 0)),
     mist: Math.min(1, (0.45 + 0.4 * k) * Math.max(mistAt(mood.hour ?? 13) * (1 - Math.max(mood.rain ?? 0, mood.snow ?? 0) * 0.8), (mood.fog ?? 0) * 0.8)),
     flowers: [1, 0.75, 0.2, 0][mood.season ?? 1] * (1 - Math.min(1, mood.snow ?? 0)),
+    nightfall: Math.min(1, Math.max(0, night)),
     sun: Math.min(0.8, 0.62 * k) * sun * shines,
     sunTo,
   };
@@ -147,6 +150,7 @@ export function pixelNightLook(mood: SceneMood, strength: EffectsStrength): Look
   const noon = lookAt({ ...mood, night: 0, hour: 13 }, strength);
   const dark: Look = { ...noon, dark: [1, 1, 1], light: [1, 1, 1], colour: 1, contrast: 0, vignette: 0, glow: 0, clouds: 0, rays: 0, sun: 0, sunTo: day.sunTo };
   day.moon = dark.moon = n;
+  day.nightfall = dark.nightfall = n;
   return Object.fromEntries((Object.keys(day) as (keyof Look)[]).map((k) => {
     const a = day[k], b = dark[k];
     if (k === "sunTo") return [k, a];

@@ -4,9 +4,10 @@
  * tile. Both from the light masks of the buildings (@iso-engine/asset/lightMask.ts); people, plants and what has no mask
  * are taken by their outline, but the shadows know the true volume of the plants and rocks (@iso-engine/asset/plantVolume.ts).
  */
-import { HEIGHTS, type LightMasks, type Mask, MASK_PX, WAYS } from "@iso-engine/asset/lightMask.ts";
+import { HEIGHTS, type LightMasks, type Mask, MASK_PX, WAYS, WINDOWS } from "@iso-engine/asset/lightMask.ts";
 import type { Volumes } from "@iso-engine/asset/plantVolume.ts";
 import { cellAnchor } from "@iso-engine/iso/cell.ts";
+import { turnRect } from "@iso-engine/iso/turn.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import type { SceneLand } from "../ground/land.ts";
@@ -22,6 +23,16 @@ export type { Tops };
 export const FACE_PX = 2;
 /** Steps of a level in the picture. */
 export const LEVEL_STEPS = 16;
+/** Added to what a px faces: a window, lit. */
+export const LIT_WINDOW = 8;
+
+/** A number of 0..1 for a tile of the land, always the same. */
+export function tileChance(x: number, y: number): number {
+  let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
+  h = Math.imul(h ^ h >>> 15, 0x85ebca6b);
+  h = Math.imul(h ^ h >>> 13, 0xc2b2ae35);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+}
 
 /** A thing with its mask: where its first px is on the screen, the size of a mask px, the level it stands on. */
 export interface Stand {
@@ -32,9 +43,13 @@ export interface Stand {
   z: number;
   /** An outline: where its foot is on the screen, its heights are counted from there. */
   foot: number | null;
+  /** 0..1, of the patch of land it stands on: its windows are lit under `windowShare`. */
+  chance: number;
+  /** It stands on the ground of its tile: what is flat at its foot is a floor, lit as the ground. */
+  floor?: boolean;
 }
 
-/** RGBA: what the px faces (0: the ground), then its level in LEVEL_STEPS (high byte, low byte). */
+/** RGBA: what the px faces (0: the ground; with LIT_WINDOW added, a lit window of that wall), then its level in LEVEL_STEPS (high byte, low byte). */
 export interface Faces {
   /** Px of the scene for one of it. */
   px: number;
@@ -43,12 +58,14 @@ export interface Faces {
   tops: Tops | null;
   w: number;
   h: number;
+  /** A lit window is in it. */
+  windowed?: boolean;
   data: Uint8Array<ArrayBuffer>;
   /** The same, four numbers in one. */
   all: Uint32Array<ArrayBuffer>;
 }
 /** Of `lay`: what is written for each number of a mask. */
-const WORDS = new Uint32Array((HEIGHTS + 1) * 8);
+const WORDS = new Uint32Array(256);
 
 /** Px before the first one of the screen in a picture of `px` for one, whose parts are counted from the land's origin. */
 export const leadOf = (origin: number, px: number): number => ((-Math.round(origin)) % px + px) % px;
@@ -80,13 +97,17 @@ export class LightFaces {
   private map: TopsMap;
   /** No lamp shines: what each px faces is not asked. */
   day = false;
+  /** The windows are written as such: else they are plain wall. */
+  windows = false;
+  /** Part of the tiles whose windows are lit, 0..1. */
+  windowShare = 1;
   /** Of the plants and rocks, once their file is there. */
   volumes: Volumes | null = null;
   /** Of what has no volume, the sun throws the shadow of a crown, the lamps that of a trunk. */
   sun = false;
   private bench = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
 
-  constructor(private masks: LightMasks, land: SceneLand) {
+  constructor(private masks: LightMasks, private land: SceneLand) {
     this.map = new TopsMap(this.picture, land);
   }
 
@@ -113,6 +134,7 @@ export class LightFaces {
   /** A new picture of the scene: all ground. `px`: of the scene for one of it. */
   begin(screen: SceneScreen, px: number): void {
     const p = this.picture, w = Math.ceil((screen.w + px - 1) / px), h = Math.ceil((screen.h + px - 1) / px);
+    p.windowed = false;
     p.px = px, p.lead = [leadOf(screen.ox, px), leadOf(screen.oy, px)];
     this.map.square(screen, this.volumes, this.sun);
     if (p.w !== w || p.h !== h) p.w = w, p.h = h, p.data = new Uint8Array(w * h * 4), p.all = new Uint32Array(p.data.buffer);
@@ -127,8 +149,8 @@ export class LightFaces {
     if (k.none) return null;
     const q = screen.zoom * MASK_PX / 2;
     if (k.at) {
-      this.stood(screen, k.tops!, X, Y, z, thing);
-      return { mask: k.at, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: null };
+      const [u, v] = this.stood(screen, k.tops!, X, Y, z, thing);
+      return { mask: k.at, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: null, chance: this.windows ? this.chanceAt(u, v, w, h) : 0, floor: Math.abs(z - this.land.level(Math.floor(u + .501), Math.floor(v + .501))) < .25 };
     }
     const round = k.round!;
     if (!k.flame) {
@@ -136,7 +158,14 @@ export class LightFaces {
       if (!k.grown || k.grown.of !== this.volumes || k.grown.n !== n || k.grown.side !== side) k.grown = { of: this.volumes, n, side, pillars: this.pillars.ofVolume(cell.name!, this.volumes, n, side) };
       this.stood(screen, k.grown.pillars ?? (this.sun ? round.crown : round.tops), X, Y, z, thing);
     }
-    return { mask: k.mask!, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: y - round.up * screen.zoom };
+    return { mask: k.mask!, x: x + k.left * screen.zoom, y: y + k.top * screen.zoom, px: q, z, foot: y - round.up * screen.zoom, chance: 0 };
+  }
+
+  /** Of the 2 x 2 tiles of the world a footprint seen at (x, y) is on (by tile, a house was cut at random): the same however the view is turned or moved. */
+  private chanceAt(x: number, y: number, w: number, h: number): number {
+    // a little off the half, or the error of the sum would pick one tile or the next as the view moves
+    const at = turnRect(-(this.land["turn"] ?? 0), Math.floor(x + .501), Math.floor(y + .501), w, h);
+    return tileChance(at.x >> 1, at.y >> 1);
   }
 
   private know(cell: Cell, w: number, h: number): Known {
@@ -161,9 +190,11 @@ export class LightFaces {
   }
 
   /** Drawn at (x, y) of the screen, not rounded to a px, or its shadow would tremble with the view: where that is on the land. */
-  private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number, thing: object | null): void {
+  private stood(screen: SceneScreen, tops: Pillars, x: number, y: number, z: number, thing: object | null): [number, number] {
     const across = (x - screen.ox) / (SX * screen.zoom), deep = ((screen.oy - y) / screen.zoom - z * LEVEL_PX) / SY;
-    this.map.put(tops, (deep + across) / 2, (deep - across) / 2, z, thing);
+    const at: [number, number] = [(deep + across) / 2, (deep - across) / 2];
+    this.map.put(tops, at[0], at[1], z, thing);
+    return at;
   }
 
   private outline(cell: Cell): Mask {
@@ -182,7 +213,7 @@ export class LightFaces {
   }
 
   /** Lays what is drawn of a thing in this rectangle of the screen, over what is there. */
-  lay({ mask, x, y, px, z, foot }: Stand, zoom: number, left: number, top: number, w: number, h: number): void {
+  lay({ mask, x, y, px, z, foot, chance, floor }: Stand, zoom: number, left: number, top: number, w: number, h: number): void {
     const p = this.picture, F = p.px, [X, Y] = p.lead;
     x += X, left += X, y += Y, top += Y;
     if (foot !== null) foot += Y;
@@ -190,9 +221,17 @@ export class LightFaces {
     const y0 = Math.max(0, Math.floor(Math.max(top, y) / F)), y1 = Math.min(p.h, Math.ceil(Math.min(top + h, y + mask.h * px) / F));
     if (x1 <= x0 || y1 <= y0) return;
     // one number for the four of a px, and one a height of the mask: this is done for every px of every thing of the night
-    const all = p.all, per = F / px, word = (v: number, up: number) => {
+    const all = p.all, per = F / px, lit = this.windows && chance < this.windowShare ? LIT_WINDOW : 0, word = (v: number, up: number) => {
       const level = Math.max(0, Math.round((z + up) * LEVEL_STEPS));
-      return (v & 7) | (level >> 8 & 255) << 8 | (level & 255) << 16;
+      let way = v & 7;
+      // of a file mask only: in an outline, 6 is round
+      if (foot === null && way >= WINDOWS.left) {
+        way += WAYS.left - WINDOWS.left + lit;
+        if (lit) p.windowed = true;
+      }
+      // paving and floors keep the ground's light: all zero, as the ground
+      if (floor && way === WAYS.up && v >> 3 <= 1) return 0;
+      return way | (level >> 8 & 255) << 8 | (level & 255) << 16;
     };
     if (foot === null) for (let v = 1; v < WORDS.length; v++) WORDS[v] = word(v, (v >> 3) / HEIGHTS * UNIT_LEVELS);
     for (let j = y0; j < y1; j++) {

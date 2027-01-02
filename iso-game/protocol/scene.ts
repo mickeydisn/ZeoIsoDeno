@@ -267,6 +267,8 @@ export interface SceneLight {
   up?: number;
   /** Its level, wherever the ground is (then `up` is not read). */
   z?: number;
+  /** It stands at an open fire or a hearth: this number of it, the same for all its lights. It breathes and throws sparks. */
+  fire?: number;
   /** It shines one way only: a way of length 1, how much wider on each side at each tile. */
   beam?: { dx: number; dy: number; spread: number };
 }

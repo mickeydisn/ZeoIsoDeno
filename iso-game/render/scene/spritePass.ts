@@ -15,6 +15,9 @@ import type { GroundPictures } from "./ground/groundPictures.ts";
 import { footDot } from "./life/footDot.ts";
 import { Growing } from "./life/growing.ts";
 import type { Growths } from "./life/growths.ts";
+import type { Hearth } from "./life/sparks.ts";
+import { landing } from "./light/cover.ts";
+import { smokeLean } from "./life/wind.ts";
 import { HeldLight } from "./light/heldLight.ts";
 import { Hills } from "./light/hills.ts";
 import { Jobs } from "./jobs.ts";
@@ -36,6 +39,8 @@ type Ctx = OffscreenCanvasRenderingContext2D;
 
 /** A sprite that is not on the screen. */
 const NOWHERE: Patch = { l: 0, t: 0, r: 0, b: 0 };
+/** The smoke is cut in so many flat bands, each pushed further by the wind than the one under it. */
+const BANDS = 8;
 /** Px of the line round a sprite at zoom 1, and where its shape is drawn (the corners too, for a wider line). */
 const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const, ROUND = [...SIDES, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
 
@@ -80,6 +85,14 @@ export class SpritePass {
   slip: Slip | null = null;
   /** The fires and chimneys of this picture, four numbers each (effects/pass.ts, `heats`). */
   readonly heats: number[] = [];
+  /** Where flames burn in this picture, and where sparks rise (the flames, the forges, the kitchens). */
+  readonly flames: Hearth[] = [];
+  readonly hearths: Hearth[] = [];
+  /** The roof under each chimney's smoke, a level, as the map of the tops last told it. */
+  private chimneys = new Map<string, number>();
+  /** The wind the smoke leans in, as the trees'; 0: straight up. `stillAir`: it leans without moving. */
+  wind = 0;
+  stillAir = false;
   /** Once the light masks are there: what the lamps light, made with the pictures of the night. */
   faces: LightFaces | null = null;
   /** Px of the scene for one of `faces`. */
@@ -145,12 +158,14 @@ export class SpritePass {
     this.jobs.clear();
     this.moving = false;
     this.wakeAt = Infinity;
-    this.glows.length = this.heats.length = 0;
+    this.glows.length = this.heats.length = this.flames.length = this.hearths.length = 0;
     this.feet = null;
     if (this.slip) this.slip.body = null;
     this.who = player;
     this.roofs = list.roofs;
     this.dark = list.mood.night > 0.01;
+    // before the map of the last picture is laid anew
+    this.underSmoke(list);
     const lit = this.pictures.lit = this.dark || this.sun || this.air ? this.faces : null;
     // by day it is the crown of a tree that hides, not its trunk
     if (lit) lit.sun = this.sun || !this.dark, lit.day = !this.dark;
@@ -225,13 +240,18 @@ export class SpritePass {
       }
     }
     if (s.tint) cell = this.tints.of(cell, s.tint);
-    const z = pictures.level = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
+    // chimney smoke comes out on top of the roof
+    const z = pictures.level = Math.max(this.groundLevel(x, y, s.w, s.h) + liftAt(t, now), this.chimneys.get(s.id) ?? -Infinity);
     pictures.faint = (s.alpha ?? 1) <= 0.5;
     if (this.trail && s.w === 1 && s.h === 1 && !liftAt(t, now)) this.trail.walk(s.id, x + 0.5, y + 0.5, z, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.jobs.count, patch = this.mend.patches.push(NOWHERE) - 1;
     if (s.id === this.who) this.feet = { x: x + 0.5, y: y + 0.5, z };
     if (s.label.startsWith("fx_")) this.hot(s.label, sx, sy - (s.w + s.h) / 2 * SY * screen.zoom, screen.zoom);
     const alpha = s.alpha ?? 1;
+    if (s.label === "fx_fire") {
+      const flame = { x: x + s.w / 2, y: y + s.h / 2, z: z + 0.5 };
+      this.flames.push(flame), this.hearths.push(flame);
+    } else if (s.id.endsWith("-fire") && s.label === "fx_smoke") this.hearths.push({ x: x + s.w / 2, y: y + s.h / 2, z });
     if (!pictures.art && screen.w * screen.h < SMALL && (x % 1 || y % 1)) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
     const mine = s.id === this.who && this.slip;
     if (mine) pictures.snapX = Math.round(sx) - sx, pictures.snapY = Math.round(sy) - sy;
@@ -249,9 +269,17 @@ export class SpritePass {
       if (lit.alpha > 0.01) this.glows.push(lit);
     }
     const shown = pictures.picture(screen, cell, sx, sy, s.w, s.h, s.depth ?? deep + far, alpha, true);
+    if (shown && this.wind && s.label === "fx_smoke") this.lean(screen, x, y, s.depth ?? deep + far, now);
     if (shown) {
-      for (let i = 0; i < s.w; i++) this.hills.queueBefore(this.jobs, Math.round(x) + i, Math.round(y), z, patch);
-      for (let j = 1; j < s.h; j++) this.hills.queueBefore(this.jobs, Math.round(x), Math.round(y) + j, z, patch);
+      // drawn before the whole building (`behind` under 0): only what stands before its front corner comes back over it
+      if (far < 0) {
+        const fx = Math.floor(x + far / 2), fy = Math.floor(y + far / 2);
+        this.hills.queueBefore(this.jobs, fx, fy, z, patch);
+      }
+      else {
+        for (let i = 0; i < s.w; i++) this.hills.queueBefore(this.jobs, Math.round(x) + i, Math.round(y), z, patch);
+        for (let j = 1; j < s.h; j++) this.hills.queueBefore(this.jobs, Math.round(x), Math.round(y) + j, z, patch);
+      }
     }
     for (const part of over ?? []) {
       const seen = part.glow ? alpha * night : alpha;
@@ -268,7 +296,31 @@ export class SpritePass {
     pictures.snapX = pictures.snapY = 0;
     if (shown && this.ground.far) {
       this.mend.patches[patch] = this.jobs.patchSince(first);
-      this.mend.plantsBefore(Math.round(x), Math.round(y), s.w, s.h, patch, this.ground.highest);
+      const front = far < 0 ? far / 2 : 0;
+      this.mend.plantsBefore(Math.round(x + front), Math.round(y + front), s.w, s.h, patch, this.ground.highest);
+    }
+  }
+
+  private underSmoke(list: SceneList): void {
+    for (const { s } of list.sprites.values()) {
+      if (s.label !== "fx_smoke" || (s.behind ?? 0) >= 0) continue;
+      const roof = landing(this.faces?.picture.tops ?? null, s.x + 0.5, s.y + 0.5);
+      if (roof !== null) this.chimneys.set(s.id, roof);
+    }
+  }
+
+  /** The smoke queued last is cut in bands, pushed aside by the gust the higher they are: whole px in a small picture. */
+  private lean(screen: SceneScreen, x: number, y: number, depth: number, now: number): void {
+    const job = this.jobs.last(), { image, sx, sy, sw, sh, dx, dy, dw, dh, alpha } = job, t = now / 1000 % 5000;
+    let from = 0, band = 0;
+    for (let i = 0; i < BANDS; i++) {
+      const to = i === BANDS - 1 ? dh : Math.round(dh * (i + 1) / BANDS);
+      if (to <= from) continue;
+      const j = band++ ? this.jobs.next(depth, 1) : job, push = smokeLean(x, y, 1 - (from + to) / 2 / dh, t, this.wind, this.stillAir) * screen.zoom;
+      j.image = image, j.alpha = alpha, j.stand = null;
+      j.sx = sx, j.sy = sy + sh * from / dh, j.sw = sw, j.sh = sh * (to - from) / dh;
+      j.dx = dx + (this.pictures.whole || this.pictures.art ? Math.round(push) : push), j.dy = dy + from, j.dw = dw, j.dh = to - from;
+      from = to;
     }
   }
 

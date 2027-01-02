@@ -26,6 +26,8 @@ uniform vec4 halfGrid;
 uniform float sun, time, colour, contrast, vignette, relief, water, glow, clouds, rays, pixel;
 /** The wind in the trees; the mist; how wet the ground is, how hard it rains, 1: the pools show what stands. */
 uniform float wind, mist, wetness, rain, mirror, flowers;
+/** How far the night has come, 0..1. */
+uniform float nightfall;
 /** 1: a small picture, enlarged on the page. */
 uniform float coarse;
 /** The fires: x, y, how wide (px of the canvas), how hot; and how many. */

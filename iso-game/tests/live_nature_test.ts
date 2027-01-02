@@ -1,7 +1,10 @@
 /** The fireflies, the mist of the morning and the wet ground: when they come, when they go. */
 import { assert, assertEquals } from "@std/assert";
 import { soaked } from "../render/scene/effects/effects.ts";
-import { lookAt, mistAt } from "../render/scene/effects/look.ts";
+import { lookAt, mistAt, pixelNightLook } from "../render/scene/effects/look.ts";
+import { FLICKER, flickerOf, isFire } from "../render/scene/light/mood.ts";
+import { gustAt, smokeLean } from "../render/scene/life/wind.ts";
+import { hearthsOf, SPARKS, sparksFly, sparksOf } from "../render/scene/life/sparks.ts";
 import { fliesOf, fliesOut, shine } from "../render/scene/life/fireflies.ts";
 import { Flutter, stirred } from "../render/scene/life/flutter.ts";
 import { wingsOf, wingsOut } from "../render/scene/life/butterflies.ts";
@@ -69,4 +72,43 @@ Deno.test("something flies up now and then, only from the lawn, and rests after"
   const once = walk(true, 0.1);
   assert(once > 0 && once < 10, "one handful, then a rest");
   assertEquals([walk(false, 0.1), walk(true, 0.9), walk(true, 0.1, 5)], [0, 0, 0], "a road, no luck, carried");
+});
+
+Deno.test("the meadow flowers go out with the night, not at noon", () => {
+  const at = (night: number) => [lookAt(mood({ night }), "normal").nightfall, pixelNightLook(mood({ night }), "normal").nightfall];
+  assertEquals([at(0), at(0.5), at(1)], [[0, 0], [0.5, 0.5], [1, 1]]);
+});
+
+Deno.test("open fires breathe a little, each at its own pace; other lamps do not", () => {
+  const lamp = (color?: string) => ({ x: 4.5, y: 2.5, r: 3, color });
+  assertEquals([isFire(lamp("#ff8a3c"), []), isFire(lamp("#ffd59a"), []), isFire(lamp(), []), isFire(lamp(), [{ x: 4.5, y: 2.5 }])], [true, false, false, true]);
+  const steps = Array.from({ length: 60 }, (_, k) => flickerOf(4.5, 2.5, k * 1000 / FLICKER.fps + 1));
+  for (const f of steps) assert(Math.abs(f.radius - 1) <= FLICKER.radius && f.light <= 1 && f.light >= 1 - FLICKER.light);
+  assert(new Set(steps.map((f) => f.radius)).size > 40);
+  assert(flickerOf(4.5, 2.5, 1).radius !== flickerOf(9.5, 2.5, 1).radius);
+});
+
+Deno.test("the smoke leans in the gust, more the higher, and straight up without wind", () => {
+  for (let t = 0; t < 20; t++) {
+    const g = gustAt(3, 5, t);
+    assert(g >= 0 && g <= 1);
+    assertEquals(smokeLean(3, 5, 1, t, 0), 0);
+    assert(smokeLean(3, 5, 1, t, 1) > smokeLean(3, 5, 0.3, t, 1) && smokeLean(3, 5, 0, t, 1) === 0);
+  }
+  assertEquals(smokeLean(3, 5, 1, 2, 1, true), smokeLean(3, 5, 1, 9, 1, true), "still air with reduced motion");
+});
+
+Deno.test("sparks: three at most, by fire, dry nights only", () => {
+  for (let t = 0; t < 30; t += 0.4) {
+    const sparks = sparksOf(12.5, 7.5, t);
+    assert(sparks.length <= SPARKS.most && sparks.every((s) => s.age >= 0 && s.age < 1 && Math.abs(s.side) <= 1));
+  }
+  assertEquals([sparksFly(mood({ night: 1 })), sparksFly(mood({ night: 1, rain: 0.5 })), sparksFly(mood())], [true, false, false]);
+});
+
+Deno.test("a hearth in a quarter is known by its lights: one place for its sparks, none twice with flames", () => {
+  const lights = [{ x: 2.5, y: 2.5, r: 3, fire: 7 }, { x: 4.5, y: 2.5, r: 3, fire: 7 }, { x: 9, y: 9, r: 3 }];
+  assertEquals(hearthsOf(lights, [], () => 2), [{ x: 3.5, y: 2.5, z: 2.5 }]);
+  assertEquals(hearthsOf(lights, [{ x: 3.5, y: 2.5, z: 2 }], () => 2), []);
+  assert(isFire(lights[0], []) && !isFire(lights[2], []));
 });
