@@ -118,13 +118,16 @@ export class Drive {
     const { p } = this, short = COST[make] - cash(p);
     if (short > 0) return `Il te manque ${short} pièces d’or`;
     this.leave(), this.note();
+    let no = "";
     for (const t of make === "belt" ? [] : p.tracks) {
       const k = t.path.findIndex((q) => q.cell === cell && q.make === "belt" && q.h === groundOf(p, cell));
-      if (k < 1 || canMake(p, t, k, make)) continue;
+      if (k < 0) continue;
+      no = canMake(p, t, k, make);
+      if (no) break;
       return swap(p, t, k, make), this.enter(t, k), "";
     }
     const [d] = waysAt(p, cell), got = cell < 0 ? "C’est le vide" : beginAt(p, cell, d, make);
-    if (typeof got === "string") return this.history.pop(), got;
+    if (typeof got === "string") return this.history.pop(), no || got;
     // (what looks right at it, and what it looks at: they are one)
     uniteAll(p);
     const on = lineAt(p, { cell, h: groundOf(p, cell) })!;

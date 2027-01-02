@@ -276,7 +276,7 @@ export const mountFoyers: Mount = (host) => {
       fold();
     }
     const cell = view.pick(x, y);
-    if (hand.placing) return hand.set(cell);
+    if (hand.placing) return looked = undefined, hand.set(cell);
     if (place) return look(place);
     looked = undefined;
     if (hit) return hand.take(hit.track, hit.piece);

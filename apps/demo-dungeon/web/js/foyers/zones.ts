@@ -10,7 +10,7 @@ import { near, type Town } from "./town.ts";
 export interface Place { stop?: number; roof?: number }
 /** stop, roof: where a plain track serves it; quay, quayRoof: the same from a platform; lit: a building the platform gets to. */
 export type ZoneKind = "stop" | "roof" | "quay" | "quayRoof" | "lit";
-export interface Zone { kind: ZoneKind; cells: number[]; /** lit: how high its roof is. */ top?: number }
+export interface Zone { kind: ZoneKind; cells: number[] }
 
 export function placeAt(t: Town, cell: number): Place | undefined {
   const at = (list: readonly { cells: readonly number[] }[]) => { const i = list.findIndex((o) => o.cells.includes(cell)); return i < 0 ? undefined : i; };
@@ -37,7 +37,7 @@ export function zonesOf(t: Town, at: Place | undefined, quays: readonly number[]
     t.stops.forEach((s, i) => { if (open(i) && reached(s.cells, REACHES.quayStop)) stops.add(i); });
     for (const r of t.roofs) {
       const stop = placeAt(t, r.cells[0])?.stop;
-      if ((stop === undefined || open(stop)) && reached(r.cells, REACHES.quayRoof)) list.push({ kind: "lit", cells: r.cells, top: r.top });
+      if ((stop === undefined || open(stop)) && reached(r.cells, REACHES.quayRoof)) list.push({ kind: "lit", cells: r.cells });
     }
   }
   for (const i of stops) list.push({ kind: "stop", cells: around(t, t.stops[i].cells, REACHES.stop) });

@@ -207,11 +207,11 @@ export class View {
     this.areas.clear();
     const p = this.town?.plant;
     if (!p) return;
-    for (const { kind, cells, top } of list) {
+    for (const { kind, cells } of list) {
       const { hex, order } = ZONES[kind], all = new Set(cells), fill = new Solid(), edge = new Solid(), e = 0.045;
       for (const c of cells) {
-        const [x, y] = centre(p, c, 0), z = top === undefined ? p.grid.level[c] * LEVEL_Z + 0.03 + order * 0.012 : top + 0.06;
-        if (top !== undefined || !p.house.has(c)) fill.quad(hex, [x - 0.5, y - 0.5, z], [x + 0.5, y - 0.5, z], [x + 0.5, y + 0.5, z], [x - 0.5, y + 0.5, z]);
+        const [x, y] = centre(p, c, 0), z = p.grid.level[c] * LEVEL_Z + 0.03 + order * 0.012;
+        if (!p.house.has(c)) fill.quad(hex, [x - 0.5, y - 0.5, z], [x + 0.5, y - 0.5, z], [x + 0.5, y + 0.5, z], [x - 0.5, y + 0.5, z]);
         for (const [dx, dy, d] of [[1, 0, 0], [0, 1, 1], [-1, 0, 2], [0, -1, 3]] as const) {
           if (all.has(stepOf(p.grid, c, d))) continue;
           const u = x + dx * 0.5, v = y + dy * 0.5, a = dx ? e : 0.5, b = dy ? e : 0.5;

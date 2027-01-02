@@ -156,6 +156,8 @@ export function afterEnd(p: Plant, t: Track, d: Dir): number {
   for (let n = 1; n < spanOf(end.make) && cell >= 0; n++) cell = stepOf(p.grid, cell, d);
   return cell;
 }
+/** A platform alone on the map, as a thing one brings a line to: from any side, it turns to it. */
+export const isQuay = (t: Track): boolean => isBit(t) && t.path[0].make === "brake";
 /** Whether the line `o`, that comes from nowhere, could go on from the end of `t`, led on the way `d`. */
 export function follows(p: Plant, t: Track, o: Track, d: Dir): boolean {
   const end = t.path.at(-1)!, straight = end.make !== "belt" && (t.path.length > 1 || isLoose(t)), [q, next] = o.path;
@@ -163,14 +165,16 @@ export function follows(p: Plant, t: Track, o: Track, d: Dir): boolean {
   if (itemOf(p, t).startsWith("@") && o.path.some((x) => isStation(x.make))) return false;
   const plain = q.make === "belt" && q.fixed === undefined, off = Math.abs(q.h - (end.h - fallFor(end)));
   if (end.make === "jump" && !(plain && off <= JUMP)) return false;
-  if (off > (end.make === "jump" ? JUMP : plain || q.fixed !== undefined || q.make in FALL ? 1 : 0)) return false;
-  return plain ? !next || dirOf(p.grid, q.cell, next.cell) !== back(d) : o.first === d;
+  if (off > (end.make === "jump" ? JUMP : plain || q.fixed !== undefined || q.make in FALL || q.make === "brake" ? 1 : 0)) return false;
+  return plain ? !next || dirOf(p.grid, q.cell, next.cell) !== back(d) : o.first === d || isQuay(o);
 }
 /** The loose line whose first piece lies right in front of the end of `t`, going the way `d`, if the two can be one. */
 export const aheadOf = (p: Plant, t: Track, d = heading(p, t)): Track | undefined => p.tracks.find((o) => o !== t && isLoose(o) && follows(p, t, o, d));
 /** The end of `t` goes on with that loose line: the two are one. */
 export function link(p: Plant, t: Track, o: Track, d = heading(p, t)): void {
-  const n = t.path.length, end = t.path[n - 1];
+  const n = t.path.length, end = t.path[n - 1], [q, next] = o.path, h = end.h - fallFor(end);
+  // (a platform a level lower stands on legs, level with what comes to it)
+  if (q.make === "brake" && q.h === h - 1 && (!next || (next.make === "belt" && next.fixed === undefined && Math.abs(next.h - h) <= 1)) && !why({ ...p, tracks: p.tracks.filter((x) => x !== o) }, ANY, q.cell, h)) q.h = h;
   if (d === dirAt(p, t, n - 1)) delete end.face;
   else end.face = d;
   moved(p, o.id, t.id, n);

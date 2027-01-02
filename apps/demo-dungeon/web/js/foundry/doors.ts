@@ -4,14 +4,14 @@
  * out, and in it the picture of what passes. Only of what is chosen; all of them while one builds a track.
  */
 import { h } from "../../../../../libs/web/dom.ts";
-import { freeSections } from "./ground.ts";
+import { freeSections, openCell } from "./ground.ts";
 import type { Aim } from "./ghosts.ts";
 import { makeGlyph, parcelGlyph, wantBadges } from "./glyphs.ts";
 import type { Project } from "./marks.ts";
 import type { Items } from "./parcels.ts";
 import { centre, UP } from "./shape.ts";
 import type { P3, Solid } from "./solid.ts";
-import { groundOf, joinsOf, shown } from "./track.ts";
+import { back, dirAt, groundOf, isQuay, joinsOf, shown, stepOf } from "./track.ts";
 import { isLoose, type Make, type Parcel, type Plant, type Track } from "./types.ts";
 
 export interface Door {
@@ -48,6 +48,15 @@ export function doorsOf(p: Plant, { drive, machine, links = [], focus, ports, go
   // (an open end: where a line begins with nothing before it, and where it stops)
   const open = (t: Track) => {
     const a = t.path[0], b = t.path.at(-1)!;
+    // (a platform alone: in on one side, out on the other, as a machine)
+    if (isQuay(t)) {
+      const d = dirAt(p, t, 0);
+      for (const out of [false, true]) {
+        const cell = stepOf(p.grid, a.cell, out ? d : back(d));
+        if (openCell(p, cell)) add({ cell, h: groundOf(p, cell), out, goal: !out && !!track && track !== t && !track.to, make: "brake", goods: [] });
+      }
+      return;
+    }
     if (!t.to && t.path.length > 1) add({ cell: b.cell, h: b.h, out: true, goal: false, goods: "port" in t.from && t.from.port >= 0 ? goods?.(t.from.port) ?? [] : [] });
     if (isLoose(t)) add({ cell: a.cell, h: a.h, out: false, goal: false, goods: [] });
   };

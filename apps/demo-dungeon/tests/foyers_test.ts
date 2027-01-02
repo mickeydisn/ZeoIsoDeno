@@ -177,11 +177,10 @@ Deno.test("a delivery chosen leads to what it takes, then to where it goes", () 
 Deno.test("a platform set on the map: a line comes into it from any side, a level up or down, and goes on", () => {
   for (const d of [0, 1, 2, 3] as Dir[]) for (const off of [-1, 0, 1]) for (const turn of [0, 1, 2, 3] as Dir[]) {
     const t = village(), p = t.plant, drive = new Drive(p, 0), q = at(11, 11), from = stepOf(p.grid, stepOf(p.grid, stepOf(p.grid, q, (d + 2) % 4 as Dir), (d + 2) % 4 as Dir), (d + 2) % 4 as Dir), name = `way ${d}, off ${off}, turned ${turn}`;
-    p.sections = [], p.grid.level.fill(2), p.grid.level[q] = 2 + off;
-    if ([q, from].some((c) => p.house.has(c) || p.portAt.has(c))) throw new Error("the ground of the test");
+    p.sections = [], p.grid.level.fill(2), p.grid.level[q] = 2 + off, p.house.clear(), p.portAt.clear(), p.ports = [];
     assertEquals(drive.set(q, "brake"), ""), drive.go(turn), drive.leave();
     assertEquals(drive.set(from, "belt"), ""), drive.go(d);
-    for (let n = 0; n < 3; n++) assertEquals(drive.build().why, "", name);
+    for (let n = 0; n < 2; n++) assertEquals(drive.build().why, "", name);
     assertEquals([p.tracks.length, p.tracks[0].path.length, p.tracks[0].path.at(-1)!.make], [1, 4, "brake"], name);
     assertEquals(drive.build().why, "", name);
     assertEquals([p.tracks.length, p.tracks[0].path.length], [1, 5], name);
