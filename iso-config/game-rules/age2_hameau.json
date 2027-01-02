@@ -1349,7 +1349,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_froide_bois" } }
+            "gives": { "work": { "build": "deco_lampe_bleue_bois" } }
           }
         ],
         "family": "craft",
@@ -1897,7 +1897,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_neutre_bois" } }
+            "gives": { "work": { "build": "deco_lampe_froide_bois" } }
           }
         ],
         "family": "store",
@@ -2283,7 +2283,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_bleue_bois" } }
+            "gives": { "work": { "build": "deco_lampe_verte_bois" } }
           }
         ],
         "family": "mine",

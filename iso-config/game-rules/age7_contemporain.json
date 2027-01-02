@@ -844,7 +844,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_froide_blanche" } }
+            "gives": { "work": { "build": "deco_lampe_bleue_blanche" } }
           }
         ],
         "family": "craft",
@@ -951,7 +951,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_neutre_blanche" } }
+            "gives": { "work": { "build": "deco_lampe_froide_blanche" } }
           }
         ],
         "family": "store",
@@ -1338,7 +1338,7 @@
       "seconds": 3,
       "cost": [{ "id": "steel", "n": 1 }],
       "appeal": 2,
-      "light": { "radius": 8, "color": "#d6e6b0" },
+      "light": { "radius": 8, "color": "#c0f3c6" },
       "deco": "light"
     },
     {
@@ -1351,7 +1351,7 @@
       "seconds": 3,
       "cost": [{ "id": "steel", "n": 1 }],
       "appeal": 2,
-      "light": { "radius": 8, "color": "#bcc7f2" },
+      "light": { "radius": 8, "color": "#c0d8f3" },
       "deco": "light"
     },
     {

@@ -1354,7 +1354,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_froide_bois" } }
+            "gives": { "work": { "build": "deco_lampe_bleue_bois" } }
           }
         ],
         "family": "craft",
@@ -1454,7 +1454,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_neutre_bois" } }
+            "gives": { "work": { "build": "deco_lampe_froide_bois" } }
           }
         ],
         "family": "store",
@@ -1645,7 +1645,7 @@
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
       "appeal": 2,
-      "light": { "radius": 8, "color": "#d6e6b0" },
+      "light": { "radius": 8, "color": "#c0f3c6" },
       "deco": "light"
     },
     {
@@ -1658,7 +1658,7 @@
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
       "appeal": 2,
-      "light": { "radius": 8, "color": "#bcc7f2" },
+      "light": { "radius": 8, "color": "#c0d8f3" },
       "deco": "light"
     },
     {

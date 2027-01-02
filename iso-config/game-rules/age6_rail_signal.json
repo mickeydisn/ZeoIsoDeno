@@ -1320,7 +1320,7 @@
             "free": true,
             "most": 4,
             "role": "decor",
-            "gives": { "work": { "build": "deco_lampe_froide_fer" } }
+            "gives": { "work": { "build": "deco_lampe_bleue_fer" } }
           }
         ],
         "family": "craft",

@@ -765,16 +765,16 @@
     "Patio2Lone7": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store2_yard_inside_2_0", "keyR": 0, "h": 0 }] }] } },
     "Patio2Lone8": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store2_yard_inside_0_0", "keyR": 0, "h": 0 }] }] } },
     "CrystalA": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 5 } }
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
     },
     "CrystalB": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 5 } }
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
     },
     "CrystalC": {
-      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_door_2_0", "keyR": 0, "h": 0 }] }] },
-      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 5 } }
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-lamp2_crystal_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "lamp2_crystal", "overrides": { "cell": 0 } }
     },
     "Plants1A": {
       "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home2_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
