@@ -7,22 +7,25 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/living/animals.ts";
 import { GROUND_CELL, GROUND_GROUP, groundImages } from "@iso-engine/asset/isoLife/land/ground.ts";
-import { NATURE, NATURE_GROUP } from "@iso-engine/asset/isoLife/land/nature.ts";
+import { type Piece, renderPiece, solidsOf } from "@iso-engine/asset/isoLife/land/foliage.ts";
+import { NATURE_GROUP, NATURE_PIECES } from "@iso-engine/asset/isoLife/land/nature.ts";
+import { PLANT_GROUP, PLANTS } from "@iso-engine/asset/isoLife/land/plants.ts";
 import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { pathEndImages } from "@iso-engine/asset/isoLife/ways/pathEnds.ts";
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/ways/track.ts";
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/ways/relief.ts";
 import { borderImages } from "@iso-engine/asset/isoLife/ways/pathBorders.ts";
 import { climbImages, climbRimImages } from "@iso-engine/asset/isoLife/ways/climbs.ts";
-import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/land/rocks.ts";
+import { ROCK_CELL, ROCK_GROUP, ROCK_PIECES } from "@iso-engine/asset/isoLife/land/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/ways/works.ts";
 import { FAR_HEADS, overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/ways/waysUp.ts";
 import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/ways/bridges.ts";
 import { shade, WATERSIDE, waterAnims } from "@iso-engine/asset/isoLife/ways/waterside.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/ways/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
-import { SEASONS_OF, SHAPES_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/land/trees.ts";
+import { SPECIES, TREES } from "@iso-engine/asset/isoLife/land/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons/icons.ts";
+import type { Poly } from "@iso-engine/asset/isoLife/solid.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
@@ -52,7 +55,7 @@ const rows = (group: string, size: Cell, list: () => Row[], anchor?: [number, nu
 const STILL: Cell = { w: 192, h: 224 };
 /** Taller: the roofs and poles beside the trains. */
 const WORK_CELL: Cell = { w: 192, h: 320 };
-const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, cell)) }));
+const stills = (all: Record<string, () => Poly[]>, cell = STILL): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, cell)) }));
 
 const WAY_CELL: Cell = { w: 192, h: 256, cy: 80 };
 /** NE and NW are the far sides of a tile. */
@@ -81,14 +84,16 @@ const bridgeRows = (look: BridgeLook): Row[] => {
   ];
 };
 
-/** One group a species, its cell fitted to the biggest of its trees. */
+/** The natural scenery, painted (foliage.ts), seen from the four sides. */
+const painted = (all: Record<string, () => Piece>, cell: Cell): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderPiece(draw(), h, cell)) }));
+
+/** One group a species, its cell fitted to the biggest of its trees and to the tufts that stand out of it. */
 async function trees(): Promise<number> {
   let bytes = 0;
   for (const species of SPECIES) {
-    const all = SEASONS_OF[species as Species].flatMap((season) => Array.from({ length: SHAPES_OF[species] }, (_, shape) => ({ label: treeLabel(species, shape, season), faces: tree(species, shape, season) })));
-    const size = fitCell(all.flatMap((t) => t.faces), [0, 90, 180, 270]);
-    const list = all.map(({ label, faces }) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(faces, h, size)) }));
-    bytes += await writeRows(`life_tree_${species}`, list, size, PNG_DIR, CONF_DIR, [size.w / 2, size.cy! + 32]);
+    const own = Object.fromEntries(Object.entries(TREES).filter(([label]) => label.startsWith(`tree_${species}_`)));
+    const fit = fitCell(Object.values(own).flatMap((draw) => solidsOf(draw())), [0, 90, 180, 270]), size = { w: fit.w + 32, h: fit.h + 24, cy: fit.cy! + 16 };
+    bytes += await writeRows(`life_tree_${species}`, painted(own, size), size, PNG_DIR, CONF_DIR, [size.w / 2, size.cy + 32]);
   }
   return bytes;
 }
@@ -98,8 +103,9 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   animals: jobs(() => BEASTS.map((b) => ({ group: `life_beast_${b}`, cell: BEAST_CELL, anims: () => beastAnims(b) }))),
   vehicles: jobs(vehicleJobs),
   loads: jobs(loadJobs),
-  nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
-  rocks: rows(ROCK_GROUP, ROCK_CELL, () => Object.entries(ROCKS).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, ROCK_CELL)) }))),
+  nature: rows(NATURE_GROUP, STILL, () => painted(NATURE_PIECES, STILL)),
+  plants: rows(PLANT_GROUP, STILL, () => painted(PLANTS, STILL)),
+  rocks: rows(ROCK_GROUP, ROCK_CELL, () => painted(ROCK_PIECES, ROCK_CELL)),
   trees,
   effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
   icons: async () => {

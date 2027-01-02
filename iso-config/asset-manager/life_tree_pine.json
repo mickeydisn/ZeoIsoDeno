@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_pine.png",
   "imgType": "default",
-  "imgWidth": 160,
-  "imgHeight": 304,
+  "imgWidth": 216,
+  "imgHeight": 344,
   "anchor": [
-    80,
-    322
+    108,
+    339
   ],
   "footprint": [
     1,

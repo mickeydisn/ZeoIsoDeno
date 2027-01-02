@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_birch.png",
   "imgType": "default",
-  "imgWidth": 152,
-  "imgHeight": 288,
+  "imgWidth": 208,
+  "imgHeight": 328,
   "anchor": [
-    76,
-    304
+    104,
+    334
   ],
   "footprint": [
     1,

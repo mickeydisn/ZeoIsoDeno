@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_palm.png",
   "imgType": "default",
-  "imgWidth": 288,
-  "imgHeight": 328,
+  "imgWidth": 336,
+  "imgHeight": 368,
   "anchor": [
-    144,
-    349
+    168,
+    369
   ],
   "footprint": [
     1,

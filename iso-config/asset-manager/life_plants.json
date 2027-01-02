@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "group": "life_plants",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_plants.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "plant_crops_bambooStageA"
+    },
+    {
+      "row": 1,
+      "label": "plant_crops_bambooStageB"
+    },
+    {
+      "row": 2,
+      "label": "plant_crops_wheatStageA"
+    },
+    {
+      "row": 3,
+      "label": "plant_crops_wheatStageB"
+    },
+    {
+      "row": 4,
+      "label": "plant_flower_purpleA"
+    },
+    {
+      "row": 5,
+      "label": "plant_flower_purpleB"
+    },
+    {
+      "row": 6,
+      "label": "plant_flower_purpleC"
+    },
+    {
+      "row": 7,
+      "label": "plant_flower_redA"
+    },
+    {
+      "row": 8,
+      "label": "plant_flower_redB"
+    },
+    {
+      "row": 9,
+      "label": "plant_flower_redC"
+    },
+    {
+      "row": 10,
+      "label": "plant_flower_yellowA"
+    },
+    {
+      "row": 11,
+      "label": "plant_grass"
+    },
+    {
+      "row": 12,
+      "label": "plant_grass_large"
+    },
+    {
+      "row": 13,
+      "label": "plant_grass_leafs"
+    },
+    {
+      "row": 14,
+      "label": "plant_grass_leafsLarge"
+    },
+    {
+      "row": 15,
+      "label": "plant_mushroom_red"
+    },
+    {
+      "row": 16,
+      "label": "plant_mushroom_redGroup"
+    },
+    {
+      "row": 17,
+      "label": "plant_mushroom_redTall"
+    },
+    {
+      "row": 18,
+      "label": "plant_plant_bush"
+    },
+    {
+      "row": 19,
+      "label": "plant_plant_bushDetailed"
+    },
+    {
+      "row": 20,
+      "label": "plant_plant_bushLarge"
+    },
+    {
+      "row": 21,
+      "label": "plant_plant_bushLargeTriangle"
+    },
+    {
+      "row": 22,
+      "label": "plant_plant_bushSmall"
+    },
+    {
+      "row": 23,
+      "label": "plant_plant_bushTriangle"
+    },
+    {
+      "row": 24,
+      "label": "plant_plant_flatShort"
+    },
+    {
+      "row": 25,
+      "label": "plant_plant_flatTall"
+    },
+    {
+      "row": 26,
+      "label": "plant_cactus_short"
+    },
+    {
+      "row": 27,
+      "label": "plant_cactus_tall"
+    },
+    {
+      "row": 28,
+      "label": "plant_tree_bushRound"
+    },
+    {
+      "row": 29,
+      "label": "plant_tree_bushRoundB"
+    },
+    {
+      "row": 30,
+      "label": "plant_tree_fern"
+    },
+    {
+      "row": 31,
+      "label": "plant_tree_reed"
+    }
+  ]
+}

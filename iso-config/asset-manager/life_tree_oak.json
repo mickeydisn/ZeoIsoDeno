@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_oak.png",
   "imgType": "default",
-  "imgWidth": 216,
-  "imgHeight": 280,
+  "imgWidth": 272,
+  "imgHeight": 336,
   "anchor": [
-    108,
-    279
+    136,
+    323
   ],
   "footprint": [
     1,

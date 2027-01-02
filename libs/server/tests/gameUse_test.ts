@@ -53,10 +53,11 @@ Deno.test("the first map is the one the page opens", async () => {
   assert(reads.maps[START_MAP]);
 });
 
-Deno.test("plants: every one Iso game 2 shows has a row", () => {
+Deno.test("plants: every voxel one Iso game 2 shows has a row; today it draws them all by code", () => {
   const rows = Object.values(reads.plants.sheets).flatMap((t) => (JSON.parse(t).rows as { label: string }[]).map((r) => r.label));
   for (const label of Object.keys(use.plants)) assert(rows.includes(label), label);
-  assert(of(use.plants, "game-iso2").length > 0);
+  assertEquals(of(use.plants, "game-iso2"), []);
+  assert(use.sheets.life_plants?.includes("game-iso2"));
 });
 
 Deno.test("each drawn sheet of Iso game 2 says what it is and names a file that exists", async () => {

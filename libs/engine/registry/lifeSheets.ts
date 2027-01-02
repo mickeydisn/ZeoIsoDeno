@@ -25,6 +25,7 @@ const KINDS: [RegExp, LifeKind, string][] = [
   [/^(works|arm)/, "Works", `${ISO_LIFE}/ways/works.ts`],
   [/^tree_/, "Trees", `${ISO_LIFE}/land/trees.ts`],
   [/^rocks/, "Rocks", `${ISO_LIFE}/land/rocks.ts`],
+  [/^plants/, "Nature", `${ISO_LIFE}/land/plants.ts`],
   [/^nature/, "Nature", `${ISO_LIFE}/land/nature.ts`],
   [/^water/, "Ground and water", `${ISO_LIFE}/ways/waterside.ts`],
   [/^sides/, "Ground and water", `${ISO_LIFE}/ways/relief.ts`],

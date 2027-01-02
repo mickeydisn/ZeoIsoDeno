@@ -9,10 +9,12 @@ import type { SheetRow } from "../web/types.ts";
 const use = await readGameUse(), files = (await readGameReads()).plants.sheets;
 const rows = Object.values(files).flatMap((text) => JSON.parse(text).rows as SheetRow[]);
 
-Deno.test("the game has rows of the app; a row switched off is in none", () => {
-  assert(rows.some((r) => gamesOf(use, r).includes("game-iso2")));
-  const used = rows.find((r) => gamesOf(use, r).length)!;
-  assertEquals(gamesOf(use, { ...used, off: true }), []);
+Deno.test("the game draws all its plants by code: no row of the app is its own; a row switched off is in none", () => {
+  assert(rows.length > 0);
+  assertEquals(rows.filter((r) => gamesOf(use, r).includes("game-iso2")), []);
+  const own = { ...use, plants: { vox_grass: ["game-iso2" as const] } };
+  assertEquals(gamesOf(own, { label: "vox_grass" }), ["game-iso2"]);
+  assertEquals(gamesOf(own, { label: "vox_grass", off: true }), []);
   assertEquals(gamesOf(use, { label: "vox_nobody" }), []);
 });
 

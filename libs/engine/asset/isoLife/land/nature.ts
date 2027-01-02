@@ -2,11 +2,11 @@
  * What the land of the game shows in iso: most resources are labels of the
  * sheets VoxTree, VoxRock and VoxFlower already (the harvest rules name them,
  * the three levels of an ore too). This adds the table of the rest and draws
- * it: stumps, young plants, the stages of a field. Pure.
+ * it with foliage.ts: stumps, young plants, the stages of a field. Pure.
  */
 import type { Vec3 } from "../../voxelEnv/types.ts";
-import { add, ball, bar, box, type Poly, scale } from "../solid.ts";
-import { tree } from "./trees.ts";
+import { add, ball, bar, box, type Poly } from "../solid.ts";
+import { type Blade, LAND_RAMPS, type Mass, type Piece, type Ramp, type Solid, solidsOf, stone } from "./foliage.ts";
 
 export const NATURE_GROUP = "life_nature";
 
@@ -20,7 +20,6 @@ export const FAUNA: Record<string, string> = { faune_gibier: "beast_deer", faune
 /** The animal drawn for a kind of wild herd (nourriture.ts). */
 export const herdPicture = (kind: string): string => `beast_${kind === "goat" ? "sheep" : kind}`;
 
-const grown = (faces: Poly[], k: number): Poly[] => faces.map((f) => ({ ...f, pts: f.pts.map((p) => scale(p, k)) }));
 const startsWith = (label: string, ...heads: string[]) => heads.some((h) => label.startsWith(h));
 
 /** What is left where a plant was cut: `share` of its regrowth done (0 just cut, 1 grown: the plant itself). */
@@ -41,42 +40,118 @@ export const fieldPicture = (stage: FieldStage): string => `vox_field_${stage}`;
 
 // ---------- the drawings ----------
 
-const WOOD = 0x9a5a36, CUT = 0xf0c98a, LEAF = 0x62ad3f, DARK_LEAF = 0x458a33, GREEN = 0x5fbf3c, SOIL = 0x9a6236, STRAW = 0xf2c544;
+const { oak, pine, bark, moss, stone: STONE } = LAND_RAMPS;
+const YOUNG_LEAF = [0x41683d, 0x73a045, 0x92c257, 0x99c75b], STEM = [0x35592f, 0x51813a];
 
-function stump(bark: number): Poly[] {
-  const roots = [0, 1, 2, 3].flatMap((i) => {
-    const a = i * 1.7 + 0.4;
-    return bar([0, 0, 6], [Math.cos(a) * 17, Math.sin(a) * 17, 0], 5, 2, bark);
-  });
-  return [...bar([0, 0, 0], [0, 0, 14], 11, 9, bark, 8), ...bar([0, 0, 14], [0, 0, 15.5], 8, 8, CUT, 8), ...bar([0, 0, 15.5], [0, 0, 16], 3.5, 3.5, 0xc98e55, 8), ...roots];
+const ring = (a: number, r: number, z = 0): Vec3 => [Math.cos(a) * r, Math.sin(a) * r, z];
+const plain = (faces: Poly[], ramp: Ramp): Solid => ({ faces, ramp, look: "plain" });
+const wood = (faces: Poly[], ramp: Ramp = bark): Solid => ({ faces, ramp, look: "bark" });
+/** A blade from `at` towards the angle `a`: out by `out`, up to `h`, bent at its top. */
+const arch = (at: Vec3, a: number, out: number, h: number, ramp: Ramp, wide = 10): Blade => ({
+  pts: [at, add(at, ring(a, out * 0.3, h * 0.65)), add(at, ring(a, out * 0.65, h)), add(at, ring(a, out, h * 0.85))],
+  wide,
+  tip: 5,
+  ramp,
+});
+
+/** A stump: its roots, its bark, and the pale cut with its rings. */
+function stump(ramp: Ramp, r: number, h: number): Piece {
+  const disc = (k: number, z: number, color: number): Solid => plain(bar([0, 0, h], [0, 0, h + z], r * k, r * k, 0, 10), [color, color, color]);
+  return {
+    solids: [
+      wood([
+        ...bar([0, 0, 0], [0, 0, h], r * 1.12, r, 0, 10),
+        ...[0, 1, 2, 3, 4].flatMap((i) => bar([0, 0, h * 0.5], ring(i * 1.257 + 0.4, r * 2.1), r * 0.5, 2, 0, 6)),
+      ], ramp),
+      disc(0.86, 0.6, 0xcaa275),
+      disc(0.6, 1.2, 0xe8cd8a),
+      disc(0.38, 1.8, 0xb1855a),
+      disc(0.17, 2.4, 0xddbe7f),
+    ],
+  };
 }
 
-const tuft = (at: Vec3, h: number, color: number, r = 2.6): Poly[] =>
-  [-1, 0, 1].flatMap((i) => bar(at, add(at, [i * h * 0.22, -i * h * 0.16, h * (i ? 0.8 : 1)]), r, 0.4, color, 4));
+const leafy = (at: Vec3, r: number, up: number, ramp: Ramp, leaf = 11, lift = 0): Mass => ({ at, r: [r, r, up], ramp, leaf, lift });
 
-/** A field on its tile (90.5 px of side): furrows, then what grows in them. */
-function field(stage: FieldStage): Poly[] {
-  const out: Poly[] = [...box([0, 0, 1], [90, 90, 2], SOIL)];
-  for (let j = -2; j <= 2; j++) out.push(...box([0, j * 17, 3], [86, 7, 2.6], 0xb87a44));
+function youngTree(): Piece {
+  return {
+    solids: [wood([...bar([0, 0, 0], [0, 0, 40], 6, 4, 0, 8), ...[0, 1, 2, 3].flatMap((i) => bar([0, 0, 8], ring(i * 1.57 + 0.4, 12), 3, 1, 0, 5))])],
+    masses: [leafy([0, 0, 52], 22, 20, oak), leafy([13, -5, 42], 14, 12, oak), leafy([-12, 8, 45], 13, 12, oak), leafy([0, 0, 68], 12, 11, oak)],
+    centre: [0, 0, 52],
+    radius: 30,
+  };
+}
+
+function youngPine(): Piece {
+  return {
+    solids: [wood(bar([0, 0, 0], [0, 0, 30], 5.5, 4, 0, 8))],
+    masses: [[27, 16, 38], [22, 37, 36], [17, 58, 32], [12, 76, 31]].map(([r, z, h]): Mass => ({ at: [0, 0, z], r: [r, r, h], cone: true, ramp: pine, leaf: 10, long: 1.8 })),
+    centre: [0, 0, 60],
+    radius: 55,
+  };
+}
+
+/** A few leaves on short stems round their places. */
+const sprigs = (spots: [number, number, number][]): Blade[] =>
+  spots.flatMap(([x, y, h], i) => [0, 1, 2].map((k) => arch([x, y, 0], i * 1.9 + k * 2.1, h * 0.7, h * (k ? 0.75 : 1), YOUNG_LEAF)));
+
+const youngBush = (): Piece => ({
+  masses: [leafy([-4, 2, 11], 13, 12, oak, 9, 0.06), leafy([10, -7, 8], 9, 9, oak, 9, 0.06)],
+  blades: sprigs([[-15, 12, 17], [14, 9, 15], [1, -16, 16]]),
+  centre: [0, 0, 10],
+  radius: 20,
+});
+
+/** What was cut: short dry and green stalks with their pale ends. */
+function cut(): Piece {
+  const spots: [number, number][] = [[0, 0], [21, 6], [-19, 13], [5, -21], [-16, -15], [11, 21]];
+  return {
+    blades: spots.flatMap(([x, y], i) =>
+      [-1, 0, 1].map((k): Blade => ({ pts: [[x, y, 0], [x + k * 7, y - k * 6, k ? 9 : 14]], wide: k ? 4 : 8, tip: 4, ramp: i % 2 ? [0x806429, 0xd2b16c] : [0x35592f, 0x99c75b] }))
+    ),
+  };
+}
+
+const youngRock = (): Piece => ({
+  solids: [
+    { faces: stone([-2, 3, 0], [18, 16, 12], 11, 7), ramp: STONE, look: "stone", moss, share: 0.5 },
+    { faces: stone([17, -13, 0], [9, 8, 6], 4), ramp: STONE, look: "stone" },
+    { faces: stone([-16, -13, 0], [6, 6, 4], 7), ramp: STONE, look: "stone" },
+  ],
+});
+
+/** A field on its tile (90.5 px of side): 5 furrows that go on from a tile to the next, then what grows on them. */
+function field(stage: FieldStage): Piece {
+  const SOIL = [0x433b31, 0x513c31, 0x6b4c30], RIDGE = [0x5b3f29, 0x71563a, 0x936a44];
+  const solids: Solid[] = [plain(box([0, 0, 1], [90.5, 90.5, 2], 0), SOIL)], blades: Blade[] = [];
   for (let j = -2; j <= 2; j++) {
-    for (let i = -3; i <= 3; i++) {
-      const at: Vec3 = [i * 12, j * 17 + ((i + j) & 1), 3.5];
-      if (stage === "sprout" && i & 1) out.push(...tuft(at, 6, GREEN, 1.8));
-      if (stage === "green") out.push(...tuft(at, 13, GREEN));
-      if (stage === "ripe") out.push(...tuft(at, 18, 0xd9a82e), ...ball(add(at, [0, 0, 18]), [3.4, 3.4, 5], STRAW, 0));
-      if (stage === "stubble") out.push(...tuft(at, 5, STRAW, 1.6));
+    const y = j * 18.1;
+    solids.push(plain(box([0, y, 3], [90.5, 8, 2.6], 0), RIDGE));
+    for (let i = 0; i < 7; i++) {
+      const odd = (i + j) & 1, at: Vec3 = [(i - 3) * 12.93, y + odd * 1.5, 4];
+      const up = (h: number, dx: number, ramp: Ramp, wide = 4): Blade => ({ pts: [at, add(at, [dx, -dx, h])], wide, ramp });
+      if (stage === "sprout" && i & 1) blades.push(up(7, -4, [0x73a045, 0x99c75b]), up(7, 4, [0x73a045, 0x99c75b]));
+      if (stage === "green") blades.push(up(11, -5, [0x35592f, 0x73a045, 0x99c75b]), up(13 + odd * 3, 0, [0x41683d, 0x85b74f, 0x99c75b]), up(9, 5, [0x35592f, 0x73a045, 0x92c257]));
+      if (stage === "ripe") {
+        const h = 19 + odd * 4;
+        blades.push(up(h, -4, [0x806429, 0xb18831]), up(h, 0, [0x9d7d38, 0xddac38]));
+        blades.push({ pts: [add(at, [0, 0, h]), add(at, [1, -1, h + 9])], wide: 4, tip: 4, ramp: [0xddac38, 0xf8c959, 0xfddd66] });
+      }
+      if (stage === "stubble") blades.push(up(5, -3, [0x9d7d38, 0xd2b16c]), up(6, 3, [0x9d7d38, 0xe8cd8a]));
     }
   }
-  return out;
+  return { solids, blades };
 }
 
-export const NATURE: Record<string, () => Poly[]> = {
-  vox_stump: () => grown(stump(WOOD), 1.4),
-  vox_stump_pine: () => grown(stump(0x8a4a34), 1.2),
-  vox_young_tree: () => grown(tree("oak", 0), 0.46),
-  vox_young_pine: () => grown(tree("pine", 0), 0.44),
-  vox_young_bush: () => [[0, 0], [11, 6], [-8, 9], [4, -11]].flatMap(([x, y], i) => tuft([x, y, 0], 15 - i * 1.5, i & 1 ? LEAF : GREEN, 3.4)),
-  vox_cut: () => [[0, 0], [12, 4], [-10, 8], [3, -12], [-9, -8]].flatMap(([x, y]) => tuft([x, y, 0], 6, DARK_LEAF, 2.4)),
-  vox_young_rock: () => [...ball([0, 0, 3], [11, 10, 7], 0x97897a, 0), ...ball([10, -8, 1], [6, 6, 4], 0x827a6b, 0)],
+export const NATURE_PIECES: Record<string, () => Piece> = {
+  vox_stump: () => stump(bark, 16, 20),
+  vox_stump_pine: () => stump([0x312926, 0x412d1f, 0x5b3f29, 0x82442e], 13, 17),
+  vox_young_tree: youngTree,
+  vox_young_pine: youngPine,
+  vox_young_bush: youngBush,
+  vox_cut: cut,
+  vox_young_rock: youngRock,
   ...Object.fromEntries(FIELD_STAGES.map((s) => [`vox_field_${s}`, () => field(s)])),
 };
+
+export const NATURE: Record<string, () => Poly[]> = Object.fromEntries(Object.entries(NATURE_PIECES).map(([label, draw]) => [label, () => solidsOf(draw())]));

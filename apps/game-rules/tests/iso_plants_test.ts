@@ -20,9 +20,9 @@ Deno.test("no plant of the maps is drawn for another: rocks, flowers, trees, and
     for (const ground of [[90, 150, 60], [230, 235, 245]]) {
       const drawn = plantPicture(kind.label, 3, 8, ground), sheet = known.get(drawn) ?? known.get(drawn.replace(/_(NE|NW|SW|SE)$/, ""));
       assert(sheet, `${kind.label} -> ${drawn}: no picture`);
-      if (kind.sheet === "VoxTree") assert(/^life_tree_|^VoxTree$/.test(sheet), `${kind.label} -> ${drawn}`);
+      if (kind.sheet === "VoxTree") assert(/^life_tree_|^life_plants$/.test(sheet), `${kind.label} -> ${drawn}`);
       else if (kind.sheet === "VoxRock") assertEquals(sheet, "life_rocks", `${kind.label} -> ${drawn}`);
-      else assertEquals([drawn, sheet], [kind.label, kind.sheet]);
+      else assertEquals([drawn.replace(/_(NE|NW|SW|SE)$/, ""), sheet], [kind.label.replace("vox_", "plant_"), "life_plants"]);
     }
     const left = regrowPicture(kind.sheet, kind.label, 0);
     if (kind.sheet === "VoxTree") assert(/stump|cut/.test(left!), `${kind.label} leaves ${left}`);

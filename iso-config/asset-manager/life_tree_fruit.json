@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_fruit.png",
   "imgType": "default",
-  "imgWidth": 152,
-  "imgHeight": 176,
+  "imgWidth": 200,
+  "imgHeight": 280,
   "anchor": [
-    76,
-    180
+    100,
+    274
   ],
   "footprint": [
     1,

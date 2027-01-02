@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_dead.png",
   "imgType": "default",
-  "imgWidth": 136,
-  "imgHeight": 280,
+  "imgWidth": 264,
+  "imgHeight": 352,
   "anchor": [
-    68,
-    286
+    132,
+    347
   ],
   "footprint": [
     1,

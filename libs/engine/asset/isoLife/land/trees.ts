@@ -4,9 +4,11 @@
  * VoxTree label a harvest rule names. Pure.
  */
 import type { Vec3 } from "../../voxelEnv/types.ts";
+import { plantOf } from "./plants.ts";
 import { rockLook, rockPicture } from "./rocks.ts";
 import { hashName, subRng } from "../../voxelEnv/params.ts";
-import { add, ball, bar, box, type Poly, scale } from "../solid.ts";
+import { add, bar, type Poly, scale, sub, unit } from "../solid.ts";
+import { type Blade, type Dot, LAND_RAMPS, type Mass, type Piece, type Ramp, type Solid, solidsOf } from "./foliage.ts";
 
 export const SPECIES = ["oak", "birch", "pine", "palm", "dead", "fruit"] as const;
 export type Species = typeof SPECIES[number];
@@ -50,174 +52,323 @@ export function plantPicture(label: string, x: number, y: number, ground: readon
   if (rock) return `${rock}_${TURNS[(seed >> 3) % 4]}`;
   const drawn = treePicture(label, seed, isSnowy(ground) ? "winter" : "summer");
   // a tree turns too: the same shape shows four faces
-  return drawn === label ? label : `${drawn}_${TURNS[(Math.imul(seed + 5, 0x2545f491) >>> 20) % 4]}`;
+  const found = drawn === label ? plantOf(label) : drawn;
+  return !found ? label : `${found}_${TURNS[(Math.imul(seed + 5, 0x2545f491) >>> 20) % 4]}`;
 }
 const TURNS = ["NE", "NW", "SW", "SE"];
 /** Is a ground of this colour (rgb) snow? Its darkest channel says it: the pale tundra (162) is grass, the white taiga (208) is not. */
 export const isSnowy = (ground: readonly number[]): boolean => Math.min(...ground) > 190;
 
-const BARK = 0x9a5a36, PALE = 0xf1ece0, SNOW = 0xf2f7fb, SNOW_SHADE = 0xd3e0ee;
-/** The greens (summer) and the golds (autumn) of each shape: close, not the same. */
-const CROWN: Record<"oak" | "birch" | "fruit", Record<"summer" | "autumn", number[][]>> = {
+type Rnd = () => number;
+type Leafy = "oak" | "birch" | "fruit";
+const { bark: BARK, birchBark: PALE, snow: SNOW } = LAND_RAMPS;
+const GREY = [0x48494e, 0x6b6760, 0x888378, 0xa19c93], TWIG = [0x412d1f, 0x5b3f29], PALM_BARK = [0x513c31, 0x71563a, 0x936a44, 0xb1855a];
+/** The greens (summer) and the golds (autumn) of each shape, dark and cold to light and warm. */
+const CROWN: Record<Leafy, Record<"summer" | "autumn", Ramp[]>> = {
   oak: {
-    summer: [[0x4f9a36, 0x5cab3c, 0x458a33], [0x3d8840, 0x479749, 0x347838], [0x6d9632, 0x7ba43a, 0x5f852c], [0x6db542, 0x7cc24c, 0x61a63b]],
-    autumn: [[0xd9822b, 0xc55a27, 0xe0a030], [0xb84d28, 0xa63f22, 0xcc6a2a], [0xc69a2c, 0xb3822a, 0xd4ac36], [0xe8a82c, 0xdc8a28, 0xeec040]],
+    summer: [
+      LAND_RAMPS.oak,
+      [0x25442b, 0x3c5f38, 0x41683d, 0x487536, 0x51813a, 0x73a045],
+      [0x25442b, 0x35592f, 0x41683d, 0x5a7d36, 0x69923f, 0x85b74f],
+      [0x35592f, 0x487536, 0x5c8a37, 0x73a045, 0x8cbd53, 0x99c75b],
+    ],
+    autumn: [
+      [0x632c20, 0x82442e, 0xad4f38, 0xc17641, 0xcc8438, 0xddac38],
+      [0x512a28, 0x632c20, 0x783a34, 0x99412f, 0xc84c35, 0xdc6746],
+      [0x513c31, 0x6e5521, 0x806429, 0x9d7d38, 0xb18831, 0xd4a547],
+      [0x82442e, 0x925b33, 0xc17641, 0xcc8438, 0xddac38, 0xf8c959],
+    ],
   },
   birch: {
-    summer: [[0x8dc043, 0x9dcd4e, 0x7eb13e], [0x78b148, 0x86bd52, 0x6a9f40], [0xa2bf3e, 0xb1cc48, 0x92ad36], [0x97cc4a, 0xa8d856, 0x88bd42]],
-    autumn: [[0xf2c533, 0xe7ab2a, 0xf6d552], [0xe79a28, 0xd68a22, 0xefb436], [0xf6d84a, 0xe9c23a, 0xf9e468], [0xf0b42e, 0xe49a26, 0xf5c844]],
+    summer: [
+      LAND_RAMPS.birch,
+      [0x35592f, 0x487536, 0x5c8a37, 0x73a045, 0x7eae4b, 0x8cbd53],
+      [0x41683d, 0x51813a, 0x69923f, 0x78a748, 0x8cbd53, 0x92c257],
+      [0x487536, 0x5c8a37, 0x73a045, 0x85b74f, 0x92c257, 0x99c75b],
+    ],
+    autumn: [
+      [0x806429, 0x9d7d38, 0xb18831, 0xddac38, 0xf8c959, 0xfddd66],
+      [0x82442e, 0x925b33, 0xc17641, 0xcc8438, 0xddac38, 0xe6b952],
+      [0x6e5521, 0x806429, 0xbb9240, 0xd4b14f, 0xe6b952, 0xfddd66],
+      [0x925b33, 0x9d7d38, 0xc79e43, 0xddac38, 0xf8c959, 0xfddd66],
+    ],
   },
   fruit: {
-    summer: [[0x58a63c, 0x68b545, 0x4c9436], [0x477f34, 0x52903c, 0x3d702e], [0x6aa93a, 0x78b844, 0x5d9732]],
-    autumn: [[0xc98a2e, 0xb06a2a, 0xd9a53c], [0xa85a2a, 0x8f4a24, 0xbc7430], [0xd6a23a, 0xc28a30, 0xe2b848]],
+    summer: [
+      [0x25442b, 0x35592f, 0x487536, 0x5c8a37, 0x73a045, 0x8cbd53],
+      [0x25442b, 0x2b3138, 0x35592f, 0x41683d, 0x51813a, 0x69923f],
+      [0x35592f, 0x41683d, 0x5a7d36, 0x69923f, 0x78a748, 0x92c257],
+    ],
+    autumn: [
+      [0x513c31, 0x6e5521, 0x806429, 0x9d7d38, 0xb18831, 0xc79e43],
+      [0x512a28, 0x632c20, 0x82442e, 0x925b33, 0xab6943, 0xc17641],
+      [0x604931, 0x806429, 0x9d7d38, 0xbb9240, 0xd4b14f, 0xe6b952],
+    ],
   },
 };
-const PINE = [[0x2f7d46, 0x368a4c, 0x2a7240], [0x276a4a, 0x2e7754, 0x225e42], [0x49793a, 0x548743, 0x3f6a32], [0x3f9450, 0x4aa25a, 0x368446]];
+const PINES: Ramp[] = [
+  LAND_RAMPS.pine,
+  [0x25442b, 0x255650, 0x3c5f38, 0x41683d, 0x41725f, 0x5a7d36],
+  [0x25442b, 0x35592f, 0x41683d, 0x487536, 0x5a7d36, 0x78a748],
+  [0x35592f, 0x41683d, 0x487536, 0x51813a, 0x69923f, 0x85b74f],
+];
 
-type Rnd = () => number;
 const around = (i: number, n: number, r: number, rnd: Rnd): Vec3 => {
   const a = (i / n) * Math.PI * 2 + rnd() * 0.7;
   return [Math.cos(a) * r, Math.sin(a) * r, 0];
 };
+const ell = (at: Vec3, r: number, up: number, ramp: Ramp, leaf = 13, long?: number): Mass => ({ at, r: [r, r, up], ramp, leaf, long });
+const limb = (a: Vec3, b: Vec3, ra: number, rb: number, ramp: Ramp, sides = 6): Poly[] => bar(a, b, ra, rb, ramp[2], sides);
+const hard = (faces: Poly[], ramp: Ramp = BARK, look: Solid["look"] = "bark"): Solid => ({ faces, ramp, look });
 
-/** A trunk with roots and `n` boughs, their ends returned to carry the leaves. */
-function wood(rnd: Rnd, h: number, r: number, n: number, reach: number, color = BARK): [Poly[], Vec3[]] {
-  const out: Poly[] = [...bar([0, 0, 0], [0, 0, h], r, r * 0.62, color, 7)];
-  for (let i = 0; i < 4; i++) out.push(...bar([0, 0, r * 1.1], add(around(i, 4, r * 2, rnd), [0, 0, 0]), r * 0.5, 2, color, 5));
-  const ends = Array.from({ length: n }, (_, i) => {
-    const from: Vec3 = [0, 0, h * (0.68 + rnd() * 0.3)], end = add(around(i, n, reach * (0.7 + rnd() * 0.5), rnd), [0, 0, from[2] + reach * (0.45 + rnd() * 0.6)]);
-    out.push(...bar(from, end, r * 0.42, r * 0.16, color, 5));
-    return end;
-  });
-  return [out, ends];
+/** A trunk of height `h` on its roots. */
+const trunk = (h: number, r: number, ramp: Ramp = BARK): Poly[] => [
+  ...limb([0, 0, 0], [0, 0, h], r, r * 0.62, ramp, 9),
+  ...[0, 1, 2, 3, 4].flatMap((i) => limb([0, 0, r * 1.3], [Math.cos(i * 1.257 + 0.4) * r * 2.1, Math.sin(i * 1.257 + 0.4) * r * 2.1, 0], r * 0.55, 2, ramp)),
+];
+/** The boughs that go from the trunk into the leaves. */
+const boughs = (h: number, r: number, ends: Vec3[]): Poly[] => ends.flatMap((e) => limb([0, 0, h * 0.72], [e[0] * 0.6, e[1] * 0.6, h * 0.72 + (e[2] - h * 0.72) * 0.6], r * 0.42, r * 0.2, BARK));
+
+/** What the bare crowns grow: thick boughs as volumes, thin twigs as lines; `snowy`: snow lies on them. */
+interface Bare {
+  faces: Poly[];
+  twigs: Blade[];
+  snowy: boolean;
+}
+const nothing = (snowy = true): Bare => ({ faces: [], twigs: [], snowy });
+
+/** A bough from `from` to `to`, forked `level` more times, each fork shorter and turned up. */
+function fork(out: Bare, rnd: Rnd, from: Vec3, to: Vec3, r: number, level: number, ramp: Ramp, twig: Ramp) {
+  if (r >= 4) out.faces.push(...limb(from, to, r, r * 0.6, ramp, 5));
+  else out.twigs.push({ pts: [from, to], wide: r >= 2.6 ? 6 : 4, tip: 4, ramp: twig });
+  // snow lies along the top of a bough, not on a steep one
+  const rise = (to[2] - from[2]) / (Math.hypot(...sub(to, from)) || 1);
+  if (out.snowy && rise < 0.93) {
+    const on = (k: number): Vec3 => add(add(from, scale(sub(to, from), k)), [0, 0, Math.max(r, 2) + 3]);
+    out.twigs.push({ pts: [on(0.3), on(0.92)], wide: r >= 6 ? 8 : 4, tip: 4, ramp: [SNOW[2], SNOW[3], SNOW[2]] });
+  }
+  if (level === 0) return;
+  const d = sub(to, from), long = Math.hypot(...d), way = unit(d), side = unit([-way[1] || 0.1, way[0], 0]), turn = rnd() < 0.5 ? 1 : -1;
+  for (const k of [0, 1]) {
+    const start = add(from, scale(d, k ? 0.6 : 1));
+    const dir = unit(add(add(way, scale(side, (k ? -turn : turn) * (0.6 + rnd() * 0.5))), [0, 0, k ? 0.5 : 0.2 + rnd() * 0.4]));
+    fork(out, rnd, start, add(start, scale(dir, long * (0.55 + rnd() * 0.2))), r * 0.55, level - 1, ramp, twig);
+  }
 }
 
-/** A winter crown: the bare boughs with their twigs and caps of snow. */
-function bare(rnd: Rnd, ends: Vec3[], color: number): Poly[] {
-  return ends.flatMap((e, i) => {
-    const twigs = [0, 1].flatMap((k) => bar(e, add(e, [(rnd() - 0.5) * 46, (rnd() - 0.5) * 46, 14 + rnd() * 26 - k * 8]), 3.4, 1, color, 4));
-    return [...twigs, ...ball(add(e, [0, 0, 4]), [13 + (i % 3) * 3, 13, 6], SNOW, 0)];
-  });
+/** A bare winter crown on the `solids` of a trunk: a bough to each of `ends`, from `foot`, with snow along them. */
+function winter(rnd: Rnd, solids: Solid[], foot: number, ends: Vec3[], r: number, ramp: Ramp = BARK, twig: Ramp = TWIG): Piece {
+  const out = nothing();
+  for (const e of ends) {
+    const from: Vec3 = [0, 0, foot * (0.75 + rnd() * 0.25)];
+    // the forks go further than their bough: it stops short of the end of the crown
+    fork(out, rnd, from, add(from, scale(sub(e, from), 0.8)), r, 3, ramp, twig);
+  }
+  return { solids: [...solids, hard(out.faces, ramp)], blades: out.twigs };
 }
 
-/** Clumps of leaves at `spots`, each [where, radius across, radius up], the tones in turn. */
-function clumps(rnd: Rnd, spots: [Vec3, number, number][], tones: number[]): Poly[] {
-  return spots.flatMap(([p, r, up], i) => {
-    const k = 0.9 + rnd() * 0.2;
-    return ball(p, [r * k, r * k, up * k], tones[i % 3], 1);
-  });
-}
-
-/** An oak: lumpy and round, a tall column, an old broad one, a young one. */
-function oak(rnd: Rnd, shape: number, season: Season): Poly[] {
-  const [h, r, n, reach] = [[100, 16, 5, 48], [84, 13, 3, 24], [72, 24, 6, 66], [54, 7, 3, 20]][shape];
-  const [out, ends] = wood(rnd, h, r, n, reach);
-  if (season === "winter") return [...out, ...bare(rnd, [...ends, [0, 0, h + [60, 110, 46, 36][shape]]], BARK)];
-  const at = (x: number, y: number, z: number): Vec3 => [x, y, h + z];
-  const spots: [Vec3, number, number][] = shape === 0
-    ? [[at(0, 0, 48), 56, 46], ...ends.map((e, i): [Vec3, number, number] => [e, [38, 30, 34][i % 3], [31, 26, 30][i % 3]]), [at(14, -8, 90), 27, 24]]
+/** An oak: lumpy and round, a tall column, an old broad one on thick limbs, a young one. */
+function oak(rnd: Rnd, shape: number, season: Season): Piece {
+  const [h, r] = [[104, 15], [84, 13], [76, 23], [58, 7]][shape];
+  if (season === "winter") {
+    const [n, reach, top, rise] = [[5, 52, 180, 30], [6, 30, 180, 48], [6, 74, 148, 20], [4, 32, 118, 20]][shape];
+    const ends = Array.from({ length: n }, (_, i): Vec3 => add(around(i, n, reach * (0.75 + rnd() * 0.35), rnd), [0, 0, h + 16 + (i % 3) * rise * 0.5 + rnd() * 16]));
+    return winter(rnd, [hard(trunk(h, r))], h, [...ends, [4, -3, top]], r * 0.5);
+  }
+  const ramp = CROWN.oak[season][shape], at = (x: number, y: number, z: number): Vec3 => [x, y, h + z];
+  const ends: Vec3[] = [
+    [[46, 12, 118], [-8, 48, 124], [-46, -4, 116], [6, -46, 120], [34, -34, 138]] as Vec3[],
+    [at(24, 6, 36), at(-22, 14, 62), at(12, -22, 88)],
+    [at(66, 14, 38), at(-14, 68, 46), at(-68, -6, 32), at(2, -66, 42), at(46, -46, 60)],
+    [at(14, -8, 40), at(-16, 10, 16)],
+  ][shape];
+  const masses = shape === 0
+    ? [
+      ell([0, 0, 150], 48, 40, ramp),
+      ...ends.map(([x, y, z], i) => ell([x, y, z + 6], [35, 31, 36, 33, 27][i], [28, 26, 29, 26, 22][i], ramp)),
+      ell([12, -8, 188], 33, 27, ramp),
+      ell([-22, 16, 176], 29, 24, ramp),
+    ]
     : shape === 1
-    ? [[at(0, 0, 12), 44, 40], [at(-8, 6, 56), 40, 40], [at(7, -5, 96), 32, 36], [at(-2, 2, 130), 19, 28], ...ends.map((e): [Vec3, number, number] => [e, 23, 21])]
+    ? [
+      ell(at(0, 0, 18), 40, 36, ramp),
+      ell(at(-8, 6, 58), 38, 38, ramp),
+      ell(at(8, -5, 98), 32, 36, ramp),
+      ell(at(-3, 2, 138), 22, 30, ramp),
+      ell(at(24, 6, 36), 22, 22, ramp),
+      ell(at(-22, 14, 70), 20, 21, ramp),
+      ell(at(14, -22, 104), 18, 19, ramp),
+    ]
     : shape === 2
-    ? [...ends.map((e, i): [Vec3, number, number] => [add(e, [0, 0, 8]), 40 - (i % 3) * 5, 22]), [at(-6, 4, 66), 46, 27], [at(12, -10, 94), 25, 18]]
-    : [[at(0, 0, 22), 30, 28], [at(10, -6, 46), 21, 20], [at(-12, 8, 12), 19, 17]];
-  return [...out, ...clumps(rnd, spots, CROWN.oak[season][shape])];
+    ? [
+      ...ends.map((e, i) => ell(add(e, [0, 0, 8]), [38, 34, 40, 33, 29][i], [24, 21, 25, 21, 19][i], ramp)),
+      ell(at(-6, 4, 72), 47, 30, ramp),
+      ell(at(14, -10, 100), 27, 20, ramp),
+    ]
+    : [ell(at(0, 0, 24), 31, 29, ramp, 11), ell(at(10, -6, 50), 21, 21, ramp, 11), ell(at(-16, 10, 14), 20, 18, ramp, 11)];
+  const [mid, radius] = [[145, 70], [h + 68, 90], [h + 56, 90], [h + 28, 40]][shape];
+  return { solids: [hard([...trunk(h, r), ...boughs(h, r, ends)])], masses, centre: [0, 0, mid], radius };
 }
 
 /** A birch: one slender stem, a clump of two, a tall one with hanging leaves, a young one. */
-function birch(rnd: Rnd, shape: number, season: Season): Poly[] {
-  const stems: [number, number, number, number][] = [ // lean x, lean y, height, radius
-    [[4, -4, 178, 9]],
-    [[-34, 22, 154, 8], [30, -20, 120, 7]],
-    [[-6, 6, 200, 10]],
-    [[2, -2, 92, 5]],
-  ][shape] as [number, number, number, number][];
-  const tones = season === "winter" ? [] : CROWN.birch[season][shape], out: Poly[] = [];
-  for (const [lx, ly, h, r] of stems) {
-    const at = (t: number): Vec3 => [lx * t, ly * t, h * t];
-    out.push(...bar([0, 0, 0], at(1), r, r * 0.55, PALE, 7));
-    for (let i = 1; i < 6; i++) out.push(...box(add(at(i / 7), [(i & 1 ? 1 : -1) * r * 0.5, -r * 0.6 + (i % 3) * r * 0.55, 0]), [r * 0.9, r * 0.9, 3.4], 0x3a332c));
-    const top = at(1);
-    if (season === "winter") {
-      const ends = [0, 1, 2, 3].map((i) => {
-        const from = at(0.62 + i * 0.1), end = add(from, add(around(i, 4, 30, rnd), [0, 0, 26]));
-        out.push(...bar(from, end, 3.6, 1.4, 0xcfc6b4, 4));
-        return end;
-      });
-      out.push(...bare(rnd, [...ends, add(top, [0, 0, 20])], 0xcfc6b4));
-      continue;
+function birch(rnd: Rnd, shape: number, season: Season): Piece {
+  const stems: [Vec3, number][] = ([
+    [[[4, -4, 178], 9]],
+    [[[-40, 26, 158], 8], [[36, -24, 122], 7]],
+    [[[-6, 6, 204], 10]],
+    [[[2, -2, 92], 5]],
+  ] as [Vec3, number][][])[shape];
+  const stem = stems.flatMap(([top, r]) => limb([0, 0, 0], top, r, r * 0.55, PALE, 9));
+  if (season === "winter") {
+    const pale: Bare = nothing();
+    for (const [top] of stems) {
+      const k = Math.max(0.75, top[2] / 178), n = stems.length > 1 ? 3 : 5;
+      for (let i = 0; i < n; i++) {
+        const from = scale(top, 0.55 + i * 0.4 / n);
+        fork(pale, rnd, from, add(from, add(around(i, n, 27 * k, rnd), [0, 0, 24 * k])), 4.6, 3, PALE, [0x48494e, 0x6b6760]);
+      }
+      fork(pale, rnd, top, add(top, [3, -3, 26 * k]), 4.4, 3, PALE, [0x48494e, 0x6b6760]);
     }
-    const spots: [Vec3, number, number][] = shape === 0
-      ? [[add(top, [0, 0, 6]), 30, 38], [add(at(0.8), [14, -10, 0]), 26, 28], [add(at(0.68), [-18, 10, 0]), 22, 24], [add(top, [-4, 4, 40]), 18, 27]]
-      : shape === 1
-      ? [[add(top, [0, 0, 8]), 28, 32], [add(at(0.76), [lx * 0.3, ly * 0.3, 0]), 22, 22], [add(top, [0, 0, 34]), 16, 20]]
-      : shape === 2
-      ? [[add(top, [0, 0, 14]), 30, 34], ...[0, 1, 2, 3, 4].map((i): [Vec3, number, number] => [add(at(0.9), add(around(i, 5, 34, rnd), [0, 0, -(i % 3) * 16])), 15, 30])]
-      : [[add(top, [0, 0, 6]), 21, 30], [add(at(0.76), [8, -6, 0]), 16, 18]];
-    out.push(...clumps(rnd, spots, tones));
+    return { solids: [hard(stem, PALE, "birch"), hard(pale.faces, PALE, "birch")], blades: pale.twigs };
   }
-  return out;
+  const ramp = CROWN.birch[season][shape], leaves = (x: number, y: number, z: number, r: number, up: number, long?: number) => ell([x, y, z], r, up, ramp, 11, long);
+  const side = (a: Vec3, b: Vec3): Poly[] => limb(a, b, 3.5, 2, PALE, 5);
+  const [sides, masses, mid, radius]: [Poly[], Mass[], number, number] = shape === 0
+    ? [
+      [...side([2, -2, 100], [20, -14, 145]), ...side([2, -2, 90], [-17, 10, 128])],
+      [leaves(4, -4, 188, 29, 36), leaves(20, -14, 150, 24, 25), leaves(-17, 10, 132, 21, 22), leaves(-2, 4, 222, 17, 24), leaves(-12, -16, 166, 19, 20)],
+      175,
+      60,
+    ]
+    : shape === 1
+    ? [
+      [],
+      [leaves(-40, 26, 164, 29, 32), leaves(-42, 28, 196, 17, 21), leaves(-22, 14, 130, 19, 19), leaves(36, -24, 128, 27, 28), leaves(39, -26, 156, 15, 19), leaves(22, -14, 98, 16, 16)],
+      145,
+      75,
+    ]
+    : shape === 2
+    ? [
+      [],
+      [
+        leaves(-6, 6, 214, 31, 30),
+        leaves(-7, 7, 244, 18, 22),
+        ...[0, 1, 2, 3, 4].map((i) => {
+          const [x, y] = around(i, 5, 35, rnd);
+          return leaves(x - 5, y + 5, 188 - (i % 3) * 20, 14, 36, 2);
+        }),
+      ],
+      185,
+      70,
+    ]
+    : [[], [leaves(2, -2, 98, 22, 30), leaves(10, -8, 70, 16, 18), leaves(-8, 6, 78, 14, 16), leaves(2, -2, 126, 12, 18)], 95, 40];
+  return { solids: [hard([...stem, ...sides], PALE, "birch")], masses, centre: [0, 0, mid], radius };
 }
 
 /** A fruit bush: a round one, a low wide one, a small standard tree. */
-function fruit(rnd: Rnd, shape: number, season: Season): Poly[] {
-  const [h, r, n, reach] = [[26, 6, 4, 24], [10, 6, 5, 38], [62, 7, 3, 16]][shape];
-  const [out, ends] = wood(rnd, h, r, n, reach);
-  if (season === "winter") return [...out, ...bare(rnd, ends, BARK)];
-  const spots: [Vec3, number, number][] = shape === 0
-    ? [...ends.map((e): [Vec3, number, number] => [e, 22, 19]), [[0, 0, h + 34], 24, 22]]
+function fruit(rnd: Rnd, shape: number, season: Season): Piece {
+  const [h, r] = [[30, 8], [20, 8], [64, 10]][shape];
+  if (season === "winter") {
+    const [n, reach, z] = [[6, 40, 58], [7, 50, 36], [5, 34, 104]][shape];
+    const ends = Array.from({ length: n }, (_, i): Vec3 => add(around(i, n, reach * (0.75 + rnd() * 0.35), rnd), [0, 0, z + (i % 3) * 8]));
+    return winter(rnd, [hard(trunk(h, r))], h, shape === 1 ? ends : [...ends, [2, -2, z + 30]], 5.5);
+  }
+  const ramp = CROWN.fruit[season][shape];
+  const masses = shape === 0
+    ? [
+      ell([0, 0, 48], 36, 32, ramp, 11),
+      ...[0, 1, 2, 3].map((i) => ell(add(around(i, 4, 27, rnd), [0, 0, 32 + (i % 2) * 8]), 23, 20, ramp, 11)),
+    ]
     : shape === 1
-    ? ends.map((e, i): [Vec3, number, number] => [[e[0], e[1], 18 + (i % 3) * 5], 24 - (i % 2) * 4, 18])
-    : [[[0, 0, h + 30], 34, 32], [[10, -8, h + 56], 20, 19], ...ends.map((e): [Vec3, number, number] => [e, 18, 16])];
-  out.push(...clumps(rnd, spots, CROWN.fruit[season][shape]));
-  for (let i = 0; i < 9; i++) {
-    const a = rnd() * Math.PI * 2, [p, wide] = spots[i % spots.length];
-    out.push(...ball(add(p, [Math.cos(a) * wide * 0.9, Math.sin(a) * wide * 0.9, rnd() * 12 - 2]), 5.2, season === "autumn" ? 0xf2a02a : 0xe0382e, 0));
+    ? [ell([0, 0, 30], 32, 22, ramp, 11), ...[0, 1, 2, 3, 4].map((i) => ell(add(around(i, 5, 40, rnd), [0, 0, 20 + (i % 3) * 4]), 25 - (i % 2) * 4, 17, ramp, 11))]
+    : [
+      ell([0, 0, 94], 35, 32, ramp, 11),
+      ell([10, -8, 122], 21, 19, ramp, 11),
+      ...[0, 1, 2].map((i) => ell(add(around(i, 3, 27, rnd), [0, 0, 82 + i * 6]), 20, 17, ramp, 11)),
+    ];
+  // the fruit sit on the skin of the leaves, out of the other masses
+  const skin = season === "autumn" ? [0xc84c35, 0xfe9a52, 0xf8c959] : [0x783a34, 0xc84c35, 0xeb865f], dots: Dot[] = [];
+  for (let i = 0; dots.length < 16 && i < 90; i++) {
+    const m = masses[i % masses.length], a = i * 2.4 + rnd(), z = -0.35 + rnd() * 0.85, w = Math.sqrt(1 - z * z);
+    const at = add(m.at, [Math.cos(a) * w * m.r[0] * 1.02, Math.sin(a) * w * m.r[1] * 1.02, z * m.r[2]]);
+    const buried = masses.some((o) => o !== m && Math.hypot(...sub(at, o.at).map((v, k) => v / o.r[k])) < 0.95);
+    if (!buried && dots.every((d) => Math.hypot(...sub(d.at, at)) > 19)) dots.push({ at, r: 4, ramp: skin });
   }
-  return out;
+  const ends = shape === 2 ? [0, 1, 2].map((i): Vec3 => add(around(i, 3, 24, rnd), [0, 0, 94])) : [];
+  const [mid, radius] = [[42, 52], [24, 62], [98, 48]][shape];
+  return { solids: [hard([...trunk(h, r), ...boughs(h, r, ends)])], masses, dots, centre: [0, 0, mid], radius };
 }
 
-/** A pine: the classic one, a slim spire, an old one with a bare foot, a young one. */
-function pine(rnd: Rnd, shape: number, season: Season): Poly[] {
-  const [h, tiers, wide, foot, trunk] = [[240, 4, 62, 0.2, 13], [292, 6, 44, 0.16, 11], [262, 4, 64, 0.4, 17], [128, 3, 38, 0.14, 7]][shape];
-  const out: Poly[] = [...bar([0, 0, 0], [0, 0, h * (foot + 0.16)], trunk, trunk * 0.75, 0x80492e, 7)];
-  const step = (0.86 - foot) / tiers;
-  for (let i = 0; i < tiers; i++) {
-    const z = h * (foot + i * step), r = wide * (1 - (i / tiers) * 0.62) * (0.9 + rnd() * 0.2), tall = h * (step + 0.11);
+/** A pine: the classic one, a slim spire, an old one with a bare foot and leaning tiers, a young one. */
+function pine(rnd: Rnd, shape: number, season: Season): Piece {
+  /** A tier: radius, height of its rim (the mass starts 16 under it), height of its cone. */
+  const tiers: [number, number, number][] = ([
+    [[60, 60, 62], [51, 97, 58], [41, 133, 54], [31, 167, 50], [20, 199, 50]],
+    [[40, 58, 62], [37, 92, 62], [33, 126, 60], [28, 160, 58], [23, 192, 56], [18, 223, 54], [12, 252, 50]],
+    [[68, 116, 48], [56, 158, 48], [44, 198, 48], [27, 234, 46]],
+    [[38, 34, 44], [29, 62, 40], [19, 88, 40]],
+  ] as [number, number, number][][])[shape];
+  const ramp = PINES[shape], cap = season === "winter" ? { ramp: SNOW, up: 0.24 } : undefined;
+  const masses = tiers.map(([r, z, h], i): Mass => {
     // the tiers of the old one lean each its way
-    const off: Vec3 = shape === 2 ? around(i, tiers, 9, rnd) : [0, 0, 0];
-    out.push(...bar(add(off, [0, 0, z]), [off[0] / 2, off[1] / 2, z + tall], r, 2, PINE[shape][i % 3], 9));
-    if (season === "winter") out.push(...bar(add(off, [0, 0, z + tall * 0.45]), [off[0] / 2, off[1] / 2, z + tall * 1.02], r * 0.6, 1, i & 1 ? SNOW : SNOW_SHADE, 9));
-  }
-  return out;
+    const off: Vec3 = shape === 2 && i < 3 ? [[18, -11, 0], [-19, 12, 0], [13, 7, 0]][i] as Vec3 : [0, 0, 0];
+    return { at: add(off, [0, 0, z - 16]), r: [r, r, h], cone: true, ramp, cap, leaf: shape === 3 ? 10 : 12, long: 1.9 };
+  });
+  const [h, r] = [[70, 11], [68, 10], [226, 17], [40, 7]][shape];
+  // dead stubs on the bare foot of the old one
+  const stubs = shape === 2 ? [[[0, 0, 62], [30, -22, 74]], [[0, 0, 86], [-34, 20, 94]], [[0, 0, 44], [-14, -18, 52]]].flatMap(([a, b]) => limb(a as Vec3, b as Vec3, 4.5, 2.5, BARK, 5)) : [];
+  const [mid, radius] = [[130, 110], [165, 130], [185, 90], [68, 60]][shape];
+  return { solids: [hard([...trunk(h, r), ...stubs])], masses, centre: [0, 0, mid], radius };
 }
 
-function palm(rnd: Rnd, shape: number): Poly[] {
-  const h = 190 + shape * 30, lean = 22 + shape * 12, at = (t: number): Vec3 => [lean * t * t, 0, h * t];
-  const out: Poly[] = [];
-  for (let i = 0; i < 8; i++) out.push(...bar(at(i / 8), at((i + 1) / 8), 12 - i * 0.55, 10 - i * 0.6, i & 1 ? 0xb9874e : 0xa57440, 7));
-  const top = at(1);
-  for (let i = 0; i < 7; i++) {
-    const d = around(i, 7, 1, rnd), side: Vec3 = [-d[1], d[0], 0];
-    const mid = add(top, add(scale(d, 44), [0, 0, 22])), end = add(top, add(scale(d, 96 + rnd() * 16), [0, 0, -24 - rnd() * 18]));
-    const l = add(mid, scale(side, 19)), r = add(mid, scale(side, -19)), color = i & 1 ? 0x4fae45 : 0x419a3c;
-    for (const pts of [[top, l, mid], [top, mid, r], [mid, l, end], [mid, end, r]]) out.push({ pts, color }, { pts: [...pts].reverse(), color });
+/** A palm: a curved ringed trunk, arched fronds with their drooping leaflets, coconuts. */
+function palm(rnd: Rnd, shape: number): Piece {
+  const h = 176 + shape * 26, lean = [26, 46, 10][shape], at = (t: number): Vec3 => [lean * t * t, 0, h * t];
+  const rings = 12 + shape * 2, solids: Solid[] = [hard(trunk(14, 12, PALM_BARK), PALM_BARK, "plain")];
+  for (let i = 0; i < rings; i++) {
+    const r = 11 - 4 * i / rings;
+    solids.push(hard(limb(at(i / rings), at((i + 1) / rings), r * 0.86, r * 1.14, PALM_BARK, 8), i & 1 ? PALM_BARK : PALM_BARK.slice(0, 3), "plain"));
   }
-  for (let i = 0; i < 3; i++) out.push(...ball(add(top, add(around(i, 3, 11, rnd), [0, 0, -9])), 9, 0x8a5a2c, 0));
-  return out;
+  const top = at(1), blades: Blade[] = [], n = [9, 8, 10][shape];
+  const greens = [[0x25442b, 0x35592f, 0x487536, 0x5c8a37], [0x3c5f38, 0x51813a, 0x73a045, 0x85b74f], [0x487536, 0x73a045, 0x85b74f, 0x99c75b]];
+  for (let i = 0; i < n; i++) {
+    const d = around(i, n, 1, rnd), side: Vec3 = [-d[1], d[0], 0], lift = i % 3, ramp = greens[lift];
+    const reach = 92 + rnd() * 18, rise = [16, 34, 56][lift], fall = [-52, -30, -6][lift] - rnd() * 10;
+    // the rib: up and out, then down
+    const rib = (t: number): Vec3 => add(top, add(scale(d, reach * t), [0, 0, 4 * rise * t * (1 - t) + fall * t * t]));
+    blades.push({ pts: [0, 0.2, 0.4, 0.6, 0.8, 1].map(rib), wide: 12, tip: 4, ramp });
+    for (let t = 0.14; t < 0.96; t += 0.08) {
+      for (const s of [1, -1]) {
+        const from = rib(t), long = 32 * Math.sin(Math.PI * (t * 0.8 + 0.12));
+        blades.push({ pts: [from, add(from, add(add(scale(side, s * long), scale(d, 14)), [0, 0, -long * 0.5]))], wide: 9, tip: 4, ramp });
+      }
+    }
+  }
+  const dots = [0, 1, 2, 3].map((i): Dot => ({ at: add(top, add(around(i, 4, 17, rnd), [0, 0, -16 - (i % 2) * 6])), r: 6, ramp: [0x412d1f, 0x71563a, 0xa97f56] }));
+  return { solids, blades, dots };
 }
 
-function dead(rnd: Rnd, shape: number, season: Season): Poly[] {
-  const [out, ends] = wood(rnd, 130 + shape * 22, 14, 4 + shape, 44, 0x8a7662);
-  for (const e of ends) {
-    out.push(...bar(e, add(e, [(rnd() - 0.5) * 50, (rnd() - 0.5) * 50, 10 + rnd() * 34]), 4, 1, 0x8a7662, 4));
-    if (season === "winter") out.push(...ball(add(e, [0, 0, 3]), [9, 9, 4.5], SNOW, 0));
-  }
-  return out;
+/** A dead tree: forked grey boughs; a wide one, a tall broken one, a gnarled low one. */
+function dead(rnd: Rnd, shape: number, season: Season): Piece {
+  const [h, r] = [[96, 15], [168, 13], [70, 19]][shape];
+  const out = nothing(season === "winter"), grow = (from: number, to: Vec3, wide: number) => fork(out, rnd, [0, 0, from], to, wide, 2, GREY, [0x48494e, 0x6b6760]);
+  if (shape === 0) grow(h - 8, [-44, 26, 164], 9), grow(h - 8, [40, -22, 176], 9), grow(h * 0.62, [46, 30, 104], 6);
+  else if (shape === 1) grow(h * 0.55, [-46, 24, 150], 7), grow(h * 0.74, [40, -20, 180], 7), grow(h - 6, [-10, -6, 222], 6.5);
+  else grow(h - 6, [-64, 30, 104], 10), grow(h - 6, [58, -34, 116], 9), grow(h - 6, [16, 26, 152], 8), grow(h * 0.6, [-30, -40, 76], 6);
+  // the broken top of the tall one
+  const stump = shape === 1 ? [...limb([0, 0, h - 4], [6, -4, h + 24], r * 0.5, 2, GREY), ...limb([0, 0, h - 4], [-7, 4, h + 10], r * 0.4, 2, GREY)] : [];
+  return { solids: [hard([...trunk(h, r, GREY), ...stump, ...out.faces], GREY)], blades: out.twigs };
 }
 
-export function tree(species: Species, shape: number, season: Season = "summer"): Poly[] {
+export function treePiece(species: Species, shape: number, season: Season = "summer"): Piece {
   const rnd = subRng(hashName(species) + shape * 7919, "tree");
-  const draw = { oak, birch, pine, fruit, dead, palm: (r: Rnd, k: number) => palm(r, k) }[species];
+  const draw = { oak, birch, pine, fruit, dead, palm }[species];
   return draw(rnd, shape, season);
 }
+
+export const tree = (species: Species, shape: number, season: Season = "summer"): Poly[] => solidsOf(treePiece(species, shape, season));
+
+/** Every tree of the sheets, by its label. */
+export const TREES: Record<string, () => Piece> = Object.fromEntries(SPECIES.flatMap((s) =>
+  SEASONS_OF[s].flatMap((season) => Array.from({ length: SHAPES_OF[s] }, (_, k) => [treeLabel(s, k, season), () => treePiece(s, k, season)] as const))
+));

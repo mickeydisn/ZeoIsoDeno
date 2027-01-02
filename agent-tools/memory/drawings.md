@@ -46,3 +46,11 @@ Age 7 knowledge place, annexes, bonuses, harvest, mine and farm blocks; the rais
 - Wished, check before starting: quarters on uneven ground (whole levels; a 2-wide path keeps its halves level,
   may differ by 1 elsewhere; one level inside a building; total climb about 6; no stairs; parts may be done);
   player paths reaching into quarters; store groups per port, garden walking.
+
+## Natural scenery (owner approved 2027-01-02)
+Trees, rocks, ores, small plants and fields are painted by `libs/engine/asset/isoLife/land/foliage.ts`, never by flat faces:
+- Leaves are tufts spread evenly on a few masses and lit by the shape of the mass, not one by one; 6 tones from a cold dark to a warm light.
+- A stone has one tone a plane and a pale line on its edges; an ore is one main rock with a vein in it, not scattered pieces.
+- Colours only from `libs/engine/asset/pixelPalette.ts` (another one is moved: yellow came out in a green birch). Details on squares of 4 sheet px.
+- Snow lies along the boughs, never in balls. The edge takes the colour of the plant, no black outline.
+- After a change: `deno run -A --no-lock apps/game-iso2/tools/isoLife/bake.ts trees rocks nature plants`, then `deno run -A iso-game/tools/plantVolumes.ts` (shadows).
