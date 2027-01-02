@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { LAMPS } from "../../../libs/engine/core/placed/lamps.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -62,5 +63,5 @@ Deno.test("a break as seen: the sleeper at home is not drawn, one who eats sits 
 Deno.test("the point at the feet has the colour of the quarter of the work place", () => {
   const school = rules.builds.find((b) => b.grows?.family === "research")!;
   const s = state([], [build(3, school.id, 0), { ...build(4, fire.id, 1), part: { of: 3 } } as GameState["placed"][number]]);
-  assertEquals([3, 4, null].map((job) => quarterDot(s, rules, who({ job }))), ["#ff3fa8", "#ff3fa8", undefined]);
+  assertEquals([3, 4, null].map((job) => quarterDot(s, rules, who({ job }))), [LAMPS.quarters.research, LAMPS.quarters.research, undefined]);
 });

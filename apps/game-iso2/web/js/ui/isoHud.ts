@@ -112,7 +112,11 @@ export class IsoHud extends HudActions implements HudFace {
     this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }), all: () => this.openTown("apercu"), give: (give) => void on.act({ type: "city", give }), mayor: { act: (a) => on.act(a), look: (x, y) => this.shell?.look?.(x, y), goes: () => this.shell?.mayorGoes?.() ?? false } });
     this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
     this.strips = { build: new BuildStrip(), path: pathStrip, mono: monoStrip, ground: groundStrip };
-    this.frames.changed = (id, open) => this.nav.shown(id, open);
+    this.frames.changed = (id, open) => {
+      this.nav.shown(id, open);
+      // (one that takes the place of another keeps the view as it is)
+      if (!open) queueMicrotask(() => ["building", "grow", "outpost"].some((w) => this.frames.has(w)) || this.shell.windowClosed?.());
+    };
     this.frames.snapshot = (id) => this.reopener(id);
     listen("zeoiso-research-shown", (on) => this.nav.shown("research", !!on));
     this.top.append(this.tabs.root, this.messages.message);

@@ -25,9 +25,9 @@ export function lampLights(s: GameState, rules: Rules): SceneLight[] {
 const colored = (color: string | undefined) => color ? { color } : {};
 
 /** The colour of a quarter: all that shines in it throws this one, whatever it is (its lamps, a fire, its pylon). */
-export function quarterPool(s: GameState, rules: Rules, id: number, reach?: number): string | undefined {
+export function quarterPool(s: GameState, rules: Rules, id: number): string | undefined {
   const build = s.placed.find((p) => p.id === id)?.build;
-  return poolOf(rules.builds.find((b) => b.id === build)?.grows?.family, reach);
+  return poolOf(rules.builds.find((b) => b.id === build)?.grows?.family);
 }
 
 function placedLights(s: GameState, rules: Rules): SceneLight[] {
@@ -36,7 +36,7 @@ function placedLights(s: GameState, rules: Rules): SceneLight[] {
     if (!light) return [];
     // a crystal alone: the pool is larger and of a richer colour than the light of the rules
     const tint = /^deco_lampe_([a-z]+)_/.exec(p.build)?.[1];
-    const color = (p.part && quarterPool(s, rules, p.part.of, light.radius)) ?? (tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color);
+    const color = (p.part && quarterPool(s, rules, p.part.of)) ?? (tint ? LAMPS.tints[tint as keyof typeof LAMPS.tints]?.pool : light.color);
     const lit = { r: pool(light.radius * (tint ? CRYSTAL_POOL : POOL)), ...colored(color) };
     return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, ...lit })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, ...lit }];
   });

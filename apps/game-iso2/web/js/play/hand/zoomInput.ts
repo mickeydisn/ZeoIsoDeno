@@ -23,13 +23,17 @@ export function listenPinch(el: HTMLElement, client: ZoomedView): void {
     const [a, b] = [...fingers.values()];
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
   };
+  const between = () => {
+    const [a, b] = [...fingers.values()], r = el.getBoundingClientRect();
+    return { sx: (a.x + b.x) / 2 - r.left, sy: (a.y + b.y) / 2 - r.top };
+  };
   el.addEventListener("pointerdown", (e) => e.pointerType === "touch" && fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }));
   el.addEventListener("pointermove", (e) => {
     if (!fingers.has(e.pointerId)) return;
     const before = fingers.size === 2 ? apart() : 0;
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    // he stays in the middle: the camera follows him
-    if (before) client.camera.pinch(apart() / before, { sx: 0, sy: 0 }, client.window);
+    // (who is followed stays in the middle; a free camera keeps what is between the fingers)
+    if (before) client.camera.pinch(apart() / before, between(), client.window);
   });
   for (const type of ["pointerup", "pointercancel", "pointerleave"] as const) el.addEventListener(type, (e) => fingers.delete(e.pointerId));
 }

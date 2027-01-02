@@ -3,15 +3,13 @@
  * draws the city. The drawing alone plays his whole way (iso-game/page/mayorBody.ts), shown by a light line.
  */
 import { type MayorBody, seen } from "../../../../../../iso-game/page/mayorBody.ts";
-import type { SceneBeam, SceneDir, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneDir, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Point } from "../../../../../../libs/engine/game/types.ts";
-import { castLabel } from "./cast.ts";
+import { castLabel, LANTERN } from "./cast.ts";
 import { walkFps } from "./folk.ts";
 import { dirOf } from "./walk.ts";
 
 const GOLD = "#ffc94a", PULL = "#a45cff";
-/** A small soft light, at the height of his hand. */
-const LANTERN: SceneBeam = { yaw: 0, ahead: 0, up: 1.5, r: 2, color: "#ffb866" };
 const FPS: Record<string, number> = { stand: 2, work: 6, gather: 7, chop: 8, mine: 8 };
 
 const round = (v: number) => Math.round(v * 1000) / 1000;

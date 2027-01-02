@@ -84,8 +84,24 @@ export abstract class SceneBase {
     const m = this.state()?.mayor;
     return !!m?.self && m.mode !== "off";
   }
-  /** Who the camera stays with: the land is made round him. */
+  /** From the sky: moves the free camera at each picture (ui/hud/watch.ts); null: the camera stays with somebody. */
+  roam: ((dt: number) => void) | null = null;
+  /** The camera goes where the player wants, tied to nobody. */
+  get flying(): boolean {
+    return !!this.roam && !this.following;
+  }
+  /** The land under the middle of the screen, while it flies. */
+  protected under: Point | null = null;
+  protected fly(dt: number): void {
+    if (!this.flying) return void (this.under = null);
+    const { camera, window, tileUnder } = this.parts.view;
+    camera.free = true, this.body.staying = 0;
+    this.roam!(dt);
+    this.under = tileUnder.call(this.parts.view, window.w / 2, window.h / 2) ?? { x: camera.view.x, y: camera.view.y };
+  }
+  /** Who the camera stays with, or the land it flies over: the land is made round there. */
   get eye(): Point {
+    if (this.under) return this.under;
     if (!this.following) return this.walk.pos;
     const { x, y } = this.mayorDrive.walk.body.at(this.now());
     return { x: x + this.shift, y: y + this.shift };
@@ -158,7 +174,7 @@ export abstract class SceneBase {
   protected edits: LandEdits;
   protected landSync: LandSync;
   protected underfoot: Underfoot;
-  protected body: PlayerBody;
+  body: PlayerBody;
   protected growDraw: GrowDraw;
 
   constructor(protected parts: SceneIsoParts) {

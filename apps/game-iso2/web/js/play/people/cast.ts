@@ -1,5 +1,5 @@
 /** The people Iso game 2 shows: the voxel cast (astronaut and animals) under the game's `man_` labels. Pure. */
-import type { SceneDir } from "../../../../../../iso-game/protocol/scene.ts";
+import type { SceneBeam, SceneDir } from "../../../../../../iso-game/protocol/scene.ts";
 import { PLAYER_RIM, voxLabel } from "../../../../../../libs/engine/registry/castLabels.ts";
 
 /** The sheets' label for a `man_` label of the game; any other label is kept. */
@@ -14,6 +14,9 @@ export { VILLAGER_RIM } from "../../../../../../libs/engine/registry/castLabels.
 
 /** Frames of the walk and tiles covered in one turn of it: the feet do not slide (measured by isoCast.strideOf). */
 export const WALK = { frames: 6, stride: 0.53, most: 24 };
+/** What the player and the mayor carry at night: a small soft light, at the height of the hand. */
+export const LANTERN: SceneBeam = { yaw: 0, ahead: 0, up: 1.5, r: 2, color: "#ffb866" };
+
 /** The player covers four tiles a second, more than a step can. */
 export const PLAYER_WALK_FPS = 16;
 /** The walkers of the towns. */

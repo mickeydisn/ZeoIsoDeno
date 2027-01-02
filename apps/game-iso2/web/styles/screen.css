@@ -201,8 +201,11 @@ body:has(.win, .kn-place:not([hidden])) .choice-card { display: none; }
 /* "Vue du ciel" (js/ui/hud/watch.ts): the panels fade, and come back as they were; the day and the stocks stay */
 :is(#game > :not(#world, .watch, .scene-error), body > .choice-card) { transition: opacity .45s ease, visibility 0s; }
 :is(body.watching #game > :not(#world, .watch, .scene-error, .hud), body.watching .hud > :not(.hud-right), body.watching .hud-right > :not(.day, .stock), body.watching > :not(#game)) { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
-.watch { position: fixed; inset: 0; z-index: 1500; touch-action: none; animation: watch-in .6s ease; }
+.watch { position: fixed; inset: 0; z-index: 1500; touch-action: none; cursor: grab; animation: watch-in .6s ease; }
 .watch-left { position: absolute; top: max(var(--m), env(safe-area-inset-top)); left: calc(var(--m) - 2px); display: flex; flex-direction: column; gap: var(--gap); width: calc(var(--col-left) + 4px); max-height: calc(100% - 2 * var(--m)); padding: 2px; overflow-y: auto; scrollbar-width: none; }
+.watch:active { cursor: grabbing; }
+body.following .watch { cursor: auto; }
+.watch-left { cursor: auto; }
 .watch-left > * { flex: none; }
 /* (above the card of the sky, which takes every other click) */
 body.watching .hud { z-index: 1501; }

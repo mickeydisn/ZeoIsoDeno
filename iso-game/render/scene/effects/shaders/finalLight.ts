@@ -1,4 +1,10 @@
 /** FINAL: the rain, the relief, the moon, the light, and the end of main(). */
+import { DARK } from "@iso-engine/asset/pixelNight.ts";
+import { LAMP_POWER, PALE } from "../lampPower.ts";
+
+/** The most a lamp may tell its hue from white, and how much of the ground's own colour it takes the place of. */
+const SATURATED = .75, TONE = .85;
+
 export const LIGHT = `
   // ---- the rain on the ground
   if (wetness > .01) {
@@ -69,14 +75,22 @@ export const LIGHT = `
   c = mix(c, c * c * (3. - 2. * c), contrast);
   c *= mix(dark, light, smoothstep(.1, .75, y));
   // what a lamp falls on shines a little, in its own colour
-  // a blue or a violet light would only be green on the grass: near it, its colour takes the place of the ground's
-  if (lit > 0. && pixel < .5) {
-    vec3 more = here - ambient, own = here * here;
-    float close_ = clamp(max(more.r, max(more.g, more.b)) / max(.05, 1. - min(ambient.r, ambient.g)), 0., 1.);
-    c = mix(c, luma(c) * own / max(.001, max(own.r, max(own.g, own.b))) * 1.4, .7 * smoothstep(.05, .7, close_) * smoothstep(.06, .32, here.b - here.r));
+  // one rule for every lamp: the ground near it takes the hue of the lamp, as light and as saturated whatever the hue
+  // (multiplied, a light would be brown, green or dark by the colour of the ground); it comes with the night: at dusk a
+  // lamp hardly shows, and cannot be found again in its light
+  if (lit > 0. && pixel < .5 && ambient.r < .98) {
+    // the lamp itself, from the light it made: here = colour * power * k + ambient * (1 - power * k * k), LampLight
+    float deep_ = clamp((1. - ambient.r) / ${(1 - DARK[0]).toFixed(2)}, 0., 1.), power = ${LAMP_POWER.toFixed(2)} * deep_;
+    vec3 ks = (power - sqrt(max(vec3(0.), power * power - 4. * ambient * power * max(vec3(0.), here - ambient)))) / (2. * ambient * power);
+    float k = clamp(max(ks.r, max(ks.g, ks.b)), 0., 1.);
+    if (k > .01) {
+      vec3 hue = clamp(((here - ambient * (1. - power * k * k)) / (power * k) - ${PALE.toFixed(2)}) / ${(1 - PALE).toFixed(2)}, 0., 1.);
+      float most = max(.01, max(hue.r, max(hue.g, hue.b))), least = min(hue.r, min(hue.g, hue.b)), far_ = (most - least) / most;
+      hue = mix(vec3(most), hue, min(1., ${SATURATED.toFixed(2)} / max(.01, far_)));
+      vec3 plain_ = vec3(power * k) + ambient * (1. - power * k * k), bare = c / here * plain_;
+      c = mix(c, mix(bare, luma(bare) * hue / luma(hue), ${TONE.toFixed(2)}), smoothstep(.02, .4, k) * smoothstep(.4, .9, deep_));
+    }
   }
-  // and earth times orange stays brown: by a lamp of the homes, its colour takes the place of the ground's too
-  if (lit > 0. && pixel < .5) c = mix(c, luma(c) * vec3(2.2, 1.28, .45), .64 * smoothstep(.04, .55, here.r - here.b));
   float shone = max(s.r, max(s.g, s.b)), near_ = min(1., glow * shone * 4.);
   c = mix(c, luma(c) * s.rgb / max(.001, shone) * 1.25, .3 * near_) * (1. + .1 * near_);
   c += s.rgb * glow;

@@ -1,5 +1,6 @@
 /** Lamp light on the graphics card, with shadows from the map of the tops. Pixel art: nightPass.ts. */
 import { CEIL, KNEE } from "@iso-engine/asset/pixelNight.ts";
+import { LAMP_POWER, PALE } from "./lampPower.ts";
 import { WAYS } from "@iso-engine/asset/lightMask.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
@@ -38,9 +39,6 @@ const GLOW = 0.55, SHADE = 0.85, SOFT_SHADE = 0.92;
 const REACH = 1, REACH_LEVEL = 0.6;
 /** Levels over its ground a lamp throws the shadow of a crown from. */
 const CROWN_LAMP = 9;
-export const LAMP_POWER = 0.7;
-/** More for a blue lamp, or it would be lost in the blue of the night. */
-const COLD = 0.45;
 const f = (v: number) => v.toFixed(4);
 
 const LAMP = `
@@ -61,8 +59,7 @@ out vec4 light;
 vec4 shine(float lit) {
   // the second pass of an orange lamp: what it keeps of the light already there, whoever gave it
   if (tint > .5) {
-    vec3 kept = mix(vec3(1.), soft < .5 ? color : mix(color, vec3(1.), soft < .5 ? .22 : .4), smoothstep(0., soft < .5 ? .9 : 1., lit));
-    return vec4(soft < .5 ? 1. - kept : kept, 1.);
+    return vec4(1. - mix(vec3(1.), color, smoothstep(0., .9, lit)), 1.);
   }
   if (soft < .5) return vec4(1. - color * lit, 1.);
   vec3 v = color * lit * power + dark * (1. - lit * lit * power);
@@ -187,11 +184,8 @@ void main() {
 }`;
 
 const WHITE = [1, 1, 1] as const;
-/** What a lamp lights is paler than the lamp; less for the orange of the homes and the cold of the workshops, or earth turns both to mud. */
-const PALE = .35, DEEP = .05;
 /** The orange of the homes. */
 const deep = (rgb?: readonly [number, number, number]) => !!rgb && rgb[0] > .9 && rgb[2] < .3;
-const paleOf = ([r, g, b]: readonly [number, number, number]) => b < .3 || (b > r && g > r) ? DEEP : PALE;
 
 export class LampLight {
   private lamp: Program;
@@ -235,15 +229,13 @@ export class LampLight {
       if (right <= left || bottom <= top) return;
       const most = Math.max(...rgb, .001);
       gl.scissor(left, to ? top : h - bottom, right - left, bottom - top);
-      this.lamp.draw(to, { w, h }, textures, { ...same, tint, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * Math.min(1, LAMP_POWER + COLD * Math.max(0, rgb[2] - rgb[0])) : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : paleOf(rgb))) : rgb.map((c) => c / most) });
+      this.lamp.draw(to, { w, h }, textures, { ...same, tint, radius: r, wide: rx, squash: ry / rx, lamp: at, beam: beam ? [beam.dx, beam.dy, beam.spread] : [0, 0, 0], low: beam?.low ?? 0, power: soft && beam ? soft.strength : soft ? soft.strength * LAMP_POWER : 1, color: soft ? rgb.map((c) => c + (1 - c) * (beam ? PALE / 4 : PALE)) : rgb.map((c) => c / most) });
     };
     for (const lamp of scene.lamps) one(lamp, 0);
-    // a home's lamp turns orange all it reaches, or the plain lights around would drown it: kept * light in the fine
-    // picture, the same on the light (1 - px) in pixel art
+    // in pixel art an orange lamp turns all it reaches, or the plain lights around would drown it (the fine picture: finalLight.ts)
     gl.blendEquation(gl.FUNC_ADD);
-    if (soft) gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
-    else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
-    for (const lamp of scene.lamps) if (deep(lamp.rgb)) one(lamp, 1);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+    if (!soft) for (const lamp of scene.lamps) if (deep(lamp.rgb)) one(lamp, 1);
     gl.blendFunc(gl.ONE, gl.ZERO);
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);

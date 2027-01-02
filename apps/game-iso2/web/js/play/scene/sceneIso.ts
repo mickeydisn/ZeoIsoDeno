@@ -90,6 +90,7 @@ export class SceneIso extends SceneBase implements GameScene {
     }
     // (the player who walks is looked at again)
     if (this.following && (!this.mayorSeen || this.walk.moving)) this.follow(false);
+    this.fly(dt);
     view.player = this.mode === "free" ? undefined : this.following ? "mayor" : "player";
     view.update(dt, now);
     for (const work of this.works.splice(0)) work();
@@ -194,7 +195,7 @@ export class SceneIso extends SceneBase implements GameScene {
     this.mayorDrive.step(s, rules, this.gradedLand, this.speed());
     this.list.set("mayor", this.mayor.things(s, this.mayorDrive.walk.body, now, (p) => this.underfoot.deck(p.x, p.y), (p) => this.parts.view.groundAt(p.x, p.y) + this.underfoot.deck(p.x, p.y)));
     if ((this.townWait -= dt) <= 0) {
-      const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
+      const { camera, window } = this.parts.view, middle = this.under ?? toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
       this.middle = middle;
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));

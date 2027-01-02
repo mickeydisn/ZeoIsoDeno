@@ -8,7 +8,8 @@
 import { CUBE_SIDE, cubeAt } from "./cube.ts";
 import { context, Program, Target, texture, upload } from "./glKit.ts";
 import { FACE_PX, type Faces } from "../light/lightFaces.ts";
-import { LAMP_POWER, LampLight, type LampScene } from "./lampLight.ts";
+import { LampLight, type LampScene } from "./lampLight.ts";
+import { LAMP_POWER } from "./lampPower.ts";
 import { sized } from "./sizedCanvas.ts";
 import type { Glow } from "../spritePass.ts";
 import { LEVELS, PALETTE, paletteIndex } from "@iso-engine/asset/pixelPalette.ts";

@@ -1,6 +1,6 @@
 /** Les lampes de cristal : chaque quartier en a le bloc, dans la teinte de sa famille ; il en veut dès trois places prises ; elles ne prennent rien de sa taille. */
 import { assert, assertEquals } from "@std/assert";
-import { LAMP_TINTS, lampBuild, LAMPS, tintOf } from "../../core/placed/lamps.ts";
+import { LAMP_TINTS, lampBuild, LAMPS, poolOf, tintOf } from "../../core/placed/lamps.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { counted } from "../growing/free.ts";
 import { growRoom } from "../growing/room.ts";
@@ -54,4 +54,10 @@ Deno.test("lampes : le troisième bloc en apporte deux, posées par le quartier,
   const full = layout(config, { ...ask, units: [{ ...ask.units[0], target: "nowhere", group: undefined }, ask.units[1]] });
   assert(full.ok && full.steps.length > 0 && full.steps.every((t) => t.unit === 1));
   assertEquals(growRoom(p.grow ? played!.builds.find((b) => b.id === p.build)!.grows! : undefined!, [], []).next.includes("crystal"), false);
+});
+
+Deno.test("lampes : chaque famille de quartiers a sa couleur à elle, différente des autres", () => {
+  const pools = new Map(quarters.map((b) => [b.grows!.family!, poolOf(b.grows!.family)]));
+  for (const family of pools.keys()) assert(family in LAMPS.quarters, family);
+  assertEquals(new Set(pools.values()).size, pools.size);
 });

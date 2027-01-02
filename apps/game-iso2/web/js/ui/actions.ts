@@ -157,7 +157,7 @@ export abstract class HudActions {
     if (look) this.frames.swap(["building", "grow"], "outpost", () => (this.building.close(), this.grow.close(), this.outpost.open(id)));
     else this.outpost.open(id);
     const at = look && this.state && villageDoor(this.state, this.rules, id, this.outpost.land);
-    if (at) this.shell.look?.(at.x, at.y);
+    if (at) this.shell.look?.(at.x, at.y, true);
   }
 
   /** From the researches: the window of the quarter that holds this monument. */

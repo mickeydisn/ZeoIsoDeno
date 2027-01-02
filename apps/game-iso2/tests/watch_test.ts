@@ -5,6 +5,7 @@ import { type MayorSays, mayorSays } from "@iso-engine/game/cityMayor/say.ts";
 import { newGame } from "@iso-engine/game/state.ts";
 import { rules } from "../../../libs/engine/game/tests/cityMayor.ts";
 import { journalOf } from "../web/js/ui/hud/mayorBlock.ts";
+import { panOf } from "../web/js/ui/hud/watch.ts";
 
 const says = (more: Partial<MayorSays> = {}): MayorSays => ({ mode: "auto", goal: true, aim: "Recherche le pont", action: "Récolter : 5 bois", over: "Le maire", line: "", next: "", doing: false, told: [], orders: [], log: { next: [], done: [{ text: "Tracer une rue", why: "" }], dropped: [] }, ...more });
 const said = (v: MayorSays, goes: boolean | string = false) => journalOf(v, goes).map((p) => [p.name, p.list.map((t) => t.text)]);
@@ -35,4 +36,14 @@ Deno.test("camera: gentle to set off, and close to him even in a game eight time
   assert(camera.view.x < 1, "no jump");
   for (let i = 0; i < 300; i++) x += 72 / 60, camera.follow(x, 0, 0), camera.step(1 / 60, win);
   assert(x - camera.view.x < 7, `${x - camera.view.x}`);
+});
+
+Deno.test("from the sky: the arrows or the keys that walk move the view, as fast across as straight", () => {
+  const pan = (...keys: string[]) => panOf(new Set(keys));
+  assertEquals(pan(), { x: 0, y: 0 });
+  assertEquals(pan("ArrowRight"), { x: 1, y: 0 });
+  assertEquals(pan("KeyW", "ArrowUp"), { x: 0, y: -1 });
+  assertEquals(pan("ArrowLeft", "ArrowRight"), { x: 0, y: 0 });
+  const across = pan("ArrowLeft", "ArrowDown");
+  assert(Math.abs(Math.hypot(across.x, across.y) - 1) < 1e-9 && pan("ArrowUp", "ShiftLeft").y < -1.5);
 });

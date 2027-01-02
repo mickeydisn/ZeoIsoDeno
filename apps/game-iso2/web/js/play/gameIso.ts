@@ -227,8 +227,9 @@ export class GameIso extends PlayController {
       // a building under its window slides to the left of it
       keepInSight: (p, win) => {
         const at = this.scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + this.scene.camera.box().left;
-        if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0);
+        if (at > win.x - 40 && at < win.x + win.w + 40) camera.drag(win.x - 120 - at, 0), (this.scene as SceneIso).body.staying = Infinity;
       },
+      windowClosed: () => (this.scene as SceneIso | undefined)?.body?.windowClosed(),
       hand: () => handButtons(this.hand),
       pathKind: () => this.hand.tool?.kind === "path" ? this.trail.wireOn ? "wire" : this.trail.monoOn ? "mono" : this.trail.ground.tool ? "ground" : this.trail.kindInHand : null,
       ground: () => this.groundShown(),
@@ -248,7 +249,7 @@ export class GameIso extends PlayController {
       pickDepot: () => (this.scene as SceneIso).station.takeDepot(),
       openTrains: () => this.isoHud?.openTrains(),
       edits: () => editButtons(this.trail, this.hand),
-      look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
+      look: (x, y, window) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, window ? Infinity : 600),
       // (a step or two is not told)
       mayorGoes: () => {
         const walk = (this.scene as SceneIso).mayorDrive?.walk;

@@ -44,6 +44,8 @@ export interface ShellHost {
   take?(bar: "path" | "ground" | "mono"): void;
   /** A window covers `win`: when the building `p` is under it, the view slides until it stands beside it. */
   keepInSight?(p: { x: number; y: number }, win: { x: number; w: number }): void;
+  /** No window of a building is left: the view comes back from where it was moved for it. */
+  windowClosed?(): void;
   /** Empties the hand. */
   drop?(): void;
   /** The kind of path in hand, and another one. */
@@ -66,8 +68,8 @@ export interface ShellHost {
   /** The bridges to come are high (boats pass under), and the other way. */
   highBridge?(): boolean;
   raiseBridges?(on: boolean): void;
-  /** Camera on a tile. */
-  look?(x: number, y: number): void;
+  /** Camera on a tile; `window`: until the window of this place is closed. */
+  look?(x: number, y: number, window?: boolean): void;
   /** Is the mayor on a long way? Where to, when it has a name. */
   mayorGoes?(): boolean | string;
   options?(): void;
