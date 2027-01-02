@@ -40,6 +40,8 @@ const SHARE = 3, RETRY = 30_000, QUIET = 2000, AGAIN = 500;
 const CHANGED = 6000, SAME = 90_000, TRIES = 300_000;
 /** Game seconds between two saves of what he knows. */
 const MIND_EVERY = 60;
+/** Milliseconds his hands go on making, told again while they do. */
+const MAKES = 400;
 /** Game seconds before the end of what he does, at speed 1: the next is asked, so he does not stand while it is thought. */
 const EARLY = 6;
 
@@ -61,6 +63,7 @@ export class MayorDrive {
   /** What he will do after this plan, already thought; the steps not done yet when the game was copied for it. */
   private ready: Pick<Plan, "steps" | "span"> | null = null;
   private todo: Timed[] = [];
+  private rest = 0;
   private fresh = true;
   private notBefore = 0;
   private built = 0;
@@ -102,6 +105,9 @@ export class MayorDrive {
     this.think(s, m, rules, land, now, speed);
     if (this.plan) this.play(host, rules, now), this.built = stamp(host.state()!);
     this.walk.step(host.state()!, this.plan, rules, land, now, this.ready);
+    // what he makes by hand is seen as long as it lasts
+    const { body } = this.walk;
+    if (speed > 0 && host.state()!.mayor?.self?.queue.length && !body.walking && !body.doing(now)) body.act("work", MAKES, now);
     // a new way is set off on in this very picture: he is never shown standing between two
     this.walk.body.step(now, speed);
   }
@@ -137,6 +143,7 @@ export class MayorDrive {
       this.sending = partsOf(s);
       const done = plan ? s.time - plan.start : 0;
       this.todo = plan ? plan.steps.slice(plan.next).map(({ action, after }) => ({ action, after: Math.max(0, after - done) })) : [];
+      this.rest = plan ? Math.max(0, plan.span - done) : 0;
       this.from = { ...m.self!.at };
       this.built = stamp(s);
     }
@@ -149,7 +156,7 @@ export class MayorDrive {
         continue;
       }
       this.sending = null, this.waiting = true;
-      this.worker!.postMessage({ type: "ask", n: ++this.n, fresh: this.fresh, todo: this.todo });
+      this.worker!.postMessage({ type: "ask", n: ++this.n, fresh: this.fresh, todo: this.todo, rest: this.rest });
       break;
     }
     mayorStatus.slice = Math.max(mayorStatus.slice, this.now() - start);

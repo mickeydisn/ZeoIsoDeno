@@ -17,7 +17,7 @@ import type { Steps } from "../steps.ts";
 import { dist } from "../../../common.ts";
 
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. These hands run on the long ways only, a little slower than the best. */
-const WALK = 4.2;
+export const WALK = 4.2;
 const RUN = 6;
 
 export abstract class State {

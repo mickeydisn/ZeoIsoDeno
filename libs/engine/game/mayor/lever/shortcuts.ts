@@ -200,7 +200,7 @@ export function shortcuts(brain: Knowledge, bridge: boolean, shut: ReadonlySet<s
     if (!way) continue;
     const tiles = streetTiles(way).filter((t) => !s.paths[keyOf(t.x, t.y)] && !built.has(keyOf(t.x, t.y)));
     if (longest(tiles.filter((t) => near.has(keyOf(t.x, t.y)) && Math.min(far(t, a), far(t, b)) > FORK)) > BESIDE) continue;
-    const wet = tiles.filter((t) => world.water(t.x, t.y)).length;
+    const wet = p.land.spans(tiles);
     if (!tiles.length || wet > bridgeLimit(s, rules)) continue;
     const next = gridOf(p, { ...s.paths, ...Object.fromEntries(tiles.map((t) => [keyOf(t.x, t.y), true as const])) }, courts), i = next.id.get(keyOf(a.x, a.y))!, j = next.id.get(keyOf(b.x, b.y))!;
     const long = at(fieldFrom(next, [i]), j);

@@ -91,7 +91,7 @@ function overRound(p: Hands, q: Placed): Way | null {
       const start = corner(a), goal = corner(b), line = start && goal && routeStreet(start, goal, land, { open, bridge: true });
       if (!line) continue;
       const tiles = streetTiles(line).filter((t) => !s.paths[keyOf(t.x, t.y)] && !built.has(keyOf(t.x, t.y)));
-      const wet = tiles.filter((t) => world.water(t.x, t.y)).length;
+      const wet = p.land.spans(tiles);
       if (wet && wet <= bridgeLimit(s, rules) && walk(p, q, tiles) <= SHORTER * was) return { tiles, wet };
     }
   }
@@ -115,19 +115,21 @@ function seconds(p: Hands, q: Placed, way: Way, plank: number): number {
 export function* joinQuarter(p: Hands, q: Placed, least = 0): Steps<string | null> {
   const { s, rules } = p, round = p.land.linked(q) && bridgeCost(s, rules) !== undefined ? overRound(p, q) : null;
   // a long road is long to trace: the game goes on between the two ways and after them
-  const dry = p.land.link(q);
-  if (dry && dry.tiles.length >= SHORT) yield 1;
+  const fits = (way: Way | null) => !!way && way.wet <= bridgeLimit(s, rules), straight = p.land.link(q);
+  // (a way over hollows too long to bridge is none: the rules refuse it each time)
+  const dry = fits(straight) ? straight : null;
+  if (straight && straight.tiles.length >= SHORT) yield 1;
   const over = p.land.link(q, true);
   if (over && over.tiles.length >= SHORT) yield 1;
   const plank = bridgeCost(s, rules) ?? rules.unlocks.find((u) => u.effects.bridge !== undefined)?.effects.bridge ?? 0;
   let way = round ?? dry;
-  if (over?.wet && over.wet <= bridgeLimit(s, rules) && (!dry || seconds(p, q, over, plank) < seconds(p, q, dry, plank))) way = over;
-  if (!way) return over ? `quartier ${q.id} : bras d'eau trop large pour un pont (${over.wet} cases)` : null;
+  if (over?.wet && fits(over) && (!dry || seconds(p, q, over, plank) < seconds(p, q, dry, plank))) way = over;
+  if (!way) return over ? `quartier ${q.id} : ${over.wet === Infinity ? "relief trop raide pour une rue" : `eau ou creux trop large pour un pont (${over.wet} cases)`}` : null;
   if (way.tiles.length <= least) return null;
   if (!p.startFits(q, way.tiles)) return `quartier ${q.id} : la rue prendrait la place de son départ, elle attend`;
   if (way.wet) {
     // no long way round meanwhile: the city waits for its bridge
-    const round = dry ? ` au lieu de ${dry.tiles.length} cases de rue à sec` : "";
+    const round = dry && dry !== way ? ` au lieu de ${dry.tiles.length} cases de rue à sec` : "";
     if (bridgeCost(s, rules) === undefined) return `quartier ${q.id} : attend la recherche du pont${round}`;
     const wood = way.wet * plank;
     if (p.lacks([{ id: "wood", n: wood }]) || !(yield* p.fetch("wood", wood))) return `quartier ${q.id} : manque de bois pour son pont (${wood})${round}`;

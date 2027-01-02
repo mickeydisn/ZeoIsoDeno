@@ -106,11 +106,18 @@ function goalOf(s: GameState, rules: Rules): { id: string; text: string } | null
 
 const asAction = (line: string): string => upper(line.replace(/^Il /, "").split(/, |\. /)[0].replace(/\.$/, ""));
 
+/** With no task in hand: what he makes by hand, else what he makes ready for. */
+function between(s: GameState, rules: Rules, m: MayorState | undefined): string {
+  const made = m?.self?.queue[0], next = m?.next?.[0];
+  if (made) return taskWords(s, rules, { do: "craft", what: made.recipe, n: 1, was: 0 }, true).text;
+  return next ? `Se prépare : ${taskWords(s, rules, { ...next, was: 0 }, true).text}` : "Regarde ce qu'il faut faire";
+}
+
 /** What he is at while he works alone, in few words, and why: said every time, his gestures by hand too. */
 function atWork(s: GameState, rules: Rules): { action: string; why: string; brings?: true } {
   const m = s.mayor, last = m?.told?.at(-1), held = !m?.task && last?.ended !== undefined && s.time - last.ended < HOLD;
   const t: Task | undefined = m?.task ?? (held ? last : undefined);
-  if (!t) return { action: s.atlas ? "Regarde ce qu'il faut faire" : "Découvre la carte", why: "" };
+  if (!t) return { action: s.atlas ? between(s, rules, m) : "Découvre la carte", why: "" };
   const { text, why } = taskWords(s, rules, t, held);
   return { action: text, why, ...(t.do === "supply" ? { brings: true as const } : {}) };
 }

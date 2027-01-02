@@ -130,9 +130,10 @@ export class Thinker {
 
   /**
    * `fresh`: what was in mind is dropped, the game is not as it was thought. `todo`: the steps he has not done yet; asked
-   * before their end, he thinks from the town as it will be once they are done, and does not stand waiting.
+   * before their end, he thinks from the town as it will be once they are done, and does not stand waiting. `rest`: the
+   * seconds left until that end, the wait after the last step too (else he would wait it twice).
    */
-  think(s: GameState, fresh: boolean, todo: readonly Timed[] = []): Thought {
+  think(s: GameState, fresh: boolean, todo: readonly Timed[] = [], rest = 0): Thought {
     loadHabits(this.rules);
     // an older save may hold buildings the rules have no more: the mayor does not see them
     this.known ??= new Set(this.rules.builds.map((b) => b.id));
@@ -140,10 +141,10 @@ export class Thinker {
     const m = s.mayor, view = this.look(s);
     if (!m || m.mode === "off" || m.config !== this.id) return { steps: [], span: 0, lack: "" };
     if (m.mode === "advice" && !m.doing && !m.orders.length) return this.advise(s, view);
-    const at = seenBy(this.once(s, view, todo));
+    const at = seenBy(this.once(s, view, todo, rest));
     if (!this.hands) [this.hands, this.mayor] = this.make(at, view, m.mind);
     // alone, what comes after is looked for now and then, for the panel (a rehearsal of its own)
-    const next = m.mode === "auto" && !m.orders.length && (s.time - this.looked >= AGAIN || s.time < this.looked) ? this.foresee(at, view) : undefined;
+    const next = at.atlas && m.mode === "auto" && !m.orders.length && (s.time - this.looked >= AGAIN || s.time < this.looked) ? this.foresee(at, view) : undefined;
     const p = this.hands, mayor = this.mayor!, wanted = m.doing ? m.task : undefined, ordered = !m.doing && m.orders.length > 0;
     p.world.view = view;
     p.s = at;
@@ -152,13 +153,16 @@ export class Thinker {
       if (steps) return { steps, span: 0, lack: "" };
     }
     if (fresh || !this.life) this.life = this.living(p, mayor), this.left = 0, p.pos = { ...p.s.player ?? p.pos };
+    // the land is explored in one go: he does not stand there for the seconds it is rehearsed in
+    const atlas = p.s.atlas ? undefined : (this.live(p, () => !!p.s.atlas), p.s.atlas);
+    if (atlas) p.s = { ...at, atlas }, this.left = 0;
     p.begin();
     // (asked for one thing only, he does no more)
     const over = () => ordered && !p.s.mayor!.orders.length || !!wanted && taskDone(p.s, this.rules, wanted);
     // never left on the road: a trip is told with what he does at its end, so that he walks it in one go
     const afoot = () => p.log.at(-1)?.action.type === "move";
     this.live(p, () => p.now >= AHEAD && !afoot() || p.now >= FAR || over());
-    const steps = p.told();
+    const steps = atlas ? [{ after: 0, action: { type: "atlas" as const, atlas } }, ...p.told()] : p.told();
     // asked for one thing, he changes nothing else in the town
     return { steps: wanted ? steps.filter((x) => GESTURES.has(x.action.type) || x.task && sameTask(x.task, wanted)) : steps, span: p.now, mind: mayor.mind, lack: this.lack, ...(next ? { next } : {}) };
   }
@@ -175,13 +179,13 @@ export class Thinker {
     return p.coming.slice(0, COMING);
   }
 
-  private once(s: GameState, view: Sight["view"], todo: readonly Timed[]): GameState {
+  private once(s: GameState, view: Sight["view"], todo: readonly Timed[], rest: number): GameState {
     let next = s, time = 0;
     for (const { after, action } of todo) {
       if (after > time) next = reduce(next, { type: "tick", dt: after - time }, this.rules, view).state, time = after;
       next = reduce(next, { ...action, who: "mayor" }, this.rules, view).state;
     }
-    return next;
+    return rest > time ? reduce(next, { type: "tick", dt: rest - time }, this.rules, view).state : next;
   }
 
   /** What he advised, by the actions he saw it in: no other when the town takes them as they are. */

@@ -1,5 +1,5 @@
 /** The bag: filled, emptied, made by hand or picked from the land. */
-import { State } from "./state.ts";
+import { State, WALK } from "./state.ts";
 import { outputRoom } from "../../../work/workshops.ts";
 import type { Placed, Point, Stack } from "../../../types.ts";
 import { animalsNear, GAME_HIDE, GAME_MEAT } from "../../../day/nourriture.ts";
@@ -12,6 +12,8 @@ import { patches, without } from "../../see/atlas.ts";
 const PATCH = 48;
 /** While something is being made: no errand for less than these seconds, none farther than these tiles. */
 const SPARE = 4, ABOUT = 25;
+/** Of those seconds, kept to pick once there. */
+const PICKS = 2;
 /** A plant the player does not see is taken last: as if it were so many tiles farther. */
 const HIDDEN = 60;
 
@@ -137,18 +139,23 @@ export abstract class Gather extends State {
 
   /** Waits for what is being crafted, `most` seconds at most. It is made wherever he is: the hands pick meanwhile. */
   protected *crafting(most: number): Steps {
-    yield* this.until(() => !this.crafts.length, most, { moment: this.crafted > SPARE ? 0 : most, back: () => this.crafted < 1 || !this.roomy });
+    yield* this.until(() => !this.crafts.length, most, {
+      moment: this.crafted > SPARE ? 0 : most,
+      back: () => this.crafted < 1 || !this.roomy,
+      // (no errand it would come back from with nothing)
+      about: Math.min(ABOUT, (this.crafted - PICKS) * WALK),
+    });
   }
 
   /**
    * Waits until `over`, `most` seconds at most: the one way to wait for what is made or grows without the hands. They never stand idle:
    * past a `moment` they pick `items` about, until `back` calls them. They may end some way off: whoever needs them there walks back.
    */
-  *until(over: () => boolean, most: number, { items = this.meanwhile(), moment = SPARE, back = over }: { items?: string[]; moment?: number; back?: () => boolean } = {}): Steps {
+  *until(over: () => boolean, most: number, { items = this.meanwhile(), moment = SPARE, back = over, about = ABOUT }: { items?: string[]; moment?: number; back?: () => boolean; about?: number } = {}): Steps {
     const from = this.s.time, late = (t: number) => this.s.time - from >= t - 1e-6;
     while (!over() && !late(Math.min(moment, most))) yield* this.wait(1);
     const end = () => over() || back() || late(most);
-    for (const item of items) if (!end()) yield* this.as("gather", () => this.picking(item, this.bagRoom(item), this.pos, ABOUT, end));
+    for (const item of items) if (!end()) yield* this.as("gather", () => this.picking(item, this.bagRoom(item), this.pos, about, end));
     while (!over() && !late(most)) yield* this.wait(1);
   }
 

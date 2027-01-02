@@ -9,6 +9,11 @@ import { countryRoad, SHORT } from "../countryRoad.ts";
 import { type Box, within } from "../../../streets/plots.ts";
 import { STREETS } from "../landConfig.ts";
 import { dist } from "../../../common.ts";
+import { bridgeCost } from "../../../roads/paths.ts";
+import { bridgeLimit } from "../../../research/effects.ts";
+
+/** What each level climbed past one a tile costs on a way round the slopes, and the dearest such way looked for. */
+const STEEP = 8, LONGEST = 4000;
 
 export class Links extends Ground {
   /** The path between two quarters of a hamlet, from court to court. */
@@ -70,10 +75,10 @@ export class Links extends Ground {
 
   /**
    * The tiles to lay from one of `starts` to the nearest path of the city (of the outpost). A first building gets a
-   * path round it. Null: no way on dry land. `wet`: tiles of water a bridge may cross.
+   * path round it. Null: no way on dry land. `wet`: tiles of water a bridge may cross. `steep`: round the slopes too.
    */
-  protected road(starts: Point[], taken: Set<string>, boxes: Box[], outpost: boolean, wet = 0, to?: Set<string>): Point[] | null {
-    const { p } = this, free = starts.filter((t) => !taken.has(key(t.x, t.y)));
+  protected road(starts: Point[], taken: Set<string>, boxes: Box[], outpost: boolean, wet = 0, to?: Set<string>, steep = 0): Point[] | null {
+    const { p } = this, level = p.world.view.growLand!(p.s).level, longest = steep ? LONGEST : 700, free = starts.filter((t) => !taken.has(key(t.x, t.y)));
     // toward one place: a new tile costs little more than one that stands, else the way round would always win
     const [old, fresh, crossed] = to ? [3, 4, 24] : [1, 2, 8];
     const goal = to ?? this.ends(starts, outpost);
@@ -83,7 +88,7 @@ export class Links extends Ground {
     for (const t of free) cost.set(key(t.x, t.y), 0);
     // round the city, or round the hamlet
     const [mid, most] = free.length && this.beyond(free[0]) ? [free[0], 80] : [this.camp, STREETS];
-    for (let c = 0; c < rows.length && c < 700; c++) {
+    for (let c = 0; c < rows.length && c < longest; c++) {
       for (const t of rows[c] ?? []) {
         const k = key(t.x, t.y);
         if (cost.get(k) !== c) continue;
@@ -96,7 +101,8 @@ export class Links extends Ground {
           const q = { x: t.x + dx, y: t.y + dy }, kq = key(q.x, q.y), water = p.world.water(q.x, q.y);
           if (taken.has(kq) || (water && !wet) || dist(q, mid) > most || !revealed(p.s, p.rules, q.x, q.y)) continue;
           // a path across the land of a quarter would stop its growth
-          const next = c + (p.s.paths[kq] ? old : (water ? 7 : fresh) + (saved.has(kq) ? 2 * crossed : boxes.some((b) => within(b, q.x, q.y)) ? crossed : 0));
+          const climb = steep && !water && !p.s.paths[kq] && !p.world.water(t.x, t.y) ? Math.max(0, Math.abs(level(q.x, q.y) - level(t.x, t.y)) - 1) * steep : 0;
+          const next = c + Math.ceil(climb) + (p.s.paths[kq] ? old : (water ? 7 : fresh) + (saved.has(kq) ? 2 * crossed : boxes.some((b) => within(b, q.x, q.y)) ? crossed : 0));
           if (next >= (cost.get(kq) ?? Infinity)) continue;
           cost.set(kq, next);
           (rows[next] ??= []).push(q);
@@ -116,11 +122,31 @@ export class Links extends Ground {
     })) : this.streets();
   }
 
-  /** A long way becomes a street of the city (countryRoad.ts); a short one, or none for a street: `way` as it is. */
+  /** The new tiles the game will count as a bridge: the water, and the hollows its earthworks step over. Infinity: it refuses the line. */
+  spans(tiles: Point[]): number {
+    const { s, world } = this.p, grade = tiles.length ? world.view.grade?.("earth", tiles, s) : undefined;
+    if (grade?.refused) return Infinity;
+    const over = new Set([...tiles.filter((t) => world.water(t.x, t.y)), ...grade?.bridges ?? []].map((t) => key(t.x, t.y)));
+    return [...over].filter((k) => !s.paths[k]).length;
+  }
+
+  /** May this line be laid, by what the rules allow today? */
+  private passes(tiles: Point[], bridge: boolean): boolean {
+    const n = this.spans(tiles), { s, rules } = this.p;
+    return n === 0 || (bridge || bridgeCost(s, rules) !== undefined) && n <= bridgeLimit(s, rules);
+  }
+
+  /**
+   * A long way becomes a street of the city (countryRoad.ts); a short one, or none for a street: `way` as it is, or
+   * round the slopes when the game would refuse it straight over them.
+   */
   protected street(starts: Point[], way: Point[], held: { cells: Set<string>; boxes: Box[] }, outpost: boolean, bridge = false): Point[] {
-    if (way.length < SHORT) return way;
     const free = starts.filter((t) => !held.cells.has(key(t.x, t.y)));
-    return countryRoad(this.p, { starts: free, goal: this.ends(starts, outpost), taken: held.cells, boxes: held.boxes, saved: this.reserved(), centre: this.camp, bridge }) ?? way;
+    const wide = way.length < SHORT ? null : countryRoad(this.p, { starts: free, goal: this.ends(starts, outpost), taken: held.cells, boxes: held.boxes, saved: this.reserved(), centre: this.camp, bridge });
+    if (wide && this.passes(wide, bridge)) return wide;
+    if (this.passes(way, bridge)) return way;
+    const round = this.road(starts, held.cells, held.boxes, outpost, bridge ? 1 : 0, undefined, STEEP);
+    return round && this.spans(round) < this.spans(way) ? round : way;
   }
 
   /** The path to lay for a building put up at `spot`: traced once the place is chosen, `spot.road` only finds it. */
@@ -136,12 +162,12 @@ export class Links extends Ground {
     return goal.size ? this.road(this.gates(a, held.cells), held.cells, held.boxes, false, 0, goal) : null;
   }
 
-  /** The path that joins a building to the city, with a bridge when it must be (`wet` tiles of water); null: joined already, or no way. */
+  /** The path that joins a building to the city, with a bridge when it must be (`wet`: the tiles the game counts as one); null: joined already, or no way. */
   link(q: Placed, bridge = false): { tiles: Point[]; wet: number } | null {
     if (this.linked(q)) return null;
     const held = this.held(), gates = this.gates(q, held.cells), way = this.road(gates, held.cells, held.boxes, false, bridge ? 1 : 0);
     if (!way?.length) return null;
     const tiles = this.street(gates, way, held, false, bridge);
-    return { tiles, wet: tiles.filter((t) => !this.p.s.paths[key(t.x, t.y)] && this.p.world.water(t.x, t.y)).length };
+    return { tiles, wet: this.spans(tiles) };
   }
 }
