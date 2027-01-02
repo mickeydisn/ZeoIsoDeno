@@ -9,7 +9,7 @@ const VIEW = { width: 900, height: 530 }, site = await openSite();
 const path = (id: string) => `${ROOT}apps/demo-dungeon/web/img/${id}.png` as `${string}.png`;
 const ONLY_CANVAS = `document.head.append(Object.assign(document.createElement("style"), { textContent: "body * { visibility: hidden !important } canvas { visibility: visible !important }" }))`;
 
-/** The page « Autres jeux » of a save with these sectors, then the map. */
+/** The page « Jeux d’arène » of a save with these sectors, then the map. */
 async function map(g: Game, sectors: unknown[]): Promise<void> {
   await g.ask(`localStorage.setItem("demo-dungeon:linked", ${JSON.stringify(JSON.stringify({ v: 1, science: 99, later: [99, 99, 99, 99, 99, 99], lend: true, sectors }))})`);
   await g.load();

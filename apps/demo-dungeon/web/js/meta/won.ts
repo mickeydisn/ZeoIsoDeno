@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The worlds won in the arenas, in the games that use them (« La Grande Arène », « Les Mauvais Coups », « La Fonderie »,
- * « Le Rempart », « Les Foyers », « Sept âges, une nuit »): by game and arena, the sites won there. A factory is won once all the orders of its map are served.
+ * « Le Rempart », « Les Foyers », « Jusqu’à l’aube »): by game and arena, the sites won there. A factory is won once all the orders of its map are served.
  */
 import { readLocal, writeLocal } from "../../../../../libs/web/dom.ts";
 import type { ArenaSave } from "../decks/types.ts";

@@ -26,7 +26,7 @@ function inGrand(thing: Thing, there: readonly Carried[], decks: readonly DeckId
   return there.some((c) => c.item.key === thing.key && (!firstOnly(c) || decks.find((d) => DECKS[d].game === DECKS[c.deck].game) === c.deck));
 }
 let powers: Record<"city" | "horde", Map<string, string[]>> | undefined;
-/** The ids a thing has as a power of its own in a game (« Forge » in « Sept âges »); none: it is not one. */
+/** The ids a thing has as a power of its own in a game (« Forge » in « Jusqu’à l’aube »); none: it is not one. */
 function powerIds(game: "city" | "horde", key: string): string[] {
   powers ??= { city: new Map(), horde: new Map() };
   if (!powers[game].size) for (const o of inArena(game)) powers[game].set(o.thing.key, [...powers[game].get(o.thing.key) ?? [], o.id!]);

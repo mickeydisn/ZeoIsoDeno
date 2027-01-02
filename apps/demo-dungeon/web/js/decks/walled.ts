@@ -1,5 +1,5 @@
 /**
- * The arena of a linked game: on the ground of the deck it lives on (base.ts), within the fence of « Sept âges » (horde/fence.ts).
+ * The arena of a linked game: on the ground of the deck it lives on (base.ts), within the fence of « Jusqu’à l’aube » (horde/fence.ts).
  * One gate for what comes in, one for what goes out, on another side; « Le Rempart » has more doors, for the monsters, across from those two. Pure.
  */
 import { fence, peopleOf } from "../horde/fence.ts";

@@ -1,5 +1,5 @@
 /**
- * The rules of « Sept âges, une nuit »: a town with nothing but its heart, that monsters come for from outside, by its two ways
+ * The rules of « Jusqu’à l’aube »: a town with nothing but its heart, that monsters come for from outside, by its two ways
  * in, in waves; the hero walks, and strikes when the button is pressed, gems bring levels, a level one more block that the town grows by itself
  * (`raise`); blocks never act: each gives a bonus or a turret on the ground beside it, for the hero to fetch (powers.ts); a boss ends each chapter and opens the next deck. The night is lost with the heart. No
  * picture and no clock here: the same seed, places and steps give the same night. The blocks and the ground come from the engine

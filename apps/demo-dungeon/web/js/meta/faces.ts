@@ -6,7 +6,7 @@ export const FACES: Record<FaceId, Face> = {
   dungeon: face("Donjon", "Donjon", "dungeon", "#b49cff"), mission: face("Mission", "Mission", "mission", "#58d98a"), fire: face("Panique incendie", "Incendie", "fire", "#ff8a4a"),
   haul: face("Livraison chrono", "Livraison", "haul", "#6fb2ff"), feast: face("La grande fête", "Fête", "feast", "#ff7fbf"),
   arena: face("La Grande Arène", "Arène", "arena", "#ffc94a"), city: face("Les Mauvais Coups", "Mauvais coups", "mask", "#ff6f8e"),
-  foundry: face("La Fonderie", "Fonderie", "hammer", "#d9a96a"), horde: face("Sept âges, une nuit", "Sept âges", "skull", "#b8e05a"),
+  foundry: face("La Fonderie", "Fonderie", "hammer", "#d9a96a"), horde: face("Jusqu’à l’aube", "L’aube", "skull", "#b8e05a"),
   metro: face("Dernier métro", "Métro", "fast", "#7de8ff"),
   bigmap: face("La Grande Carte", "Carte", "flag", "#ffd36a"), rempart: face("Le Rempart", "Rempart", "shield", "#ff6a5d"),
   foyers: face("Les Foyers", "Foyers", "flame", "#8fe3b0"),

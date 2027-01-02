@@ -21,5 +21,5 @@ Deno.test("a factory kept with all its orders served counts, once with what is w
 });
 
 Deno.test("each game that plays in an arena has its face", () => {
-  assertEquals(ARENA_GAMES.map((g) => FACES[g].name), ["La Grande Arène", "Les Mauvais Coups", "La Fonderie", "Le Rempart", "Les Foyers", "Sept âges, une nuit"]);
+  assertEquals(ARENA_GAMES.map((g) => FACES[g].name), ["La Grande Arène", "Les Mauvais Coups", "La Fonderie", "Le Rempart", "Les Foyers", "Jusqu’à l’aube"]);
 });

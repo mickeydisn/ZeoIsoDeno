@@ -1,8 +1,8 @@
-/** What the menus say of « Sept âges, une nuit ». Pure data. */
+/** What the menus say of « Jusqu’à l’aube » (the game « horde »). Pure data. */
 import type { SideAbout } from "../others/types.ts";
 
 export const HORDE: SideAbout = {
-  id: "horde", name: "Sept âges, une nuit", says: "Ta ville contre la horde", sign: "flame", ready: true,
+  id: "horde", name: "Jusqu’à l’aube", says: "Ta ville contre la horde", sign: "flame", ready: true,
   how: [
     ["sword", "Marche, et tiens le bouton pour frapper", "#ffc94a"],
     ["house", "À chaque niveau, la ville fait pousser une bâtisse toute seule", "#ffb04a"],

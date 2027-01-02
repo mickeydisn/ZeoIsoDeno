@@ -94,7 +94,7 @@ export const familyOf = (card: Card): Family => DECKS[card as DeckId].game as Fa
 export const FIRST_SECTORS = 5;
 
 /** A sector of the map: its hexagon (the Heart is 0,0), its role, one or two faces, the seed of its arena, how well it was played. */
-export interface Sector { id: string; at: [number, number]; role: Role; cards: Card[]; seed: number; stars: Stars }
+export interface Sector { id: string; at: [number, number]; role: Role; cards: Card[]; seed: number; stars: Stars; /** The arena of the player that stands there, by its id; none: one grown from the cards. */ own?: string }
 export interface Linked {
   v: 1;
   sectors: Sector[];

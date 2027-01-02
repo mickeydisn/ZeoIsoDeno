@@ -1,4 +1,4 @@
-/** « Sept âges, une nuit »: the rules on the real engine, played without a picture. */
+/** « Jusqu’à l’aube »: the rules on the real engine, played without a picture. */
 import { assert, assertEquals } from "@std/assert";
 import { deckPack } from "../kits.ts";
 import type { Level } from "../web/js/beasts/hero.ts";

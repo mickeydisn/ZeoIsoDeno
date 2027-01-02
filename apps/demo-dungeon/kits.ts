@@ -49,7 +49,8 @@ export async function haulPack(id: HaulId, dir: string, rules: string): Promise<
 /** What « La Fonderie » needs besides the kits of its arena: all the recipes of the rules, with the pictures of what they use. Only read. */
 export async function foundryPack(rules: string): Promise<{ book: Book }> {
   const book = bookOf(Object.values(await rulesOf(rules))), icons = await itemIcons();
-  const used = new Set(Object.values(book.recipes).flatMap((r) => [...r.in, ...r.out].map((i) => i.id)));
+  // (the roots: a good of « La Grande Carte » that no recipe uses)
+  const used = new Set(["root", ...Object.values(book.recipes).flatMap((r) => [...r.in, ...r.out].map((i) => i.id))]);
   return { book: { recipes: book.recipes, items: Object.fromEntries([...used].map((i) => [i, { name: book.items[i]?.name ?? i, color: book.items[i]?.color ?? "#b9a98a", icon: icons[i] }])) } };
 }
 /** What a quarter of « La grande fête » needs: the kits that draw it. Only read. */

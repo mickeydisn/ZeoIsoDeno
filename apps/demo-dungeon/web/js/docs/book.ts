@@ -58,7 +58,7 @@ const ONE: Record<string, string> = {
 /** One name, but not quite the same from one game to another: the difference, said plainly. */
 export const NOTES: Record<string, string> = {
   "Cœur": "Il encaisse les coups à ta place. Au Donjon : trois coups. Partout ailleurs : un seul.",
-  "Gel": "Ce qui menace s’arrête : les grognons à la Fête, le feu à l’Incendie, la horde dans Sept âges.",
+  "Gel": "Ce qui menace s’arrête : les grognons à la Fête, le feu à l’Incendie, la horde dans Jusqu’à l’aube.",
   "Intouchable": "Rien ne t’atteint : à la Fête c’est ta file qui ne se coupe pas, à l’Incendie c’est la chaleur.",
   "Leurre": "Un faux toi attire ceux qui te suivent. Fête : un tambour. Mission : tu le lances. Mauvais coups : ton bond le laisse.",
   "Brouilleur": "En Mission tu le lances. En Livraison tu le ramasses et il agit tout seul.",

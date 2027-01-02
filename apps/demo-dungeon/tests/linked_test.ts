@@ -2,6 +2,8 @@ import { assertEquals } from "jsr:@std/assert@1";
 import { arenaOf, balance, type Card, CARDS, cardsOf, complete, FACES, type Linked, type Role, type Sector, SIXTH_AT, slots } from "../web/js/linked/core.ts";
 import { frontier, ringOf } from "../web/js/bigmap/grid.ts";
 import { change, count } from "../web/js/bigmap/words.ts";
+import type { DeckId } from "../web/js/decks/types.ts";
+import { flowsOf, mapCards } from "../web/js/others/sector.ts";
 import { best } from "../../../agent-tools/dungeon/linkedBalance.ts";
 
 const sector = (id: string, role: Role, cards: Card[], stars: Sector["stars"] = 1): Sector => ({ id, at: [1, 0], role, cards, seed: 1, stars });
@@ -47,4 +49,17 @@ Deno.test("linked: every sector has its arena, the same each time", () => {
       assertEquals(arenaOf(s), arena);
     }
   }
+});
+
+Deno.test("an arena says what it imports and exports, from the decks its game lives on only", () => {
+  const { flux, science } = FACES.foyers.fire1, flows = flowsOf("foyers", { decks: ["barrows", "fire1"] })!;
+  assertEquals(Object.fromEntries([...flows.takes.map(([g, n]) => [g, -n]), ...flows.gives]), flux);
+  assertEquals(flows.science, science);
+  assertEquals(flowsOf("foundry", { decks: ["barrows"] }), undefined);
+});
+Deno.test("an arena laid on the map counts for two cards at most, of the ages reached", () => {
+  const arena = { decks: ["haul4", "haul1", "haul2", "fire1"] as DeckId[] };
+  assertEquals(mapCards("fonderie", arena), ["haul4", "haul1"]);
+  assertEquals(mapCards("fonderie", arena, 1), ["haul1"]);
+  assertEquals(mapCards("rempart", arena), []);
 });

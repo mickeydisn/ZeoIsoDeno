@@ -11,7 +11,7 @@ type Id = keyof typeof ROLE;
 const VIEWS = { large: { width: 844, height: 390, phone: true }, debout: { width: 390, height: 844, phone: true } };
 const OUT = `${ROOT}agent-tools/notebook/dungeons/`;
 
-/** The map with one sector of this age, then in it: the menu, « Autres jeux », the map, the hexagon, its button. */
+/** The map with one sector of this age, then in it: the menu, « Jeux d’arène », the map, the hexagon, its button. */
 async function enter(g: Game, id: Id, age: number): Promise<void> {
   const cards = cardsOf(age).slice(0, 2), later = [99, 99, 99, 99, 99, 99];
   const map = { v: 1, science: 99, later, lend: true, sectors: [{ id: "s1,0", at: [1, 0], role: ROLE[id], cards, seed: 10 + age, stars: 0 }] };

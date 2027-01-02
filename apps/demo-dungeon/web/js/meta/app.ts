@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The menus, as those of a game for a phone: three pages with their tabs at the bottom (play, challenges, trophies). The first one tells the thread in three
- * steps: five games win decks, « Mes belles arènes » keeps them and the arenas, four games play in those arenas. Then the
+ * The menus, as those of a game for a phone: the first page, « Jeux d’arène » and the trophies. The first page keeps « Mes belles arènes » on top, then two
+ * steps: five games win decks, a door leads to the games played with them (the persistent worlds first). Then the
  * path of each game with the way it is played kept in sight over it (difficulty, ground, size, day or night), and sheets
  * that come from below for that way, a place, the player and the settings. The rules are in progress.ts, the badges in badges.ts.
  */
@@ -13,9 +13,9 @@ import { artRatio } from "../pixels.ts";
 import type { Event } from "../noise.ts";
 import { type GameId, GAMES, offers3D, placeOf, type Place, PLAYED, type PlayedId, PLACES, placesOf, RELICS } from "./places.ts";
 import { type FaceId, FACES } from "./faces.ts";
-import { fits, groundFor, isLinked, LACKS } from "../decks/base.ts";
+import { fits, groundFor, isLinked, LACKS, type LinkedGame } from "../decks/base.ts";
 import { Shelf } from "../decks/choose.ts";
-import { deckOf, medalsRow, type Menu, ownActs, removeAct, runsOf, SIZE_NAMES, trophiesOf, trophySign } from "../decks/mine.ts";
+import { deckOf, flowsRow, medalsRow, type Menu, ownActs, removeAct, runsOf, SIZE_NAMES, trophySign } from "../decks/mine.ts";
 import { itemBadge } from "../items/view.ts";
 import { type Item, itemsIn } from "../items/items.ts";
 import { openIn, opensOf } from "../items/links.ts";
@@ -27,7 +27,7 @@ import { howToCity } from "../howto.ts";
 import { type ArenaSave, type DeckId, sizeOfSave } from "../decks/types.ts";
 import { type Arenas, MOST_ARENAS } from "./arenas.ts";
 import { AXES, bitAt, LEVEL_IDS, bitOf, MANY, RELIEFS, SIZES, THIRD, countOf, EACH, type Way } from "./badges.ts";
-import { ARENA_WORLDS, shownWorlds, siteOf, worldOf } from "./worlds.ts";
+import { ARENA_WORLDS, arenaInWorld, shownWorlds, siteOf, worldOf } from "./worlds.ts";
 import { allWon, ARENA_GAMES, type ArenaGame, totalOf, wonSites } from "./won.ts";
 import { type CityRun, dayOf, levelOf, OUTFITS, type Outfit, type Progress, titleOf, type Track, trackOf, TROPHIES, WORTH } from "./progress.ts";
 import { askedOf } from "./tally.ts";
@@ -41,9 +41,16 @@ import { arenaBest, bestOf, bestRuns } from "../others/play.ts";
 import { kept as factories, said as factorySaid } from "../foundry/score.ts";
 import type { SideAbout, SideId } from "../others/types.ts";
 
+/** The persistent worlds, in their order on « Jeux d’arène »: what one does there and the decks they live on (decks/base.ts). */
+const WORLDS: readonly { id: LinkedGame | "bigmap"; says: string; decks?: string }[] = [
+  { id: "foyers", says: "Trace les voies qui font vivre les Foyers", decks: "Incendie ou Fête" },
+  { id: "foundry", says: "Bâtis ton usine, sers les commandes", decks: "Livraison ou Mission" },
+  { id: "rempart", says: "Récolte, bâtis et tiens face aux monstres", decks: "Donjon" },
+  { id: "bigmap", says: "Relie tous tes mondes sur une seule carte" },
+];
 /** Where the last world picked for an arena is kept. */
 const ARENA_WORLD = "demo-dungeon:arena-world";
-/** How « Sept âges, une nuit » is looked at: « top » or « 3d ». */
+/** How « Jusqu’à l’aube » is looked at: « top » or « 3d ». */
 const HORDE_VIEW = "demo-dungeon:horde-view";
 /** How a game apart is played, one line by sign. */
 const howList = (how: SideAbout["how"]): HTMLElement => h("ul", { class: "how" }, ...how.map(([sign, says, color]) => h("li", {}, h("i", { class: "badge", style: color ? { color } : {} }, glyph(sign)), h("span", {}, says))));
@@ -106,7 +113,7 @@ export interface AppActions {
 export interface Settings { definition: Definition; sound: boolean; effects: boolean; fine: boolean }
 /** The first page, and the two reached from its buttons. */
 type Page = "play" | "more" | "prizes";
-const TITLES: Record<Exclude<Page, "play">, string> = { more: "Autres jeux", prizes: "Trophées" };
+const TITLES: Record<Exclude<Page, "play">, string> = { more: "Jeux d’arène", prizes: "Trophées" };
 const SAYS: Record<Definition["id"], string> = { mini: "Très gros pixels", extra: "Gros pixels, couleurs de pixel art", light: "Pour un téléphone lent", middle: "Bon compromis", fine: "La plus nette" };
 
 const image = (id: string) => h("img", { src: `img/${id}.png`, alt: "", loading: "lazy", draggable: false });
@@ -125,7 +132,7 @@ export class App {
   private from: Stage[] = [];
   /** The game chosen on the sheet of an arena. */
   private sheetGame: ArenaGame = "arena";
-  /** The level chosen for a night of « Sept âges », and the arena it was chosen for. */
+  /** The level chosen for a night of « Jusqu’à l’aube », and the arena it was chosen for. */
   private hordeLevel: { id: string; level: Level } | null = null;
   /** Until it is pressed again, all is not lost. */
   private sure = false;
@@ -226,10 +233,14 @@ export class App {
     this.page = page, this.draw(), this.body.scrollTop = 0;
   }
 
-  /** The first page, in three steps: win decks, keep them and one's arenas, play in « La Grande Arène ». The trophies and the other games have their own page, each a button. */
+  /** The decks already won: the places that are open. */
+  private get won(): DeckId[] {
+    return PLACES.filter((p) => this.progress.tierOf(p.id) !== "shut").map((p) => p.id as DeckId);
+  }
+  /** The first page: one's arenas on top, then the two steps, win decks and go play with them. */
   private home(): Node[] {
     const { progress } = this;
-    const decks = PLACES.filter((p) => progress.tierOf(p.id) !== "shut").length, arenas = this.arenas.list().length;
+    const decks = this.won.length, arenas = this.arenas.list().length;
     const step = (n: number, title: string, ...inside: Node[]) => h("section", { class: "home-step" }, h("h2", {}, h("i", {}, String(n)), title), ...inside);
     const square = (id: PlayedId) => {
       const all = placesOf(id), have = all.filter((p) => progress.tierOf(p.id) !== "shut").length;
@@ -240,24 +251,36 @@ export class App {
       h("span", { class: "won-in" }, figure("cards", decks, `deck${decks > 1 ? "s" : ""}`), figure("box", arenas, `arène${arenas > 1 ? "s" : ""}`)), glyph("arrow"));
     const prizes = this.button("to-prizes", () => this.turn("prizes"), glyph("cup"));
     prizes.setAttribute("aria-label", TITLES.prizes);
-    const others = this.button("bonus others", () => this.turn("more"), h("i", { class: "sign" }, glyph("grid")), h("span", {}, h("b", {}, TITLES.more)), glyph("arrow"));
+    // (the way to the second page: the four worlds side by side, and what one brings there)
+    const door = this.button("door", () => this.turn("more"),
+      h("span", { class: "door-views", attrs: { "aria-hidden": "true" } }, ...WORLDS.map(({ id }) => h("i", { class: id }, h("span", { style: { "--face": FACES[id].color } }, glyph(FACES[id].glyph))))),
+      h("span", { class: "door-says" },
+        h("span", {}, h("b", {}, TITLES.more), h("small", {}, decks ? `${decks} deck${decks > 1 ? "s" : ""} à poser : tes mondes t’attendent` : "Gagne un deck, puis viens le poser ici")),
+        h("em", {}, "Entrer", glyph("arrow"))));
     return [
-      step(1, "Gagne des decks", h("div", { class: "games" }, ...PLAYED.map(square))),
-      step(2, GAMES.mine.name, h("div", { class: "mine-line" }, prizes, mine)),
-      step(3, "Joue dans tes arènes", h("div", { class: "games plays" }, this.playTile("arena", allWon())), others),
+      h("div", { class: "mine-line" }, prizes, mine),
+      // (on the first page only, « Panique incendie » stands before « Mission »)
+      step(1, "Gagne des decks", h("div", { class: "games" }, ...(["dungeon", "fire", "mission", "haul", "feast"] as const).map(square))),
+      step(2, "Joue avec tes decks", door),
     ];
   }
-  /** « Autres jeux », in two sections: the linked games (the map first), then the others. */
+  /** « Jeux d’arène »: the persistent worlds first, then the other games. */
   private more(): Node[] {
-    const won = allWon(), linked: readonly ArenaGame[] = ["foundry", "rempart", "foyers"];
-    const section = (title: string, ...tiles: Node[]) => h("section", { class: "home-step more" }, h("h2", {}, title), h("div", { class: "games plays" }, ...tiles));
+    const won = allWon(), decks = this.won, apart: readonly ArenaGame[] = ["arena", "foundry", "rempart", "foyers"];
+    const section = (title: string, says: string | null, body: HTMLElement) => h("section", { class: "home-step more" }, h("h2", {}, title), says ? h("p", { class: "lead" }, says) : null, body);
+    const world = ({ id, says, decks: asks }: typeof WORLDS[number]) => {
+      const { name, glyph: sign, color } = FACES[id], ready = id !== "bigmap" && fits(id, decks), totals = id === "bigmap" ? null : totalOf(id, won);
+      const chip = id === "bigmap" ? h("em", { class: "soon" }, "En cours") : h("em", { class: ready ? "ready-deck" : "" }, glyph(ready ? "cards" : "lock"), ready ? "Ton deck est prêt" : `Deck ${asks}`);
+      return this.button(`game realm ${id}`, () => id === "bigmap" ? this.act.side("bigmap", "normal") : this.show(id),
+        h("i", { class: "sign", style: { "--face": color } }, glyph(sign)),
+        h("span", { class: "realm-says" }, h("b", {}, name), h("small", {}, says),
+          h("span", { class: "realm-foot" }, chip, totals?.sites ? h("span", { class: "sites" }, glyph("flag"), String(totals.sites)) : null)));
+    };
     return [
-      section("Les jeux reliés",
-        this.tile("bigmap", () => this.act.side("bigmap", "normal"), h("span", { class: "share" }, "Relie tout")),
-        ...linked.map((id) => this.playTile(id, won))),
-      section("Les autres jeux",
-        ...ARENA_GAMES.filter((id) => id !== "arena" && !linked.includes(id)).map((id) => this.playTile(id, won)),
-        this.tile(METRO.id, () => this.side(METRO), h("span", { class: "share" }, "Sans arène"))),
+      section("Mes arènes persistantes", "Des mondes qui restent : pose tes decks et reviens les faire grandir.", h("div", { class: "realms" }, ...WORLDS.map(world))),
+      section("Les autres jeux", null, h("div", { class: "games plays" }, this.playTile("arena", won),
+        ...ARENA_GAMES.filter((id) => !apart.includes(id)).map((id) => this.playTile(id, won)),
+        this.tile(METRO.id, () => this.side(METRO), h("span", { class: "share" }, "Sans arène")))),
     ];
   }
   /** The card of a game, with its sign. */
@@ -285,7 +308,7 @@ export class App {
   private city(): Node[] {
     return [...this.shelf.toPlay(), h("details", {}, h("summary", {}, "Comment jouer"), howToCity())];
   }
-  /** « Sept âges, une nuit »: the same page; an arena pressed there asks for its world only. */
+  /** « Jusqu’à l’aube »: the same page; an arena pressed there asks for its world only. */
   private horde(): Node[] {
     return [...this.shelf.toPlay(), h("details", {}, h("summary", {}, "Comment jouer"), howList(HORDE.how))];
   }
@@ -326,7 +349,7 @@ export class App {
     if (game === "horde" || game === "rempart" || game === "foyers") return arenaBest(game, base);
     return Math.max(0, ...Object.values(factories()).filter((s) => s.arena.split("~")[0] === base).map((s) => s.score));
   }
-  /** First choose the game: its sign, its name, the sites won there with this arena and its best score. From the page of a linked game, that game alone, told and not chosen, then the trophies of all. */
+  /** First choose the game: its sign, its name, the sites won there with this arena and its best score. From the page of a linked game, that game alone, told and not chosen. */
   private gameTiles(save: ArenaSave): HTMLElement {
     const won = allWon(), only = isLinked(this.game) ? this.game : undefined;
     return h("div", { class: "play-in", attrs: { role: "group", "aria-label": only ? "Jeu" : "Choisis le jeu" } }, ...(only ? [only] : ARENA_GAMES).map((game) => {
@@ -337,7 +360,7 @@ export class App {
       if (only) return h("div", { class: "only", style: { "--face": color } }, ...inside);
       const b = this.button(`${on ? "on" : ""}${lacks ? " shut" : ""}`, () => lacks ? this.toast(lacks) : (this.sheetGame = game, this.night(save)), ...inside);
       return b.style.setProperty("--face", color), b.setAttribute("aria-pressed", String(on)), b.setAttribute("aria-label", `${name} : ${n} site${n > 1 ? "s" : ""} gagné${n > 1 ? "s" : ""} sur ${ARENA_WORLDS}, ${best ? `record ${points(best)}` : "pas de record"}`), b;
-    }), only ? trophiesOf(save, won, only) : null);
+    }));
   }
   /** What is said where a linked game lacks the deck it lives on; undefined: it is there. */
   private lacksDeck(game: string | null | undefined, save: ArenaSave): string | undefined {
@@ -347,7 +370,7 @@ export class App {
   private brings(save: ArenaSave): Node {
     const game = this.sheetGame, decks = h("div", { class: "decks-of" }, ...save.decks.map(deckOf));
     const title = h("h2", {}, "Ce que tes decks apportent");
-    if (game === "foundry" || game === "rempart" || game === "foyers") return h("section", { class: "brings-in" }, title, decks, h("p", { class: "note" }, SIDE_SAYS[game]!.brings));
+    if (game === "foundry" || game === "rempart" || game === "foyers") return h("section", { class: "brings-in" }, h("h2", {}, "Sur La Grande Carte"), flowsRow(game, save, true), title, decks, h("p", { class: "note" }, SIDE_SAYS[game]!.brings));
     let things: Pick<Item, "kind" | "name">[];
     if (game === "arena") things = [...new Map(itemsIn(save).map((c) => [c.item.key, c.item])).values()];
     else things = [...openIn(game, save)].map(([id, { item }]) => ({ kind: item.kind, name: opensOf(item).find((l) => l.game === game && l.id === id)?.name ?? item.name }));
@@ -355,7 +378,7 @@ export class App {
       ? h("ul", { class: "things" }, ...things.slice(0, THINGS).map((t) => h("li", {}, itemBadge(t), h("span", {}, t.name))), things.length > THINGS ? h("li", { class: "more" }, `+${things.length - THINGS}`) : null)
       : h("p", { class: "note" }, "Aucun bonus : aucun de ces bâtiments n’en ouvre ici."));
   }
-  /** « Sept âges »: from above or in 3D (kept from one visit to the next), then the level. */
+  /** « Jusqu’à l’aube »: from above or in 3D (kept from one visit to the next), then the level. */
   private nightChoice(save: ArenaSave): { track: Track; third: boolean; tiles: Node[] } {
     const third = readLocal(HORDE_VIEW).view === "3d";
     const level = this.hordeLevel?.id === save.id ? this.hordeLevel.level : save.level ?? "normal";
@@ -415,14 +438,13 @@ export class App {
     return Number.isInteger(n) && n >= 1 && n <= ARENA_WORLDS ? n : 1;
   }
   /**
-   * An arena in that world: its site. A surprise, and any arena of « Sept âges », also takes the world's own streets and
+   * An arena in that world: its site. A surprise, and any arena of « Jusqu’à l’aube », also takes the world's own streets and
    * relief (a surprise under its own id for each world); a saved arena keeps them, and so its buildings.
    */
   private inWorld(save: ArenaSave): ArenaSave {
     const n = this.arenaWorld, site = siteOf(n).id, kept = this.arenas.list().some((a) => a.id === save.id);
     if (kept && !isSideArena(this.sheetGame)) return { ...save, site };
-    const { seed, relief } = worldOf(`arena ${save.id}`, n);
-    return { ...save, site, seed, relief, ...(!kept && { id: `${save.id}~w${n}` }) };
+    return { ...arenaInWorld(save, n), ...(!kept && { id: `${save.id}~w${n}` }) };
   }
   /** The worlds of an arena, as those of a place: the chosen one and its site, arrows, and all of them in one line. */
   private arenaWorlds(save: ArenaSave, then: () => void): HTMLElement {

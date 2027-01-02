@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** « Sept âges, une nuit »: the game on the page. The rules (night.ts), their picture (stage.ts), what lies over it (hud.ts), the thread of the engine are put together here. */
+/** « Jusqu’à l’aube »: the game on the page. The rules (night.ts), their picture (stage.ts), what lies over it (hud.ts), the thread of the engine are put together here. */
 import { FOLK } from "../beasts/catalog.ts";
 import { kitDecksOf } from "../decks/ground.ts";
 import type { Event as Sound } from "../noise.ts";

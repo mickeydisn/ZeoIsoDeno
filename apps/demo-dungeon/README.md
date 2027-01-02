@@ -2,7 +2,7 @@
 
 Five games for a phone, the arena one builds with what they win and « La Grande Arène » where all are played at once, in the places of Iso game 2: « Donjon » (beat the monsters and the boss of one of seven dungeons), « Mission » (take what lies
 about one of eight trading places without being seen), « Panique incendie » (save a research quarter and its people) and « Livraison chrono » (carry goods
-against the clock), « La grande fête » (wake a quarter at night and lead it to the square), then « Mes belles arènes » and « La Grande Arène » (below; design in `ARENAS.md`). Each of the five games is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
+against the clock), « La grande fête » (wake a quarter at night and lead it to the square), then « Mes belles arènes » and « Jeux d’arène » (below; design in `ARENAS.md`). Each of the five games is a path of places that open one after the other; what one wins is kept in the browser (« The progress »).
 
 ## Run
 

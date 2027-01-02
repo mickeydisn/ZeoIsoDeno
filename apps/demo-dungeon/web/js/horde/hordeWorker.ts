@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * The thread of « Sept âges, une nuit »: the drawings of the decks of a surprise, one at a time and each tried again; the town
+ * The thread of « Jusqu’à l’aube »: the drawings of the decks of a surprise, one at a time and each tried again; the town
  * grown on the engine (growing.ts), its next block made ahead; the pictures of the cards and the monsters, those of the next chapter made while one plays.
  */
 import { FOLK } from "../beasts/catalog.ts";

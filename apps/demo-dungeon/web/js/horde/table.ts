@@ -1,4 +1,4 @@
-/** All the numbers of « Sept âges, une nuit », and the words of its bonuses. Pure data. */
+/** All the numbers of « Jusqu’à l’aube », and the words of its bonuses. Pure data. */
 import type { Level } from "../beasts/hero.ts";
 import type { PowerId } from "./plan.ts";
 

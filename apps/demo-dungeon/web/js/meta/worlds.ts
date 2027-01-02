@@ -3,6 +3,7 @@
  * and see which are still to be tried. A world is its seed (streets, buildings, how many of each), its size and its ground.
  * Pure.
  */
+import type { ArenaSave } from "../decks/types.ts";
 import { GROUND_SETS } from "@iso-engine/game/land/groundSets.ts";
 
 export interface World { n: number; seed: number; size: "medium" | "large"; relief: "rough" | "steep" }
@@ -36,3 +37,8 @@ export function shownWorlds(runs: Record<number, { won: number }>, all: boolean)
 export const ARENA_WORLDS = GROUND_SETS.length;
 /** The site of its world `n`: four sets further each time, so that two in a row do not look alike (all come before one comes again). */
 export const siteOf = (n: number): { id: string; name: string } => GROUND_SETS[(n - 1) * 4 % GROUND_SETS.length];
+/** An arena in that world, with the world's own streets and relief. */
+export function arenaInWorld(save: ArenaSave, n: number): ArenaSave {
+  const { seed, relief } = worldOf(`arena ${save.id}`, n);
+  return { ...save, site: siteOf(n).id, seed, relief };
+}

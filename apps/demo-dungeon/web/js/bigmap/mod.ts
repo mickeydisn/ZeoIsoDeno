@@ -7,14 +7,18 @@
 import { h, readLocal } from "../../../../../libs/web/dom.ts";
 import { BASED, GAME_OF, LACKS } from "../decks/base.ts";
 import { DECKS } from "../decks/decks.ts";
-import type { DeckId } from "../decks/types.ts";
+import { deckOf, flowsRow } from "../decks/mine.ts";
+import type { ArenaSave, DeckId } from "../decks/types.ts";
 import {
   AGE_NAMES, AGE_OF, ageOf, ALL_CARDS, arenaOf, balance, type Card, CARD_NAMES, cardsOf, complete, counts, heartOf, hold, type Linked, load, PAIRS, record, type Role, ROLE_NAMES, ROLES,
   type Sector, SIXTH_BY_AGE, bestOf, slots, type Stars, without, withSector,
 } from "../linked/core.ts";
+import { Arenas } from "../meta/arenas.ts";
 import type { PlaceId } from "../meta/places.ts";
+import { arenaInWorld } from "../meta/worlds.ts";
 import { Progress } from "../meta/progress.ts";
 import { playSide } from "../others/play.ts";
+import { mapCards } from "../others/sector.ts";
 import type { Mount, SideRun } from "../others/types.ts";
 import { frontier, type Hex, keyOf, middle, ringOf, where } from "./grid.ts";
 import { change, changeSays, count, entries, lacks, listOf, nameOf, says, steps, who } from "./words.ts";
@@ -36,8 +40,12 @@ function wonCards(): Card[] {
   return ALL_CARDS.filter((c) => progress.tierOf(c as PlaceId) !== "shut");
 }
 
+/** The arenas of the player that are built; only read. */
+const ownArenas = (): ArenaSave[] => new Arenas({ getItem: (k: string) => localStorage.getItem(k), setItem: () => {} }).list().filter((a) => a.complete);
+
 export const mountBigmap: Mount = (host) => {
   let map: Linked = load(), won = wonCards();
+  const arenas = ownArenas();
   /** The hexagon whose sheet is open, as it is being set; nothing is changed until it is said. */
   let draft: Sector | null = null;
   let folded = innerHeight < 520 && innerWidth < innerHeight, sure = false;
@@ -64,9 +72,10 @@ export const mountBigmap: Mount = (host) => {
     draft = null, sure = false, render();
   }
   /** What is played was changed: the stars of before are lost. */
-  function set(role: Role, cards: Card[]): void {
-    const had = held(draft!.at), same = had && had.role === role && [...had.cards].sort().join() === [...cards].sort().join();
-    draft = { ...draft!, role, cards, stars: same ? had.stars : 0 };
+  function set(role: Role, cards: Card[], own?: ArenaSave): void {
+    const had = held(draft!.at), same = had && had.role === role && had.own === own?.id && [...had.cards].sort().join() === [...cards].sort().join();
+    const seed = same ? had.seed : own ? arenaInWorld(own, 1).seed : draft!.own ? 1 + Math.floor(Math.random() * 1e6) : draft!.seed;
+    draft = { ...draft!, role, cards, seed, own: own?.id, stars: same ? had.stars : 0 };
     sure = false, render();
   }
   /** The cards once this one is touched; of two, the oldest goes, unless the other would then leave the sector without its deck. */
@@ -79,12 +88,32 @@ export const mountBigmap: Mount = (host) => {
   function save(): void {
     map = hold(withSector(map, draft!));
   }
+  /** The arena of a sector: the player's own, as in its world 1, or the one its cards grow (also if the player's own was deleted). */
+  function standing(s: Sector): ArenaSave {
+    const own = arenas.find((a) => a.id === s.own);
+    return own ? arenaInWorld(own, 1) : arenaOf(s);
+  }
+  /** The player's own arenas that go with the role: each stands in one sector only, and its decks follow the rules of the cards. */
+  function ownRow(d: Sector, mine: readonly Card[]): Node | null {
+    const fit = arenas.map((a) => {
+      const now = mapCards(d.role, a, ageOf(map)), all = now.length ? now : mapCards(d.role, a);
+      return { a, cards: d.own === a.id ? d.cards : all, first: now.length ? 0 : Math.min(...all.map((c) => AGE_OF[c])) };
+    }).filter(({ cards }) => cards.length).sort((x, y) => x.first - y.first);
+    if (!arenas.length) return null;
+    return h("section", {}, h("h3", {}, "Mes arènes"), fit.length ? h("div", { class: "bm-own" }, ...fit.map(({ a, cards, first }) => {
+      const on = d.own === a.id, at = map.sectors.find((s) => s.own === a.id && s.id !== d.id);
+      const stop = at ? `Déjà posée : ${nameOf(at)}` : first ? `À l’âge ${first}` : cards.some((c) => !mine.includes(c)) && !on ? "Deck à gagner" : "";
+      const b = tap(on ? "on" : "", () => on ? set(d.role, []) : set(d.role, cards, a), h("b", {}, a.name), h("span", { class: "decks-of" }, ...cards.map((c) => deckOf(c as DeckId))), flowsRow(SIDE[d.role], { decks: cards as DeckId[] }), stop ? h("small", {}, stop) : null);
+      b.setAttribute("aria-pressed", String(on)), b.disabled = !!stop;
+      return b;
+    })) : h("p", { class: "hint" }, `Aucune ne va ici. ${LACKS[GAME_OF[d.role]]}.`));
+  }
   function play(sector: Sector): void {
     host.root.hidden = true;
     game = playSide(SIDE[sector.role], {
       track: host.track, definition: host.definition, effects: host.effects, fine: host.fine, sound: host.sound,
       tell: (e) => host.tell(e), worker: () => host.worker(),
-      sector, arena: arenaOf(sector),
+      sector, arena: standing(sector),
       done: (stars: Stars) => void record(sector.id, stars),
       leave: () => {
         game?.close(), game = null;
@@ -171,9 +200,9 @@ export const mountBigmap: Mount = (host) => {
     const go = tap("bm-go", () => (save(), play(held(d.at)!)), d.stars ? "Rejouer l'arène" : PLAY[d.role]);
     const keepIt = tap("bm-keep", () => (save(), draft = null, render()), "Poser sans jouer");
     go.disabled = keepIt.disabled = !ready;
-    const changed = !had || had.role !== d.role || had.cards.join() !== d.cards.join();
+    const changed = !had || had.role !== d.role || had.own !== d.own || had.cards.join() !== d.cards.join();
     return [head, h("div", { class: "bm-body" },
-      roles, ages, cards,
+      roles, ownRow(d, mine), h("h3", {}, "Ou des decks"), ages, cards,
       ready ? h("p", { class: "bm-says" }, says(d)) : h("p", { class: "warn" }, `${LACKS[GAME_OF[d.role]]}${d.cards.length ? "" : ", seul ou avec une autre carte"}.`),
       pair ? h("p", { class: "nice" }, pair.says) : null,
       d.role === "rempart" && ready && !d.stars ? h("p", { class: "hint" }, "Un Rempart compte une fois ses vagues tenues.") : null,

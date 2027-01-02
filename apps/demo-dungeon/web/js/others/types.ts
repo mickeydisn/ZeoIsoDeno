@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The games apart (« La Fonderie », « Sept âges », « Dernier métro »): each lives in a folder of its own, draws in a canvas of its own and keeps nothing in the
+ * The games apart (« La Fonderie », « Jusqu’à l’aube », « Dernier métro »): each lives in a folder of its own, draws in a canvas of its own and keeps nothing in the
  * progress of the five games. Here is all that the page and such a game know of each other.
  */
 import type { ArenaSave } from "../decks/types.ts";

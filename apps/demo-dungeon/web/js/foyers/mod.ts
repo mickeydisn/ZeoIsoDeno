@@ -35,7 +35,7 @@ export const mountFoyers: Mount = (host) => {
   // (the sector of the map, or the arena picked on the page of the game: its decks say what the village lives on)
   const got = playedIn(host, "foyers"), { sector, kept } = got, wants = wantsOf(sector);
   // (a sector is a village of farmers: gentle ground, of the middle size, lighter for a phone; a picked arena stays as it is)
-  const arena = host.sector ? { ...got.arena, relief: "gentle" as const, size: "medium" as const } : got.arena;
+  const arena = host.sector && !host.sector.own ? { ...got.arena, relief: "gentle" as const, size: "medium" as const } : got.arena;
   const abort = new AbortController();
   // (the looks and places of « La Fonderie » are those of the game: styles/foundry.css)
   host.root.classList.add("foundry");

@@ -11,10 +11,6 @@
 .home-step .games .game .sign { top: 8px; left: 8px; padding: 6px; border-radius: 11px; background: var(--face); color: #1d1a26; }
 .home-step .share { justify-content: center; margin-top: 2px; }
 .games .share .glyph { color: var(--gold); }
-.plays .game.foundry { --own: #8a6420; }
-.plays .game.bigmap { --own: #7a5a14; grid-column: 1 / -1; }
-.plays .game.rempart { --own: #7a2d28; }
-.plays .game.foyers { --own: #2f7a52; }
 .home-step .plays .game:nth-child(n) { grid-column: span 2; }
 .home-step .plays .game.arena { grid-column: 1 / -1; min-height: 132px; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 3px var(--gold); }
 .home-step .plays .game.arena b { font-size: 24px; }
@@ -32,7 +28,6 @@
 .mine-line > .game.mine { flex: 1; min-width: 0; }
 .to-prizes { flex: none; width: 64px; border-radius: 22px; color: var(--gold); }
 .to-prizes .glyph { width: 30px; height: 30px; }
-.bonus.others > .glyph { transform: scaleX(-1); }
 /* under all the games: the bonus */
 .bonus { justify-content: flex-start; gap: 12px; min-height: 60px; padding: 8px 14px 8px 10px; border-radius: 20px; text-align: left; background: linear-gradient(100deg, #2f6f86, #23303d 90%); box-shadow: 0 4px 0 #0f0e14, inset 0 0 0 2px rgba(255, 255, 255, .18); }
 .bonus.metro > .glyph { transform: scaleX(-1); }
@@ -243,8 +238,19 @@
 .trophies-in > span { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--face); }
 .trophies-in .glyph { width: 16px; height: 16px; } .trophies-in small { font-size: 11px; font-weight: 800; color: #fff; }
 .trophies-in > .none { opacity: .35; }
-.trophies-in > .now { opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--face); }
-.play-in > .trophies-in { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); } .trophies-in > span { padding: 3px 0; }
+.trophies-in > span { padding: 3px 0; }
+/* what an arena imports from « La Grande Carte » and exports to it */
+.flows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.flows > span { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2px 6px; min-width: 0; min-height: 40px; padding: 5px 3px; border-radius: 12px; font-size: 12px; }
+.flows .out { background: #1f5a37; box-shadow: inset 0 0 0 2px #35d873; }
+.flows .in { background: #7a3f10; box-shadow: inset 0 0 0 2px #ff9a3c; }
+.flows i { display: flex; align-items: center; gap: 1px; color: #fff; font-style: normal; }
+.flows i b, .arena-cell .flows i b { color: #fff; font-size: 12px; font-weight: 800; }
+.card.shut .flows img { filter: none; }
+.flows .pic { display: grid; place-items: center; width: 24px; height: 24px; font-size: 17px; } .flows .pic img { width: 100%; height: 100%; object-fit: contain; }
+.brings-in > .flows { gap: 10px; } .brings-in > .flows > span { gap: 8px 12px; padding: 10px 6px; }
+.brings-in > .flows i { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; }
+.brings-in > .flows i b { font-size: 14px; } .brings-in > .flows .pic { width: 34px; height: 34px; font-size: 24px; } .flows i small { grid-column: 1 / -1; font-size: 11px; text-align: center; }
 .play-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .play-in :is(button, .only) { display: grid; grid-template: auto auto / auto 1fr auto; align-items: center; justify-items: start; column-gap: 7px; row-gap: 3px; min-width: 0; min-height: 64px; padding: 6px 8px; border-radius: 16px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 2px var(--face); text-align: left; }
 .play-in .sign { grid-row: 1 / -1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--face); color: #1d1a26; }
@@ -298,7 +304,35 @@
 /* a phone on its side: the choices of an arena are read whole, the button that plays stays in its place under them */
 @media (orientation: landscape) and (max-height: 480px) { .sheet:has(.play-in, .deck-things) > .go { position: static; } }
 
-/* « Autres jeux »: a grid of cards, ready for more */
-.col .home-step.more .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.col .home-step.more .games .game:nth-child(n) { grid-column: auto; min-height: 150px; }
-@media (orientation: landscape) and (max-height: 480px), (min-width: 900px) { .col .home-step.more .games { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the door of the first page to « Jeux d'arène »: the four worlds side by side */
+.door { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: 230px; padding: 0; overflow: hidden; border-radius: 24px; text-align: left; background: #23202e; box-shadow: 0 5px 0 #0f0e14, inset 0 0 0 3px var(--gold); }
+.door:active { transform: translateY(4px); }
+.door-views { position: absolute; inset: 0; display: flex; gap: 3px; margin: 0 -14px; }
+.door-views > i { position: relative; flex: 1; transform: skewX(-8deg); background: var(--view) var(--at, 50% 40%) / auto 130% no-repeat; }
+.door-views > i.foyers { --view: url("../img/foyers.png"); }
+.door-views > i.foundry { --view: url("../img/factory.png"); }
+.door-views > i.rempart { --view: url("../img/rempart.png"); }
+.door-views > i.bigmap { --view: url("../img/bigmap.png"); }
+.door-views > i > span { position: absolute; top: 10px; left: 50%; translate: -50% 0; transform: skewX(8deg); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--face); color: #1d1a26; }
+.door-says { position: relative; display: flex; align-items: center; gap: 10px; padding: 34px 14px 14px; background: linear-gradient(transparent, rgba(18, 16, 26, .94) 45%); }
+.door-says > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.door-says b { font-size: 23px; line-height: 1.15; }
+.door-says small { color: #f1eefa; font-size: 12.5px; line-height: 1.3; }
+.door-says em { flex: none; display: flex; align-items: center; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--gold); color: #3a2a00; font-style: normal; font-weight: 900; font-size: 14px; }
+.door-says em .glyph { width: 16px; height: 16px; transform: scaleX(-1); }
+
+/* « Jeux d'arène »: one wide card for each persistent world, then the other games */
+.home-step .lead { margin: -2px 0 2px; font-size: 12.5px; color: #d9d5ea; }
+.realms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.game.realm { align-items: center; padding: 50px 8px 10px; background: linear-gradient(transparent 18%, var(--own) 62%), var(--place) var(--at) / 190% no-repeat, var(--under); }
+.game.realm .sign { background: var(--face); color: #1d1a26; }
+.realm-says { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.realm-says small { font-size: 11.5px; line-height: 1.25; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.realm-foot { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 5px; }
+.realm-foot em { display: flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 10px; background: rgba(0, 0, 0, .55); font-size: 11.5px; font-style: normal; font-weight: 800; }
+.realm-foot em.ready-deck { background: var(--gold); color: #3a2a00; }
+.realm-foot em.soon { background: #f1eefa; color: #23202e; text-transform: uppercase; letter-spacing: .04em; }
+.realm-foot em .glyph { width: 13px; height: 13px; }
+.realm-foot .sites { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 800; }
+.realm-foot .sites .glyph { width: 14px; height: 14px; color: var(--gold); }
+@media (orientation: landscape) and (max-height: 480px), (min-width: 900px) { .realms { grid-template-columns: repeat(4, minmax(0, 1fr)); } .game.realm { aspect-ratio: auto; min-height: 148px; padding-top: 48px; } }

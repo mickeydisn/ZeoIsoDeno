@@ -75,7 +75,7 @@ export const ARENAS = ["arena", "city", "horde", "foundry"] as const;
 export type ArenaPlace = typeof ARENAS[number];
 export interface There {
   thing: Thing;
-  /** A power of « Les Mauvais Coups » or « Sept âges »: its id there. */
+  /** A power of « Les Mauvais Coups » or « Jusqu’à l’aube »: its id there. */
   id?: string;
   /** What it does there. */
   says: string;

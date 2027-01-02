@@ -376,7 +376,7 @@
      "P.maybe('.sheet [aria-label=Fermer]')",
      "trial.ui.app.show(null)",
      "wait:700",
-     "P.maybe('.app .bonus.others')",
+     "P.maybe('.app .door')",
      "P.click('.app .game.metro')",
      "wait:700"
     ],
@@ -1207,7 +1207,7 @@
     "J/linked/core.ts",
     "S/bigmap.css"
    ],
-   "how": "Accueil, « Autres jeux », La Grande Carte.",
+   "how": "Accueil, « Jeux d’arène », La Grande Carte.",
    "age": "",
    "covers": [],
    "shot": {
@@ -1261,7 +1261,7 @@
     "J/linked/core.ts",
     "S/rempart.css"
    ],
-   "how": "Accueil, « Autres jeux », Le Rempart.",
+   "how": "Accueil, « Jeux d’arène », Le Rempart.",
    "age": "",
    "covers": [],
    "shot": {
@@ -1317,7 +1317,7 @@
     "J/linked/core.ts",
     "S/foyers.css"
    ],
-   "how": "Accueil, « Autres jeux », Les Foyers.",
+   "how": "Accueil, « Jeux d’arène », Les Foyers.",
    "age": "",
    "covers": [],
    "shot": {

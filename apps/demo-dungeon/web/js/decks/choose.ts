@@ -39,7 +39,7 @@ export interface ShelfActs extends ArenaActs {
   open(place: Place): void;
   /** To the arenas one builds. */
   toBuild(): void;
-  /** True: a surprise may hold any deck, won or not (« Sept âges »). */
+  /** True: a surprise may hold any deck, won or not (« Jusqu’à l’aube »). */
   free?(): boolean;
   /** The linked game whose page one is on: its arenas need a deck of their own (base.ts). */
   linked?(): LinkedGame | undefined;

@@ -68,3 +68,11 @@
   .bm main { grid-area: map; }
   .bm-panel, .bm-panel.sheeted { grid-area: panel; max-height: none; min-height: 0; margin: 0; padding-top: var(--top); border-radius: 22px 0 0 22px; }
 }
+
+/* the player's own arenas, to be laid on a sector */
+.bm-own { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x pan-y; }
+.bm-own button { flex: none; width: 168px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; padding: 8px; text-align: left; background: var(--card); }
+.bm-own button.on { background: #57502f; box-shadow: inset 0 0 0 3px var(--gold); }
+.bm-own button > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.bm-own .decks-of { justify-content: flex-start; padding: 0; } .bm-own .deck-of { width: 38px; max-width: none; }
+.bm-own button > small { color: #ffb561; font-weight: 700; }
