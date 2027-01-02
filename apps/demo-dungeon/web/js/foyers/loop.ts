@@ -54,6 +54,11 @@ export function nearOf(t: Town, to: Spot | Section): number[] {
   // (not from within a section)
   return (trainOf(t)?.path ?? []).map((q, i) => ({ i, d: q.fixed !== undefined ? 999 : Math.min(...aims.map((c) => farOf(t.plant.grid, c, q.cell))) })).sort((a, b) => a.d - b.d).map((o) => o.i);
 }
+/** What one chose to build toward: a delivery, or an attraction. */
+export type Aim = Errand | Section;
+export const isRide = (a: Aim): a is Section => "path" in a;
+/** Where a delivery sends the track now: to what it takes; once that is aboard, to where it goes. */
+export const towardOf = (e: Errand, trip: Trip): Spot => trip.acts.some((a) => a.errand === e && a.what === "load") ? e.to : e.from;
 /** What a stop is called: numbered when there are two of its kind. */
 export function nameOf(t: Town, s: Spot): string {
   if (typeof s !== "number") return s === "in" ? "Entrée" : "Sortie";

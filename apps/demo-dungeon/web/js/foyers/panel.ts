@@ -17,20 +17,18 @@ import { type Make, MAKE_NAMES } from "../foundry/types.ts";
 import { glyph } from "../ending.ts";
 import { type Good, GOOD_NAMES } from "../linked/core.ts";
 import { type Check, checkOf, GOALS, lockedBy, openGoal, quaysFor, RIDES } from "./goals.ts";
-import { riddenOf } from "./rides.ts";
-import { frontOf } from "../foundry/sections.ts";
+import { riddenOf, shortOf } from "./rides.ts";
 import type { Hand } from "./hand.ts";
-import { type Errand, judge, nameOf, quaysOf, ruleOf, signOf, type Spot, trainOf, type Wants } from "./loop.ts";
+import { type Aim, type Errand, isRide, judge, nameOf, quaysOf, REACHES, ruleOf, signOf, type Spot, towardOf, trainOf, type Wants } from "./loop.ts";
 
 export interface Game {
   hand: Hand;
   wants: Wants;
   errands: readonly Errand[];
   stars(): readonly number[];
-  /** The camera goes to a stop or a gate. */
-  see(spot: Spot): void;
-  /** And to a tile. */
-  look(cell: number): void;
+  /** What one builds toward; only this is then named on the map. */
+  aim(): Aim | undefined;
+  toward(aim: Aim): void;
 }
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -91,9 +89,8 @@ export class Panel {
       const box = (s: Spot) => h("span", { class: "fbox", title: nameOf(t, s) }, signOf(t, s));
       const path = h("span", { class: `fpath${done ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(e.color) } }, e.sign), h("span", { class: "fway" }, box(e.from), box(e.to)));
       path.style.setProperty("--line", hex(e.color));
-      const aims = trip.acts.some((a) => a.errand === e && a.what === "load") ? e.to : e.from;
       return button([path, h("span", { class: "fnote" }, h("small", {}, `${e.what} : ${nameOf(t, e.from)} → ${nameOf(t, e.to)}${rule ? ` · ${rule}` : ""}`, ...(done || !train ? [] : [h("br", {}), why])), h("i", {}, done ? "✓" : bad ? "✗" : "›"))],
-        () => (hand.open(hand.nearest(aims)), game.see(aims)), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
+        () => game.toward(e), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
     });
     const next = GOALS.find((g, k) => k > 0 && g.unlocks.length && open >= 0 && k > open);
     const head = [h("div", { class: "fpicks" }, ...picks), h("div", { class: "fprize" }, h("b", {}, GOALS[i].title), h("span", {}, starred(stars[i])))];
@@ -117,7 +114,8 @@ export class Panel {
       const path = h("span", { class: "fpath" }, h("span", { class: "fway" }, h("span", { class: "fopen" }, "○"), k.to ? h("span", { class: "fbox" }, "🏁") : h("span", { class: "fopen" }, "…")));
       path.style.setProperty("--line", hex(0xb9a6d9));
       return button([path, h("span", { class: "fnote" }, h("small", {}, `${k.path.length} pièce${k.path.length > 1 ? "s" : ""} · ${openSays(k)}`), h("i", {}, "›"))], () => hand.enter(k), "fline todo");
-    }), h("h4", { class: "fgoal" }, "À poser sur la carte"), setsOf(hand, ["brake"], called, false)];
+    }), h("h4", { class: "fgoal" }, "À poser sur la carte"), setsOf(hand, ["brake"], called, false),
+      h("p", {}, `Quai : le train y freine, et sert les arrêts à ${REACHES.quayStop} cases (au lieu de ${REACHES.stop}) et les toits à ${REACHES.quayRoof} (au lieu de ${REACHES.roof}). Tu en as ${quaysFor(this.game.stars())}.`)];
   }
 
   /** The attractions of the town, and whether the ride goes through them. */
@@ -127,14 +125,27 @@ export class Panel {
     return [h("h4", { class: "fgoal" }, most ? `Les attractions : ${most} à traverser` : "Les attractions : +0,5 de frisson"), ...all.map((s) => {
       const path = h("span", { class: `fpath${on.has(s.id) ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(s.color) } }, "🎢"), h("span", { class: "fway" }, h("span", { class: "fbox" }, s.sign), h("span", { class: "fbox" }, "🏁")));
       path.style.setProperty("--line", hex(s.color));
-      return button([path, h("span", { class: "fnote" }, h("small", {}, s.name), h("i", {}, on.has(s.id) ? "✓" : "›"))], () => (hand.open(hand.nearest(s)), this.game.look(frontOf(plant, s))), `fline ${on.has(s.id) ? "ok" : "todo"}`);
+      return button([path, h("span", { class: "fnote" }, h("small", {}, s.name), h("i", {}, on.has(s.id) ? "✓" : "›"))], () => this.game.toward(s), `fline ${on.has(s.id) ? "ok" : "todo"}`);
     })];
+  }
+
+  /** What one builds toward, over everything else. */
+  private heading(c: Check): HTMLElement[] {
+    const aim = this.game.aim(), { t } = this.game.hand;
+    if (!aim) return [];
+    const trip = c.trips[this.goal()], ride = isRide(aim), to = ride ? undefined : towardOf(aim, trip);
+    const done = ride ? riddenOf(t.plant, trainOf(t)?.path).has(aim.id) : trip.done.has(aim.id);
+    const el = h("div", { class: `faim${done ? " ok" : ""}` }, h("span", { class: "fbox" }, ride ? aim.sign : signOf(t, to!)),
+      h("span", {}, h("b", {}, ride ? shortOf(aim) : nameOf(t, to!)), h("small", {}, ride ? "Attraction : entre par le vert" : `${aim.sign} ${aim.what} : ${nameOf(t, aim.from)} → ${nameOf(t, aim.to)}`)), h("i", {}, done ? "✓" : "")) as HTMLElement;
+    el.style.setProperty("--line", hex(aim.color));
+    return [el];
   }
 
   private track(): { head: HTMLElement[]; nodes: HTMLElement[] } {
     const { hand } = this.game, { drive, t } = hand, k = drive.track!, stars = this.game.stars(), i = this.goal();
     const ride = rated(t.plant, k), c = this.check(), quays = quaysFor(stars), laid = quaysOf(k, 99).length;
     const head = [
+      ...this.heading(c),
       h("div", { class: "fbar2" }, sign("trash", "Effacer", () => hand.destroy(), "bad"), sign("check", "Fini", () => hand.leave(), "ok")),
       h("div", { class: "fneeds" }, ...this.needs(i, c), chip("Quais", `${laid}/${quays}`, laid > quays ? false : undefined)),
       gauge(ride, drive.at),

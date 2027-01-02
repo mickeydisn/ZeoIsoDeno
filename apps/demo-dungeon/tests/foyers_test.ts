@@ -6,10 +6,13 @@ import { load, save } from "../web/js/foundry/save.ts";
 import { route } from "../web/js/foundry/track.ts";
 import { checkOf, fresh, GOALS, lockedBy, openGoal, quaysFor, sectorStars, serve } from "../web/js/foyers/goals.ts";
 import { Hand } from "../web/js/foyers/hand.ts";
-import { errandsOf, judge, litOf, type Spot, trainOf, tripOf, wantsOf } from "../web/js/foyers/loop.ts";
+import { errandsOf, judge, litOf, type Spot, towardOf, trainOf, tripOf, wantsOf } from "../web/js/foyers/loop.ts";
 import { townOf } from "../web/js/foyers/town.ts";
 import { arrowOf } from "../web/js/foyers/next.ts";
 import { pull } from "./pull.ts";
+import { placeAt, zonesOf } from "../web/js/foyers/zones.ts";
+import { stepOf } from "../web/js/foundry/track.ts";
+import type { Dir } from "../web/js/foundry/types.ts";
 import { AGES, cardsOf, trySector } from "../web/js/linked/core.ts";
 
 const W = 24, at = (x: number, y: number) => y * W + x;
@@ -161,4 +164,36 @@ Deno.test("the line on the ground: gone once its aim is reached, even where the 
   assertEquals(line(1), undefined);
   const next = line(2)!, home = errands.find((e) => e.id === "repas")!.to;
   assertEquals([next.to, next.way[0]], [home, k.path[hand.nearest(home)!].cell]);
+});
+
+Deno.test("a delivery chosen leads to what it takes, then to where it goes", () => {
+  const t = village(), drive = new Drive(t.plant, t.plant.ports[t.out].cell), hand = new Hand(t, drive, quiet), errands = errandsOf(t);
+  const first = errands[0], crop = errands.find((e) => e.id === "recolte")!, toward = (e: typeof first) => towardOf(e, tripOf(t, errands, 1, 2));
+  assertEquals([toward(first), toward(crop)], ["in", crop.from]);
+  hand.open(), hand.main().press();
+  assertEquals([toward(first), toward(crop)], [first.to, crop.from]);
+});
+
+Deno.test("a platform set on the map: a line comes into it from any side, a level up or down, and goes on", () => {
+  for (const d of [0, 1, 2, 3] as Dir[]) for (const off of [-1, 0, 1]) for (const turn of [0, 1, 2, 3] as Dir[]) {
+    const t = village(), p = t.plant, drive = new Drive(p, 0), q = at(11, 11), from = stepOf(p.grid, stepOf(p.grid, stepOf(p.grid, q, (d + 2) % 4 as Dir), (d + 2) % 4 as Dir), (d + 2) % 4 as Dir), name = `way ${d}, off ${off}, turned ${turn}`;
+    p.sections = [], p.grid.level.fill(2), p.grid.level[q] = 2 + off;
+    if ([q, from].some((c) => p.house.has(c) || p.portAt.has(c))) throw new Error("the ground of the test");
+    assertEquals(drive.set(q, "brake"), ""), drive.go(turn), drive.leave();
+    assertEquals(drive.set(from, "belt"), ""), drive.go(d);
+    for (let n = 0; n < 3; n++) assertEquals(drive.build().why, "", name);
+    assertEquals([p.tracks.length, p.tracks[0].path.length, p.tracks[0].path.at(-1)!.make], [1, 4, "brake"], name);
+    assertEquals(drive.build().why, "", name);
+    assertEquals([p.tracks.length, p.tracks[0].path.length], [1, 5], name);
+  }
+});
+
+Deno.test("how far things reach: a platform shows the buildings it gets to, never those not asked for yet", () => {
+  const t = village(), stop = 0, { cells } = t.stops[stop], q = cells[0] + 3 * W, kinds = (open: boolean) => zonesOf(t, undefined, [q], (i) => open && i === stop).map((z) => z.kind);
+  assertEquals(kinds(true).filter((k) => k === "stop").length, 1);
+  assert(!kinds(false).includes("stop") && kinds(false).includes("quay"));
+  const place = placeAt(t, cells[0])!;
+  assertEquals(place.stop, stop);
+  assertEquals(zonesOf(t, place, [], () => false), []);
+  assert(zonesOf(t, place, [], () => true).some((z) => z.kind === "stop" && z.cells.includes(cells[0] - W - 1)));
 });

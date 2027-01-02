@@ -14,17 +14,18 @@ import { Cursor } from "../foundry/cursor.ts";
 import type { Drive } from "../foundry/drive.ts";
 import { cubes, type Door, DoorMarks, doorsOf } from "../foundry/doors.ts";
 import { asTrack } from "../foundry/sections.ts";
-import { freeSections } from "../foundry/ground.ts";
+import { freeSections, stepOf } from "../foundry/ground.ts";
 import { fixtures, waiting } from "../foundry/ghosts.ts";
 import { build, type Built, centre, sample, STRIDE } from "../foundry/shape.ts";
 import { Solid } from "../foundry/solid.ts";
 import { moved, type Line, speedAt } from "../foundry/speed.ts";
-import type { Piece, Track } from "../foundry/types.ts";
+import type { Piece, Section, Track } from "../foundry/types.ts";
 import type { Packed } from "../pack.ts";
 import { VERTEX } from "../scene.ts";
 import { shortOf } from "./rides.ts";
 import { nameOf, signOf, type Spot } from "./loop.ts";
 import { chance, type Town, xy } from "./town.ts";
+import { type Place, placeAt, type Zone, type ZoneKind } from "./zones.ts";
 
 const FRAGMENT = `
 precision highp float;
@@ -35,6 +36,10 @@ void main() {
   gl_FragColor = vec4(mix(vColor * 1.12, vec3(1.0, 0.97, 0.88), 0.14), 1.0);
 }`;
 const SKY = 0xbfe6fb;
+/** The reaches on the ground: their colour, how clear, which lies over which. */
+const ZONES: Record<ZoneKind, { hex: number; clear: number; order: number }> = {
+  quayRoof: { hex: 0xd9c2ff, clear: 0.16, order: 0 }, roof: { hex: 0xfff3c0, clear: 0.3, order: 1 }, quay: { hex: 0xa050ff, clear: 0.34, order: 2 }, stop: { hex: 0xffd21a, clear: 0.5, order: 3 }, lit: { hex: 0xffd21a, clear: 0.45, order: 4 },
+};
 const TOPS = [0xc0563b, 0x3f7cc0, 0xe0a63a, 0x5a9a56, 0x8a62b0, 0xd97f9c], HAIR = [0x5a3a24, 0xd9b05a, 0x2b2320];
 /** Wagons of the train, and the tiles between two. */
 export const WAGONS = 3;
@@ -80,6 +85,8 @@ export class View {
   /** When all is built, and how much of the mesh is then drawn: not what went. */
   private stands: { at: number; index?: number } | null = null;
   private rails = new THREE.Group();
+  /** How far what is looked at reaches, on the ground. */
+  private areas = new THREE.Group();
   private fields = new THREE.Group();
   private marks = new THREE.Group();
   private roofs = new THREE.Group();
@@ -101,6 +108,7 @@ export class View {
   private pictures = new DoorMarks({});
   private clear = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private edges = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+  private skins = Object.fromEntries(Object.entries(ZONES).map(([kind, z]) => [kind, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: z.clear, depthWrite: false, side: THREE.DoubleSide })])) as Record<ZoneKind, THREE.MeshBasicMaterial>;
   private w = 1;
   private hh = 1;
   private clock = 0;
@@ -111,7 +119,7 @@ export class View {
     this.renderer.setClearColor(SKY);
     const sun = new THREE.DirectionalLight(0xfff2d0, 0.55);
     sun.position.set(-3, -2, 5);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.rails, this.cars, this.marks, this.roofs, this.cursor.group);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.areas, this.rails, this.cars, this.marks, this.roofs, this.cursor.group);
     for (let i = 0; i < WAGONS; i++) {
       this.carGeo.push([wagon(i * 2, false, i === WAGONS - 1), wagon(i * 2, true, i === WAGONS - 1)]);
       const m = new THREE.Mesh(this.carGeo[i][0], this.painted);
@@ -174,16 +182,60 @@ export class View {
       this.fields.add(new THREE.Mesh(gate.geometry(), this.painted));
     }
   }
+  /** What one builds toward: nothing else is then named or marked on the map. `at`: the stop it is at now. */
+  only: { spots: readonly Spot[]; at?: Spot; ride?: Section } | undefined;
+  /** The orders ask for attractions: till then they are not named. */
+  rides = false;
+  /** Whether an attraction is named, and may be touched. */
+  rideShown(id?: number): boolean { return this.only ? this.only.ride?.id === id : this.rides; }
   /** Which attractions the ride goes through. */
   ridden(on: ReadonlySet<number>): void {
-    for (const l of this.shows) l.el.classList.toggle("on", on.has(l.id));
+    for (const l of this.shows) l.el.classList.toggle("on", on.has(l.id)), l.el.hidden = !this.rideShown(l.id);
   }
   /** What is to be taken and set down at each stop, and whether all of it is done there. */
-  tasks(of: (spot: Spot) => { says: string; done: boolean }): void {
+  tasks(of: (spot: Spot) => { says: string; done: boolean; /** It is asked for by now. */ open: boolean }): void {
     for (const l of this.labels) {
-      const { says, done } = of(l.spot);
+      const { says, done, open } = of(l.spot);
       if (l.asks.textContent !== says) l.asks.textContent = says;
-      l.el.classList.toggle("on", done), l.el.classList.toggle("idle", !says);
+      l.el.classList.toggle("on", done);
+      l.el.hidden = this.only ? !this.only.spots.includes(l.spot) : !open, l.el.classList.toggle("aim", !!this.only && this.only.at === l.spot);
+    }
+  }
+  /** How far things reach, laid on the ground. */
+  zones(list: readonly Zone[]): void {
+    for (const m of this.areas.children) (m as THREE.Mesh).geometry.dispose();
+    this.areas.clear();
+    const p = this.town?.plant;
+    if (!p) return;
+    for (const { kind, cells, top } of list) {
+      const { hex, order } = ZONES[kind], all = new Set(cells), fill = new Solid(), edge = new Solid(), e = 0.045;
+      for (const c of cells) {
+        const [x, y] = centre(p, c, 0), z = top === undefined ? p.grid.level[c] * LEVEL_Z + 0.03 + order * 0.012 : top + 0.06;
+        if (top !== undefined || !p.house.has(c)) fill.quad(hex, [x - 0.5, y - 0.5, z], [x + 0.5, y - 0.5, z], [x + 0.5, y + 0.5, z], [x - 0.5, y + 0.5, z]);
+        for (const [dx, dy, d] of [[1, 0, 0], [0, 1, 1], [-1, 0, 2], [0, -1, 3]] as const) {
+          if (all.has(stepOf(p.grid, c, d))) continue;
+          const u = x + dx * 0.5, v = y + dy * 0.5, a = dx ? e : 0.5, b = dy ? e : 0.5;
+          edge.box(hex, u - a, v - b, z, u + a, v + b, z + 0.05);
+        }
+      }
+      for (const [s, skin] of [[fill, this.skins[kind]], [edge, this.edges]] as const) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), skin); m.frustumCulled = false, m.renderOrder = order, this.areas.add(m); }
+    }
+  }
+  /** The building under a point of the window: its name, or itself. */
+  building(cx: number, cy: number): Place | undefined {
+    const town = this.town;
+    if (!town) return;
+    for (const { el, spot } of this.labels) {
+      const r = el.getBoundingClientRect();
+      if (!el.hidden && typeof spot === "number" && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return { ...placeAt(town, town.stops[spot].cells[0]), stop: spot };
+    }
+    const r = this.canvas.getBoundingClientRect(), at = this.ray(cx - r.left, cy - r.top), { x, y, w, h: deep, level } = town.plant.grid;
+    for (let z = 12; z >= -3; z -= 0.08) {
+      const [ax, ay] = at(z), i = Math.floor(ax) - x, j = Math.floor(ay) - y, c = j * w + i;
+      if (i < 0 || j < 0 || i >= w || j >= deep || level[c] < 0) continue;
+      const ground = level[c] * LEVEL_Z + 0.2, got = placeAt(town, c);
+      if (got && z <= Math.max(ground, got.stop !== undefined ? town.stops[got.stop].top : 0, got.roof !== undefined ? town.roofs[got.roof].top : 0)) return got;
+      if (z <= ground) return;
     }
   }
   /** A lamp over each building of the town: lit, the ride passes near. */
@@ -216,7 +268,7 @@ export class View {
     const rest: Built = { deck: new Solid(), frame: new Solid() };
     waiting(p, drive, rest, 0xa03cff, 0x6a2fb0);
     for (const s of [rest.deck, rest.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.glass); m.frustumCulled = false, m.renderOrder = 1, this.marks.add(m); }
-    this.doors = doorsOf(p, { drive, ports: () => [town.out, town.in], signs: (k) => signOf(town, k === town.out ? "in" : "out") });
+    this.doors = doorsOf(p, { drive, ports: () => [town.out, town.in], signs: (k) => signOf(town, k === town.out ? "in" : "out") }).filter((d) => this.marked(d, drive));
     const faces = new Solid(), lines = new Solid();
     cubes(p, this.doors, faces, faces, lines);
     for (const [s, skin, order] of [[faces, this.clear, 2], [lines, this.edges, 3]] as const) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), skin); m.frustumCulled = false, m.renderOrder = order, this.marks.add(m); }
@@ -227,11 +279,20 @@ export class View {
     }
     if (!mark.empty) this.marks.add(new THREE.Mesh(mark.geometry(), this.painted));
   }
+  /** Whether a way in or out is shown: of the track one is on, and of what one builds toward. */
+  private marked(d: Door, drive?: Drive): boolean {
+    const { only, town } = this;
+    if (!town) return true;
+    if (!only) return this.rides || d.port !== undefined || !freeSections(town.plant).some((s) => s.path.some((q) => q.cell === d.cell && q.h === d.h));
+    // (one's own platforms, to go through on the way)
+    if (d.make === "brake") return true;
+    if (d.port !== undefined) return only.spots.includes(d.port === town.out ? "in" : "out");
+    return [...drive?.track?.path ?? [], ...drive?.tail?.path ?? [], ...only.ride?.path ?? []].some((q) => q.cell === d.cell && q.h === d.h);
+  }
   get mode(): "iso" | "top" { return this.rig.mode; }
   swap(): void { this.rig.mode = this.rig.mode === "iso" ? "top" : "iso"; }
   /** The angle on the screen of each of the four ways. */
   angles(): number[] { return this.rig.angles(); }
-  near(): void { this.rig.near(); }
   /** The camera goes to the cursor when it leaves what is free of the window. */
   follow(cell: number, h: number): void {
     const p = this.town?.plant;
@@ -241,21 +302,34 @@ export class View {
     const w = this.w - left - right, tall = this.hh - top - bottom;
     if (x < left + w * 0.2 || x > left + w * 0.8 || y < top + tall * 0.25 || y > top + tall * 0.75) this.see(cell);
   }
+  /** One builds from a tile toward another: both in sight if the zoom allows it, else where one goes. */
+  toward(from: number, to: number): void {
+    const p = this.town?.plant;
+    if (!p) return;
+    this.rig.goal = null, this.rig.aim(this.w, this.hh);
+    const at = (c: number) => new THREE.Vector3(...centre(p, c, p.grid.level[c])), { top, bottom, left, right } = this.hidden;
+    const w = this.w - left - right, tall = this.hh - top - bottom, [ax, ay] = this.project(at(from)), [bx, by] = this.project(at(to));
+    const inside = (x: number, y: number) => x > left + w * 0.1 && x < left + w * 0.9 && y > top + tall * 0.15 && y < top + tall * 0.9;
+    if (inside(ax, ay) && inside(bx, by)) return;
+    this.middle(Math.abs(ax - bx) < w * 0.8 && Math.abs(ay - by) < tall * 0.7 ? at(from).add(at(to)).multiplyScalar(0.5) : at(to));
+  }
   /** The camera glides until a tile is in the middle of what is free. */
   see(cell: number): void {
     const p = this.town?.plant;
-    if (!p) return;
+    if (p) this.middle(new THREE.Vector3(...centre(p, cell, p.grid.level[cell])));
+  }
+  private middle(at: THREE.Vector3): void {
     this.rig.aim(this.w, this.hh);
-    const at = new THREE.Vector3(...centre(p, cell, p.grid.level[cell])), { top, bottom, left, right } = this.hidden;
+    const { top, bottom, left, right } = this.hidden;
     const a = this.ray(this.w / 2, this.hh / 2)(at.z), b = this.ray(left + (this.w - left - right) / 2, top + (this.hh - top - bottom) / 2)(at.z);
     this.rig.goal = new THREE.Vector3(at.x + a[0] - b[0], at.y + a[1] - b[1], at.z);
   }
-  /** The piece of a track under a point of the window. */
-  pieceUnder(cx: number, cy: number): { track: Track; piece: number } | undefined {
+  /** The piece of a track under a point of the window, so many px around; not of an attraction that is not shown. */
+  pieceUnder(cx: number, cy: number, most = 24): { track: Track; piece: number } | undefined {
     const p = this.town?.plant, r = this.canvas.getBoundingClientRect();
     if (!p) return;
-    let best: { track: Track; piece: number } | undefined, far = 24;
-    for (const track of [...p.tracks, ...freeSections(p).map(asTrack)]) {
+    let best: { track: Track; piece: number } | undefined, far = most;
+    for (const track of [...p.tracks, ...freeSections(p).filter((s) => this.rideShown(s.id)).map(asTrack)]) {
       track.path.forEach((q, piece) => {
         const [x, y] = this.project(new THREE.Vector3(...centre(p, q.cell, q.h))), d = Math.hypot(r.left + x - cx, r.top + y - cy);
         if (d < far) far = d, best = { track, piece };
@@ -406,9 +480,10 @@ export class View {
   close(): void {
     this.folk.stop();
     this.townMesh?.geometry.dispose();
-    for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children, ...this.roofs.children]) (g as THREE.Mesh).geometry.dispose();
+    for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children, ...this.roofs.children, ...this.areas.children]) (g as THREE.Mesh).geometry.dispose();
     for (const pair of this.carGeo) pair.forEach((g) => g.dispose());
     for (const c of this.crates) c.geometry.dispose(), (c.material as THREE.Material).dispose();
+    for (const m of Object.values(this.skins)) m.dispose();
     this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.clear.dispose(), this.edges.dispose(), this.cursor.close();
     this.renderer.dispose(), this.renderer.forceContextLoss();
   }

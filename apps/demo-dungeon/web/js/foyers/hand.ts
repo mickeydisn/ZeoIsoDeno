@@ -4,7 +4,7 @@
  */
 import type { Drive, Pick } from "../foundry/drive.ts";
 import { grasp } from "../foundry/meet.ts";
-import { remove } from "../foundry/track.ts";
+import { isQuay, remove } from "../foundry/track.ts";
 import { type Dir, isLoose, type Make, type Section, type Track } from "../foundry/types.ts";
 import type { Town } from "./town.ts";
 import { nearestOf, type Spot, trainOf } from "./loop.ts";
@@ -39,9 +39,9 @@ export class Hand {
     this.page.say(!on ? "" : make === "belt" ? "Bout de voie : touche une case libre" : "Quai : touche une case libre, ou un rail droit", 6000), this.page.changed("moved");
   }
   set(cell: number): void {
-    const why = this.drive.set(cell, this.placing!);
+    const make = this.placing!, why = this.drive.set(cell, make);
     if (why) return this.page.say(why, 3000);
-    this.placing = undefined, this.page.say("Posé ! La croix le tourne, « Construire » continue la voie", 5000), this.page.changed("built");
+    this.placing = undefined, this.page.say(make === "brake" && isQuay(this.drive.track!) ? "Posé ! Amène une voie au cube vert ou d’un côté : le quai se tourne et se raccorde" : "Posé ! La croix le tourne, « Construire » continue la voie", 6000), this.page.changed("built");
   }
   /** The bits of line the train does not ride yet. */
   get bits(): Track[] { return this.t.plant.tracks.filter((k) => k !== trainOf(this.t)); }

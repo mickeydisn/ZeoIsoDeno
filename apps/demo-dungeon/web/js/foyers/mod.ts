@@ -14,17 +14,19 @@ import { listen } from "../foundry/fingers.ts";
 import { Flip, FLIP_SAYS } from "../foundry/flip.ts";
 import { load, save } from "../foundry/save.ts";
 import { lineOf, moved, rolled, speedAt, type Line } from "../foundry/speed.ts";
+import { frontOf } from "../foundry/sections.ts";
 import { Start } from "../foundry/start.ts";
 import type { Dir } from "../foundry/types.ts";
 import { winSite } from "../meta/won.ts";
 import { playedIn } from "../others/sector.ts";
 import type { Mount } from "../others/types.ts";
 import { FOYERS } from "./about.ts";
-import { checkOf, fresh, GOALS, openGoal, quaysFor, scoreOf, sectorStars, serve } from "./goals.ts";
+import { checkOf, fresh, GOALS, openGoal, quaysFor, RIDES, scoreOf, sectorStars, serve } from "./goals.ts";
 import { Hand } from "./hand.ts";
-import { cellsOf, type Errand, errandsOf, judge, litOf, riddenBy, trainOf, type Trip, tripOf, wantsOf } from "./loop.ts";
+import { type Aim, cellsOf, type Errand, errandsOf, isRide, judge, litOf, nameOf, quaysOf, REACHES, riddenBy, signOf, type Spot, towardOf, trainOf, type Trip, tripOf, wantsOf } from "./loop.ts";
 import { Panel } from "./panel.ts";
 import { type Town, townOf } from "./town.ts";
+import { type Place, zonesOf } from "./zones.ts";
 import { View, WAGONS } from "./view.ts";
 
 const KEY = "demo-dungeon:foyers";
@@ -42,7 +44,11 @@ export const mountFoyers: Mount = (host) => {
   let view: View | undefined, town: Town | undefined, worker: Worker | null = null;
   let drive: Drive | undefined, hand: Hand | undefined, cross: Cross | undefined, panel: Panel | undefined;
   let stars = fresh(), told: number = sector.stars;
-  let frame = 0, then = 0, playing = false, held = false, away = false, closed = false, fast = 1, tucked = false, /** Seconds left of the camera coming near. */ nearing = 0;
+  let frame = 0, then = 0, playing = false, held = false, away = false, closed = false, fast = 1, tucked = false;
+  /** What one builds toward: chosen in the panel, until one leaves the track. */
+  let aim: Aim | undefined;
+  /** The building touched: how far it reaches is shown. */
+  let looked: Place | undefined;
   /** The train: its line, where its head is, its speed when it rolls back; the laps done, the seconds it swings. */
   let line: Line | null = null, laid = "", at = 0, v = 0, laps = 0, swung = 0;
   /** What is asked of this town; what the train does on a lap, how far of it is done, and what it has aboard. */
@@ -103,19 +109,57 @@ export const mountFoyers: Mount = (host) => {
   function changed(kind: "moved" | "built"): void {
     if (!town || !view || !drive || !cross || !panel) return;
     train();
+    if (!drive.track) aim = undefined;
+    const seen = looked?.stop === undefined ? [] : [looked.stop];
+    view.only = aim && (isRide(aim) ? { spots: seen, ride: aim } : { spots: [aim.from, aim.to, ...seen], at: towardOf(aim, trip!) });
+    view.rides = RIDES[day()] > 0;
     const plan = drive.track ? drive.plan() : "";
     view.laid(trainOf(town) ?? null, trainOf(town)?.to ? judge(town).ride?.hot : undefined, typeof plan === "string" ? [] : plan.link ? [plan.link.at] : plan.pieces, drive);
-    marks();
+    marks(), reaches();
     count.textContent = `★ ${stars.reduce((a, b) => a + b, 0)}/${GOALS.length * 3}`;
     // (the cross and its two buttons only while one builds the track)
     cross.el.hidden = !drive.track;
     if (drive.track) panel.looking = false;
     panel.show(), cross.refresh(), fit();
     if (kind === "built") keep(), navigator.vibrate?.(8);
-    if (drive.track) view.near(), view.follow(drive.cell, drive.h), nearing = 0.8;
+    // (the zoom is the player's own: the picture only slides, when what one is on is out of sight)
+    if (drive.track) view.follow(drive.cell, drive.h);
+  }
+  /** One builds toward this, from the piece of the track nearest to it; it is brought in sight. */
+  function toward(to: Aim): void {
+    if (!town || !hand || !drive || !view || !trip) return;
+    const goal = isRide(to) ? to : towardOf(to, trip);
+    hand.open(hand.nearest(goal));
+    if (!drive.track) return;
+    aim = to, looked = undefined, changed("moved");
+    view.toward(drive.cell, typeof goal === "object" ? frontOf(town.plant, goal) : cellsOf(town, goal)[0]);
   }
   function cargo(): void {
     next = 0, aboard.clear();
+  }
+  /** Whether a stop is asked for by the order of now, or one before. */
+  const opened = (spot: Spot) => errands.some((e) => e.day <= day() && (e.from === spot || e.to === spot));
+  /** On the ground: how far the building touched reaches, or where one goes; and the platform one is on, or about to lay. */
+  function reaches(): void {
+    const q = drive!.piece, k = drive!.track, plan = k ? drive!.plan() : "", goal = aim && !isRide(aim) ? towardOf(aim, trip!) : undefined;
+    // (one platform too many on the track of the train serves no further than a rail)
+    const counts = !k || k !== trainOf(town!) || q?.make !== "brake" || quaysOf(k, quaysFor(stars)).includes(drive!.at);
+    const quays = q?.make === "brake" && q.fixed === undefined ? counts ? [q.cell] : [] : typeof plan === "string" ? [] : plan.pieces.filter((o) => o.make === "brake" && o.fixed === undefined).map((o) => o.cell);
+    view!.zones(zonesOf(town!, looked ?? (typeof goal === "number" ? { stop: goal } : undefined), quays, opened));
+  }
+  /** A building is touched: what it wants, and from where; touched again, no more. */
+  function look(place: Place): void {
+    const same = looked && looked.stop === place.stop && looked.roof === place.roof, { stop, roof } = place;
+    looked = undefined;
+    if (same) say("");
+    else if (stop !== undefined && !opened(stop)) {
+      const days = errands.filter((e) => e.from === stop || e.to === stop).map((e) => e.day + 1);
+      say(`🔒 ${nameOf(town!, stop)} : ${days.length ? `vient avec la commande ${Math.min(...days)}` : "rien à y livrer"}`);
+    } else {
+      looked = place;
+      say([...(stop === undefined ? [] : [`${signOf(town!, stop)} ${nameOf(town!, stop)} : passe à ${REACHES.stop} case (jaune), ou à ${REACHES.quayStop} depuis un quai`]), ...(roof === undefined ? [] : [`Toit : allumé à ${REACHES.roof} cases (clair), ou à ${REACHES.quayRoof} depuis un quai`])].join(". "), 7000);
+    }
+    changed("moved");
   }
   /** On the map: what each stop waits for, and the roofs the ride lights. */
   function marks(): void {
@@ -124,7 +168,7 @@ export const mountFoyers: Mount = (host) => {
     view!.lights(litOf(town!, quaysFor(stars)));
     view!.tasks((spot) => {
       const all = asked.filter((e) => e.from === spot || e.to === spot);
-      return { says: all.map((e) => ` ${e.from === spot ? "⬆" : "⬇"}${e.sign}`).join(""), done: all.length > 0 && all.every((e) => trip?.done.has(e.id) || (e.from === spot && trip?.acts.some((a) => a.errand === e))) };
+      return { open: typeof spot !== "number" || opened(spot), says: all.map((e) => ` ${e.from === spot ? "⬆" : "⬇"}${e.sign}`).join(""), done: all.length > 0 && all.every((e) => trip?.done.has(e.id) || (e.from === spot && trip?.acts.some((a) => a.errand === e))) };
     });
   }
   /** A tour is over: the orders it serves, and the news. */
@@ -191,8 +235,6 @@ export const mountFoyers: Mount = (host) => {
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     if (playing && !held) run(dt), cross?.place(view.angles());
-    // (as it comes near, what one is on stays in sight)
-    if (nearing > 0 && drive?.track) nearing -= dt, view.follow(drive.cell, drive.h);
     const tail = view.train(line, at, [...aboard].map((e) => e.color));
     if (line && playing && !held && !line.stops && at > WAGONS * 0.9) deliver(tail);
     view.draw(dt, !!line && !line.stops, drive);
@@ -227,15 +269,21 @@ export const mountFoyers: Mount = (host) => {
 
   function tap(x: number, y: number): void {
     if (!playing || held || !view || !hand || !drive) return;
-    const hit = view.pieceUnder(x, y);
+    // (right on a rail, the rail; else the building under the finger; else the rail near it)
+    const on = hand.placing ? undefined : view.pieceUnder(x, y, 9), place = hand.placing || on ? undefined : view.building(x, y), hit = on ?? (place ? undefined : view.pieceUnder(x, y));
     if (tucked) {
-      if (!hit) return;
+      if (!hit && !place) return;
       fold();
     }
     const cell = view.pick(x, y);
     if (hand.placing) return hand.set(cell);
+    if (place) return look(place);
+    looked = undefined;
     if (hit) return hand.take(hit.track, hit.piece);
+    // (an attraction that is not shown is not to be caught)
+    if (town!.plant.sections?.some((s) => !view!.rideShown(s.id) && s.path.some((q) => q.cell === cell))) return;
     if (cell >= 0) hand.put(cell);
+    else changed("moved");
   }
   function key(e: KeyboardEvent): void {
     if (e.key === "Escape") return void (held ? pause(false) : !playing ? host.leave() : drive?.track ? hand!.leave() : pause(true));
@@ -280,7 +328,7 @@ export const mountFoyers: Mount = (host) => {
     hand = new Hand(town, drive, { say, changed });
     // (the cross of « La Fonderie » asks of it only what `Hand` has)
     cross = new Cross(hand as unknown as Acts);
-    panel = new Panel({ hand, wants, errands, stars: () => stars, see: (spot) => view!.see(cellsOf(town!, spot)[0]), look: (cell) => view!.see(cell) }, () => changed("moved"));
+    panel = new Panel({ hand, wants, errands, stars: () => stars, aim: () => aim, toward }, () => changed("moved"));
     view.settle(town);
     game.append(cross.el, panel.el);
     cross.place(view.angles()), cross.el.hidden = true;
