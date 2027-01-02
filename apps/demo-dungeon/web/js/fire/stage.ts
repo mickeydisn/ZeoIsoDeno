@@ -100,6 +100,8 @@ export function drawingsOf(from: string, kits: Kits, tiny = TINY): Drawings {
   } as LookConf;
   const cfg = { startTileOptions: graph.startTileOptions, listFaceKey: graph.listFaceKey } as unknown as Pick<BuildingConfig, "startTileOptions" | "listFaceKey">;
   const plans = new Map(planTiles(look, cfg, kits).plans.map((p) => [p.tile, p])), made = new Map<string, { seen: ColoredFace[]; top: number }>();
+  // (a tile is drawn once, then turned)
+  const flat = new Map<string, ColoredFace[]>(), flatOf = (name: string, plan: Parameters<typeof tileFaces>[1]) => flat.get(name) ?? (flat.set(name, tileFaces(look, plan, 0)), flat.get(name)!);
   const layers = new Map([...graph.startTileOptions, ...graph.listFaceKey].map((t) => [t.name!, t.layer!]));
   return {
     layer: (name) => layers.get(name) ?? "",
@@ -107,7 +109,7 @@ export function drawingsOf(from: string, kits: Kits, tiny = TINY): Drawings {
     faces(name, turn) {
       const id = `${name} ${turn % 4}`, had = made.get(id), plan = plans.get(name);
       if (had) return had;
-      const all = plan ? tileFaces(look, plan, 0).map((f): ColoredFace => ({ pts: f.pts.map((p) => turnPoint(p, turn)), color: f.color })) : [];
+      const all = plan ? flatOf(name, plan).map((f): ColoredFace => ({ pts: f.pts.map((p) => turnPoint(p, turn)), color: f.color })) : [];
       const own = { seen: all.filter((f) => polyNormal(f.pts).reduce((s, n, i) => s + n * TO_CAMERA[i], 0) > 1e-9 && areaOf(f.pts) > tiny), top: topOf(all) };
       made.set(id, own);
       return own;

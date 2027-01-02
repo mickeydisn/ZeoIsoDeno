@@ -13,21 +13,25 @@ import { gauge, report } from "../foundry/report.ts";
 import { rated } from "../foundry/ride.ts";
 import { type Make, MAKE_NAMES } from "../foundry/types.ts";
 import { glyph } from "../ending.ts";
-import { type Good, GOOD_NAMES, makers, ROLE_NAMES } from "../linked/core.ts";
-import { type Check, earned, GOALS, lockedBy, openGoal } from "./goals.ts";
+import { type Good, GOOD_NAMES } from "../linked/core.ts";
+import { type Check, checkOf, GOALS, lockedBy, openGoal, quaysFor, RIDES } from "./goals.ts";
+import { riddenOf } from "./rides.ts";
+import { frontOf } from "../foundry/sections.ts";
 import type { Hand } from "./hand.ts";
-import { dropsAt, judge, trainOf, type Wants } from "./loop.ts";
-import { KINDS } from "./town.ts";
+import { type Errand, judge, nameOf, quaysOf, ruleOf, signOf, type Spot, trainOf, type Wants } from "./loop.ts";
 
 export interface Game {
   hand: Hand;
   wants: Wants;
+  errands: readonly Errand[];
   stars(): readonly number[];
-  /** The camera goes to a building. */
-  see(stop: number): void;
+  /** The camera goes to a stop or a gate. */
+  see(spot: Spot): void;
+  /** And to a tile. */
+  look(cell: number): void;
 }
 
-const COLORS = ["#e2483d", "#43a6e0", "#e0a63a", "#3f9a56", "#8a62b0", "#d97f9c"];
+const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const starred = (n: number, of = 3) => "★".repeat(n) + "☆".repeat(of - n);
 const button = (label: (Node | string)[] | string, press: () => void, cls = ""): HTMLButtonElement =>
   h("button", { type: "button", class: cls, onclick: press }, ...(typeof label === "string" ? [label] : label));
@@ -37,9 +41,9 @@ const sign = (name: string, word: string, press: () => void, cls = "") => {
   return b;
 };
 const chip = (name: string, now: string, ok?: boolean) => h("span", { class: `fneed${ok === undefined ? "" : ok ? " ok" : " no"}` }, h("span", {}, name), h("b", {}, now));
+/** A brake is a platform here. */
+const called = (make: Make) => make === "brake" ? "Quai" : MAKE_NAMES[make];
 const goods = (list: [Good, number][]) => list.map(([g, n]) => `${n} ${GOOD_NAMES[g] ?? g}`).join(", ");
-/** Which other game makes a good. */
-const from = (good: Good) => [...new Set(makers(good).map((m) => ROLE_NAMES[m.role]))].filter((n) => n !== ROLE_NAMES.foyers).join(" ou ");
 
 export class Panel {
   readonly el = h("aside", { class: "fpanel" });
@@ -56,13 +60,15 @@ export class Panel {
     return this.chosen >= 0 ? this.chosen : open < 0 ? GOALS.length - 1 : open;
   }
   private check(): Check {
-    return { stops: this.game.hand.t.stops, v: judge(this.game.hand.t) };
+    const { t } = this.game.hand;
+    return checkOf(t, this.game.errands, judge(t), quaysFor(this.game.stars()));
   }
   /** The three stars of an order, against the track as it stands. */
   private needs(i: number, c: Check): HTMLElement[] {
     const won = this.game.stars()[i];
     return GOALS[i].needs.map((n, k) => {
-      const ok = c.v.ride ? n.ok(c) : undefined;
+      // (the errands and the roofs are counted while one builds; the thrill, once it is finished)
+      const ok = c.v.ride || (k < 2 && trainOf(this.game.hand.t)) ? n.ok(c) : undefined;
       return chip(`${"★".repeat(k + 1)} ${n.says}`, won > k && !ok ? "✓" : n.now(c), ok === undefined ? (won > k ? true : undefined) : ok);
     });
   }
@@ -75,15 +81,16 @@ export class Panel {
       b.setAttribute("aria-label", `Commande ${k + 1} : ${g.title}`);
       return b;
     });
-    const rows = hand.t.stops.map((s, k) => {
-      const served = !!c.v.served[k], here = wants.takes.filter(([g]) => dropsAt(g) === s.kind);
-      const says = s.kind === "champ" ? wants.gives.length ? `Charge : ${goods(wants.gives)}` : "Les bras des champs"
-        : here.length ? `Livre : ${here.map(([g, n]) => `${n} ${GOOD_NAMES[g]}${from(g) ? ` (de ${from(g)})` : ""}`).join(", ")}` : s.kind === "etude" ? `Science +${wants.science}` : "Des habitants à bord";
-      const path = h("span", { class: `fpath${served ? "" : " none"}` }, h("b", { class: "fnum", style: { background: COLORS[k % 6] } }, String(k + 1)),
-        h("span", { class: "fway" }, h("span", { class: "fbox gate" }, "🚉"), h("span", { class: "fbox", title: KINDS[s.kind].name }, KINDS[s.kind].sign)));
-      path.style.setProperty("--line", COLORS[k % 6]);
-      return button([path, h("span", { class: "fnote" }, h("small", {}, `${KINDS[s.kind].name} · ${says}`), h("i", {}, served ? "✓" : "›"))],
-        () => (game.see(k), hand.open()), `fline ${served ? "ok" : "todo"}`);
+    const trip = c.trips[i], t = hand.t;
+    // (the errands of this order first, then those of before, which the same ride still does)
+    const rows = game.errands.filter((e) => e.day <= i).sort((a, b) => b.day - a.day || 0).map((e) => {
+      const done = trip.done.has(e.id), rule = ruleOf(e), why = trip.why.get(e.id) ?? "", bad = trip.acts.some((a) => a.errand === e && a.what === "spoilt") && !done;
+      const box = (s: Spot) => h("span", { class: "fbox", title: nameOf(t, s) }, signOf(t, s));
+      const path = h("span", { class: `fpath${done ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(e.color) } }, e.sign), h("span", { class: "fway" }, box(e.from), box(e.to)));
+      path.style.setProperty("--line", hex(e.color));
+      const aims = trip.acts.some((a) => a.errand === e && a.what === "load") ? e.to : e.from;
+      return button([path, h("span", { class: "fnote" }, h("small", {}, `${e.what} : ${nameOf(t, e.from)} → ${nameOf(t, e.to)}${rule ? ` · ${rule}` : ""}`, ...(done || !train ? [] : [h("br", {}), why])), h("i", {}, done ? "✓" : bad ? "✗" : "›"))],
+        () => (hand.toward = aims, hand.open(hand.nearest(aims)), game.see(aims)), `fline ${done ? "ok" : bad ? "error" : "todo"}`);
     });
     const next = GOALS.find((g, k) => k > 0 && g.unlocks.length && open >= 0 && k > open);
     const head = [h("div", { class: "fpicks" }, ...picks), h("div", { class: "fprize" }, h("b", {}, GOALS[i].title), h("span", {}, starred(stars[i])))];
@@ -94,18 +101,29 @@ export class Panel {
       head, foot,
       nodes: [h("div", { class: "fstars" }, ...this.needs(i, c)), h("p", {}, GOALS[i].teaches),
         ...(c.v.word === "arret" || c.v.word === "fort" ? [h("p", { class: "fwhy" }, c.v.says)] : []),
-        h("h4", { class: "fgoal" }, "Les lignes"), ...rows,
+        h("h4", { class: "fgoal" }, "Les livraisons"), ...rows, ...this.rides(i),
         ...(next ? [h("p", { class: "fnext" }, `🔒 ${next.unlocks.map((m) => MAKE_NAMES[m]).join(", ")} : sers la commande ${GOALS.indexOf(next)}`)] : []),
         h("p", { class: "fdecks" }, `Le quartier prend ${goods(wants.takes) || "rien"}${wants.gives.length ? ` et rend ${goods(wants.gives)}` : ""}. Science +${wants.science}.`)],
     };
   }
 
+  /** The attractions of the town, and whether the ride goes through them. */
+  private rides(i: number): HTMLElement[] {
+    const { hand } = this.game, { plant } = hand.t, all = plant.sections ?? [], on = riddenOf(plant, trainOf(hand.t)?.path), most = Math.min(all.length, RIDES[i]);
+    if (!all.length) return [];
+    return [h("h4", { class: "fgoal" }, most ? `Les attractions : ${most} à traverser` : "Les attractions : +0,5 de frisson"), ...all.map((s) => {
+      const path = h("span", { class: `fpath${on.has(s.id) ? "" : " none"}` }, h("b", { class: "fnum", style: { background: hex(s.color) } }, "🎢"), h("span", { class: "fway" }, h("span", { class: "fbox" }, s.sign), h("span", { class: "fbox" }, "🏁")));
+      path.style.setProperty("--line", hex(s.color));
+      return button([path, h("span", { class: "fnote" }, h("small", {}, s.name), h("i", {}, on.has(s.id) ? "✓" : "›"))], () => (hand.toward = s, hand.open(hand.nearest(s)), this.game.look(frontOf(plant, s))), `fline ${on.has(s.id) ? "ok" : "todo"}`);
+    })];
+  }
+
   private track(): { head: HTMLElement[]; nodes: HTMLElement[] } {
     const { hand } = this.game, { drive, t } = hand, k = drive.track!, stars = this.game.stars(), i = this.goal();
-    const ride = rated(t.plant, k), c = this.check(), served = t.stops.filter((_, n) => c.v.served[n]).length;
+    const ride = rated(t.plant, k), c = this.check(), quays = quaysFor(stars), laid = quaysOf(k, 99).length;
     const head = [
       h("div", { class: "fbar2" }, sign("trash", "Effacer", () => hand.destroy(), "bad"), sign("check", "Fini", () => hand.leave(), "ok")),
-      h("div", { class: "fneeds" }, chip(`Commande ${i + 1} · bâtiments`, `${served}/${t.stops.length}`), ...(c.v.ride ? this.needs(i, c) : [])),
+      h("div", { class: "fneeds" }, ...this.needs(i, c), chip("Quais", `${laid}/${quays}`, laid > quays ? false : undefined)),
       gauge(ride, drive.at),
     ];
     const looks = (b: HTMLButtonElement, pick: Pick, on: boolean, name: string) => {
@@ -119,13 +137,13 @@ export class Panel {
       .sort((a, b) => Number(typeof a.plan === "string") - Number(typeof b.plan === "string"));
     const locked = TRICKY.filter((m) => lockedBy(m, stars)).sort((a, b) => lockedBy(a, stars) - lockedBy(b, stars))[0] as Make | undefined;
     const list = h("div", { class: "flist" }, ...rows.map(({ make, plan }) => {
-      const b = looks(button([makeGlyph(make, 26), h("span", {}, MAKE_NAMES[make], typeof plan === "string" ? h("em", {}, plan) : null)], () => hand.pick(make, saysOf(make))), make, drive.pick === make, MAKE_NAMES[make]);
+      const b = looks(button([makeGlyph(make, 26), h("span", {}, called(make), typeof plan === "string" ? h("em", {}, plan) : null)], () => hand.pick(make, make === "brake" ? "Quai : freine, et sert arrêts et toits de plus loin" : saysOf(make))), make, drive.pick === make, called(make));
       b.dataset.pick = make;
       return b;
     }), locked ? h("p", { class: "fnext" }, `🔒 ${MAKE_NAMES[locked]} : commande ${lockedBy(locked, stars)}`) : null);
     return {
       head,
-      nodes: [...(drive.tail ? [h("p", { class: "fhint" }, "La suite attend en orange")] : []),
+      nodes: [...(drive.tail ? [h("p", { class: "fhint" }, "La suite attend en violet")] : []),
         arrows(hand as unknown as Acts, looks), h("div", { class: "ftabs" }, pull), list],
     };
   }
@@ -152,9 +170,5 @@ export class Panel {
   /** The order a tour served is no longer held on. */
   follow(): void {
     this.chosen = -1;
-  }
-  /** Whether a tour would earn something on the order looked at. */
-  worth(): number {
-    return earned(GOALS[this.goal()], this.check());
   }
 }

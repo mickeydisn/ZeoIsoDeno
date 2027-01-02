@@ -1,51 +1,48 @@
 /**
- * The orders of « Les Foyers », as those of « La Fonderie »: five, one after the other, each with three stars; one served
- * brings new figures. A tour serves the open one, and the next ones if it is fine enough; a served one may earn more. Pure.
+ * The orders of « Les Foyers », as those of « La Fonderie »: five, one after the other, each with three stars. Each adds its
+ * errands to those before: the same ride must do them all. Served, it brings figures and a platform more. Pure.
  */
 import { TRICKY } from "../foundry/picks.ts";
 import type { Make } from "../foundry/types.ts";
 import type { Stars } from "../linked/core.ts";
-import type { Verdict } from "./loop.ts";
-import type { Kind, Stop } from "./town.ts";
+import { type Errand, litOf, riddenBy, shareOf, thrillOf, type Trip, tripOf, type Verdict } from "./loop.ts";
+import type { Town } from "./town.ts";
 
-export interface Check { stops: readonly Stop[]; v: Verdict }
+/** A tour as it stands: what it is worth, what it does for each order, the share of the roofs it covers. */
+export interface Check { v: Verdict; trips: readonly Trip[]; errands: readonly Errand[]; roofs: number; /** Attractions it goes through, of how many. */ rides: number; of: number }
 export interface Need { says: string; ok(c: Check): boolean; now(c: Check): string }
-export interface Goal { title: string; teaches: string; unlocks: Make[]; needs: [Need, Need, Need] }
+export interface Goal { title: string; teaches: string; unlocks: Make[]; /** Hundredths of the roofs, and thrill, for the two other stars. */ roofs: number; thrill: number; needs: [Need, Need, Need] }
 
-const count = (c: Check, kinds: Kind[]) => {
-  const all = c.stops.flatMap((s, i) => kinds.includes(s.kind) ? [!!c.v.served[i]] : []);
-  return [all.filter(Boolean).length, all.length];
-};
-/** At least `n` buildings of these kinds (all of them by default). */
-const pass = (says: string, kinds: Kind[], n?: number): Need => ({
-  says, ok: (c) => { const [got, all] = count(c, kinds); return got >= (n ?? all); }, now: (c) => { const [got, all] = count(c, kinds); return `${got}/${n ?? all}`; },
-});
+/** Hundredths of the roofs each order asks for its second star. */
+const ROOFS = [40, 55, 65, 75, 85];
 const dec = (n: number) => n.toFixed(1).replace(".", ",");
-const most = (says: string, of: "thrill" | "fall" | "drops" | "over", min: number): Need => ({
-  says, ok: (c) => (c.v.ride?.[of] ?? 0) >= min, now: (c) => c.v.ride ? of === "thrill" ? dec(c.v.ride[of]) : String(c.v.ride[of]) : "—",
-});
-const calm = (says: string, max: number): Need => ({ says, ok: (c) => !!c.v.ride && c.v.ride.sick <= max, now: (c) => c.v.ride ? dec(c.v.ride.sick) : "—" });
-const both = (a: Need, b: Need, says: string): Need => ({ says, ok: (c) => a.ok(c) && b.ok(c), now: (c) => a.ok(c) ? b.now(c) : a.now(c) });
-const ALL: Kind[] = ["maison", "cantine", "etude", "champ"];
-
+/** Attractions an order wants gone through, if the town has so many. */
+export const RIDES: readonly number[] = [0, 1, 2, 3, 9];
+function goal(day: number, title: string, teaches: string, unlocks: Make[], roofs: number, thrill: number): Goal {
+  const asked = (c: Check) => c.errands.filter((e) => e.day <= day).length, done = (c: Check) => c.trips[day].done.size;
+  return { title, teaches, unlocks, roofs, thrill, needs: [
+    { says: RIDES[day] ? "Livraisons et attractions" : "Tout livrer", ok: (c) => done(c) >= asked(c) && c.rides >= Math.min(c.of, RIDES[day]), now: (c) => `${done(c)}/${asked(c)}${c.of && RIDES[day] ? ` 🎢${c.rides}/${Math.min(c.of, RIDES[day])}` : ""}` },
+    { says: `${roofs} % des toits`, ok: (c) => c.roofs >= roofs, now: (c) => `${c.roofs} %` },
+    { says: `Frisson mini ${dec(thrill)}`, ok: (c) => thrillOf(c.v, c.rides) >= thrill, now: (c) => c.v.ride ? dec(thrillOf(c.v, c.rides)) : "—" },
+  ] };
+}
 export const GOALS: readonly Goal[] = [
-  { title: "Le premier tour", teaches: "Pars de la porte d’entrée, passe près d’une maison, va à la porte de sortie", unlocks: [],
-    needs: [pass("Passer près d’une maison", ["maison"], 1), pass("Les deux maisons", ["maison"]), most("Frisson mini 1,5", "thrill", 1.5)] },
-  { title: "À table !", teaches: "Les repas vont à la cantine, le reste aux maisons", unlocks: ["launch", "hill"],
-    needs: [pass("Cantine et maisons", ["cantine", "maison"]), most("Frisson mini 2,5", "thrill", 2.5), calm("Nausée au plus 3", 3)] },
-  { title: "Les bras des champs", teaches: "Les champs chargent ce que le quartier rend", unlocks: ["slide", "dive"],
-    needs: [pass("Les deux champs", ["champ"]), most("Frisson mini 3", "thrill", 3), most("Chute de 4 niveaux", "fall", 4)] },
-  { title: "La salle d’étude", teaches: "Un tour pour les savants", unlocks: ["twist", "jump"],
-    needs: [pass("Étude et maisons", ["etude", "maison"]), most("Deux chutes", "drops", 2), most("Frisson mini 4", "thrill", 4)] },
-  { title: "La grande fête", teaches: "Tout le quartier à bord", unlocks: ["loop", "bigloop"],
-    needs: [both(pass("", ALL), most("", "thrill", 3.5), "Tous les bâtiments, frisson 3,5"), most("Frisson mini 4,5", "thrill", 4.5), both(most("", "over", 1), calm("", 5), "La tête en bas, sans nausée")] },
+  goal(0, "Le premier tour", "Le train charge à l’Entrée, livre la maison, finit à la Sortie. Une seule voie pour toute la ville", [], ROOFS[0], 3),
+  goal(1, "La récolte", "L’ordre compte : passe au champ avant la cantine. Un Quai (frein) sert de plus loin", ["launch", "hill"], ROOFS[1], 4),
+  goal(2, "Tant que c’est chaud", "La cantine cuisine la récolte. Ses repas refroidissent : lanceur ou chute juste après", ["slide", "dive"], ROOFS[2], 5.5),
+  goal(3, "Attention, fragile", "Les fioles cassent sur une figure. Livre-les avant les sensations. 3 places à bord, pas plus", ["twist", "jump"], ROOFS[3], 7),
+  goal(4, "La grande fête", "L’équipe veut 2 figures avant le champ. Là-bas elle moissonne : rapporte tout à la Sortie", ["loop", "bigloop"], ROOFS[4], 9),
 ];
+/** Platforms one may have: one more with each order served. */
+export const quaysFor = (stars: readonly number[]): number => 2 + stars.filter(Boolean).length;
+export const checkOf = (t: Town, errands: readonly Errand[], v: Verdict, quays: number): Check => ({ v, errands, trips: GOALS.map((_, day) => tripOf(t, errands, day, quays)), roofs: shareOf(litOf(t, quays)), rides: riddenBy(t).size, of: t.plant.sections?.length ?? 0 });
 export const fresh = (): number[] => GOALS.map(() => 0);
 /** The order to serve now, by its place; -1: all served. */
 export const openGoal = (stars: readonly number[]): number => stars.findIndex((n) => !n);
 /** The stars this tour earns on an order. */
 export function earned(goal: Goal, c: Check): number {
-  if (c.v.word !== "bon" || !goal.needs[0].ok(c)) return 0;
+  // (too strong, it still gets there: only the thrill is less)
+  if ((c.v.word !== "bon" && c.v.word !== "fort") || !goal.needs[0].ok(c)) return 0;
   return 1 + goal.needs.slice(1).filter((n) => n.ok(c)).length;
 }
 /** The stars after a tour: never less than had; the orders open one after the other. */

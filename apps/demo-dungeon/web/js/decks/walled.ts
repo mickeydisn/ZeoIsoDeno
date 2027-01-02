@@ -1,6 +1,6 @@
 /**
  * The arena of a linked game: on the ground of the deck it lives on (base.ts), within the fence of « Sept âges » (horde/fence.ts).
- * One gate for what comes in, one for what goes out, on another side; « Le Rempart » has more doors, for the monsters. Pure.
+ * One gate for what comes in, one for what goes out, on another side; « Le Rempart » has more doors, for the monsters, across from those two. Pure.
  */
 import { fence, peopleOf } from "../horde/fence.ts";
 import type { Drawings } from "../fire/stage.ts";
@@ -17,10 +17,12 @@ export function growingFor(game: LinkedGame | undefined, save: ArenaFrom): Arena
   const on = game && groundFor(game, save.decks);
   return new ArenaGrowing(on ? { ...save, site: on.site, floor: on.floor, lead: on.deck } : save);
 }
-/** It as it is played: laid twice, as the ground must reach past a fence that is only known once all stands. */
-export function walled(game: LinkedGame, arena: ArenaGrowing, draw: Drawings): ArenaStage {
-  const people = peopleOf(groundFor(game, arena.decks)?.deck ?? arena.decks[0]), wider = { room: ROOM, across: ACROSS, doors: DOORS[game] }, far = PAST[game], beyond = new Map<string, [number, number]>();
-  const inside = fence(arena.stage(draw, true), people, arena.seed, wider), had = new Set<string>();
+/** It as it is played: laid twice, as the ground must reach past a fence that is only known once all stands. `laid` hears of each time, before its fence. */
+export function walled(game: LinkedGame, arena: ArenaGrowing, draw: Drawings, laid?: (stage: ArenaStage) => void): ArenaStage {
+  const people = peopleOf(groundFor(game, arena.decks)?.deck ?? arena.decks[0]), wider = { room: ROOM, across: ACROSS, doors: DOORS[game], facing: game === "rempart" }, far = PAST[game], beyond = new Map<string, [number, number]>();
+  const first = arena.stage(draw, true);
+  laid?.(first);
+  const inside = fence(first, people, arena.seed, wider), had = new Set<string>();
   for (let i = 0; i < inside.length; i += 2) had.add(`${inside[i]},${inside[i + 1]}`);
   for (let i = 0; i < inside.length; i += 2) {
     const x = inside[i], y = inside[i + 1];
@@ -29,6 +31,7 @@ export function walled(game: LinkedGame, arena: ArenaGrowing, draw: Drawings): A
     for (const dx of edge ? [-far, 0, far] : [0]) for (const dy of edge ? [-far, 0, far] : [0]) beyond.set(`${x + dx},${y + dy}`, [x + dx, y + dy]);
   }
   const stage = arena.stage(draw, true, [...beyond.values()]);
+  laid?.(stage);
   fence(stage, people, arena.seed, wider);
   return stage;
 }

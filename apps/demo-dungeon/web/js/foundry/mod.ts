@@ -301,7 +301,8 @@ export const mountFoundry: Mount = (host) => {
     const p = data.packed, grows = p.grows!;
     view.set(p), around = p.arena!.frame, view.frame(around);
     if (grows.step < grows.wanted) return;
-    worker?.terminate(), worker = null;
+    // (its thread closes by itself, once the arena is kept)
+    worker = null;
     plant = sector
       ? plantOf(p.grid, p.arena!, book, arena.seed, 0, sectorAsked(sector.cards))
       : plantOf(p.grid, p.arena!, book, arena.seed, Math.max(0, Math.min(Number(readLocal(KEY).rank) || 0, RANKS) - 1));
@@ -363,6 +364,15 @@ export const mountFoundry: Mount = (host) => {
   }
 
   async function open(): Promise<void> {
+    // (the arena grows while the recipes come: what it tells before is kept)
+    const early: ArenaTold[] = [];
+    let heard = (data: ArenaTold): void => void early.push(data);
+    worker?.terminate();
+    worker = host.worker();
+    worker.onerror = (e) => (console.error(e), start.failed(e.message));
+    worker.onmessage = ({ data }: MessageEvent<ArenaTold>) => heard(data);
+    const from = kitDecksOf(arena.decks).map((id) => host.url(`api/deck/${id}.json`));
+    worker.postMessage({ open: { save: arena, from, played: true, full: true, whole: "roofs", game: "foundry" } } satisfies ArenaAsk);
     const got = await fetch(host.url("api/foundry.json"), { signal: abort.signal });
     if (!got.ok) throw new Error(`les recettes manquent (${got.status})`);
     book = (await got.json() as { book: Book }).book;
@@ -374,12 +384,7 @@ export const mountFoundry: Mount = (host) => {
       listen(view.canvas, { tap, pan: (x, y) => view!.pan(x, y), pinch: (k) => view!.pinch(k) }, abort.signal);
       frame = requestAnimationFrame(loop);
     }
-    worker?.terminate();
-    worker = host.worker();
-    worker.onerror = (e) => (console.error(e), start.failed(e.message));
-    worker.onmessage = ({ data }: MessageEvent<ArenaTold>) => finish(data);
-    const from = kitDecksOf(arena.decks).map((id) => host.url(`api/deck/${id}.json`));
-    worker.postMessage({ open: { save: arena, from, played: true, full: true, whole: "roofs", game: "foundry" } } satisfies ArenaAsk);
+    heard = finish, early.splice(0).forEach(finish);
   }
   function build(): void {
     start.begin();

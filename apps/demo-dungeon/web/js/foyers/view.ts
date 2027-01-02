@@ -7,17 +7,22 @@
 import * as THREE from "three";
 import { h } from "../../../../../libs/web/dom.ts";
 import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene.ts";
-import { Crowd } from "../feast/crowd.ts";
+import { Crowd, figuresOf } from "../feast/crowd.ts";
+import { bySlices } from "../shared/slices.ts";
 import { Rig, ZOOM } from "../foundry/camera.ts";
 import { Cursor } from "../foundry/cursor.ts";
 import type { Drive } from "../foundry/drive.ts";
+import type { Way } from "../foundry/trace.ts";
+import { fixtures, shownWay, waiting } from "../foundry/ghosts.ts";
 import { build, type Built, centre, sample, STRIDE } from "../foundry/shape.ts";
 import { Solid } from "../foundry/solid.ts";
 import { moved, type Line, speedAt } from "../foundry/speed.ts";
 import type { Piece, Track } from "../foundry/types.ts";
 import type { Packed } from "../pack.ts";
 import { VERTEX } from "../scene.ts";
-import { chance, KINDS, type Town, xy } from "./town.ts";
+import { shortOf } from "./rides.ts";
+import { nameOf, signOf, type Spot } from "./loop.ts";
+import { chance, type Town, xy } from "./town.ts";
 
 const FRAGMENT = `
 precision highp float;
@@ -55,6 +60,9 @@ function wagon(first: number, up: boolean, tail: boolean): THREE.BufferGeometry 
 
 export interface Pop { el: HTMLElement; at: THREE.Vector3; left: number }
 
+/** What its people do. */
+const MOVES = ["Walk", "Cheer", "Idle"] as const;
+
 export class View {
   readonly canvas = document.createElement("canvas");
   readonly signs = h("div", { class: "fy-signs" });
@@ -64,17 +72,26 @@ export class View {
   private time = { value: 0 };
   private townMat = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { uTime: this.time }, side: THREE.DoubleSide });
   private painted = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  /** What waits to be joined again: of violet glass, seen through the houses; the track itself is orange. */
+  private glass = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private townMesh: THREE.Mesh | null = null;
+  /** When all is built, and how much of the mesh is then drawn: not what went. */
+  private stands: { at: number; index?: number } | null = null;
   private rails = new THREE.Group();
   private fields = new THREE.Group();
   private marks = new THREE.Group();
+  private roofs = new THREE.Group();
   private crowd: Crowd | null = null;
+  /** The people are made while the village is built; they come once they are all there. */
+  private folk = bySlices(figuresOf(MOVES));
   private cars = new THREE.Group();
   private carGeo: THREE.BufferGeometry[][] = [];
   private crates: THREE.Mesh[] = [];
   private paths: Float32Array[] = [];
   private town: Town | null = null;
-  private labels: { el: HTMLElement; at: THREE.Vector3 }[] = [];
+  private labels: { spot: Spot; el: HTMLElement; asks: HTMLElement; at: THREE.Vector3 }[] = [];
+  /** The names of the attractions. */
+  private shows: { id: number; el: HTMLElement; at: THREE.Vector3 }[] = [];
   private pops: Pop[] = [];
   private cursor = new Cursor();
   private w = 1;
@@ -87,7 +104,7 @@ export class View {
     this.renderer.setClearColor(SKY);
     const sun = new THREE.DirectionalLight(0xfff2d0, 0.55);
     sun.position.set(-3, -2, 5);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.rails, this.cars, this.marks, this.cursor.group);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x90a070, 0.75), sun, this.fields, this.rails, this.cars, this.marks, this.roofs, this.cursor.group);
     for (let i = 0; i < WAGONS; i++) {
       this.carGeo.push([wagon(i * 2, false, i === WAGONS - 1), wagon(i * 2, true, i === WAGONS - 1)]);
       const m = new THREE.Mesh(this.carGeo[i][0], this.painted);
@@ -103,12 +120,11 @@ export class View {
     if (this.townMesh) this.scene.remove(this.townMesh), this.townMesh.geometry.dispose();
     this.townMesh = new THREE.Mesh(g, this.townMat), this.townMesh.frustumCulled = false, this.scene.add(this.townMesh);
     this.time.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1e4 : 0;
+    this.stands = { at: p.shown, index: p.lasts?.index };
   }
   /** The fields, the signs and the people of the village. */
   settle(town: Town): void {
     this.town = town;
-    this.crowd ??= new Crowd();
-    this.scene.add(this.crowd.group);
     const { grid } = town.plant, s = new Solid(), R = chance(7);
     for (const stop of town.stops) {
       if (stop.kind !== "champ") continue;
@@ -125,19 +141,22 @@ export class View {
     }
     this.fields.clear();
     if (!s.empty) this.fields.add(new THREE.Mesh(s.geometry(), this.painted));
-    const label = (cells: number[], top: number, html: string, cls: string) => {
+    const label = (spot: Spot, cells: number[], top: number, cls: string) => {
       const mid = cells.map((c) => centre(town.plant, c, grid.level[c]));
       const x = mid.reduce((a, b) => a + b[0], 0) / mid.length, y = mid.reduce((a, b) => a + b[1], 0) / mid.length;
-      const el = h("div", { class: `fy-sign ${cls}` });
-      el.textContent = html, this.signs.append(el);
-      this.labels.push({ el, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
+      const asks = h("span", {}), el = h("div", { class: `fy-sign ${cls}` }, `${signOf(town, spot)} ${nameOf(town, spot)}`, asks);
+      this.signs.append(el);
+      this.labels.push({ spot, el, asks, at: new THREE.Vector3(x, y, Math.max(top, grid.level[cells[0]] * LEVEL_Z + 0.5) + 0.4) });
     };
-    this.signs.replaceChildren(), this.labels = [], this.pops = [];
-    for (const stop of town.stops) label(stop.cells, stop.top, `${KINDS[stop.kind].sign} ${KINDS[stop.kind].name}`, stop.kind);
+    this.signs.replaceChildren(), this.labels = [], this.pops = [], this.shows = [];
+    for (const s of town.plant.sections ?? []) {
+      const q = s.path[s.path.length >> 1], [x, y, z] = centre(town.plant, q.cell, q.h), el = h("div", { class: "fy-sign ride" }, `${s.sign} ${shortOf(s)}`);
+      this.signs.append(el), this.shows.push({ id: s.id, el, at: new THREE.Vector3(x, y, z + 1.4) });
+    }
+    town.stops.forEach((stop, i) => label(i, stop.cells, stop.top, stop.kind));
     if (town.station >= 0) {
-      const two = town.last !== town.station, gate = new Solid(), flat = (c: number) => centre(town.plant, c, grid.level[c]);
-      label([town.station], 0.6, two ? "🚉 Départ" : "🚉 Gare", "gare");
-      if (two) label([town.last], 0.6, "🏁 Arrivée", "gare");
+      const gate = new Solid(), flat = (c: number) => centre(town.plant, c, grid.level[c]);
+      label("in", [town.plant.ports[town.out].cell], 0.6, "gare"), label("out", [town.plant.ports[town.in].cell], 0.6, "gare");
       // (the station: two posts and a beam, and where the track leaves and comes back)
       for (const cell of new Set([town.station, town.last])) {
         const [x, y] = flat(cell), z = grid.level[cell] * LEVEL_Z;
@@ -152,22 +171,52 @@ export class View {
       this.fields.add(new THREE.Mesh(gate.geometry(), this.painted));
     }
   }
-  /** Which buildings the loop passes. */
-  served(on: readonly boolean[]): void {
-    on.forEach((yes, i) => this.labels[i]?.el.classList.toggle("on", yes));
+  /** Which attractions the ride goes through. */
+  ridden(on: ReadonlySet<number>): void {
+    for (const l of this.shows) l.el.classList.toggle("on", on.has(l.id));
   }
-  /** The track anew; `plan`: the pieces « Construire » would lay. */
-  laid(track: Track | null, hot: ReadonlySet<number> | undefined, plan: readonly Piece[]): void {
+  /** What is to be taken and set down at each stop, and whether all of it is done there. */
+  tasks(of: (spot: Spot) => { says: string; done: boolean }): void {
+    for (const l of this.labels) {
+      const { says, done } = of(l.spot);
+      if (l.asks.textContent !== says) l.asks.textContent = says;
+      l.el.classList.toggle("on", done), l.el.classList.toggle("idle", !says);
+    }
+  }
+  /** A lamp over each building of the town: lit, the ride passes near. */
+  lights(lit: readonly boolean[]): void {
+    for (const m of this.roofs.children) (m as THREE.Mesh).geometry.dispose();
+    this.roofs.clear();
+    const p = this.town?.plant, s = new Solid();
+    if (!p) return;
+    this.town!.roofs.forEach((r, i) => {
+      const mid = r.cells.map((c) => centre(p, c, p.grid.level[c])), x = mid.reduce((a, b) => a + b[0], 0) / mid.length, y = mid.reduce((a, b) => a + b[1], 0) / mid.length, z = r.top + 0.25, half = lit[i] ? 0.26 : 0.15;
+      s.box(0x5a4a3a, x - 0.04, y - 0.04, r.top - 0.1, x + 0.04, y + 0.04, z);
+      s.box(lit[i] ? 0xffd23a : 0x7f8aa0, x - half, y - half, z, x + half, y + half, z + half * 2);
+    });
+    if (!s.empty) this.roofs.add(new THREE.Mesh(s.geometry(), this.painted));
+  }
+  /** The track anew; `plan`: the pieces « Construire » would lay; `way`: what the arrow on the ground follows; `drive`: what it keeps of a track cut midway is shown. */
+  laid(track: Track | null, hot: ReadonlySet<number> | undefined, plan: readonly Piece[], drive?: Drive, way?: Way): void {
     for (const m of [...this.rails.children, ...this.marks.children]) (m as THREE.Mesh).geometry.dispose();
     this.rails.clear(), this.marks.clear(), this.paths = [];
     const town = this.town;
     if (!town) return;
     const p = town.plant, out: Built = { deck: new Solid(), frame: new Solid() };
+    fixtures(p, out);
+    for (const s of [out.deck, out.frame]) if (!track && !s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
     if (track) {
-      build(p, track, out, { rail: 0xff8a3d, side: 0x3fa4d8, deck: 0xffe7b0, hot: hot as Set<number> | undefined });
+      build(p, track, out, { rail: 0xff8a3d, side: 0x3fa4d8, deck: 0xffe7b0, hot: hot as Set<number> | undefined, fixed: new Map((p.sections ?? []).map((s) => [s.id, s.color])) });
       this.paths = track.path.map((_, k) => sample(p, track, k));
       for (const s of [out.deck, out.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.painted); m.frustumCulled = false, this.rails.add(m); }
     }
+    const rest: Built = { deck: new Solid(), frame: new Solid() };
+    waiting(p, drive, rest, 0xa03cff, 0x6a2fb0);
+    for (const s of [rest.deck, rest.frame]) if (!s.empty) { const m = new THREE.Mesh(s.geometry(), this.glass); m.frustumCulled = false, m.renderOrder = 1, this.marks.add(m); }
+    // (the short way to what comes next, seen through the houses)
+    const arrow = new Solid();
+    if (way) shownWay(p, way, 0x2fd0ff, arrow);
+    if (!arrow.empty) { const m = new THREE.Mesh(arrow.geometry(), this.glass); m.frustumCulled = false, this.marks.add(m); }
     const mark = new Solid();
     for (const q of plan) {
       const [x, y, z] = centre(p, q.cell, q.h);
@@ -248,17 +297,19 @@ export class View {
     return tail;
   }
   /** A word that rises from a building. */
-  pop(stop: number, says: string): void {
-    const at = this.labels[stop]?.at;
+  pop(spot: Spot, says: string, bad = false): void {
+    const at = this.labels.find((l) => l.spot === spot)?.at;
     if (!at) return;
-    const el = h("div", { class: "fy-pop" });
+    const el = h("div", { class: `fy-pop${bad ? " bad" : ""}` });
     el.textContent = says, this.signs.append(el);
     this.pops.push({ el, at: at.clone(), left: 1.6 });
   }
   /** The party-goers: at their doors, in the fields; `glad`: a fine ride runs. */
   private people(glad: boolean): void {
-    const town = this.town, crowd = this.crowd;
-    if (!town || !crowd) return;
+    const town = this.town;
+    if (!town || !this.folk.done) return;
+    const crowd = this.crowd ??= new Crowd(MOVES);
+    if (!crowd.group.parent) this.scene.add(crowd.group);
     const { grid } = town.plant;
     crowd.start();
     town.stops.forEach((stop, i) => {
@@ -291,7 +342,7 @@ export class View {
     const town = this.town;
     if (!town) return;
     this.size();
-    const cells = town.stops.flatMap((s) => s.cells).concat(town.station >= 0 ? [town.station, town.last] : []);
+    const cells = town.stops.flatMap((s) => s.cells).concat((town.plant.sections ?? []).flatMap((s) => s.path.map((q) => q.cell))).concat(town.station >= 0 ? [town.station, town.last] : []);
     if (!cells.length) return;
     const at = cells.map((c) => centre(town.plant, c, town.plant.grid.level[c]));
     const mid = [0, 1, 2].map((d) => (Math.min(...at.map((a) => a[d])) + Math.max(...at.map((a) => a[d]))) / 2);
@@ -336,9 +387,10 @@ export class View {
     this.size(), this.rig.advance(dt), this.rig.glide(dt), this.rig.aim(this.w, this.hh);
     if (this.town) this.cursor.draw(this.town.plant, drive, dt, this.clock);
     this.time.value += dt * 2, this.clock += dt;
+    if (this.stands && this.time.value > this.stands.at) this.stands.index !== undefined && this.townMesh?.geometry.setDrawRange(0, this.stands.index), this.stands = null;
     this.people(glad);
     this.renderer.render(this.scene, this.rig.camera);
-    for (const { el, at } of this.labels) { const [x, y] = this.project(at); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
+    for (const { el, at } of [...this.labels, ...this.shows]) { const [x, y] = this.project(at); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
     for (const p of [...this.pops]) {
       p.left -= dt, p.at.z += dt * 0.8;
       const [x, y] = this.project(p.at);
@@ -347,11 +399,12 @@ export class View {
     }
   }
   close(): void {
+    this.folk.stop();
     this.townMesh?.geometry.dispose();
-    for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children]) (g as THREE.Mesh).geometry.dispose();
+    for (const g of [...this.rails.children, ...this.fields.children, ...this.marks.children, ...this.roofs.children]) (g as THREE.Mesh).geometry.dispose();
     for (const pair of this.carGeo) pair.forEach((g) => g.dispose());
     for (const c of this.crates) c.geometry.dispose(), (c.material as THREE.Material).dispose();
-    this.townMat.dispose(), this.painted.dispose(), this.cursor.close();
+    this.townMat.dispose(), this.painted.dispose(), this.glass.dispose(), this.cursor.close();
     this.renderer.dispose(), this.renderer.forceContextLoss();
   }
 }

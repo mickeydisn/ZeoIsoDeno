@@ -243,14 +243,17 @@
 .trophies-in > span { display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--face); }
 .trophies-in .glyph { width: 16px; height: 16px; } .trophies-in small { font-size: 11px; font-weight: 800; color: #fff; }
 .trophies-in > .none { opacity: .35; }
+.trophies-in > .now { opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--face); }
+.play-in > .trophies-in { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); } .trophies-in > span { padding: 3px 0; }
 .play-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.play-in button { display: grid; grid-template: auto auto / auto 1fr auto; align-items: center; justify-items: start; column-gap: 7px; row-gap: 3px; min-width: 0; min-height: 64px; padding: 6px 8px; border-radius: 16px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 2px var(--face); text-align: left; }
+.play-in :is(button, .only) { display: grid; grid-template: auto auto / auto 1fr auto; align-items: center; justify-items: start; column-gap: 7px; row-gap: 3px; min-width: 0; min-height: 64px; padding: 6px 8px; border-radius: 16px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 2px var(--face); text-align: left; }
 .play-in .sign { grid-row: 1 / -1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--face); color: #1d1a26; }
 .play-in b { grid-column: 2 / -1; font-size: 13px; line-height: 1.1; }
 .play-in .sites { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; }
 .play-in .sites .glyph { width: 13px; height: 13px; color: var(--gold); } .play-in .sites.none { opacity: .45; }
 .play-in small { justify-self: end; font-size: 11px; }
 .play-in button.shut { opacity: .5; }
+.play-in .only { grid-column: 1 / -1; background: color-mix(in srgb, var(--face) 24%, #14131a); }
 .play-in button.on { background: color-mix(in srgb, var(--face) 38%, #14131a); box-shadow: inset 0 0 0 3px var(--face), 0 0 0 2px #fff; }
 .views-of, .levels-of { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .views-of button, .levels-of button { flex-direction: column; gap: 3px; min-width: 0; min-height: 56px; padding: 6px 4px; border-radius: 16px; background: rgba(0, 0, 0, .3); font-size: 13px; font-weight: 800; }

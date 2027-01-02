@@ -76,6 +76,8 @@ export function route(p: Plant, t: Track, cell: number): Piece[] | string {
     for (const rise of [1, -1, 0] as const) {
       const q = nextPiece(p, t, turn, rise, "belt");
       if (typeof q === "string") { reason ||= q; continue; }
+      // (not into a section of the ground: it is taken whole, or not)
+      if (q.fixed !== undefined) continue;
       const n: Node = { cell: q.cell, h: q.h, d: dirOf(p.grid, end.cell, q.cell), g: 1 };
       if (arrives(n) || !fastens(n.cell, n.h)) push(n);
     }

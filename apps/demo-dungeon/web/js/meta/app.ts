@@ -15,7 +15,7 @@ import { type GameId, GAMES, offers3D, placeOf, type Place, PLAYED, type PlayedI
 import { type FaceId, FACES } from "./faces.ts";
 import { fits, groundFor, isLinked, LACKS } from "../decks/base.ts";
 import { Shelf } from "../decks/choose.ts";
-import { deckOf, medalsRow, type Menu, ownActs, removeAct, runsOf, SIZE_NAMES, trophySign } from "../decks/mine.ts";
+import { deckOf, medalsRow, type Menu, ownActs, removeAct, runsOf, SIZE_NAMES, trophiesOf, trophySign } from "../decks/mine.ts";
 import { itemBadge } from "../items/view.ts";
 import { type Item, itemsIn } from "../items/items.ts";
 import { openIn, opensOf } from "../items/links.ts";
@@ -326,16 +326,18 @@ export class App {
     if (game === "horde" || game === "rempart" || game === "foyers") return arenaBest(game, base);
     return Math.max(0, ...Object.values(factories()).filter((s) => s.arena.split("~")[0] === base).map((s) => s.score));
   }
-  /** First choose the game: its sign, its name, the sites won there with this arena and its best score. */
+  /** First choose the game: its sign, its name, the sites won there with this arena and its best score. From the page of a linked game, that game alone, told and not chosen, then the trophies of all. */
   private gameTiles(save: ArenaSave): HTMLElement {
-    const won = allWon();
-    return h("div", { class: "play-in", attrs: { role: "group", "aria-label": "Choisis le jeu" } }, ...ARENA_GAMES.map((game) => {
+    const won = allWon(), only = isLinked(this.game) ? this.game : undefined;
+    return h("div", { class: "play-in", attrs: { role: "group", "aria-label": only ? "Jeu" : "Choisis le jeu" } }, ...(only ? [only] : ARENA_GAMES).map((game) => {
       const { name, glyph: sign, color } = FACES[game], on = game === this.sheetGame, n = wonSites(game, save, won).length, best = this.bestIn(game, save);
       const lacks = this.lacksDeck(game, save);
-      const b = this.button(`${on ? "on" : ""}${lacks ? " shut" : ""}`, () => lacks ? this.toast(lacks) : (this.sheetGame = game, this.night(save)), h("i", { class: "sign" }, glyph(lacks ? "lock" : sign)), h("b", {}, name),
-        h("span", { class: n ? "sites" : "sites none" }, glyph("flag"), `${n}/${ARENA_WORLDS}`), h("small", {}, lacks ? "Deck manquant" : best ? `Record ${points(best)}` : "Pas de record"));
+      const inside = [h("i", { class: "sign" }, glyph(lacks ? "lock" : sign)), h("b", {}, name),
+        h("span", { class: n ? "sites" : "sites none" }, glyph("flag"), `${n}/${ARENA_WORLDS}`), h("small", {}, lacks ? "Deck manquant" : best ? `Record ${points(best)}` : "Pas de record")];
+      if (only) return h("div", { class: "only", style: { "--face": color } }, ...inside);
+      const b = this.button(`${on ? "on" : ""}${lacks ? " shut" : ""}`, () => lacks ? this.toast(lacks) : (this.sheetGame = game, this.night(save)), ...inside);
       return b.style.setProperty("--face", color), b.setAttribute("aria-pressed", String(on)), b.setAttribute("aria-label", `${name} : ${n} site${n > 1 ? "s" : ""} gagné${n > 1 ? "s" : ""} sur ${ARENA_WORLDS}, ${best ? `record ${points(best)}` : "pas de record"}`), b;
-    }));
+    }), only ? trophiesOf(save, won, only) : null);
   }
   /** What is said where a linked game lacks the deck it lives on; undefined: it is there. */
   private lacksDeck(game: string | null | undefined, save: ArenaSave): string | undefined {

@@ -16,13 +16,15 @@ export interface Baked {
 const CELL = 0.062, N = 64;
 export const FRAMES = 6;
 
-export function bake(species: string, pose: string): Baked[] {
+export const bake = (species: string, pose: string): Baked[] => [...bakes(species, pose)];
+/** The same, one at a time. */
+export function* bakes(species: string, pose: string): Generator<Baked, void> {
   const posed: Posed = { role: "hunter", size: 1, life: 1, clock: 0, born: -9, struck: 9, knock: 0, pose: { name: pose, at: 0 }, x: 0, y: 0, z: 0, heading: -Math.PI / 2, lift: 0, phase: 1, fight: 0, kind: { species } };
   const figure = new Figure(posed, new THREE.Color());
-  return Array.from({ length: FRAMES }, (_, i) => {
+  for (let i = 0; i < FRAMES; i++) {
     posed.pose.at = i / FRAMES * 4, figure.update(9), figure.body.updateMatrixWorld(true);
-    return coarse(figure.body);
-  });
+    yield coarse(figure.body);
+  }
 }
 function coarse(body: THREE.Object3D): Baked {
   const cells = new Map<number, Map<number, number>>(), at = (x: number, y: number, z: number) => (z * N + y) * N + x, v = [0, 1, 2].map(() => new THREE.Vector3());

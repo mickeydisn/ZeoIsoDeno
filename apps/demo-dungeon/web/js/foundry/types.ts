@@ -101,6 +101,8 @@ export interface Piece {
   make: Make;
   /** Of a piece that climbs: no chain pulls there, a wagon needs the speed to get up. */
   free?: boolean;
+  /** It belongs to a section of the ground (`Section.id`): not to be changed, moved nor paid for. */
+  fixed?: number;
   /** Of an elevator: the levels it takes up. */
   up?: number;
   /** Of a station that uses a supply: what it has in store, in the order it came (most: STOCK). */
@@ -120,8 +122,12 @@ export interface Rider { parcel: Parcel; at: number; v: number; /** The last tri
 export type From = { port: number } | { track: number; piece: number };
 /** Where it ends: a way in, or the side of a station of another track, which it supplies. */
 export type To = { port: number } | { track: number; piece: number };
+/** A bit of track laid with the ground, that a track may go through: sections.ts. `both`: from either end. */
+export interface Section { id: number; name: string; sign: string; color: number; /** The way one goes in. */ first: Dir; path: Piece[]; both: boolean }
 export interface Track {
   id: number;
+  /** Of a track that comes from nowhere (a section drawn on its own): the way it begins. */
+  first?: Dir;
   from: From;
   /** Undefined: still being built. */
   to?: To;
@@ -174,6 +180,7 @@ export interface Plant {
   /** By tile: the port there. */
   portAt: Map<number, number>;
   tracks: Track[];
+  sections?: Section[];
   nextId: number;
   orders: Order[];
   /** Orders served in earlier arenas, 0 to RANKS: only the money of an order served grows with it. */

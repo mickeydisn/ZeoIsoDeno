@@ -43,12 +43,15 @@ export const FRAME: readonly { rempart: Frame; fonderie: Frame; foyers: Frame }[
   { rempart: { b: 3, e: 3, w2: -2 }, fonderie: { c: -2, e: -2, v: 2 }, foyers: { w2: -2, d: 3 } },
 ];
 
-/** The cards that help each other in a sector, by the game they are won in; `spares`: the good the bonus is on (none: science). */
+/**
+ * The cards that help each other in a sector, by the game they are won in; `spares`: the good the bonus is on (none: science).
+ * Each pair holds a deck its role cannot do without (decks/base.ts), else no sector of two cards could have it.
+ */
 export const ACCORDS: readonly { role: "rempart" | "fonderie" | "foyers"; families: [string, string]; spares?: Key; why: string; more: "de moins" | "de plus" }[] = [
   { role: "rempart", families: ["dungeon", "haul"], spares: "w1", why: "le mur abrite les porteurs", more: "de moins" },
-  { role: "rempart", families: ["mission", "haul"], spares: "a", why: "les éclaireurs montrent le chemin", more: "de plus" },
-  { role: "fonderie", families: ["fire", "feast"], spares: "a", why: "un seul feu pour deux", more: "de moins" },
+  { role: "rempart", families: ["dungeon", "mission"], spares: "a", why: "les éclaireurs montrent le chemin", more: "de plus" },
   { role: "fonderie", families: ["dungeon", "mission"], spares: "w1", why: "le butin du donjon", more: "de plus" },
+  { role: "fonderie", families: ["haul", "feast"], spares: "d", why: "les porteurs ravitaillent la fête", more: "de moins" },
   { role: "foyers", families: ["fire", "feast"], why: "la veillée", more: "de plus" },
   { role: "foyers", families: ["mission", "feast"], spares: "m", why: "les vivres du voyage", more: "de moins" },
 ];
@@ -72,5 +75,5 @@ export const ROUNDING = {
  * out, what a Fonderie makes and the share of its recipe's inputs it takes, what a home uses. It keeps, near the first of
  * each list, those that hold the rules of the balance with the smallest numbers.
  */
-export const GRID = { harvest: [0.5, 0.4, 0.6, 0.8], arms: [0.5, 0.4, 0.75, 0.3], make: [1, 1.5, 0.75, 2], share: [0.75, 0.5, 1], home: [0.5, 0.4, 0.75] };
+export const GRID = { harvest: [0.5, 0.4, 0.6, 0.8], arms: [0.5, 0.4, 0.75, 0.3], make: [1, 1.5, 0.75, 2], share: [0.75, 0.5, 1, 0.3], home: [0.5, 0.4, 0.75] };
 export type Settings = Record<keyof typeof GRID, number>;

@@ -371,6 +371,8 @@ export class DungeonView {
     const { made } = this;
     if (this.stands || !made || !isLast(made) || this.uniforms.uTime.value < made.shown) return;
     this.stands = true;
+    // (what went is no longer drawn)
+    if (made.lasts) this.mesh?.geometry.setDrawRange(0, made.lasts.index);
     this.whole.built();
   }
   private next(): void {

@@ -6,8 +6,9 @@ import { LEVEL_Z } from "@iso-engine/generator/voxelBuilding/places/dungeonScene
 import { eased, hump, profile, RINGS, soft, type Steep, steepOf, TALL, TWIST } from "./figure.ts";
 import { type Look, postOf } from "./looks.ts";
 import type { P3, Solid } from "./solid.ts";
+import { back, clash } from "./ground.ts";
 import { dirAt, dirOf, groundOf, heading, passes, stepOf } from "./track.ts";
-import { FALL, fallFor, type Plant, STEP, spanOf, type Track, turnsOver } from "./types.ts";
+import { CLEAR, FALL, fallFor, type Plant, STEP, spanOf, type Track, turnsOver } from "./types.ts";
 
 export type { P3 };
 /** The top of the slats over the ground it follows; half their width; how high a jump flies. */
@@ -40,6 +41,7 @@ function joint(p: Plant, t: Track, k: number): P3 {
 /** The tile beside an end of the track that it comes from or goes to; undefined: none. */
 function neighbour(p: Plant, t: Track, k: number, end: 0 | 1): number {
   const q = t.path[k], to = end ? t.to : t.from;
+  if (!end && t.first !== undefined) return stepOf(p.grid, q.cell, back(t.first));
   if (!to) return stepOf(p.grid, q.cell, heading(p, t));
   if ("port" in to) return stepOf(p.grid, q.cell, p.ports[to.port].toward);
   const other = p.tracks.find((o) => o.id === to.track)?.path[to.piece];
@@ -81,7 +83,7 @@ function wide(p: Plant, t: Track, k: number): { k0: number; c: P3; a: P3; b: P3 
   const d = dirOf(p.grid, first, mid), e = dirOf(p.grid, mid, last);
   if (d === e || dirAt(p, t, k0) !== d || (k0 + 2 === t.path.length - 1 ? exitOf(p, t) : dirAt(p, t, k0 + 3)) !== e) return undefined;
   // (level, or two levels up or down in one slope: else the ground bent it)
-  const hs = three.map((q) => q.h), rise = Math.round((b[2] - a[2]) / LEVEL_Z);
+  const hs = three.map((q, i) => q.h + (bridges(p, t, k0 + i) ? 1 : 0)), rise = Math.round((b[2] - a[2]) / LEVEL_Z);
   if (hs[0] !== hs[1] || (rise ? Math.abs(rise) !== 2 || hs[2] - hs[0] !== rise / 2 : hs[2] !== hs[0])) return undefined;
   const [ex, ey] = flat(centre(p, mid, 0), centre(p, last, 0));
   return { k0, a, b, c: [a[0] + ex * 1.5, a[1] + ey * 1.5, a[2]] };
@@ -105,11 +107,17 @@ function sideOf(p: Plant, t: Track, k: number, end: 0 | 1): Side {
   const arc = wide(p, t, k);
   if (arc) return { slope: (arc.b[2] - arc.a[2]) / SLANT, bend: turnAt(arc.a, [arc.a[0] + arc.b[0] - arc.c[0], arc.a[1] + arc.b[1] - arc.c[1], 0], arc.b) * LEAN };
   const [a, c, b] = ends(p, t, k), turn = turnAt(a, c, b);
-  const slope = dips(a, c, b) ? (end ? b[2] - c[2] : c[2] - a[2]) * 2 : b[2] - a[2];
+  const slope = sinks(p, t, k, a, c, b) ? (end ? b[2] - c[2] : c[2] - a[2]) * 2 : b[2] - a[2];
   return { slope: turn ? slope / CORNER : slope, bend: turn * TIP };
 }
 /** Both ends are over the middle. */
 const dips = (a: P3, c: P3, b: P3) => a[2] > c[2] + 0.01 && b[2] > c[2] + 0.01;
+/** Another track is so low over piece `k` that it cannot be a level higher. */
+const pressed = (p: Plant, t: Track, k: number) => clash(p, t.path[k].cell, t.path[k].h + CLEAR, t.path[k].h + CLEAR - 1);
+/** A hollow of one tile in the ground: the track goes straight over it, on a longer leg, unless another one is too low over it. */
+const bridges = (p: Plant, t: Track, k: number): boolean => dips(...ends(p, t, k)) && !pressed(p, t, k);
+/** It goes down into the hollow all the same. */
+const sinks = (p: Plant, t: Track, k: number, a: P3, c: P3, b: P3): boolean => dips(a, c, b) && pressed(p, t, k);
 const least = (a: number, b: number) => a * b <= 0 ? 0 : Math.sign(a) * Math.min(Math.abs(a), Math.abs(b));
 /** How steep, and how far over, the track is where piece `k - 1` gives way to `k`: the same for both, so that they meet without a break. */
 function between(p: Plant, t: Track, k: number): Side {
@@ -139,7 +147,7 @@ function slopeOf(p: Plant, t: Track, k: number): { z: number; before: number; sl
 type Spot = [x: number, y: number, z: number, sx: number, sy: number, roll: number];
 /** Piece `k` as a line: its point at `f` (0 to 1), and how many steps show it round. */
 function curveOf(p: Plant, t: Track, k: number): { n: number; at(f: number): Spot } {
-  const q = t.path[k], [a, c, b] = ends(p, t, k), arc = wide(p, t, k), [dx, dy] = flat(a, b), line = RINGS[q.make];
+  const q = t.path[k], [a, c, b] = ends(p, t, k), arc = wide(p, t, k), [dx, dy] = flat(a, b), line = RINGS[q.make], sunk = sinks(p, t, k, a, c, b);
   /** A quarter of a circle about m, from u to v, and its slope and lean between the pieces beside it. */
   const round = (m: P3, u: P3, v: P3, first: number, after: number, long: number, lean: number) => {
     const turn = Math.sign((u[0] - m[0]) * (v[1] - m[1]) - (u[1] - m[1]) * (v[0] - m[0])), from = between(p, t, first), to = between(p, t, after);
@@ -184,14 +192,14 @@ function curveOf(p: Plant, t: Track, k: number): { n: number; at(f: number): Spo
     } };
   }
   if (q.make === "hill") return { n: 36, at: (f) => on(f, a[2] + hump(f)) };
-  if (turnAt(a, c, b) && !dips(a, c, b)) return { n: 10, at: round([a[0] + b[0] - c[0], a[1] + b[1] - c[1], 0], a, b, k, k + 1, CORNER, TIP) };
+  if (turnAt(a, c, b) && !sunk) return { n: 10, at: round([a[0] + b[0] - c[0], a[1] + b[1] - c[1], 0], a, b, k, k + 1, CORNER, TIP) };
   const from = between(p, t, k).slope, to = between(p, t, k + 1).slope;
-  const height = dips(a, c, b) ? (f: number) => f < 0.5 ? a[2] + eased(c[2] - a[2], from / 2, 0, f * 2) : c[2] + eased(b[2] - c[2], 0, to / 2, f * 2 - 1) : (f: number) => a[2] + eased(b[2] - a[2], from, to, f);
+  const height = sunk ? (f: number) => f < 0.5 ? a[2] + eased(c[2] - a[2], from / 2, 0, f * 2) : c[2] + eased(b[2] - c[2], 0, to / 2, f * 2 - 1) : (f: number) => a[2] + eased(b[2] - a[2], from, to, f);
   if (turnAt(a, c, b)) {
     const bend = round([a[0] + b[0] - c[0], a[1] + b[1] - c[1], 0], a, b, k, k + 1, CORNER, TIP);
     return { n: 12, at: (f) => { const at = bend(f); at[2] = height(f); return at; } };
   }
-  return { n: Math.abs(a[2] - b[2]) < 0.01 && !dips(a, c, b) ? 2 : 12, at: (f) => on(f, height(f)) };
+  return { n: Math.abs(a[2] - b[2]) < 0.01 && !sunk ? 2 : 12, at: (f) => on(f, height(f)) };
 }
 /** The point at `f` (0 to 1) of piece `k`, on its middle line. */
 export function along(p: Plant, t: Track, k: number, f: number): P3 {
@@ -210,7 +218,7 @@ export interface Built {
   /** Rails, sides, legs. */
   frame: Solid;
 }
-export interface Colors { rail: number; side: number; deck: number; /** The pieces where a ride is too strong: red. */ hot?: Set<number> }
+export interface Colors { rail: number; side: number; deck: number; /** The pieces where a ride is too strong: red. */ hot?: Set<number>; /** The rails of a section of the ground, by its id: they keep their colour. */ fixed?: ReadonlyMap<number, number> }
 
 const cross = (a: P3, b: P3): P3 => {
   const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], l = Math.hypot(x, y, z) || 1;
@@ -273,7 +281,7 @@ export function build(p: Plant, t: Track, out: Built, colors: Colors, from = 0):
   const mono = t.look?.style === "mono", wood = t.look?.style === "wood", timber = dim(postOf(t.look), 0.8);
   for (let k = from; k < t.path.length; k++) {
     const q = t.path[k], s = sample(p, t, k), edge = across(s), n = edge.length - 1;
-    const rail = colors.hot?.has(k) ? 0xff3b30 : q.make === "slide" ? 0x55b8e8 : colors.rail;
+    const rail = colors.hot?.has(k) ? 0xff3b30 : q.make === "slide" ? 0x55b8e8 : colors.fixed?.get(q.fixed ?? -1) ?? colors.rail;
     // (the sides of a slide grow out of the rails)
     const wall = (i: number) => 0.075 + (q.make === "slide" ? 0.1 * soft(Math.min(i, n - i) / n * 4) : 0);
     for (let i = 0; i < n; i++) {

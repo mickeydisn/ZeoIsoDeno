@@ -2,7 +2,7 @@
  * Building the tracks of « La Fonderie » piece by piece, as a roller coaster: level, up or down, tricks and stations, and
  * the side tracks that feed them or take the emptied wraps away. Pure; every refusal is a short French reason.
  */
-import { back, dirOf, groundOf, clash, openCell, shown, spread, stepOf, takes, turned, why } from "./ground.ts";
+import { back, dirOf, entered, freeSections, groundOf, clash, openCell, shown, spread, stepOf, takes, turned, why } from "./ground.ts";
 import { CLEAR, type Dir, FALL, fallFor, type From, HIGH, JUMP, MAKE_NAMES, type Make, type Piece, type Plant, spanOf, type Station, STEP, STATIONS, type To, type Track, type Turn } from "./types.ts";
 
 export { back, dirOf, groundOf, shown, stepOf };
@@ -28,6 +28,7 @@ export function uses(make: Make, item: string): boolean {
 /** The way a track goes at its piece `k`. */
 export function dirAt(p: Plant, t: Track, k: number): Dir {
   if (k > 0) return dirOf(p.grid, t.path[k - 1].cell, t.path[k].cell);
+  if (t.first !== undefined) return t.first;
   if ("port" in t.from) return back(p.ports[t.from.port].toward);
   const s = trackOf(p, t.from.track)?.path[t.from.piece];
   return s ? dirOf(p.grid, s.cell, t.path[0].cell) : 0;
@@ -62,6 +63,13 @@ export function stationBeside(p: Plant, t: Track, cell: number, h: number): { tr
 /** Sets `to` if the end of the track reaches a way in of its thing, or the side of a station it feeds. */
 export function settle(p: Plant, t: Track): void {
   if (t.to) return;
+  // (on the first piece of a section: the rest of it comes with it)
+  const into = t.path.at(-1)!;
+  if (into.fixed !== undefined && t.path.at(-2)?.fixed !== into.fixed) {
+    const s = p.sections?.find((o) => o.id === into.fixed);
+    if (s) t.path.push(...(s.path[0].cell === into.cell ? s.path : [...s.path].reverse()).slice(1).map((q) => ({ ...q })));
+    return;
+  }
   const end = t.path.at(-1)!, port = p.portAt.get(end.cell);
   // (an elevator is left at its top: what it reaches there is the business of the next piece)
   if (spanOf(end.make) > 1 || end.make === "elevator") return;
@@ -129,8 +137,14 @@ export function nextPiece(p: Plant, t: Track, turn: Turn, rise: Rise, make: Make
     else return "Trop de dénivelé pour ce saut";
     if (flat(make) && h !== end.h) return "Ça se pose à plat";
   } else if (!straight && !rise && !flat(make) && end.h === groundOf(p, end.cell) && Math.abs(ground - end.h) <= 1) h = ground;
+  const way = entered(p, cell, d);
+  if (way) {
+    // (one goes into a section on plain track, at its height or a level off)
+    if (make !== "belt") return "Entre dans ce tronçon par un rail simple";
+    return last in FALL || last === "jump" ? "Mets d’abord un rail simple" : Math.abs(way[0].h - end.h) > 1 ? way[0].h > end.h ? "Monte à la hauteur du tronçon" : "Descends à la hauteur du tronçon" : { ...way[0] };
+  }
   const no = why(p, item, cell, h, t.id);
-  if (no) return no;
+  if (no) return freeSections(p).some((s) => s.path.some((q) => q.cell === cell)) && no.startsWith("Une voie") ? "Un tronçon du décor est là : entre par son bout, ou passe plus haut" : no;
   if (make !== "belt" && p.portAt.has(cell) && h < ground + CLEAR) return "Pas sur une entrée";
   const piece: Piece = free && (h > end.h - fallFor(end) || make === "lift") ? { cell, h, make, free } : { cell, h, make };
   if (make === "elevator") piece.up = STEP;
@@ -212,6 +226,7 @@ export function canMake(p: Plant, t: Track, k: number | undefined, make: Make): 
   }
   const q = t.path[k], before = t.path[k - 1], after = t.path[k + 1];
   if (!q || !before || (!after && t.to)) return "Pas sur le début ni la fin d’une voie";
+  if (q.fixed !== undefined) return "Ce tronçon est du décor : il ne change pas";
   if (q.make in FALL || spanOf(q.make) > 1 || make in FALL || spanOf(make) > 1) return "Reconstruis d’ici pour ça";
   if (before.make === "jump" || q.h !== before.h || (after && (after.h !== q.h || dirAt(p, t, k + 1) !== dirAt(p, t, k)))) return "Seulement sur un tronçon droit et plat";
   if (isStation(make) && itemOf(p, t).startsWith("@")) return "Les fournitures ne passent pas par les machines";

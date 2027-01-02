@@ -2,12 +2,14 @@
 import type { SideAbout } from "../others/types.ts";
 
 export const FOYERS: SideAbout = {
-  id: "foyers", name: "Les Foyers", says: "Le manège qui fait vivre le quartier", sign: "house",
+  id: "foyers", name: "Les Foyers", says: "Un seul train pour livrer toute la ville", sign: "house",
   how: [
-    ["arrow", "Les commandes se suivent : chacune demande des bâtiments à passer et des sensations. Une seule voie, de la porte d’entrée à la porte de sortie", "#ffc94a"],
-    ["hammer", "Sur la voie : choisis une pièce à gauche, « Construire » à droite. La croix tourne, avance, recule", "#7de8ff"],
-    ["shield", "Le dernier wagon livre ce que le quartier prend (repas à la cantine, fioles à l’étude) et charge aux champs ce qu’il rend", "#ff6a5d"],
-    ["star", "★ Sers la commande, ★★ et ★★★ avec plus de frissons. Servie, elle apporte de nouvelles figures", "#ffe27a"],
+    ["arrow", "Une seule voie, de l’Entrée à la Sortie. Tu la traces à la main ; la flèche bleue au sol montre le plus court chemin vers ce qui vient ensuite", "#ffc94a"],
+    ["split", "L’ordre compte : charge ⬆ avant de déposer ⬇, et pas plus de 3 choses à bord. Chaque commande ajoute des livraisons au même tour", "#43c7ff"],
+    ["shield", "Le chaud 🔥 doit arriver vite, le fragile 🥚 ne supporte aucune figure, l’équipe 🎢 en veut 2", "#ff6a5d"],
+    ["star", "Les attractions 🎢 sont déjà posées et ne bougent pas. Elles montent, tournent et reviennent : entre par la flèche verte : le train les traverse, pour plus de frissons. Les commandes en demandent de plus en plus", "#ff9ad0"],
+    ["house", "Passe près des toits pour allumer leurs lampes. Un Quai sert de plus loin, mais freine le train ; tu en as peu", "#ffe08a"],
+    ["star", "★ Tout livrer, ★★ assez de toits, ★★★ assez de frissons. Une commande servie apporte des figures et un quai", "#ffe27a"],
   ],
   ready: true,
 };

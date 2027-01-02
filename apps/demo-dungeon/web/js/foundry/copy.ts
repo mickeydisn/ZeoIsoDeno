@@ -10,6 +10,8 @@ export interface Gesture { make: Make; turn: Turn; rise: -1 | 0 | 1; free: boole
 export function copyFrom(p: Plant, t: Track, k: number): Gesture[] {
   const got: Gesture[] = [];
   for (let i = Math.max(1, k); i < t.path.length; i++) {
+    // (a section of the ground is not copied)
+    if (t.path[i].fixed !== undefined) break;
     const q = t.path[i - 1], n = t.path[i], before = dirAt(p, t, i - 1), now = dirAt(p, t, i);
     const turn = ([0, -1, 1] as const).find((x) => turned(before, x) === now);
     const grounded = q.h === groundOf(p, q.cell) && n.h === groundOf(p, n.cell) && !(q.make in FALL);

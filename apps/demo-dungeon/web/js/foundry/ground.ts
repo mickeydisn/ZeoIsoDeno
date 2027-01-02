@@ -3,7 +3,7 @@
  * Used by track.ts (which hands on its helpers), route.ts and plant.ts.
  */
 import type { Grid } from "../walk.ts";
-import { CLEAR, type Dir, fallFor, HIGH, type Piece, type Plant, REACH, spanOf } from "./types.ts";
+import { CLEAR, type Dir, fallFor, HIGH, type Piece, type Plant, REACH, type Section, spanOf } from "./types.ts";
 
 export const DIRS: readonly Dir[] = [0, 1, 2, 3];
 export const stepOf = (grid: Grid, cell: number, d: Dir): number => {
@@ -45,11 +45,30 @@ export function spread(grid: Grid, q: Piece, d: Dir): [cell: number, low: number
   }
   return out;
 }
+/** The sections of the ground no track goes through. */
+export function freeSections(p: Plant): readonly Section[] {
+  if (!p.sections?.length) return [];
+  const held = new Set<number>();
+  for (const t of p.tracks) for (const q of t.path) if (q.fixed !== undefined) held.add(q.fixed);
+  return p.sections.filter((s) => !held.has(s.id));
+}
+/** The free section one comes into on this tile going this way, its pieces in the order they are then ridden. */
+export function entered(p: Plant, cell: number, d: Dir): Piece[] | undefined {
+  for (const s of freeSections(p)) {
+    if (s.path[0].cell === cell && s.first === d) return s.path;
+    const n = s.path.length;
+    if (s.both && s.path[n - 1].cell === cell && dirOf(p.grid, cell, s.path[n - 2].cell) === d) return [...s.path].reverse();
+  }
+}
+/** Within a section: what comes next is of it too. */
+export const inSection = (path: readonly Piece[], k: number): boolean => path[k]?.fixed !== undefined && path[k + 1]?.fixed === path[k].fixed;
+/** Every path that stands on the ground. */
+const standing = (p: Plant): readonly { path: readonly Piece[] }[] => p.sections?.length ? [...p.tracks, ...freeSections(p)] : p.tracks;
 /** The way piece `k` of a path goes; one that is long is never the first. */
 const wayOf = (grid: Grid, path: readonly Piece[], k: number): Dir => k ? dirOf(grid, path[k - 1].cell, path[k].cell) : 0;
 export function takenBy(p: Plant): Taken {
   const taken: Taken = new Map();
-  for (const t of p.tracks) {
+  for (const t of standing(p)) {
     t.path.forEach((q, k) => {
       for (const [cell, low, high] of spread(p.grid, q, wayOf(p.grid, t.path, k))) for (let h = low; h <= high; h++) (taken.get(cell) ?? taken.set(cell, []).get(cell)!).push(h);
     });
@@ -58,7 +77,7 @@ export function takenBy(p: Plant): Taken {
 }
 /** Whether something of a track stands on this tile between these levels, or too near. */
 export function clash(p: Plant, cell: number, low: number, high: number): boolean {
-  return p.tracks.some((t) => t.path.some((q, k) => {
+  return standing(p).some((t) => t.path.some((q, k) => {
     const n = spanOf(q.make);
     if (n === 1) { if (q.cell !== cell) return false; } else if (farOf(p.grid, q.cell, cell) >= n) return false;
     return spread(p.grid, q, wayOf(p.grid, t.path, k)).some(([c, l, h]) => c === cell && l - high < CLEAR && low - h < CLEAR);

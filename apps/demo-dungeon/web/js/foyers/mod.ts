@@ -15,22 +15,22 @@ import { load, save } from "../foundry/save.ts";
 import { lineOf, moved, rolled, speedAt, type Line } from "../foundry/speed.ts";
 import { Start } from "../foundry/start.ts";
 import type { Dir } from "../foundry/types.ts";
-import { type Good, GOOD_NAMES } from "../linked/core.ts";
 import { winSite } from "../meta/won.ts";
 import { playedIn } from "../others/sector.ts";
 import type { Mount } from "../others/types.ts";
 import { FOYERS } from "./about.ts";
-import { fresh, GOALS, openGoal, scoreOf, sectorStars, serve } from "./goals.ts";
+import { checkOf, fresh, GOALS, openGoal, quaysFor, RIDES, scoreOf, sectorStars, serve } from "./goals.ts";
 import { Hand } from "./hand.ts";
-import { dropsAt, isKey, judge, servedOf, trainOf, wantsOf } from "./loop.ts";
+import { cellsOf, type Errand, errandsOf, judge, litOf, riddenBy, trainOf, type Trip, tripOf, wantsOf } from "./loop.ts";
+import { arrowOf } from "./next.ts";
 import { Panel } from "./panel.ts";
-import { near, type Town, townOf } from "./town.ts";
+import { type Town, townOf } from "./town.ts";
 import { View, WAGONS } from "./view.ts";
 
 const KEY = "demo-dungeon:foyers";
 const KEYS: Record<string, number> = { ArrowRight: 0, ArrowDown: Math.PI / 2, ArrowLeft: Math.PI, ArrowUp: -Math.PI / 2 };
-/** The crates of the last wagon: meals red, vials blue, the rest orange. */
-const crate = (good: Good): number => isKey(good, "m") ? 0xe2483d : isKey(good, "v") ? 0x59c2d8 : 0xf5a62c;
+/** How a game is kept: an older one had other stops, or no attractions. */
+const KEPT = 5;
 export const mountFoyers: Mount = (host) => {
   // (the sector of the map, or the arena picked on the page of the game: its decks say what the village lives on)
   const got = playedIn(host, "foyers"), { sector, kept } = got, wants = wantsOf(sector);
@@ -42,20 +42,19 @@ export const mountFoyers: Mount = (host) => {
   let view: View | undefined, town: Town | undefined, worker: Worker | null = null;
   let drive: Drive | undefined, hand: Hand | undefined, cross: Cross | undefined, panel: Panel | undefined;
   let stars = fresh(), told: number = sector.stars;
-  let frame = 0, then = 0, playing = false, held = false, away = false, closed = false, fast = false, tucked = false;
+  let frame = 0, then = 0, playing = false, held = false, away = false, closed = false, fast = 1, tucked = false;
   /** The train: its line, where its head is, its speed when it rolls back; the laps done, the seconds it swings. */
   let line: Line | null = null, laid = "", at = 0, v = 0, laps = 0, swung = 0;
-  /** The goods the last wagon still holds, and the stops already served on this lap. */
-  let load_: Good[] = [];
-  const visited = new Set<number>();
+  /** What is asked of this town; what the train does on a lap, how far of it is done, and what it has aboard. */
+  let errands: readonly Errand[] = [], trip: Trip | undefined, next = 0;
+  const aboard = new Set<Errand>();
   let said: ReturnType<typeof setTimeout> | undefined, cheered: ReturnType<typeof setTimeout> | undefined;
 
   const says = h("p", { class: "fsay", hidden: true, attrs: { role: "status" } });
   const banner = h("div", { class: "fbanner", hidden: true, attrs: { role: "status" }, onclick: () => (banner.hidden = true) });
   const round = (sign: string | Node, name: string, press: () => void, cls = "") => h("button", { type: "button", class: cls, onclick: press, title: name, attrs: { "aria-label": name } }, sign);
   const count = h("b", {});
-  const quick = round("×3", "Vitesse normale", () => hurry(), "on");
-  quick.hidden = true;
+  const quick = round("×1", "Changer la vitesse du train", () => hurry());
   const hud = h("div", { class: "fhud" }, count, quick, round("↶", "Annuler", () => hand?.takeBack()), round("☰", "Menu et pause", () => pause(true)));
   const tuck = round("‹", "Cacher le menu des pièces", () => fold(), "ftuck");
   const game = h("div", { class: "fgame" }, hud, tuck, says, banner);
@@ -72,7 +71,7 @@ export const mountFoyers: Mount = (host) => {
     banner.replaceChildren(h("b", {}, title), h("span", {}, text)), banner.hidden = false;
     clearTimeout(cheered), cheered = setTimeout(() => (banner.hidden = true), 4500);
   }
-  const keep = () => town && writeLocal(KEY, { ...readLocal(KEY), [kept]: { tracks: save(town.plant), stars } });
+  const keep = () => town && writeLocal(KEY, { ...readLocal(KEY), [kept]: { v: KEPT, tracks: save(town.plant), stars } });
 
   /** What the panel and the cross hide, told to the view. */
   function fit(): void {
@@ -87,9 +86,13 @@ export const mountFoyers: Mount = (host) => {
     tuck.textContent = tucked ? "›" : "‹";
     view.inset(hidden);
   }
+  /** The order the train works for: the open one; the last once all are served. */
+  const day = () => { const open = openGoal(stars); return open < 0 ? GOALS.length - 1 : open; };
   /** The train runs on a finished track; it starts over when the track changed. */
   function train(): void {
-    const k = town && trainOf(town), key = k?.to ? JSON.stringify(save(town!.plant)) : "";
+    const k = town && trainOf(town);
+    trip = town && tripOf(town, errands, day(), quaysFor(stars));
+    const key = k?.to ? JSON.stringify(save(town!.plant)) : "";
     if (key === laid) return;
     laid = key, line = null, laps = 0, swung = 0;
     if (!key) return;
@@ -100,8 +103,8 @@ export const mountFoyers: Mount = (host) => {
     if (!town || !view || !drive || !cross || !panel) return;
     train();
     const plan = drive.track ? drive.plan() : "";
-    view.laid(trainOf(town) ?? null, trainOf(town)?.to ? judge(town).ride?.hot : undefined, typeof plan === "string" ? [] : plan.pieces);
-    view.served(servedOf(town));
+    view.laid(trainOf(town) ?? null, trainOf(town)?.to ? judge(town).ride?.hot : undefined, typeof plan === "string" ? [] : plan.pieces, drive, pointed());
+    marks();
     count.textContent = `★ ${stars.reduce((a, b) => a + b, 0)}/${GOALS.length * 3}`;
     // (the cross and its two buttons only while one builds the track)
     cross.el.hidden = !drive.track;
@@ -110,21 +113,35 @@ export const mountFoyers: Mount = (host) => {
     if (kind === "built") keep(), navigator.vibrate?.(8);
     if (drive.track) view.near(), view.follow(drive.cell, drive.h);
   }
+  /** The arrow on the ground: while one builds, or before there is a track. */
+  const pointed = () => town && drive && trip && (drive.track || !trainOf(town)) ? arrowOf(town, drive, errands, trip, day(), Math.min(RIDES[day()], town.plant.sections?.length ?? 0), hand?.toward)?.way : undefined;
   function cargo(): void {
-    load_ = wants.takes.flatMap(([g, n]) => Array<Good>(n).fill(g)).slice(0, 8);
-    visited.clear();
+    next = 0, aboard.clear();
+  }
+  /** On the map: what each stop waits for, and the roofs the ride lights. */
+  function marks(): void {
+    const asked = errands.filter((e) => e.day <= day());
+    view!.ridden(riddenBy(town!));
+    view!.lights(litOf(town!, quaysFor(stars)));
+    view!.tasks((spot) => {
+      const all = asked.filter((e) => e.from === spot || e.to === spot);
+      return { says: all.map((e) => ` ${e.from === spot ? "⬆" : "⬇"}${e.sign}`).join(""), done: all.length > 0 && all.every((e) => trip?.done.has(e.id) || (e.from === spot && trip?.acts.some((a) => a.errand === e))) };
+    });
   }
   /** A tour is over: the orders it serves, and the news. */
   function toured(): void {
     if (!town || !panel) return;
     const got = judge(town), before = stars;
-    stars = serve(stars, { stops: town.stops, v: got });
+    stars = serve(stars, checkOf(town, errands, got, quaysFor(stars)));
     const won = stars.reduce((a, b) => a + b, 0) - before.reduce((a, b) => a + b, 0);
-    if (got.word !== "bon") return say(got.says, 5000);
-    if (!won) return say("Beau tour ! La commande demande encore autre chose", 4000);
+    if (got.word !== "bon" && got.word !== "fort") return say(got.says, 5000);
+    const left = trip ? errands.find((e) => trip!.why.has(e.id)) : undefined;
+    if (!won) return say(left ? `${left.sign} ${left.what} : ${trip!.why.get(left.id)}` : "Beau tour ! Plus de toits ou de frissons pour d’autres étoiles", 5000);
     const done = stars.filter(Boolean).length, next = openGoal(stars);
     if (done > before.filter(Boolean).length) cheer("Commande servie !", next < 0 ? "Toutes les commandes sont servies." : GOALS[next].teaches);
     else cheer("Une étoile de plus !", "Le quartier est encore plus content.");
+    // (the next lap is looked at again: there is one more platform, and new errands)
+    laps = 0;
     host.tell("star"), host.keep(scoreOf(stars, got), `${done} commande${done > 1 ? "s" : ""} sur ${GOALS.length}`), keep(), panel.follow();
     const earned = sectorStars(stars);
     if (earned > told) told = earned, host.done?.(earned);
@@ -144,22 +161,17 @@ export const mountFoyers: Mount = (host) => {
       host.root.querySelector(".over .sheet p + p")!.textContent = total < GOALS.length * 3 ? "Plus de frissons : plus d’étoiles." : "Tout est au mieux.";
     } else start.finished(total * 100, total * 100, said_, back);
   }
-  /** What the train sets down, and picks up, as it passes. */
+  /** What the train sets down, and takes, as its last wagon passes. */
   function deliver(tail: number): void {
-    const k = town && trainOf(town), cell = k?.path[Math.max(0, Math.min(k.path.length - 1, Math.floor(tail)))]?.cell;
-    if (cell === undefined) return;
-    town!.stops.forEach((stop, i) => {
-      if (visited.has(i) || !stop.cells.some((c) => near(town!.plant.grid, cell, c) <= 1)) return;
-      visited.add(i);
-      if (stop.kind === "champ") return void (wants.gives.length && view!.pop(i, `🌾 +${wants.gives.map(([g]) => GOOD_NAMES[g]).join(", ")}`), host.tell("take"));
-      const here = load_.filter((g) => dropsAt(g) === stop.kind);
-      if (here.length) load_ = load_.filter((g) => dropsAt(g) !== stop.kind), view!.pop(i, `📦 ${here.length} ${GOOD_NAMES[here[0]]}`), host.tell("put");
-      else if (stop.kind === "etude") view!.pop(i, `🧪 science +${wants.science}`), host.tell("xp");
-    });
+    for (; trip && next < trip.acts.length && trip.acts[next].k <= tail; next++) {
+      const { errand, spot, what } = trip.acts[next];
+      if (what === "load") aboard.add(errand), view!.pop(spot, `⬆ ${errand.sign} ${errand.what}`), host.tell("take");
+      else aboard.delete(errand), view!.pop(spot, what === "drop" ? `✓ ${errand.sign} ${errand.what}` : `✗ ${errand.sign} perdu`, what === "spoilt"), host.tell(what === "drop" ? "put" : "hurt");
+    }
   }
   function run(dt: number): void {
     if (!line || !town) return;
-    const k = trainOf(town), step = dt * (fast ? 3 : 1);
+    const k = trainOf(town), step = dt * fast;
     if (!k) return;
     if (line.stops) {
       // (it does not make the climb: up, then back down, and it swings to rest)
@@ -170,7 +182,7 @@ export const mountFoyers: Mount = (host) => {
     }
     v = Math.max(0.9, speedAt(line, at)), at = moved(line, at, v * step);
     if (at < k.path.length - 0.05) return;
-    at = 0, cargo();
+    deliver(Infinity), at = 0, cargo();
     if (!laps++) toured();
   }
   function tick(now: number): void {
@@ -180,13 +192,13 @@ export const mountFoyers: Mount = (host) => {
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     if (playing && !held) run(dt), cross?.place(view.angles());
-    const tail = view.train(line, at, load_.map(crate));
+    const tail = view.train(line, at, [...aboard].map((e) => e.color));
     if (line && playing && !held && !line.stops && at > WAGONS * 0.9) deliver(tail);
     view.draw(dt, !!line && !line.stops, drive);
   }
 
   function hurry(): void {
-    fast = !fast, quick.hidden = !fast, fit();
+    fast = fast === 1 ? 3 : fast === 3 ? 8 : 1, quick.textContent = `×${fast}`, quick.classList.toggle("on", fast > 1), fit();
   }
   /** The panel away, or back: the picture takes its place. */
   function fold(): void {
@@ -202,7 +214,7 @@ export const mountFoyers: Mount = (host) => {
     const then_ = (act: () => void) => () => (pause(false), act()), slant = view!.mode === "iso";
     start.rest(`★ ${stars.reduce((a, b) => a + b, 0)}/${GOALS.length * 3} · ${stars.filter(Boolean).length} commandes servies sur ${GOALS.length}`, () => pause(false), [
       [glyph("redo"), slant ? "Vue de dessus" : "Vue en biais", then_(() => view!.swap())],
-      [glyph("play"), fast ? "Vitesse normale" : "Vitesse ×3", then_(hurry)],
+      [glyph("play"), `Vitesse ×${fast === 1 ? 3 : fast === 3 ? 8 : 1}`, then_(hurry)],
       [glyph("help"), "Comment jouer", () => {
         const sheet = host.root.querySelector(".over .sheet")!;
         if (!sheet.querySelector("ul")) sheet.querySelector(".acts")!.before(host.root.querySelector(".brief ul")!.cloneNode(true));
@@ -243,7 +255,7 @@ export const mountFoyers: Mount = (host) => {
     if (!town || !view) return;
     playing = true, laid = "";
     changed("moved");
-    if (!trainOf(town)) say("Touche un bâtiment de la liste, ou « Créer la voie »", 5000);
+    if (!trainOf(town)) say("« Créer la voie », puis suis la flèche au sol", 5000);
   }
 
   function ready(data: ArenaTold): void {
@@ -252,26 +264,27 @@ export const mountFoyers: Mount = (host) => {
     const p = data.packed, grows = p.grows!;
     view.set(p);
     if (grows.step < grows.wanted) return;
-    worker?.terminate(), worker = null;
+    // (its thread closes by itself, once the arena is kept)
+    worker = null;
     const got = townOf(p.grid, p.arena!.houses, sector.seed, p.arena);
     if (got.station < 0 || got.stops.length < 3) return start.failed("ce quartier est trop serré pour un manège.");
-    town = got;
+    town = got, errands = errandsOf(got);
     // (there is no money here: every piece may be paid)
     town.plant.earned = 1e9;
-    const had = readLocal(KEY)[kept] as { tracks?: unknown; stars?: number[] } | undefined;
+    const old = readLocal(KEY)[kept] as { v?: number; tracks?: unknown; stars?: number[] } | undefined, had = old?.v === KEPT ? old : undefined;
     load(town.plant, had?.tracks);
     stars = fresh().map((_, i) => had?.stars?.[i] ?? 0);
     drive = new Drive(town.plant, town.plant.ports[town.out].cell);
     hand = new Hand(town, drive, { say, changed });
     // (the cross of « La Fonderie » asks of it only what `Hand` has)
     cross = new Cross(hand as unknown as Acts);
-    panel = new Panel({ hand, wants, stars: () => stars, see: (i) => view!.see(town!.stops[i].cells[0]) }, () => changed("moved"));
+    panel = new Panel({ hand, wants, errands, stars: () => stars, see: (spot) => view!.see(cellsOf(town!, spot)[0]), look: (cell) => view!.see(cell) }, () => changed("moved"));
     view.settle(town);
     game.append(cross.el, panel.el);
     cross.place(view.angles()), cross.el.hidden = true;
     // the trial script (?trial only) reads the game from here
-    if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).foyers = { town, view, drive, hand, changed, stars: () => stars };
-    view.served(servedOf(town)), view.laid(trainOf(town) ?? null, undefined, []), panel.show(), fit(), view.frame();
+    if (new URLSearchParams(location.search).has("trial")) (globalThis as unknown as Record<string, unknown>).foyers = { town, view, drive, hand, errands, changed, stars: () => stars };
+    trip = tripOf(town, errands, day(), quaysFor(stars)), marks(), view.laid(trainOf(town) ?? null, undefined, [], drive, pointed()), panel.show(), fit(), view.frame();
     start.loaded();
   }
   function open(): void {

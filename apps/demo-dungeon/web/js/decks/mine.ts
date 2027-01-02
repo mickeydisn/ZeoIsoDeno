@@ -6,7 +6,7 @@ import { picture } from "../icons.ts";
 import { type Arenas } from "../meta/arenas.ts";
 import { LEVEL_IDS } from "../meta/badges.ts";
 import { FACES } from "../meta/faces.ts";
-import { allWon, ARENA_GAMES, type Won, wonSites } from "../meta/won.ts";
+import { allWon, ARENA_GAMES, type ArenaGame, type Won, wonSites } from "../meta/won.ts";
 import { ARENA_WORLDS } from "../meta/worlds.ts";
 import { GAMES } from "../meta/places.ts";
 import { DECKS } from "./decks.ts";
@@ -60,18 +60,18 @@ export const deckOf = (d: DeckId): HTMLElement => {
   const { game } = DECKS[d], { glyph: sign, color } = GAME_SIGNS[game];
   return h("span", { class: "deck-of" }, h("img", { src: `img/${d}.png`, alt: "", loading: "lazy", draggable: false }), h("i", { style: { "--sign": color }, attrs: { role: "img", "aria-label": GAMES[game].name } }, glyph(sign)));
 };
-/** The trophies of an arena: for each game that plays in it, always in the same order, its sign and the sites won there. */
-export const trophiesOf = (a: Pick<ArenaSave, "id">, won: Won = allWon()): HTMLElement =>
+/** The trophies of an arena: for each game that plays in it, always in the same order, its sign and the sites won there. `now`: the game one is in, that stands out. */
+export const trophiesOf = (a: Pick<ArenaSave, "id">, won: Won = allWon(), now?: ArenaGame): HTMLElement =>
   h("span", { class: "trophies-in" }, ...ARENA_GAMES.map((game) => {
     const { name, glyph: sign, color } = FACES[game], n = wonSites(game, a, won).length;
-    return h("span", { class: n ? "" : "none", style: { "--face": color }, attrs: { role: "img", "aria-label": `${name} : ${n} site${n > 1 ? "s" : ""} gagné${n > 1 ? "s" : ""} sur ${ARENA_WORLDS}` } }, glyph(sign), h("small", {}, `${n}/${ARENA_WORLDS}`));
+    return h("span", { class: `${n ? "" : "none"}${game === now ? " now" : ""}`, style: { "--face": color }, attrs: { role: "img", "aria-label": `${name} : ${n} site${n > 1 ? "s" : ""} gagné${n > 1 ? "s" : ""} sur ${ARENA_WORLDS}` } }, glyph(sign), h("small", {}, `${n}/${ARENA_WORLDS}`));
   }));
-/** An arena as a square cell, as a place is: one small picture per deck (a game may come twice), its name and its trophies in each game. `lacks`: why it cannot be played there. */
-export function arenaCell(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress, note?: string, won?: Won, lacks?: string): HTMLElement {
-  const shut = !!lacks || lacksOf(a, progress).length > 0;
-  return menu.button(`card arena-cell${shut ? " shut" : ""}`, () => lacks ? menu.toast(lacks) : acts.play(a),
+/** An arena as a square cell, as a place is: one small picture per deck (a game may come twice), its name and its trophies in each game, the one one is in (`now`) standing out. */
+export function arenaCell(a: ArenaSave, menu: Menu, acts: ArenaActs, progress: Progress, note?: string, won?: Won, now?: ArenaGame): HTMLElement {
+  const shut = lacksOf(a, progress).length > 0;
+  return menu.button(`card arena-cell${shut ? " shut" : ""}`, () => acts.play(a),
     h("span", { class: "view" }, h("span", { class: "decks-of" }, ...a.decks.map(deckOf))),
-    h("b", {}, a.name), trophiesOf(a, won), lacks || note ? h("small", { class: "best-note" }, lacks || note!) : null);
+    h("b", {}, a.name), trophiesOf(a, won, now), note ? h("small", { class: "best-note" }, note) : null);
 }
 /** Deleted on the second press: the first one asks, as the settings do. */
 export function removeAct(a: Pick<ArenaSave, "id">, menu: Menu, arenas: Arenas): HTMLButtonElement {

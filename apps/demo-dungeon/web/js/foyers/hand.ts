@@ -3,10 +3,11 @@
  * work on this as on « La Fonderie »'s own (acts.ts), which knows of workshops and lines this village has not.
  */
 import type { Drive, Pick } from "../foundry/drive.ts";
+import { frontOf } from "../foundry/sections.ts";
 import { remove } from "../foundry/track.ts";
-import type { Dir, Track } from "../foundry/types.ts";
-import { trainOf } from "./loop.ts";
+import type { Dir, Section, Track } from "../foundry/types.ts";
 import type { Town } from "./town.ts";
+import { cellsOf, type Spot, trainOf } from "./loop.ts";
 
 export interface Page { say(text: string, ms?: number): void; changed(kind: "moved" | "built"): void }
 
@@ -25,10 +26,19 @@ export class Hand {
     else {
       const why = this.drive.start({ port: this.t.out });
       if (why) return this.page.say(why);
-      this.page.say("Choisis une pièce à gauche, « Construire » à droite. Va jusqu’à l’arrivée", 5000);
+      this.page.say("Suis la flèche au sol : elle montre le chemin le plus court", 5000);
     }
     this.page.changed(had ? "moved" : "built");
   }
+  /** What the arrow on the ground leads to, when the player picked it in the list. */
+  toward: Spot | Section | undefined;
+  /** The piece of the track nearest to a stop: where a detour to it would best begin. */
+  nearest = (to: Spot | Section): number | undefined => {
+    const path = trainOf(this.t)?.path, { w } = this.t.plant.grid, aims = typeof to === "object" ? [frontOf(this.t.plant, to)] : cellsOf(this.t, to);
+    const far = (a: number, b: number) => Math.abs(a % w - b % w) + Math.abs(Math.floor(a / w) - Math.floor(b / w));
+    // (not from within a section)
+    return path?.map((q, i) => ({ i, d: q.fixed !== undefined ? 999 : Math.min(...aims.map((c) => far(c, q.cell))) })).sort((a, b) => a.d - b.d)[0]?.i;
+  };
   enter(track: Track, at?: number): void {
     this.drive.enter(track, at), this.page.say(""), this.page.changed("moved");
   }
@@ -52,7 +62,7 @@ export class Hand {
   private lay(): boolean {
     const got = this.drive.build();
     if (got.why) return this.page.say(got.why), false;
-    if (got.joined === "end") this.page.say("La voie est finie : les wagons partent !", 3500);
+    if (got.joined === "end") this.page.say("La voie est finie : le train part !", 3500);
     this.page.changed("built");
     return !got.joined && !got.same;
   }

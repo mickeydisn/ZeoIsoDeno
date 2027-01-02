@@ -13,8 +13,8 @@ import type { Track } from "./types.ts";
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const button = (label: string, press: () => void, cls = "") => h("button", { type: "button", class: cls, onclick: press }, label);
 
-/** `dressed`: kept and drawn again. */
-export function trackCard(acts: Acts, t: Track, at: number | undefined, dressed: () => void): Sheet {
+/** `dressed`: kept and drawn again. `styled`: the player picks the style; else its game does. */
+export function trackCard(acts: Acts, t: Track, at: number | undefined, dressed: () => void, styled = true): Sheet {
   const { p } = acts, links = acts.links(), line = acts.lineOf(t), supply = !("port" in t.from) || !!p.ports[t.from.port].gives?.item.startsWith("@");
   const note = h("p", { class: "fstate" });
   const live = () => {
@@ -47,7 +47,7 @@ export function trackCard(acts: Acts, t: Track, at: number | undefined, dressed:
     live,
     head: [h("div", { class: "fhead" }, line ? linePath(acts, line, links) : h("h3", {}, "Voie"), button("✕", () => acts.shut(), "fshut"))],
     // (what the test ride found comes first: then how it looks)
-    nodes: [note, h("div", { class: "fneeds" }, ...demandChips(demandsFor(acts, line))), h("h4", {}, `Essai · ${t.path.length} pièces · ${costOf(p, t.path)} or`), ...report(rated(p, t), supply), h("h4", {}, "Style"), h("div", { class: "ftabs" }, ...styles), ...colours],
+    nodes: [note, h("div", { class: "fneeds" }, ...demandChips(demandsFor(acts, line))), h("h4", {}, `Essai · ${t.path.length} pièces · ${costOf(p, t.path)} or`), ...report(rated(p, t), supply), ...(styled ? [h("h4", {}, "Style"), h("div", { class: "ftabs" }, ...styles)] : []), ...colours],
     foot: [h("div", { class: "fpair" }, button("Démolir", () => acts.destroy(t), "fbig bad"), button("Modifier", () => acts.enter(t, at), "fbig go")),
       button(at === undefined || at < 2 ? "Copier la ligne" : "Copier d’ici au bout", () => acts.copy(t, at), "fcopy")],
   };

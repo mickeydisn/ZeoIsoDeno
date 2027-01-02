@@ -109,9 +109,9 @@ export const HAUL_PLACES: Record<HaulId, HaulPlace> = {
     rule: { short: "Rallume les poteaux", says: "Le courant saute : passe sur les poteaux dans l’ordre des éclairs." },
     finds: ["boots", "heart"],
     order: "c2 m2 r3 m2 x2 m3 c4 m3 r4 m4 x3 m4",
-    works: { wire6: "wiremill", bulb6: "bulbworks", can6: "canworks", cannery6: "cannery", battery6: "batteryworks", crystal6: "crystalgrower", magnet6: "magnetworks", ink6: "inkmaker" }, stores: { rack6: "Grand rayonnage", cold6: "Chambre froide", vault6: "Coffre", silo6: "Silo" }, breaker: "power6",
+    works: { wire6: "wiremill", bulb6: "bulbworks", can6: "canworks", cannery6: "cannery", battery6: "batteryworks", crystal6: "crystalgrower", magnet6: "magnetworks", ink6: "inkmaker" }, stores: { rack6: "Grand rayonnage", cold6: "Chambre froide", vault6: "Coffre", silo6: "Silo" }, breaker: "powerplant",
     steps: [
-      { units: "wire6 rack6 power6" }, { units: "bulb6 cold6 can6 thing6", toward: 30 }, { units: "cannery6 silo6 battery6", toward: 210 },
+      { units: "wire6 rack6 powerplant" }, { units: "bulb6 cold6 can6 thing6", toward: 30 }, { units: "cannery6 silo6 battery6", toward: 210 },
       { units: "crystal6 vault6 magnet6 thing6", toward: 300 }, { units: "ink6 rack6 wire6", toward: 120 },
       { units: "bulb6 cold6 can6 thing6", toward: 75 }, { units: "cannery6 silo6 battery6", toward: 255 },
       { units: "crystal6 vault6 magnet6 thing6", toward: 345 }, { units: "ink6 rack6 wire6", toward: 165 },

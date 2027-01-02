@@ -7,3 +7,8 @@
 .foyers .fy-sign.on::after { content: " ✓"; color: #2fa45a; }
 .foyers .fy-sign.gare { border-color: #3fa4d8; }
 .foyers .fy-pop { background: #ffe27a; color: #3a2d1f; box-shadow: 0 2px 6px #0004; }
+.foyers .fy-sign.idle { opacity: 0.6; }
+.foyers .fy-pop.bad { background: #e2483d; color: #fff; }
+/* « Aller à » : tirer la voie jusqu’à un arrêt ; en jaune, ceux que les livraisons attendent. */
+.foyers .fy-sign.ride { border-color: #ff5fa2; }
+.foyers .fy-sign.ride.on { border-color: #2fa45a; }

@@ -5,7 +5,7 @@
  * Every change can be taken back. Pure.
  */
 import { type Gesture, paste } from "./copy.ts";
-import { back, clash, dirOf, groundOf, spread, stepOf, turned, why as blocked } from "./ground.ts";
+import { back, clash, dirOf, freeSections, groundOf, inSection, spread, stepOf, turned, why as blocked } from "./ground.ts";
 import { cash, COST, costOf } from "./money.ts";
 import { load, save } from "./save.ts";
 import { begin, canMake, cut, dirAt, heading, isStation, itemOf, nextPiece, remove, settle, settleAll, swap, trackOf, undo } from "./track.ts";
@@ -39,7 +39,7 @@ export interface Told { move: Move; why: string }
 export type Plan = { pieces: Piece[]; to?: To; /** One more storey on the elevator under the cursor. */ raise?: boolean; /** Emptied wraps: a track of their own begins on this side. */ side?: -1 | 1 } | string;
 export interface Tail { path: Piece[]; to?: To; /** Tracks of emptied wraps that left it, by the place of their piece in `path`. */ waste: { track: Track; at: number }[] }
 interface Kept { plant: string; cell: number; id?: number; at: number }
-const UNDOS = 40;
+const UNDOS = 40, DECOR = "Ce tronçon est du décor : il ne change pas";
 
 export class Drive {
   cell = 0;
@@ -106,6 +106,7 @@ export class Drive {
     const here = dirAt(p, t, this.at), { make } = t.path[this.at];
     if (d === back(here)) return { move: this.at ? "back" : "leave", why: "" };
     if (!this.last && d === this.ahead) return { move: "forward", why: "" };
+    if (inSection(t.path, this.at)) return no(DECOR);
     if (d !== here && make === "unwrap") return { move: "turn", why: "" };
     if (this.last && t.to) return no("Cette voie est reliée. Recule pour la changer");
     if (d !== here && this.at && make !== "belt") return no("Tout droit après cette pièce");
@@ -138,6 +139,7 @@ export class Drive {
       return taken ? "Les emballages vides sortent déjà par une voie" : { pieces: [], side: turned(here, 1) === d ? 1 : -1 };
     }
     if (this.last && t.to) return "Cette voie est reliée. Recule pour la changer";
+    if (inSection(t.path, this.at)) return DECOR;
     if (pick === "elevator" && this.last && t.path[this.at].make === "elevator") return this.raised();
     const as: Track = { ...t, path: t.path.slice(0, this.at + 1).map((q) => ({ ...q })), to: undefined };
     this.bend(as, this.at, d);
@@ -150,7 +152,7 @@ export class Drive {
         if (typeof got === "string") return got;
         if (turn) as.path[as.path.length - 1].face = turned(d, turn);
         as.path.push(got), settle(p, as);
-        if (as.to) break;
+        if (as.to || got.fixed !== undefined) break;
         if (wide) got.arc = n as 1 | 2 | 3;
         else if (side) got.face = turned(d, side);
       }
@@ -195,6 +197,8 @@ export class Drive {
       return { why, joined: !why && !this.track ? "end" : undefined };
     }
     const d = this.facing!, { pieces } = plan, [first] = pieces, next = t.path[this.at + 1];
+    // (the section one goes through already)
+    if (next?.fixed !== undefined && next.fixed === first.fixed && !this.aside) return this.step(pieces.length), { why: "", same: true };
     if (next && !this.aside && pieces.length === 1 && next.cell === first.cell && next.h === first.h && !this.turns(first)) {
       if (next.make === first.make && !next.free !== !first.free) {
         this.note(), next.free = first.free, t.riders = [], this.step(1), this.done();
@@ -257,7 +261,9 @@ export class Drive {
     if (stiff && t.path.length > 1 && t.path[t.path.length - 2].h !== end.h) return false;
     // (what was built since may stand in the way of the rest)
     const item = itemOf(p, t);
-    if (rest.some((q, i) => blocked(p, item, q.cell, q.h, t.id) || spread(p.grid, q, dirOf(p.grid, i ? rest[i - 1].cell : end.cell, q.cell)).some(([c, low, high]) => clash(p, c, low, high)))) return false;
+    const own = new Set(freeSections(p).map((s) => s.id));
+    if (rest.some((q) => q.fixed !== undefined && !own.has(q.fixed))) return false;
+    if (rest.some((q, i) => q.fixed === undefined && (blocked(p, item, q.cell, q.h, t.id) || spread(p.grid, q, dirOf(p.grid, i ? rest[i - 1].cell : end.cell, q.cell)).some(([c, low, high]) => clash(p, c, low, high))))) return false;
     const path = [...t.path.slice(0, -1), { ...end, make }, ...rest.map((q) => ({ ...q }))];
     if (tail.to && "track" in tail.to) {
       const { track, piece } = tail.to, o = trackOf(p, track);
@@ -279,6 +285,14 @@ export class Drive {
     if (!t) return;
     this.note(), this.aside = undefined;
     if (!this.at) return remove(p, t), this.leave();
+    // (a section comes away whole: it stays on the ground)
+    const { fixed } = t.path[this.at];
+    if (fixed !== undefined) {
+      const a = t.path.findIndex((q) => q.fixed === fixed), b = t.path.findLastIndex((q) => q.fixed === fixed), { tail } = this;
+      if (b < t.path.length - 1) this.split(a - 1, b + 1);
+      else cut(p, t, a - 1), this.tail = tail;
+      return this.step(a - 1 - this.at);
+    }
     if (!this.last) return this.split(this.at - 1, this.at + 1), this.bend(t, this.at - 1, dirOf(p.grid, t.path[this.at - 1].cell, this.cell)), this.step(-1);
     const { tail } = this;
     let { arc } = t.path[this.at];

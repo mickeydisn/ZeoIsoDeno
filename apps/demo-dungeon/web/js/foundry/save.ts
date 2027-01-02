@@ -17,7 +17,7 @@ export function save(p: Plant): unknown {
       from: { ...t.from },
       to: t.to && { ...t.to },
       look: t.look && { ...t.look },
-      path: t.path.map((q) => [q.cell, q.h, q.make, q.stock?.join(",") ?? "", q.waste?.join(",") ?? "", q.extras?.join(",") ?? "", q.arc ?? 0, q.face ?? -1, q.free ? 1 : 0, q.up ?? 0]),
+      path: t.path.map((q) => [q.cell, q.h, q.make, q.stock?.join(",") ?? "", q.waste?.join(",") ?? "", q.extras?.join(",") ?? "", q.arc ?? 0, q.face ?? -1, q.free ? 1 : 0, q.up ?? 0, q.fixed ?? 0]),
     })),
   };
 }
@@ -34,9 +34,14 @@ const goods = (v: unknown): Supply[] => String(v ?? "").split(",").filter((s): s
 function trackFrom(p: Plant, v: unknown): Track | undefined {
   const t = bag(v), from = end(t.from), path: Piece[] = [];
   for (const one of list(t.path)) {
-    const [cell, h, make, stock, waste, extras, arc, face, free, up] = list(one);
+    const [cell, h, make, stock, waste, extras, arc, face, free, up, fixed] = list(one);
     if (!int(cell) || !int(h) || p.grid.level[cell] === undefined || p.grid.level[cell] < 0 || p.house.has(cell) || !(String(make) in MAKE_NAMES)) return undefined;
     const q: Piece = { cell, h, make: make as Make };
+    // (only on the section it was of, as it stands now)
+    if (fixed) {
+      if (!p.sections?.some((s) => s.id === fixed && s.path.some((o) => o.cell === cell && o.h === h && o.make === make))) return undefined;
+      q.fixed = fixed as number;
+    }
     if (stock) q.stock = goods(stock);
     if (waste) q.waste = goods(waste) as Wrap[];
     if (typeof extras === "string" && extras) q.extras = extras.split(",").filter(Boolean).slice(0, STOCK);

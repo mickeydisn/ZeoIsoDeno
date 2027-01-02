@@ -108,15 +108,15 @@ export class Shelf {
     if (this.away && this.screen === "pick") return this.reset(), false;
     return this.to(this.screen === "pick" ? "way" : "list"), true;
   }
-  /** « La Grande Arène »: one is chosen to be played, nothing is built there. */
+  /** « La Grande Arène »: one is chosen to be played, nothing is built there. On the page of a linked game, only those with its deck. */
   toPlay(): Node[] {
-    const { menu, acts, progress } = this, game = acts.linked?.(), ok = (a: ArenaSave) => !game || fits(game, a.decks), won = allWon();
-    const mine = this.arenas.list().filter((a) => a.complete).sort((a, b) => Number(ok(b)) - Number(ok(a)));
+    const { menu, acts, progress } = this, game = acts.linked?.(), won = allWon();
+    const all = this.arenas.list().filter((a) => a.complete), mine = game ? all.filter((a) => fits(game, a.decks)) : all;
     return [
       this.surprise(),
       h("h2", {}, "Mes arènes"),
-      mine.length ? h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress, acts.note?.(a), won, ok(a) ? undefined : LACKS[game!]))) : h("p", { class: "note" }, "Tes arènes seront ici."),
-      menu.button("to-build", acts.toBuild, glyph("hammer"), h("span", {}, mine.length ? "Mes belles arènes" : "Construis ta première arène")),
+      mine.length ? h("div", { class: "cards" }, ...mine.map((a) => arenaCell(a, menu, acts, progress, acts.note?.(a), won, game))) : h("p", { class: "note" }, game && all.length ? `Aucune de tes arènes ne va à ce jeu. ${LACKS[game]}.` : "Tes arènes seront ici."),
+      menu.button("to-build", acts.toBuild, glyph("hammer"), h("span", {}, all.length ? "Mes belles arènes" : "Construis ta première arène")),
     ];
   }
   private surprise = (): HTMLElement => this.wide("", "redo", "Arène surprise", "Choisis tes decks, ou tout au hasard", "play", () => {

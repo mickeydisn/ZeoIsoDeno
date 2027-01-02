@@ -13,7 +13,7 @@ export const COST: Record<Make, number> = {
 };
 /** One more for each level it stands over the ground: its legs. */
 export const costOf = (p: Plant, path: readonly Piece[]): number =>
-  path.reduce((n, q) => n + COST[q.make] * (q.up ? q.up / STEP : 1) + Math.max(0, q.h - groundOf(p, q.cell)), 0);
+  path.reduce((n, q) => q.fixed !== undefined ? n : n + COST[q.make] * (q.up ? q.up / STEP : 1) + Math.max(0, q.h - groundOf(p, q.cell)), 0);
 export const cash = (p: Plant): number => Math.floor(p.earned - p.tracks.reduce((n, t) => n + costOf(p, t.path), 0));
 /** What the great work pays for a thing: more when it asks more, more when it comes excited. */
 export const priceOf = (want: Want, pep: number): number =>

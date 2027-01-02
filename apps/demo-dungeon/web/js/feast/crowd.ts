@@ -73,6 +73,11 @@ function figureOf(move: Move, i: number): Figure {
   return made;
 }
 
+/** The figures of some movements, one at each `next`: made ahead by who cannot stop for all of them (shared/slices.ts). */
+export function* figuresOf(moves: readonly Move[] = Object.keys(MOVES) as Move[]): Generator<void, void> {
+  for (const move of moves) for (let i = 0; i < MOVES[move]; i++) figureOf(move, i), yield;
+}
+
 export class Crowd {
   readonly group = new THREE.Group();
   private meshes = new Map<string, THREE.InstancedMesh>();
@@ -86,10 +91,11 @@ export class Crowd {
   private z = new THREE.Vector3(0, 0, 1);
   private flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 
-  constructor() {
+  /** `moves`: those it will make. */
+  constructor(moves?: readonly Move[]) {
     this.shades.frustumCulled = false, this.group.add(this.shades);
     // (all are made before one starts: nothing stops while one plays)
-    for (const move of Object.keys(MOVES) as Move[]) for (let i = 0; i < MOVES[move]; i++) figureOf(move, i);
+    for (const _ of figuresOf(moves));
   }
   private mesh(look: number, move: Move, i: number): THREE.InstancedMesh {
     const key = `${look} ${move} ${i}`, had = this.meshes.get(key);

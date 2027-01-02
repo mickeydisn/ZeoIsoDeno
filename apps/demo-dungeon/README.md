@@ -46,7 +46,7 @@ Wheel or two fingers: zoom; over the menus the wheel turns the page, and the row
 - `web/js/feast/`: the feasts. `places.ts` the seven quarters and the twist of each, `parade.ts` the rules and their numbers, `stage.ts` grown and drawn, in `feastWorker.ts`;
   `crowd.ts` many people drawn at once, `draw.ts` what is drawn, `panel.ts` the clock and what the line is worth. `web/js/doorstep.ts`: where one stands before a house (deliveries too).
 - `web/js/decks/`: the decks and the arenas. `decks.ts` the 36 decks, `effects.ts` and `ruled.ts` what a block does, `signs.ts` the one table of signs and colours,
-  `fill.ts`, `ground.ts`, `needs.ts`, `marks.ts` how an arena is dealt, grown (in `arenaWorker.ts`) and judged; `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks;
+  `fill.ts`, `ground.ts`, `needs.ts`, `marks.ts` how an arena is dealt, grown (in `arenaWorker.ts`) and judged; `keep.ts` a played arena kept in the browser (the last 6, about 7 MB each), read the next time; `shots.ts` the picture of a block, `life.ts` strollers, flag and fireworks;
   `mine.ts` (screen A), `choose.ts` (screen B), `build.ts` with `panel.ts` (screen C), `hand.ts` its rules.
 - `web/js/grand/`: « La Grande Arène ». Rules, pure: `contest.ts` the conductor that runs the classes of the five games, `ground.ts` and `plan.ts` what
   stands where, `setup.ts`, `steps.ts`, `night.ts` how it grows, `links.ts`, `goals.ts`, `button.ts`, `limits.ts`. Page: `view.ts` the pictures of the games

@@ -172,7 +172,7 @@ export class Marks {
       const m = this.mark(this.machines, i);
       const gate = machine.target === "gate" && !track && !!order?.ports.some((k) => p.ports[k].m === i);
       // (a way out no line goes to says by its name what leaves there)
-      const shipped = machine.target === "gate" && !track && !!machine.name?.startsWith("Sortie ·");
+      const shipped = machine.target === "gate" && !track && /^(Sortie ·|Carrière)/.test(machine.name ?? "");
       const says = shipped ? machine.name! : gate ? machine.kind === "goal" ? "Sortie" : "Entrée" : !shops.includes(i) || track ? "" : machine.kind === "goal" ? p.delivered ? `Entrepôt · ${p.delivered}` : "" : machine.kind !== "shop" ? "" : machine.left > 0 ? "au travail" : machine.ready > 0 ? "prêt" : "";
       if (!says) return this.hide(m);
       let x = 0, y = 0;

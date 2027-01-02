@@ -69,6 +69,8 @@ export interface Packed {
   feast?: { id: FeastId; houses: { kind: string; cells: number[]; top: number }[]; ways: number[] };
   /** Of an arena of « Ma belle arène ». */
   arena?: ArenaGround;
+  /** Corners and numbers of the index up to what goes, which comes last: once all is built, the rest need not be drawn, nor kept. */
+  lasts?: { corners: number; index: number };
   /** Of a dungeon that grows: its step, and the last one asked for. */
   grows?: { step: number; wanted: number };
 }
@@ -200,6 +202,26 @@ function signOf(faces: Tile["faces"]): string {
   return `${n} ${a} ${b}`;
 }
 
+/** A long list of numbers that grows as what the mesh takes: as a plain list, a large place took several times its size, too much for a phone. */
+class Long<A extends Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>> {
+  n = 0;
+  private own: A;
+  constructor(private kind: new (size: number) => A) {
+    this.own = new kind(1 << 16);
+  }
+  /** Where to write, with room for `more`. */
+  room(more: number): A {
+    if (this.n + more > this.own.length) {
+      const old = this.own;
+      this.own = new this.kind(Math.max(this.n + more, Math.ceil(old.length * 1.6))), this.own.set(old);
+    }
+    return this.own;
+  }
+  end(): A {
+    return this.own.slice(0, this.n) as A;
+  }
+}
+
 function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSpot[], { id, seed, size }: { id: Id; seed: number; size: DungeonSize }, material: GrowMaterial = "stone", was?: Stood, whole: boolean | "roofs" = false): { packed: Packed & { id: Id }; stood: Stood } {
   const { tiles, entrances } = scene, at = new Map(tiles.map((t) => [key(t.x, t.y), t]));
   const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
@@ -242,17 +264,19 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
     houses.set(body, { foot, tall: top - foot });
   }
 
-  const position: number[] = [], color: number[] = [], tile: number[] = [], index: number[] = [];
+  const position = new Long(Float32Array), color = new Long(Uint8Array), tile = new Long(Float32Array), index = new Long(Uint32Array);
   const add = (pts: V[], rgb: V, x: number, y: number, kind: number, [u, v, foot, when]: readonly number[]) => {
     const n = normalOf(pts);
     if (!whole && n[0] * TO_CAMERA[0] + n[1] * TO_CAMERA[1] + n[2] * TO_CAMERA[2] <= 1e-9) return;
-    const lit = shadeFace(rgb, n, DEFAULT_LIGHT), first = position.length / 3;
+    const lit = shadeFace(rgb, n, DEFAULT_LIGHT), first = position.n / 3;
+    const r = Math.round(lit[0] * 255), g = Math.round(lit[1] * 255), b = Math.round(lit[2] * 255), k = pts.length;
+    const to = position.room(k * 3), paints = color.room(k * 4), lies = tile.room(k * 4), turns = index.room((k - 2) * 3);
     for (const p of pts) {
-      position.push(p[0] + x + 0.5, p[1] + y + 0.5, p[2]);
-      color.push(...lit.map((c) => Math.round(c * 255)), kind);
-      tile.push(u, v, foot, when);
+      to[position.n++] = p[0] + x + 0.5, to[position.n++] = p[1] + y + 0.5, to[position.n++] = p[2];
+      paints[color.n++] = r, paints[color.n++] = g, paints[color.n++] = b, paints[color.n++] = kind;
+      lies[tile.n++] = u, lies[tile.n++] = v, lies[tile.n++] = foot, lies[tile.n++] = when;
     }
-    for (let i = 1; i < pts.length - 1; i++) index.push(first, first + i, first + i + 1);
+    for (let i = 1; i < k - 1; i++) turns[index.n++] = first, turns[index.n++] = first + i, turns[index.n++] = first + i + 1;
   };
   for (const t of tiles) {
     const base = t.level * LEVEL_Z, own = [t.x + 0.5, t.y + 0.5, base], lie = [...own, lies(t.x, t.y)], site = sites.get(key(t.x, t.y));
@@ -261,8 +285,6 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
       if (!isOver(t, f)) add(f.pts as V[], f.color as V, t.x, t.y, KINDS.ground, lie);
       else add(f.pts as V[], f.color as V, t.x, t.y, !house ? KINDS.pop : Math.min(...f.pts.map((p) => p[2])) - house.foot > house.tall * EAVES - 0.02 ? KINDS.roof : KINDS.wall, up);
     }
-    const old = site && was?.over.get(key(t.x, t.y));
-    if (old) for (const f of old.faces) add(f.pts as V[], f.color as V, t.x, t.y, KINDS.gone, [t.x + 0.5, t.y + 0.5, old.level * LEVEL_Z, site.at + (site.house ? GOES : 0)]);
     // the edge of the ground, on the two sides seen; or on all four, down to one floor
     const [r, g, b] = t.faces[0]?.color ?? [0.4, 0.4, 0.4], top = base - 0.02, dark = (k: number): V => [r * k, g * k, b * k];
     // (« roofs »: the buildings from all sides, the ground as the fixed camera sees it)
@@ -273,6 +295,11 @@ function packScene<Id extends Packed["id"]>(scene: OutpostStage, boosts: BoostSp
       add([[...p, low], [...q, low], [...q, top], [...p, top]], dark(k), t.x, t.y, KINDS.ground, lie);
     }
   }
-  const packed = { id, seed, size, position: new Float32Array(position), color: new Uint8Array(color), tile: new Float32Array(tile), index: new Uint32Array(index), grid, boosts, start, puffs, built, shown: built + BEASTS, box: { x0, x1, y0, y1 } };
+  const lasts = { corners: position.n / 3, index: index.n };
+  if (was) for (const t of tiles) {
+    const site = sites.get(key(t.x, t.y)), old = site && was.over.get(key(t.x, t.y));
+    if (old) for (const f of old.faces) add(f.pts as V[], f.color as V, t.x, t.y, KINDS.gone, [t.x + 0.5, t.y + 0.5, old.level * LEVEL_Z, site.at + (site.house ? GOES : 0)]);
+  }
+  const packed = { id, seed, size, lasts, position: position.end(), color: color.end(), tile: tile.end(), index: index.end(), grid, boosts, start, puffs, built, shown: built + BEASTS, box: { x0, x1, y0, y1 } };
   return { packed, stood: { over, boosts } };
 }

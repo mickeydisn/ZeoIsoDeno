@@ -120,7 +120,8 @@ function city(save: ArenaSave, level: Level): void {
     if (!("packed" in data)) return;
     // (a step on the way: it is only seen)
     if (data.packed.grows!.step < data.packed.grows!.wanted) return view.then(data.packed, level);
-    stop();
+    // (its thread closes by itself, once the arena is kept)
+    maker = null;
     save.shine = data.packed.arena!.shine;
     const p = data.packed, make = () => new Heist(p, level, save.seed, THIRD_SCALE);
     try {
@@ -148,7 +149,8 @@ function playArena(save: ArenaSave, track: Track): void {
     if (!("packed" in data)) return;
     // (a step on the way: it is only seen)
     if (data.packed.grows!.step < data.packed.grows!.wanted) return view.then(data.packed, level);
-    stop();
+    // (its thread closes by itself, once the arena is kept)
+    maker = null;
     save.shine = data.packed.arena!.shine;
     const p = data.packed, surprise = isThrown(save) || !!save.thrown, make = () => new Contest({ ...p, grid: { ...p.grid, level: p.grid.level.slice(), solid: p.grid.solid.slice() }, arena: { ...p.arena!, ...(surprise && { thrown: true as const }) } }, level, save.seed, book, scale);
     try {

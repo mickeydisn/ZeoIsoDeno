@@ -6,6 +6,7 @@ import { cutsOf, type Link, linksOf } from "../web/js/foundry/chain.ts";
 import { needsOf } from "../web/js/foundry/deal.ts";
 import { unmet } from "../web/js/foundry/needs.ts";
 import { rideOf } from "../web/js/foundry/ride.ts";
+import { sample, STRIDE } from "../web/js/foundry/shape.ts";
 import { copyFrom, paste } from "../web/js/foundry/copy.ts";
 import { plantOf } from "../web/js/foundry/plant.ts";
 import { AGES, cardsOf } from "../web/js/linked/core.ts";
@@ -251,10 +252,9 @@ Deno.test("a sector of the map: one order a card, from the entry gate to the exi
       }
     }
   }
-  // (one fire for two: the meals take no wood beside the torches)
+  // (the carriers feed the feast: beside the deliveries, the meals take no meat)
   assertEquals(sectorAsked(["feast1"])[0].inputs.map((w) => w.item).sort(), ["meat", "root", "wood"]);
-  assertEquals(sectorAsked(["fire2", "feast2"]).map((o) => o.inputs.length), [2, 2]);
-  assertEquals(sectorAsked(["fire1", "feast1"])[1].inputs.map((w) => w.item).sort(), ["meat", "root"]);
+  assertEquals(sectorAsked(["haul1", "feast1"])[1].inputs.map((w) => w.item).sort(), ["root", "wood"]);
   const items: Book["items"] = {};
   sectorItems(items);
   assertEquals([items.root.name, items.cooked_meat.name, items.clay.name], ["Racines", "Repas", "Argile"]);
@@ -299,4 +299,25 @@ Deno.test("a sector takes any card and good of the core: more than three goods c
   assertEquals(asked.out, "cooked_meat");
   const a = arena(3), p = plantOf(a.grid, a, book, 3, 0, [asked]);
   assertEquals(p.orders.length, 1);
+});
+
+Deno.test("a hollow of one tile is passed over level, also in a bend; a wider one is followed", () => {
+  const level = new Int16Array(W * W).fill(1), cells = [at(5, 5), at(6, 5), at(7, 5), at(8, 5), at(8, 6), at(8, 7)];
+  const run = (holes: number[]) => {
+    for (const c of cells) level[c] = holes.includes(c) ? 0 : 1;
+    const p = { grid: { x: 0, y: 0, w: W, h: W, level, solid: new Uint8Array(W * W) }, house: new Map(), ports: [{ m: 0, cell: cells[0], toward: 2, out: true }], portAt: new Map(), machines: [], orders: [], tracks: [] } as unknown as Plant;
+    const t: Track = { id: 1, from: { port: 0 }, path: cells.map((cell) => ({ cell, h: level[cell], make: "belt" })), riders: [], stuck: "", stuckAt: 0 };
+    p.tracks.push(t);
+    const low = () => Math.min(...cells.flatMap((_, k) => { const s = sample(p, t, k); return Array.from({ length: s.length / STRIDE }, (_, i) => s[i * STRIDE + 2]); }));
+    return { p, t, low };
+  };
+  const flat = run([]).low();
+  assertEquals(run([cells[2]]).low(), flat), assertEquals(run([cells[3]]).low(), flat);
+  assert(run([cells[1], cells[2]]).low() < flat - 0.2);
+  // (another track just over the hollow: it goes under, as the ground does)
+  const { p, t, low } = run([cells[2]]);
+  p.tracks.push({ ...t, id: 2, path: [{ cell: cells[2], h: 2, make: "belt" }] });
+  assert(low() < flat - 0.2);
+  p.tracks[1].path[0].h = 3;
+  assertEquals(low(), flat);
 });

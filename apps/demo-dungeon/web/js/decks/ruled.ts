@@ -34,7 +34,7 @@ export const RULED: Record<string, Ruled> = {
   paper4: { recipe: "papermill" }, salt4: { recipe: "saltworks" }, sand4: { recipe: "sandwasher" }, book4: { recipe: "bindery" },
   cone4: { recipe: "glassworks" }, steel4: { recipe: "steelworks" }, gear5: { recipe: "gearworks" }, pipe5: { recipe: "pipeworks" },
   jar5: { keeps: 1500 }, foundry5: { recipe: "steamfoundry" }, wire6: { recipe: "wiremill" }, can6: { recipe: "canworks" },
-  cannery6: { recipe: "cannery" }, power6: { role: "key" }, alloyfurnace: { recipe: "alloyfurnace" }, hangar7: { keeps: 3000 },
+  cannery6: { recipe: "cannery" }, alloyfurnace: { recipe: "alloyfurnace" }, hangar7: { keeps: 3000 },
   plasticworks: { recipe: "plasticworks" }, hullworks: { recipe: "hullworks" }, fuelplant: { recipe: "fuelplant" }, hut: { beds: 2 },
   oval: { beds: 2 }, twin: { beds: 2 }, patch: { bonus: "food", role: "bonus" }, shade: { role: "rest" }, longhut: { beds: 3 }, cabin2: { beds: 2 },
   lodge2: { beds: 3 }, garden2: { bonus: "food", role: "bonus" }, porch2: { role: "rest" }, orchard2: { role: "court" },

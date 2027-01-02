@@ -171,7 +171,7 @@ export class Round {
       if (!mark) continue;
       const mid = cells.map((c) => middle(grid, c)), n = mid.length, z = Math.max(...cells.map((c) => grid.level[c])) * LEVEL_Z;
       const roof = { x: mid.reduce((s, c) => s + c.x, 0) / n, y: mid.reduce((s, c) => s + c.y, 0) / n, z: z + top + 0.5 };
-      if (kind === breaker) site("power", kind, "Transformateur", mark.x, mark.y, roof);
+      if (kind === breaker) site("power", kind, "Centrale électrique", mark.x, mark.y, roof);
       else if (stores[kind]) site("store", kind, stores[kind], mark.x, mark.y, roof);
       else {
         const all = [works[kind]].flat(), i = turn.get(kind) ?? 0, recipe = this.book.recipes[all[i % all.length]];

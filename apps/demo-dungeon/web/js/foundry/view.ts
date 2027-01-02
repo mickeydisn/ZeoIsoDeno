@@ -12,13 +12,13 @@ import { Booms } from "./boom.ts";
 import { type Mode, Rig, ZOOM } from "./camera.ts";
 import { portsOf } from "./chain.ts";
 import { Cursor } from "./cursor.ts";
-import { type Aim, ghosts } from "./ghosts.ts";
+import { type Aim, ghosts, waiting, fixtures, shownWay } from "./ghosts.ts";
 import { rated } from "./ride.ts";
 import { shown } from "./track.ts";
 import { shells, type Shells } from "./shells.ts";
 import { railOf, wagonOf } from "./looks.ts";
 import { Marks } from "./marks.ts";
-import { type Filters, FILTERS, type Guide, guides } from "./status.ts";
+import { type Filters, FILTERS, guides } from "./status.ts";
 import { type Items, Parcels } from "./parcels.ts";
 import { build, type Built, centre, sample, STRIDE, UP } from "./shape.ts";
 import { Solid } from "./solid.ts";
@@ -58,6 +58,8 @@ export class View {
   private scene = new THREE.Scene();
   private rig = new Rig();
   private time = { value: 0 };
+  /** When all is built, and how much of the mesh is then drawn: not what went. */
+  private stands: { at: number; index?: number } | null = null;
   private lit = { value: 1 };
   private clock = 0;
   private built = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { uTime: this.time, uLit: this.lit }, side: THREE.DoubleSide });
@@ -65,6 +67,8 @@ export class View {
   private deck = new THREE.MeshBasicMaterial({ map: this.skin, vertexColors: true, side: THREE.DoubleSide });
   private painted = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   private glass = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+  /** What waits to be joined again: seen through the buildings. */
+  private rest = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   private lines = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
   private town: THREE.Mesh | null = null;
   private grid: THREE.LineSegments | null = null;
@@ -119,6 +123,7 @@ export class View {
     if (this.town) this.scene.remove(this.town), this.town.geometry.dispose();
     this.town = new THREE.Mesh(g, this.built), this.town.frustumCulled = false, this.scene.add(this.town);
     this.time.value = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1e4 : 0;
+    this.stands = { at: p.shown, index: p.lasts?.index };
     // the lines of the tiles, for the view from above
     const { x, y, w, h, level } = p.grid, at: number[] = [];
     for (let j = 0; j < h; j++) {
@@ -190,7 +195,7 @@ export class View {
     this.plant = p;
     for (const m of [...this.tracks.children]) (m as THREE.Mesh).geometry.dispose();
     this.tracks.clear(), this.paths.clear();
-    const all: Built = { deck: new Solid(), frame: new Solid() }, ghost: Built = { deck: new Solid(), frame: new Solid() }, over: Built = { deck: new Solid(), frame: new Solid() };
+    const all: Built = { deck: new Solid(), frame: new Solid() }, ghost: Built = { deck: new Solid(), frame: new Solid() }, over: Built = { deck: new Solid(), frame: new Solid() }, rest: Built = { deck: new Solid(), frame: new Solid() };
     // (the tracks of the order stand out, or the one of the line pointed at alone)
     const lit = new Set((aim.links ?? []).filter((l) => aim.focus === undefined || l.n === aim.focus).map((l) => l.track?.id));
     for (const track of p.tracks) {
@@ -201,12 +206,13 @@ export class View {
       this.paths.set(track.id, track.path.map((_, k) => sample(p, track, k)));
     }
     for (const s of [all.deck, all.frame]) s.tone = 1, s.light = 0;
+    fixtures(p, all);
     this.asked = aim.links && new Set(aim.links.flatMap(portsOf).map((k) => p.ports[k].m));
     this.stations.laid(p, all.frame, this.asked);
-    // (the ways proposed: dashes seen through everything, in the colour of their line; that of the line pointed at always)
-    const asked = (aim.links ?? []).filter((l) => this.filters.paths || l.n === aim.focus);
-    if (!aim.drive?.track && asked.length) for (const g of guides(p, asked)) this.dashes(p, g, over.frame);
-    ghosts(p, aim, ghost, over);
+    // (the ways proposed: an arrow seen through everything, in the colour of its line; while one builds, that of the track alone)
+    const on = aim.drive?.track, asked = (aim.links ?? []).filter((l) => on ? l.track === on : this.filters.paths || l.n === aim.focus);
+    if (!aim.drive?.tail && asked.length) for (const g of guides(p, asked)) shownWay(p, g.path, g.hex, over.frame);
+    ghosts(p, aim, ghost, over), waiting(p, aim.drive, rest);
     const about: Shells = { soft: new Solid(), strong: new Solid(), lines: over.frame };
     shells(p, aim, about);
     const mesh = (solid: Solid, material: THREE.Material, order = 0) => {
@@ -214,19 +220,10 @@ export class View {
       const m = new THREE.Mesh(solid.geometry(), material);
       m.frustumCulled = false, m.renderOrder = order, this.tracks.add(m);
     };
-    mesh(all.deck, this.deck), mesh(all.frame, this.painted), mesh(ghost.deck, this.glass, 1), mesh(ghost.frame, this.glass, 1), mesh(about.soft, this.soft, 2), mesh(about.strong, this.strong, 3), mesh(over.frame, this.over, 4);
+    mesh(all.deck, this.deck), mesh(all.frame, this.painted), mesh(ghost.deck, this.glass, 1), mesh(ghost.frame, this.glass, 1), mesh(rest.deck, this.rest, 1), mesh(rest.frame, this.rest, 1), mesh(about.soft, this.soft, 2), mesh(about.strong, this.strong, 3), mesh(over.frame, this.over, 4);
   }
   /** What the map shows. */
   filters: Filters = { ...FILTERS };
-  private dashes(p: Plant, g: Guide, out: Solid): void {
-    const at = g.path.map((q) => centre(p, q.cell, q.h)), { hex } = g;
-    for (let i = 1; i < at.length; i++) {
-      for (const f of [0.25, 0.75]) {
-        const [x, y, z] = [0, 1, 2].map((d) => at[i - 1][d] + (at[i][d] - at[i - 1][d]) * f), r = i === at.length - 1 && f > 0.5 ? 0.22 : 0.09;
-        out.box(hex, x - r, y - r, z, x + r, y + r, z + 0.05);
-      }
-    }
-  }
   /** A thing broke or ran off its track: where it was, that is shown. */
   private lost(p: Plant, e: Event3): void {
     if (e.what !== "boom" && e.what !== "fall") return;
@@ -295,6 +292,7 @@ export class View {
     this.rig.advance(dt), this.rig.glide(dt), this.rig.aim(this.w, this.hh);
     this.lit.value += ((aim.drive ? DIM : 1) - this.lit.value) * Math.min(1, dt * 4);
     this.time.value += dt * 2, this.clock += dt;
+    if (this.stands && this.time.value > this.stands.at) this.stands.index !== undefined && this.town?.geometry.setDrawRange(0, this.stands.index), this.stands = null;
     this.skin.offset.x = -(this.clock * 1.6 % 1);
     this.lines.opacity = this.rig.soft * 0.22;
     if (this.grid) this.grid.visible = this.rig.turned > 0;
@@ -404,7 +402,7 @@ export class View {
     this.town?.geometry.dispose(), this.grid?.geometry.dispose();
     for (const m of [...this.tracks.children]) (m as THREE.Mesh).geometry.dispose();
     this.stations.close(), this.booms.close(), this.parcels.close(), this.cursor.close();
-    for (const m of [this.built, this.deck, this.painted, this.glass, this.over, this.soft, this.strong, this.lines]) m.dispose();
+    for (const m of [this.built, this.deck, this.painted, this.glass, this.rest, this.over, this.soft, this.strong, this.lines]) m.dispose();
     this.skin.dispose();
     this.renderer.dispose(), this.renderer.forceContextLoss();
   }

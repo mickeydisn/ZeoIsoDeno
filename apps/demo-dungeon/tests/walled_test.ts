@@ -11,6 +11,7 @@ import type { Kits } from "../web/js/fire/stage.ts";
 import { plantOf } from "../web/js/foundry/plant.ts";
 import { begin, route } from "../web/js/foundry/track.ts";
 import type { Plant } from "../web/js/foundry/types.ts";
+import { fieldOf } from "../web/js/rempart/field.ts";
 import { townOf } from "../web/js/foyers/town.ts";
 import { packArena, type Packed } from "../web/js/pack.ts";
 
@@ -59,5 +60,17 @@ for (const [game, seed] of [["foundry", 3], ["foundry", 8], ["foyers", 4], ["foy
     for (const m of outs) assert(apart(grid.w, p.machines[m].cells[0], off[0]) < 5, "the export is not at its gate");
     for (const port of p.ports) assert(yard.has(port.cell));
     assert(apart(grid.w, into[0], off[0]) < 40, `${DECKS[arena!.decks[0]].name}: gates too far apart`);
+  });
+}
+
+for (const seed of [3, 8, 14, 34, 35]) {
+  Deno.test(`rempart ${seed}: what comes in at the top of the picture, the monsters at its bottom, the ore between them`, async () => {
+    const { grid, arena } = await grown("rempart", { ...surpriseFor("rempart", seed, DECK_IDS, "normal"), size: "medium" }), { w } = grid;
+    const f = fieldOf({ grid, arena }, ["barrows", "haul1"], seed, 400), at = (m: number) => f.p.machines[m].cells[0], up = (c: number) => c % w + Math.floor(c / w);
+    // (up the picture: +x and +y together)
+    const high = Math.min(...[f.gate, f.quarry, f.exit].map((m) => up(at(m)))), low = Math.max(...f.heads.map(up));
+    assert(high > low + 20, `gates ${high}, monsters ${low}`);
+    assert(f.patches.length >= 3, `${f.patches.length} patches`);
+    for (const o of f.patches) assert(up(o.core[0]) > low && up(o.core[0]) < Math.max(...[f.gate, f.exit].map((m) => up(at(m)))), "a patch out of the way");
   });
 }

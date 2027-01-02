@@ -72,23 +72,25 @@ export function fill(arena: ArenaGrowing, rng: () => number, draw: Drawings, siz
   const about = (x: number, y: number): [number, number] => [Math.round(x + (rng() - 0.5) * 8), Math.round(y + (rng() - 0.5) * 8)];
   let best: { blocks: ArenaBlock[]; ok: number } = { blocks: [], ok: -1 };
   // how far it stands, 0 to 1, never back
-  let said = 0;
-  const say = (share: number) => share > said && far?.(said = share);
+  let said = 0, from = 0, to = 0.85;
+  const say = (share: number) => { const s = from + (to - from) * share; if (s > said) far?.(said = s); };
   for (let turn = 0; turn < TURNS; turn++) {
+    // (begun again, it has a part of what is left)
+    from = said, to = turn ? said + (1 - said) / 2 : 0.85;
     while (arena.blocks.length > stood) arena.undo();
     const most = Math.min(cap, goal + 6) + stood - before, many = Math.max(0, Math.min(cap, goal + Math.floor(rng() * 4) - (turn > 2 ? 3 : 0)) - before);
     const first = arena.decks.flatMap((d) => DECKS[d].needs).filter((t) => arena.dealt.has(t) && !had.has(t)), rest = shuffled(all.map((d) => d.target).filter((t) => !first.includes(t) && !had.has(t)), rng);
     // each deck has its share: in turn, one of its kinds
     const own = arena.decks.map((deck) => all.filter((d) => d.deck === deck && !d.roles.includes("landmark"))).filter((l) => l.length), list = [...first, ...rest];
     for (let i = 0; list.length < many; i++) list.push(pick(own[i % own.length]).target);
-    for (const [i, target] of list.slice(0, many).entries()) arena.add({ target, at: null }), grew?.(), say(0.6 * (i + 1) / many);
+    for (const [i, target] of list.slice(0, many).entries()) arena.add({ target, at: null }), grew?.(), say(0.95 * (i + 1) / many);
     let needs: Need[] = needsOf(groundOf(arena.stage(draw), arena.decks));
-    say(0.85);
+    say(0.96);
     for (let tries = 0; tries < 10 && !needs.every((n) => n.ok) && !needs.some((n) => n.over) && arena.blocks.length < most; tries++) {
       const { wants, at } = pick(needs.filter((n) => !n.ok)), able = all.filter((d) => d.does.some((e) => e.id === wants));
       arena.add({ target: pick(able.length ? able : all).target, at: at ? about(at.x, at.y) : null });
       grew?.();
-      needs = needsOf(groundOf(arena.stage(draw), arena.decks));
+      needs = needsOf(groundOf(arena.stage(draw), arena.decks)), say(0.96 + 0.004 * (tries + 1));
     }
     if (needs.every((n) => n.ok)) return [...arena.blocks];
     const ok = needs.filter((n) => n.ok).length;
